@@ -777,3 +777,26 @@ for required in (
 assert helper.index("world.isSpaceEmpty(resident)") < helper.index("world.spawnEntity(resident)"), "hitbox deve ser validada antes do spawn"
 assert "world.getChunk(x >> 4, z >> 4);" in spawn, "o chunk do ponto inicial deve continuar preparado"
 PY
+
+# Falha transitória no spawn não deve encerrar a busca por pontos alternativos.
+python3 - <<'PY'
+from pathlib import Path
+source = Path("src/main/java/io/github/lukvi/verdenworld/event/ResidentPopulationService.java").read_text(encoding="utf-8")
+def method(name, next_name):
+    start = source.index(name)
+    end = source.index(next_name, start)
+    return source[start:end]
+named = method("private static void spawnNamedResidents", "static boolean isSafeResidentGround")
+ambient = method("private static void populateOne", "\\n}")
+for label, body, log in (
+    ("anfitriã de Villaes", named, "NPC de gameplay {} criado em Villaes"),
+    ("habitante ambiental", ambient, "Habitante ambiente criado perto de {}"),
+):
+    spawn = body.index("if (world.spawnEntity(resident))")
+    success = body.index(log, spawn)
+    return_after_log = body.index("return;", success)
+    close = body.index("}", return_after_log)
+    assert spawn < success < return_after_log < close, f"{label}: return deve ocorrer somente após spawn bem-sucedido"
+    tail = body[close + 1:]
+    assert "return;" not in tail, f"{label}: não deve haver retorno incondicional após falha de spawn"
+PY
