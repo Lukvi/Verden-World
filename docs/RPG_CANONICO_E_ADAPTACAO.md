@@ -53,6 +53,10 @@ Controles, teclas, animações, efeitos visuais, cooldowns técnicos, integraç�
 ### A definir pelo cânone / Mestre
 Qualquer custo universal de mana, árvore de talentos adicional, progressão de subclasses, requisito de desbloqueio ou habilidade que não esteja descrita nas fontes. Não introduzir como regra oficial sem confirmação.
 
+## Interface já integrada
+
+A aba **RPG** do painel central abre o códice de classes: percorre as 17 classes, mostra CAC, resumo, subclasses, armas/proteção e as habilidades descritas no Tomo. A consulta é somente leitura; não atribui classe nem libera poderes automaticamente.
+
 ## Próxima implementação
 
 1. Criar a ficha do jogador no painel central, com raça, classe, subclasse e até três perícias.
