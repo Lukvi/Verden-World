@@ -10,6 +10,7 @@ import io.github.lukvi.verdenworld.event.AbilityService;
 import io.github.lukvi.verdenworld.event.ResidentSpawnService;
 import io.github.lukvi.verdenworld.event.ResidentRoutineService;
 import io.github.lukvi.verdenworld.event.ResidentPopulationService;
+import io.github.lukvi.verdenworld.event.WildlifePopulationService;
 import io.github.lukvi.verdenworld.event.WorldEventService;
 import io.github.lukvi.verdenworld.event.RegionalMarketTradeService;
 import io.github.lukvi.verdenworld.entity.VerdenResidentEntity;
@@ -137,6 +138,7 @@ public class VerdenWorldMod implements ModInitializer {
         AbilityService.register();
         ResidentRoutineService.register();
         ResidentPopulationService.register();
+        WildlifePopulationService.register();
         WorldEventService.register();
         RegionalMarketTradeService.register();
 
