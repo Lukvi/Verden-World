@@ -32,6 +32,7 @@ public final class FlerinStructures {
 
         cityWalls(terrain, flerin.x, flerin.z, minX, minZ, maxX, maxZ, out);
         ziggurat(terrain, royalX, royalZ, minX, minZ, maxX, maxZ, out);
+        royalOasis(terrain, royalX, royalZ, minX, minZ, maxX, maxZ, out);
         sandChamber(terrain, royalX - 105, royalZ + 105, minX, minZ, maxX, maxZ, out);
         centralSquare(terrain, flerin.x + 8, flerin.z + 12, minX, minZ, maxX, maxZ, out);
 
@@ -43,6 +44,8 @@ public final class FlerinStructures {
         // Djar: núcleo religioso ao norte, com templo e torre reconhecível no horizonte.
         districtHouses(terrain, djarX, djarZ, 112, 82, 38, 2, minX, minZ, maxX, maxZ, out);
         djarTemple(terrain, djarX - 8, djarZ - 8, minX, minZ, maxX, maxZ, out);
+        djarSquare(terrain, djarX - 8, djarZ - 8, minX, minZ, maxX, maxZ, out);
+        decaistChurch(terrain, djarX + 70, djarZ + 15, minX, minZ, maxX, maxZ, out);
         // Akhen: setor comercial a leste, mais aberto e preenchido por bancas e lojas.
         districtHouses(terrain, akhenX, akhenZ, 112, 98, 30, 3, minX, minZ, maxX, maxZ, out);
         marketStalls(terrain, akhenX, akhenZ, minX, minZ, maxX, maxZ, out);
@@ -196,6 +199,100 @@ public final class FlerinStructures {
         }
     }
 
+    private static void royalOasis(VerdenTerrain t, int cx, int cz, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
+        // Quatro jardins internos à muralha baixa, enquadrando o zigurate.
+        for (int sx : new int[]{-1, 1}) for (int sz : new int[]{-1, 1}) {
+            int gx = cx + sx * 54, gz = cz + sz * 54;
+            oasisGarden(t, gx, gz, minX, minZ, maxX, maxZ, out);
+        }
+        // Obeliscos e bancos marcam os caminhos do recinto real.
+        for (int[] p : new int[][]{{0,-58},{0,58},{-58,0},{58,0}}) {
+            Column c = t.sample(cx + p[0], cz + p[1]);
+            if (c.sea || c.hasWater()) continue;
+            int x = cx + p[0], z = cz + p[1], base = c.surface + 1;
+            for (int y = 0; y < 9; y++) {
+                int taper = y < 6 ? 1 : (y < 8 ? 0 : 0);
+                put(out, x, base + y, z, y == 8 ? "minecraft:chiseled_sandstone" : "minecraft:cut_sandstone",
+                        minX, minZ, maxX, maxZ);
+                if (taper == 1 && y == 0) put(out, x, base + y, z + 1, "minecraft:cut_sandstone", minX, minZ, maxX, maxZ);
+            }
+        }
+    }
+
+    private static void oasisGarden(VerdenTerrain t, int cx, int cz, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
+        Column c = t.sample(cx, cz);
+        if (c.sea || c.hasWater()) return;
+        int base = c.surface + 1;
+        for (int dx = -7; dx <= 7; dx++) for (int dz = -7; dz <= 7; dz++) {
+            boolean edge = Math.abs(dx) == 7 || Math.abs(dz) == 7;
+            put(out, cx + dx, base, cz + dz, edge ? "minecraft:cut_sandstone" : "minecraft:grass_block",
+                    minX, minZ, maxX, maxZ);
+        }
+        // Pequeno espelho d'água, com borda trabalhada.
+        for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) {
+            boolean edge = Math.abs(dx) == 2 || Math.abs(dz) == 2;
+            put(out, cx + dx + 4, base + 1, cz + dz + 3, edge ? "minecraft:smooth_sandstone" : "minecraft:water",
+                    minX, minZ, maxX, maxZ);
+        }
+        oasisPalm(t, cx, cz, base, minX, minZ, maxX, maxZ, out);
+        for (int dx : new int[]{-5, 5}) for (int dz : new int[]{-5, 5})
+            put(out, cx + dx, base + 1, cz + dz, "minecraft:flowering_azalea", minX, minZ, maxX, maxZ);
+        // Assentos voltados para o jardim.
+        for (int dx = -3; dx <= 3; dx += 6) {
+            put(out, cx + dx, base + 1, cz - 5, "minecraft:sandstone_stairs", minX, minZ, maxX, maxZ);
+            put(out, cx + dx, base + 1, cz + 5, "minecraft:sandstone_stairs", minX, minZ, maxX, maxZ);
+        }
+    }
+
+    private static void oasisPalm(VerdenTerrain t, int x, int z, int base, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
+        for (int y = 1; y <= 7; y++) put(out, x, base + y, z, "minecraft:stripped_jungle_log", minX, minZ, maxX, maxZ);
+        // Copa aberta em frondes, deliberadamente diferente das árvores de floresta.
+        int[][] fronds = {{2,0},{-2,0},{0,2},{0,-2},{2,2},{-2,2},{2,-2},{-2,-2}};
+        for (int[] d : fronds) {
+            put(out, x + d[0], base + 6, z + d[1], "minecraft:jungle_leaves", minX, minZ, maxX, maxZ);
+            put(out, x + d[0] * 2, base + 5, z + d[1] * 2, "minecraft:jungle_leaves", minX, minZ, maxX, maxZ);
+        }
+        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++)
+            put(out, x + dx, base + 7, z + dz, "minecraft:jungle_leaves", minX, minZ, maxX, maxZ);
+    }
+
+    private static void djarSquare(VerdenTerrain t, int cx, int cz, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
+        for (int x = Math.max(minX, cx - 42); x <= Math.min(maxX, cx + 42); x++)
+            for (int z = Math.max(minZ, cz - 34); z <= Math.min(maxZ, cz + 34); z++) {
+                Column c = t.sample(x, z);
+                if (!c.sea && !c.hasWater()) put(out, x, c.surface + 1, z,
+                        Math.floorMod(x + z, 11) == 0 ? "minecraft:cut_sandstone" : "minecraft:smooth_sandstone",
+                        minX, minZ, maxX, maxZ);
+            }
+        // Escadaria cerimonial voltada para o portão norte.
+        for (int step = 0; step < 12; step++) {
+            int z = cz + 35 - step * 2, y = t.sample(cx, z).surface + 1 + step / 2;
+            for (int x = cx - 5; x <= cx + 5; x++)
+                put(out, x, y, z, "minecraft:sandstone_stairs", minX, minZ, maxX, maxZ);
+        }
+    }
+
+    private static void decaistChurch(VerdenTerrain t, int cx, int cz, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
+        Column c = t.sample(cx, cz);
+        if (c.sea || c.hasWater()) return;
+        int base = c.surface + 1, hx = 15, hz = 11;
+        for (int x = Math.max(minX, cx - hx); x <= Math.min(maxX, cx + hx); x++)
+            for (int z = Math.max(minZ, cz - hz); z <= Math.min(maxZ, cz + hz); z++) {
+                put(out, x, base, z, "minecraft:stone_bricks", minX, minZ, maxX, maxZ);
+                boolean edge = x == cx - hx || x == cx + hx || z == cz - hz || z == cz + hz;
+                if (edge) for (int y = base + 1; y <= base + 8; y++) {
+                    boolean door = z == cz + hz && Math.abs(x - cx) <= 1 && y <= base + 3;
+                    if (!door) put(out, x, y, z, y == base + 8 ? "minecraft:stone_brick_stairs" : "minecraft:stone_bricks",
+                            minX, minZ, maxX, maxZ);
+                }
+            }
+        // Nave elevada e pequeno campanário sem impor iconografia não descrita.
+        for (int x = cx - 2; x <= cx + 2; x++) for (int z = cz - 2; z <= cz + 2; z++)
+            put(out, x, base + 9, z, "minecraft:stone_brick_slab", minX, minZ, maxX, maxZ);
+        for (int y = base + 9; y <= base + 18; y++)
+            put(out, cx, y, cz - 7, "minecraft:stone_bricks", minX, minZ, maxX, maxZ);
+    }
+
     private static void centralSquare(VerdenTerrain t, int cx, int cz, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
         for (int x = Math.max(minX, cx - 32); x <= Math.min(maxX, cx + 32); x++)
             for (int z = Math.max(minZ, cz - 32); z <= Math.min(maxZ, cz + 32); z++) {
@@ -261,6 +358,12 @@ public final class FlerinStructures {
             int jitter = style == 0 ? 3 : 7;
             int hx = cx + ix * spacing + Math.floorMod(hash, jitter * 2 + 1) - jitter;
             int hz = cz + iz * spacing + Math.floorMod(hash >>> 5, jitter * 2 + 1) - jitter;
+            // Reservar os grandes espaços públicos para evitar casas atravessando templos e mercados.
+            if (style == 1 && ((Math.abs(hx - (cx - 48)) < 17 && Math.abs(hz - (cz + 30)) < 15)
+                    || (Math.abs(hx - (cx + 48)) < 17 && Math.abs(hz - (cz + 30)) < 15))) continue;
+            if (style == 2 && ((Math.abs(hx - (cx - 8)) < 34 && Math.abs(hz - (cz - 8)) < 27)
+                    || (Math.abs(hx - (cx + 78)) < 23 && Math.abs(hz - (cz + 7)) < 20))) continue;
+            if (style == 3 && Math.abs(hx - cx) < 38 && Math.abs(hz - cz) < 38) continue;
             int width = style == 0 ? 7 + Math.floorMod(hash >>> 8, 4) : 10 + Math.floorMod(hash >>> 8, 7);
             int depth = style == 0 ? 7 + Math.floorMod(hash >>> 12, 4) : 9 + Math.floorMod(hash >>> 12, 6);
             if (maxX < hx - width - 3 || minX > hx + width + 3 || maxZ < hz - depth - 3 || minZ > hz + depth + 3) continue;
