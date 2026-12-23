@@ -26,12 +26,14 @@ Espécies, densidades, forma das copas e frequência das formações são **adap
 - Yettus recebe dunas de escala maior com deformação orgânica, reduzindo o padrão de ondulações paralelas repetitivas.
 - Cactos e arbustos secos aparecem de forma espaçada, sem ocupar o platô das cidades.
 - A região de badlands/mineração pode receber formações estratificadas de arenito e terracota, mantendo a paleta geológica do bioma.
+- Dunas e desertos permanecem sem rochas aleatórias; os afloramentos são reservados a montanhas e florestas.
 
 ## Neve, montanhas e geleiras
 
 - Campos nevados recebem manchas de neve; taigas frias combinam neve, vegetação rasteira e coníferas.
 - As encostas mais baixas das montanhas podem receber pinheiros; a vegetação desaparece gradualmente nas altitudes mais elevadas.
 - A área glacial de Koold recebe torres de gelo esparsas, usando gelo compactado e gelo azul.
+- Encostas montanhosas recebem pequenos afloramentos irregulares de pedra, andesito e diorito; florestas podem receber raros agrupamentos baixos de rocha coberta de musgo.
 
 ## Localidades
 
