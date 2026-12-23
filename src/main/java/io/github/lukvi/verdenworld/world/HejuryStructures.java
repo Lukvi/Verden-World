@@ -48,12 +48,12 @@ public final class HejuryStructures {
     private static void paths(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
         // Caminhos curtos e orgânicos conectam os pequenos agrupamentos de moradias.
         for(int x=Math.max(minX,cx-112);x<=Math.min(maxX,cx+112);x++) {
-            int z=cz+Math.floorMod(mix(x,31),7)-3;
+            int z=cz+Math.floorMod(x*31+17,7)-3;
             Column c=t.sample(x,z);
             if(!c.sea&&!c.hasWater()) put(out,x,c.surface+1,z,"minecraft:dirt_path",minX,minZ,maxX,maxZ);
         }
         for(int z=Math.max(minZ,cz-92);z<=Math.min(maxZ,cz+92);z++) {
-            int x=cx+Math.floorMod(mix(z,73),7)-3;
+            int x=cx+Math.floorMod(z*73+11,7)-3;
             Column c=t.sample(x,z);
             if(!c.sea&&!c.hasWater()) put(out,x,c.surface+1,z,"minecraft:dirt_path",minX,minZ,maxX,maxZ);
         }
