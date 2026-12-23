@@ -406,9 +406,9 @@ public final class VerdenPanelScreen extends Screen {
                 left + 22, top + 112, 0xFFFFE4AD);
         context.drawTextWithShadow(textRenderer, Text.literal("Base: tigela + ingrediente principal + cenoura + batata."),
                 left + 22, top + 130, 0xFFF0E5CE);
-        context.drawTextWithShadow(textRenderer, Text.literal("Proteínas: boi, frango, coelho, porco, carneiro e salmão."),
+        context.drawTextWithShadow(textRenderer, Text.literal("Carnes e peixes: boi, frango, coelho, porco, carneiro, bacalhau, salmão e peixe tropical."),
                 left + 22, top + 148, 0xFFF0E5CE);
-        context.drawTextWithShadow(textRenderer, Text.literal("Opção vegetal: beterraba, cenoura e batata."),
+        context.drawTextWithShadow(textRenderer, Text.literal("Opções vegetais: beterraba, cenoura e batata; ou batata assada, beterraba e cenoura."),
                 left + 22, top + 166, 0xFFF0E5CE);
         context.drawTextWithShadow(textRenderer, Text.literal("Receitas de gameplay · preparo na bancada de trabalho."),
                 left + 22, top + 184, 0xFFBFB39C);
