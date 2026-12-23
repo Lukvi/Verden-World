@@ -49,7 +49,9 @@ public final class AbilityService {
                     ServerPlayNetworking.send(player, new VerdenAuraPayload(state.aura(player.getUuid()), state.maxAura()));
             }
         });
-        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) ->\n                server.execute(() -> sendAbilityState(handler.player)));\n        ServerPlayNetworking.registerGlobalReceiver(VerdenAbilityPayload.ID, (payload, context) ->
+        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) ->
+                server.execute(() -> sendAbilityState(handler.player)));
+        ServerPlayNetworking.registerGlobalReceiver(VerdenAbilityPayload.ID, (payload, context) ->
                 context.server().execute(() -> handle(context.player(), payload)));
     }
 
@@ -62,6 +64,15 @@ public final class AbilityService {
             case "use" -> use(player, state, payload.slot());
             default -> { }
         }
+        sendAbilityState(player);
+    }
+
+    private static void sendAbilityState(ServerPlayerEntity player) {
+        PlayerProgressState state = PlayerProgressState.get(player.getServerWorld());
+        String learned = state.learnedAbilities(player.getUuid()).stream().sorted()
+                .collect(java.util.stream.Collectors.joining(","));
+        String equipped = String.join(",", state.equippedAbilities(player.getUuid()));
+        ServerPlayNetworking.send(player, new VerdenAbilityStatePayload(learned + "\\n" + equipped));
     }
 
     private static void learn(ServerPlayerEntity player, PlayerProgressState state, String abilityId) {
