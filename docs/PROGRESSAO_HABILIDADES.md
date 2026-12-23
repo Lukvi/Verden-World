@@ -41,17 +41,28 @@ O nível é sempre derivado do XP total, e o progresso é limitado ao nível 10.
 
 ## Estado da implementação
 
-Implementado no núcleo Java:
+Implementado:
 - modelo imutável de progresso por habilidade;
 - catálogo de dez habilidades sem classe obrigatória;
-- ganho de XP, cálculo de nível e progresso parcial;
-- limite de nível e validação de valores inválidos;
-- verificações automatizadas sem dependência de Minecraft.
+- curva de níveis, XP parcial e limite no nível 10;
+- persistência por UUID no estado salvo do Overworld;
+- XP inicial por atividades reais: colher plantações maduras, cortar troncos, minerar blocos da categoria de picareta e coletar folhas/flores;
+- aviso discreto na barra de ação quando uma habilidade sobe de nível;
+- comando `/verden habilidades` para consultar níveis e XP;
+- verificações automatizadas do núcleo sem dependência de Minecraft.
 
-Ainda não integrado:
-- salvar os dados no perfil persistente do jogador;
-- conceder XP a partir de ações reais (colheita, pesca, cozinha, mineração etc.);
-- interface de habilidades e feedback de evolução;
-- profissões opcionais, ferramentas especializadas, receitas e vantagens.
+Valores atuais de XP por ação:
+- colheita madura: 4 XP em Agricultura;
+- tronco: 3 XP em Silvicultura;
+- bloco minerável por picareta: 2 XP em Mineração;
+- folhas ou flores: 1 XP em Coleta.
 
-Essas integrações devem ser adicionadas em etapas, com recompensas pequenas e sem transformar o jogo cozy numa rotina de grind.
+Ações realizadas no Criativo não concedem XP. O progresso é salvo no mundo e permanece associado ao UUID do jogador.
+
+Ainda por implementar:
+- XP para pesca, culinária, artesanato, cuidado de animais, exploração e socialização;
+- interface própria de habilidades;
+- profissões opcionais, ferramentas especializadas, receitas e vantagens;
+- balanceamento dos valores após testes prolongados no jogo.
+
+As recompensas são pequenas de propósito. O objetivo é reconhecer atividades que o jogador já gosta de fazer, sem transformar o cotidiano cozy numa rotina de grind.
