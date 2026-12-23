@@ -133,6 +133,9 @@ public class VerdenWorldMod implements ModInitializer {
     public static final Item AMBER_CRYSTAL_ITEM = new BlockItem(AMBER_CRYSTAL, new Item.Settings());
     public static final Block NOTICE_BOARD = new VerdenNoticeBoardBlock(Block.Settings.copy(Blocks.SPRUCE_PLANKS).strength(2.0f));
     public static final Item NOTICE_BOARD_ITEM = new BlockItem(NOTICE_BOARD, new Item.Settings());
+    /** Caixote decorativo para interiores e áreas de comércio; não possui inventário. */
+    public static final Block WOODEN_CRATE = new Block(Block.Settings.copy(Blocks.BARREL).strength(2.0F));
+    public static final Item WOODEN_CRATE_ITEM = new BlockItem(WOODEN_CRATE, new Item.Settings());
     public static final ItemGroup VERDEN_GROUP = FabricItemGroup.builder()
             .displayName(Text.translatable("itemGroup.verden_world.verden"))
             .icon(() -> new ItemStack(WORLD_MAP))
@@ -161,6 +164,7 @@ public class VerdenWorldMod implements ModInitializer {
                 entries.add(NOTICE_BOARD_ITEM);
                 entries.add(FAIRY_LAMP_ITEM);
                 entries.add(AMBER_CRYSTAL_ITEM);
+                entries.add(WOODEN_CRATE_ITEM);
             }).build();
     public static final EntityType<VerdenCargoCartEntity> CARGO_CART_ENTITY = EntityType.Builder
             .create(VerdenCargoCartEntity::new, SpawnGroup.MISC)
@@ -224,6 +228,8 @@ public class VerdenWorldMod implements ModInitializer {
         Registry.register(Registries.BLOCK, id("amber_crystal"), AMBER_CRYSTAL);
         Registry.register(Registries.ITEM, id("amber_crystal"), AMBER_CRYSTAL_ITEM);
         Registry.register(Registries.ITEM, id("notice_board"), NOTICE_BOARD_ITEM);
+        Registry.register(Registries.BLOCK, id("wooden_crate"), WOODEN_CRATE);
+        Registry.register(Registries.ITEM, id("wooden_crate"), WOODEN_CRATE_ITEM);
         Registry.register(Registries.ENTITY_TYPE, id("cargo_cart"), CARGO_CART_ENTITY);
         Registry.register(Registries.ENTITY_TYPE, id("resident"), RESIDENT);
         Registry.register(Registries.ENTITY_TYPE, id("lycanthrope"), LYCANTHROPE);
