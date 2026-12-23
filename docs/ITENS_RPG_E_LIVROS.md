@@ -130,7 +130,7 @@ A lamparina de pó de fada também recebeu uma receita de fabricação de gamepl
 
 ## Cozinha e comércio — expansão de gameplay
 
-O **Ensopado de viagem** agora possui três receitas alternativas de bancada: carne bovina cozida, frango cozido ou coelho cozido, sempre combinados com tigela, cenoura e batata. As variações produzem o mesmo item; são opções de conveniência culinária, não pratos ou receitas atribuídos aos livros. O caderno de cozinha do painel /verden apresenta os ingredientes e informa que o ensopado também pode ser negociado no mercado regional.
+O **Ensopado de viagem** agora possui oito receitas alternativas de bancada: carne bovina, frango, coelho, porco, carneiro ou salmão cozidos, além de uma versão de legumes. As versões com proteína combinam tigela, proteína, cenoura e batata; a versão vegetal usa beterraba, cenoura e batata. As variações produzem o mesmo item; são opções de conveniência culinária, não pratos ou receitas atribuídos aos livros. O caderno de cozinha do painel /verden apresenta os ingredientes e informa que o ensopado também pode ser negociado no mercado regional.
 
 O painel regional agora exibe as cinco mercadorias cadastradas, incluindo o ensopado, com ações de compra e venda correspondentes. Antes, a quinta cotação existia no serviço, mas ficava fora da lista visível; a interface agora permite acessá-la. Preços, estoque e receitas continuam sendo sistemas de gameplay.
 
