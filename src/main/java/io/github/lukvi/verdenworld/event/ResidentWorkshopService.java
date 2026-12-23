@@ -53,7 +53,7 @@ public final class ResidentWorkshopService {
                 cursor.set(origin.getX() + dx, origin.getY() + dy, origin.getZ() + dz);
                 if (!world.getChunkManager().isChunkLoaded(cursor.getX() >> 4, cursor.getZ() >> 4)) continue;
                 String id = stationId(world, cursor);
-                if (id == null) continue;
+                if (id == null || WorkshopProductionPolicy.recipe(resident.getProfileId(), id) == null) continue;
                 double distance = resident.squaredDistanceTo(cursor.getX() + 0.5,
                         cursor.getY() + 0.5, cursor.getZ() + 0.5);
                 if (distance < bestDistance) {
