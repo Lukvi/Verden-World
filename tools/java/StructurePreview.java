@@ -60,10 +60,11 @@ public final class StructurePreview {
             int rgb=c.hasWater()?0x397fae:(c.sea?0x28577c:terrainColor(c.mcBiome));
             if(!c.sea && !c.hasWater()) {
                 Column west=t.sample(x-1,z), east=t.sample(x+1,z), north=t.sample(x,z-1), south=t.sample(x,z+1);
-                double relief=((west.surface-east.surface)+(north.surface-south.surface))*0.018;
-                double altitude=Math.max(-0.12,Math.min(0.12,(c.surface-70)*0.0015));
-                double light=Math.max(0.62,Math.min(1.34,1.0+relief+altitude));
-                rgb=shade(rgb,light);
+                double dx=(east.surface-west.surface)*0.5;
+                double dz=(south.surface-north.surface)*0.5;
+                double light=hillshade(dx,dz,0.58,0.64,0.50);
+                double altitude=Math.max(-0.10,Math.min(0.10,(c.surface-70)*0.0012));
+                rgb=shade(rgb,Math.max(0.62,Math.min(1.30,light+altitude)));
             }
             Cell cell=voxels.get((((long)x)<<32)^(z&0xffffffffL));
             if(cell!=null)rgb=blockColor(cell.block);
@@ -97,11 +98,30 @@ public final class StructurePreview {
             else if(c.surface<190) rgb=0x9a9b91;
             else if(c.surface<225) rgb=0xb5b8b4;
             else rgb=0xe1e6e8;
-            double shade=1.0+Math.max(-0.22,Math.min(0.22,(c.surface- t.sample(x-800,z).surface)*0.012));
-            img.setRGB(px,py,shade(rgb,shade));
+            if(!c.sea && !c.hasWater()) {
+                int west=t.sample(x-800,z).surface, east=t.sample(x+800,z).surface;
+                int north=t.sample(x,z-800).surface, south=t.sample(x,z+800).surface;
+                double dx=(east-west)/1600.0, dz=(south-north)/1600.0;
+                double light=hillshade(dx,dz,0.58,0.64,0.50);
+                img.setRGB(px,py,shade(rgb,light));
+            } else {
+                img.setRGB(px,py,rgb);
+            }
         }
         ImageIO.write(img,"png",out.resolve("verden-relief-overview.png").toFile());
         System.out.println("verden-relief-overview: "+w+"x"+h+" a 800 m/pixel");
+    }
+    /**
+     * Hillshade com luz direcional fixa do noroeste. A normal do terreno é
+     * calculada a partir dos gradientes X/Z, evitando a iluminação unilateral
+     * antiga que confundia encostas norte-sul e leste-oeste.
+     */
+    private static double hillshade(double dx,double dz,double sunX,double sunY,double sunZ) {
+        double nx=-dx, ny=-dz, nz=1.0;
+        double nl=Math.sqrt(nx*nx+ny*ny+nz*nz);
+        double sl=Math.sqrt(sunX*sunX+sunY*sunY+sunZ*sunZ);
+        double dot=(nx*sunX+ny*sunY+nz*sunZ)/(nl*sl);
+        return Math.max(0.70,Math.min(1.28,0.88+0.52*dot));
     }
     private static int shade(int rgb,double factor) {
         int r=(int)Math.max(0,Math.min(255,((rgb>>16)&255)*factor));
