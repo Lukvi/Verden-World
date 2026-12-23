@@ -1,5 +1,6 @@
 package io.github.lukvi.verdenworld.client;
 
+import io.github.lukvi.verdenworld.core.WorldEvent;
 import io.github.lukvi.verdenworld.network.WorldEventCreatePayload;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.DrawContext;
@@ -19,6 +20,7 @@ public final class WorldEventEditorScreen extends Screen {
     private TextFieldWidget region;
     private TextFieldWidget startDay;
     private TextFieldWidget duration;
+    private WorldEvent.Category selectedCategory = WorldEvent.Category.COMMUNITY;
 
     public WorldEventEditorScreen(Screen parent, String initialRegion, long nextWorldDay) {
         super(Text.literal("Publicar aviso de Verden"));
@@ -47,6 +49,11 @@ public final class WorldEventEditorScreen extends Screen {
         addDrawableChild(region);
         addDrawableChild(startDay);
         addDrawableChild(duration);
+        addDrawableChild(ButtonWidget.builder(categoryLabel(), button -> {
+                    WorldEvent.Category[] categories = WorldEvent.Category.values();
+                    selectedCategory = categories[(selectedCategory.ordinal() + 1) % categories.length];
+                    button.setMessage(categoryLabel());
+                }).dimensions(left + 120, top + 137, 194, 20).build());
         addDrawableChild(ButtonWidget.builder(Text.literal("Publicar aviso"), button -> publish())
                 .dimensions(left + WIDTH - 144, top + HEIGHT - 34, 128, 20).build());
         addDrawableChild(ButtonWidget.builder(Text.literal("Voltar"), button -> client.setScreen(parent))
@@ -54,10 +61,21 @@ public final class WorldEventEditorScreen extends Screen {
         setInitialFocus(title);
     }
 
+    private Text categoryLabel() {
+        return Text.literal("Tipo: " + switch (selectedCategory) {
+            case COMMUNITY -> "Comunidade";
+            case TRADE -> "Comércio";
+            case TRAVEL -> "Viagem";
+            case DISCOVERY -> "Descoberta";
+            case WEATHER -> "Clima";
+            case WORLD_NOTICE -> "Aviso geral";
+        } + "  ↻");
+    }
+
     private void publish() {
         if (client == null) return;
         ClientPlayNetworking.send(new WorldEventCreatePayload(
-                title.getText(), region.getText(), startDay.getText(), duration.getText()));
+                title.getText(), region.getText(), startDay.getText(), duration.getText(), selectedCategory.name()));
         client.setScreen(parent);
     }
 
@@ -73,6 +91,7 @@ public final class WorldEventEditorScreen extends Screen {
         context.drawTextWithShadow(textRenderer, Text.literal("Região"), left + 16, top + 84, 0xFFD8C9A8);
         context.drawTextWithShadow(textRenderer, Text.literal("Dia"), left + 210, top + 84, 0xFFD8C9A8);
         context.drawTextWithShadow(textRenderer, Text.literal("Duração (dias)"), left + 16, top + 125, 0xFFD8C9A8);
+        context.drawTextWithShadow(textRenderer, Text.literal("Tipo do acontecimento"), left + 120, top + 125, 0xFFD8C9A8);
         context.drawTextWithShadow(textRenderer, Text.literal("Avisos criados aqui são adaptações de gameplay."),
                 left + 16, top + 166, 0xFFBFB39C);
         context.drawTextWithShadow(textRenderer, Text.literal("Só operadores podem publicar; o servidor valida os dados."),
