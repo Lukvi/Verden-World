@@ -13,7 +13,7 @@ import io.github.lukvi.verdenworld.core.VerdenTerrain;
 public final class HyjnottirStructures {
     private HyjnottirStructures() { }
 
-    private static final int HALF = 190;
+    private static final int HALF = 145;
 
     public static void render(VerdenTerrain t, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
         Location loc = t.byId.get("hyjnottir");
@@ -22,9 +22,8 @@ public final class HyjnottirStructures {
 
         market(t, loc.x + 8, loc.z + 4, minX, minZ, maxX, maxZ, out);
         int[][] homes = {
-            {-80,-70},{0,-95},{80,-70},{-120,-15},{120,-15},
-            {-80,70},{0,100},{80,75},{-150,-115},{0,-155},
-            {150,-115},{-155,120},{150,130},{0,160}
+            {-58,-55},{0,-72},{62,-48},{-82,8},
+            {76,12},{-48,65},{34,78},{104,72}
         };
         for (int i=0;i<homes.length;i++) {
             int x=loc.x+homes[i][0], z=loc.z+homes[i][1];
@@ -37,6 +36,9 @@ public final class HyjnottirStructures {
         outbuilding(t,loc.x-176,loc.z-120,minX,minZ,maxX,maxZ,out);
         outbuilding(t,loc.x+176,loc.z+142,minX,minZ,maxX,maxZ,out);
         lane(t, loc.x, loc.z, minX, minZ, maxX, maxZ, out);
+        // Fogueiras baixas e chaminés discretas traduzem a fumaça e o ambiente de trabalho descritos.
+        smokePoint(t,loc.x-36,loc.z-38,minX,minZ,maxX,maxZ,out);
+        smokePoint(t,loc.x+42,loc.z+38,minX,minZ,maxX,maxZ,out);
     }
 
     private static void lane(VerdenTerrain t, int cx, int cz, int minX, int minZ,
@@ -45,7 +47,7 @@ public final class HyjnottirStructures {
         for (int x = Math.max(minX, cx - 165); x <= Math.min(maxX, cx + 165); x++)
             for (int w = -1; w <= 1; w++) {
                 Column c = t.sample(x, cz + w);
-                if (!c.sea && !c.hasWater()) put(out, x, c.surface + 1, cz + w, "minecraft:gravel", minX, minZ, maxX, maxZ);
+                if (!c.sea && !c.hasWater()) put(out, x, c.surface + 1, cz + w, "minecraft:cobblestone", minX, minZ, maxX, maxZ);
             }
         for (int z = Math.max(minZ, cz - 165); z <= Math.min(maxZ, cz + 165); z++)
             for (int w = -1; w <= 1; w++) {
@@ -126,6 +128,16 @@ public final class HyjnottirStructures {
     }
 
     /** Estabelecimentos fixos são adaptação para dar suporte ao cotidiano do mercado. */
+    private static void smokePoint(VerdenTerrain t,int x,int z,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
+        Column c=t.sample(x,z); if(c.sea||c.hasWater()) return;
+        int base=c.surface+1;
+        for(int dx=-2;dx<=2;dx++) for(int dz=-2;dz<=2;dz++)
+            if(Math.abs(dx)==2||Math.abs(dz)==2)
+                put(out,x+dx,base,z+dz,"minecraft:cobblestone",minX,minZ,maxX,maxZ);
+        put(out,x,base+1,z,"minecraft:campfire",minX,minZ,maxX,maxZ);
+        put(out,x,base+2,z,"minecraft:iron_bars",minX,minZ,maxX,maxZ);
+    }
+
     private static void serviceBuilding(VerdenTerrain t,int cx,int cz,int role,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
         Column c=t.sample(cx,cz); if(c.sea||c.hasWater()) return;
         int base=c.surface+1,w=15,d=11,x0=cx-w/2,x1=x0+w-1,z0=cz-d/2,z1=z0+d-1;
