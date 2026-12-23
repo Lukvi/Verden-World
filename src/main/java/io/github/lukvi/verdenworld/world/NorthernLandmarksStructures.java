@@ -106,7 +106,7 @@ public final class NorthernLandmarksStructures {
                         String ground = Math.floorMod(x * 3 + z, 11) == 0 ? "minecraft:moss_block" : "minecraft:rooted_dirt";
                         put(out, x, c.surface + 1, z, ground, minX, minZ, maxX, maxZ);
                         if (Math.floorMod(x + z * 2, 19) == 0)
-                            put(out, x, c.surface + 2, z, "minecraft:glow_lichen", minX, minZ, maxX, maxZ);
+                            put(out, x, c.surface + 2, z, "minecraft:glow_lichen[up=true]", minX, minZ, maxX, maxZ);
                     }
                 }
             }
@@ -120,8 +120,8 @@ public final class NorthernLandmarksStructures {
             put(out, x, y, z, stone, minX, minZ, maxX, maxZ);
             put(out, x, y + 1, z, i % 2 == 0 ? "minecraft:stone_brick_wall" : "minecraft:stone_brick_slab", minX, minZ, maxX, maxZ);
             if (i % 4 == 0) put(out, x, y + 2, z, "minecraft:stone_brick_wall", minX, minZ, maxX, maxZ);
-            put(out, x + 1, y, z, "minecraft:white_tulip", minX, minZ, maxX, maxZ);
-            if (i % 3 == 0) put(out, x - 1, y, z, "minecraft:azure_bluet", minX, minZ, maxX, maxZ);
+            put(out, x + 1, y + 1, z, "minecraft:white_tulip", minX, minZ, maxX, maxZ);
+            if (i % 3 == 0) put(out, x - 1, y + 1, z, "minecraft:azure_bluet", minX, minZ, maxX, maxZ);
         }
         // Caminho discreto entre a entrada do cemitério e a direção do templo.
         for (int i = 0; i <= 22; i++) {
