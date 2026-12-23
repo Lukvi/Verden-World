@@ -1,6 +1,6 @@
 # Registro de avanços do Verden-World
 
-Este registro contabiliza entregas funcionais, recursos, integrações e verificações já presentes no branch. Os números separam partes verificáveis de sistemas maiores; não significam 113 commits independentes. Valores, receitas e comportamentos identificados como adaptação de gameplay não são apresentados como cânone dos livros.
+Este registro contabiliza entregas funcionais, recursos, integrações e verificações já presentes no branch. Os números separam partes verificáveis de sistemas maiores; não significam commits independentes. Valores, receitas e comportamentos identificados como adaptação de gameplay não são apresentados como cânone dos livros.
 
 ## Cozinha e comércio
 
@@ -149,3 +149,5 @@ Este registro contabiliza entregas funcionais, recursos, integrações e verific
 119. A percepção da patrulha de Nagdaar exige linha de visão e raio esférico de 18 blocos; os testes rejeitam falsos positivos nos cantos da consulta cúbica.
 
 120. Patrulhas também reconhecem licantropos de Verden como ameaças; a detecção não depende exclusivamente da classe vanilla `HostileEntity`.
+
+121. Alertas de patrulha distinguem licantropos de outras criaturas hostis, com mensagens localizadas em português e inglês e testes para a seleção da mensagem.
