@@ -23,6 +23,7 @@ public final class CargoCartItem extends Item {
         BlockPos place = context.getBlockPos().offset(context.getSide());
         ChestBoatEntity cart = new ChestBoatEntity(world, place.getX() + 0.5, place.getY(), place.getZ() + 0.5);
         cart.setVariant(BoatEntity.Type.OAK);
+        cart.addCommandTag("verden_cargo_cart");
         if (!world.spawnEntity(cart)) return ActionResult.FAIL;
         if (context.getPlayer() == null || !context.getPlayer().getAbilities().creativeMode)
             context.getStack().decrement(1);
