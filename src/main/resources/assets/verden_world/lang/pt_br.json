@@ -1,1 +1,27 @@
-{ "generator.verden_world.verden": "Verden" }
+{
+  "generator.verden_world.verden": "Verden",
+  "item.verden_world.carne_fresca": "Carne Fresca",
+  "item.verden_world.sal_grosso": "Sal Grosso",
+  "item.verden_world.farinha": "Farinha",
+  "item.verden_world.agua_pura": "Água Pura",
+  "item.verden_world.erva_comum": "Erva Comum",
+  "item.verden_world.planta_fermentavel": "Planta Fermentável",
+  "item.verden_world.cogumelo_comum": "Cogumelo Comum",
+  "item.verden_world.peixe_jhoet": "Peixe Jhœt",
+  "item.verden_world.peixe_dell_aender": "Peixe Dėll Ænder",
+  "item.verden_world.peixe_oroke": "Peixe Oroke",
+  "item.verden_world.peixe_leverkle": "Peixe Leverkle",
+  "item.verden_world.okdre_pixinil": "Okdre Pixinil",
+  "item.verden_world.okdre_turingui": "Okdre Turingui",
+  "item.verden_world.okdre_quinronem": "Okdre Quinronem",
+  "item.verden_world.peixe_waeralhiquintus": "Peixe Wæralhiquintus",
+  "item.verden_world.carne_assada": "Carne Assada",
+  "item.verden_world.peixe_grelhado": "Peixe Grelhado",
+  "item.verden_world.sopa_de_erbas": "Sopa de Ervas",
+  "item.verden_world.pao_rustico": "Pão Rústico",
+  "item.verden_world.caldo_de_raiz_doce": "Caldo de Raiz Doce",
+  "item.verden_world.ensopado_de_caca": "Ensopado de Caça",
+  "item.verden_world.torta_de_peixe": "Torta de Peixe",
+  "item.verden_world.cha_de_erbas": "Chá de Ervas",
+  "item.verden_world.infusao_de_cogumelo": "Infusão de Cogumelo"
+}
