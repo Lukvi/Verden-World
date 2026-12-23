@@ -469,6 +469,9 @@ public final class FlerinStructures {
             int base = c.surface + 1;
             for (int dx = -10; dx <= 10; dx++) for (int dz = -8; dz <= 8; dz++) {
                 boolean edge = Math.abs(dx) == 10 || Math.abs(dz) == 8;
+                // Piso contínuo em pedra clara, com moldura de arenito cortado.
+                put(out, x + dx, base, z + dz,
+                        edge ? "minecraft:cut_sandstone" : "minecraft:smooth_sandstone", minX, minZ, maxX, maxZ);
                 if (edge) for (int dy = 1; dy <= 7; dy++) {
                     boolean door = dz == 8 && Math.abs(dx) <= 1 && dy <= 3;
                     if (!door) put(out, x + dx, base + dy, z + dz,
@@ -478,8 +481,79 @@ public final class FlerinStructures {
                     put(out, x + dx, base + 8, z + dz, "minecraft:dark_oak_planks", minX, minZ, maxX, maxZ);
                 else put(out, x + dx, base + 8, z + dz, "minecraft:smooth_sandstone", minX, minZ, maxX, maxZ);
             }
-            for (int dx = -3; dx <= 3; dx++) put(out, x + dx, base + 4, z + 9, "minecraft:oak_fence", minX, minZ, maxX, maxZ);
-            put(out, x, base + 1, z, "minecraft:barrel", minX, minZ, maxX, maxZ);
+            // Janelas de vidro âmbar com moldura de madeira nas fachadas laterais.
+            for (int side : new int[]{-10, 10}) for (int wz : new int[]{-4, 4}) {
+                put(out, x + side, base + 3, z + wz, "minecraft:orange_stained_glass", minX, minZ, maxX, maxZ);
+                put(out, x + side, base + 4, z + wz, "minecraft:dark_oak_planks", minX, minZ, maxX, maxZ);
+            }
+            // Varanda frontal com pilares, banco corrido e vasos.
+            for (int dx = -4; dx <= 4; dx++) {
+                put(out, x + dx, base, z + 9, "minecraft:cut_sandstone", minX, minZ, maxX, maxZ);
+                if (dx == -4 || dx == 4) for (int dy = 1; dy <= 3; dy++)
+                    put(out, x + dx, base + dy, z + 9, "minecraft:oak_fence", minX, minZ, maxX, maxZ);
+                if (Math.abs(dx) <= 2) put(out, x + dx, base + 1, z + 10, "minecraft:cut_sandstone_slab", minX, minZ, maxX, maxZ);
+            }
+            put(out, x - 7, base + 1, z + 9, "minecraft:flower_pot", minX, minZ, maxX, maxZ);
+            put(out, x + 7, base + 1, z + 9, "minecraft:flower_pot", minX, minZ, maxX, maxZ);
+            hospitalityInterior(x, z, base, i == 0, minX, minZ, maxX, maxZ, out);
+        }
+    }
+
+    /** Mobiliário decorativo das hospedarias de Khemi; a interação virá com o sistema de habitantes. */
+    private static void hospitalityInterior(int x, int z, int base, boolean tavern,
+                                             int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
+        // Três quartos no fundo, separados por divisórias de adobe e portas abertas.
+        for (int dx : new int[]{-4, 4}) for (int dz = -7; dz <= -2; dz++)
+            for (int dy = 1; dy <= 5; dy++)
+                put(out, x + dx, base + dy, z + dz, "minecraft:packed_mud", minX, minZ, maxX, maxZ);
+        for (int dx = -9; dx <= 9; dx++) if (Math.abs(dx) > 1)
+            for (int dy = 1; dy <= 5; dy++)
+                put(out, x + dx, base + dy, z - 1, "minecraft:packed_mud", minX, minZ, maxX, maxZ);
+
+        // Camas baixas com cabeceira de madeira, roupa clara e tapete colorido.
+        for (int room : new int[]{-7, 0, 7}) {
+            int bedX = x + room;
+            put(out, bedX, base + 1, z - 5, "minecraft:red_wool", minX, minZ, maxX, maxZ);
+            put(out, bedX, base + 1, z - 6, "minecraft:red_wool", minX, minZ, maxX, maxZ);
+            put(out, bedX, base + 2, z - 5, "minecraft:white_carpet", minX, minZ, maxX, maxZ);
+            put(out, bedX, base + 2, z - 6, "minecraft:white_carpet", minX, minZ, maxX, maxZ);
+            put(out, bedX + 1, base + 1, z - 5, "minecraft:barrel", minX, minZ, maxX, maxZ);
+            put(out, bedX, base + 1, z - 7, "minecraft:dark_oak_planks", minX, minZ, maxX, maxZ);
+        }
+
+        // Recepção e salão comum: balcão, mesas, bancos e iluminação quente.
+        for (int dx = -5; dx <= 5; dx++) {
+            put(out, x + dx, base + 1, z + 4, "minecraft:barrel", minX, minZ, maxX, maxZ);
+            put(out, x + dx, base + 2, z + 4, "minecraft:dark_oak_planks", minX, minZ, maxX, maxZ);
+        }
+        for (int tx : new int[]{-6, 6}) {
+            put(out, x + tx, base + 1, z + 1, "minecraft:oak_fence", minX, minZ, maxX, maxZ);
+            put(out, x + tx, base + 2, z + 1, "minecraft:dark_oak_pressure_plate", minX, minZ, maxX, maxZ);
+            for (int sx : new int[]{-1, 1})
+                put(out, x + tx + sx, base + 1, z + 1, "minecraft:dark_oak_stairs", minX, minZ, maxX, maxZ);
+        }
+        for (int lx : new int[]{-6, 0, 6}) {
+            put(out, x + lx, base + 6, z - 2, "minecraft:chain", minX, minZ, maxX, maxZ);
+            put(out, x + lx, base + 5, z - 2, "minecraft:lantern", minX, minZ, maxX, maxZ);
+            put(out, x + lx, base + 6, z + 2, "minecraft:chain", minX, minZ, maxX, maxZ);
+            put(out, x + lx, base + 5, z + 2, "minecraft:lantern", minX, minZ, maxX, maxZ);
+        }
+        put(out, x - 8, base + 1, z + 6, "minecraft:orange_carpet", minX, minZ, maxX, maxZ);
+        put(out, x + 8, base + 1, z + 6, "minecraft:orange_carpet", minX, minZ, maxX, maxZ);
+
+        if (tavern) {
+            // Cozinha compacta da taverna: fornos, defumador, bancada e provisões.
+            put(out, x - 8, base + 1, z - 2, "minecraft:smoker", minX, minZ, maxX, maxZ);
+            put(out, x - 7, base + 1, z - 2, "minecraft:furnace", minX, minZ, maxX, maxZ);
+            put(out, x - 8, base + 1, z - 3, "minecraft:cauldron", minX, minZ, maxX, maxZ);
+            put(out, x - 7, base + 1, z - 3, "minecraft:crafting_table", minX, minZ, maxX, maxZ);
+            put(out, x - 9, base + 1, z - 4, "minecraft:barrel", minX, minZ, maxX, maxZ);
+        } else {
+            // A segunda hospedaria recebe uma pequena sala de leitura e atendimento.
+            put(out, x - 8, base + 1, z - 2, "minecraft:bookshelf", minX, minZ, maxX, maxZ);
+            put(out, x - 7, base + 1, z - 2, "minecraft:bookshelf", minX, minZ, maxX, maxZ);
+            put(out, x - 8, base + 1, z - 3, "minecraft:lectern", minX, minZ, maxX, maxZ);
+            put(out, x - 7, base + 1, z - 3, "minecraft:barrel", minX, minZ, maxX, maxZ);
         }
     }
 
