@@ -103,6 +103,19 @@ public final class PortoJordStructures {
                 put(out, x, y + 2, z, "minecraft:lantern", minX, minZ, maxX, maxZ);
             }
         }
+        // Berços transversais ampliam a área útil de atracação.
+        for (int berth : new int[]{Math.max(0, best - 5), best + 22, best + 48}) {
+            for (int along = -9; along <= 9; along++) {
+                int x = cx + bx * (berth + along), z = cz + bz * (berth + along);
+                for (int side = -5; side <= 5; side++) {
+                    int px = x + (bz == 0 ? 0 : side), pz = z + (bx == 0 ? 0 : side);
+                    if (px < minX || px > maxX || pz < minZ || pz > maxZ) continue;
+                    Column c = t.sample(px, pz);
+                    int y = c.sea ? VerdenTerrain.SEA + 1 : c.surface + 1;
+                    put(out, px, y, pz, "minecraft:dark_oak_planks", minX, minZ, maxX, maxZ);
+                }
+            }
+        }
         // Plataformas laterais de carga e amarração de embarcações.
         for (int side : new int[]{-8, 8}) for (int i = Math.max(0, best - 15); i <= length - 10; i++) {
             int x = cx + bx * i + (bz == 0 ? 0 : side);
