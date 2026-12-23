@@ -20,6 +20,7 @@ import net.minecraft.world.World;
 public final class VerdenResidentEntity extends VillagerEntity {
     private static final TrackedData<String> PROFILE_ID = DataTracker.registerData(
             VerdenResidentEntity.class, TrackedDataHandlerRegistry.STRING);
+    private String routineDestination = "";
 
     public VerdenResidentEntity(EntityType<? extends VillagerEntity> type, World world) {
         super(type, world);
@@ -46,6 +47,21 @@ public final class VerdenResidentEntity extends VillagerEntity {
         return ResidentProfile.byId(getProfileId());
     }
 
+    /**
+     * Atualiza o destino da rotina sem interromper a navegação a cada consulta.
+     * Retorna true somente quando o destino realmente mudou.
+     */
+    public boolean updateRoutineDestination(String destinationKey) {
+        if (destinationKey == null || destinationKey.equals(routineDestination)) return false;
+        routineDestination = destinationKey;
+        getNavigation().stop();
+        return true;
+    }
+
+    public String getRoutineDestination() {
+        return routineDestination;
+    }
+
     @Override
     public ActionResult interactMob(PlayerEntity player, Hand hand) {
         if (!getWorld().isClient && player instanceof ServerPlayerEntity serverPlayer) {
@@ -58,6 +74,7 @@ public final class VerdenResidentEntity extends VillagerEntity {
     public void writeCustomDataToNbt(NbtCompound nbt) {
         super.writeCustomDataToNbt(nbt);
         nbt.putString("verden_resident_profile", getProfileId());
+        nbt.putString("verden_routine_destination", routineDestination);
     }
 
     @Override
@@ -66,5 +83,6 @@ public final class VerdenResidentEntity extends VillagerEntity {
         if (nbt.contains("verden_resident_profile")) {
             dataTracker.set(PROFILE_ID, nbt.getString("verden_resident_profile"));
         }
+        routineDestination = nbt.getString("verden_routine_destination");
     }
 }
