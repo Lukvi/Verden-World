@@ -53,7 +53,12 @@ public class VerdenChunkGenerator extends ChunkGenerator {
     @Override protected MapCodec<? extends ChunkGenerator> getCodec() { return CODEC; }
 
     private BlockState state(String id) {
-        return states.computeIfAbsent(id, k -> Registries.BLOCK.get(Identifier.of(k)).getDefaultState());
+        return states.computeIfAbsent(id, k -> {
+            BlockState block = Registries.BLOCK.get(Identifier.of(k)).getDefaultState();
+            // Folhagens de estruturas e jardins também precisam ser persistentes no worldgen.
+            return block.contains(net.minecraft.block.LeavesBlock.PERSISTENT)
+                    ? block.with(net.minecraft.block.LeavesBlock.PERSISTENT, true) : block;
+        });
     }
 
     /** Folhas geradas fora de ordem precisam de persistent=true, senão decaem no primeiro tick aleatório. */
