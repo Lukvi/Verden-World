@@ -81,6 +81,10 @@ public final class VerdenWorldClient implements ClientModInitializer {
             drawContext.fill(x, y, x + fill, y + 5, 0xFF9B68C9);
             drawContext.drawTextWithShadow(client.textRenderer,
                     Text.literal("Aura " + currentAura + "/" + maximumAura), x + 22, y - 11, 0xFFE6D7F5);
+            if (LycanthropyClientState.isTransformed(client.player.getUuid())) {
+                drawContext.drawTextWithShadow(client.textRenderer,
+                        Text.literal("Forma bestial"), x + 25, y - 24, 0xFFD77A72);
+            }
         });
         ClientPlayNetworking.registerGlobalReceiver(VerdenIntroductionPayload.ID, (payload, context) -> {
             if (payload.stage() >= 99) context.client().setScreen(new VerdenArrivalScreen());
