@@ -14,7 +14,6 @@ import net.minecraft.world.World;
 public final class VerdenLycanthropeEntity extends WolfEntity {
     public VerdenLycanthropeEntity(EntityType<? extends WolfEntity> type, World world) {
         super(type, world);
-        setAngry(true);
     }
 
     @Override
