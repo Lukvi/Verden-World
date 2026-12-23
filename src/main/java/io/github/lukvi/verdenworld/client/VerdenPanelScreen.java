@@ -390,12 +390,14 @@ public final class VerdenPanelScreen extends Screen {
         heading(context, "Caderno de cozinha", "Receitas e descobertas culinárias.");
         context.drawTextWithShadow(textRenderer, Text.literal("Ensopado de viagem"),
                 left + 22, top + 112, 0xFFFFE4AD);
-        context.drawTextWithShadow(textRenderer, Text.literal("1 tigela + 1 carne bovina assada + 1 cenoura + 1 batata"),
+        context.drawTextWithShadow(textRenderer, Text.literal("Base: tigela + carne assada + cenoura + batata"),
                 left + 22, top + 130, 0xFFF0E5CE);
-        context.drawTextWithShadow(textRenderer, Text.literal("Preparo: bancada de trabalho · Receita de gameplay"),
-                left + 22, top + 148, 0xFFBFB39C);
+        context.drawTextWithShadow(textRenderer, Text.literal("Variações: bovina, frango ou coelho (carne cozida)."),
+                left + 22, top + 148, 0xFFF0E5CE);
+        context.drawTextWithShadow(textRenderer, Text.literal("Receitas de gameplay · preparo na bancada de trabalho"),
+                left + 22, top + 166, 0xFFBFB39C);
         context.drawTextWithShadow(textRenderer, Text.literal("O ensopado pode ser levado ao mercado regional."),
-                left + 22, top + 170, 0xFFBFB39C);
+                left + 22, top + 184, 0xFFBFB39C);
     }
 
     private void drawAction(DrawContext context, int x, int y, int w, int h,
