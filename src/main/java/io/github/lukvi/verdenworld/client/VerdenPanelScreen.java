@@ -169,7 +169,8 @@ public final class VerdenPanelScreen extends Screen {
                 catch (NumberFormatException ignored) { }
                 if (parts.length > 3) active = parts[3].equals("A");
                 String prefix = active ? "Em andamento · " : "Dia " + startDay + " · ";
-                String line = textRenderer.trimToWidth(prefix + title, PANEL_W - 48);
+                String carrier = parts.length > 4 && !parts[4].isBlank() ? " · via " + parts[4] : "";
+                String line = textRenderer.trimToWidth(prefix + title + carrier, PANEL_W - 48);
                 context.drawTextWithShadow(textRenderer, Text.literal(line),
                         left + 22, top + 211 + i * 12, active ? 0xFFB7D69D : 0xFFD0C5B1);
             }
