@@ -72,6 +72,10 @@ Amália, Tomás e Ivo são perfis originais criados para dar vida à primeira vi
 
 **Vínculos sociais:** a interação direta com um morador agora é registrada no estado persistente do jogador. O primeiro contato cria o vínculo e interações em dias diferentes aumentam a afinidade; repetir a conversa no mesmo dia não concede progresso adicional. Isso corrige a ligação que faltava entre o diálogo e o sistema de relações já existente. Uma interação válida por morador e por dia também concede 1 XP de Socialização. Os níveis de afinidade, o XP e o ritmo de progressão são mecânicas de gameplay, não relações canônicas dos livros.
 
+### Atenção social entre habitantes
+
+**Adaptação de gameplay:** habitantes genéricos podem ocasionalmente voltar o olhar para outro habitante próximo. A navegação e as atividades continuam sob a IA-base de aldeões; o comportamento acrescenta apenas um sinal visual discreto de percepção social, sem criar rotas, profissões ou relações canônicas.
+
 ### 8. Marcos de afinidade nas conversas
 
 **Adaptação de gameplay:** os perfis originais de Amália, Tomás e Ivo agora têm falas próprias quando a afinidade com o jogador alcança os marcos 5 e 10. As falas são exibidas no momento em que o marco é atingido, não em toda conversa posterior. Habitantes genéricos recebem uma resposta neutra. A progressão continua limitada a uma interação por morador por dia.
