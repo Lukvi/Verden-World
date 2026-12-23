@@ -66,6 +66,29 @@ public final class RegionalRoadStructures {
         }
     }
 
+    /**
+     * Distância horizontal até o eixo da estrada regional mais próxima.
+     * O cálculo reutiliza a rede determinística já usada pelo worldgen; não
+     * carrega chunks nem amostra terreno adicional.
+     */
+    public static double distanceToRoad(VerdenTerrain terrain, double x, double z) {
+        double bestSquared = Double.POSITIVE_INFINITY;
+        for (Edge edge : edges(terrain)) {
+            double dx = edge.bx - edge.ax;
+            double dz = edge.bz - edge.az;
+            double lengthSquared = dx * dx + dz * dz;
+            double t = lengthSquared == 0.0 ? 0.0
+                    : ((x - edge.ax) * dx + (z - edge.az) * dz) / lengthSquared;
+            t = Math.max(0.0, Math.min(1.0, t));
+            double nearestX = edge.ax + t * dx;
+            double nearestZ = edge.az + t * dz;
+            double offsetX = x - nearestX;
+            double offsetZ = z - nearestZ;
+            bestSquared = Math.min(bestSquared, offsetX * offsetX + offsetZ * offsetZ);
+        }
+        return Math.sqrt(bestSquared);
+    }
+
     public static int connectionCount(VerdenTerrain terrain) { return edges(terrain).size(); }
 
     private static int root(int[] parent, int i) {
