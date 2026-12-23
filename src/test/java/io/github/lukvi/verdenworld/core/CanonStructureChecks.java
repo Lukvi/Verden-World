@@ -8,6 +8,7 @@ import io.github.lukvi.verdenworld.world.RodiStructures;
 import io.github.lukvi.verdenworld.world.VillaesStructures;
 import io.github.lukvi.verdenworld.world.MontainezzStructures;
 import io.github.lukvi.verdenworld.world.VerooghStructures;
+import io.github.lukvi.verdenworld.world.NagdaarStructures;
 
 import java.nio.file.Path;
 import java.util.HashMap;
@@ -60,6 +61,20 @@ public final class CanonStructureChecks {
                 "Montainezz precisa das tendas junto aos pequenos templos");
         check(montainezz.getOrDefault("minecraft:sea_lantern", 0) > 0,
                 "Salão da Alvorada precisa da iluminação de cristal");
+        check(montainezz.getOrDefault("minecraft:stone_brick_slab", 0) > 100,
+                "Montainezz precisa de telhados em níveis e beirais de pedra");
+
+        Map<String, Integer> nagdaar = new HashMap<>();
+        Location walledCapital = terrain.byId.get("nagdaar");
+        NagdaarStructures.render(terrain, walledCapital.x - 310, walledCapital.z - 250,
+                walledCapital.x + 310, walledCapital.z + 250,
+                (x, y, z, block) -> nagdaar.merge(block, 1, Integer::sum));
+        check(nagdaar.getOrDefault("minecraft:stone_bricks", 0) > 1000,
+                "Nagdaar precisa manter a muralha medieval monumental");
+        check(nagdaar.getOrDefault("minecraft:deepslate_tiles", 0) > 100,
+                "Nagdaar precisa dos telhados escuros da cidade baixa");
+        check(nagdaar.getOrDefault("minecraft:polished_deepslate", 0) > 0,
+                "Nagdaar precisa distinguir o distrito abastado");
         Map<String, Integer> flerin = new HashMap<>();
         Location flerinCapital = terrain.byId.get("flerin");
         FlerinStructures.render(terrain, flerinCapital.x - 360, flerinCapital.z - 300,
