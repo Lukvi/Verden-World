@@ -74,9 +74,11 @@ public final class MarketConsignmentService {
                     .filter(storage -> processedStorage.add(storage.position())).toList();
             if (storages.isEmpty()) continue;
 
-            String region = location.region;
+            String region = MarketConsignmentPolicy.normalizeRegion(location.region);
+            // Localidades incompletas não podem interromper a coleta das demais bancas.
+            if (region == null) continue;
             List<MarketQuote> quotes = RegionalMarket.snapshot(region, day,
-                    state.worldEvents().activeOn(day, region.toLowerCase(java.util.Locale.ROOT)));
+                    state.worldEvents().activeOn(day, region));
             for (Product product : PRODUCTS) {
                 // Nunca retirar mercadoria física se a chave não puder ser persistida.
                 if (!MarketStockPolicy.isValidMarketKey(region, product.itemId(), day)) continue;
