@@ -603,8 +603,10 @@ source = Path("src/main/java/io/github/lukvi/verdenworld/entity/VerdenResidentEn
 start = source.index("public boolean updateRoutineDestination")
 end = source.index("public String getRoutineDestination", start)
 method = source[start:end]
-assert "AnotherFurnitureSeatCompat.standUp(this);" in method, "mudança de destino pode deixar o residente preso ao assento"
-assert method.index("AnotherFurnitureSeatCompat.standUp(this);") < method.index("getNavigation().stop();"), "residente deve desmontar antes de reiniciar a navegação"
+assert "AnotherFurnitureSeatCompat.standUp(this);" in method, "mudança de destino pode deixar o residente preso ao assento Another Furniture"
+assert "HandcraftedSeatCompat.standUp(this);" in method, "mudança de destino pode deixar o residente preso ao assento Handcrafted"
+assert method.index("AnotherFurnitureSeatCompat.standUp(this);") < method.index("getNavigation().stop();"), "residente deve desmontar do Another Furniture antes de reiniciar a navegação"
+assert method.index("HandcraftedSeatCompat.standUp(this);") < method.index("getNavigation().stop();"), "residente deve desmontar do Handcrafted antes de reiniciar a navegação"
 PY
 
 
