@@ -204,3 +204,11 @@ Habitantes feridos podem receber ajuda diretamente do jogador: ao interagir com 
 Algumas espécies passivas selecionadas (coelhos, cabras, porcos, galinhas e ovelhas) podem surgir ocasionalmente em pares, em vez de aparecerem sempre isoladas. O segundo animal só é criado quando há espaço seguro, o chunk já está carregado, o bioma local é o mesmo do primeiro animal e o limite de fauna próximo do jogador ainda permite. Predadores e sapos continuam surgindo individualmente. O grupo tem no máximo dois indivíduos nesta primeira implementação.
 
 **Limite de fidelidade:** a formação dos pares, a chance de surgimento e o limite de dois são adaptações de ambientação para o Minecraft. Não estabelecem comportamento, organização ou distribuição de espécies no cânone de Verden. A fauna continua usando espécies vanilla e precisa de inspeção visual no jogo.
+
+
+
+### Placa direcional de estrada — adaptação funcional de gameplay
+
+Foi adicionado o item fabricável `verden_world:road_sign`, uma placa de madeira escura que usa o editor nativo de placas do Minecraft. O jogador pode colocá-la e escrever/alterar livremente o destino, a direção, distâncias ou avisos nas linhas disponíveis. A placa é incluída no grupo criativo de Verden e pode ser fabricada com tábuas de carvalho escuro e gravetos.
+
+**Limite de fidelidade e escopo:** o item fornece sinalização personalizável, mas não cria uma rede automática de estradas nem posiciona placas no mundo por conta própria. O atlas atual fornece localidades, não um traçado de caminhos confirmado entre elas; gerar rotas e placas automáticas agora poderia inventar conexões geográficas. A distribuição automática será retomada quando os caminhos puderem ser derivados de dados cartográficos verificados ou explicitamente aprovados pelo autor. O uso do modelo de placa vanilla escura é uma primeira identidade visual, ainda sujeita a uma textura própria e inspeção no Minecraft.
