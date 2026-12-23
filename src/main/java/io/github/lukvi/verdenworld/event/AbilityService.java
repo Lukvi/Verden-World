@@ -309,6 +309,33 @@ public final class AbilityService {
                 world.spawnParticles(ParticleTypes.HAPPY_VILLAGER, player.getX(), player.getBodyY(0.55),
                         player.getZ(), 30, 1.5, 0.8, 1.5, 0.03);
             }
+            case "invisibility" -> {
+                player.addStatusEffect(new StatusEffectInstance(StatusEffects.INVISIBILITY, 4800, 0, false, true));
+                world.spawnParticles(ParticleTypes.SMOKE, player.getX(), player.getBodyY(0.5), player.getZ(),
+                        18, 0.45, 0.7, 0.45, 0.015);
+                world.playSound(null, player.getX(), player.getY(), player.getZ(),
+                        SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.PLAYERS, 0.6F, 0.7F);
+            }
+            case "keen_senses" -> {
+                player.addStatusEffect(new StatusEffectInstance(StatusEffects.NIGHT_VISION, 4800, 0, false, false));
+                player.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, 1200, 0, false, true));
+                world.spawnParticles(ParticleTypes.ENCHANT, player.getX(), player.getBodyY(0.55), player.getZ(),
+                        22, 0.45, 0.55, 0.45, 0.35);
+            }
+            case "parkour" -> {
+                player.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, 2400, 1, false, true));
+                player.addStatusEffect(new StatusEffectInstance(StatusEffects.JUMP_BOOST, 2400, 1, false, true));
+                world.spawnParticles(ParticleTypes.CLOUD, player.getX(), player.getY() + 0.1, player.getZ(),
+                        18, 0.35, 0.1, 0.35, 0.025);
+                world.playSound(null, player.getX(), player.getY(), player.getZ(),
+                        SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP, SoundCategory.PLAYERS, 0.5F, 1.7F);
+            }
+            case "speed_burst" -> {
+                player.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, 2400, 1, false, true));
+                player.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 400, 0, false, true));
+                world.spawnParticles(ParticleTypes.CLOUD, player.getX(), player.getBodyY(0.35), player.getZ(),
+                        14, 0.35, 0.35, 0.35, 0.04);
+            }
             default -> {
                 player.sendMessage(Text.literal("Essa habilidade ainda não recebeu uma adaptação jogável."), true);
                 return false;
@@ -437,6 +464,31 @@ public final class AbilityService {
                         case "Bardo|Bardo Tamborista|Tambores Tempestuosos" -> { effect = "elemental_lightning"; aura = 18; cooldown = 80; }
                         case "Sacerdote|Sacerdote da Luz|Ataques",
                              "Sacerdote|Sacerdote Purificante|Ataques" -> { effect = "priest_attack"; aura = 14; cooldown = 60; }
+                        case "Assassino|Assassino Salafrário|Invisibilidade",
+                             "Assassino|Assassino Venenoso|Invisibilidade",
+                             "Assassino|Assassino das Sombras|Camuflagem das Sombras",
+                             "Mago|Mago Arcano|Dimensão Alternativa",
+                             "Caçador|Caçador Rastreador|Camuflagem Natural",
+                             "Caçador|Caçador de Feras|Camuflagem Natural",
+                             "Druida|Druida Feral|Camuflagem Natural",
+                             "Monge|Monge da Névoa|Passo da Névoa" -> { effect = "invisibility"; aura = 18; cooldown = 1200; }
+                        case "Caçador|Caçador Ágil|Visão de Águia",
+                             "Caçador|Caçador Rastreador|Rastreador Instintivo",
+                             "Caçador|Caçador de Feras|Velocidade Extrema",
+                             "Druida|Druida Feral|Visão Noturna",
+                             "Monge|Monge Espiritual|Jejum de Corpo e Alma" -> { effect = "keen_senses"; aura = 14; cooldown = 900; }
+                        case "Assassino|Assassino Salafrário|Parkour Exímio",
+                             "Assassino|Assassino Venenoso|Parkour Exímio",
+                             "Assassino|Assassino das Sombras|Parkour Exímio",
+                             "Caçador|Caçador Ágil|Velocidade Altíssima",
+                             "Caçador|Caçador Rastreador|Parkour Exímio",
+                             "Caçador|Caçador de Feras|Velocidade Extrema",
+                             "Pirata|Pirata Pistoleiro|Parkour Avançado",
+                             "Pirata|Pirata Caçador de Tesouros|Perito em Parkour" -> { effect = "parkour"; aura = 16; cooldown = 900; }
+                        case "Assassino|Assassino das Sombras|Velocidade Alta",
+                             "Monge|Monge Espiritual|Agilidade Espiritual",
+                             "Pirata|Pirata Pistoleiro|Reflexos Rápidos",
+                             "Pirata|Pirata Caçador de Tesouros|Movimentos Rápidos" -> { effect = "speed_burst"; aura = 14; cooldown = 600; }
                         default -> { }
                     }
                     return new AbilityInfo(key, characterClass.name(), subclass.name(),
