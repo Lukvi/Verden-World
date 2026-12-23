@@ -42,7 +42,8 @@ public class VerdenChunkGenerator extends ChunkGenerator {
                     .apply(instance, instance.stable(VerdenChunkGenerator::new)));
 
     private final Map<String, BlockState> states = new java.util.concurrent.ConcurrentHashMap<>();
-    private final boolean markers = !"false".equals(System.getProperty("verden.markers", "true"));
+    // Obeliscos são apenas marcadores de depuração; não fazem parte da paisagem final.
+    private final boolean markers = "true".equals(System.getProperty("verden.markers", "false"));
     // Scratch por thread: evita alocar 256 objetos Column a cada chunk e continua seguro em geração paralela.
     private final ThreadLocal<Column[]> columnScratch = ThreadLocal.withInitial(() -> {
         Column[] columns = new Column[16 * 16];
@@ -121,7 +122,7 @@ public class VerdenChunkGenerator extends ChunkGenerator {
         return CompletableFuture.completedFuture(chunk);
     }
 
-    /** Marcadores de topografia (provisórios, v0.1): um obelisco de pedra em cada localidade para validar a posição. Desligue com -Dverden.markers=false. */
+    /** Marcadores de depuração: um obelisco temporário em cada localidade. Ative com -Dverden.markers=true. */
     private void placeMarkers(VerdenTerrain t, Chunk chunk, ChunkPos cp, Column col, BlockPos.Mutable pos) {
         for (Location l : t.locations) {
             if (!isSettlement(l) || "flerin".equals(l.id) || l.x < cp.getStartX() || l.x > cp.getEndX() || l.z < cp.getStartZ() || l.z > cp.getEndZ()) continue;
