@@ -132,21 +132,21 @@ public final class VerdenIntroductionScreen extends Screen {
         return switch (stage) {
             case 0 -> "A cidade segue seu ritmo. Pessoas passam apressadas, carros cruzam as ruas e você caminha sem imaginar que aquele dia será diferente de todos os outros. Por um instante, algo familiar chama sua atenção…";
             case 1 -> "Um ruído repentino. Luzes se aproximam rápido demais. Você tenta reagir, mas tudo acontece num instante. O som da cidade desaparece. Depois, só resta silêncio.";
-            case 2 -> "Uma voz tranquila chega antes que você consiga entender o lugar. "Calma. Você está seguro agora. Sei que deve estar assustado… e prometo tentar explicar tudo sem transformar isso numa palestra interminável."";
+            case 2 -> "Uma voz tranquila chega antes que você consiga entender o lugar. Calma. Você está seguro agora. Sei que deve estar assustado… e prometo tentar explicar tudo sem transformar isso numa palestra interminável.";
             case 3 -> switch (choice) {
-                case 0 -> "Você está em um lugar de passagem, longe de tudo que conhece. "Eu sei que não é exatamente uma resposta muito útil. Vamos por partes, está bem?"";
-                case 1 -> ""Meu nome é Lys. Sou a deusa da Luz. E, antes que pergunte, sim: eu sei que isso parece impossível. Também sei que você tem muitas perguntas."";
-                case 2 -> ""Sim. Sinto muito. Você morreu no seu mundo. Não vou fingir que isso é pouca coisa, nem pedir que aceite tudo de uma vez."";
-                default -> ""Se fosse um sonho, eu provavelmente teria escolhido uma decoração menos… branca. Mas não, isso está acontecendo. Você pode me perguntar o que quiser."";
+                case 0 -> "Você está em um lugar de passagem, longe de tudo que conhece. Eu sei que não é exatamente uma resposta muito útil. Vamos por partes, está bem?";
+                case 1 -> "Meu nome é Lys. Sou a deusa da Luz. E, antes que pergunte, sim: eu sei que isso parece impossível. Também sei que você tem muitas perguntas.";
+                case 2 -> "Sim. Sinto muito. Você morreu no seu mundo. Não vou fingir que isso é pouca coisa, nem pedir que aceite tudo de uma vez.";
+                default -> "Se fosse um sonho, eu provavelmente teria escolhido uma decoração menos… branca. Mas não, isso está acontecendo. Você pode me perguntar o que quiser.";
             };
-            case 4 -> ""Existe um mundo chamado Verden. Ele tem cidades antigas, povos diferentes, florestas, mares, perigos e muitas possibilidades. Não vou escolher quem você será. Essa decisão continua sendo sua."";
+            case 4 -> "Existe um mundo chamado Verden. Ele tem cidades antigas, povos diferentes, florestas, mares, perigos e muitas possibilidades. Não vou escolher quem você será. Essa decisão continua sendo sua.";
             case 5 -> switch (choice) {
-                case 0 -> ""Verden não é um cenário feito para uma única história. Há lugares movimentados, comunidades pequenas, caminhos difíceis e cantos tranquilos. Você poderá descobrir tudo no seu próprio ritmo."";
-                case 1 -> ""A magia existe em Verden, mas não vou prometer que seja simples ou segura. Você poderá conhecê-la durante sua jornada, sem precisar decidir tudo agora."";
-                case 2 -> ""Pode tentar construir uma vida tranquila, sim. Não existe uma obrigação de se tornar herói, salvar reinos ou aceitar uma missão só porque chegou aqui."";
-                default -> ""Não tenho uma resposta que torne essa pergunta leve. Não quero assustar você, mas também não vou mentir. Por enquanto, concentre-se na oportunidade que está diante de você."";
+                case 0 -> "Verden não é um cenário feito para uma única história. Há lugares movimentados, comunidades pequenas, caminhos difíceis e cantos tranquilos. Você poderá descobrir tudo no seu próprio ritmo.";
+                case 1 -> "A magia existe em Verden, mas não vou prometer que seja simples ou segura. Você poderá conhecê-la durante sua jornada, sem precisar decidir tudo agora.";
+                case 2 -> "Pode tentar construir uma vida tranquila, sim. Não existe uma obrigação de se tornar herói, salvar reinos ou aceitar uma missão só porque chegou aqui.";
+                default -> "Não tenho uma resposta que torne essa pergunta leve. Não quero assustar você, mas também não vou mentir. Por enquanto, concentre-se na oportunidade que está diante de você.";
             };
-            case 6 -> ""Não precisa ter todas as respostas agora. Escolha seu próprio caminho, conheça esse mundo e descubra o que deseja fazer dele. E… seja bem-vindo a Verden."";
+            case 6 -> "Não precisa ter todas as respostas agora. Escolha seu próprio caminho, conheça esse mundo e descubra o que deseja fazer dele. E… seja bem-vindo a Verden.";
             default -> "";
         };
     }
