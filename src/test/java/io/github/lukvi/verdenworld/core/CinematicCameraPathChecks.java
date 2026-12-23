@@ -26,4 +26,11 @@ public final class CinematicCameraPathChecks {
             throw new AssertionError("tremor do impacto deveria amortecer");
         System.out.println("CinematicCameraPathChecks: sete etapas, órbita e tremor amortecido OK.");
     }
+
+    private static double angleDistance(float a, float b) {
+        double difference = (a - b) % 360.0;
+        if (difference > 180.0) difference -= 360.0;
+        if (difference < -180.0) difference += 360.0;
+        return Math.abs(difference);
+    }
 }
