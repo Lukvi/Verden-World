@@ -3,7 +3,7 @@ package io.github.lukvi.verdenworld.event;
 import io.github.lukvi.verdenworld.VerdenWorldMod;
 import io.github.lukvi.verdenworld.core.PlayerProgress;
 import io.github.lukvi.verdenworld.entity.VerdenResidentEntity;
-import io.github.lukvi.verdenworld.player.PlayerProgressState;
+import io.github.lukvi.verdenworld.player.ResidentCommissionState;
 import io.github.lukvi.verdenworld.world.VerdenChunkGenerator;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.minecraft.item.Item;
@@ -168,8 +168,8 @@ public final class ResidentCommissionService {
 
             long day = Math.max(0L, serverWorld.getTime() / 24000L);
             String completionId = "resident_commission_" + day + "_" + selected.id();
-            PlayerProgressState state = PlayerProgressState.get(serverWorld);
-            if (state.isRequestCompleted(player.getUuid(), completionId)) {
+            ResidentCommissionState state = ResidentCommissionState.get(serverWorld);
+            if (state.completedToday(player.getUuid(), selected.id(), day)) {
                 player.sendMessage(Text.literal("Esta encomenda já foi entregue hoje. Volte em outro dia.")
                         .formatted(Formatting.YELLOW), true);
                 return ActionResult.SUCCESS;
@@ -181,7 +181,7 @@ public final class ResidentCommissionService {
                 return ActionResult.SUCCESS;
             }
 
-            if (!state.completeRequest(player.getUuid(), completionId)) return ActionResult.SUCCESS;
+            state.markCompleted(player.getUuid(), selected.id(), day);
             held.decrement(selected.inputCount());
             ItemStack reward = new ItemStack(selected.reward(), selected.rewardCount());
             serverPlayer.getInventory().offerOrDrop(reward);
