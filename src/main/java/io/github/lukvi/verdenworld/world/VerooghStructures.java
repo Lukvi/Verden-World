@@ -33,6 +33,8 @@ public final class VerooghStructures {
             int x = city.x + gx * 74 + Math.floorMod(hash, 15) - 7;
             int z = city.z + gz * 68 + Math.floorMod(hash >>> 5, 15) - 7;
             if (Math.abs(x - palaceX) < 85 && Math.abs(z - palaceZ) < 70) continue;
+            if (Math.abs(x - (city.x - 105)) < 48 && Math.abs(z - (city.z + 90)) < 42) continue;
+            if (Math.abs(x - (city.x + 112)) < 24 && Math.abs(z - (city.z + 12)) < 24) continue;
             building(t, x, z, 13 + Math.floorMod(hash >>> 9, 7),
                     11 + Math.floorMod(hash >>> 15, 6), 9 + Math.floorMod(hash >>> 21, 7),
                     hash, minX, minZ, maxX, maxZ, out);
