@@ -50,10 +50,11 @@ public final class PlayerSkillEvents {
                     && animal.isBreedingItem(player.getStackInHand(hand))) {
                 // Só reconhece uma alimentação válida; a interação vanilla continua normalmente.
                 award(serverWorld, serverPlayer, PlayerProgress.Skill.ANIMAL_CARE, 3);
-            } else if (entity instanceof VillagerEntity villager
-                    && saved.meetVillager(player.getUuid(), villager.getUuid())) {
-                // Cada aldeão rende XP social apenas no primeiro encontro de cada jogador.
-                award(serverWorld, serverPlayer, PlayerProgress.Skill.SOCIAL, 8);
+            } else if (entity instanceof VillagerEntity villager) {
+                boolean firstMeeting = saved.interactWithVillager(player.getUuid(), villager.getUuid(),
+                        villager.getName().getString(), serverWorld.getTime() / 24000L);
+                // O primeiro encontro concede XP; encontros em dias diferentes fortalecem o vínculo.
+                if (firstMeeting) award(serverWorld, serverPlayer, PlayerProgress.Skill.SOCIAL, 8);
             }
             return ActionResult.PASS;
         });
