@@ -16,9 +16,9 @@ public class CoreChecks {
                 check(Double.isFinite(pose.x()) && Double.isFinite(pose.y()) && Double.isFinite(pose.z())
                         && Float.isFinite(pose.yaw()) && Float.isFinite(pose.pitch()),
                         "câmera cinematográfica produz pose finita no estágio " + stage);
-                check(pose.yaw() >= -360.0F && pose.yaw() <= 360.0F
+                check(pose.yaw() >= -180.0F && pose.yaw() <= 180.0F
                         && pose.pitch() >= -90.0F && pose.pitch() <= 90.0F,
-                        "rotação da câmera permanece dentro dos limites angulares no estágio " + stage);
+                        "rotação normalizada da câmera permanece dentro dos limites no estágio " + stage);
                 if (stage >= 2) {
                     double radius = Math.hypot(pose.x(), pose.z());
                     check(radius >= 2.8 && radius <= 4.5,
