@@ -5,6 +5,12 @@ version = project.mod_version
 group = 'io.github.lukvi'
 base { archivesName = 'verden-world' }
 
+loom {
+    mixin {
+        defaultRefmapName = "verden_world-refmap.json"
+    }
+}
+
 repositories { mavenCentral() }
 
 dependencies {
