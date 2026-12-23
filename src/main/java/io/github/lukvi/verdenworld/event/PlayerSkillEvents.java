@@ -43,12 +43,18 @@ public final class PlayerSkillEvents {
                 // Só reconhece uma alimentação válida; a interação vanilla continua normalmente.
                 award(serverWorld, serverPlayer, PlayerProgress.Skill.ANIMAL_CARE, 3);
             } else if (entity instanceof VillagerEntity villager) {
+                long day = serverWorld.getTime() / 24000L;
+                PlayerProgressState.VillagerBond previous =
+                        saved.villagerBond(player.getUuid(), villager.getUuid());
                 boolean firstMeeting = saved.interactWithVillager(player.getUuid(), villager.getUuid(),
                         (villager.getCustomName() != null ? villager.getCustomName().getString()
-                                : "Morador (" + villager.getBlockX() + ", " + villager.getBlockZ() + ")"),
-                        serverWorld.getTime() / 24000L);
-                // O primeiro encontro concede XP; encontros em dias diferentes fortalecem o vínculo.
-                if (firstMeeting) award(serverWorld, serverPlayer, PlayerProgress.Skill.SOCIAL, 8);
+                                : "Morador (" + villager.getBlockX() + ", " + villager.getBlockZ() + ")"), day);
+                // O primeiro encontro vale mais; um novo dia de convivência concede uma pequena recompensa.
+                if (firstMeeting) {
+                    award(serverWorld, serverPlayer, PlayerProgress.Skill.SOCIAL, 8);
+                } else if (previous != null && day > previous.lastInteractionDay()) {
+                    award(serverWorld, serverPlayer, PlayerProgress.Skill.SOCIAL, 2);
+                }
             }
             return ActionResult.PASS;
         });
