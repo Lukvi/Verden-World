@@ -25,7 +25,8 @@
     "fabric-api": "*",
     "handcrafted": "*",
     "another_furniture": "*",
-    "immersive_furniture": "*"
+    "immersive_furniture": "*",
+    "geckolib": ">=4.9.6"
   },
   "mixins": [
     "verden_world.mixins.json"
