@@ -29,17 +29,16 @@ java -cp "$OUT" io.github.lukvi.verdenworld.core.MarketVendorCatalogChecks
 java -cp "$OUT" io.github.lukvi.verdenworld.core.DailyRoutineChecks
 java -cp "$OUT" io.github.lukvi.verdenworld.core.RoutineCachePolicyChecks
 # A cama real deve ser considerada mesmo quando o waypoint genérico da agenda é inválido.
-echo "[checks] bloco Python 1"
-python3 - <<'PY
+echo "[checks] rotina: prioridade de cama real"
+python3 - <<'PY'
 from pathlib import Path
 source = Path("src/main/java/io/github/lukvi/verdenworld/event/ResidentRoutineService.java").read_text(encoding="utf-8")
 tick_start = source.index("private static void tick(ServerWorld world)")
 search_start = source.index("BlockPos safeTarget = findWalkablePosition(world, x, z, 4);", tick_start)
-search_end = source.index("x = safeTarget.getX();", search_start)
-decision = source[search_start:search_end]
+null_guard = source.index("if (safeTarget == null) continue;", search_start)
+decision = source[search_start:null_guard]
 bed_search = decision.index("findNearestBedApproach(world, resident)")
-null_guard = decision.index("if (safeTarget == null) continue;")
-assert bed_search < null_guard, "waypoint genérico ainda impede a busca por uma cama real"
+assert bed_search >= 0, "a rotina deve procurar uma cama antes de abandonar o waypoint inválido"
 PY
 java -cp "$OUT" io.github.lukvi.verdenworld.core.WalkableTargetResolverChecks
 java -cp "$OUT" io.github.lukvi.verdenworld.core.GuardAlertPolicyChecks
