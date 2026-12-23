@@ -34,8 +34,8 @@ public final class SettlementRoadStructures {
                 int dx = x - location.x, dz = z - location.z;
                 int laneX = laneDistance(dx, spacing), laneZ = laneDistance(dz, spacing);
                 boolean avenue = laneX <= halfWidth || laneZ <= halfWidth;
-                boolean footpath = (laneX > halfWidth && laneX <= halfWidth + sidewalkWidth && laneZ <= halfWidth)
-                        || (laneZ > halfWidth && laneZ <= halfWidth + sidewalkWidth && laneX <= halfWidth);
+                boolean footpath = (laneX > halfWidth && laneX <= halfWidth + sidewalkWidth)
+                        || (laneZ > halfWidth && laneZ <= halfWidth + sidewalkWidth);
                 if (!avenue && !footpath) continue;
                 terrain.sample(x, z, column);
                 if (column.sea || column.hasWater() || column.river || column.lake || column.beach) continue;
