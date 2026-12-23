@@ -20,10 +20,13 @@ public final class CargoCartItem extends Item {
     public ActionResult useOnBlock(ItemUsageContext context) {
         World world = context.getWorld();
         if (world.isClient) return ActionResult.SUCCESS;
-        BlockPos place = context.getBlockPos().offset(context.getSide());
+        // A carroça é sempre apoiada sobre o bloco clicado, mesmo quando a interação
+        // acontece pela lateral; isso evita nascer parcialmente dentro do terreno.
+        BlockPos place = context.getBlockPos().up();
         ChestBoatEntity cart = new ChestBoatEntity(world, place.getX() + 0.5, place.getY(), place.getZ() + 0.5);
         cart.setVariant(BoatEntity.Type.OAK);
         cart.addCommandTag("verden_cargo_cart");
+        if (!world.isSpaceEmpty(cart)) return ActionResult.FAIL;
         if (!world.spawnEntity(cart)) return ActionResult.FAIL;
         if (context.getPlayer() == null || !context.getPlayer().getAbilities().creativeMode)
             context.getStack().decrement(1);
