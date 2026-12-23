@@ -7,8 +7,11 @@ import io.github.lukvi.verdenworld.entity.VerdenLycanthropeEntity;
 import io.github.lukvi.verdenworld.entity.VerdenResidentEntity;
 import io.github.lukvi.verdenworld.entity.ResidentProfile;
 import io.github.lukvi.verdenworld.player.PlayerProgressState;
+import io.github.lukvi.verdenworld.network.VerdenLycanthropyPayload;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
@@ -50,6 +53,16 @@ public final class LycanthropyService {
         if (world.getTime() % 20L != 0L) return;
         long day = VerdenCalendar.atWorldTicks(world.getTime()).dayOfWorld();
         PlayerProgressState state = PlayerProgressState.get(world);
+        for (ServerPlayerEntity player : world.getPlayers()) {
+            PlayerProgressState.LycanthropyInfection infection =
+                    state.lycanthropyInfection(player.getUuid());
+            VerdenLycanthropyPayload visualState = new VerdenLycanthropyPayload(
+                    player.getUuid(), infection != null && infection.transformed());
+            ServerPlayNetworking.send(player, visualState);
+            for (ServerPlayerEntity viewer : PlayerLookup.tracking(player)) {
+                ServerPlayNetworking.send(viewer, visualState);
+            }
+        }
 
         // Sintomas nos três dias que antecedem a lua cheia: dor de cabeça e tontura,
         // conforme o relato de Trinity. É uma representação leve de gameplay.
