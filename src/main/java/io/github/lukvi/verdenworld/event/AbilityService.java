@@ -132,7 +132,7 @@ public final class AbilityService {
                     player.sendMessage(Text.literal("Não há alvo à sua frente."), true);
                     return false;
                 }
-                target.damage(world, player.getDamageSources().magic(), 6.0F);
+                target.damage(player.getDamageSources().magic(), 6.0F);
                 world.spawnParticles(ParticleTypes.END_ROD, target.getX(), target.getBodyY(0.55),
                         target.getZ(), 18, 0.25, 0.35, 0.25, 0.035);
             }
@@ -142,7 +142,7 @@ public final class AbilityService {
                     player.sendMessage(Text.literal("Não há alvo à sua frente."), true);
                     return false;
                 }
-                target.damage(world, player.getDamageSources().magic(), 8.0F);
+                target.damage(player.getDamageSources().magic(), 8.0F);
                 target.setOnFireFor(4);
                 world.spawnParticles(ParticleTypes.FLAME, target.getX(), target.getBodyY(0.5),
                         target.getZ(), 28, 0.45, 0.4, 0.45, 0.06);
