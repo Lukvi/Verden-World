@@ -46,6 +46,8 @@ public final class VerdenCommands {
         CharacterProfile character = SimState.of(source.getServer()).character(player.getUuid());
         data.addProperty("hasCharacter", character != null);
         data.addProperty("character", character == null ? "Personagem ainda não criado." : character.describe());
+        data.addProperty("money", character == null ? 0L : character.money());
+        data.addProperty("properties", character == null ? 0 : character.properties().size());
         data.addProperty("date", SimData.config().calendar().at(source.getServer().getOverworld().getTimeOfDay()).toString());
         data.addProperty("dimension", player.getWorld().getRegistryKey().getValue().toString());
         data.addProperty("x", (int) Math.floor(player.getX()));
