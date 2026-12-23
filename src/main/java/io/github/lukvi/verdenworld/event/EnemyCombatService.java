@@ -42,14 +42,9 @@ public final class EnemyCombatService {
         });
 
         ServerTickEvents.END_SERVER_TICK.register(server -> {
-            LAST_PACK_ALERT.keySet().removeIf(id -> server.getPlayerManager().getPlayer(id) == null
-                    && !server.getWorlds().stream().anyMatch(world -> world.getEntitiesByClass(
-                    HostileEntity.class, new Box(-3.0E7, world.getBottomY(), -3.0E7,
-                            3.0E7, world.getTopY(), 3.0E7), mob -> mob.getUuid().equals(id)).isEmpty()));
-            LAST_FLANK.keySet().removeIf(id -> server.getPlayerManager().getPlayer(id) == null
-                    && !server.getWorlds().stream().anyMatch(world -> world.getEntitiesByClass(
-                    HostileEntity.class, new Box(-3.0E7, world.getBottomY(), -3.0E7,
-                            3.0E7, world.getTopY(), 3.0E7), mob -> mob.getUuid().equals(id)).isEmpty()));
+            long now = server.getOverworld().getTime();
+            LAST_PACK_ALERT.entrySet().removeIf(entry -> now - entry.getValue() > 24000L);
+            LAST_FLANK.entrySet().removeIf(entry -> now - entry.getValue() > 24000L);
         });
     }
 
