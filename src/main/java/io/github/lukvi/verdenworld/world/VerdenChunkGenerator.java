@@ -14,12 +14,18 @@ import java.util.concurrent.CompletableFuture;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.registry.Registries;
+import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
+import net.minecraft.util.math.random.CheckedRandom;
+import net.minecraft.util.math.random.ChunkRandom;
+import net.minecraft.util.math.random.RandomSeed;
 import net.minecraft.world.ChunkRegion;
 import net.minecraft.world.HeightLimitView;
+import net.minecraft.world.SpawnHelper;
 import net.minecraft.world.Heightmap;
+import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.source.BiomeAccess;
 import net.minecraft.world.biome.source.BiomeSource;
 import net.minecraft.world.chunk.Chunk;
@@ -133,10 +139,17 @@ public class VerdenChunkGenerator extends ChunkGenerator {
         text.add(String.format("Verden: %s | mais próximo: %s (%.1f km)", c.mcBiome, n.name, km));
     }
 
-    // --- v0.1: sem cavernas, sem entidades geradas, superfície já montada em populateNoise
+    // --- v0.1: sem cavernas; superfície já montada em populateNoise
     @Override public void carve(ChunkRegion chunkRegion, long seed, NoiseConfig noiseConfig, BiomeAccess biomeAccess, StructureAccessor structureAccessor, Chunk chunk, GenerationStep.Carver carverStep) { }
     @Override public void buildSurface(ChunkRegion region, StructureAccessor structures, NoiseConfig noiseConfig, Chunk chunk) { }
-    @Override public void populateEntities(ChunkRegion region) { }
+    /** Animais iniciais de cada chunk, conforme o bioma (como no gerador vanilla). */
+    @Override public void populateEntities(ChunkRegion region) {
+        ChunkPos center = region.getCenterPos();
+        RegistryEntry<Biome> biome = region.getBiome(center.getStartPos().withY(region.getTopY() - 1));
+        ChunkRandom random = new ChunkRandom(new CheckedRandom(RandomSeed.getSeed()));
+        random.setPopulationSeed(region.getSeed(), center.getStartX(), center.getStartZ());
+        SpawnHelper.populateEntities(region, biome, center, random);
+    }
     @Override public int getWorldHeight() { return 384; }
     @Override public int getSeaLevel() { return VerdenTerrain.SEA; }
     @Override public int getMinimumY() { return VerdenTerrain.MIN_Y; }
