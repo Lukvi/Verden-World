@@ -53,6 +53,16 @@ public final class WorldEventService {
             return;
         }
 
+        WorldEvent.Category category;
+        try {
+            category = WorldEvent.Category.valueOf(payload.category() == null ? "WORLD_NOTICE"
+                    : payload.category().trim().toUpperCase(Locale.ROOT));
+        } catch (IllegalArgumentException exception) {
+            player.sendMessage(Text.literal("Tipo de acontecimento inválido."), true);
+            VerdenCommands.sendPanel(player);
+            return;
+        }
+
         String normalizedRegion = region.toLowerCase(Locale.ROOT);
         boolean knownRegion = VerdenWorldMod.terrain().byId.values().stream()
                 .map(location -> location.region)
@@ -66,7 +76,7 @@ public final class WorldEventService {
         try {
             String id = "notice_" + UUID.randomUUID().toString().replace("-", "");
             WorldEvent event = new WorldEvent(id, title, title, normalizedRegion,
-                    WorldEvent.Category.WORLD_NOTICE, WorldEvent.Origin.GAMEPLAY_ADAPTATION,
+                    category, WorldEvent.Origin.GAMEPLAY_ADAPTATION,
                     "Publicado pelo painel administrativo", startDay, duration);
             PlayerProgressState saved = PlayerProgressState.get(player.getServerWorld());
             boolean added = saved.addWorldEvent(event);
