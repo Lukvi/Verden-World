@@ -13,13 +13,13 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
 
 public final class VerdenPanelScreen extends Screen {
-    private enum Tab { HOME, LIFE, WORLD, PERSON, REQUESTS, KITCHEN, RPG }
+    private enum Tab { HOME, LIFE, WORLD, PERSON, REQUESTS, KITCHEN, RPG, JOURNEY }
 
     private static final int PANEL_W = 428;
     private static final int PANEL_H = 250;
-    private static final String[] TAB_NAMES = {"Início", "Vida", "Mundo", "Pessoa", "Pedidos", "Cozinha", "RPG"};
-    private static final int TAB_W = 58;
-    private static final int TAB_STEP = 60;
+    private static final String[] TAB_NAMES = {"Início", "Vida", "Mundo", "Pessoa", "Pedidos", "Cozinha", "RPG", "Viagem"};
+    private static final int TAB_W = 50;
+    private static final int TAB_STEP = 52;
     private static final String[] REQUEST_IDS = {"bakery_bread", "flerin_harvest", "village_firewood"};
     private static final String[] REQUEST_TITLES = {"Pães para a estalagem", "Colheita para Flerin", "Lenha para as casas"};
     private static final String[] REQUEST_DETAILS = {
@@ -49,6 +49,7 @@ public final class VerdenPanelScreen extends Screen {
     private final int regionalReputation;
     private final int discoveredLocations;
     private final String latestDiscovery;
+    private final String[] journeyEntries;
     private final RpgCanon rpgCanon = RpgCanon.load();
     private int selectedRpgClass;
     private String selectedRpgSubclass;
@@ -92,6 +93,8 @@ public final class VerdenPanelScreen extends Screen {
         regionalReputation = (int) number(fields, 19, 0L);
         discoveredLocations = (int) number(fields, 20, 0L);
         latestDiscovery = field(fields, 21, "");
+        journeyEntries = field(fields, 22, "").isBlank()
+                ? new String[0] : fields[22].split("\\|", -1);
     }
 
     public int currentTabIndex() { return activeTab.ordinal(); }
@@ -164,6 +167,7 @@ public final class VerdenPanelScreen extends Screen {
             case REQUESTS -> renderRequests(context, mouseX, mouseY);
             case KITCHEN -> renderKitchen(context);
             case RPG -> renderRpg(context, mouseX, mouseY);
+            case JOURNEY -> renderJourney(context);
         }
         context.drawCenteredTextWithShadow(textRenderer,
                 Text.literal("ESC  ·  Fechar painel"), width / 2, top + PANEL_H - 7, 0xFFB6AA94);
@@ -222,6 +226,46 @@ public final class VerdenPanelScreen extends Screen {
                 context.drawTextWithShadow(textRenderer, Text.literal(line),
                         left + 22, top + 219 + i * 12, active ? 0xFFB7D69D : 0xFFD0C5B1);
             }
+        }
+    }
+
+    /** Diário compacto alimentado pelo histórico persistente de primeiras visitas. */
+    private void renderJourney(DrawContext context) {
+        heading(context, "Diário de viagem", "Localidades que você já descobriu em Verden.");
+        context.drawTextWithShadow(textRenderer,
+                Text.literal(discoveredLocations + " localidades registradas · primeiras visitas"),
+                left + 22, top + 108, 0xFFD0C5B1);
+        if (journeyEntries.length == 0) {
+            context.drawTextWithShadow(textRenderer,
+                    Text.literal("Ainda não há localidades no diário."),
+                    left + 22, top + 132, 0xFFBFB39C);
+            context.drawTextWithShadow(textRenderer,
+                    Text.literal("Explore os arredores para registrar novos lugares."),
+                    left + 22, top + 146, 0xFFBFB39C);
+            return;
+        }
+        int visible = Math.min(8, journeyEntries.length);
+        for (int i = 0; i < visible; i++) {
+            String[] parts = journeyEntries[i].split("~", -1);
+            String name = parts.length > 0 ? parts[0] : "Localidade desconhecida";
+            long firstDay = 0L;
+            try { if (parts.length > 1) firstDay = Long.parseLong(parts[1]); }
+            catch (NumberFormatException ignored) { }
+            String date = firstDay > 0L ? "Dia " + firstDay : "Data anterior ao diário";
+            int y = top + 126 + i * 14;
+            context.fill(left + 18, y - 2, left + PANEL_W - 18, y + 11,
+                    (i & 1) == 0 ? 0xFF302D26 : 0xFF292720);
+            context.drawTextWithShadow(textRenderer,
+                    Text.literal(textRenderer.trimToWidth(name, 250)),
+                    left + 24, y, 0xFFF0E5CE);
+            String dateLabel = textRenderer.trimToWidth(date, 112);
+            context.drawTextWithShadow(textRenderer, Text.literal(dateLabel),
+                    left + PANEL_W - 24 - textRenderer.getWidth(dateLabel), y, 0xFFBFB39C);
+        }
+        if (journeyEntries.length > visible) {
+            context.drawTextWithShadow(textRenderer,
+                    Text.literal("Mostrando as " + visible + " descobertas mais recentes."),
+                    left + 22, top + 239, 0xFFBFB39C);
         }
     }
 
