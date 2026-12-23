@@ -6,6 +6,7 @@ import io.github.lukvi.verdenworld.core.Location;
 import io.github.lukvi.verdenworld.core.VerdenCalendar;
 import io.github.lukvi.verdenworld.core.WorkshopProductionPolicy;
 import io.github.lukvi.verdenworld.core.WalkableTargetResolver;
+import io.github.lukvi.verdenworld.core.RoutineCachePolicy;
 import io.github.lukvi.verdenworld.core.RoutineDestinationResolver;
 import io.github.lukvi.verdenworld.core.ResidentHomePolicy;
 import io.github.lukvi.verdenworld.core.WorldEvent;
@@ -108,7 +109,8 @@ public final class ResidentRoutineService {
 
         BlockPos result = search.get();
         cache.put(resident.getUuid(), new CachedApproach(key, dimension,
-                result == null ? null : result.toImmutable(), now + ttl));
+                result == null ? null : result.toImmutable(),
+                now + RoutineCachePolicy.cacheDuration(ttl, result != null)));
         while (cache.size() > MAX_CACHED_APPROACHES) {
             UUID eldest = cache.keySet().iterator().next();
             cache.remove(eldest);
@@ -481,7 +483,8 @@ public final class ResidentRoutineService {
             }
 
         HOME_DISCOVERY_CACHE.put(resident.getUuid(),
-                new CachedApproach("ambient_home", dimension, nearest, now + BED_CACHE_TTL));
+                new CachedApproach("ambient_home", dimension, nearest,
+                        now + RoutineCachePolicy.cacheDuration(BED_CACHE_TTL, nearest != null)));
         while (HOME_DISCOVERY_CACHE.size() > MAX_CACHED_APPROACHES) {
             UUID eldest = HOME_DISCOVERY_CACHE.keySet().iterator().next();
             HOME_DISCOVERY_CACHE.remove(eldest);
