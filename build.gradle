@@ -33,6 +33,11 @@ processResources {
     filesMatching('fabric.mod.json') { expand 'version': project.version }
 }
 
+// Os testes do projeto são executáveis Java próprios e rodam em tools/run_checks.sh.
+test {
+    failOnNoDiscoveredTests = false
+}
+
 tasks.withType(JavaCompile).configureEach { it.options.release = 21 }
 java {
     sourceCompatibility = JavaVersion.VERSION_21
