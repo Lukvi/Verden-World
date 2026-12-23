@@ -194,7 +194,7 @@ public final class VerdenPanelScreen extends Screen {
     }
 
     private void renderLife(DrawContext context) {
-        heading(context, "Vida e habilidades", "Maestria nos níveis 3, 6 e 9: +1 XP por atividade em cada marco.");
+        heading(context, "Vida e habilidades", "Ajudar moradores feridos rende XP Social · Maestria nos níveis 3, 6 e 9.");
         PlayerProgress.Skill[] skills = PlayerProgress.Skill.values();
         for (int i = 0; i < skills.length; i++) {
             SkillProgress progress = new SkillProgress(experience[i]);
