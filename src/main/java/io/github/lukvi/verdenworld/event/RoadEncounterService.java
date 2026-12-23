@@ -10,6 +10,9 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.entity.BarrelBlockEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.Heightmap;
@@ -153,6 +156,15 @@ public final class RoadEncounterService {
         world.setBlockState(roof, cloth);
         world.setBlockState(fire, Blocks.CAMPFIRE.getDefaultState());
         world.setBlockState(supplies, Blocks.BARREL.getDefaultState());
+        if (world.getBlockEntity(supplies) instanceof BarrelBlockEntity barrel) {
+            barrel.setStack(0, new ItemStack(Items.BREAD, 2 + world.random.nextInt(3)));
+            barrel.setStack(1, new ItemStack(Items.TORCH, 4 + world.random.nextInt(3)));
+            ItemStack extra = world.random.nextBoolean()
+                    ? new ItemStack(Items.COOKED_COD)
+                    : new ItemStack(Items.APPLE, 1 + world.random.nextInt(2));
+            barrel.setStack(2, extra);
+            barrel.markDirty();
+        }
         return true;
     }
 }
