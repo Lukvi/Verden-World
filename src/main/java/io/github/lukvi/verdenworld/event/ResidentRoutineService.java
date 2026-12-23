@@ -120,7 +120,7 @@ public final class ResidentRoutineService {
                 resident.getNavigation().startMovingTo(x + 0.5, y, z + 0.5, 0.65);
             }
         }
-        tickAmbientResidents(world, minuteOfDay);
+        tickAmbientResidents(world, minuteOfDay, worldDay);
         tickVillaes(world, minuteOfDay, worldDay);
         tickNagdaarPatrols(world);
     }
@@ -131,7 +131,7 @@ public final class ResidentRoutineService {
      * Horários e pontos são adaptações de gameplay; nenhum perfil recebe
      * profissão, residência ou rotina canônica por este mecanismo.
      */
-    private static void tickAmbientResidents(ServerWorld world, int minuteOfDay) {
+    private static void tickAmbientResidents(ServerWorld world, int minuteOfDay, long worldDay) {
         var terrain = VerdenWorldMod.terrain();
         Set<String> activeLocalities = new HashSet<>();
         for (var player : world.getPlayers()) {
@@ -146,6 +146,15 @@ public final class ResidentRoutineService {
         for (String localityId : activeLocalities) {
             Location location = terrain.byId.get(localityId);
             if (location == null || !world.getChunkManager().isChunkLoaded(location.x >> 4, location.z >> 4)) continue;
+            var localEvents = PlayerProgressState.get(world).worldEvents().activeOn(
+                    worldDay, location.region.toLowerCase(java.util.Locale.ROOT));
+            boolean weatherEvent = localEvents.stream()
+                    .anyMatch(event -> event.category() == WorldEvent.Category.WEATHER);
+            boolean communityEvent = localEvents.stream().anyMatch(event ->
+                    event.category() == WorldEvent.Category.COMMUNITY
+                            || event.category() == WorldEvent.Category.TRADE
+                            || event.category() == WorldEvent.Category.TRAVEL
+                            || event.category() == WorldEvent.Category.DISCOVERY);
             Box area = new Box(location.x - 112, world.getBottomY(), location.z - 112,
                     location.x + 112, world.getTopY(), location.z + 112);
             for (VerdenResidentEntity resident : world.getEntitiesByType(VerdenWorldMod.RESIDENT,
@@ -157,10 +166,15 @@ public final class ResidentRoutineService {
                 int targetX;
                 int targetZ;
 
-                if (minuteOfDay < 360 || minuteOfDay >= 1200) {
+                if (world.isThundering() || world.isRaining() || weatherEvent
+                        || minuteOfDay < 360 || minuteOfDay >= 1200) {
                     activity = DailyRoutine.Activity.REST;
                     targetX = resident.getBlockX();
                     targetZ = resident.getBlockZ();
+                } else if (communityEvent) {
+                    activity = DailyRoutine.Activity.SOCIAL;
+                    targetX = location.x + 8 + spreadX;
+                    targetZ = location.z + 14 + spreadZ;
                 } else if (traveler) {
                     activity = DailyRoutine.Activity.TRAVEL;
                     int direction = minuteOfDay < 840 ? 1 : -1;
