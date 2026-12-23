@@ -1,0 +1,313 @@
+package io.github.lukvi.verdenworld.world;
+
+import io.github.lukvi.verdenworld.core.Column;
+import io.github.lukvi.verdenworld.core.Location;
+import io.github.lukvi.verdenworld.core.Trees;
+import io.github.lukvi.verdenworld.core.VerdenTerrain;
+
+/**
+ * Primeira composição urbana de Veroogh baseada nas descrições de Prelúdio e Agouro:
+ * vale frio, portões de bronze, mármore/pedra clara, colunas, mercados e luz púrpura.
+ * O desenho exato dos quarteirões e do recinto palaciano é adaptação de gameplay.
+ */
+public final class VerooghStructures {
+    private static final int HALF_X = 330, HALF_Z = 270;
+
+    private VerooghStructures() { }
+
+    public static void render(VerdenTerrain t, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
+        Location city = t.byId.get("veroogh");
+        if (city == null || maxX < city.x - HALF_X - 12 || minX > city.x + HALF_X + 12
+                || maxZ < city.z - HALF_Z - 12 || minZ > city.z + HALF_Z + 12) return;
+
+        int palaceX = city.x + 8, palaceZ = city.z - 45;
+        outerWall(t, city.x, city.z, minX, minZ, maxX, maxZ, out);
+        mainRoads(t, city.x, city.z, palaceX, palaceZ, minX, minZ, maxX, maxZ, out);
+        marketSquare(t, city.x - 105, city.z + 90, minX, minZ, maxX, maxZ, out);
+        civicFountain(t, city.x + 112, city.z + 12, minX, minZ, maxX, maxZ, out);
+        palace(t, palaceX, palaceZ, minX, minZ, maxX, maxZ, out);
+
+        for (int gx = -2; gx <= 2; gx++) for (int gz = -2; gz <= 2; gz++) {
+            if (gx == 0 && gz == -1) continue;
+            int hash = mix(gx * 37 + 11, gz * 53 - 7);
+            int x = city.x + gx * 104 + Math.floorMod(hash, 17) - 8;
+            int z = city.z + gz * 88 + Math.floorMod(hash >>> 5, 17) - 8;
+            if (Math.abs(x - palaceX) < 85 && Math.abs(z - palaceZ) < 70) continue;
+            building(t, x, z, 13 + Math.floorMod(hash >>> 9, 7),
+                    11 + Math.floorMod(hash >>> 15, 6), 9 + Math.floorMod(hash >>> 21, 7),
+                    hash, minX, minZ, maxX, maxZ, out);
+        }
+    }
+
+    private static void outerWall(VerdenTerrain t, int cx, int cz,
+                                  int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
+        int west = cx - 305, east = cx + 305, north = cz - 235, south = cz + 235;
+        int gate = cx + 20;
+        for (int x = Math.max(minX, west); x <= Math.min(maxX, east); x++) {
+            wall(t, x, north, minX, minZ, maxX, maxZ, out);
+            if (Math.abs(x - gate) > 8) wall(t, x, south, minX, minZ, maxX, maxZ, out);
+        }
+        for (int z = Math.max(minZ, north); z <= Math.min(maxZ, south); z++) {
+            wall(t, west, z, minX, minZ, maxX, maxZ, out);
+            wall(t, east, z, minX, minZ, maxX, maxZ, out);
+        }
+        for (int x = west + 55; x < east; x += 75) {
+            tower(t, x, north, minX, minZ, maxX, maxZ, out);
+            if (Math.abs(x - gate) > 28) tower(t, x, south, minX, minZ, maxX, maxZ, out);
+        }
+        for (int z = north + 55; z < south; z += 75) {
+            tower(t, west, z, minX, minZ, maxX, maxZ, out);
+            tower(t, east, z, minX, minZ, maxX, maxZ, out);
+        }
+        gatehouse(t, gate, south, minX, minZ, maxX, maxZ, out);
+    }
+
+    private static void wall(VerdenTerrain t, int x, int z, int minX, int minZ,
+                             int maxX, int maxZ, Trees.Sink out) {
+        Column c = t.sample(x, z);
+        if (c.sea || c.hasWater()) return;
+        int base = c.surface + 1;
+        for (int y = 0; y < 8; y++) {
+            String block = y == 7 ? "minecraft:quartz_slab"
+                    : y == 0 ? "minecraft:polished_diorite" : "minecraft:quartz_bricks";
+            put(out, x, base + y, z, block, minX, minZ, maxX, maxZ);
+        }
+        if (Math.floorMod(x + z, 7) == 0)
+            put(out, x, base + 8, z, "minecraft:quartz_brick_wall", minX, minZ, maxX, maxZ);
+    }
+
+    private static void tower(VerdenTerrain t, int cx, int cz, int minX, int minZ,
+                              int maxX, int maxZ, Trees.Sink out) {
+        Column c = t.sample(cx, cz);
+        if (c.sea || c.hasWater()) return;
+        int base = c.surface + 1;
+        for (int dx = -4; dx <= 4; dx++) for (int dz = -4; dz <= 4; dz++) {
+            boolean edge = Math.abs(dx) == 4 || Math.abs(dz) == 4;
+            for (int y = 0; y <= 12; y++) {
+                if (edge || y == 12) {
+                    boolean window = edge && y >= 5 && y <= 8 && (dx == 0 || dz == 0);
+                    put(out, cx + dx, base + y, cz + dz,
+                            window ? "minecraft:light_blue_stained_glass" :
+                                    y == 12 ? "minecraft:quartz_slab" : "minecraft:quartz_bricks",
+                            minX, minZ, maxX, maxZ);
+                }
+            }
+        }
+        for (int y = 13; y <= 16; y++)
+            put(out, cx, base + y, cz, y == 16 ? "minecraft:purple_banner" : "minecraft:quartz_pillar",
+                    minX, minZ, maxX, maxZ);
+    }
+
+    private static void gatehouse(VerdenTerrain t, int cx, int z, int minX, int minZ,
+                                  int maxX, int maxZ, Trees.Sink out) {
+        for (int side : new int[]{-9, 9}) {
+            Column c = t.sample(cx + side, z);
+            if (c.sea || c.hasWater()) continue;
+            int base = c.surface + 1;
+            for (int y = 0; y <= 13; y++) {
+                put(out, cx + side, base + y, z, y == 13 ? "minecraft:quartz_slab" : "minecraft:quartz_bricks",
+                        minX, minZ, maxX, maxZ);
+                put(out, cx + side, base + y, z - 1, "minecraft:quartz_bricks", minX, minZ, maxX, maxZ);
+            }
+            put(out, cx + side, base + 14, z, "minecraft:purple_banner", minX, minZ, maxX, maxZ);
+        }
+        Column c = t.sample(cx, z);
+        if (c.sea || c.hasWater()) return;
+        int base = c.surface + 1;
+        for (int dx = -8; dx <= 8; dx++) {
+            put(out, cx + dx, base + 11, z, "minecraft:waxed_cut_copper", minX, minZ, maxX, maxZ);
+            if (Math.abs(dx) >= 6) put(out, cx + dx, base + 10, z, "minecraft:chiseled_quartz_block", minX, minZ, maxX, maxZ);
+        }
+        // Portões de bronze: painéis metálicos ladeados por colunas claras.
+        for (int dx = -5; dx <= 5; dx++) for (int y = 1; y <= 6; y++)
+            if (Math.abs(dx) >= 4 || y == 1 || y == 6)
+                put(out, cx + dx, base + y, z, "minecraft:waxed_cut_copper", minX, minZ, maxX, maxZ);
+    }
+
+    private static void mainRoads(VerdenTerrain t, int cx, int cz, int px, int pz,
+                                  int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
+        road(t, cx + 20, cz + 235, px, pz + 85, 8, minX, minZ, maxX, maxZ, out);
+        road(t, cx - 290, cz + 20, cx + 290, cz + 20, 6, minX, minZ, maxX, maxZ, out);
+        road(t, cx - 260, cz - 120, cx + 260, cz - 120, 5, minX, minZ, maxX, maxZ, out);
+        road(t, cx - 170, cz - 210, cx + 170, cz - 210, 5, minX, minZ, maxX, maxZ, out);
+        for (int z = cz + 185; z >= cz - 195; z -= 38) {
+            lamp(t, cx - 18, z, minX, minZ, maxX, maxZ, out);
+            lamp(t, cx + 58, z, minX, minZ, maxX, maxZ, out);
+        }
+    }
+
+    private static void road(VerdenTerrain t, int x1, int z1, int x2, int z2, int width,
+                             int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
+        int steps = Math.max(Math.abs(x2 - x1), Math.abs(z2 - z1));
+        for (int i = 0; i <= steps; i++) {
+            int x = x1 + (x2 - x1) * i / Math.max(1, steps);
+            int z = z1 + (z2 - z1) * i / Math.max(1, steps);
+            for (int side = -width / 2; side <= width / 2; side++) {
+                int px = x + (x1 == x2 ? side : 0);
+                int pz = z + (z1 == z2 ? side : 0);
+                Column c = t.sample(px, pz);
+                if (!c.sea && !c.hasWater())
+                    put(out, px, c.surface + 1, pz,
+                            Math.floorMod(px + pz, 13) == 0 ? "minecraft:polished_diorite" : "minecraft:smooth_quartz",
+                            minX, minZ, maxX, maxZ);
+            }
+        }
+    }
+
+    private static void palace(VerdenTerrain t, int cx, int cz, int minX, int minZ,
+                               int maxX, int maxZ, Trees.Sink out) {
+        Column c = t.sample(cx, cz);
+        if (c.sea || c.hasWater()) return;
+        int base = c.surface + 1, hx = 48, hz = 36;
+        for (int x = Math.max(minX, cx - hx); x <= Math.min(maxX, cx + hx); x++)
+            for (int z = Math.max(minZ, cz - hz); z <= Math.min(maxZ, cz + hz); z++) {
+                boolean edge = x == cx - hx || x == cx + hx || z == cz - hz || z == cz + hz;
+                put(out, x, base, z, "minecraft:quartz_bricks", minX, minZ, maxX, maxZ);
+                if (edge) for (int y = 1; y <= 15; y++) {
+                    boolean archWindow = y >= 6 && y <= 11 && Math.floorMod(x - cx, 12) >= 3
+                            && Math.floorMod(x - cx, 12) <= 8 && (z == cz - hz || z == cz + hz);
+                    put(out, x, base + y, z, archWindow ? "minecraft:light_blue_stained_glass"
+                            : y == 15 ? "minecraft:chiseled_quartz_block" : "minecraft:quartz_bricks",
+                            minX, minZ, maxX, maxZ);
+                }
+                if (edge) put(out, x, base + 16, z, "minecraft:quartz_slab", minX, minZ, maxX, maxZ);
+            }
+
+        // Torres altas nos quatro cantos do palácio e uma torre central de referência.
+        for (int sx : new int[]{-1, 1}) for (int sz : new int[]{-1, 1})
+            palaceTower(t, cx + sx * 40, cz + sz * 29, base, minX, minZ, maxX, maxZ, out);
+        palaceTower(t, cx, cz, base + 7, minX, minZ, maxX, maxZ, out);
+
+        // Colunas da fachada, varandas e estandartes púrpura.
+        for (int x = cx - 30; x <= cx + 30; x += 15) {
+            for (int y = 1; y <= 13; y++)
+                put(out, x, base + y, cz + hz + 1, "minecraft:quartz_pillar", minX, minZ, maxX, maxZ);
+            put(out, x, base + 14, cz + hz + 1, "minecraft:quartz_slab", minX, minZ, maxX, maxZ);
+            put(out, x, base + 9, cz + hz + 2, "minecraft:purple_banner", minX, minZ, maxX, maxZ);
+        }
+        for (int x = cx - 34; x <= cx + 34; x++)
+            put(out, x, base + 4, cz + hz + 3, "minecraft:quartz_slab", minX, minZ, maxX, maxZ);
+        for (int x : new int[]{cx - 20, cx + 20}) {
+            put(out, x, base + 1, cz + hz + 4, "minecraft:quartz_stairs", minX, minZ, maxX, maxZ);
+            put(out, x, base + 2, cz + hz + 4, "minecraft:quartz_stairs", minX, minZ, maxX, maxZ);
+        }
+    }
+
+    private static void palaceTower(VerdenTerrain t, int cx, int cz, int base, int minX, int minZ,
+                                    int maxX, int maxZ, Trees.Sink out) {
+        for (int dx = -7; dx <= 7; dx++) for (int dz = -7; dz <= 7; dz++) {
+            boolean edge = Math.abs(dx) == 7 || Math.abs(dz) == 7;
+            for (int y = 0; y <= 25; y++) {
+                if (edge || y == 25) {
+                    boolean window = edge && y >= 9 && y <= 16 && (dx == 0 || dz == 0);
+                    put(out, cx + dx, base + y, cz + dz,
+                            window ? "minecraft:light_blue_stained_glass" :
+                                    y == 25 ? "minecraft:quartz_slab" : "minecraft:quartz_bricks",
+                            minX, minZ, maxX, maxZ);
+                }
+            }
+        }
+        for (int y = 26; y <= 30; y++)
+            put(out, cx, base + y, cz, y == 30 ? "minecraft:purple_banner" : "minecraft:quartz_pillar",
+                    minX, minZ, maxX, maxZ);
+    }
+
+    private static void marketSquare(VerdenTerrain t, int cx, int cz, int minX, int minZ,
+                                     int maxX, int maxZ, Trees.Sink out) {
+        Column c = t.sample(cx, cz);
+        if (c.sea || c.hasWater()) return;
+        int base = c.surface + 1;
+        for (int dx = -28; dx <= 28; dx++) for (int dz = -22; dz <= 22; dz++)
+            put(out, cx + dx, base, cz + dz, "minecraft:polished_diorite", minX, minZ, maxX, maxZ);
+        for (int i = -2; i <= 2; i++) {
+            int sx = cx + i * 12;
+            for (int dx = -5; dx <= 5; dx++) for (int dz = -4; dz <= 4; dz++) {
+                put(out, sx + dx, base + 1, cz + dz, "minecraft:oak_planks", minX, minZ, maxX, maxZ);
+                for (int y = 1; y <= 4; y++)
+                    put(out, sx + dx, base + y + 1, cz + dz,
+                            y == 4 ? (i % 2 == 0 ? "minecraft:purple_wool" : "minecraft:white_wool")
+                                    : "minecraft:air", minX, minZ, maxX, maxZ);
+            }
+            for (int x : new int[]{sx - 5, sx + 5})
+                for (int z : new int[]{cz - 4, cz + 4})
+                    for (int y = 1; y <= 4; y++)
+                        put(out, x, base + y, z, "minecraft:spruce_fence", minX, minZ, maxX, maxZ);
+        }
+    }
+
+    private static void civicFountain(VerdenTerrain t, int cx, int cz, int minX, int minZ,
+                                      int maxX, int maxZ, Trees.Sink out) {
+        Column c = t.sample(cx, cz);
+        if (c.sea || c.hasWater()) return;
+        int base = c.surface + 1;
+        for (int dx = -7; dx <= 7; dx++) for (int dz = -7; dz <= 7; dz++) {
+            boolean rim = Math.abs(dx) == 7 || Math.abs(dz) == 7;
+            put(out, cx + dx, base, cz + dz, rim ? "minecraft:quartz_bricks" : "minecraft:polished_diorite",
+                    minX, minZ, maxX, maxZ);
+        }
+        for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) {
+            boolean edge = Math.abs(dx) == 3 || Math.abs(dz) == 3;
+            put(out, cx + dx, base + 1, cz + dz, edge ? "minecraft:quartz_block" : "minecraft:water",
+                    minX, minZ, maxX, maxZ);
+        }
+        put(out, cx, base + 2, cz, "minecraft:quartz_pillar", minX, minZ, maxX, maxZ);
+        put(out, cx, base + 3, cz, "minecraft:water", minX, minZ, maxX, maxZ);
+        for (int dx : new int[]{-5, 5}) for (int dz : new int[]{-5, 5})
+            put(out, cx + dx, base + 2, cz + dz, "minecraft:lantern", minX, minZ, maxX, maxZ);
+    }
+
+    private static void lamp(VerdenTerrain t, int x, int z, int minX, int minZ,
+                             int maxX, int maxZ, Trees.Sink out) {
+        Column c = t.sample(x, z);
+        if (c.sea || c.hasWater()) return;
+        int y = c.surface + 1;
+        put(out, x, y, z, "minecraft:quartz_pillar", minX, minZ, maxX, maxZ);
+        put(out, x, y + 1, z, "minecraft:purple_candle", minX, minZ, maxX, maxZ);
+        put(out, x, y + 2, z, "minecraft:lantern", minX, minZ, maxX, maxZ);
+    }
+
+    private static void building(VerdenTerrain t, int cx, int cz, int w, int d, int height, int hash,
+                                 int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
+        Column c = t.sample(cx, cz);
+        if (c.sea || c.hasWater() || c.beach) return;
+        int base = c.surface + 1, x0 = cx - w / 2, x1 = x0 + w - 1, z0 = cz - d / 2, z1 = z0 + d - 1;
+        String[] walls = {"minecraft:quartz_bricks", "minecraft:calcite", "minecraft:polished_diorite"};
+        String wall = walls[Math.floorMod(hash, walls.length)];
+        for (int x = Math.max(minX, x0); x <= Math.min(maxX, x1); x++)
+            for (int z = Math.max(minZ, z0); z <= Math.min(maxZ, z1); z++) {
+                put(out, x, base, z, "minecraft:polished_diorite", minX, minZ, maxX, maxZ);
+                boolean edge = x == x0 || x == x1 || z == z0 || z == z1;
+                if (edge) for (int y = 1; y <= height; y++) {
+                    boolean window = y >= 3 && y <= height - 2
+                            && ((z == z0 || z == z1) && Math.floorMod(x - x0, 6) >= 2
+                            && Math.floorMod(x - x0, 6) <= 3
+                            || (x == x0 || x == x1) && Math.floorMod(z - z0, 6) >= 2
+                            && Math.floorMod(z - z0, 6) <= 3);
+                    put(out, x, base + y, z, window ? "minecraft:light_blue_stained_glass_pane" : wall,
+                            minX, minZ, maxX, maxZ);
+                }
+                put(out, x, base + height + 1, z, "minecraft:quartz_slab", minX, minZ, maxX, maxZ);
+            }
+        // Balcões pequenos e suportes de colunas nas fachadas.
+        for (int x : new int[]{cx - w / 2 + 2, cx + w / 2 - 2}) {
+            put(out, x, base + 2, z1 + 1, "minecraft:quartz_slab", minX, minZ, maxX, maxZ);
+            for (int y = 1; y <= Math.min(height, 5); y++)
+                put(out, x, base + y, z1 + 1, "minecraft:quartz_pillar", minX, minZ, maxX, maxZ);
+        }
+        for (int dx : new int[]{-2, 2})
+            put(out, cx + dx, base + height + 2, cz, "minecraft:purple_banner", minX, minZ, maxX, maxZ);
+    }
+
+    private static void put(Trees.Sink out, int x, int y, int z, String id,
+                            int minX, int minZ, int maxX, int maxZ) {
+        if (x >= minX && x <= maxX && z >= minZ && z <= maxZ)
+            out.set(x, y, z, id);
+    }
+
+    private static int mix(int x, int z) {
+        int h = x * 0x45d9f3b + z * 0x119de1f3;
+        h ^= h >>> 16;
+        h *= 0x45d9f3b;
+        return h ^ (h >>> 16);
+    }
+}
