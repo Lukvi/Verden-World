@@ -45,17 +45,15 @@ public final class ShieldParryService {
 
         ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseDamage, damageTaken, blocked) -> {
             if (!blocked || !(entity instanceof ServerPlayerEntity defender)) return;
-            if (!(source.getAttacker() instanceof LivingEntity attacker) || !attacker.isAlive()) return;
+            if (!(source.getAttacker() instanceof LivingEntity attacker) || !attacker.isAlive() || source.getSource() != attacker) return;
 
             long now = defender.getServerWorld().getTime();
             Long started = BLOCK_STARTED.get(defender.getUuid());
             if (started == null || now - started > PARRY_WINDOW_TICKS) return;
 
             long previous = LAST_COUNTER.getOrDefault(defender.getUuid(), Long.MIN_VALUE / 2);
-            if (now - previous < COUNTER_COOLDOWN_TICKS) return;
+            if (now - previous < COUNTER_COOLDOWN_TICKS || attacker.squaredDistanceTo(defender) > 25.0) return;
             LAST_COUNTER.put(defender.getUuid(), now);
-
-            if (attacker.squaredDistanceTo(defender) > 25.0) return;
             Vec3d away = attacker.getPos().subtract(defender.getPos());
             if (away.lengthSquared() < 1.0E-5) away = defender.getRotationVec(1.0F).negate();
             away = away.normalize().multiply(0.82);
