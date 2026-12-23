@@ -30,7 +30,7 @@ public final class CargoCartModel {
     public static TexturedModelData getTexturedModelData() {
         ModelData data = new ModelData();
         ModelPartData root = data.getRoot();
-        ModelPartData cart = cart.addChild("cart", ModelPartBuilder.create(), ModelTransform.pivot(0.0F, 19.0F, 0.0F));
+        ModelPartData cart = root.addChild("cart", ModelPartBuilder.create(), ModelTransform.pivot(0.0F, 19.0F, 0.0F));
 
         cart.addChild("bed", ModelPartBuilder.create().uv(0, 32)
                 .cuboid(-10.0F, -5.0F, -13.0F, 20.0F, 3.0F, 26.0F),
@@ -84,7 +84,7 @@ public final class CargoCartModel {
     }
 
     private static void addWheel(ModelPartData root, String name, float x, float y, float z) {
-        cart.addChild(name, ModelPartBuilder.create().uv(64, 0)
+        root.addChild(name, ModelPartBuilder.create().uv(64, 0)
                 .cuboid(-2.0F, -4.0F, -4.0F, 4.0F, 8.0F, 8.0F),
                 ModelTransform.pivot(x, y, z));
     }
