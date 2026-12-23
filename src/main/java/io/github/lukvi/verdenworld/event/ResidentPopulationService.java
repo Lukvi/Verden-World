@@ -111,6 +111,9 @@ public final class ResidentPopulationService {
             resident.assignProfile(ResidentProfile.VILLAES_TAVERN_HOST);
             resident.assignIdentity(location.id);
             resident.refreshPositionAndAngles(x + 0.5, y, z + 0.5, 180.0F, 0.0F);
+            // A checagem de dois blocos livres não cobre toda a hitbox do NPC.
+            // Rejeita toldos, paredes e móveis que avancem sobre a entrada.
+            if (!world.isSpaceEmpty(resident)) continue;
             if (world.spawnEntity(resident)) {
                 VerdenWorldMod.LOG.info("NPC de gameplay {} criado em Villaes ({}, {}, {})",
                         ResidentProfile.VILLAES_TAVERN_HOST.displayName(), x, y, z);
