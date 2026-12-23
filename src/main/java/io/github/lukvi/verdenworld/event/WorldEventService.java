@@ -8,6 +8,7 @@ import io.github.lukvi.verdenworld.player.PlayerProgressState;
 import io.github.lukvi.verdenworld.world.VerdenCommands;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
@@ -21,7 +22,7 @@ public final class WorldEventService {
     private WorldEventService() { }
 
     public static void register() {
-        ServerTickEvents.END_WORLD_TICK.register(WorldEventService::tickAutomaticEvents);
+        ServerTickEvents.END_SERVER_TICK.register(WorldEventService::tickAutomaticEvents);
         ServerPlayNetworking.registerGlobalReceiver(WorldEventCreatePayload.ID, (payload, context) ->
                 context.server().execute(() -> create(context.player(), payload)));
     }
@@ -32,12 +33,16 @@ public final class WorldEventService {
      * São adaptações de gameplay: não criam fatos históricos nem alteram o clima.
      * A publicação é global/persistente e as notícias seguem a rede de viagem.
      */
-    private static void tickAutomaticEvents(ServerWorld world) {
-        if (world.getTime() % 24000L != 0L
+    private static void tickAutomaticEvents(MinecraftServer server) {
+        // O calendário e o estado são globais: processa o Overworld uma única vez
+        // por tick, independentemente da dimensão em que os jogadores estejam.
+        ServerWorld world = server.getOverworld();
+        long worldTick = PlayerProgressState.persistentWorldTime(world);
+        if (worldTick % VerdenCalendar.TICKS_PER_DAY != 0L
                 || !(world.getChunkManager().getChunkGenerator()
                 instanceof io.github.lukvi.verdenworld.world.VerdenChunkGenerator)) return;
 
-        long day = VerdenCalendar.atWorldTicks(world.getTime()).dayOfWorld();
+        long day = VerdenCalendar.atWorldTicks(worldTick).dayOfWorld();
         PlayerProgressState saved = PlayerProgressState.get(world);
         if (!saved.markAutomaticEventDay(day)) return;
         saved.pruneExpiredWorldEvents(day);
