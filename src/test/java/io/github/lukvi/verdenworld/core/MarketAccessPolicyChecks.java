@@ -1,0 +1,32 @@
+package io.github.lukvi.verdenworld.core;
+
+import java.util.List;
+
+public final class MarketAccessPolicyChecks {
+    public static void main(String[] args) {
+        var stalls = List.of(
+                new MarketVendorCatalog.Stall("flerin", 0, 213, 56),
+                new MarketVendorCatalog.Stall("flerin", 1, 257, 56),
+                new MarketVendorCatalog.Stall("jord", 0, -158, 111));
+
+        require(MarketAccessPolicy.isWithinStall("flerin", 213, 56, 0, 0, stalls, 12),
+                "player at a stall can trade");
+        require(MarketAccessPolicy.isWithinStall("flerin", 225, 56, 0, 0, stalls, 12),
+                "stall access radius is inclusive");
+        require(!MarketAccessPolicy.isWithinStall("flerin", 226, 56, 0, 0, stalls, 12),
+                "players outside the stall radius cannot trade");
+        require(!MarketAccessPolicy.isWithinStall("jord", 213, 56, 0, 0, stalls, 12),
+                "a stall in another city cannot grant access");
+        require(!MarketAccessPolicy.isWithinStall("unknown", 213, 56, 0, 0, stalls, 12),
+                "unknown settlements have no market access");
+        require(!MarketAccessPolicy.isWithinStall("flerin", 213, 56, 0, 0, stalls, -1),
+                "negative radius is rejected");
+        require(!MarketAccessPolicy.isWithinStall(null, 213, 56, 0, 0, stalls, 12),
+                "null settlement is safe");
+        System.out.println("MarketAccessPolicyChecks: OK");
+    }
+
+    private static void require(boolean condition, String message) {
+        if (!condition) throw new AssertionError(message);
+    }
+}
