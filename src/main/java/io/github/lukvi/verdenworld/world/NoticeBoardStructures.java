@@ -34,7 +34,7 @@ public final class NoticeBoardStructures {
     private static void place(VerdenTerrain terrain, String id, int dx, int dz,
                               int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
         Location location = terrain.byId.get(id);
-        if (location == null) return;
+        if (location == null || location.pending) return;
         int x = location.x + dx, z = location.z + dz;
         if (x < minX || x > maxX || z < minZ || z > maxZ) return;
         Column column = terrain.sample(x, z);
