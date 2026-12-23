@@ -41,13 +41,23 @@ public record ResidentProfile(
             "Ah, é você. Estava terminando um trabalho. É bom ter alguém conhecido por perto."
     );
 
+    /** Perfil neutro para figurantes gerados nas localidades; não define nome, origem ou história canônica. */
+    public static final ResidentProfile LOCAL = new ResidentProfile(
+            "local", "Habitante local", VerdenWorldMod.id("textures/entity/residents/local.png"),
+            "Sem ocupação definida", "Personalidade variável", "Assuntos cotidianos da região",
+            "Conversa de forma breve e cordial, sem afirmar fatos específicos sobre o cânone.",
+            "Olá. É bom ver gente nova por aqui.",
+            "Olá novamente. Espero que esteja aproveitando a região."
+    );
+
     private static final ResidentProfile[] STARTING_RESIDENTS = {AMALIA, TOMAS, IVO};
 
     public static ResidentProfile byId(String id) {
+        if (LOCAL.id().equals(id) || (id != null && id.startsWith("local_"))) return LOCAL;
         for (ResidentProfile profile : STARTING_RESIDENTS) {
             if (profile.id().equals(id)) return profile;
         }
-        return AMALIA;
+        return LOCAL;
     }
 
     public static ResidentProfile[] startingResidents() {
