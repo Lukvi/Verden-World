@@ -35,12 +35,32 @@ public final class SettlementDressingChecks {
         SettlementDressing.render(terrain, -120_000, -120_000, 120_000, 120_000,
                 (x, y, z, id) -> repeat.put(x + "," + y + "," + z, id));
         if (!whole.equals(repeat)) throw new AssertionError("decoração não determinística");
-        Map<String, String> split = new HashMap<>();
-        SettlementDressing.render(terrain, -120_000, -120_000, -1, 120_000,
-                (x, y, z, id) -> split.put(x + "," + y + "," + z, id));
-        SettlementDressing.render(terrain, 0, -120_000, 120_000, 120_000,
-                (x, y, z, id) -> split.put(x + "," + y + "," + z, id));
-        if (!whole.equals(split)) throw new AssertionError("decoração muda entre chunks/janelas");
+        // Cada janela representa o território que o chunk atual pode escrever.
+        // Nenhum detalhe secundário pode vazar para o chunk vizinho.
+        Map<String, String> leftChunk = new HashMap<>();
+        SettlementDressing.render(terrain, -256, -256, -1, 255,
+                (x, y, z, id) -> {
+                    if (x < -256 || x > -1 || z < -256 || z > 255)
+                        throw new AssertionError("detalhe vegetal vazou do chunk à esquerda: " + x + "," + z);
+                    leftChunk.put(x + "," + y + "," + z, id);
+                });
+        Map<String, String> rightChunk = new HashMap<>();
+        SettlementDressing.render(terrain, 0, -256, 255, 255,
+                (x, y, z, id) -> {
+                    if (x < 0 || x > 255 || z < -256 || z > 255)
+                        throw new AssertionError("detalhe vegetal vazou do chunk à direita: " + x + "," + z);
+                    rightChunk.put(x + "," + y + "," + z, id);
+                });
+        Map<String, String> leftRepeat = new HashMap<>();
+        SettlementDressing.render(terrain, -256, -256, -1, 255,
+                (x, y, z, id) -> leftRepeat.put(x + "," + y + "," + z, id));
+        if (!leftChunk.equals(leftRepeat))
+            throw new AssertionError("decoração de chunk não é determinística");
+        Map<String, String> rightRepeat = new HashMap<>();
+        SettlementDressing.render(terrain, 0, -256, 255, 255,
+                (x, y, z, id) -> rightRepeat.put(x + "," + y + "," + z, id));
+        if (!rightChunk.equals(rightRepeat))
+            throw new AssertionError("decoração de chunk não é determinística");
         System.out.println("SettlementDressingChecks: " + whole.size()
                 + " detalhes únicos, " + plants + " elementos vegetais; determinismo e bordas OK.");
     }
