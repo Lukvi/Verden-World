@@ -66,9 +66,11 @@ public final class MarketVendorService {
             for (int index = 0; index < site.vendorOffsets().length; index++) {
                 int x = location.x + site.vendorOffsets()[index][0];
                 int z = location.z + site.vendorOffsets()[index][1];
-                BlockPos probe = new BlockPos(x, location.targetY > 0 ? location.targetY : world.getBottomY(), z);
-                if (world.getPlayers().stream().noneMatch(player ->
-                        player.squaredDistanceTo(probe) <= 144.0 * 144.0)) continue;
+                if (world.getPlayers().stream().noneMatch(player -> {
+                    double dx = player.getX() - (x + 0.5);
+                    double dz = player.getZ() - (z + 0.5);
+                    return dx * dx + dz * dz <= 144.0 * 144.0;
+                })) continue;
 
                 String stallTag = "verden_market_vendor_" + site.locationId() + "_" + index;
                 Box area = new Box(x - 4, world.getBottomY(), z - 4,
