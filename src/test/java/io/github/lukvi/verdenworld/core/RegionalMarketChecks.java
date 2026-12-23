@@ -13,6 +13,11 @@ public final class RegionalMarketChecks {
         check(weather.get(0).stock() == Math.max(0, normal.get(0).stock() - 8), "mau tempo reduz estoque de trigo");
         check(weather.get(0).priceEmeralds() > normal.get(0).priceEmeralds(), "mau tempo aumenta preço");
         check(normal.equals(RegionalMarket.snapshot("Flerin", 12, List.of())), "cotação é determinística no mesmo dia");
+        var initial = normal.get(0);
+        check(RegionalMarket.withStock(initial, initial.stock() - 5).priceEmeralds()
+                == initial.priceEmeralds() + 1, "escassez causada por compras aumenta preço");
+        check(RegionalMarket.withStock(initial, initial.stock() + 5).priceEmeralds()
+                == Math.max(1, initial.priceEmeralds() - 1), "excesso causado por vendas reduz preço");
         System.out.println("RegionalMarketChecks: OK");
     }
     private static WorldEvent event(WorldEvent.Category category) {
