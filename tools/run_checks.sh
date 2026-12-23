@@ -723,7 +723,8 @@ retry = spawn.index("continue;", discard)
 success = spawn.index("boolean campBuilt = buildSmallRoadsideCamp", retry)
 finish = spawn.index("return;", success)
 assert failed < discard < retry < success < finish, "falha de spawn deve descartar a entidade e tentar outro ponto"
-assert "return;\n        }" not in spawn, "não pode haver retorno incondicional após falha de spawn"
+assert spawn.count("return;") == 1, "somente o spawn bem-sucedido pode encerrar a busca"
+assert "if (world.spawnEntity(traveler))" not in spawn, "não manter o fluxo antigo que encerra a busca após falha"
 PY
 
 # Acampamentos de estrada não podem forçar o carregamento de chunks vizinhos.
