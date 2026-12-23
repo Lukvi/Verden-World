@@ -11,6 +11,8 @@ import java.util.Set;
  */
 public final class ExplorationProgress {
     public static final int CELL_SIZE = 64;
+    /** Limite por jogador para impedir que viagens muito longas inflem indefinidamente o save. */
+    public static final int MAX_VISITED_CELLS = 65_536;
     private static final ExplorationProgress EMPTY = new ExplorationProgress(Set.of());
     private final Set<Long> visitedCells;
 
@@ -25,8 +27,15 @@ public final class ExplorationProgress {
     public static ExplorationProgress fromVisitedCells(long[] cells) {
         if (cells == null || cells.length == 0) return EMPTY;
         Set<Long> values = new HashSet<>();
-        for (long cell : cells) values.add(cell);
-        return new ExplorationProgress(values);
+        // NBT pode estar corrompido ou ter sido editado externamente: limitar e
+        // ordenar a recuperação torna o tamanho do save previsível e determinístico.
+        long[] ordered = cells.clone();
+        java.util.Arrays.sort(ordered);
+        for (long cell : ordered) {
+            values.add(cell);
+            if (values.size() >= MAX_VISITED_CELLS) break;
+        }
+        return values.isEmpty() ? EMPTY : new ExplorationProgress(values);
     }
 
     public boolean hasVisited(int blockX, int blockZ) {
@@ -36,7 +45,7 @@ public final class ExplorationProgress {
     /** Retorna o mesmo objeto se a área já foi descoberta. */
     public ExplorationProgress discovering(int blockX, int blockZ) {
         long key = cellKey(blockX, blockZ);
-        if (visitedCells.contains(key)) return this;
+        if (visitedCells.contains(key) || visitedCells.size() >= MAX_VISITED_CELLS) return this;
         Set<Long> next = new HashSet<>(visitedCells);
         next.add(key);
         return new ExplorationProgress(next);
