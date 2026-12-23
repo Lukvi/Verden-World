@@ -131,7 +131,7 @@ public final class VillaesStructures {
         for(int x=-8;x<=8;x++)for(int z=-8;z<=8;z++){
             int px=cx+x,pz=cz+z;if(px<minX||px>maxX||pz<minZ||pz>maxZ)continue;
             t.sample(px,pz,c);if(c.sea||c.hasWater()||c.river)continue;
-            put(out,px,c.surface+1,px==cx||pz==cz?"minecraft:cobblestone":"minecraft:gravel",minX,minZ,maxX,maxZ);
+            put(out,px,c.surface+1,pz,px==cx||pz==cz?"minecraft:cobblestone":"minecraft:gravel",minX,minZ,maxX,maxZ);
         }
     }
     private static void pier(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
