@@ -16,6 +16,8 @@ import io.github.lukvi.verdenworld.event.ResidentWorkshopService;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.entity.mob.HostileEntity;
+import net.minecraft.entity.LivingEntity;
+import io.github.lukvi.verdenworld.entity.VerdenLycanthropeEntity;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
@@ -366,12 +368,14 @@ public final class ResidentRoutineService {
                         && "nagdaar_patrol".equals(candidate.getProfileId()))) {
             // A patrulha interrompe o percurso quando identifica uma ameaça
             // próxima. O aviso é local e temporariamente limitado por mundo.
-            HostileEntity threat = world.getEntitiesByClass(HostileEntity.class,
+            LivingEntity threat = world.getEntitiesByClass(LivingEntity.class,
                     guard.getBoundingBox().expand(18.0),
-                    hostile -> hostile.isAlive() && !hostile.isRemoved()
-                            && guard.canSee(hostile)
+                    candidate -> (candidate instanceof HostileEntity
+                            || candidate instanceof VerdenLycanthropeEntity)
+                            && candidate.isAlive() && !candidate.isRemoved()
+                            && guard.canSee(candidate)
                             && io.github.lukvi.verdenworld.core.PatrolThreatPolicy.isWithinAlertRadius(
-                                    guard.squaredDistanceTo(hostile), 18.0))
+                                    guard.squaredDistanceTo(candidate), 18.0))
                     .stream().min(java.util.Comparator.comparingDouble(guard::squaredDistanceTo))
                     .orElse(null);
             if (threat != null) {
