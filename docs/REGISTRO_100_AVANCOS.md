@@ -145,3 +145,5 @@ Este registro contabiliza entregas funcionais, recursos, integrações e verific
 116. A licantropia só registra infecção em jogadores e aldeões elegíveis; animais e outros mobs sem transformação implementada não ocupam o estado persistente.
 117. A patrulha de Nagdaar detecta criaturas hostis próximas, interrompe temporariamente a ronda e alerta jogadores próximos com sinal sonoro/visual e mensagem localizada.
 118. Alertas da patrulha usam recarga por mundo para evitar repetição e sobreposição de avisos.
+
+119. A percepção da patrulha de Nagdaar exige linha de visão e raio esférico de 18 blocos; os testes rejeitam falsos positivos nos cantos da consulta cúbica.
