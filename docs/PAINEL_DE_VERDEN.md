@@ -29,3 +29,12 @@ Os pedidos são uma primeira base de tarefas da comunidade, não um sistema de p
 Ao interagir com um aldeão, o jogador registra o primeiro encontro e recebe a experiência social inicial. Voltar a conversar com o mesmo morador em dias diferentes do mundo aumenta a afinidade em um ponto por dia; interações repetidas no mesmo dia não acumulam pontos. Os vínculos são individuais por jogador e persistem no mundo, incluindo o nome personalizado do aldeão (ou sua posição como identificação, quando ele não tem nome), a afinidade e o último dia de interação.
 
 Faixas exibidas no painel: Conhecido (1–2), Amigo (3–6), Próximo (7–13) e Confidente (14+). A aba Pessoa mostra os quatro moradores com maior afinidade. Presentes, missões pessoais e diálogos ainda não fazem parte desta primeira versão.
+
+
+## Habitantes com aparência de jogadores
+
+Flerin recebe três moradores iniciais persistentes: **Amália**, **Tomás** e **Ivo**. Eles usam uma entidade própria baseada na IA social e na navegação de aldeões, mas são renderizados com o modelo humanoide de jogador do Minecraft e skins individuais em formato 64×64. Os nomes e perfis permanecem associados à entidade quando o mundo é salvo e carregado.
+
+Cada perfil mantém dados separados da aparência: ocupação, temperamento, interesses e estilo de conversa. Isso cria uma base para rotinas, preferências, diálogos ramificados, memória por jogador e relações pessoais. A afinidade atual continua sendo individual por jogador e reaproveita o registro persistente da aba Pessoa.
+
+Os três perfis e suas ocupações são conteúdo inicial de gameplay, não afirmações sobre personagens do cânone literário. A primeira implementação ainda usa a navegação, agenda e interação vanilla de aldeões; diálogos próprios, animações exclusivas, roupas por estação e rotinas personalizadas serão desenvolvidos depois. O modelo atual usa a silhueta clássica de jogador; suporte a braços slim pode ser acrescentado como variação de perfil.
