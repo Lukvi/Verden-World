@@ -1,7 +1,6 @@
 package io.github.lukvi.verdenworld.event;
 
 import io.github.lukvi.verdenworld.VerdenWorldMod;
-import io.github.lukvi.verdenworld.core.Location;
 import io.github.lukvi.verdenworld.core.WorldEvent;
 import io.github.lukvi.verdenworld.network.WorldEventCreatePayload;
 import io.github.lukvi.verdenworld.player.PlayerProgressState;
@@ -47,7 +46,7 @@ public final class WorldEventService {
             VerdenCommands.sendPanel(player);
             return;
         }
-        if (startDay < 1 || duration < 1 || duration > 3650) {
+        if (startDay < 1 || duration < 1 || duration > 3650 || startDay > Long.MAX_VALUE - duration) {
             player.sendMessage(Text.literal("O dia deve ser positivo e a duração deve ficar entre 1 e 3650 dias."), true);
             VerdenCommands.sendPanel(player);
             return;
