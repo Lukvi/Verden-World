@@ -14,7 +14,7 @@ public final class WalkableTargetResolver {
         int bestDistance = Integer.MAX_VALUE;
         for (int dx = -radius; dx <= radius; dx++) for (int dz = -radius; dz <= radius; dz++) {
             int distance = dx * dx + dz * dz;
-            if (distance > bestDistance || distance > radius * radius) continue;
+            if (distance >= bestDistance || distance > radius * radius) continue;
             int x = targetX + dx, z = targetZ + dz;
             if (!isWalkable.test(x, z)) continue;
             best = new Offset(x, z, distance);
