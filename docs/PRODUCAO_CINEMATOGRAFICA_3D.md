@@ -140,3 +140,7 @@ Já foram adicionados ao repositório:
 O primeiro teste de renderização poderá ser feito com `/summon verden_world:lys_cinematic` em um mundo com o mod instalado. Esse comando serve apenas como teste técnico; a entidade ainda não foi ligada ao palco da cutscene.
 
 **O autor não precisa instalar Blockbench ou Blender.** Essas ferramentas são opcionais para inspeção/edição, não requisitos para continuar o desenvolvimento. O desenvolvimento dos assets, exportação e integração é responsabilidade do projeto.
+
+## Compatibilidade de build
+
+GeckoLib 4.9.6 para Fabric 1.21.1 foi publicado com metadados do Fabric Loom 1.19.6. O build antigo usava Loom 1.7.4 e falhou durante a configuração do Minecraft por incompatibilidade de versão. O projeto foi atualizado para Fabric Loom 1.19.6 e o workflow para Gradle 9.9.3. A validação do novo build ainda está pendente; não considerar resolvido até o CI concluir.
