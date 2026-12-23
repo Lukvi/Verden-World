@@ -78,38 +78,58 @@ public final class StructurePreview {
         System.out.println(id+": "+voxels.size()+" colunas arquitetônicas; "+size+"x"+size);
     }
     private static void renderReliefOverview(VerdenTerrain t,Path out)throws Exception {
-        // Visão continental em 800 m/pixel: evidencia cadeias, planaltos, vales e costas.
+        // Visão continental em 800 m/pixel. Cada pixel agrega uma janela 3x3
+        // para reduzir aliasing do ruído local e revelar o relevo regional.
         int w=(t.width+1)/2,h=(t.height+1)/2;
-        BufferedImage img=new BufferedImage(w,h,BufferedImage.TYPE_INT_RGB);
+        int[][] heights=new int[h][w];
+        boolean[][] water=new boolean[h][w];
         Column c=new Column();
+        int[] offsets={-240,0,240};
         for(int py=0;py<h;py++) for(int px=0;px<w;px++) {
-            int mapX=px*2,mapY=py*2;
-            int x=(int)Math.round((mapX+0.5-t.ox)*t.bpp);
-            int z=(int)Math.round((mapY+0.5-t.oy)*t.bpp);
+            int x=(int)Math.round((px*2+0.5-t.ox)*t.bpp);
+            int z=(int)Math.round((py*2+0.5-t.oy)*t.bpp);
             t.sample(x,z,c);
-            int rgb;
-            if(c.hasWater()||c.sea) {
-                int depth=Math.max(0,63-c.surface);
-                rgb=depth>35?0x173e61:depth>15?0x245b80:0x397fae;
-            } else if(c.surface<69) rgb=0xc6b17a;
-            else if(c.surface<95) rgb=0x7eaa68;
-            else if(c.surface<125) rgb=0x65945d;
-            else if(c.surface<155) rgb=0x8a9a69;
-            else if(c.surface<190) rgb=0x9a9b91;
-            else if(c.surface<225) rgb=0xb5b8b4;
-            else rgb=0xe1e6e8;
-            if(!c.sea && !c.hasWater()) {
-                int west=t.sample(x-800,z).surface, east=t.sample(x+800,z).surface;
-                int north=t.sample(x,z-800).surface, south=t.sample(x,z+800).surface;
-                double dx=(east-west)/1600.0, dz=(south-north)/1600.0;
-                double light=hillshade(dx,dz,0.58,0.64,0.50);
-                img.setRGB(px,py,shade(rgb,light));
-            } else {
-                img.setRGB(px,py,rgb);
+            water[py][px]=c.sea||c.hasWater();
+            int sum=0,count=0;
+            for(int dx:offsets) for(int dz:offsets) {
+                Column q=t.sample(x+dx,z+dz);
+                sum+=q.surface; count++;
             }
+            heights[py][px]=Math.round((float)sum/count);
+        }
+        BufferedImage img=new BufferedImage(w,h,BufferedImage.TYPE_INT_RGB);
+        for(int py=0;py<h;py++) for(int px=0;px<w;px++) {
+            int elevation=heights[py][px], rgb;
+            if(water[py][px]) {
+                int depth=Math.max(0,63-elevation);
+                rgb=depth>35?0x173e61:depth>15?0x245b80:0x397fae;
+            } else {
+                rgb=hypsometricColor(elevation);
+                int west=heights[py][Math.max(0,px-1)], east=heights[py][Math.min(w-1,px+1)];
+                int north=heights[Math.max(0,py-1)][px], south=heights[Math.min(h-1,py+1)][px];
+                double dx=(east-west)/1600.0, dz=(south-north)/1600.0;
+                rgb=shade(rgb,hillshade(dx,dz,0.58,0.64,0.50));
+            }
+            img.setRGB(px,py,rgb);
         }
         ImageIO.write(img,"png",out.resolve("verden-relief-overview.png").toFile());
-        System.out.println("verden-relief-overview: "+w+"x"+h+" a 800 m/pixel");
+        System.out.println("verden-relief-overview: "+w+"x"+h+" a 800 m/pixel (amostragem 3x3)");
+    }
+    private static int hypsometricColor(int y) {
+        if(y<68)return 0xd8c58f;
+        if(y<85)return blend(0x9fba78,0x78a968,(y-68)/17.0);
+        if(y<115)return blend(0x78a968,0x638e58,(y-85)/30.0);
+        if(y<150)return blend(0x638e58,0x82936a,(y-115)/35.0);
+        if(y<185)return blend(0x82936a,0x92958c,(y-150)/35.0);
+        if(y<220)return blend(0x92958c,0xb7bbb7,(y-185)/35.0);
+        return blend(0xb7bbb7,0xe7ecee,Math.min(1.0,(y-220)/65.0));
+    }
+    private static int blend(int a,int b,double t) {
+        t=Math.max(0,Math.min(1,t));
+        int r=(int)(((a>>16)&255)*(1-t)+((b>>16)&255)*t);
+        int g=(int)(((a>>8)&255)*(1-t)+((b>>8)&255)*t);
+        int bl=(int)((a&255)*(1-t)+(b&255)*t);
+        return (r<<16)|(g<<8)|bl;
     }
     /**
      * Hillshade com luz direcional fixa do noroeste. A normal do terreno é
