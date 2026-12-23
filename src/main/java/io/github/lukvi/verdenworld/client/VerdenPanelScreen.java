@@ -405,7 +405,7 @@ public final class VerdenPanelScreen extends Screen {
                 left + 22, top + 112, 0xFFFFE4AD);
         context.drawTextWithShadow(textRenderer, Text.literal("Base: tigela + carne assada + cenoura + batata"),
                 left + 22, top + 130, 0xFFF0E5CE);
-        context.drawTextWithShadow(textRenderer, Text.literal("Variações: bovina, frango ou coelho (carne cozida)."),
+        context.drawTextWithShadow(textRenderer, Text.literal("Variações: bovina, porco, frango, coelho, carneiro, salmão ou legumes."),
                 left + 22, top + 148, 0xFFF0E5CE);
         context.drawTextWithShadow(textRenderer, Text.literal("Receitas de gameplay · preparo na bancada de trabalho"),
                 left + 22, top + 166, 0xFFBFB39C);
