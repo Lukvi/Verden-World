@@ -2,12 +2,15 @@ package io.github.lukvi.verdenworld.world;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.LongArgumentType;
 import io.github.lukvi.verdenworld.VerdenWorldMod;
 import io.github.lukvi.verdenworld.core.Column;
 import io.github.lukvi.verdenworld.core.Location;
 import io.github.lukvi.verdenworld.core.PlayerProgress;
 import io.github.lukvi.verdenworld.core.VerdenCalendar;
 import io.github.lukvi.verdenworld.core.VerdenTerrain;
+import io.github.lukvi.verdenworld.core.WorldEvent;
 import io.github.lukvi.verdenworld.event.CommunityRequestService;
 import io.github.lukvi.verdenworld.network.VerdenPanelPayload;
 import io.github.lukvi.verdenworld.player.PlayerProgressState;
@@ -25,12 +28,72 @@ public final class VerdenCommands {
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
         dispatcher.register(CommandManager.literal("verden")
                 .executes(context -> openPanel(context.getSource()))
+                .then(CommandManager.literal("eventos").executes(context -> showEvents(context.getSource())))
+                .then(CommandManager.literal("evento").requires(source -> source.hasPermissionLevel(2))
+                        .then(CommandManager.literal("adicionar")
+                                .then(CommandManager.argument("id", StringArgumentType.word())
+                                        .then(CommandManager.argument("regiao", StringArgumentType.word())
+                                                .then(CommandManager.argument("dia", LongArgumentType.longArg(1))
+                                                        .then(CommandManager.argument("duracao", IntegerArgumentType.integer(1, 3650))
+                                                                .then(CommandManager.argument("titulo", StringArgumentType.greedyString())
+                                                                        .executes(context -> addWorldEvent(context.getSource(),
+                                                                                StringArgumentType.getString(context, "id"),
+                                                                                StringArgumentType.getString(context, "regiao"),
+                                                                                LongArgumentType.getLong(context, "dia"),
+                                                                                IntegerArgumentType.getInteger(context, "duracao"),
+                                                                                StringArgumentType.getString(context, "titulo")))))))))
                 .then(CommandManager.literal("tp").requires(source -> source.hasPermissionLevel(2))
                         .then(CommandManager.argument("local", StringArgumentType.word())
                                 .suggests((context, builder) -> CommandSource.suggestMatching(
                                         VerdenWorldMod.terrain().byId.keySet(), builder))
                                 .executes(context -> teleport(context.getSource(),
                                         StringArgumentType.getString(context, "local"))))));
+    }
+
+    private static int showEvents(ServerCommandSource source) {
+        try {
+            ServerPlayerEntity player = source.getPlayerOrThrow();
+            PlayerProgressState saved = PlayerProgressState.get(player.getServerWorld());
+            VerdenCalendar.Date date = VerdenCalendar.atWorldTicks(player.getServerWorld().getTime());
+            Location nearest = VerdenWorldMod.terrain().nearestLocation(player.getBlockX(), player.getBlockZ());
+            String region = nearest.region;
+            var events = saved.worldEvents().upcomingFrom(date.dayOfWorld(), region, 8);
+            source.sendFeedback(() -> Text.literal("Acontecimentos em " + nearest.name + " (" + region + "):"), false);
+            if (events.isEmpty()) {
+                source.sendFeedback(() -> Text.literal("Nenhum acontecimento anunciado para esta região."), false);
+                return 1;
+            }
+            for (WorldEvent event : events) {
+                String status = event.phaseOn(date.dayOfWorld()) == WorldEvent.Phase.ACTIVE
+                        ? "Em andamento" : "A partir do dia " + event.startDay();
+                source.sendFeedback(() -> Text.literal("• " + event.title() + " — " + status
+                        + " (" + event.durationDays() + " dias)"), false);
+            }
+            return events.size();
+        } catch (Exception exception) {
+            source.sendError(Text.literal("Este comando precisa ser usado por um jogador."));
+            return 0;
+        }
+    }
+
+    private static int addWorldEvent(ServerCommandSource source, String id, String region,
+                                     long startDay, int duration, String title) {
+        try {
+            WorldEvent event = new WorldEvent(id, title, title, region,
+                    WorldEvent.Category.WORLD_NOTICE, WorldEvent.Origin.GAMEPLAY_ADAPTATION,
+                    "Criado por administrador do mundo", startDay, duration);
+            boolean added = PlayerProgressState.get(source.getWorld()).addWorldEvent(event);
+            if (!added) {
+                source.sendError(Text.literal("Já existe um acontecimento com o ID '" + id + "'."));
+                return 0;
+            }
+            source.sendFeedback(() -> Text.literal("Acontecimento '" + title + "' registrado para "
+                    + region + ", dia " + startDay + "."), true);
+            return 1;
+        } catch (IllegalArgumentException exception) {
+            source.sendError(Text.literal("Dados inválidos: " + exception.getMessage()));
+            return 0;
+        }
     }
 
     private static int openPanel(ServerCommandSource source) {
