@@ -18,7 +18,7 @@ public final class WorkshopProductionPolicy {
             new Recipe("tomas", "minecraft:composter", "minecraft:wheat_seeds", 4,
                     "minecraft:bone_meal", 1, 1200),
             new Recipe("ivo", "minecraft:crafting_table", "minecraft:oak_log", 1,
-                    "minecraft:oak_planks", 4, 1200),
+                    "minecraft:oak_planks", 4, 1200)
     );
 
     private WorkshopProductionPolicy() { }
