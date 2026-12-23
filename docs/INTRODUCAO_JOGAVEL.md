@@ -38,3 +38,17 @@ A personalidade de Lys é gentil. A conversa mistura leveza, humor discreto e se
 - Pacote de áudio original com música por ato e efeitos ambientais.
 - Configurações de acessibilidade para velocidade de texto, legendas e reduzir flashes.
 - Pré-visualização do avatar e atalho para abrir as opções de skin do Minecraft.
+
+## Migração planejada para a produção 3D
+
+A versão 2D permanece como fallback até que a sequência 3D esteja integrada e validada em cliente. A nova produção será renderizada em tempo real no Minecraft, não será um vídeo pré-renderizado.
+
+- Modelos de personagens e animações: GeckoLib; arquivos editáveis de origem em Blockbench.
+- Câmera: controlador cinematográfico próprio, com trilhas de keyframes, cortes, easing, foco e alternância entre planos gerais, médios e close-ups.
+- Cenários: sets 3D montados em área de cena isolada, com carregamento e limpeza controlados; nenhum jogador ou construção do mundo normal deve ser afetado.
+- Áudio: trilhas e efeitos em OGG, falas em arquivos separados por personagem/linha, legendas sincronizadas e mixagem configurável. Voz ainda não escolhida.
+- A cena deve continuar individual por jogador em multiplayer; pular, reconectar e concluir não pode interferir nos demais.
+- Acessibilidade mantida: opção de reduzir flashes, legendas, controle de volume e possibilidade de pular.
+- A aparência da Lys terá um conceito original para esta adaptação. O conceito não estabelece nem altera o cânone de *Prelúdio* e *Agouro*.
+
+O plano técnico e a lista de arquivos estão em [Produção cinematográfica 3D](PRODUCAO_CINEMATOGRAFICA_3D.md) e [Assets cinematográficos](ASSETS_CINEMATICOS.md).
