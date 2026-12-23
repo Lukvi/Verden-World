@@ -84,6 +84,10 @@ public final class CanonStructureChecks {
                 "A Câmara de Flerin precisa conservar a composição arquitetônica do salão");
         check(flerin.getOrDefault("minecraft:chiseled_sandstone", 0) > 0,
                 "A Câmara de Flerin precisa de colunas e relevos esculpidos");
+        check(flerin.getOrDefault("minecraft:cobblestone", 0) > 100,
+                "Lóros precisa manter vielas estreitas de paralelepípedos");
+        check(flerin.getOrDefault("minecraft:mossy_cobblestone", 0) > 20,
+                "Lóros precisa da praça antiga com fonte e pedra envelhecida");
 
         Map<String, Integer> rodi = new HashMap<>();
         Location canalCity = terrain.byId.get("rodi");
