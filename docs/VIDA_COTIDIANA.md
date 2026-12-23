@@ -12,7 +12,7 @@ O jogador chega a Verden como uma pessoa comum, sem dinheiro, propriedade ou pro
 - Experiência persistida por jogador no arquivo de dados do mundo.
 - Níveis derivados da experiência, sem armazenar estado redundante.
 - Colher uma cultura vanilla madura concede experiência de agricultura (3 XP); quebrar mudas, colher no Criativo ou jogar fora do mundo Verden não concede progresso.
-- Comando `/verden habilidades` consulta nível, XP acumulado e XP restante para o próximo nível.
+- O painel único `/verden` apresenta o progresso das atividades e dos ofícios.
 - Testes puros para progressão, independência entre habilidades, XP negativo e overflow.
 
 ## Limites intencionais
@@ -137,6 +137,7 @@ A aba **Ofícios** agora exibe nível e experiência individual para os dez ofí
 Nesta primeira integração, ações já ligadas de forma segura ao mundo concedem progresso:
 - Cortar troncos concede experiência de Lenhador.
 - Minerar blocos de minério concede experiência de Minerador.
+- Abater coelhos concede 10 XP de Caçador e abater lobos não domesticados concede 30 XP, conforme os valores de XP do catálogo `PROF_FONTES`; lobos domesticados não contam.
 
 Os valores de XP por ação e a curva de níveis são parâmetros provisórios de gameplay do mod; não são apresentados como regras do RPG. Os demais ofícios permanecem visíveis, mas ainda não recebem XP até que suas ações, materiais e estações sejam integrados corretamente. Em particular, não atribuir XP de Caçador a abates vanilla nem XP de Pescador a qualquer captura sem cruzar espécies e regras com o catálogo.
 
@@ -173,3 +174,12 @@ A visão de longo prazo para o mod inclui dois sistemas conectados à simulaçã
 5. Persistência e interface integradas ao painel único `/verden`.
 
 Esses sistemas são metas futuras. Os valores de honra, reputação, preços, penas e regras locais precisam de definição própria e, quando aplicável, validação no material canônico de Verden.
+
+
+### Integração inicial da caça
+
+A primeira ligação do ofício Caçador usa apenas duas fontes identificadas nominalmente no catálogo do VerdenSite:
+- Coelho: 10 XP.
+- Lobo: 30 XP.
+
+No Minecraft, coelhos e lobos não domesticados são usados como correspondências técnicas para essas fontes. O evento não cria drops novos nem concede XP por matar outras criaturas. Essa correspondência de entidades é uma adaptação para o jogo; os valores de XP vêm do catálogo. A caça de outras espécies aguardará entidades e fontes adequadas no mundo de Verden.
