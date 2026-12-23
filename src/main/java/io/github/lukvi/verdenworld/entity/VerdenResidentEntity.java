@@ -17,6 +17,7 @@ import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import io.github.lukvi.verdenworld.compat.AnotherFurnitureSeatCompat;
 import io.github.lukvi.verdenworld.compat.HandcraftedSeatCompat;
+import io.github.lukvi.verdenworld.compat.ImmersiveFurnitureSeatCompat;
 import io.github.lukvi.verdenworld.event.ResidentConversationService;
 import io.github.lukvi.verdenworld.event.ResidentAidService;
 import io.github.lukvi.verdenworld.core.DailyRoutine;
@@ -149,6 +150,7 @@ public final class VerdenResidentEntity extends VillagerEntity {
         // alcançaria a distância necessária para executar a próxima atividade.
         AnotherFurnitureSeatCompat.standUp(this);
         HandcraftedSeatCompat.standUp(this);
+        ImmersiveFurnitureSeatCompat.standUp(this);
         routineDestination = destinationKey;
         getNavigation().stop();
         return true;
@@ -214,12 +216,14 @@ public final class VerdenResidentEntity extends VillagerEntity {
             AnotherFurnitureSeatCompat.standUp(this);
             HandcraftedSeatCompat.standUp(this);
         } else if (AnotherFurnitureSeatCompat.isSeated(this)
-                || HandcraftedSeatCompat.isSeated(this)) {
+                || HandcraftedSeatCompat.isSeated(this)
+                || ImmersiveFurnitureSeatCompat.isSeated(this)) {
             return;
         }
         if (random.nextInt(3) != 0) return;
         if (maySit && (AnotherFurnitureSeatCompat.trySit(this)
-                || HandcraftedSeatCompat.trySit(this))) return;
+                || HandcraftedSeatCompat.trySit(this)
+                || ImmersiveFurnitureSeatCompat.trySit(this))) return;
 
         if (activity == DailyRoutine.Activity.WORK) {
             // Gesto simples de trabalho: não inventa profissão nem ferramenta.
