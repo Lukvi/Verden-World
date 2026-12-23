@@ -18,7 +18,7 @@ Método: busca por palavras; passagens que não citam nomes podem ter escapado.
 - As coordenadas exatas, a extensão de cada distrito, a malha de ruas e o formato de 20 × 20 km são adaptações provisórias: os livros não fornecem uma planta urbana completa.
 - O texto descreve porto e praias. A costa usada pelo gerador fica a cerca de 37 km a leste do centro; a estrada e o porto fora da muralha são uma solução de gameplay para conectar a cidade ao litoral, não uma distância canônica confirmada.
 - A aparência das fachadas usa adobe, arenito e janelas em mosaico como referências. A distribuição específica dos materiais e os detalhes decorativos continuam sendo interpretações visuais.
-- Akhen recebe uma interpretação visual de centro comercial: fachadas com balcões, toldos, depósitos e pequenas praças de mercado com fonte e piso em mosaico. O paisagismo da Praça-oásis (palmeiras e bancos) também é uma adaptação decorativa. Esses elementos ampliam a leitura visual dos locais, mas não são descrições literais dos livros.
+- A implementação arquitetônica detalhada de Flerin está sendo desenvolvida separadamente na PR de composição visual, para evitar duas gerações concorrentes da mesma cidade.
 
 ## Não encontrado até agora
 Tamanho e população da cidade; posição de Akhen; comprimento das muralhas.
