@@ -46,9 +46,10 @@ Implementado:
 - catálogo de dez habilidades sem classe obrigatória;
 - curva de níveis, XP parcial e limite no nível 10;
 - persistência por UUID no estado salvo do Overworld;
-- XP por colher plantações maduras, cortar troncos, minerar blocos, coletar folhas/flores, alimentar animais, conhecer aldeões e explorar áreas novas;
+- XP por colher plantações maduras, cortar troncos, minerar blocos, coletar folhas/flores, alimentar animais, conhecer aldeões, explorar áreas novas, fabricar itens e produzir alimentos;
 - exploração registrada em células de 64 × 64 blocos, com cada área recompensada uma única vez por jogador;
 - primeiro encontro com cada aldeão registrado por UUID, sem repetir recompensa ao conversar várias vezes com a mesma pessoa;
+- fabricação de itens por jogadores desenvolve Artesanato; obtenção de itens com componente de alimento por fabricação/smelt desenvolve Culinária;
 - aviso discreto na barra de ação quando uma habilidade sobe de nível;
 - comando `/verden habilidades` para consultar níveis, XP, áreas descobertas e aldeões conhecidos;
 - verificações automatizadas do núcleo para curva de XP e descoberta de áreas, incluindo limites de coordenadas negativas.
@@ -60,12 +61,14 @@ Valores atuais de XP por ação:
 - folhas ou flores: 1 XP em Coleta;
 - alimentar animal com item aceito por ele: 3 XP em Cuidado de Animais;
 - primeiro encontro com cada aldeão: 8 XP em Socialização;
-- descobrir uma nova área de 64 × 64 blocos: 5 XP em Exploração.
+- descobrir uma nova área de 64 × 64 blocos: 5 XP em Exploração;
+- fabricar item não alimentício: 2 XP em Artesanato por resultado fabricado;
+- produzir alimento por crafting ou smelting: 3 XP em Culinária por resultado produzido.
 
 Ações realizadas no Criativo não concedem XP. O progresso, as áreas descobertas e os primeiros encontros ficam salvos por jogador no estado persistente do mundo.
 
 Ainda por implementar:
-- XP por pesca, culinária e artesanato;
+- XP por pesca;
 - interface própria de habilidades;
 - profissões opcionais, ferramentas especializadas, receitas e vantagens;
 - balanceamento dos valores após testes prolongados no jogo.
