@@ -34,8 +34,8 @@ public final class FlerinStructures {
 
         // A malha viária é desenhada antes dos lotes: edifícios e praças prevalecem
         // sobre o piso, impedindo que a pavimentação atravesse interiores.
-        road(terrain, flerin.x - CITY_HALF_X + 18, flerin.z, lorosX, lorosZ, 4, minX, minZ, maxX, maxZ, out);
-        road(terrain, flerin.x, flerin.z - CITY_HALF_Z + 18, djarX, djarZ, 4, minX, minZ, maxX, maxZ, out);
+        road(terrain, flerin.x - CITY_HALF_X + 1, flerin.z, lorosX, lorosZ, 4, minX, minZ, maxX, maxZ, out);
+        road(terrain, flerin.x, flerin.z - CITY_HALF_Z + 1, djarX, djarZ, 4, minX, minZ, maxX, maxZ, out);
         road(terrain, royalX - 58, royalZ + 70, khemiX, khemiZ, 3, minX, minZ, maxX, maxZ, out);
         road(terrain, khemiX + 65, khemiZ + 35, akhenX, akhenZ, 3, minX, minZ, maxX, maxZ, out);
         road(terrain, royalX, royalZ + 80, flerin.x, flerin.z, 4, minX, minZ, maxX, maxZ, out);
