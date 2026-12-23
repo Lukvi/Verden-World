@@ -26,11 +26,12 @@ public final class MarketVendorCatalog {
     );
 
     /** Horário de atendimento em minutos locais do dia; adaptação de gameplay. */
+    public static final int MINUTES_PER_DAY = 24 * 60;
     public static final int OPENING_MINUTE = 6 * 60;
     public static final int CLOSING_MINUTE = 20 * 60;
 
     public static boolean isOpenAt(int minuteOfDay) {
-        int minute = Math.floorMod(minuteOfDay, DailyRoutine.MINUTES_PER_DAY);
+        int minute = Math.floorMod(minuteOfDay, MINUTES_PER_DAY);
         return minute >= OPENING_MINUTE && minute < CLOSING_MINUTE;
     }
 
