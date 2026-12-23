@@ -4,11 +4,9 @@ import io.github.lukvi.verdenworld.VerdenWorldMod;
 import io.github.lukvi.verdenworld.core.RpgCanon;
 import io.github.lukvi.verdenworld.network.VerdenAbilityPayload;
 import io.github.lukvi.verdenworld.network.VerdenAuraPayload;
-import io.github.lukvi.verdenworld.network.VerdenLycanthropyPayload;
 import io.github.lukvi.verdenworld.player.PlayerProgressState;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.block.BlockState;
 import net.minecraft.util.hit.BlockHitResult;
@@ -53,14 +51,6 @@ public final class AbilityService {
                 if (world.getTime() % 10L == 0L) {
                     ServerPlayNetworking.send(player,
                             new VerdenAuraPayload(state.aura(player.getUuid()), state.maxAura()));
-                    PlayerProgressState.LycanthropyInfection infection =
-                            state.lycanthropyInfection(player.getUuid());
-                    VerdenLycanthropyPayload lycanthropy = new VerdenLycanthropyPayload(
-                            player.getUuid(), infection != null && infection.transformed());
-                    ServerPlayNetworking.send(player, lycanthropy);
-                    for (ServerPlayerEntity viewer : PlayerLookup.tracking(player)) {
-                        ServerPlayNetworking.send(viewer, lycanthropy);
-                    }
                 }
             }
         });
