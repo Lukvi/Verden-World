@@ -18,7 +18,7 @@ public final class VerdenResidentRenderer extends MobEntityRenderer<VerdenReside
     public Identifier getTexture(VerdenResidentEntity entity) {
         String profileId = entity.getProfileId();
         if ("local".equals(profileId) || "traveler".equals(profileId)) {
-            return DefaultSkinHelper.getTexture(entity.getUuid());
+            return DefaultSkinHelper.getTexture();
         }
         return entity.getResidentProfile().skin();
     }
