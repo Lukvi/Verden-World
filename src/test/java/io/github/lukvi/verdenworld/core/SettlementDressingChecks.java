@@ -19,6 +19,18 @@ public final class SettlementDressingChecks {
                 || v.equals("minecraft:moss_carpet")).count();
         if (whole.size() < 500) throw new AssertionError("menos de 500 detalhes de assentamento: " + whole.size());
         if (plants < 300) throw new AssertionError("variedade vegetal insuficiente: " + plants);
+        Location villaes = terrain.byId.get("villaes");
+        if (villaes == null) throw new AssertionError("Villaes precisa existir no atlas");
+        Map<String, String> compactVillage = new HashMap<>();
+        SettlementDressing.render(terrain, villaes.x - 130, villaes.z - 130,
+                villaes.x + 130, villaes.z + 130,
+                (x, y, z, id) -> compactVillage.put(x + "," + y + "," + z, id));
+        for (String key : compactVillage.keySet()) {
+            String[] coords = key.split(",");
+            int x = Integer.parseInt(coords[0]), z = Integer.parseInt(coords[2]);
+            if (Math.abs(x - villaes.x) > 68 || Math.abs(z - villaes.z) > 68)
+                throw new AssertionError("a decoração de uma vila pequena ultrapassou o núcleo compacto: " + key);
+        }
         Map<String, String> repeat = new HashMap<>();
         SettlementDressing.render(terrain, -120_000, -120_000, 120_000, 120_000,
                 (x, y, z, id) -> repeat.put(x + "," + y + "," + z, id));
