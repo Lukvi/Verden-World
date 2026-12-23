@@ -8,5 +8,6 @@ public final class VerdenProgressionMod implements ModInitializer {
     @Override
     public void onInitialize() {
         PlayerSkillEvents.register();
+        ResidentCommissionService.register();
     }
 }
