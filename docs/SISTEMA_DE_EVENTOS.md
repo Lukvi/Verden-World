@@ -27,6 +27,6 @@ A publicação de um aviso cria prazos de entrega regional calculados pela dist�
 ### Economia e necessidades regionais
 A aba Mundo apresenta cotações simplificadas de trigo, pão, madeira e peixe. O estoque varia deterministicamente por região e dia; eventos locais de comércio, comunidade, viagem e clima alteram oferta e preço. Esses números são uma adaptação de gameplay, não valores econômicos estabelecidos no cânone. Ainda não há compra/venda direta pelo painel.
 
-Eventos ativos também podem gerar um pedido comunitário temporário na aba Pedidos: comércio solicita madeira para cargas, eventos comunitários pedem pão, mau tempo mobiliza ajuda à colheita, viagens demandam provisões e descobertas podem pedir tochas. Os pedidos não têm prazo nem penalidade e só podem ser concluídos enquanto o acontecimento correspondente estiver ativo.
+O formulário administrativo permite escolher entre comunidade, comércio, viagem, descoberta, clima e aviso geral. Eventos ativos também podem gerar um pedido comunitário temporário na aba Pedidos: comércio solicita madeira para cargas, eventos comunitários pedem pão, mau tempo mobiliza ajuda à colheita, viagens demandam provisões e descobertas podem pedir tochas. Os pedidos não têm prazo nem penalidade e só podem ser concluídos enquanto o acontecimento correspondente estiver ativo.
 
 As rotinas de Amália, Tomás e Ivo reagem a acontecimentos ativos em Flerin: comércio, comunidade, viagem e descoberta os levam ao largo; mau tempo os recolhe em casa. Horários e reações são adaptações de gameplay.
