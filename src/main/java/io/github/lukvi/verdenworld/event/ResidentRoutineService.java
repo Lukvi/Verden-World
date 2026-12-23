@@ -9,6 +9,7 @@ import io.github.lukvi.verdenworld.core.WorldEvent;
 import io.github.lukvi.verdenworld.player.PlayerProgressState;
 import io.github.lukvi.verdenworld.entity.VerdenResidentEntity;
 import io.github.lukvi.verdenworld.VerdenWorldMod;
+import io.github.lukvi.verdenworld.event.ResidentWorkshopService;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.block.Blocks;
@@ -178,6 +179,9 @@ public final class ResidentRoutineService {
                 boolean destinationChanged = resident.updateRoutineDestination(destinationKey);
                 if (distance <= 4.0) {
                     resident.getNavigation().stop();
+                    if (activity == DailyRoutine.Activity.WORK) {
+                        ResidentWorkshopService.tryProduce(world, resident);
+                    }
                     resident.performRoutineActivity(activity);
                 } else if (destinationChanged || resident.getNavigation().isIdle()) {
                     resident.getNavigation().startMovingTo(x + 0.5, y, z + 0.5, 0.65);
