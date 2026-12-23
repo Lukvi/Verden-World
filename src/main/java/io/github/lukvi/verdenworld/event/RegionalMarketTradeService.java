@@ -59,6 +59,14 @@ public final class RegionalMarketTradeService {
 
         // A validação precisa existir também no receptor do pacote: o cliente pode
         // enviar MarketTradePayload sem interagir com o comerciante físico.
+        // As bancas são estruturas do Overworld; coordenadas iguais em outras
+        // dimensões não concedem acesso ao mercado.
+        String dimensionId = player.getServerWorld().getRegistryKey().getValue().toString();
+        if (!MarketAccessPolicy.isMarketDimension(dimensionId)) {
+            player.sendMessage(Text.translatable("message.verden_world.market_overworld_only"), true);
+            VerdenCommands.sendPanel(player, 2);
+            return;
+        }
         int minuteOfDay = MarketVendorCatalog.minuteOfDay(player.getServerWorld().getTimeOfDay());
         if (!MarketVendorCatalog.isOpenAt(minuteOfDay)) {
             player.sendMessage(Text.translatable("message.verden_world.market_closed"), true);
@@ -67,8 +75,9 @@ public final class RegionalMarketTradeService {
         }
 
         Location region = VerdenWorldMod.terrain().nearestLocation(player.getBlockX(), player.getBlockZ());
-        if (!MarketAccessPolicy.isWithinStall(region.id, player.getBlockX(), player.getBlockZ(),
-                region.x, region.z, MarketVendorCatalog.stalls(), 12)) {
+        if (region == null || !MarketAccessPolicy.isWithinStall(region.id,
+                player.getBlockX(), player.getBlockZ(), region.x, region.z,
+                MarketVendorCatalog.stalls(), 12)) {
             player.sendMessage(Text.literal(
                     "Aproxime-se de uma banca do mercado para negociar."), true);
             VerdenCommands.sendPanel(player, 2);
