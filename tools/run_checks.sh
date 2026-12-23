@@ -347,3 +347,19 @@ assert "findTarget(player, 8.0, true)" in source, "cura não solicita alvos alia
 assert "AbilityEffectPolicy.isObstructed" in source, "seleção de alvos não verifica obstáculos na linha real de visão"
 assert "RaycastContext.ShapeType.OUTLINE" in source, "linha de visão não considera colisões dos blocos"
 PY
+
+# Dados de progresso salvos no Overworld usam um relógio único em todas as dimensões.
+python3 - <<'PY'
+from pathlib import Path
+state = Path("src/main/java/io/github/lukvi/verdenworld/player/PlayerProgressState.java").read_text(encoding="utf-8")
+assert "world.getServer().getOverworld().getTime()" in state, "relógio persistente do Overworld ausente"
+for path in (
+    "src/main/java/io/github/lukvi/verdenworld/event/PlayerSkillEvents.java",
+    "src/main/java/io/github/lukvi/verdenworld/event/ResidentConversationService.java",
+    "src/main/java/io/github/lukvi/verdenworld/event/ResidentAidService.java",
+    "src/main/java/io/github/lukvi/verdenworld/event/CommunityRequestService.java",
+):
+    source = Path(path).read_text(encoding="utf-8")
+    assert "PlayerProgressState.persistentWorldTime(" in source, f"{path} não usa o relógio persistente"
+    assert ".getTime()" not in source, f"{path} ainda usa relógio local da dimensão"
+PY
