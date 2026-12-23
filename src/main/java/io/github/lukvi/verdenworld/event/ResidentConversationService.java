@@ -14,16 +14,38 @@ import net.minecraft.text.Text;
 public final class ResidentConversationService {
     private ResidentConversationService() { }
 
+
+    /**
+     * Registra qualquer interação com um residente próprio e concede XP social
+     * uma única vez no primeiro encontro ou em cada novo dia de convivência.
+     * A callback de aldeões vanilla não cobre esta entidade customizada.
+     */
+    static PlayerProgressState.VillagerBond recordInteraction(
+            ServerPlayerEntity player, VerdenResidentEntity resident,
+            PlayerProgressState state, long day) {
+        PlayerProgressState.VillagerBond previous =
+                state.villagerBond(player.getUuid(), resident.getUuid());
+        boolean firstMeeting = state.interactWithVillager(player.getUuid(), resident.getUuid(),
+                resident.getResidentProfile().displayName(), day);
+        if (firstMeeting) {
+            PlayerSkillEvents.award(player.getServerWorld(), player,
+                    io.github.lukvi.verdenworld.core.PlayerProgress.Skill.SOCIAL, 8);
+        } else if (previous != null && day > previous.lastInteractionDay()) {
+            PlayerSkillEvents.award(player.getServerWorld(), player,
+                    io.github.lukvi.verdenworld.core.PlayerProgress.Skill.SOCIAL, 2);
+        }
+        return previous;
+    }
+
     public static void begin(ServerPlayerEntity player, VerdenResidentEntity resident) {
         ResidentProfile profile = resident.getResidentProfile();
         PlayerProgressState state = PlayerProgressState.get(player.getServerWorld());
         long day = VerdenCalendar.atWorldTicks(player.getServerWorld().getTime()).dayOfWorld();
 
-        // A interação social precisa ser registrada antes de consultar o vínculo.
-        // O XP é concedido pelo callback compartilhado de interação, evitando duplicidade.
+        // Conversa e ajuda usam o mesmo registro: primeiro encontro (+8 XP)
+        // ou retorno em novo dia (+2 XP), sempre uma única vez por dia.
         PlayerProgressState.VillagerBond previousBond =
-                state.villagerBond(player.getUuid(), resident.getUuid());
-        state.interactWithVillager(player.getUuid(), resident.getUuid(), profile.displayName(), day);
+                recordInteraction(player, resident, state, day);
         PlayerProgressState.VillagerBond bond = state.villagerBond(player.getUuid(), resident.getUuid());
         int affinity = bond == null ? 0 : bond.affinity();
         String line = affinity >= 3 ? profile.familiarGreeting() : profile.firstGreeting();
