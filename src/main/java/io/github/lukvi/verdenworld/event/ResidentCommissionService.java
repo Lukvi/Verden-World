@@ -88,7 +88,7 @@ public final class ResidentCommissionService {
             offer("tomas", "cacada_carne_apodrecida", "Carne de criaturas", Items.ROTTEN_FLESH, 16, VerdenWorldMod.CHARCOAL_POUCH, 2, PlayerProgress.Skill.EXPLORATION, 5),
             offer("tomas", "cacada_flechas", "Flechas recuperadas", Items.ARROW, 16, VerdenWorldMod.FIELD_RATIONS, 2, PlayerProgress.Skill.EXPLORATION, 6),
             offer("tomas", "cacada_pe_de_coelho", "Pés de coelho", Items.RABBIT_FOOT, 2, VerdenWorldMod.MAP_CASE, 1, PlayerProgress.Skill.ANIMAL_CARE, 8),
-            offer("tomas", "cacada_escamas", "Escamas de tartaruga", Items.SCUTE, 2, VerdenWorldMod.LEATHER_POUCH, 2, PlayerProgress.Skill.ANIMAL_CARE, 8),
+            offer("tomas", "cacada_escamas", "Escamas de tartaruga", Items.TURTLE_SCUTE, 2, VerdenWorldMod.LEATHER_POUCH, 2, PlayerProgress.Skill.ANIMAL_CARE, 8),
             offer("tomas", "cacada_bolas_limo", "Bolas de slime", Items.SLIME_BALL, 8, VerdenWorldMod.TRAVELER_ROPE, 2, PlayerProgress.Skill.EXPLORATION, 7),
             offer("tomas", "cacada_perola", "Pérola do End", Items.ENDER_PEARL, 1, VerdenWorldMod.TRAIL_MARKER, 4, PlayerProgress.Skill.EXPLORATION, 10),
             offer("ivo", "carpintaria_carvalho", "Toros de carvalho", Items.OAK_LOG, 16, VerdenWorldMod.CAMPFIRE_KIT, 2, PlayerProgress.Skill.WOODCUTTING, 7),

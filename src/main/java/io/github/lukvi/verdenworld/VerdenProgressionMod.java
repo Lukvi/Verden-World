@@ -1,6 +1,7 @@
 package io.github.lukvi.verdenworld;
 
 import io.github.lukvi.verdenworld.event.PlayerSkillEvents;
+import io.github.lukvi.verdenworld.event.ResidentCommissionService;
 import net.fabricmc.api.ModInitializer;
 
 /** Entry point isolado para os sistemas de progressão do jogador. */
