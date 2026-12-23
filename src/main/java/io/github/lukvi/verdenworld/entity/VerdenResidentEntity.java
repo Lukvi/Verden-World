@@ -6,6 +6,7 @@ import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.Entity;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
@@ -61,6 +62,27 @@ public final class VerdenResidentEntity extends VillagerEntity {
 
     public String getRoutineDestination() {
         return routineDestination;
+    }
+
+    /**
+     * Pequenos sinais de atenção entre habitantes. A IA de aldeão continua
+     * responsável por caminhar e trabalhar; isto só acrescenta contato visual
+     * ocasional, sem prender NPCs em grupos ou forçar rotas.
+     */
+    @Override
+    public void tick() {
+        super.tick();
+        if (getWorld().isClient || !isAlive() || age % 80 != 0 || random.nextInt(3) != 0) return;
+
+        VerdenResidentEntity neighbor = getWorld().getEntitiesByClass(
+                VerdenResidentEntity.class,
+                getBoundingBox().expand(5.0D),
+                candidate -> candidate != this && candidate.isAlive() && !candidate.isRemoved()
+        ).stream().min((a, b) -> Double.compare(squaredDistanceTo(a), squaredDistanceTo(b))).orElse(null);
+
+        if (neighbor != null) {
+            getLookControl().lookAt((Entity) neighbor, 20.0F, 20.0F);
+        }
     }
 
     @Override
