@@ -60,3 +60,12 @@ Qualquer custo universal de mana, árvore de talentos adicional, progressão de 
 3. Implementar combate com dados e defesa/condições, sem substituir o sistema por dano genérico de Minecraft.
 4. Implementar habilidades mágicas e marciais a partir das descrições exatas do Tomo e do grimório, preservando usos por dia, duração, alcance e dados.
 5. Adaptar manifestações dos livros como conteúdo de personagens/itens específicos, sem transformar exceções narrativas em poderes universais.
+
+## Cuidado com adaptações de outros protótipos
+
+O repositório antigo `Lukvi/verden-mod` contém implementações de grimório e efeitos em Minecraft, mas elas são código de adaptação de campanha, não uma fonte automática de regras oficiais. A auditoria desse projeto registra poderes e conteúdos ainda não confirmados no livro e identifica termos que precisam ser corrigidos. Portanto:
+- não importar uma habilidade só porque ela já existe naquele protótipo;
+- conferir cada poder com os trechos dos livros e com a descrição do Tomo;
+- não adotar custo universal de mana: as fontes consultadas não estabelecem uma barra universal de mana para todas as classes;
+- respeitar limites por dia, duração, alcance e custos explícitos descritos por cada habilidade;
+- não confundir habilidades de personagens específicos (por exemplo, a Névoa Carmesim de Vanessa ou as técnicas de Trinity) com poderes que qualquer personagem pode aprender.
