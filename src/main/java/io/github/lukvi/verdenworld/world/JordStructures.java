@@ -209,6 +209,16 @@ public final class JordStructures {
                 put(out, cx + dx, base + 1, cz + dz, "minecraft:stone_brick_wall", minX, minZ, maxX, maxZ);
         for (int x = cx - 10; x <= cx + 10; x += 10)
             put(out, x, base + 10, cz + 16, "minecraft:gray_banner", minX, minZ, maxX, maxZ);
+
+        // Interior funcional: armazenamento e bancadas de manutenção.
+        // A disposição é uma adaptação de gameplay da construção já existente.
+        put(out, cx - 13, base + 1, cz - 7, "minecraft:barrel", minX, minZ, maxX, maxZ);
+        put(out, cx + 13, base + 1, cz - 7, "minecraft:barrel", minX, minZ, maxX, maxZ);
+        put(out, cx - 13, base + 1, cz + 7, "minecraft:chest", minX, minZ, maxX, maxZ);
+        put(out, cx + 13, base + 1, cz + 7, "minecraft:smithing_table", minX, minZ, maxX, maxZ);
+        put(out, cx, base + 1, cz - 8, "minecraft:grindstone", minX, minZ, maxX, maxZ);
+        put(out, cx, base + 1, cz + 8, "minecraft:crafting_table", minX, minZ, maxX, maxZ);
+        put(out, cx, base + 6, cz, "minecraft:lantern", minX, minZ, maxX, maxZ);
     }
 
     private static void forge(VerdenTerrain t, int cx, int cz, int minX, int minZ,
