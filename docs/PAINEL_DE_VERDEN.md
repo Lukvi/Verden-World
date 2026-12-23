@@ -60,4 +60,8 @@ A agenda da aba Início agora distingue avisos locais de notícias recebidas por
 
 
 ### Mercado e pedidos situacionais
-A aba Mundo mostra estoque e preço regional de trigo, pão, madeira e peixe. Os valores mudam com o dia e com eventos locais; são cotações simuladas, sem sistema de compra/venda nesta etapa. O formulário de operador permite classificar novos acontecimentos (comunidade, comércio, viagem, descoberta, clima ou aviso geral). A aba Pedidos pode exibir uma necessidade temporária gerada por um evento ativo ou pela escassez semanal de estoque na região. Os moradores iniciais também alteram seus destinos de rotina em resposta a eventos locais de Flerin.
+A aba Mundo mostra estoque e preço regional de nove mercadorias: trigo, pão, madeira, peixe, ensopado de viagem, cenoura, frango assado, couro e caixote. As cotações mudam com o dia, estoque transacionado e eventos locais; compra e venda de uma unidade são feitas no próprio painel, em duas páginas. O formulário de operador permite classificar novos acontecimentos (comunidade, comércio, viagem, descoberta, clima ou aviso geral). A aba Pedidos pode exibir uma necessidade temporária gerada por um evento ativo ou pela escassez semanal de estoque na região. Os moradores iniciais também alteram seus destinos de rotina em resposta a eventos locais de Flerin.
+
+
+### Rotinas dos figurantes
+Além das agendas individuais de Amália, Tomás, Ivo e Lina, figurantes genéricos próximos às localidades agora alternam deslocamentos de atividade, convivência em pontos públicos e pausas. Viajantes recebem um percurso curto de gameplay. Eventos de comércio, comunidade, viagem e descoberta atraem habitantes para áreas públicas; chuva, tempestade e eventos de clima interrompem seus deslocamentos. Esses pontos e horários são adaptações, não residências ou profissões canônicas. O serviço só consulta localidades e chunks carregados.
