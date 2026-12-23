@@ -278,6 +278,8 @@ public final class ResidentTransportService {
                 cargo.merge(Registries.ITEM.getId(stack.getItem()).toString(), stack.getCount(), Integer::sum);
                 chestBoat.setStack(slot, ItemStack.EMPTY);
             }
+            chestBoat.addCommandTag("verden_manifest_loaded");
+            chestBoat.addCommandTag("verden_manifest_from_" + origin.settlementId());
             chestBoat.markDirty();
         }
         long departureDay = Math.max(1L, world.getTime() / 24000L + 1L);
