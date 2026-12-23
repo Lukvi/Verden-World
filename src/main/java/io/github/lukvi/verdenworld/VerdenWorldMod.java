@@ -39,7 +39,7 @@ public class VerdenWorldMod implements ModInitializer {
     public static final Item CALENDAR = new VerdenCalendarItem(new Item.Settings().maxCount(1));
     public static final Item WORLD_MAP = new VerdenMapItem(new Item.Settings().maxCount(1));
     public static final ItemGroup VERDEN_GROUP = FabricItemGroup.builder(id("verden"))
-            .displayName(Text.literal("Verden"))
+            .displayName(Text.translatable("itemGroup.verden_world.verden"))
             .icon(() -> new ItemStack(WORLD_MAP))
             .entries((context, entries) -> {
                 entries.add(WORLD_MAP);
