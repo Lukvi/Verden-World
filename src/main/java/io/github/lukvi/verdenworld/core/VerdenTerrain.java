@@ -20,6 +20,8 @@ import java.util.function.Function;
  */
 public final class VerdenTerrain {
     public static final int SEA = 63, MIN_Y = -64, MAX_Y = 319;
+    /** Compressão global do mapa: 25% menos distância entre regiões, mantendo estruturas em escala Minecraft. */
+    public static final double WORLD_SCALE = 0.75;
     // ids de bioma (data/biomes.csv)
     public static final int OCEAN = 0, PLAINS = 1, MEADOW = 2, FOREST_BROTTUS = 3, FOREST_MORKE = 4, FOREST_GRON = 5,
             FOREST_KARTOFFEL = 6, FOREST_VERLAAF = 7, SWAMP = 8, MANGROVE = 9, DESERT = 10, BADLANDS = 11,
@@ -69,7 +71,7 @@ public final class VerdenTerrain {
         this.includePending = includePending;
         Map<String, String> meta = new HashMap<>();
         for (String l : lines(open, "meta.txt")) { String[] kv = l.split("=", 2); meta.put(kv[0], kv[1]); }
-        bpp = Double.parseDouble(meta.get("blocks_per_px"));
+        bpp = Double.parseDouble(meta.get("blocks_per_px")) * WORLD_SCALE;
         ox = Double.parseDouble(meta.get("origin_px_x")); oy = Double.parseDouble(meta.get("origin_px_y"));
         sdf = raster(open, "sdf.png"); hgt = raster(open, "height.png"); rgh = raster(open, "rough.png");
         bio = raster(open, "biome.png"); cld = raster(open, "cold.png");
@@ -82,12 +84,12 @@ public final class VerdenTerrain {
         }
         for (String l : lines(open, "locations.txt")) {
             String[] p = l.split("\\|");
-            Location loc = new Location(p[0], p[1], p[2], p[3], Integer.parseInt(p[4]), Integer.parseInt(p[5]),
-                    Integer.parseInt(p[6]), Integer.parseInt(p[7]), p[8], p[9].equals("1"));
+            Location loc = new Location(p[0], p[1], p[2], p[3], scaled(Integer.parseInt(p[4])), scaled(Integer.parseInt(p[5])),
+                    scaled(Integer.parseInt(p[6])), scaled(Integer.parseInt(p[7])), p[8], p[9].equals("1"));
             locations.add(loc); byId.put(loc.id, loc);
         }
-        for (String l : lines(open, "rivers.txt")) rivers.add(new River(l.split("\\|")));
-        for (String l : lines(open, "lakes.txt")) { String[] p = l.split("\\|"); lakes.add(new Lake(p)); }
+        for (String l : lines(open, "rivers.txt")) rivers.add(new River(l.split("\\|"), WORLD_SCALE));
+        for (String l : lines(open, "lakes.txt")) { String[] p = l.split("\\|"); lakes.add(new Lake(p, WORLD_SCALE)); }
         for (River r : rivers) r.init(this);
         for (Location loc : locations) {   // platôs só onde o ponto está em terra firme
             if (loc.flatRadius <= 0) continue;
@@ -98,6 +100,8 @@ public final class VerdenTerrain {
         }
     }
 
+    private static int scaled(int value) { return (int) Math.round(value * WORLD_SCALE); }
+
     // ------------------------------------------------------------------ amostragem
     double baseHeight(double px, double py) { return hgt.bilinear(px, py) / 128.0 - 64.0; }
     private static double smooth(double t) { t = t < 0 ? 0 : (t > 1 ? 1 : t); return t * t * (3 - 2 * t); }
@@ -107,9 +111,10 @@ public final class VerdenTerrain {
     public int surfaceY(int x, int z) { return sample(x, z).surface; }
 
     public void sample(int x, int z, Column c) {
+        double tx = x / WORLD_SCALE, tz = z / WORLD_SCALE;
         // deformação de domínio: costa e regiões ficam orgânicas, sem mudar a geografia (< 0,8 px = 320 m)
-        double wx = 0.55 * nz.fbm(x / 1700.0 + 11.3, z / 1700.0 - 4.1, 3) + 0.14 * nz.noise(x / 330.0, z / 330.0 + 7.7);
-        double wy = 0.55 * nz.fbm(x / 1700.0 - 9.2, z / 1700.0 + 2.8, 3) + 0.14 * nz.noise(x / 330.0 + 3.1, z / 330.0);
+        double wx = 0.55 * nz.fbm(tx / 1700.0 + 11.3, tz / 1700.0 - 4.1, 3) + 0.14 * nz.noise(tx / 330.0, tz / 330.0 + 7.7);
+        double wy = 0.55 * nz.fbm(tx / 1700.0 - 9.2, tz / 1700.0 + 2.8, 3) + 0.14 * nz.noise(tx / 330.0 + 3.1, tz / 330.0);
         double px = ox + x / bpp + wx, py = oy + z / bpp + wy;
         boolean inside = px >= 1 && py >= 1 && px < width - 1 && py < height - 1;
         double t = inside ? (sdf.bilinear(px, py) - 32768) / 512.0 : -63.0;
@@ -125,27 +130,27 @@ public final class VerdenTerrain {
         c.coastPx = t; c.sea = t <= 0; c.river = false; c.lake = false; c.beach = false; c.flat = 0; c.water = Column.NO_WATER;
 
         // --- relevo
-        double n = nz.fbm(x / 900.0, z / 900.0, 5);
-        double r = nz.ridged(x / 1400.0 + 50, z / 1400.0 - 30, 5);
+        double n = nz.fbm(tx / 900.0, tz / 900.0, 5);
+        double r = nz.ridged(tx / 1400.0 + 50, tz / 1400.0 - 30, 5);
         double wr = smooth((rough - 35) / 50.0);
-        double d = rough * ((1 - wr) * 0.5 * n + wr * (r * 1.15 - 0.3)) + 0.25 * rough * nz.fbm(x / 220.0, z / 220.0, 3)
-                + 1.3 * nz.fbm(x / 24.0, z / 24.0, 2);
+        double d = rough * ((1 - wr) * 0.5 * n + wr * (r * 1.15 - 0.3)) + 0.25 * rough * nz.fbm(tx / 220.0, tz / 220.0, 3)
+                + 1.3 * nz.fbm(tx / 24.0, tz / 24.0, 2);
         if (cls == DESERT) {
             // Dunas longas e assimétricas: o domínio é deformado por ruído para evitar ondulações paralelas repetitivas.
-            double warpX = x + 260.0 * nz.noise(x / 1200.0, z / 1200.0);
-            double warpZ = z + 180.0 * nz.noise(x / 1200.0 + 7.0, z / 1200.0 - 11.0);
-            double phase = (warpX * 0.8 + warpZ * 0.6) / 185.0 + 1.6 * nz.noise(x / 950.0, z / 950.0);
+            double warpX = tx + 260.0 * nz.noise(tx / 1200.0, tz / 1200.0);
+            double warpZ = tz + 180.0 * nz.noise(tx / 1200.0 + 7.0, tz / 1200.0 - 11.0);
+            double phase = (warpX * 0.8 + warpZ * 0.6) / 185.0 + 1.6 * nz.noise(tx / 950.0, tz / 950.0);
             double crest = 0.5 + 0.5 * Math.sin(phase);
             double dune = Math.pow(crest, 2.2);
             double secondary = nz.ridged(warpX / 430.0, warpZ / 560.0, 3);
-            d += 7.5 * dune + 1.4 * (secondary - 0.5) + 0.9 * nz.fbm(x / 85.0, z / 85.0, 2);
+            d += 7.5 * dune + 1.4 * (secondary - 0.5) + 0.9 * nz.fbm(tx / 85.0, tz / 85.0, 2);
         }
         // --- relevo regional em múltiplas escalas
         // O raster de altura preserva a geografia-base; esta camada dá volume onde o raster é suave.
         // Frequências longas formam elevações e vales contínuos, sem ruído bloco a bloco.
-        double continental = nz.fbm(x / 13500.0 + 17.0, z / 13500.0 - 23.0, 3);
-        double rolling = nz.fbm(x / 3600.0 - 8.0, z / 3600.0 + 14.0, 4);
-        double ridgeField = nz.ridged(x / 5600.0 + 41.0, z / 5600.0 - 19.0, 4);
+        double continental = nz.fbm(tx / 13500.0 + 17.0, tz / 13500.0 - 23.0, 3);
+        double rolling = nz.fbm(tx / 3600.0 - 8.0, tz / 3600.0 + 14.0, 4);
+        double ridgeField = nz.ridged(tx / 5600.0 + 41.0, tz / 5600.0 - 19.0, 4);
         double regionalRelief;
         if (cls == MOUNTAIN) {
             // Cadeias largas com cristas, ombros e vales; o bioma montanhoso controla onde elas surgem.
@@ -157,8 +162,8 @@ public final class VerdenTerrain {
             // Relevo regional legível durante viagens: elevações largas, colinas intermediárias
             // e pequenas ondulações. Pântanos continuam baixos; planícies não viram serras.
             amplitude += Math.max(0.0, rough - 24.0) * 0.075;
-            double middleHills = nz.fbm(x / 1850.0 + 29.0, z / 1850.0 - 13.0, 3);
-            double localHills = nz.fbm(x / 620.0 - 5.0, z / 620.0 + 31.0, 2);
+            double middleHills = nz.fbm(tx / 1850.0 + 29.0, tz / 1850.0 - 13.0, 3);
+            double localHills = nz.fbm(tx / 620.0 - 5.0, tz / 620.0 + 31.0, 2);
             regionalRelief = continental * (amplitude * 0.95) + rolling * (amplitude * 1.2)
                     + middleHills * (cls == SWAMP || cls == MANGROVE ? 1.2 : 5.5)
                     + localHills * (cls == SWAMP || cls == MANGROVE ? 0.7 : 2.0)
@@ -166,7 +171,7 @@ public final class VerdenTerrain {
         }
         double h = t > 0
                 ? base + d * smooth(t / 4.0) + regionalRelief * smooth(t / 3.0)
-                    + 7.0 * nz.fbm(x / 15000.0 + 3, z / 15000.0 - 8, 3) * smooth(t / 6.0) * (1 - wr)
+                    + 7.0 * nz.fbm(tx / 15000.0 + 3, tz / 15000.0 - 8, 3) * smooth(t / 6.0) * (1 - wr)
                 : base + d * 0.25;
 
         // --- platôs das localidades
@@ -177,7 +182,7 @@ public final class VerdenTerrain {
             double dist = Math.sqrt(dx * dx + dz * dz);
             if (dist >= reach) continue;
             double w = 1 - smooth((dist - loc.flatRadius) / Math.max(1, loc.flatBlend));
-            h = lerp(h, loc.targetY + 0.3 * nz.fbm(x / 40.0, z / 40.0, 2), w);
+            h = lerp(h, loc.targetY + 0.3 * nz.fbm(tx / 40.0, tz / 40.0, 2), w);
             if (w > c.flat) c.flat = w;
         }
 
@@ -187,8 +192,8 @@ public final class VerdenTerrain {
             if (rv.pending && !includePending) continue;
             if (x < rv.minX || x > rv.maxX || z < rv.minZ || z > rv.maxZ) continue;
             RiverHit hit = rv.nearest(x, z);
-            double wm = 1 + 0.25 * nz.noise(x / 500.0, z / 500.0);
-            double w2 = 0.5 * rv.width * wm, bank = Math.max(70, rv.width * 1.1);
+            double wm = 1 + 0.25 * nz.noise(tx / 500.0, tz / 500.0);
+            double w2 = 0.5 * rv.width * wm, bank = Math.max(70 * WORLD_SCALE, rv.width * 1.1);
             if (hit.distance < w2 + bank) {
                 double score = hit.distance / (w2 + bank);
                 if (score < bestScore) { bestScore = score; br = rv; bs = hit.progress; bd = hit.distance; bw2 = w2; bbank = bank;
@@ -214,7 +219,7 @@ public final class VerdenTerrain {
         for (Lake lk : lakes) {
             double dx = (x - lk.x) / lk.rx, dz = (z - lk.z) / lk.rz;
             if (Math.abs(dx) > 1.3 || Math.abs(dz) > 1.3) continue;
-            double q = Math.sqrt(dx * dx + dz * dz) * (1 + 0.10 * nz.fbm(x / 2600.0 + lk.x * 0.001, z / 2600.0, 2));
+            double q = Math.sqrt(dx * dx + dz * dz) * (1 + 0.10 * nz.fbm(tx / 2600.0 + lk.x * 0.001, tz / 2600.0, 2));
             if (q < 1) {
                 h = Math.min(h, lk.level - 1 - Math.floor(7 * Math.pow(1 - q, 1.4)));
                 c.water = Math.max(c.water == Column.NO_WATER ? lk.level : c.water, lk.level); c.lake = true;
@@ -225,7 +230,7 @@ public final class VerdenTerrain {
         }
         // --- poças de pântano
         if (t > 0 && (cls == SWAMP || cls == MANGROVE)) {
-            double p = nz.fbm(x / 110.0, z / 110.0, 3);
+            double p = nz.fbm(tx / 110.0, tz / 110.0, 3);
             if (p > 0.18) { h = Math.min(h, SEA - 1 - Math.floor((p - 0.18) * 6)); c.water = Math.max(c.water == Column.NO_WATER ? SEA : c.water, SEA); }
         }
         int surface = (int) Math.round(h);
@@ -235,7 +240,7 @@ public final class VerdenTerrain {
         c.surface = surface; c.biomeClass = (t <= 0) ? OCEAN : cls;
 
         // --- bioma vanilla e blocos de superfície
-        resolve(c, x, z, cold, cls, t, py);
+        resolve(c, (int) Math.round(tx), (int) Math.round(tz), cold, cls, t, py);
     }
 
     private void resolve(Column c, int x, int z, double cold, int cls, double t, double py) {
@@ -244,17 +249,17 @@ public final class VerdenTerrain {
             int depth = SEA - s; boolean frozen = cold > 0.5;
             if (frozen) c.mcBiome = depth >= 30 ? "minecraft:deep_frozen_ocean" : "minecraft:frozen_ocean";
             else c.mcBiome = depth >= 30 ? "minecraft:deep_ocean" : "minecraft:ocean";
-            c.topBlock = depth < 22 ? "minecraft:sand" : ((nz.noise(x / 60.0, z / 60.0) > 0.2) ? "minecraft:clay" : "minecraft:gravel");
+            c.topBlock = depth < 22 ? "minecraft:sand" : ((nz.noise(tx / 60.0, tz / 60.0) > 0.2) ? "minecraft:clay" : "minecraft:gravel");
             c.fillerBlock = depth < 22 ? "minecraft:sand" : "minecraft:gravel"; c.fillerDepth = 3; return;
         }
         if (c.river && c.water != Column.NO_WATER && s < c.water) {
             c.mcBiome = cold > 0.5 ? "minecraft:frozen_river" : "minecraft:river";
-            c.topBlock = nz.noise(x / 45.0, z / 45.0) > 0.1 ? "minecraft:gravel" : "minecraft:sand"; c.fillerBlock = "minecraft:sand"; c.fillerDepth = 3; return;
+            c.topBlock = nz.noise(tx / 45.0, tz / 45.0) > 0.1 ? "minecraft:gravel" : "minecraft:sand"; c.fillerBlock = "minecraft:sand"; c.fillerDepth = 3; return;
         }
         c.mcBiome = mcBiome[cls]; c.topBlock = topBlock[cls]; c.fillerBlock = fillerBlock[cls]; c.fillerDepth = 4;
         if (cls == MOUNTAIN) {
             c.mcBiome = s >= 230 ? "minecraft:jagged_peaks" : s >= 185 ? "minecraft:frozen_peaks" : s >= 140 ? "minecraft:snowy_slopes" : "minecraft:stony_peaks";
-            boolean snow = s >= 205 || (s >= 160 && nz.noise(x / 17.0, z / 17.0) > 0.0);
+            boolean snow = s >= 205 || (s >= 160 && nz.noise(tx / 17.0, tz / 17.0) > 0.0);
             c.topBlock = snow ? "minecraft:snow_block" : STONE; c.fillerBlock = snow ? "minecraft:snow_block" : STONE; c.fillerDepth = 2;
         }
         boolean wet = c.lake || c.water != Column.NO_WATER;
@@ -326,13 +331,13 @@ public final class VerdenTerrain {
         final String id, name, status; final double width; final boolean pending;
         final double[] xs, zs, cum; final double total; double minX = 1e18, maxX = -1e18, minZ = 1e18, maxZ = -1e18;
         double wl0, wl1;
-        River(String[] p) {
-            id = p[0]; name = p[1]; status = p[2]; width = Double.parseDouble(p[3]); pending = status.equals("PENDENTE");
+        River(String[] p, double scale) {
+            id = p[0]; name = p[1]; status = p[2]; width = Double.parseDouble(p[3]) * scale; pending = status.equals("PENDENTE");
             String[] pts = p[4].split(";"); xs = new double[pts.length]; zs = new double[pts.length]; cum = new double[pts.length];
-            for (int i = 0; i < pts.length; i++) { String[] xy = pts[i].split(","); xs[i] = Double.parseDouble(xy[0]); zs[i] = Double.parseDouble(xy[1]); }
+            for (int i = 0; i < pts.length; i++) { String[] xy = pts[i].split(","); xs[i] = Double.parseDouble(xy[0]) * scale; zs[i] = Double.parseDouble(xy[1]) * scale; }
             for (int i = 1; i < xs.length; i++) cum[i] = cum[i - 1] + Math.hypot(xs[i] - xs[i - 1], zs[i] - zs[i - 1]);
             total = cum[cum.length - 1];
-            double m = width * 1.1 + 200 + width;
+            double m = width * 1.1 + 200 * WORLD_SCALE + width;
             for (int i = 0; i < xs.length; i++) { minX = Math.min(minX, xs[i] - m); maxX = Math.max(maxX, xs[i] + m); minZ = Math.min(minZ, zs[i] - m); maxZ = Math.max(maxZ, zs[i] + m); }
         }
         void init(VerdenTerrain t) {
@@ -358,6 +363,6 @@ public final class VerdenTerrain {
     }
     private static final class Lake {
         final String id; final double x, z, rx, rz; final int level;
-        Lake(String[] p) { id = p[0]; x = Double.parseDouble(p[1]); z = Double.parseDouble(p[2]); rx = Double.parseDouble(p[3]); rz = Double.parseDouble(p[4]); level = Integer.parseInt(p[5]); }
+        Lake(String[] p, double scale) { id = p[0]; x = Double.parseDouble(p[1]) * scale; z = Double.parseDouble(p[2]) * scale; rx = Double.parseDouble(p[3]) * scale; rz = Double.parseDouble(p[4]) * scale; level = Integer.parseInt(p[5]); }
     }
 }
