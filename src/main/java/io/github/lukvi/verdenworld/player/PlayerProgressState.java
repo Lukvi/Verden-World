@@ -30,6 +30,7 @@ public final class PlayerProgressState extends PersistentState {
     private final Map<UUID, Set<UUID>> knownVillagers = new HashMap<>();
     private final Map<UUID, Map<UUID, VillagerBond>> villagerBonds = new HashMap<>();
     private final Map<UUID, Set<String>> completedRequests = new HashMap<>();
+    private final Map<UUID, NbtCompound> characterSheets = new HashMap<>();
     private boolean initialResidentsSpawned;
 
     public static PlayerProgressState get(ServerWorld world) {
@@ -50,6 +51,31 @@ public final class PlayerProgressState extends PersistentState {
 
     public PlayerProgress get(UUID playerId) {
         return players.getOrDefault(playerId, PlayerProgress.empty());
+    }
+
+    /** A ficha RPG é independente do restante do progresso do jogador. */
+    public boolean hasCharacterSheet(UUID playerId) {
+        return characterSheets.containsKey(playerId);
+    }
+
+    public NbtCompound characterSheet(UUID playerId) {
+        NbtCompound saved = characterSheets.get(playerId);
+        return saved == null ? new NbtCompound() : saved.copy();
+    }
+
+    public void saveCharacterSheet(UUID playerId, String race, String characterClass,
+                                   String subclass, List<String> professionalSkills) {
+        NbtCompound sheet = new NbtCompound();
+        sheet.putString("race", race);
+        sheet.putString("class", characterClass);
+        sheet.putString("subclass", subclass);
+        NbtCompound skills = new NbtCompound();
+        for (int i = 0; i < professionalSkills.size(); i++)
+            skills.putString("skill_" + i, professionalSkills.get(i));
+        skills.putInt("skill_count", professionalSkills.size());
+        sheet.put("professional_skills", skills);
+        characterSheets.put(playerId, sheet);
+        markDirty();
     }
 
     public ExplorationProgress exploration(UUID playerId) {
@@ -197,6 +223,16 @@ public final class PlayerProgressState extends PersistentState {
             }
         }
 
+        NbtCompound savedSheets = nbt.getCompound("character_sheets");
+        for (String playerKey : savedSheets.getKeys()) {
+            try {
+                UUID playerId = UUID.fromString(playerKey);
+                state.characterSheets.put(playerId, savedSheets.getCompound(playerKey).copy());
+            } catch (IllegalArgumentException ignored) {
+                // Uma ficha corrompida não impede carregar o restante do mundo.
+            }
+        }
+
         NbtCompound savedRequests = nbt.getCompound("completed_requests");
         for (String playerKey : savedRequests.getKeys()) {
             try {
@@ -253,6 +289,10 @@ public final class PlayerProgressState extends PersistentState {
             savedBonds.put(playerId.toString(), villagers);
         });
         nbt.put("villager_bonds", savedBonds);
+
+        NbtCompound savedSheets = new NbtCompound();
+        characterSheets.forEach((playerId, sheet) -> savedSheets.put(playerId.toString(), sheet.copy()));
+        nbt.put("character_sheets", savedSheets);
 
         NbtCompound savedRequests = new NbtCompound();
         completedRequests.forEach((playerId, completed) -> {
