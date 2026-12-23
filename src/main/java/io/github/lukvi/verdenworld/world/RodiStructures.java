@@ -65,19 +65,23 @@ public final class RodiStructures {
     private static void buildings(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
         String[] colors={"minecraft:terracotta","minecraft:orange_terracotta","minecraft:yellow_terracotta","minecraft:light_blue_terracotta","minecraft:lime_terracotta"};
         int index=0;
-        for(int gx=-2;gx<=2;gx++) for(int gz=-2;gz<=2;gz++) {
-            if(Math.abs(gx)==1||Math.abs(gz)==1) continue;
-            int x=cx+gx*58+Math.floorMod(gx*17+gz*29,11)-5;
-            int z=cz+gz*58+Math.floorMod(gz*13-gx*7,11)-5;
-            house(t,x,z,colors[Math.floorMod(index++,colors.length)],minX,minZ,maxX,maxZ,out);
+        // Nove quarteirões entre os canais. Cada um recebe quatro casas menores,
+        // deixando vielas e um miolo livre em vez de um único bloco isolado.
+        for(int gx=-1;gx<=1;gx++) for(int gz=-1;gz<=1;gz++) {
+            int blockX=cx+gx*116, blockZ=cz+gz*116;
+            for(int sx:new int[]{-1,1}) for(int sz:new int[]{-1,1}) {
+                int x=blockX+sx*24+Math.floorMod(index*7,5)-2;
+                int z=blockZ+sz*22+Math.floorMod(index*11,5)-2;
+                house(t,x,z,colors[Math.floorMod(index++,colors.length)],minX,minZ,maxX,maxZ,out);
+            }
         }
-        // Taverna junto ao canal oriental, pequena e baixa, com luz acesa no alvorecer.
-        house(t,cx+82,cz+18,"minecraft:dark_oak_planks",minX,minZ,maxX,maxZ,out);
-        Column c=t.sample(cx+82,cz+18);
+        // Taverna pequena junto ao canal oriental, visível do cais.
+        house(t,cx+78,cz,"minecraft:dark_oak_planks",minX,minZ,maxX,maxZ,out);
+        Column c=t.sample(cx+78,cz);
         if(!c.sea&&!c.hasWater()) {
             int y=c.surface+6;
-            put(out,cx+82,y,cz+18,"minecraft:lantern",minX,minZ,maxX,maxZ);
-            put(out,cx+80,c.surface+1,cz+24,"minecraft:barrel",minX,minZ,maxX,maxZ);
+            put(out,cx+78,y,cz,"minecraft:lantern",minX,minZ,maxX,maxZ);
+            put(out,cx+76,c.surface+1,cz+7,"minecraft:barrel",minX,minZ,maxX,maxZ);
         }
     }
     private static void house(VerdenTerrain t,int cx,int cz,String wall,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
@@ -95,22 +99,42 @@ public final class RodiStructures {
             if(edgeDist==0) put(out,cx+dx,base+7,cz+dz,"minecraft:dark_oak_stairs",minX,minZ,maxX,maxZ);
             else if(edgeDist==1) put(out,cx+dx,base+8,cz+dz,"minecraft:dark_oak_planks",minX,minZ,maxX,maxZ);
         }
-        for(int dx:new int[]{-4,4}) put(out,cx+dx,base+1,cz+8,"minecraft:lantern",minX,minZ,maxX,maxZ);
+        // Sacadas pequenas com floreiras: detalhe recorrente nas fachadas de Rodi.
+        for(int bx:new int[]{-4,4}) {
+            for(int dx=-2;dx<=2;dx++)
+                put(out,cx+bx+dx,base+2,cz+7,"minecraft:oak_slab",minX,minZ,maxX,maxZ);
+            for(int dx:new int[]{-2,2})
+                put(out,cx+bx+dx,base+3,cz+7,"minecraft:oak_fence",minX,minZ,maxX,maxZ);
+            put(out,cx+bx,base+3,cz+7,"minecraft:potted_poppy",minX,minZ,maxX,maxZ);
+            put(out,cx+bx,base+1,cz+8,"minecraft:lantern",minX,minZ,maxX,maxZ);
+        }
+        // Rede decorativa entre duas janelas, representada por malha leve.
+        for(int dx=-1;dx<=1;dx++)
+            put(out,cx+dx,base+5,cz+7,"minecraft:cobweb",minX,minZ,maxX,maxZ);
     }
     private static void bridges(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
-        for(int k=-1;k<=1;k++) {
-            bridge(t,cx+k*58,cz-58,cx+k*58,cz+58,minX,minZ,maxX,maxZ,out);
-            bridge(t,cx-58,cz+k*58,cx+58,cz+k*58,minX,minZ,maxX,maxZ,out);
+        // Travessias realmente perpendiculares aos canais: três sobre cada
+        // canal longitudinal e três sobre cada canal transversal.
+        for(int canalX:new int[]{-58,58}) for(int crossingZ:new int[]{-116,0,116}) {
+            boolean stone=Math.floorMod(canalX+crossingZ,2)==0;
+            bridge(t,cx+canalX-7,cz+crossingZ,cx+canalX+7,cz+crossingZ,
+                    stone,minX,minZ,maxX,maxZ,out);
+        }
+        for(int canalZ:new int[]{-58,58}) for(int crossingX:new int[]{-116,0,116}) {
+            boolean stone=Math.floorMod(canalZ+crossingX,2)!=0;
+            bridge(t,cx+crossingX,cz+canalZ-7,cx+crossingX,cz+canalZ+7,
+                    stone,minX,minZ,maxX,maxZ,out);
         }
     }
-    private static void bridge(VerdenTerrain t,int x0,int z0,int x1,int z1,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
+    private static void bridge(VerdenTerrain t,int x0,int z0,int x1,int z1,boolean stone,
+                               int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
         boolean vertical=x0==x1;
         for(int i=-4;i<=4;i++) for(int w=-1;w<=1;w++) {
             int x=x0+(vertical?w:i),z=z0+(vertical?i:w);
             if(x<minX||x>maxX||z<minZ||z>maxZ) continue;
             Column c=t.sample(x,z); int y=c.surface+1;
-            put(out,x,y,z,"minecraft:oak_planks",minX,minZ,maxX,maxZ);
-            if(Math.abs(w)==1) put(out,x,y+1,z,"minecraft:oak_fence",minX,minZ,maxX,maxZ);
+            put(out,x,y,z,stone?"minecraft:stone_bricks":"minecraft:oak_planks",minX,minZ,maxX,maxZ);
+            if(Math.abs(w)==1) put(out,x,y+1,z,stone?"minecraft:stone_brick_wall":"minecraft:oak_fence",minX,minZ,maxX,maxZ);
         }
     }
     private static void moorings(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
