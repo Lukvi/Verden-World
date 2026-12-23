@@ -92,6 +92,57 @@ public final class RoadNetworkStructures {
                 }
             }
         }
+        renderRestStops(t, minX, minZ, maxX, maxZ, out);
+    }
+
+    /** Abrigos de descanso nas rotas principais; adaptação de gameplay, não marco canônico. */
+    private static void renderRestStops(VerdenTerrain t, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
+        for (Route route : ROUTES) {
+            if (route.width < 7) continue;
+            Point a = location(t, route.from), b = location(t, route.to);
+            if (a == null || b == null) continue;
+            double dx = b.x - a.x, dz = b.z - a.z, length = Math.hypot(dx, dz);
+            if (length < 1) continue;
+            double bend = length * route.curve;
+            Point control = new Point((a.x + b.x) * 0.5 - dz / length * bend, (a.z + b.z) * 0.5 + dx / length * bend);
+            for (double q : new double[]{0.34, 0.67}) {
+                Point p = bezier(a, control, b, q);
+                double tx = 2 * ((1 - q) * (control.x - a.x) + q * (b.x - control.x));
+                double tz = 2 * ((1 - q) * (control.z - a.z) + q * (b.z - control.z));
+                double tangent = Math.max(0.001, Math.hypot(tx, tz));
+                int cx = (int)Math.round(p.x - tz / tangent * 18), cz = (int)Math.round(p.z + tx / tangent * 18);
+                if (cx + 6 < minX || cx - 6 > maxX || cz + 6 < minZ || cz - 6 > maxZ) continue;
+                Column center = t.sample(cx, cz);
+                if (center.sea || center.lake || center.river || center.hasWater()) continue;
+                int base = center.surface; boolean suitable = true;
+                for (int x = -4; x <= 4; x++) for (int z = -4; z <= 4; z++) {
+                    Column col = t.sample(cx + x, cz + z);
+                    if (col.sea || col.lake || col.river || col.hasWater() || Math.abs(col.surface - base) > 1) suitable = false;
+                }
+                if (!suitable) continue;
+                for (int x = -4; x <= 4; x++) for (int z = -4; z <= 4; z++) {
+                    Column col = t.sample(cx + x, cz + z);
+                    put(out, cx + x, col.surface, cz + z, Math.abs(x) == 4 || Math.abs(z) == 4 ? "minecraft:coarse_dirt" : "minecraft:dirt_path", minX, minZ, maxX, maxZ);
+                }
+                for (int sx : new int[]{-3, 3}) for (int sz : new int[]{-3, 3})
+                    for (int y = 1; y <= 4; y++) put(out, cx + sx, base + y, cz + sz, "minecraft:oak_log", minX, minZ, maxX, maxZ);
+                for (int d = -4; d <= 4; d++) {
+                    put(out, cx + d, base + 5, cz - 4, "minecraft:spruce_planks", minX, minZ, maxX, maxZ);
+                    put(out, cx + d, base + 5, cz + 4, "minecraft:spruce_planks", minX, minZ, maxX, maxZ);
+                    put(out, cx - 4, base + 5, cz + d, "minecraft:spruce_planks", minX, minZ, maxX, maxZ);
+                    put(out, cx + 4, base + 5, cz + d, "minecraft:spruce_planks", minX, minZ, maxX, maxZ);
+                }
+                put(out, cx - 2, base + 1, cz, "minecraft:spruce_stairs[facing=east]", minX, minZ, maxX, maxZ);
+                put(out, cx + 2, base + 1, cz, "minecraft:spruce_stairs[facing=west]", minX, minZ, maxX, maxZ);
+                put(out, cx, base + 1, cz + 2, "minecraft:barrel", minX, minZ, maxX, maxZ);
+                put(out, cx, base + 4, cz, "minecraft:lantern", minX, minZ, maxX, maxZ);
+                put(out, cx, base + 1, cz - 4, "minecraft:oak_sign[rotation=8]", minX, minZ, maxX, maxZ);
+            }
+        }
+    }
+
+    private static void put(Trees.Sink out, int x, int y, int z, String block, int minX, int minZ, int maxX, int maxZ) {
+        if (x >= minX && x <= maxX && z >= minZ && z <= maxZ && y > VerdenTerrain.MIN_Y && y < VerdenTerrain.MAX_Y) out.set(x, y, z, block);
     }
 
     private static Point location(VerdenTerrain t, String id) {
