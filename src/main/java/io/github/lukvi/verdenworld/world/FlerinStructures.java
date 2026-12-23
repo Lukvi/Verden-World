@@ -184,9 +184,50 @@ public final class FlerinStructures {
                 if (z >= minZ && z <= maxZ) put(out, x, base + 1, z, "minecraft:sandstone_stairs", minX, minZ, maxX, maxZ);
             }
         }
-        for (int x = Math.max(minX, cx - 3); x <= Math.min(maxX, cx + 3); x++)
-            for (int z = Math.max(minZ, cz - 18); z <= Math.min(maxZ, cz - 13); z++)
-                put(out, x, base + 2, z, "minecraft:chiseled_sandstone", minX, minZ, maxX, maxZ);
+        // Mesa de deliberação em U, com assentos voltados para o centro do salão.
+        for (int x = Math.max(minX, cx - 12); x <= Math.min(maxX, cx + 12); x++) {
+            put(out, x, base + 1, cz + 7, "minecraft:dark_oak_planks", minX, minZ, maxX, maxZ);
+            if (x <= cx - 10 || x >= cx + 10)
+                for (int z = Math.max(minZ, cz - 2); z <= Math.min(maxZ, cz + 7); z++)
+                    put(out, x, base + 1, z, "minecraft:dark_oak_planks", minX, minZ, maxX, maxZ);
+        }
+        for (int x : new int[]{cx - 15, cx - 5, cx + 5, cx + 15})
+            put(out, x, base + 1, cz + 10, "minecraft:dark_oak_stairs", minX, minZ, maxX, maxZ);
+
+        // Painéis coloridos funcionam como tapeçarias e marcam os vãos entre colunas.
+        String[] panels = {"minecraft:blue_terracotta", "minecraft:red_terracotta", "minecraft:yellow_terracotta"};
+        for (int x = cx - 20; x <= cx + 20; x += 10) {
+            put(out, x, base + 4, cz - halfZ, panels[Math.floorMod(x, panels.length)], minX, minZ, maxX, maxZ);
+            put(out, x, base + 4, cz + halfZ, panels[Math.floorMod(x + 1, panels.length)], minX, minZ, maxX, maxZ);
+        }
+
+        // Abóbada escalonada: perfil arqueado, com duas camadas para não deixar o salão aberto ao céu.
+        for (int x = Math.max(minX, cx - halfX); x <= Math.min(maxX, cx + halfX); x++)
+            for (int z = Math.max(minZ, cz - halfZ); z <= Math.min(maxZ, cz + halfZ); z++) {
+                double q = (z - cz) / (double) halfZ;
+                int rise = (int) Math.round(4.0 * Math.sqrt(Math.max(0, 1.0 - q * q)));
+                int roof = base + 10 + rise;
+                put(out, x, roof - 1, z, "minecraft:smooth_sandstone", minX, minZ, maxX, maxZ);
+                put(out, x, roof, z, "minecraft:cut_sandstone", minX, minZ, maxX, maxZ);
+            }
+        // Vigas de madeira e lustres suspensos sob a abóbada.
+        for (int z : new int[]{cz - 12, cz, cz + 12}) {
+            int q = (int) Math.round(4.0 * Math.sqrt(Math.max(0, 1.0 - Math.pow((z - cz) / (double) halfZ, 2))));
+            int beamY = base + 9 + q;
+            for (int x = Math.max(minX, cx - 27); x <= Math.min(maxX, cx + 27); x++)
+                put(out, x, beamY, z, "minecraft:dark_oak_log", minX, minZ, maxX, maxZ);
+            for (int x : new int[]{cx - 15, cx, cx + 15}) {
+                put(out, x, beamY - 1, z, "minecraft:chain", minX, minZ, maxX, maxZ);
+                put(out, x, beamY - 2, z, "minecraft:lantern", minX, minZ, maxX, maxZ);
+            }
+        }
+        // Pedestais e esculturas simbólicas nos quatro cantos internos.
+        for (int sx : new int[]{-1, 1}) for (int sz : new int[]{-1, 1}) {
+            int x = cx + sx * 26, z = cz + sz * 15;
+            put(out, x, base + 1, z, "minecraft:cut_sandstone", minX, minZ, maxX, maxZ);
+            put(out, x, base + 2, z, "minecraft:chiseled_sandstone", minX, minZ, maxX, maxZ);
+            put(out, x, base + 3, z, "minecraft:chiseled_sandstone", minX, minZ, maxX, maxZ);
+        }
     }
 
     private static void ionicColumn(int x, int z, int base, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
