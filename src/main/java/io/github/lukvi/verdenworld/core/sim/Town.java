@@ -122,7 +122,7 @@ public final class Town {
             boolean stacked = poor && i % 3 == 0;
             int y = house(l, poor, i);
             if (stacked) {   // Lóros: moradias sobrepostas
-                box(l.x1, y + 5, l.z1, l.x2, y + 7, l.z2, "light_gray_concrete");
+                box(l.x1, y + 5, l.z1, l.x2, y + 7, l.z2, "packed_mud");
                 box(l.x1 + 1, y + 5, l.z1 + 1, l.x2 - 1, y + 7, l.z2 - 1, "air");
                 box(l.x1, y + 8, l.z1, l.x2, y + 8, l.z2, "mud_bricks");
                 set((l.x1 + l.x2) / 2, y + 6, l.z2, "iron_bars[east=true,west=true]");
@@ -130,11 +130,15 @@ public final class Town {
         }
     }
     private int house(Lot l, boolean poor, int i) {
-        String wall = poor ? (i % 2 == 0 ? "light_gray_concrete" : "mud_bricks") : (i % 2 == 0 ? "mud_bricks" : "cut_sandstone");
+        String wall = poor ? (i % 2 == 0 ? "packed_mud" : "mud_bricks") : (i % 2 == 0 ? "mud_bricks" : "cut_sandstone");
         int y = shell(l, 3, wall, poor ? "packed_mud" : "sandstone", "mud_bricks");
         door(l, y, "acacia");
         int cz = (l.z1 + l.z2) / 2;
-        for (int x : new int[]{l.x1, l.x2}) set(x, y + 2, cz, "iron_bars[north=true,south=true]");   // pequenas janelas gradeadas
+        for (int x : new int[]{l.x1, l.x2}) {
+            String window = poor ? "iron_bars[north=true,south=true]" : "orange_stained_glass_pane[north=true,south=true]";
+            set(x, y + 2, cz, window);
+            if (!poor) set(x, y + 3, cz, "cyan_terracotta"); // pequeno detalhe de mosaico na fachada de Khemi
+        }
         set(l.x1 + 1, y + 1, l.z1 + 1, "red_bed[facing=west,part=head]");
         set(l.x1 + 2, y + 1, l.z1 + 1, "red_bed[facing=west,part=foot]");
         set(l.x2 - 1, y + 1, l.z1 + 1, "furnace[facing=south]");
