@@ -47,10 +47,11 @@ public final class DailyRoutine {
     public DailyRoutine(List<Segment> segments) {
         Objects.requireNonNull(segments, "segments");
         List<Segment> sorted = new ArrayList<>(segments);
+        for (Segment segment : sorted) Objects.requireNonNull(segment, "segment");
         sorted.sort(Comparator.comparingInt(Segment::startMinute));
+
         int previousEnd = -1;
         for (Segment segment : sorted) {
-            Objects.requireNonNull(segment, "segment");
             if (segment.startMinute() < previousEnd)
                 throw new IllegalArgumentException("Segmentos de rotina não podem se sobrepor");
             previousEnd = segment.endMinute();
@@ -69,9 +70,20 @@ public final class DailyRoutine {
     /** Retorna null quando o perfil não possui atividade definida naquele horário. */
     public Segment segmentAt(int minuteOfDay) {
         int minute = Math.floorMod(minuteOfDay, MINUTES_PER_DAY);
-        for (Segment segment : segments) {
-            if (segment.startMinute() > minute) break;
-            if (segment.contains(minute)) return segment;
+        int low = 0;
+        int high = segments.size() - 1;
+
+        // Busca binária: consultas continuam rápidas mesmo em agendas detalhadas.
+        while (low <= high) {
+            int middle = (low + high) >>> 1;
+            Segment segment = segments.get(middle);
+            if (minute < segment.startMinute()) {
+                high = middle - 1;
+            } else if (minute >= segment.endMinute()) {
+                low = middle + 1;
+            } else {
+                return segment;
+            }
         }
         return null;
     }
