@@ -2,6 +2,7 @@ package io.github.lukvi.verdenworld.event;
 
 import io.github.lukvi.verdenworld.VerdenWorldMod;
 import io.github.lukvi.verdenworld.core.Location;
+import io.github.lukvi.verdenworld.core.MarketVendorCatalog;
 import io.github.lukvi.verdenworld.entity.ResidentProfile;
 import io.github.lukvi.verdenworld.entity.VerdenResidentEntity;
 import io.github.lukvi.verdenworld.world.VerdenChunkGenerator;
@@ -26,14 +27,6 @@ import java.util.List;
  * sendo validadas pelo mercado regional e pela aba Mundo do painel /verden.
  */
 public final class MarketVendorService {
-    private record MarketSite(String locationId, int[][] vendorOffsets) { }
-
-    private static final List<MarketSite> MARKETS = List.of(
-            new MarketSite("flerin", new int[][]{{213, 56}, {257, 56}, {235, 103}}),
-            new MarketSite("veroogh", new int[][]{{-117, 96}, {-105, 96}, {-93, 96}}),
-            new MarketSite("jord", new int[][]{{-158, 111}, {-145, 111}, {-132, 111}})
-    );
-
     private MarketVendorService() { }
 
     public static void register() {
@@ -60,19 +53,18 @@ public final class MarketVendorService {
                 || !(world.getChunkManager().getChunkGenerator() instanceof VerdenChunkGenerator)) return;
         if (world.getPlayers().isEmpty()) return;
 
-        for (MarketSite site : MARKETS) {
-            Location location = VerdenWorldMod.terrain().byId.get(site.locationId());
+        for (MarketVendorCatalog.Stall stall : MarketVendorCatalog.stalls()) {
+            Location location = VerdenWorldMod.terrain().byId.get(stall.locationId());
             if (location == null || location.pending) continue;
-            for (int index = 0; index < site.vendorOffsets().length; index++) {
-                int x = location.x + site.vendorOffsets()[index][0];
-                int z = location.z + site.vendorOffsets()[index][1];
+                int x = location.x + stall.xOffset();
+                int z = location.z + stall.zOffset();
                 if (world.getPlayers().stream().noneMatch(player -> {
                     double dx = player.getX() - (x + 0.5);
                     double dz = player.getZ() - (z + 0.5);
                     return dx * dx + dz * dz <= 144.0 * 144.0;
                 })) continue;
 
-                String stallTag = "verden_market_vendor_" + site.locationId() + "_" + index;
+                String stallTag = stall.tag();
                 Box area = new Box(x - 4, world.getBottomY(), z - 4,
                         x + 4, world.getTopY(), z + 4);
                 VerdenResidentEntity existing = world.getEntitiesByType(VerdenWorldMod.RESIDENT, area,
@@ -104,9 +96,8 @@ public final class MarketVendorService {
                 vendor.refreshPositionAndAngles(x + 0.5, y, z + 0.5, 180.0F, 0.0F);
                 if (world.isSpaceEmpty(vendor) && world.spawnEntity(vendor)) {
                     VerdenWorldMod.LOG.debug("Mercador de gameplay criado em {} na banca {}",
-                            location.name, index + 1);
+                            location.name, stall.index() + 1);
                 }
-            }
         }
     }
 }
