@@ -31,6 +31,9 @@ public final class AmbientRoutinePlanner {
         if (communityEvent)
             return new Plan(DailyRoutine.Activity.SOCIAL, 8, 14, false, 0.62);
 
+        // Apenas transições internas variam; o descanso das 20:00 às 06:00 é fixo.
+        int activeMinute = Math.max(360, Math.min(1199, minute
+                - Math.max(-45, Math.min(45, scheduleOffsetMinutes))));
         String profile = profileId == null ? "" : profileId;
         if ("traveler".equals(profile)) {
             int direction = activeMinute < 840 ? 1 : -1;
