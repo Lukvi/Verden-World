@@ -10,6 +10,7 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import io.github.lukvi.verdenworld.event.ResidentConversationService;
+import io.github.lukvi.verdenworld.event.ResidentAidService;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.World;
 
@@ -65,6 +66,7 @@ public final class VerdenResidentEntity extends VillagerEntity {
     @Override
     public ActionResult interactMob(PlayerEntity player, Hand hand) {
         if (!getWorld().isClient && player instanceof ServerPlayerEntity serverPlayer) {
+            if (ResidentAidService.tryHelp(serverPlayer, this, hand)) return ActionResult.SUCCESS;
             ResidentConversationService.begin(serverPlayer, this);
         }
         return ActionResult.SUCCESS;
