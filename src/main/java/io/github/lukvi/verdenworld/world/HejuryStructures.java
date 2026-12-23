@@ -51,11 +51,11 @@ public final class HejuryStructures {
     private static void paths(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
         for(int x=Math.max(minX,cx-HALF);x<=Math.min(maxX,cx+HALF);x++) {
             Column c=t.sample(x,cz);
-            if(!c.sea&&!c.hasWater()) put(out,x,c.surface+1,cz,"minecraft:dirt_path",minX,minZ,maxX,maxZ);
+            if(!c.sea&&!c.hasWater()) put(out,x,c.surface,cz,"minecraft:dirt_path",minX,minZ,maxX,maxZ);
         }
         for(int z=Math.max(minZ,cz-HALF);z<=Math.min(maxZ,cz+HALF);z++) {
             Column c=t.sample(cx,z);
-            if(!c.sea&&!c.hasWater()) put(out,cx,c.surface+1,z,"minecraft:dirt_path",minX,minZ,maxX,maxZ);
+            if(!c.sea&&!c.hasWater()) put(out,cx,c.surface,z,"minecraft:dirt_path",minX,minZ,maxX,maxZ);
         }
         // Ramificações para ligar os lotes mais afastados ao caminho central.
         branch(t,cx,cz,cx-175,cz-120,minX,minZ,maxX,maxZ,out);
@@ -69,7 +69,7 @@ public final class HejuryStructures {
         for(int i=0;i<=steps;i++) {
             int x=x0+(x1-x0)*i/steps, z=z0+(z1-z0)*i/steps;
             Column c=t.sample(x,z);
-            if(!c.sea&&!c.hasWater()) put(out,x,c.surface+1,z,"minecraft:dirt_path",minX,minZ,maxX,maxZ);
+            if(!c.sea&&!c.hasWater()) put(out,x,c.surface,z,"minecraft:dirt_path",minX,minZ,maxX,maxZ);
         }
     }
 
@@ -104,7 +104,7 @@ public final class HejuryStructures {
             for(int z=Math.max(minZ,cz-15);z<=Math.min(maxZ,cz+15);z++) {
                 if(Math.abs(x-cx)+Math.abs(z-cz)<27) {
                     Column c=t.sample(x,z);
-                    if(!c.sea&&!c.hasWater()) put(out,x,c.surface+1,z,"minecraft:coarse_dirt",minX,minZ,maxX,maxZ);
+                    if(!c.sea&&!c.hasWater()) put(out,x,c.surface,z,"minecraft:coarse_dirt",minX,minZ,maxX,maxZ);
                 }
             }
         for(int dx : new int[]{-12,12}) {
