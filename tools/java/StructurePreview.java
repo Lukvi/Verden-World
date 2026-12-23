@@ -58,6 +58,13 @@ public final class StructurePreview {
         for(int pz=0;pz<size;pz++)for(int px=0;px<size;px++){
             int x=minX+px,z=minZ+pz;t.sample(x,z,c);
             int rgb=c.hasWater()?0x397fae:(c.sea?0x28577c:terrainColor(c.mcBiome));
+            if(!c.sea && !c.hasWater()) {
+                Column west=t.sample(x-1,z), east=t.sample(x+1,z), north=t.sample(x,z-1), south=t.sample(x,z+1);
+                double relief=((west.surface-east.surface)+(north.surface-south.surface))*0.018;
+                double altitude=Math.max(-0.12,Math.min(0.12,(c.surface-70)*0.0015));
+                double light=Math.max(0.62,Math.min(1.34,1.0+relief+altitude));
+                rgb=shade(rgb,light);
+            }
             Cell cell=voxels.get((((long)x)<<32)^(z&0xffffffffL));
             if(cell!=null)rgb=blockColor(cell.block);
             img.setRGB(px,pz,rgb);
@@ -68,6 +75,12 @@ public final class StructurePreview {
         g.drawString(l.name+" | "+voxels.size()+" colunas construídas",16,29);g.dispose();
         ImageIO.write(img,"png",out.resolve(id+".png").toFile());
         System.out.println(id+": "+voxels.size()+" colunas arquitetônicas; "+size+"x"+size);
+    }
+    private static int shade(int rgb,double factor) {
+        int r=(int)Math.max(0,Math.min(255,((rgb>>16)&255)*factor));
+        int g=(int)Math.max(0,Math.min(255,((rgb>>8)&255)*factor));
+        int b=(int)Math.max(0,Math.min(255,(rgb&255)*factor));
+        return (r<<16)|(g<<8)|b;
     }
     private static int terrainColor(String biome){
         if(biome.contains("desert"))return 0xd9bd70;
@@ -81,7 +94,7 @@ public final class StructurePreview {
     public static void main(String[] args)throws Exception{
         VerdenTerrain t=VerdenTerrain.loadFromDir(Path.of(args[0]));
         Path out=Path.of(args[1]);Files.createDirectories(out);
-        String[][] targets={{"nagdaar","340"},{"jord","250"},{"flerin","340"},{"veroogh","300"},
+        String[][] targets={{"nagdaar","340"},{"porto_jord","250"},{"flerin","340"},{"veroogh","300"},
             {"montainezz","260"},{"geerd","220"},{"hyjnottir","220"},{"hejury","220"},{"okse","250"},
             {"verfaeg","220"},{"hjam","220"}};
         for(String[] target:targets)render(t,target[0],Integer.parseInt(target[1]),out);
