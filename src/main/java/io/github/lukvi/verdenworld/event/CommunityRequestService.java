@@ -1,5 +1,6 @@
 package io.github.lukvi.verdenworld.event;
 
+import io.github.lukvi.verdenworld.VerdenWorldMod;
 import io.github.lukvi.verdenworld.core.PlayerProgress;
 import io.github.lukvi.verdenworld.network.VerdenRequestPayload;
 import io.github.lukvi.verdenworld.player.PlayerProgressState;
