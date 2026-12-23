@@ -40,5 +40,13 @@ crate_files = [
     recipes / "wooden_crate.json",
 ]
 assert all(path.is_file() for path in crate_files), "recursos do caixote incompletos"
-print(f"ResourceChecks: {len(json_files)} JSONs válidos; 8 receitas de ensopado; caixote completo.")
+for locale in ("pt_br", "en_us"):
+    language = json.loads((resources / f"assets/verden_world/lang/{locale}.json").read_text(encoding="utf-8"))
+    assert "block.verden_world.wooden_crate" in language, f"tradução ausente: {locale}"
+
+mod = json.loads((resources / "fabric.mod.json").read_text(encoding="utf-8"))
+mixins = json.loads((resources / "verden_world.mixins.json").read_text(encoding="utf-8"))
+assert "io.github.lukvi.verdenworld.VerdenProgressionMod" in mod["entrypoints"]["main"]
+assert "FishingBobberMixin" in mixins["mixins"] and "ItemCraftedMixin" in mixins["mixins"]
+print(f"ResourceChecks: {len(json_files)} JSONs válidos; 8 receitas de ensopado; caixote, traduções e mixins conferidos.")
 PY
