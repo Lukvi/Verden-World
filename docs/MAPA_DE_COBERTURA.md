@@ -302,6 +302,8 @@ A classificação de localidades para população agora é compartilhada no mode
 A fauna ambiente agora considera a classificação real de assentamentos antes de evitar áreas urbanas: florestas, lagos, torres e outros pontos de interesse não são tratados como vilas para bloquear a vida selvagem. Eventos regionais de clima também suspendem novos grupos na região afetada. O spawn ignora jogadores espectadores, não usa plantações como piso e evita superfícies perigosas como magma, fogueiras e estalagmites.
 
 
+A infecção por licantropia é registrada no primeiro ferimento causado por um licantropo. A transformação de gameplay ocorre na próxima lua cheia, considerada no dia 14 de cada mês de 28 dias; os três dias anteriores podem apresentar sintomas leves. O calendário lunar é uma adaptação de gameplay, enquanto a transmissão por ferimento e a transformação na lua cheia seguem os livros.
+
 ## Equipamentos e feedback de magia
 
 Os cilindros de pressão de Dan agora podem ser usados como consumíveis: criam uma rajada que empurra entidades próximas, sem causar dano ou destruir terreno. Os dardos explosivos são ataques de curto alcance que atingem entidades vivas, empurram alvos deslocáveis e podem quebrar apenas blocos frágeis, sem entidade de bloco e com permissão de construção. Ambos têm receitas, consumo e recarga. As habilidades de raio, fogo e cura receberam feedback sonoro próprio além dos efeitos de partículas. Os comportamentos e valores são adaptações de gameplay.
