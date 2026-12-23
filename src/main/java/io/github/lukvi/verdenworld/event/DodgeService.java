@@ -27,8 +27,8 @@ public final class DodgeService {
     public static void register() {
         ServerPlayNetworking.registerGlobalReceiver(VerdenCombatActionPayload.ID, (payload, context) ->
                 context.server().execute(() -> {
-                    if (!"dodge".equals(payload.action())) return;
-                    dodge(context.player());
+                    if ("dodge".equals(payload.action())) dodge(context.player());
+                    else if ("technique".equals(payload.action())) WeaponCombatService.armTechnique(context.player());
                 }));
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             long now = server.getOverworld().getTime();

@@ -26,6 +26,7 @@ import net.minecraft.util.TypedActionResult;
 public final class VerdenWorldClient implements ClientModInitializer {
     private static final KeyBinding[] ABILITY_KEYS = new KeyBinding[4];
     private static KeyBinding dodgeKey;
+    private static KeyBinding techniqueKey;
     private static volatile int currentAura = 100;
     private static volatile int maximumAura = 100;
     @Override
@@ -41,8 +42,10 @@ public final class VerdenWorldClient implements ClientModInitializer {
         dodgeKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.verden_world.dodge", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_G,
                 "category.verden_world"));
+        techniqueKey = KeyBindingHelper.registerKeyBinding(new KeyBinding("key.verden_world.technique", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_H, "category.verden_world"));
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (client.player == null || client.world == null) return;
+            if (techniqueKey.wasPressed()) ClientPlayNetworking.send(new VerdenCombatActionPayload("technique"));
             if (dodgeKey.wasPressed())
                 ClientPlayNetworking.send(new VerdenCombatActionPayload("dodge"));
             for (int i = 0; i < ABILITY_KEYS.length; i++) {
