@@ -140,7 +140,30 @@ public final class VerdenTerrain {
             double secondary = nz.ridged(warpX / 430.0, warpZ / 560.0, 3);
             d += 7.5 * dune + 1.4 * (secondary - 0.5) + 0.9 * nz.fbm(x / 85.0, z / 85.0, 2);
         }
-        double h = t > 0 ? base + d * smooth(t / 4.0) + 7.0 * nz.fbm(x / 15000.0 + 3, z / 15000.0 - 8, 3) * smooth(t / 6.0) * (1 - wr) : base + d * 0.25;
+        // --- relevo regional em múltiplas escalas
+        // O raster de altura preserva a geografia-base; esta camada dá volume onde o raster é suave.
+        // Frequências longas formam elevações e vales contínuos, sem ruído bloco a bloco.
+        double continental = nz.fbm(x / 13500.0 + 17.0, z / 13500.0 - 23.0, 3);
+        double rolling = nz.fbm(x / 3600.0 - 8.0, z / 3600.0 + 14.0, 4);
+        double ridgeField = nz.ridged(x / 5600.0 + 41.0, z / 5600.0 - 19.0, 4);
+        double regionalRelief;
+        if (cls == MOUNTAIN) {
+            // Cadeias largas com cristas, ombros e vales; o bioma montanhoso controla onde elas surgem.
+            regionalRelief = continental * 17.0 + (ridgeField - 0.34) * 112.0 + rolling * 17.0;
+        } else {
+            double amplitude = cls == SWAMP || cls == MANGROVE ? 2.8
+                    : cls == DESERT || cls == BADLANDS ? 5.0
+                    : cls == PLAINS || cls == MEADOW ? 5.5
+                    : cls == SNOW_PLAINS ? 6.5 : 9.0;
+            // A rugosidade cartográfica aumenta a amplitude de colinas, sem transformar planícies em serras.
+            amplitude += Math.max(0.0, rough - 24.0) * 0.045;
+            regionalRelief = continental * (amplitude * 0.72) + rolling * amplitude
+                    + (ridgeField - 0.5) * Math.min(12.0, rough * 0.055);
+        }
+        double h = t > 0
+                ? base + d * smooth(t / 4.0) + regionalRelief * smooth(t / 3.0)
+                    + 7.0 * nz.fbm(x / 15000.0 + 3, z / 15000.0 - 8, 3) * smooth(t / 6.0) * (1 - wr)
+                : base + d * 0.25;
 
         // --- platôs das localidades
         if (t > 0) for (Location loc : locations) {
