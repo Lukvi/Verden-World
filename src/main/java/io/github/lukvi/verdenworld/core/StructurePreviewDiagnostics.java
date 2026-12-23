@@ -25,6 +25,7 @@ import java.util.ArrayDeque;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
+import java.util.Locale;
 import java.util.Set;
 
 /**
@@ -71,8 +72,12 @@ public final class StructurePreviewDiagnostics {
                     .append("- Construções/elementos: ").append(stats.buildings).append(" células.\n")
                     .append("- Ruas/caminhos: ").append(stats.roads).append(" células.\n")
                     .append("- Áreas verdes/mobiliário de parque: ").append(stats.parks).append(" células.\n")
-                    .append("- Segmentos desconectados de vias (na resolução da planta): ").append(stats.roadComponents).append(".\n")
+                    .append("- Segmentos de vias comuns desconectados: ").append(stats.roadComponents).append(".\n")
+                    .append("- Núcleos de construção separados: ").append(stats.buildingComponents).append(".\n")
+                    .append("- Relação vias/construções: ").append(String.format(Locale.ROOT, "%.2f", stats.roadBuildingRatio)).append(":1.\n")
+                    .append("- Área construída da planta: ").append(String.format(Locale.ROOT, "%.1f%%", stats.buildingCoverage * 100)).append(".\n")
                     .append("- Ocupação por quadrante: ").append(stats.quadrants).append(".\n")
+                    .append("- Alertas: ").append(String.join("; ", warnings(stats))).append(".\n")
                     .append("- Prévia: [").append(image.getFileName()).append("](").append(image.getFileName()).append(")\n\n");
             System.out.println(preview.name + ": " + stats.occupied + " células, " + stats.roads
                     + " de vias, " + stats.roadComponents + " componentes de rua.");
@@ -120,7 +125,7 @@ public final class StructurePreviewDiagnostics {
         };
     }
 
-    private record Stats(int occupied, int buildings, int roads, int parks, int roadComponents, String quadrants) { }
+    private record Stats(int occupied, int buildings, int roads, int parks, int roadComponents, int buildingComponents, double roadBuildingRatio, double buildingCoverage, String quadrants) { }
 
     private static Stats writePreview(VerdenTerrain terrain, Path file, Preview preview, Location location, Map<Long, Cell> cells) throws Exception {
         final int scale = 2, upscale = 2;
@@ -137,6 +142,7 @@ public final class StructurePreviewDiagnostics {
         }
         int buildings = 0, roads = 0, parks = 0;
         boolean[][] roadGrid = new boolean[width][height];
+        boolean[][] buildingGrid = new boolean[width][height];
         int[] quadrants = new int[4];
         for (Map.Entry<Long, Cell> entry : cells.entrySet()) {
             int x = (int) (entry.getKey() >> 32), z = (int) (long) entry.getKey();
@@ -148,7 +154,7 @@ public final class StructurePreviewDiagnostics {
             int color;
             if (level == 2) { color = rgb("#d2b77b"); roads++; roadGrid[px][pz] = true; }
             else if (level == 1) { color = rgb("#75a66a"); parks++; }
-            else { color = rgb(buildingColor(cell.block)); buildings++; }
+            else { color = rgb(buildingColor(cell.block)); buildings++; buildingGrid[px][pz] = true; }
             if (level >= priority[px][pz]) {
                 priority[px][pz] = level;
                 pixelColors[px][pz] = color;
@@ -163,11 +169,23 @@ public final class StructurePreviewDiagnostics {
         }
         ImageIO.write(image, "png", file.toFile());
         int components = roadComponents(roadGrid);
-        return new Stats(cells.size(), buildings, roads, parks, components,
+        int buildingComponents = roadComponents(buildingGrid);
+        double ratio = roads / (double) Math.max(1, buildings);
+        double coverage = buildings / (double) (width * height);
+        return new Stats(cells.size(), buildings, roads, parks, components, buildingComponents, ratio, coverage,
                 quadrants[0] + "/" + quadrants[1] + "/" + quadrants[2] + "/" + quadrants[3]);
     }
 
     private static int rgb(String hex) { return Integer.parseInt(hex.substring(1), 16); }
+
+    private static java.util.List<String> warnings(Stats stats) {
+        java.util.List<String> result = new java.util.ArrayList<>();
+        if (stats.roadBuildingRatio > 3.0) result.add("vias dominam a área construída");
+        if (stats.buildingCoverage < 0.015) result.add("ocupação construída muito esparsa");
+        if (stats.roadComponents > 8) result.add("malha comum fragmentada");
+        if (result.isEmpty()) result.add("nenhum alerta estrutural heurístico");
+        return result;
+    }
 
     private static int roadComponents(boolean[][] grid) {
         int width = grid.length, height = grid[0].length, count = 0;
