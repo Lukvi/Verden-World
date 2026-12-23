@@ -25,13 +25,25 @@ O levantamento de Flerin também confirma cinco distritos, cada um com identidad
 
 As fontes consultadas não fixam todas as coordenadas e limites dos distritos. A relação espacial confirmada deve ser preservada; não distribuir os distritos em pontos arbitrários só para preencher o mapa.
 
+## Planta adaptada para a primeira implementação
+
+Como não há uma planta completa fornecida pelos livros, a implementação usa uma proposta de organização espacial que preserva as relações descritas:
+
+- **Lóros — oeste:** junto ao portão de Yettus; malha mais compacta, casas menores e vielas próximas.
+- **Djar — norte:** junto ao portão norte; templo e torre como marco visual do distrito religioso.
+- **Distrito Real — centro-leste:** zigurate e Câmara de assembleia no núcleo monumental, com praça-oásis.
+- **Khemi — norte-centro:** entre Djar e o Distrito Real; casas mais espaçosas e construções maiores interpretadas como hospedarias/tavernas.
+- **Akhen — leste:** setor comercial, com maior concentração de lojas e barracas.
+
+As coordenadas são uma adaptação de gameplay, não fatos canônicos. A planta mantém as relações cardeais explicitamente descritas e transforma as funções dos bairros em diferenças visuais. Os limites, ruas e distâncias internas deverão ser ajustados após inspeção em jogo.
+
 ## O que esta primeira versão constrói
 
 - Um perímetro provisório de muralhas e um portão oeste.
 - Uma praça central provisória, barracas, ruas e casas de adobe reinterpretadas.
 - Um zigurate escalonado e uma Câmara de assembleia simplificada.
 - Reservatórios de água e vegetação desértica.
-- **Importante:** esta composição inicial ainda não representa os cinco distritos. As casas genéricas distribuídas ao redor do centro são apenas um protótipo técnico e precisam ser substituídas por bairros com identidades e posições coerentes com o levantamento acima.
+- Os cinco distritos agora têm zonas próprias e tratamentos distintos. A composição ainda é uma primeira interpretação: Lóros recebe casas menores e mais densas; Khemi, construções residenciais e hospedarias maiores; Djar, templo e torre; Akhen, concentração de lojas e barracas; e o Distrito Real, os edifícios monumentais.
 
 ## Pontos que exigem cuidado antes de considerar Flerin fiel
 
@@ -49,4 +61,4 @@ Os livros não fornecem coordenadas precisas para cada construção nem uma plan
 
 Esta é uma primeira composição para tornar a capital visivelmente diferente do terreno natural. Ainda não representa uma cidade final: interiores, mobiliário, escolas, igrejas, esculturas detalhadas, lojas funcionais, habitantes e rotinas serão desenvolvidos em etapas próprias. O desenho também precisa ser conferido em jogo e refinado com base na experiência visual real.
 
-A prioridade é substituir o protótipo por cinco distritos visualmente distintos. A primeira composição serve para testar a geração arquitetônica, não como representação final da capital. Manter a arquitetura reconhecível e corrigir qualquer detalhe que contradiga os livros é mais importante do que completar a cidade rapidamente.
+A prioridade é validar em jogo esta planta adaptada dos cinco distritos e depois refiná-la com base na escala, circulação e leitura visual. A composição serve como primeira interpretação arquitetônica, não como representação final da capital. Manter a arquitetura reconhecível e corrigir qualquer detalhe que contradiga os livros é mais importante do que completar a cidade rapidamente.
