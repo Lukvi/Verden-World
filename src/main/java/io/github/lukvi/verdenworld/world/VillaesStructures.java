@@ -127,6 +127,19 @@ public final class VillaesStructures {
             put(out,x+dx,base+5+rise,z+dz,roof,minX,minZ,maxX,maxZ);
         }
         put(out,x+2,base+4,z-5,"minecraft:oak_planks",minX,minZ,maxX,maxZ);
+
+        // Mobiliário simples para uma taverna precária: mesa comunitária,
+        // bancos, armazenamento e uma pequena área de preparo de comida.
+        put(out,x,base+1,z,"minecraft:oak_slab[type=top,waterlogged=false]",minX,minZ,maxX,maxZ);
+        put(out,x-1,base+1,z,"minecraft:oak_slab[type=top,waterlogged=false]",minX,minZ,maxX,maxZ);
+        put(out,x+1,base+1,z,"minecraft:oak_slab[type=top,waterlogged=false]",minX,minZ,maxX,maxZ);
+        put(out,x-2,base+1,z,"minecraft:spruce_stairs[facing=east,half=bottom,shape=straight,waterlogged=false]",minX,minZ,maxX,maxZ);
+        put(out,x+2,base+1,z,"minecraft:spruce_stairs[facing=west,half=bottom,shape=straight,waterlogged=false]",minX,minZ,maxX,maxZ);
+        put(out,x-4,base+1,z-2,"minecraft:barrel[facing=up,open=false]",minX,minZ,maxX,maxZ);
+        put(out,x+4,base+1,z-2,"minecraft:barrel[facing=up,open=false]",minX,minZ,maxX,maxZ);
+        put(out,x+4,base+1,z+2,"minecraft:smoker[facing=west,lit=false]",minX,minZ,maxX,maxZ);
+        put(out,x+3,base+4,z-4,"minecraft:lantern[hanging=true]",minX,minZ,maxX,maxZ);
+
         for(int dx:new int[]{-3,3})put(out,x+dx,base+1,z+8,"minecraft:barrel",minX,minZ,maxX,maxZ);
         put(out,x,base+1,z+8,"minecraft:campfire",minX,minZ,maxX,maxZ);
     }
