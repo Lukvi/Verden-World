@@ -48,7 +48,7 @@ public final class VerdenTravelCompassItem extends Item {
                 double dz = destination.z - user.getZ();
                 double distance = Math.sqrt(dx * dx + dz * dz);
                 if (distance < 40.0) {
-                    user.sendMessage(Text.literal("Você está em " + destination.name + "."), false);
+                    user.sendMessage(Text.literal("Você está em " + destination.name + ", na região de " + destination.region + "."), false);
                 } else {
                     double angle = Math.toDegrees(Math.atan2(dx, -dz));
                     int sector = Math.floorMod((int) Math.round(angle / 45.0), 8);
@@ -56,7 +56,7 @@ public final class VerdenTravelCompassItem extends Item {
                             ? Math.round(distance / 10.0) * 10 + " m"
                             : String.format(java.util.Locale.ROOT, "%.1f km", distance / 1000.0);
                     String prefix = alternate ? "Outra localidade próxima: " : "A localidade mapeada mais próxima é ";
-                    user.sendMessage(Text.literal(prefix + destination.name + ", a " + measure
+                    user.sendMessage(Text.literal(prefix + destination.name + " (" + destination.region + "), a " + measure
                             + " a " + DIRECTIONS[sector] + "."), false);
                 }
             }
