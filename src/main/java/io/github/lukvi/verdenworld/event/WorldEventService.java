@@ -1,0 +1,98 @@
+package io.github.lukvi.verdenworld.event;
+
+import io.github.lukvi.verdenworld.VerdenWorldMod;
+import io.github.lukvi.verdenworld.core.WorldEvent;
+import io.github.lukvi.verdenworld.core.VerdenCalendar;
+import io.github.lukvi.verdenworld.network.WorldEventCreatePayload;
+import io.github.lukvi.verdenworld.player.PlayerProgressState;
+import io.github.lukvi.verdenworld.world.VerdenCommands;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.text.Text;
+
+import java.util.Locale;
+import java.util.UUID;
+
+/** Criação de avisos pelo painel central; validação e persistência sempre no servidor. */
+public final class WorldEventService {
+    private WorldEventService() { }
+
+    public static void register() {
+        ServerPlayNetworking.registerGlobalReceiver(WorldEventCreatePayload.ID, (payload, context) ->
+                context.server().execute(() -> create(context.player(), payload)));
+    }
+
+    private static void create(ServerPlayerEntity player, WorldEventCreatePayload payload) {
+        if (!player.hasPermissionLevel(2)) {
+            player.sendMessage(Text.literal("Você não tem permissão para publicar avisos."), true);
+            VerdenCommands.sendPanel(player);
+            return;
+        }
+
+        String title = payload.title() == null ? "" : payload.title().trim();
+        String region = payload.region() == null ? "" : payload.region().trim();
+        if (title.isBlank() || title.length() > 80 || region.isBlank() || region.length() > 48) {
+            player.sendMessage(Text.literal("Título ou região inválidos. Use até 80 caracteres no título e 48 na região."), true);
+            VerdenCommands.sendPanel(player);
+            return;
+        }
+
+        long startDay;
+        int duration;
+        try {
+            startDay = Long.parseLong(payload.startDay());
+            duration = Integer.parseInt(payload.duration());
+        } catch (NumberFormatException exception) {
+            player.sendMessage(Text.literal("Dia e duração precisam ser números válidos."), true);
+            VerdenCommands.sendPanel(player);
+            return;
+        }
+        if (startDay < 1 || duration < 1 || duration > 3650 || startDay > Long.MAX_VALUE - duration) {
+            player.sendMessage(Text.literal("O dia deve ser positivo e a duração deve ficar entre 1 e 3650 dias."), true);
+            VerdenCommands.sendPanel(player);
+            return;
+        }
+
+        WorldEvent.Category category;
+        try {
+            category = WorldEvent.Category.valueOf(payload.category() == null ? "WORLD_NOTICE"
+                    : payload.category().trim().toUpperCase(Locale.ROOT));
+        } catch (IllegalArgumentException exception) {
+            player.sendMessage(Text.literal("Tipo de acontecimento inválido."), true);
+            VerdenCommands.sendPanel(player);
+            return;
+        }
+
+        String normalizedRegion = region.toLowerCase(Locale.ROOT);
+        boolean knownRegion = VerdenWorldMod.terrain().byId.values().stream()
+                .map(location -> location.region)
+                .anyMatch(candidate -> candidate.equalsIgnoreCase(normalizedRegion));
+        if (!knownRegion) {
+            player.sendMessage(Text.literal("Região não reconhecida pelo mapa de Verden."), true);
+            VerdenCommands.sendPanel(player);
+            return;
+        }
+
+        try {
+            String id = "notice_" + UUID.randomUUID().toString().replace("-", "");
+            WorldEvent event = new WorldEvent(id, title, title, normalizedRegion,
+                    category, WorldEvent.Origin.GAMEPLAY_ADAPTATION,
+                    "Publicado pelo painel administrativo", startDay, duration);
+            PlayerProgressState saved = PlayerProgressState.get(player.getServerWorld());
+            boolean added = saved.addWorldEvent(event);
+            if (added) {
+                long publishedDay = VerdenCalendar.atWorldTicks(player.getServerWorld().getTime()).dayOfWorld();
+                saved.addWorldNewsDeliveries(WorldNewsNetwork.dispatch(event, VerdenWorldMod.terrain().locations, publishedDay));
+            }
+            if (!added) {
+                player.sendMessage(Text.literal("Não foi possível registrar o aviso; o calendário pode estar cheio."), true);
+            } else {
+                player.sendMessage(Text.literal("Aviso publicado em " + normalizedRegion + ": " + title)
+                        .formatted(net.minecraft.util.Formatting.GREEN), true);
+            }
+        } catch (IllegalArgumentException exception) {
+            player.sendMessage(Text.literal("Não foi possível publicar: " + exception.getMessage()), true);
+        }
+        VerdenCommands.sendPanel(player);
+    }
+}

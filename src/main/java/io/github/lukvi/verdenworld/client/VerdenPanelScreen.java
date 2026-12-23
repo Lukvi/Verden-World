@@ -4,6 +4,7 @@ import io.github.lukvi.verdenworld.core.PlayerProgress;
 import io.github.lukvi.verdenworld.core.RpgCanon;
 import io.github.lukvi.verdenworld.core.SkillProgress;
 import io.github.lukvi.verdenworld.network.VerdenRequestPayload;
+import io.github.lukvi.verdenworld.network.MarketTradePayload;
 import io.github.lukvi.verdenworld.network.VerdenCharacterSheetOpenPayload;
 import java.util.Locale;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -22,9 +23,9 @@ public final class VerdenPanelScreen extends Screen {
     private static final String[] REQUEST_IDS = {"bakery_bread", "flerin_harvest", "village_firewood"};
     private static final String[] REQUEST_TITLES = {"Pães para a estalagem", "Colheita para Flerin", "Lenha para as casas"};
     private static final String[] REQUEST_DETAILS = {
-            "8 pães  ·  6 esmeraldas + 35 XP culinária",
-            "16 trigos  ·  5 esmeraldas + 30 XP agricultura",
-            "12 toras  ·  5 esmeraldas + 30 XP silvicultura"
+            "8 pães  ·  6 Mønters + 35 XP culinária",
+            "16 trigos  ·  5 Mønters + 30 XP agricultura",
+            "12 toras  ·  5 Mønters + 30 XP silvicultura"
     };
     private final String playerName;
     private final long month;
@@ -40,6 +41,11 @@ public final class VerdenPanelScreen extends Screen {
     private final long[] experience = new long[PlayerProgress.Skill.values().length];
     private int completedRequests;
     private final String[] relationships;
+    private final String[] localEvents;
+    private final long worldDay;
+    private final boolean canManageEvents;
+    private final String[] marketQuotes;
+    private final String[] regionalRequest;
     private final RpgCanon rpgCanon = RpgCanon.load();
     private int selectedRpgClass;
     private String selectedRpgSubclass;
@@ -74,9 +80,24 @@ public final class VerdenPanelScreen extends Screen {
         }
         completedRequests = (int) number(fields, 12, 0L);
         relationships = field(fields, 13, "").isBlank() ? new String[0] : fields[13].split("\\|");
+        localEvents = field(fields, 14, "").isBlank() ? new String[0] : fields[14].split("\\|");
+        worldDay = number(fields, 15, 1L);
+        canManageEvents = Boolean.parseBoolean(field(fields, 16, "false"));
+        marketQuotes = field(fields, 17, "").isBlank() ? new String[0] : fields[17].split("\\|");
+        regionalRequest = field(fields, 18, "").isBlank() ? new String[0] : fields[18].split("~", -1);
     }
 
     public int currentTabIndex() { return activeTab.ordinal(); }
+
+    private static String itemIdForQuote(String label) {
+        return switch (label) {
+            case "Trigo" -> "minecraft:wheat";
+            case "Pão" -> "minecraft:bread";
+            case "Madeira" -> "minecraft:oak_log";
+            case "Peixe" -> "minecraft:cod";
+            default -> "";
+        };
+    }
 
     private static String field(String[] fields, int index, String fallback) {
         return index < fields.length && !fields[index].isBlank() ? fields[index] : fallback;
@@ -146,6 +167,29 @@ public final class VerdenPanelScreen extends Screen {
         context.drawTextWithShadow(textRenderer,
                 Text.literal(exploredAreas + " áreas descobertas   ·   " + knownVillagers + " moradores conhecidos"),
                 left + 22, top + 176, 0xFFBFB39C);
+
+        context.drawTextWithShadow(textRenderer, Text.literal("Agenda local"), left + 22, top + 196, 0xFFFFD98E);
+        if (canManageEvents) drawAction(context, left + PANEL_W - 124, top + 190, 102, 19,
+                "Novo aviso", -1, -1);
+        if (localEvents.length == 0) {
+            context.drawTextWithShadow(textRenderer, Text.literal("Nenhum aviso anunciado nesta região."),
+                    left + 22, top + 211, 0xFFBFB39C);
+        } else {
+            for (int i = 0; i < Math.min(localEvents.length, 2); i++) {
+                String[] parts = localEvents[i].split("~", -1);
+                String title = parts.length > 0 ? parts[0] : "Acontecimento";
+                long startDay = 1L;
+                boolean active = false;
+                try { if (parts.length > 1) startDay = Long.parseLong(parts[1]); }
+                catch (NumberFormatException ignored) { }
+                if (parts.length > 3) active = parts[3].equals("A");
+                String prefix = active ? "Em andamento · " : "Dia " + startDay + " · ";
+                String carrier = parts.length > 4 && !parts[4].isBlank() ? " · via " + parts[4] : "";
+                String line = textRenderer.trimToWidth(prefix + title + carrier, PANEL_W - 48);
+                context.drawTextWithShadow(textRenderer, Text.literal(line),
+                        left + 22, top + 211 + i * 12, active ? 0xFFB7D69D : 0xFFD0C5B1);
+            }
+        }
     }
 
     private void renderLife(DrawContext context) {
@@ -170,15 +214,27 @@ public final class VerdenPanelScreen extends Screen {
 
     private void renderWorld(DrawContext context, int mouseX, int mouseY) {
         heading(context, "Mundo", "Informações da sua jornada pelo continente.");
-        context.drawTextWithShadow(textRenderer, Text.literal("Região mais próxima"), left + 22, top + 112, 0xFFBFB39C);
+        context.drawTextWithShadow(textRenderer, Text.literal("Região mais próxima"), left + 22, top + 108, 0xFFBFB39C);
         context.drawTextWithShadow(textRenderer, Text.literal(nearestName + "  ·  " + nearestRegion),
-                left + 22, top + 126, 0xFFF0E5CE);
+                left + 22, top + 121, 0xFFF0E5CE);
         context.drawTextWithShadow(textRenderer,
                 Text.literal(String.format(Locale.ROOT, "Distância aproximada: %.1f km", nearestDistance)),
-                left + 22, top + 145, 0xFFD0C5B1);
-        drawAction(context, left + 22, top + 170, 112, 20, "Abrir atlas", mouseX, mouseY);
+                left + 22, top + 137, 0xFFD0C5B1);
+        drawAction(context, left + 22, top + 151, 112, 18, "Abrir atlas", mouseX, mouseY);
         context.drawTextWithShadow(textRenderer, Text.literal("Áreas descobertas: " + exploredAreas),
-                left + 150, top + 176, 0xFFD0C5B1);
+                left + 150, top + 156, 0xFFD0C5B1);
+        context.drawTextWithShadow(textRenderer, Text.literal("Mercado regional · comprar e vender 1 unidade"),
+                left + 22, top + 174, 0xFFFFD98E);
+        for (int i = 0; i < Math.min(4, marketQuotes.length); i++) {
+            String[] quote = marketQuotes[i].split("~", -1);
+            if (quote.length < 3) continue;
+            int y = top + 188 + i * 13;
+            String line = quote[0] + " · " + quote[1] + " un. · " + quote[2] + " Mønters";
+            context.drawTextWithShadow(textRenderer, Text.literal(textRenderer.trimToWidth(line, 205)),
+                    left + 22, y + 3, 0xFFD0C5B1);
+            drawAction(context, left + 250, y, 58, 12, "Comprar", mouseX, mouseY);
+            drawAction(context, left + 312, y, 54, 12, "Vender", mouseX, mouseY);
+        }
     }
 
     private void renderPerson(DrawContext context) {
@@ -217,15 +273,26 @@ public final class VerdenPanelScreen extends Screen {
     }
 
     private void renderRequests(DrawContext context, int mouseX, int mouseY) {
-        heading(context, "Pedidos da comunidade", "Ajude no seu ritmo. Nenhum pedido tem prazo ou penalidade.");
+        heading(context, "Pedidos da comunidade", "Ajude no seu ritmo. Pedidos locais acompanham os acontecimentos.");
         for (int i = 0; i < REQUEST_IDS.length; i++) {
-            int y = top + 108 + i * 39;
+            int y = top + 105 + i * 32;
             boolean complete = (completedRequests & (1 << i)) != 0;
-            context.fill(left + 15, y - 5, left + PANEL_W - 15, y + 31, 0xFF373229);
+            context.fill(left + 15, y - 4, left + PANEL_W - 15, y + 27, 0xFF373229);
             context.drawTextWithShadow(textRenderer, Text.literal(REQUEST_TITLES[i]),
                     left + 23, y, complete ? 0xFF9CB78A : 0xFFFFE4AD);
             context.drawTextWithShadow(textRenderer, Text.literal(REQUEST_DETAILS[i]),
-                    left + 23, y + 13, 0xFFD0C5B1);
+                    left + 23, y + 12, 0xFFD0C5B1);
+            drawAction(context, left + PANEL_W - 105, y + 3, 82, 20,
+                    complete ? "Concluído" : "Entregar", mouseX, mouseY, complete);
+        }
+        if (regionalRequest.length >= 4) {
+            int y = top + 205;
+            boolean complete = Boolean.parseBoolean(regionalRequest[3]);
+            context.fill(left + 15, y - 4, left + PANEL_W - 15, y + 27, 0xFF403729);
+            context.drawTextWithShadow(textRenderer, Text.literal("Necessidade local · " + regionalRequest[1]),
+                    left + 23, y, complete ? 0xFF9CB78A : 0xFFFFD98E);
+            context.drawTextWithShadow(textRenderer, Text.literal(regionalRequest[2]),
+                    left + 23, y + 12, 0xFFD0C5B1);
             drawAction(context, left + PANEL_W - 105, y + 3, 82, 20,
                     complete ? "Concluído" : "Entregar", mouseX, mouseY, complete);
         }
@@ -369,15 +436,37 @@ public final class VerdenPanelScreen extends Screen {
                 return true;
             }
         }
+        if (activeTab == Tab.HOME && canManageEvents
+                && mouseX >= left + PANEL_W - 124 && mouseX <= left + PANEL_W - 22
+                && mouseY >= top + 190 && mouseY <= top + 209) {
+            if (client != null) client.setScreen(new WorldEventEditorScreen(this, nearestRegion, worldDay + 1));
+            return true;
+        }
         if (activeTab == Tab.PERSON && mouseX >= left + 22 && mouseX <= left + 154
                 && mouseY >= top + 151 && mouseY <= top + 170) {
             ClientPlayNetworking.send(new VerdenCharacterSheetOpenPayload());
             return true;
         }
         if (activeTab == Tab.WORLD && mouseX >= left + 22 && mouseX <= left + 134
-                && mouseY >= top + 170 && mouseY <= top + 190) {
+                && mouseY >= top + 151 && mouseY <= top + 169) {
             if (client != null) client.setScreen(new VerdenMapScreen(this));
             return true;
+        }
+        if (activeTab == Tab.WORLD && mouseY >= top + 188 && mouseY <= top + 240) {
+            int index = (int) ((mouseY - top - 188) / 13);
+            if (index >= 0 && index < Math.min(4, marketQuotes.length)) {
+                String[] quote = marketQuotes[index].split("~", -1);
+                if (quote.length >= 3) {
+                    if (mouseX >= left + 250 && mouseX <= left + 308) {
+                        ClientPlayNetworking.send(new MarketTradePayload("buy", itemIdForQuote(quote[0])));
+                        return true;
+                    }
+                    if (mouseX >= left + 312 && mouseX <= left + 366) {
+                        ClientPlayNetworking.send(new MarketTradePayload("sell", itemIdForQuote(quote[0])));
+                        return true;
+                    }
+                }
+            }
         }
 
         if (activeTab == Tab.RPG) {
@@ -433,11 +522,19 @@ public final class VerdenPanelScreen extends Screen {
         }
         if (activeTab == Tab.REQUESTS) {
             for (int i = 0; i < REQUEST_IDS.length; i++) {
-                int y = top + 108 + i * 39;
+                int y = top + 105 + i * 32;
                 if ((completedRequests & (1 << i)) == 0
                         && mouseX >= left + PANEL_W - 105 && mouseX <= left + PANEL_W - 23
                         && mouseY >= y + 3 && mouseY <= y + 23) {
                     ClientPlayNetworking.send(new VerdenRequestPayload(REQUEST_IDS[i]));
+                    return true;
+                }
+            }
+            if (regionalRequest.length >= 4 && !Boolean.parseBoolean(regionalRequest[3])) {
+                int y = top + 205;
+                if (mouseX >= left + PANEL_W - 105 && mouseX <= left + PANEL_W - 23
+                        && mouseY >= y + 3 && mouseY <= y + 23) {
+                    ClientPlayNetworking.send(new VerdenRequestPayload(regionalRequest[0]));
                     return true;
                 }
             }

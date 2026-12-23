@@ -6,7 +6,7 @@ import io.github.lukvi.verdenworld.core.Trees;
 import io.github.lukvi.verdenworld.core.VerdenTerrain;
 
 /**
- * Primeira composição arquitetônica de Flerin, baseada nas descrições dos livros.
+ * Composição arquitetônica de Flerin baseada nas descrições dos livros.
  * A posição exata de elementos sem coordenada canônica é uma adaptação de gameplay,
  * concentrada no platô já registrado para a capital.
  */
@@ -152,14 +152,13 @@ public final class FlerinStructures {
                             boolean relief = dy == 2 && ((x == cx - r || x == cx + r)
                                     ? Math.floorMod(z - cz, 14) == 0 : Math.floorMod(x - cx, 14) == 0);
                             String wall = dy == 0 || dy == 4 ? "minecraft:cut_sandstone" : "minecraft:mud_bricks";
-                            if (dy == 2 && corner) wall = "minecraft:gold_block";
-                            else if (relief) wall = "minecraft:chiseled_sandstone";
+                            if (relief || (dy == 2 && corner)) wall = "minecraft:chiseled_sandstone";
                             put(out, x, y + dy, z, wall, minX, minZ, maxX, maxZ);
                         }
                     }
                 }
                 // Cada terraço recebe um piso contínuo, sustentando o nível superior.
-                put(out, x, y + 4, z, edge ? "minecraft:cut_sandstone" : "minecraft:smooth_sandstone", minX, minZ, maxX, maxZ);
+                put(out, x, y + 4, z, edge ? "minecraft:cut_sandstone" : "minecraft:packed_mud", minX, minZ, maxX, maxZ);
                 if (level == 0 && (x == cx - r + 1 || x == cx + r - 1 || z == cz - r + 1 || z == cz + r - 1))
                     put(out, x, y + 4, z, "minecraft:chiseled_sandstone", minX, minZ, maxX, maxZ);
             }
@@ -202,17 +201,45 @@ public final class FlerinStructures {
             for (int z = Math.max(minZ, cz - halfZ); z <= Math.min(maxZ, cz + halfZ); z++) {
                 boolean edge = x == cx - halfX || x == cx + halfX || z == cz - halfZ || z == cz + halfZ;
                 put(out, x, base, z, "minecraft:cut_sandstone", minX, minZ, maxX, maxZ);
-                if (edge) for (int y = base + 1; y <= base + 9; y++)
-                    put(out, x, y, z, y == base + 9 ? "minecraft:chiseled_sandstone" : "minecraft:mud_bricks", minX, minZ, maxX, maxZ);
+                if (edge) for (int y = base + 1; y <= base + 9; y++) {
+                    boolean entrance = z == cz + halfZ && Math.abs(x - cx) <= 3 && y <= base + 4;
+                    if (!entrance) {
+                        String wall = y == base + 9 ? "minecraft:chiseled_sandstone"
+                                : y == base + 1 ? "minecraft:cut_sandstone" : "minecraft:smooth_sandstone";
+                        put(out, x, y, z, wall, minX, minZ, maxX, maxZ);
+                    }
+                }
             }
         }
-        // Colunata jônica estilizada, com base, fuste e capitel.
-        for (int x : new int[]{cx - 25, cx - 13, cx + 13, cx + 25}) {
-            for (int z : new int[]{cz - 16, cz + 16}) ionicColumn(x, z, base, minX, minZ, maxX, maxZ, out);
+        // Portas de madeira entalhada, reforçadas com ferragens, sob um arco com relevo real.
+        put(out, cx - 1, base + 1, cz + halfZ,
+                "minecraft:dark_oak_door[facing=north,half=lower,hinge=left,open=false,powered=false]", minX, minZ, maxX, maxZ);
+        put(out, cx - 1, base + 2, cz + halfZ,
+                "minecraft:dark_oak_door[facing=north,half=upper,hinge=left,open=false,powered=false]", minX, minZ, maxX, maxZ);
+        put(out, cx, base + 1, cz + halfZ,
+                "minecraft:dark_oak_door[facing=north,half=lower,hinge=right,open=false,powered=false]", minX, minZ, maxX, maxZ);
+        put(out, cx, base + 2, cz + halfZ,
+                "minecraft:dark_oak_door[facing=north,half=upper,hinge=right,open=false,powered=false]", minX, minZ, maxX, maxZ);
+        for (int x : new int[]{cx - 3, cx + 2}) for (int y = base + 1; y <= base + 4; y++)
+            put(out, x, y, cz + halfZ, "minecraft:iron_bars", minX, minZ, maxX, maxZ);
+        for (int x = cx - 4; x <= cx + 3; x++)
+            put(out, x, base + 5, cz + halfZ + 1, "minecraft:cut_sandstone", minX, minZ, maxX, maxZ);
+        for (int y = base + 1; y <= base + 5; y++) {
+            put(out, cx - 4, y, cz + halfZ + 1, "minecraft:chiseled_sandstone", minX, minZ, maxX, maxZ);
+            put(out, cx + 3, y, cz + halfZ + 1, "minecraft:chiseled_sandstone", minX, minZ, maxX, maxZ);
+        }
+        put(out, cx, base + 6, cz + halfZ + 1, "minecraft:chiseled_sandstone", minX, minZ, maxX, maxZ);
+        // A descrição posterior identifica colunas jônicas à esquerda da Câmara.
+        // Considerando a entrada ao sul e o observador voltado para o salão, a esquerda é o lado oeste.
+        for (int z : new int[]{cz - 15, cz - 5, cz + 5, cz + 15})
+            ionicColumn(cx - 25, z, base, minX, minZ, maxX, maxZ, out);
+        // As demais colunas permanecem em arenito esculpido; a ordem jônica não é espalhada pelo edifício.
+        for (int x : new int[]{cx - 13, cx + 13, cx + 25}) {
+            for (int z : new int[]{cz - 16, cz + 16}) carvedColumn(x, z, base, minX, minZ, maxX, maxZ, out);
         }
         for (int z : new int[]{cz - 16, cz + 16}) {
-            for (int x = Math.max(minX, cx - 25); x <= Math.min(maxX, cx + 25); x++)
-                if (Math.floorMod(x - cx + 25, 12) == 0) ionicColumn(x, z, base, minX, minZ, maxX, maxZ, out);
+            for (int x = Math.max(minX, cx - 13); x <= Math.min(maxX, cx + 25); x++)
+                if (Math.floorMod(x - cx + 13, 12) == 0) carvedColumn(x, z, base, minX, minZ, maxX, maxZ, out);
         }
         // Tribuna e fileiras de assentos no interior da Câmara.
         for (int x = Math.max(minX, cx - 9); x <= Math.min(maxX, cx + 9); x++) {
@@ -271,13 +298,33 @@ public final class FlerinStructures {
         }
     }
 
+    /** Coluna jônica estilizada em blocos: fuste, base moldurada e capitel com volutas laterais. */
     private static void ionicColumn(int x, int z, int base, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
+        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
+            if (Math.abs(dx) + Math.abs(dz) <= 1)
+                put(out, x + dx, base + 1, z + dz, "minecraft:cut_sandstone", minX, minZ, maxX, maxZ);
+        }
+        for (int y = base + 2; y <= base + 8; y++)
+            put(out, x, y, z, "minecraft:sandstone", minX, minZ, maxX, maxZ);
+        put(out, x, base + 9, z, "minecraft:chiseled_sandstone", minX, minZ, maxX, maxZ);
+        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
+            if (Math.abs(dx) + Math.abs(dz) <= 1)
+                put(out, x + dx, base + 10, z + dz, "minecraft:cut_sandstone", minX, minZ, maxX, maxZ);
+        }
+        // Volutas laterais simplificadas, legíveis à distância sem importar uma fachada grega inteira.
+        put(out, x - 1, base + 11, z, "minecraft:sandstone_stairs[facing=east,half=bottom,shape=straight]", minX, minZ, maxX, maxZ);
+        put(out, x + 1, base + 11, z, "minecraft:sandstone_stairs[facing=west,half=bottom,shape=straight]", minX, minZ, maxX, maxZ);
+        put(out, x, base + 11, z - 1, "minecraft:cut_sandstone", minX, minZ, maxX, maxZ);
+        put(out, x, base + 11, z + 1, "minecraft:cut_sandstone", minX, minZ, maxX, maxZ);
+    }
+
+    private static void carvedColumn(int x, int z, int base, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
         for (int dx = 0; dx <= 1; dx++) for (int dz = 0; dz <= 1; dz++) {
             put(out, x + dx, base + 1, z + dz, "minecraft:cut_sandstone", minX, minZ, maxX, maxZ);
             for (int y = base + 2; y <= base + 8; y++)
-                put(out, x + dx, y, z + dz, "minecraft:smooth_sandstone", minX, minZ, maxX, maxZ);
+                put(out, x + dx, y, z + dz, "minecraft:sandstone", minX, minZ, maxX, maxZ);
             put(out, x + dx, base + 9, z + dz, "minecraft:chiseled_sandstone", minX, minZ, maxX, maxZ);
-            put(out, x + dx, base + 10, z + dz, "minecraft:sandstone_slab", minX, minZ, maxX, maxZ);
+            put(out, x + dx, base + 10, z + dz, "minecraft:cut_sandstone", minX, minZ, maxX, maxZ);
         }
     }
 
@@ -367,7 +414,7 @@ public final class FlerinStructures {
                 put(out, ox + dx, t.sample(ox, oz).surface + 1, oz + dz, "minecraft:cut_sandstone", minX, minZ, maxX, maxZ);
             int oy = t.sample(ox, oz).surface + 2;
             for (int y = oy; y <= oy + 7; y++)
-                put(out, ox, y, oz, y == oy + 7 ? "minecraft:gold_block" : "minecraft:chiseled_sandstone",
+                put(out, ox, y, oz, y == oy + 7 ? "minecraft:yellow_terracotta" : "minecraft:chiseled_sandstone",
                         minX, minZ, maxX, maxZ);
         }
 
@@ -682,7 +729,7 @@ public final class FlerinStructures {
 
         // Pórtico frontal: quatro colunas, lintel e degraus largos para a praça.
         for (int x : new int[]{cx - 17, cx - 9, cx + 8, cx + 16})
-            ionicColumn(x, cz + 13, base, minX, minZ, maxX, maxZ, out);
+            carvedColumn(x, cz + 13, base, minX, minZ, maxX, maxZ, out);
         for (int x = cx - 8; x <= cx + 8; x++) {
             put(out, x, base + 9, cz + hz, "minecraft:cut_sandstone", minX, minZ, maxX, maxZ);
             put(out, x, base + 10, cz + hz, "minecraft:chiseled_sandstone", minX, minZ, maxX, maxZ);
@@ -690,7 +737,7 @@ public final class FlerinStructures {
         // Colunata interior que conduz o olhar até o santuário.
         for (int x : new int[]{cx - 15, cx + 15})
             for (int z : new int[]{cz - 9, cz, cz + 8})
-                ionicColumn(x, z, base, minX, minZ, maxX, maxZ, out);
+                carvedColumn(x, z, base, minX, minZ, maxX, maxZ, out);
 
         // Altar elevado ao fundo, com moldura dourada discreta.
         for (int x = cx - 5; x <= cx + 5; x++)
@@ -698,7 +745,7 @@ public final class FlerinStructures {
                 put(out, x, base + 1, z, "minecraft:smooth_sandstone", minX, minZ, maxX, maxZ);
         for (int x = cx - 3; x <= cx + 3; x++) {
             put(out, x, base + 2, cz - 13, "minecraft:chiseled_sandstone", minX, minZ, maxX, maxZ);
-            if (Math.abs(x - cx) == 3) put(out, x, base + 3, cz - 13, "minecraft:gold_block", minX, minZ, maxX, maxZ);
+            if (Math.abs(x - cx) == 3) put(out, x, base + 3, cz - 13, "minecraft:yellow_terracotta", minX, minZ, maxX, maxZ);
         }
         put(out, cx, base + 3, cz - 13, "minecraft:chiseled_sandstone", minX, minZ, maxX, maxZ);
 
@@ -728,7 +775,7 @@ public final class FlerinStructures {
         for (int dx = -4; dx <= 4; dx++) for (int dz = -4; dz <= 4; dz++)
             if (Math.abs(dx) == 4 || Math.abs(dz) == 4)
                 put(out, tx + dx, base + 35, tz + dz, "minecraft:chiseled_sandstone", minX, minZ, maxX, maxZ);
-        put(out, tx, base + 36, tz, "minecraft:gold_block", minX, minZ, maxX, maxZ);
+        put(out, tx, base + 36, tz, "minecraft:yellow_terracotta", minX, minZ, maxX, maxZ);
     }
 
     private static void house(VerdenTerrain t, int cx, int cz, int width, int depth, int hash, int style,
@@ -744,7 +791,7 @@ public final class FlerinStructures {
         int x0 = cx - width / 2, x1 = x0 + width - 1, z0 = cz - depth / 2, z1 = z0 + depth - 1;
         for (int x = Math.max(minX, x0); x <= Math.min(maxX, x1); x++) {
             for (int z = Math.max(minZ, z0); z <= Math.min(maxZ, z1); z++) {
-                put(out, x, base, z, "minecraft:smooth_sandstone", minX, minZ, maxX, maxZ);
+                put(out, x, base, z, "minecraft:packed_mud", minX, minZ, maxX, maxZ);
                 boolean edge = x == x0 || x == x1 || z == z0 || z == z1;
                 if (edge) for (int dy = 1; dy <= wallHeight - 1; dy++) {
                     boolean door = z == z1 && x == cx && dy <= 2;
@@ -802,8 +849,9 @@ public final class FlerinStructures {
                 default -> put(out, cx, base + 1, front, "minecraft:fletching_table", minX, minZ, maxX, maxZ);
             }
         }
-        int cisternY = base + wallHeight + ((style == 0 && (hash & 1) == 0) ? 6 : 0);
-        put(out, cx + width / 2 - 2, cisternY, cz - depth / 2 + 2, "minecraft:water_cauldron[level=3]", minX, minZ, maxX, maxZ);
+        // Vasos de recolha de água ficam no pátio, junto às paredes, não como ornamento aleatório no telhado.
+        put(out, cx + width / 2 - 2, base + 1, cz - depth / 2 - 2, "minecraft:water_cauldron[level=3]", minX, minZ, maxX, maxZ);
+        put(out, cx - width / 2 + 2, base + 1, cz - depth / 2 - 2, "minecraft:decorated_pot", minX, minZ, maxX, maxZ);
         // Pátio seco com vegetação adaptada ao deserto.
         int yardX = cx + width / 2 + 2, yardZ = cz + depth / 2;
         Column yard = t.sample(yardX, yardZ);

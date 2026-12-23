@@ -1,0 +1,30 @@
+package io.github.lukvi.verdenworld.core;
+
+import java.util.List;
+
+/** Verifica que oferta e preço respondam aos acontecimentos locais. */
+public final class RegionalMarketChecks {
+    public static void main(String[] args) {
+        var normal = RegionalMarket.snapshot("Flerin", 12, List.of());
+        var trade = RegionalMarket.snapshot("Flerin", 12, List.of(event(WorldEvent.Category.TRADE)));
+        var weather = RegionalMarket.snapshot("Flerin", 12, List.of(event(WorldEvent.Category.WEATHER)));
+        check(trade.get(0).stock() == normal.get(0).stock() + 8, "feira aumenta oferta de trigo");
+        check(trade.get(0).priceMonters() <= normal.get(0).priceMonters(), "feira reduz preço");
+        check(weather.get(0).stock() == Math.max(0, normal.get(0).stock() - 8), "mau tempo reduz estoque de trigo");
+        check(weather.get(0).priceMonters() > normal.get(0).priceMonters(), "mau tempo aumenta preço");
+        check(normal.equals(RegionalMarket.snapshot("Flerin", 12, List.of())), "cotação é determinística no mesmo dia");
+        var initial = normal.get(0);
+        check(RegionalMarket.withStock(initial, initial.stock() - 5).priceMonters()
+                == initial.priceMonters() + 1, "escassez causada por compras aumenta preço");
+        check(RegionalMarket.withStock(initial, initial.stock() + 5).priceMonters()
+                == Math.max(1, initial.priceMonters() - 1), "excesso causado por vendas reduz preço");
+        System.out.println("RegionalMarketChecks: OK");
+    }
+    private static WorldEvent event(WorldEvent.Category category) {
+        return new WorldEvent("market_test", "Teste", "Evento de teste", "flerin",
+                category, WorldEvent.Origin.GAMEPLAY_ADAPTATION, "teste", 12, 1);
+    }
+    private static void check(boolean condition, String message) {
+        if (!condition) throw new AssertionError(message);
+    }
+}

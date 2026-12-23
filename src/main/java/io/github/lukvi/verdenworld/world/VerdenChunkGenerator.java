@@ -142,6 +142,11 @@ public class VerdenChunkGenerator extends ChunkGenerator {
             pos.set(x, y, z);
             if (chunk.getBlockState(pos).isAir()) chunk.setBlockState(pos, state(id), false);
         });
+        // Jord: capital sombria, ruas estreitas, forjas e Castelo do Crepúsculo.
+        JordStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
+            pos.set(x, y, z);
+            if (chunk.getBlockState(pos).isAir()) chunk.setBlockState(pos, state(id), false);
+        });
         // Verfaeg: pequeno núcleo de pedra escura, campo arenoso e cerca de entrada.
         VerfaegStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
             pos.set(x, y, z);
@@ -152,8 +157,18 @@ public class VerdenChunkGenerator extends ChunkGenerator {
             pos.set(x, y, z);
             if (chunk.getBlockState(pos).isAir()) chunk.setBlockState(pos, state(id), false);
         });
+        // Montainezz: cidade de montanha, pequenos templos, tendas, ipês rosas e Casa da Paz.
+        MontainezzStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
+            pos.set(x, y, z);
+            if (chunk.getBlockState(pos).isAir()) chunk.setBlockState(pos, state(id), false);
+        });
         // Geerd: povoado frio com casas de pedra, hospedaria e estrebaria.
         GeerdStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
+            pos.set(x, y, z);
+            if (chunk.getBlockState(pos).isAir()) chunk.setBlockState(pos, state(id), false);
+        });
+        // Veroogh: capital setentrional de mármore claro, portões de bronze e luzes púrpuras.
+        VerooghStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
             pos.set(x, y, z);
             if (chunk.getBlockState(pos).isAir()) chunk.setBlockState(pos, state(id), false);
         });
@@ -169,6 +184,22 @@ public class VerdenChunkGenerator extends ChunkGenerator {
         });
         // Hejury: pequeno vilarejo rural com casas, chaminés e carroças.
         HejuryStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
+            pos.set(x, y, z);
+            if (chunk.getBlockState(pos).isAir()) chunk.setBlockState(pos, state(id), false);
+        });
+        // Quadros funcionais nas praças e largos das localidades com arquitetura definida.
+        NoticeBoardStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
+            pos.set(x, y, z);
+            if (chunk.getBlockState(pos).isAir()) chunk.setBlockState(pos, state(id), false);
+        });
+        // Rodi: canais estreitos, fachadas coloridas, pontes e pequenas gôndolas conforme o livro.
+        RodiStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
+            pos.set(x, y, z);
+            if (chunk.getBlockState(pos).isAir() || "minecraft:water".equals(id))
+                chunk.setBlockState(pos, state(id), false);
+        });
+        // Villaes: pequeno povoado costeiro, cabanas de madeira, cais e taverna precária.
+        VillaesStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
             pos.set(x, y, z);
             if (chunk.getBlockState(pos).isAir()) chunk.setBlockState(pos, state(id), false);
         });

@@ -3,7 +3,11 @@ package io.github.lukvi.verdenworld.player;
 import io.github.lukvi.verdenworld.core.PlayerProgress;
 import io.github.lukvi.verdenworld.core.ExplorationProgress;
 import io.github.lukvi.verdenworld.core.SkillProgress;
+import io.github.lukvi.verdenworld.core.WorldEvent;
+import io.github.lukvi.verdenworld.core.WorldEventCalendar;
+import io.github.lukvi.verdenworld.core.WorldNewsDelivery;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtList;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.world.PersistentState;
@@ -38,6 +42,9 @@ public final class PlayerProgressState extends PersistentState {
     private final Map<UUID, Set<String>> learnedAbilities = new HashMap<>();
     private final Map<UUID, List<String>> equippedAbilities = new HashMap<>();
     private final Map<UUID, Map<String, Long>> abilityCooldowns = new HashMap<>();
+    private final List<WorldEvent> worldEvents = new ArrayList<>();
+    private final List<WorldNewsDelivery> worldNews = new ArrayList<>();
+    private final Map<String, Integer> marketStocks = new HashMap<>();
     private boolean initialResidentsSpawned;
 
     public static PlayerProgressState get(ServerWorld world) {
@@ -54,6 +61,91 @@ public final class PlayerProgressState extends PersistentState {
             initialResidentsSpawned = true;
             markDirty();
         }
+    }
+
+    /** Calendário global persistente, compartilhado por todos os jogadores do mundo. */
+    public WorldEventCalendar worldEvents() {
+        return WorldEventCalendar.of(worldEvents);
+    }
+
+    /** Registra uma ocorrência sem permitir duplicatas ou crescimento ilimitado. */
+    public boolean addWorldEvent(WorldEvent event) {
+        if (worldEvents.size() >= 256 || worldEvents.stream().anyMatch(existing -> existing.id().equals(event.id())))
+            return false;
+        worldEvents.add(event);
+        worldEvents.sort(Comparator.comparingLong(WorldEvent::startDay)
+                .thenComparing(WorldEvent::regionId).thenComparing(WorldEvent::id));
+        markDirty();
+        return true;
+    }
+
+    /** Agenda local inclui notícias que chegaram por uma rota de viagem registrada. */
+    public record RegionalNews(WorldEvent event, String carrier, long arrivalDay) { }
+
+    public List<RegionalNews> regionalNews(String regionId, long currentDay, int limit) {
+        if (limit <= 0) return List.of();
+        String region = regionId == null ? "" : regionId.trim().toLowerCase(java.util.Locale.ROOT);
+        List<RegionalNews> visible = new ArrayList<>();
+        for (WorldEvent event : worldEvents) {
+            if (event.endDayExclusive() <= currentDay) continue;
+            if (event.regionId().equals(region)) {
+                visible.add(new RegionalNews(event, "moradores locais", event.startDay()));
+                continue;
+            }
+            for (WorldNewsDelivery delivery : worldNews) {
+                if (delivery.eventId().equals(event.id()) && delivery.regionId().equals(region)
+                        && delivery.arrivalDay() <= currentDay) {
+                    visible.add(new RegionalNews(event, delivery.carrier(), delivery.arrivalDay()));
+                    break;
+                }
+            }
+        }
+        visible.sort(Comparator.comparingLong((RegionalNews news) -> news.event().startDay())
+                .thenComparing(news -> news.event().id()));
+        return visible.stream().limit(limit).toList();
+    }
+
+    /** Persiste cronogramas de entrega sem duplicar o mesmo aviso na mesma região. */
+    public void addWorldNewsDeliveries(List<WorldNewsDelivery> deliveries) {
+        boolean changed = false;
+        for (WorldNewsDelivery delivery : deliveries) {
+            if (worldNews.size() >= 16384) break;
+            boolean duplicate = worldNews.stream().anyMatch(existing ->
+                    existing.eventId().equals(delivery.eventId()) && existing.regionId().equals(delivery.regionId()));
+            if (!duplicate) {
+                worldNews.add(delivery);
+                changed = true;
+            }
+        }
+        if (changed) markDirty();
+    }
+
+    /** Estoque real do mercado por região e dia; cada virada de dia inicia uma nova cotação. */
+    public int marketStock(String region, String itemId, long day, int initialStock) {
+        return marketStocks.getOrDefault(marketStockKey(region, itemId, day), Math.max(0, initialStock));
+    }
+
+    public int adjustMarketStock(String region, String itemId, long day, int initialStock, int delta) {
+        String key = marketStockKey(region, itemId, day);
+        int updated = Math.max(0, Math.min(100000,
+                marketStocks.getOrDefault(key, Math.max(0, initialStock)) + delta));
+        marketStocks.put(key, updated);
+        if (marketStocks.size() > 4096) {
+            long oldestDay = Math.max(0L, day - 3L);
+            marketStocks.keySet().removeIf(savedKey -> {
+                int split = savedKey.lastIndexOf('|');
+                if (split < 0) return true;
+                try { return Long.parseLong(savedKey.substring(split + 1)) < oldestDay; }
+                catch (NumberFormatException ignored) { return true; }
+            });
+        }
+        markDirty();
+        return updated;
+    }
+
+    private static String marketStockKey(String region, String itemId, long day) {
+        String safeRegion = region == null ? "" : region.trim().toLowerCase(java.util.Locale.ROOT);
+        return safeRegion + "|" + itemId + "|" + day;
     }
 
     public PlayerProgress get(UUID playerId) {
@@ -231,6 +323,43 @@ public final class PlayerProgressState extends PersistentState {
     private static PlayerProgressState fromNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
         PlayerProgressState state = new PlayerProgressState();
         state.initialResidentsSpawned = nbt.getBoolean("initial_residents_spawned");
+        NbtList savedWorldEvents = nbt.getList("world_events", 10);
+        for (int i = 0; i < savedWorldEvents.size() && state.worldEvents.size() < 256; i++) {
+            NbtCompound savedEvent = savedWorldEvents.getCompound(i);
+            try {
+                WorldEvent event = new WorldEvent(savedEvent.getString("id"), savedEvent.getString("title"),
+                        savedEvent.getString("description"), savedEvent.getString("region"),
+                        WorldEvent.Category.valueOf(savedEvent.getString("category")),
+                        WorldEvent.Origin.valueOf(savedEvent.getString("origin")),
+                        savedEvent.getString("source"), savedEvent.getLong("start_day"),
+                        savedEvent.getInt("duration"));
+                if (state.worldEvents.stream().noneMatch(existing -> existing.id().equals(event.id())))
+                    state.worldEvents.add(event);
+            } catch (IllegalArgumentException ignored) {
+                // Uma ocorrência corrompida não impede carregar o restante do progresso.
+            }
+        }
+        state.worldEvents.sort(Comparator.comparingLong(WorldEvent::startDay)
+                .thenComparing(WorldEvent::regionId).thenComparing(WorldEvent::id));
+        NbtList savedNews = nbt.getList("world_news", 10);
+        for (int i = 0; i < savedNews.size() && state.worldNews.size() < 16384; i++) {
+            NbtCompound savedDelivery = savedNews.getCompound(i);
+            try {
+                WorldNewsDelivery delivery = new WorldNewsDelivery(savedDelivery.getString("event_id"),
+                        savedDelivery.getString("region"), savedDelivery.getLong("arrival_day"),
+                        savedDelivery.getString("carrier"));
+                if (state.worldNews.stream().noneMatch(existing ->
+                        existing.eventId().equals(delivery.eventId()) && existing.regionId().equals(delivery.regionId())))
+                    state.worldNews.add(delivery);
+            } catch (IllegalArgumentException ignored) {
+                // Uma rota corrompida não impede carregar o restante do calendário.
+            }
+        }
+        NbtCompound savedMarketStocks = nbt.getCompound("market_stocks");
+        for (String key : savedMarketStocks.getKeys()) {
+            int stock = savedMarketStocks.getInt(key);
+            if (stock >= 0 && stock <= 100000) state.marketStocks.put(key, stock);
+        }
         NbtCompound savedPlayers = nbt.getCompound("players");
         for (String playerKey : savedPlayers.getKeys()) {
             try {
@@ -359,6 +488,34 @@ public final class PlayerProgressState extends PersistentState {
     @Override
     public NbtCompound writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
         nbt.putBoolean("initial_residents_spawned", initialResidentsSpawned);
+        NbtList savedWorldEvents = new NbtList();
+        for (WorldEvent event : worldEvents) {
+            NbtCompound savedEvent = new NbtCompound();
+            savedEvent.putString("id", event.id());
+            savedEvent.putString("title", event.title());
+            savedEvent.putString("description", event.description());
+            savedEvent.putString("region", event.regionId());
+            savedEvent.putString("category", event.category().name());
+            savedEvent.putString("origin", event.origin().name());
+            savedEvent.putString("source", event.sourceReference());
+            savedEvent.putLong("start_day", event.startDay());
+            savedEvent.putInt("duration", event.durationDays());
+            savedWorldEvents.add(savedEvent);
+        }
+        nbt.put("world_events", savedWorldEvents);
+        NbtList savedNews = new NbtList();
+        for (WorldNewsDelivery delivery : worldNews) {
+            NbtCompound savedDelivery = new NbtCompound();
+            savedDelivery.putString("event_id", delivery.eventId());
+            savedDelivery.putString("region", delivery.regionId());
+            savedDelivery.putLong("arrival_day", delivery.arrivalDay());
+            savedDelivery.putString("carrier", delivery.carrier());
+            savedNews.add(savedDelivery);
+        }
+        nbt.put("world_news", savedNews);
+        NbtCompound savedMarketStocks = new NbtCompound();
+        marketStocks.forEach(savedMarketStocks::putInt);
+        nbt.put("market_stocks", savedMarketStocks);
         NbtCompound savedPlayers = new NbtCompound();
         players.forEach((playerId, progress) -> {
             NbtCompound savedSkills = new NbtCompound();

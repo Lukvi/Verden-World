@@ -25,11 +25,12 @@ public final class NagdaarStructures {
     }
 
     private static void lowerCity(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
-        for(int gx=-2;gx<=2;gx++) for(int gz=-2;gz<=2;gz++) {
+        // Bairro baixo mais amplo: casas próximas, mas com vielas legíveis entre os lotes.
+        for(int gx=-4;gx<=4;gx++) for(int gz=-3;gz<=3;gz++) {
             int h=mix(gx,gz);
-            if(Math.floorMod(h,8)==0) continue;
-            int x=cx+gx*19+Math.floorMod(h>>>4,5)-2;
-            int z=cz+gz*17+Math.floorMod(h>>>9,5)-2;
+            if(Math.floorMod(h,11)==0) continue;
+            int x=cx+gx*23+Math.floorMod(h>>>4,5)-2;
+            int z=cz+gz*22+Math.floorMod(h>>>9,5)-2;
             int w=7+Math.floorMod(h>>>13,3),d=7+Math.floorMod(h>>>18,3);
             poorHouse(t,x,z,w,d,h,minX,minZ,maxX,maxZ,out);
         }
@@ -119,21 +120,20 @@ public final class NagdaarStructures {
 
     private static void streets(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
         // Vielas estreitas e pouco iluminadas; pequenas mudanças de eixo quebram a malha rígida.
-        for(int k=-3;k<=3;k++) {
-            int baseX=cx-86+k*19;
-            for(int z=Math.max(minZ,cz-25);z<=Math.min(maxZ,cz+85);z++) {
+        for(int k=-3;k<=4;k++) {
+            int baseX=cx-80+k*23;
+            for(int z=Math.max(minZ,cz-75);z<=Math.min(maxZ,cz+85);z++) {
                 int segment=Math.floorDiv(z,12);
-                int x=baseX+Math.floorMod(mix(segment,k+71),5)-2;
+                int x=baseX+Math.floorMod(mix(segment,k+71),3)-1;
                 laneTile(t,x,z,minX,minZ,maxX,maxZ,out);
             }
         }
-        // Travessas curtas conectam os becos longitudinais sem transformar a cidade baixa
-        // numa malha perfeitamente ortogonal.
-        for(int k=-2;k<=1;k++) {
-            int baseZ=cz+28+k*17;
-            for(int x=Math.max(minX,cx-145);x<=Math.min(maxX,cx-45);x++) {
+        // Travessas acompanham os intervalos entre fileiras de casas.
+        for(int k=-2;k<=3;k++) {
+            int baseZ=cz-55+k*22;
+            for(int x=Math.max(minX,cx-110);x<=Math.min(maxX,cx+110);x++) {
                 int segment=Math.floorDiv(x,14);
-                int z=baseZ+Math.floorMod(mix(segment,k+113),5)-2;
+                int z=baseZ+Math.floorMod(mix(segment,k+113),3)-1;
                 laneTile(t,x,z,minX,minZ,maxX,maxZ,out);
             }
         }

@@ -1,0 +1,63 @@
+package io.github.lukvi.verdenworld.event;
+
+import io.github.lukvi.verdenworld.core.Location;
+import io.github.lukvi.verdenworld.core.WorldEvent;
+import io.github.lukvi.verdenworld.core.WorldNewsDelivery;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+
+/**
+ * Simula a circulação de notícias por rotas comerciais e viajantes.
+ * Os prazos são adaptações de gameplay: 35 km por dia de viagem.
+ * Não cria eventos canônicos nem teletransporta informação entre regiões.
+ */
+public final class WorldNewsNetwork {
+    private static final double BLOCKS_PER_DAY = 35_000.0;
+    private WorldNewsNetwork() { }
+
+    private record RegionCenter(double x, double z, boolean coastal) { }
+
+    public static List<WorldNewsDelivery> dispatch(WorldEvent event, List<Location> locations, long departureDay) {
+        if (event == null || locations == null || departureDay < 1) throw new IllegalArgumentException("Dados de viagem inválidos");
+        Map<String, double[]> sums = new HashMap<>();
+        Map<String, Boolean> coastal = new HashMap<>();
+        Map<String, Integer> counts = new HashMap<>();
+        for (Location location : locations) {
+            String region = location.region.trim().toLowerCase(Locale.ROOT);
+            double[] sum = sums.computeIfAbsent(region, ignored -> new double[2]);
+            sum[0] += location.x;
+            sum[1] += location.z;
+            counts.merge(region, 1, Integer::sum);
+            if (location.kind.contains("porto") || location.kind.contains("ilha"))
+                coastal.put(region, true);
+        }
+        Map<String, RegionCenter> centers = new HashMap<>();
+        sums.forEach((region, sum) -> {
+            int count = counts.get(region);
+            centers.put(region, new RegionCenter(sum[0] / count, sum[1] / count, coastal.getOrDefault(region, false)));
+        });
+
+        String origin = event.regionId().toLowerCase(Locale.ROOT);
+        RegionCenter from = centers.get(origin);
+        if (from == null) return List.of();
+        List<WorldNewsDelivery> deliveries = new ArrayList<>();
+        for (Map.Entry<String, RegionCenter> entry : centers.entrySet()) {
+            String destination = entry.getKey();
+            if (destination.equals(origin)) continue;
+            RegionCenter to = entry.getValue();
+            double distance = Math.hypot(to.x - from.x, to.z - from.z);
+            int travelDays = Math.max(1, (int) Math.ceil(distance / BLOCKS_PER_DAY));
+            long arrivalDay = Math.addExact(departureDay, travelDays);
+            String carrier = (from.coastal || to.coastal) ? "navio mercante"
+                    : (distance > 140_000.0 ? "viajantes de longa distância" : "caravana mercante");
+            deliveries.add(new WorldNewsDelivery(event.id(), destination, arrivalDay, carrier));
+        }
+        deliveries.sort(java.util.Comparator.comparingLong(WorldNewsDelivery::arrivalDay)
+                .thenComparing(WorldNewsDelivery::regionId));
+        return List.copyOf(deliveries);
+    }
+}

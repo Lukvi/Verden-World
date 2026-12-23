@@ -1,5 +1,6 @@
 package io.github.lukvi.verdenworld;
 
+import io.github.lukvi.verdenworld.block.VerdenNoticeBoardBlock;
 import io.github.lukvi.verdenworld.core.Location;
 import io.github.lukvi.verdenworld.core.RpgCanon;
 import io.github.lukvi.verdenworld.core.VerdenTerrain;
@@ -8,6 +9,8 @@ import io.github.lukvi.verdenworld.event.CharacterSheetService;
 import io.github.lukvi.verdenworld.event.AbilityService;
 import io.github.lukvi.verdenworld.event.ResidentSpawnService;
 import io.github.lukvi.verdenworld.event.ResidentRoutineService;
+import io.github.lukvi.verdenworld.event.WorldEventService;
+import io.github.lukvi.verdenworld.event.RegionalMarketTradeService;
 import io.github.lukvi.verdenworld.entity.VerdenResidentEntity;
 import io.github.lukvi.verdenworld.item.VerdenCalendarItem;
 import io.github.lukvi.verdenworld.item.VerdenMapItem;
@@ -21,6 +24,8 @@ import io.github.lukvi.verdenworld.network.VerdenCharacterSheetOpenPayload;
 import io.github.lukvi.verdenworld.network.VerdenRequestPayload;
 import io.github.lukvi.verdenworld.network.VerdenAbilityPayload;
 import io.github.lukvi.verdenworld.network.VerdenAuraPayload;
+import io.github.lukvi.verdenworld.network.WorldEventCreatePayload;
+import io.github.lukvi.verdenworld.network.MarketTradePayload;
 import io.github.lukvi.verdenworld.world.VerdenBiomeSource;
 import io.github.lukvi.verdenworld.world.VerdenChunkGenerator;
 import io.github.lukvi.verdenworld.world.VerdenCommands;
@@ -31,6 +36,9 @@ import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
+import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemGroup;
 import net.minecraft.item.ItemStack;
@@ -58,6 +66,10 @@ public class VerdenWorldMod implements ModInitializer {
     public static final Item WORLD_MAP = new VerdenMapItem(new Item.Settings().maxCount(1));
     public static final Item GRIMOIRE = new GrimoireItem(new Item.Settings().maxCount(1));
     public static final Item CARGO_CART = new CargoCartItem(new Item.Settings().maxCount(1));
+    /** Moeda física canônica de Verden; jogadores não recebem saldo inicial. */
+    public static final Item MONTER = new Item(new Item.Settings());
+    public static final Block NOTICE_BOARD = new VerdenNoticeBoardBlock(Block.Settings.copy(Blocks.SPRUCE_PLANKS).strength(2.0f));
+    public static final Item NOTICE_BOARD_ITEM = new BlockItem(NOTICE_BOARD, new Item.Settings());
     public static final ItemGroup VERDEN_GROUP = FabricItemGroup.builder()
             .displayName(Text.translatable("itemGroup.verden_world.verden"))
             .icon(() -> new ItemStack(WORLD_MAP))
@@ -66,6 +78,8 @@ public class VerdenWorldMod implements ModInitializer {
                 entries.add(GRIMOIRE);
                 entries.add(CALENDAR);
                 entries.add(CARGO_CART);
+                entries.add(MONTER);
+                entries.add(NOTICE_BOARD_ITEM);
             }).build();
     public static final EntityType<VerdenCargoCartEntity> CARGO_CART_ENTITY = EntityType.Builder
             .create(VerdenCargoCartEntity::new, SpawnGroup.MISC)
@@ -102,6 +116,9 @@ public class VerdenWorldMod implements ModInitializer {
         Registry.register(Registries.ITEM, id("grimoire"), GRIMOIRE);
         Registry.register(Registries.ITEM_GROUP, id("verden"), VERDEN_GROUP);
         Registry.register(Registries.ITEM, id("cargo_cart"), CARGO_CART);
+        Registry.register(Registries.ITEM, id("monter"), MONTER);
+        Registry.register(Registries.BLOCK, id("notice_board"), NOTICE_BOARD);
+        Registry.register(Registries.ITEM, id("notice_board"), NOTICE_BOARD_ITEM);
         Registry.register(Registries.ENTITY_TYPE, id("cargo_cart"), CARGO_CART_ENTITY);
         Registry.register(Registries.ENTITY_TYPE, id("resident"), RESIDENT);
         FabricDefaultAttributeRegistry.register(RESIDENT, MobEntity.createMobAttributes());
@@ -112,10 +129,14 @@ public class VerdenWorldMod implements ModInitializer {
         PayloadTypeRegistry.playC2S().register(VerdenCharacterSheetOpenPayload.ID, VerdenCharacterSheetOpenPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(VerdenRequestPayload.ID, VerdenRequestPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(VerdenAbilityPayload.ID, VerdenAbilityPayload.CODEC);
+        PayloadTypeRegistry.playC2S().register(WorldEventCreatePayload.ID, WorldEventCreatePayload.CODEC);
+        PayloadTypeRegistry.playC2S().register(MarketTradePayload.ID, MarketTradePayload.CODEC);
         CommunityRequestService.register();
         CharacterSheetService.register();
         AbilityService.register();
         ResidentRoutineService.register();
+        WorldEventService.register();
+        RegionalMarketTradeService.register();
 
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> VerdenCommands.register(dispatcher));
 

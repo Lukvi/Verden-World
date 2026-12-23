@@ -57,7 +57,7 @@ public final class VerdenWorldClient implements ClientModInitializer {
             drawContext.drawTextWithShadow(client.textRenderer,
                     Text.literal("Aura " + currentAura + "/" + maximumAura), x + 22, y - 11, 0xFFE6D7F5);
         });
-        ClientPlayNetworking.registerGlobalReceiver(VerdenCharacterSheetPayload.ID, (payload, context) =>
+        ClientPlayNetworking.registerGlobalReceiver(VerdenCharacterSheetPayload.ID, (payload, context) ->
                 context.client().setScreen(new CharacterSheetScreen(payload.data())));
         ClientPlayNetworking.registerGlobalReceiver(VerdenPanelPayload.ID, (payload, context) -> {
             int activeTab = context.client().currentScreen instanceof VerdenPanelScreen panel

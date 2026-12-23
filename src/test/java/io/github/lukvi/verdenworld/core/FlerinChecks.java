@@ -51,6 +51,7 @@ public final class FlerinChecks {
         long seaLanterns = whole.values().stream().filter("minecraft:sea_lantern"::equals).count();
         long houseBeds = whole.values().stream().filter(v -> v.matches("minecraft:(brown|yellow|blue|orange)_bed\\[part=foot,facing=north\\]")).count();
         long houseChests = whole.values().stream().filter(v -> v.startsWith("minecraft:chest[")).count();
+        long chamberDoors = whole.values().stream().filter(v -> v.startsWith("minecraft:dark_oak_door[")).count();
 
         check(beds >= 6, "as duas hospedarias possuem camas");
         check(linens >= 6, "as camas possuem roupa de cama");
@@ -65,6 +66,7 @@ public final class FlerinChecks {
         check(seaLanterns >= 3, "a praça e a igreja possuem iluminação embutida");
         check(houseBeds >= 20, "as casas dos distritos possuem camas utilizáveis");
         check(houseChests >= 20, "as casas dos distritos possuem baús para pertences");
+        check(chamberDoors == 4, "a Câmara de Arenito possui portas duplas de madeira reforçadas");
 
         System.out.println(failures == 0 ? "OK: arquitetura e interiores de Flerin"
                 : failures + " falha(s) na arquitetura de Flerin");

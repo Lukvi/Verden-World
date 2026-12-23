@@ -2,6 +2,9 @@ package io.github.lukvi.verdenworld.event;
 
 import io.github.lukvi.verdenworld.core.DailyRoutine;
 import io.github.lukvi.verdenworld.core.Location;
+import io.github.lukvi.verdenworld.core.VerdenCalendar;
+import io.github.lukvi.verdenworld.core.WorldEvent;
+import io.github.lukvi.verdenworld.player.PlayerProgressState;
 import io.github.lukvi.verdenworld.entity.VerdenResidentEntity;
 import io.github.lukvi.verdenworld.VerdenWorldMod;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -54,6 +57,22 @@ public final class ResidentRoutineService {
         if (flerin == null) return;
 
         int minuteOfDay = (int) ((world.getTimeOfDay() % 24000L) * DailyRoutine.MINUTES_PER_DAY / 24000L);
+        long worldDay = VerdenCalendar.atWorldTicks(world.getTime()).dayOfWorld();
+        var localEvents = PlayerProgressState.get(world).worldEvents()
+                .activeOn(worldDay, flerin.region.toLowerCase(java.util.Locale.ROOT));
+        String eventDestination = null;
+        for (WorldEvent event : localEvents) {
+            if (event.category() == WorldEvent.Category.WEATHER) {
+                eventDestination = "home";
+                break;
+            }
+            if (event.category() == WorldEvent.Category.TRADE
+                    || event.category() == WorldEvent.Category.COMMUNITY
+                    || event.category() == WorldEvent.Category.TRAVEL
+                    || event.category() == WorldEvent.Category.DISCOVERY) {
+                eventDestination = "square";
+            }
+        }
         Box villageArea = new Box(flerin.x - 420, world.getBottomY(), flerin.z - 360,
                 flerin.x + 420, world.getTopY(), flerin.z + 360);
         for (VerdenResidentEntity resident : world.getEntitiesByType(VerdenWorldMod.RESIDENT,
@@ -65,7 +84,7 @@ public final class ResidentRoutineService {
                 default -> null;
             };
             if (routine == null) continue;
-            String destination = routine.destinationAt(minuteOfDay);
+            String destination = eventDestination != null ? eventDestination : routine.destinationAt(minuteOfDay);
             if (destination == null) continue;
 
             int[] offset = destinationOffset(resident.getProfileId(), destination);
