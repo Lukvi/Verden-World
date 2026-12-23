@@ -12,6 +12,15 @@ public final class MarketStockPolicy {
         return clamp(value);
     }
 
+    /** Valida os componentes antes de formar uma chave persistente região/produto/dia. */
+    public static boolean isValidMarketKey(String region, String itemId, long day) {
+        if (region == null || itemId == null || day < 0L
+                || region.indexOf('|') >= 0 || itemId.indexOf('|') >= 0) return false;
+        String safeRegion = region.trim().toLowerCase(java.util.Locale.ROOT);
+        if (safeRegion.isBlank() || itemId.isBlank()) return false;
+        return isValidSavedEntry(safeRegion + "|" + itemId + "|" + day, 0);
+    }
+
     public static int adjust(int current, int delta) {
         return clamp((long) current + delta);
     }
