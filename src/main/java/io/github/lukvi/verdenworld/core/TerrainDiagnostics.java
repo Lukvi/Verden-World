@@ -132,8 +132,8 @@ public final class TerrainDiagnostics {
         double maxZ = (terrain.height - terrain.pixelY(0)) * terrain.bpp;
         double stepX = (maxX - minX) / width, stepZ = (maxZ - minZ) / height;
         StringBuilder svg = new StringBuilder(2_000_000);
-        svg.append("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1280\" height=\"960\" viewBox=\"0 0 640 480\">");
-        svg.append("<rect width=\"640\" height=\"480\" fill=\"#17232c\"/>");
+        svg.append("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1200\" height=\"900\" viewBox=\"0 0 400 300\">");
+        svg.append("<rect width=\"400\" height=\"300\" fill=\"#17232c\"/>");
         Column c = new Column();
         for (int py = 0; py < height; py++) for (int px = 0; px < width; px++) {
             int x = (int) (minX + (px + 0.5) * stepX), z = (int) (minZ + (py + 0.5) * stepZ);
@@ -153,8 +153,8 @@ public final class TerrainDiagnostics {
                     .append("\" font-family=\"sans-serif\" font-size=\"7\" fill=\"#ffffff\" stroke=\"#17232c\" stroke-width=\"1.8\" paint-order=\"stroke\">")
                     .append(xml(l.name)).append("</text>");
         }
-        svg.append("<text x=\"12\" y=\"18\" fill=\"#fff\" font-family=\"sans-serif\" font-size=\"10\">VERDEN — MAPA DE DIAGNÓSTICO (amostragem regional)</text>");
-        svg.append("<text x=\"12\" y=\"466\" fill=\"#fff\" font-family=\"sans-serif\" font-size=\"8\">● OK   ● Revisar   ● Alto risco — pontos indicam assentamentos; células ≈ escala regional</text>");
+        svg.append("<text x=\"8\" y=\"10\" fill=\"#fff\" font-family=\"sans-serif\" font-size=\"10\">VERDEN — MAPA DE DIAGNÓSTICO (amostragem regional)</text>");
+        svg.append("<text x=\"8\" y=\"292\" fill=\"#fff\" font-family=\"sans-serif\" font-size=\"8\">● OK   ● Revisar   ● Alto risco — pontos indicam assentamentos; células ≈ escala regional</text>");
         svg.append("</svg>");
         Files.writeString(file, svg, StandardCharsets.UTF_8);
     }
