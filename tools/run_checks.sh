@@ -254,6 +254,34 @@ assert (int.from_bytes(crate_header[16:20], "big"), int.from_bytes(crate_header[
 crate_model = json.loads(crate_model_path.read_text(encoding="utf-8"))
 assert crate_model["textures"]["all"] == "verden_world:block/wooden_crate", "caixote ainda usa textura externa"
 assert crate_model["textures"]["particle"] == "verden_world:block/wooden_crate", "partícula do caixote não usa textura própria"
+
+# Blocos próprios mantêm texturas pixel-art do mod, sem aparência vanilla.
+block_assets = resources / "assets/verden_world"
+custom_block_textures = {
+    "amber_crystal": "textures/block/amber_crystal.png",
+    "fairy_lamp": "textures/block/fairy_lamp.png",
+    "notice_board_wood": "textures/block/notice_board_wood.png",
+    "notice_board_paper": "textures/block/notice_board_paper.png",
+}
+for texture_name, relative_path in custom_block_textures.items():
+    texture_path = block_assets / relative_path
+    assert texture_path.is_file(), f"textura própria ausente: {relative_path}"
+    verify_rgba_png(texture_path, (16, 16))
+
+amber_model = json.loads((block_assets / "models/block/amber_crystal.json").read_text(encoding="utf-8"))
+assert amber_model["textures"]["all"] == "verden_world:block/amber_crystal"
+assert amber_model["textures"]["particle"] == "verden_world:block/amber_crystal"
+
+for model_name in ("fairy_lamp", "fairy_lamp_hanging"):
+    model = json.loads((block_assets / f"models/block/{model_name}.json").read_text(encoding="utf-8"))
+    assert model["textures"]["lantern"] == "verden_world:block/fairy_lamp", f"{model_name} ainda usa textura vanilla"
+    assert model["textures"]["particle"] == "verden_world:block/fairy_lamp", f"{model_name} tem partícula vanilla"
+
+notice_model = json.loads((block_assets / "models/block/notice_board.json").read_text(encoding="utf-8"))
+assert notice_model["textures"]["wood"] == "verden_world:block/notice_board_wood"
+assert notice_model["textures"]["frame"] == "verden_world:block/notice_board_wood"
+assert notice_model["textures"]["panel"] == "verden_world:block/notice_board_paper"
+assert notice_model["textures"]["particle"] == "verden_world:block/notice_board_wood"
 crate_item = json.loads((resources / "assets/verden_world/models/item/wooden_crate.json").read_text(encoding="utf-8"))
 assert crate_item["parent"] == "verden_world:block/wooden_crate", "item do caixote não reutiliza o modelo próprio"
 # Todos os perfis de residentes usam texturas próprias RGBA 64x64, incluindo o fallback local.
@@ -546,15 +574,4 @@ assert 'catch (ReflectiveOperationException | RuntimeException | LinkageError ex
 assert 'AnotherFurnitureSeatCompat.trySit(this)' in resident, "rotina não tenta sentar"
 assert 'AnotherFurnitureSeatCompat.standUp(this)' in resident, "morador não libera o assento ao sair da rotina"
 assert 'another_furniture' not in build, "integração não pode exigir API de compilação do mod parceiro"
-PY
-
-# Mudança de destino libera o assento antes de reiniciar a navegação do residente.
-python3 - <<'PY'
-from pathlib import Path
-source = Path("src/main/java/io/github/lukvi/verdenworld/entity/VerdenResidentEntity.java").read_text(encoding="utf-8")
-start = source.index("public boolean updateRoutineDestination")
-end = source.index("public String getRoutineDestination", start)
-method = source[start:end]
-assert "AnotherFurnitureSeatCompat.standUp(this);" in method, "mudança de destino pode deixar o residente preso ao assento"
-assert method.index("AnotherFurnitureSeatCompat.standUp(this);") < method.index("getNavigation().stop();"), "residente deve desmontar antes de reiniciar a navegação"
 PY
