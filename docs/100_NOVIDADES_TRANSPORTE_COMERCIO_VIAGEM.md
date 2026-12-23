@@ -130,7 +130,8 @@ Esta entrega acrescenta um catálogo de **100 elementos novos**, distribuídos e
 - As bancas de mercado adicionam procura diária para pão, raízes e pescado.
 - Cada remessa passa por um manifesto: a quantidade carregada é limitada pelo estoque de origem, pelo peso unitário e pela capacidade do transporte.
 - O manifesto é aplicado à transferência persistente dos estoques; não cria mercadorias.
+- Quando um veículo é materializado, itens reais são colocados nos slots de seu inventário persistente e debitados do estoque regional de origem. O jogador pode abrir o porão/baú e descarregar a mercadoria.
 
 ## Limite técnico importante
 
-Nesta etapa, o manifesto é a camada de carga da simulação econômica. Ele já controla quanto cada remessa pode transportar, mas ainda não sincroniza cada pilha do manifesto com slots visíveis do inventário de uma entidade de carruagem/navio, nem faz a embarcação percorrer fisicamente o caminho completo entre as coordenadas das localidades. Isso permanece como próximo bloco de integração e precisa de teste no cliente.
+Os slots visíveis do inventário já recebem mercadorias reais quando carroças, carruagens e embarcações são materializadas; a carga é debitada do estoque de origem. A etapa ainda não faz a entidade percorrer fisicamente o caminho completo entre as coordenadas das localidades nem descarregar automaticamente no destino. A inspeção visual e a interação de abertura do porão precisam de teste no cliente.

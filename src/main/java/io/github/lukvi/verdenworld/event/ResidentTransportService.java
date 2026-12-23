@@ -2,6 +2,7 @@ package io.github.lukvi.verdenworld.event;
 
 import io.github.lukvi.verdenworld.VerdenWorldMod;
 import io.github.lukvi.verdenworld.core.TransportCatalog;
+import io.github.lukvi.verdenworld.core.RegionalProduction;
 import io.github.lukvi.verdenworld.entity.ResidentPopulationCatalog;
 import io.github.lukvi.verdenworld.entity.ResidentPopulationCatalog.Entry;
 import io.github.lukvi.verdenworld.entity.VerdenCargoCartEntity;
@@ -9,11 +10,16 @@ import io.github.lukvi.verdenworld.entity.VerdenMerchantShipEntity;
 import io.github.lukvi.verdenworld.entity.VerdenPassengerCarriageEntity;
 import io.github.lukvi.verdenworld.entity.VerdenResidentEntity;
 import io.github.lukvi.verdenworld.entity.VerdenSailingBoatEntity;
+import io.github.lukvi.verdenworld.player.RegionalEconomyState;
 import io.github.lukvi.verdenworld.world.VerdenChunkGenerator;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.vehicle.BoatEntity;
 import net.minecraft.entity.vehicle.ChestBoatEntity;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.registry.Registries;
+import net.minecraft.util.Identifier;
 import net.minecraft.entity.passive.HorseEntity;
 import net.minecraft.registry.tag.FluidTags;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -146,6 +152,7 @@ public final class ResidentTransportService {
                 return false;
             }
             vehicle.attachLeash(horse, true);
+            loadPhysicalCargo(world, vehicle, entry, kind);
             if (kind == TransportCatalog.Kind.CARRIAGE) {
                 spawnCarriageTeamHorse(world, horse, spawn, entry);
                 attachNearbyPassenger(world, driver, vehicle, 18.0);
@@ -193,6 +200,7 @@ public final class ResidentTransportService {
                 ? "Navio mercante" : "Barco à vela"));
         boat.setCustomNameVisible(false);
         if (!world.isSpaceEmpty(boat) || !world.spawnEntity(boat)) return false;
+        if (boat instanceof ChestBoatEntity chestBoat) loadPhysicalCargo(world, chestBoat, entry, kind);
         if (!captain.startRiding(boat, true)) {
             boat.discard();
             return false;
@@ -200,6 +208,42 @@ public final class ResidentTransportService {
         if (kind == TransportCatalog.Kind.MERCHANT_SHIP)
             attachNearbyPassenger(world, captain, boat, 20.0);
         return true;
+    }
+
+    /**
+     * Carrega mercadorias reais no inventário persistente do veículo e debita o estoque local.
+     * O jogador pode abrir o porão/baú e retirar ou reorganizar a carga.
+     */
+    private static void loadPhysicalCargo(ServerWorld world, ChestBoatEntity vehicle,
+                                          Entry entry, TransportCatalog.Kind kind) {
+        if (vehicle.getCommandTags().contains("verden_manifest_loaded")) return;
+        RegionalEconomyState economy = RegionalEconomyState.get(world);
+        List<String> preferred = switch (kind) {
+            case CARGO_CART -> List.of(RegionalProduction.WHEAT, RegionalProduction.OAK_LOG,
+                    RegionalProduction.BREAD, RegionalProduction.CARROT, RegionalProduction.LEATHER);
+            case CARRIAGE -> List.of(RegionalProduction.BREAD, RegionalProduction.COOKED_CHICKEN,
+                    RegionalProduction.TRAVEL_STEW, RegionalProduction.LEATHER);
+            case SMALL_SAILBOAT -> List.of(RegionalProduction.COD, RegionalProduction.BREAD,
+                    RegionalProduction.TRAVEL_STEW, RegionalProduction.OAK_LOG);
+            case MERCHANT_SHIP -> RegionalProduction.TRADE_GOODS;
+            default -> List.of();
+        };
+        int slot = 0;
+        for (String itemId : preferred) {
+            if (slot >= vehicle.size()) break;
+            int available = economy.stock(entry.settlementId(), itemId);
+            if (available <= 0) continue;
+            Identifier identifier = Identifier.tryParse(itemId);
+            if (identifier == null) continue;
+            Item item = Registries.ITEM.get(identifier);
+            if (item == net.minecraft.item.Items.AIR) continue;
+            int count = Math.min(16, available);
+            vehicle.setStack(slot++, new ItemStack(item, count));
+            economy.apply(entry.settlementId(), itemId, -count);
+        }
+        vehicle.addCommandTag("verden_manifest_loaded");
+        vehicle.addCommandTag("verden_manifest_from_" + entry.settlementId());
+        vehicle.markDirty();
     }
 
     private static void attachNearbyPassenger(ServerWorld world, VerdenResidentEntity captain,

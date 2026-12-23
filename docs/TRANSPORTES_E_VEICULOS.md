@@ -13,8 +13,9 @@ A implementação foi conferida em `verden.txt` e `Prelúdio e Agouro.txt`:
 
 - **Carruagem de passageiros:** entidade própria, inventário interno, modelo visual inicial, condutor NPC da ocupação Cocheiro, parelha de cavalos e um passageiro NPC adicional quando há outro morador próximo.
 - **Pequeno barco à vela:** entidade navegável baseada na física de barco do Minecraft, modelo com casco, mastro, vela e leme; marinheiros/barqueiros podem aparecer como capitães com um tripulante quando disponível.
-- **Navio mercante:** entidade de embarcação com inventário persistente, modelo maior com convés, dois mastros, velas e carga cenográfica; capitães mercantes aparecem com um tripulante.
+- **Navio mercante:** entidade de embarcação com porão/inventário persistente, modelo maior com convés, dois mastros e velas; capitães mercantes aparecem com um tripulante.
 - **Carroça de carga e cavalos:** continuam integrados às rotinas anteriores.
+- **Manifestos físicos:** carroças, carruagens, pequenos veleiros e navios mercantes recebem itens reais nos slots de inventário do veículo quando aparecem. A carga é selecionada pelo tipo de transporte, retirada do estoque persistente da localidade de origem e pode ser aberta, reorganizada e descarregada pelo jogador. O pequeno veleiro também possui porão acessível.
 - Veículos são ativados perto dos jogadores, limitados por área e não forçam carregamento de chunks. Barcos só surgem em água já carregada.
 - A economia também possui remessas simuladas por dia: excedentes seguem por ligações terrestres, fluviais e marítimas entre os estoques persistentes dos assentamentos. Essas ligações representam a rede de carroças, pequenos veleiros e navios mercantes em escala regional.
 
@@ -26,4 +27,4 @@ O catálogo `100_NOVIDADES_TRANSPORTE_COMERCIO_VIAGEM.md` adiciona dez grupos: c
 
 Os livros confirmam os tipos de transporte e alguns detalhes específicos descritos acima. Capacidades numéricas, inventários, frequência de aparecimento, comportamento autônomo, geometria exata, cores de todas as embarcações e rotas automáticas são decisões de gameplay, não fatos canônicos.
 
-As remessas atuais são simuladas nos estoques regionais; ainda não são manifestos físicos carregados por cada entidade de navio/carruagem. Os modelos atuais são montados com blocos vanilla como primeira versão. Ainda precisam de teste visual/funcional dentro do cliente Minecraft e, posteriormente, modelos, animações, sons e interação de embarque/desembarque mais refinados.
+As remessas regionais continuam simuladas por localidade; além delas, os veículos materializados recebem manifestos físicos retirados do estoque local. A entrega automática do manifesto a outra localidade ainda não está ligada a uma rota física de longa distância. Os modelos atuais são montados com blocos vanilla como primeira versão. Ainda precisam de teste visual/funcional dentro do cliente Minecraft e, posteriormente, modelos, animações, sons e interação de embarque/desembarque mais refinados.
