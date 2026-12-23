@@ -486,3 +486,23 @@ sell = trade.index("removeOneForSale(player, good.item())")
 assert guard < buy and guard < sell, "transações podem consumir itens antes de validar a chave de estoque"
 assert "temporariamente indisponível" in trade[guard:buy], "falha de chave não informa indisponibilidade"
 PY
+
+# Oficinas só concluem a produção quando entrada e saída são movimentadas integralmente.
+python3 - <<'PY'
+from pathlib import Path
+source = Path("src/main/java/io/github/lukvi/verdenworld/event/ResidentWorkshopService.java").read_text(encoding="utf-8")
+start = source.index("int removed = removeItems")
+end = source.index("private record Station", start)
+transaction = source[start:end]
+assert "if (removed != recipe.inputCount())" in transaction, "produção não confere consumo integral dos insumos"
+assert "if (inserted != recipe.outputCount())" in transaction, "produção não confere inserção integral da saída"
+assert transaction.count("restoreStorage(storage, before);") == 2, "falhas de entrada e saída devem restaurar o depósito"
+assert transaction.index("if (removed != recipe.inputCount())") < transaction.index("int inserted = insertItems"), "saída não pode ser criada após consumo parcial"
+assert transaction.index("if (inserted != recipe.outputCount())") < transaction.index("resident.markWorkshopProduction(now);"), "cooldown só pode avançar após produção integral"
+restore_start = source.index("private static void restoreStorage")
+restore = source[restore_start:]
+assert "inventory.setStack(slot, snapshot.get(slot).copy())" in restore, "rollback não restaura todos os slots"
+assert "inventory.markDirty();" in restore, "rollback não marca o depósito como alterado"
+assert "return amount - remaining;" in source[source.index("private static int removeItems"):source.index("private static int insertItems")], "remoção não informa a quantidade efetiva"
+assert "return amount - remaining;" in source[source.index("private static int insertItems"):restore_start], "inserção não informa a quantidade efetiva"
+PY
