@@ -23,5 +23,7 @@
   "block.verden_world.wooden_crate": "Wooden crate",
   "item.verden_world.pressure_cylinder": "Dan's Pressure Cylinder",
   "item.verden_world.explosive_dart": "Dan's Explosive Dart",
-  "message.verden_world.guard_alert": "The patrol spotted a hostile creature nearby."
+  "message.verden_world.guard_alert": "The patrol spotted a hostile creature nearby.",
+  "screen.verden_world.atlas.discovery_registered": "Recorded in travel journal",
+  "screen.verden_world.atlas.discovery_unknown": "Not yet visited"
 }
