@@ -55,9 +55,14 @@ public final class VillaesStructures {
                     boolean window=dy==3&&((Math.abs(dx)==5&&Math.abs(dz)==1)||(Math.abs(dz)==4&&Math.abs(dx)==3));
                     if(!door)put(out,x+dx,base+dy,z+dz,window?"minecraft:glass_pane":"minecraft:spruce_planks",minX,minZ,maxX,maxZ);
                 }
-                int e=Math.min(Math.abs(dx),Math.abs(dz));
-                if(e==0)put(out,x+dx,base+5,z+dz,"minecraft:spruce_stairs",minX,minZ,maxX,maxZ);
-                else if(e==1)put(out,x+dx,base+6,z+dz,"minecraft:spruce_planks",minX,minZ,maxX,maxZ);
+                // Telhado completo em duas águas: cumeeira no eixo X, caimento para norte e sul.
+                // A versão anterior só preenchia duas linhas e deixava grandes buracos no telhado.
+                int slope = (4 - Math.abs(dz) + 1) / 2;
+                int roofY = base + 5 + slope;
+                String roof = dz == 0 ? "minecraft:spruce_planks"
+                        : dz < 0 ? "minecraft:spruce_stairs[facing=north,half=bottom,shape=straight,waterlogged=false]"
+                        : "minecraft:spruce_stairs[facing=south,half=bottom,shape=straight,waterlogged=false]";
+                put(out,x+dx,roofY,z+dz,roof,minX,minZ,maxX,maxZ);
             }
             furnishCabin(x, z, base, gx, gz, minX, minZ, maxX, maxZ, out);
             for(int dx:new int[]{-4,4})put(out,x+dx,base+1,z+6,"minecraft:barrel",minX,minZ,maxX,maxZ);
