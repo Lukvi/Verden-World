@@ -28,6 +28,44 @@ public class CoreChecks {
         t.sample(12345, -6789, c); int s1 = c.surface; for (int i = 0; i < 1000; i++) t.sample(i * 7, i * 13, d); t.sample(12345, -6789, c);
         check(c.surface == s1, "resultado depende da ordem de amostragem");
 
+        // 2b. amostragem paralela: geração de chunks pode consultar o mesmo terreno em várias threads.
+        {
+            final int count = 4096, workers = 8;
+            int[] xs = new int[count], zs = new int[count], surfaces = new int[count], waters = new int[count], classes = new int[count];
+            String[] biomes = new String[count];
+            java.util.Random coords = new java.util.Random(20261222L);
+            for (int i = 0; i < count; i++) {
+                xs[i] = coords.nextInt(240001) - 120000;
+                zs[i] = coords.nextInt(240001) - 120000;
+                t.sample(xs[i], zs[i], c);
+                surfaces[i] = c.surface; waters[i] = c.water; classes[i] = c.biomeClass; biomes[i] = c.mcBiome;
+            }
+            java.util.concurrent.ExecutorService pool = java.util.concurrent.Executors.newFixedThreadPool(workers);
+            try {
+                java.util.List<java.util.concurrent.Future<?>> jobs = new java.util.ArrayList<>();
+                for (int w = 0; w < workers; w++) {
+                    final int worker = w;
+                    jobs.add(pool.submit(() -> {
+                        Column local = new Column();
+                        for (int i = worker; i < count; i += workers) {
+                            for (int repeat = 0; repeat < 3; repeat++) {
+                                t.sample(xs[i], zs[i], local);
+                                if (local.surface != surfaces[i] || local.water != waters[i]
+                                        || local.biomeClass != classes[i] || !biomes[i].equals(local.mcBiome)) {
+                                    throw new AssertionError("amostragem paralela inconsistente em " + xs[i] + "," + zs[i]);
+                                }
+                            }
+                        }
+                    }));
+                }
+                for (java.util.concurrent.Future<?> job : jobs) job.get();
+            } catch (Exception e) {
+                fails++;
+                System.out.println("FALHOU: amostragem paralela: " + e.getMessage());
+            } finally {
+                pool.shutdownNow();
+            }
+        }
         // 3. localidades: em terra firme (exceto marítimas) e platô no lugar
         for (Location l : t.locations) {
             t.sample(l.x, l.z, c);
