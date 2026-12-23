@@ -344,11 +344,49 @@ public final class FlerinStructures {
                         Math.floorMod(x + z, 11) == 0 ? "minecraft:cut_sandstone" : "minecraft:smooth_sandstone",
                         minX, minZ, maxX, maxZ);
             }
-        // Escadaria cerimonial voltada para o portão norte.
+
+        // Escadaria cerimonial larga, alinhada ao portão norte e ao pórtico do templo.
         for (int step = 0; step < 12; step++) {
             int z = cz + 35 - step * 2, y = t.sample(cx, z).surface + 1 + step / 2;
-            for (int x = cx - 5; x <= cx + 5; x++)
+            for (int x = cx - 6; x <= cx + 6; x++)
                 put(out, x, y, z, "minecraft:sandstone_stairs", minX, minZ, maxX, maxZ);
+            for (int x : new int[]{cx - 8, cx + 8}) {
+                put(out, x, y, z, "minecraft:cut_sandstone", minX, minZ, maxX, maxZ);
+                if (step % 3 == 0) put(out, x, y + 1, z, "minecraft:lantern", minX, minZ, maxX, maxZ);
+            }
+        }
+
+        // Dois obeliscos baixos em arenito e ouro marcam o eixo da praça.
+        for (int side : new int[]{-1, 1}) {
+            int ox = cx + side * 31, oz = cz - 5;
+            for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++)
+                put(out, ox + dx, t.sample(ox, oz).surface + 1, oz + dz, "minecraft:cut_sandstone", minX, minZ, maxX, maxZ);
+            int oy = t.sample(ox, oz).surface + 2;
+            for (int y = oy; y <= oy + 7; y++)
+                put(out, ox, y, oz, y == oy + 7 ? "minecraft:gold_block" : "minecraft:chiseled_sandstone",
+                        minX, minZ, maxX, maxZ);
+        }
+
+        // Espelhos d'água rasos, cercados por bordas de arenito.
+        for (int side : new int[]{-1, 1}) {
+            int fx = cx + side * 27, fz = cz - 16;
+            int fy = t.sample(fx, fz).surface + 1;
+            for (int dx = -3; dx <= 3; dx++) for (int dz = -2; dz <= 2; dz++) {
+                boolean rim = Math.abs(dx) == 3 || Math.abs(dz) == 2;
+                put(out, fx + dx, fy, fz + dz, rim ? "minecraft:cut_sandstone" : "minecraft:water",
+                        minX, minZ, maxX, maxZ);
+            }
+            put(out, fx, fy + 1, fz, "minecraft:sea_lantern", minX, minZ, maxX, maxZ);
+        }
+
+        // Bancos e luminárias baixas nos limites da praça, sem bloquear o eixo processional.
+        for (int side : new int[]{-1, 1}) {
+            int bx = cx + side * 20, bz = cz + 7;
+            put(out, bx, t.sample(bx, bz).surface + 2, bz, "minecraft:sandstone_slab", minX, minZ, maxX, maxZ);
+            put(out, bx + side, t.sample(bx + side, bz).surface + 2, bz, "minecraft:sandstone_slab", minX, minZ, maxX, maxZ);
+            for (int y = 1; y <= 3; y++)
+                put(out, cx + side * 37, t.sample(cx + side * 37, cz + 23).surface + y, cz + 23,
+                        y == 3 ? "minecraft:lantern" : "minecraft:cut_sandstone", minX, minZ, maxX, maxZ);
         }
     }
 
@@ -356,25 +394,68 @@ public final class FlerinStructures {
         Column c = t.sample(cx, cz);
         if (c.sea || c.hasWater()) return;
         int base = c.surface + 1, hx = 15, hz = 11;
+
+        // Nave de pedra com entrada frontal e vitral geométrico, sem impor símbolo religioso novo.
         for (int x = Math.max(minX, cx - hx); x <= Math.min(maxX, cx + hx); x++)
             for (int z = Math.max(minZ, cz - hz); z <= Math.min(maxZ, cz + hz); z++) {
                 put(out, x, base, z, "minecraft:stone_bricks", minX, minZ, maxX, maxZ);
                 boolean edge = x == cx - hx || x == cx + hx || z == cz - hz || z == cz + hz;
                 if (edge) for (int y = base + 1; y <= base + 8; y++) {
                     boolean door = z == cz + hz && Math.abs(x - cx) <= 1 && y <= base + 3;
-                    if (!door) put(out, x, y, z, y == base + 8 ? "minecraft:stone_brick_stairs" : "minecraft:stone_bricks",
+                    boolean window = z == cz + hz && Math.abs(x - cx) <= 3 && y >= base + 5 && y <= base + 7;
+                    if (!door) put(out, x, y, z, window
+                                    ? (Math.abs(x - cx) == 3 || y == base + 5 || y == base + 7
+                                        ? "minecraft:blue_stained_glass" : "minecraft:yellow_stained_glass")
+                                    : (y == base + 8 ? "minecraft:stone_brick_stairs" : "minecraft:stone_bricks"),
                             minX, minZ, maxX, maxZ);
                 }
             }
-        // Telhado de pedra e pequeno campanário, sem impor iconografia religiosa específica.
+
+        // Contrafortes laterais e cobertura em lajes, com moldura de pedra talhada.
+        for (int side : new int[]{-1, 1}) for (int z : new int[]{cz - 7, cz, cz + 7})
+            for (int y = base + 1; y <= base + 7; y++)
+                put(out, cx + side * hx, y, z, y == base + 7 ? "minecraft:chiseled_stone_bricks" : "minecraft:stone_bricks",
+                        minX, minZ, maxX, maxZ);
         for (int x = Math.max(minX, cx - hx); x <= Math.min(maxX, cx + hx); x++)
             for (int z = Math.max(minZ, cz - hz); z <= Math.min(maxZ, cz + hz); z++) {
-                boolean towerBase = Math.abs(x - cx) <= 1 && Math.abs(z - (cz - 7)) <= 1;
-                if (!towerBase) put(out, x, base + 9, z, "minecraft:stone_brick_slab", minX, minZ, maxX, maxZ);
+                boolean towerBase = Math.abs(x - cx) <= 2 && Math.abs(z - (cz - 7)) <= 2;
+                if (!towerBase) put(out, x, base + 9, z,
+                        Math.abs(x - cx) == hx || Math.abs(z - cz) == hz
+                                ? "minecraft:stone_brick_slab" : "minecraft:polished_andesite",
+                        minX, minZ, maxX, maxZ);
             }
+
+        // Bancos de madeira e corredor central até o altar.
+        for (int row = 0; row < 3; row++) for (int side : new int[]{-1, 1}) {
+            int x = cx + side * 7, z = cz + 4 - row * 4;
+            put(out, x, base + 1, z, "minecraft:dark_oak_stairs", minX, minZ, maxX, maxZ);
+            put(out, x + side, base + 1, z, "minecraft:dark_oak_stairs", minX, minZ, maxX, maxZ);
+        }
+        for (int x = cx - 3; x <= cx + 3; x++)
+            put(out, x, base + 1, cz - 7, "minecraft:chiseled_stone_bricks", minX, minZ, maxX, maxZ);
+        put(out, cx, base + 2, cz - 7, "minecraft:sea_lantern", minX, minZ, maxX, maxZ);
+
+        // Campanário quadrado com frestas, sino e cobertura em cruz escalonada.
+        int towerZ = cz - 7;
         for (int y = base + 9; y <= base + 18; y++)
-            put(out, cx, y, cz - 7, "minecraft:stone_bricks", minX, minZ, maxX, maxZ);
-        put(out, cx, base + 19, cz - 7, "minecraft:stone_brick_wall", minX, minZ, maxX, maxZ);
+            for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) {
+                boolean edge = Math.abs(dx) == 2 || Math.abs(dz) == 2;
+                boolean slit = edge && ((dx == 0 && Math.floorMod(y, 4) == 1) || (dz == 0 && Math.floorMod(y, 4) == 1));
+                if (edge && !slit) put(out, cx + dx, y, towerZ + dz,
+                        y == base + 18 ? "minecraft:chiseled_stone_bricks" : "minecraft:stone_bricks",
+                        minX, minZ, maxX, maxZ);
+            }
+        put(out, cx, base + 16, towerZ, "minecraft:bell", minX, minZ, maxX, maxZ);
+        for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++)
+            if (Math.abs(dx) == 3 || Math.abs(dz) == 3)
+                put(out, cx + dx, base + 19, towerZ + dz, "minecraft:stone_brick_slab", minX, minZ, maxX, maxZ);
+        put(out, cx, base + 20, towerZ, "minecraft:stone_brick_wall", minX, minZ, maxX, maxZ);
+
+        // Escadaria de acesso à igreja.
+        for (int step = 0; step < 4; step++)
+            for (int x = cx - 3 - step; x <= cx + 3 + step; x++)
+                put(out, x, base + 1 - step / 2, cz + hz + 1 + step,
+                        "minecraft:stone_brick_stairs", minX, minZ, maxX, maxZ);
     }
 
     private static void centralSquare(VerdenTerrain t, int cx, int cz, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
@@ -562,30 +643,75 @@ public final class FlerinStructures {
         if (c.sea || c.hasWater()) return;
         int base = c.surface + 1;
         int hx = 24, hz = 18;
+
+        // Plataforma e paredes do templo. A entrada frontal permanece aberta e monumental.
         for (int x = Math.max(minX, cx - hx); x <= Math.min(maxX, cx + hx); x++)
             for (int z = Math.max(minZ, cz - hz); z <= Math.min(maxZ, cz + hz); z++) {
                 boolean edge = x == cx - hx || x == cx + hx || z == cz - hz || z == cz + hz;
                 put(out, x, base, z, "minecraft:cut_sandstone", minX, minZ, maxX, maxZ);
-                if (edge) for (int y = base + 1; y <= base + 10; y++)
-                    put(out, x, y, z, y == base + 10 ? "minecraft:chiseled_sandstone" : "minecraft:smooth_sandstone", minX, minZ, maxX, maxZ);
+                if (edge) for (int y = base + 1; y <= base + 10; y++) {
+                    boolean entrance = z == cz + hz && Math.abs(x - cx) <= 4 && y <= base + 8;
+                    if (!entrance) put(out, x, y, z,
+                            y == base + 10 ? "minecraft:chiseled_sandstone" : "minecraft:smooth_sandstone",
+                            minX, minZ, maxX, maxZ);
+                }
             }
-        // Nave central e pórtico de colunas.
-        for (int x = cx - 15; x <= cx + 15; x += 10) {
-            for (int y = base + 1; y <= base + 9; y++)
-                put(out, x, y, cz + hz, "minecraft:cut_sandstone", minX, minZ, maxX, maxZ);
+
+        // Pórtico frontal: quatro colunas, lintel e degraus largos para a praça.
+        for (int x : new int[]{cx - 15, cx - 5, cx + 5, cx + 15})
+            ionicColumn(x, cz + 13, base, minX, minZ, maxX, maxZ, out);
+        for (int x = cx - 8; x <= cx + 8; x++) {
+            put(out, x, base + 9, cz + hz, "minecraft:cut_sandstone", minX, minZ, maxX, maxZ);
+            put(out, x, base + 10, cz + hz, "minecraft:chiseled_sandstone", minX, minZ, maxX, maxZ);
         }
-        // Torre de referência visual do distrito religioso.
+        for (int step = 0; step < 5; step++) {
+            int z = cz + 23 + step;
+            int y = base + 5 - step;
+            for (int x = cx - 5 - step; x <= cx + 5 + step; x++)
+                put(out, x, y, z, "minecraft:sandstone_stairs", minX, minZ, maxX, maxZ);
+        }
+
+        // Colunata interior que conduz o olhar até o santuário.
+        for (int x : new int[]{cx - 15, cx + 15})
+            for (int z : new int[]{cz - 9, cz, cz + 8})
+                ionicColumn(x, z, base, minX, minZ, maxX, maxZ, out);
+
+        // Altar elevado ao fundo, com moldura dourada discreta.
+        for (int x = cx - 5; x <= cx + 5; x++)
+            for (int z = cz - 14; z <= cz - 10; z++)
+                put(out, x, base + 1, z, "minecraft:smooth_sandstone", minX, minZ, maxX, maxZ);
+        for (int x = cx - 3; x <= cx + 3; x++) {
+            put(out, x, base + 2, cz - 13, "minecraft:chiseled_sandstone", minX, minZ, maxX, maxZ);
+            if (Math.abs(x - cx) == 3) put(out, x, base + 3, cz - 13, "minecraft:gold_block", minX, minZ, maxX, maxZ);
+        }
+        put(out, cx, base + 3, cz - 13, "minecraft:chiseled_sandstone", minX, minZ, maxX, maxZ);
+
+        // Cobertura plana em arenito, com vigas e parapeito escalonado.
+        for (int x = Math.max(minX, cx - hx); x <= Math.min(maxX, cx + hx); x++)
+            for (int z = Math.max(minZ, cz - hz); z <= Math.min(maxZ, cz + hz); z++) {
+                boolean rim = Math.abs(x - cx) >= hx - 1 || Math.abs(z - cz) >= hz - 1;
+                if (rim || Math.floorMod(x + z, 4) == 0)
+                    put(out, x, base + 11, z, rim ? "minecraft:cut_sandstone" : "minecraft:smooth_sandstone",
+                            minX, minZ, maxX, maxZ);
+            }
+        for (int x = cx - 20; x <= cx + 20; x += 10)
+            put(out, x, base + 12, cz - hz + 2, "minecraft:chiseled_sandstone", minX, minZ, maxX, maxZ);
+
+        // Torre de referência do distrito, com frestas e coroa escalonada.
         int tx = cx + 17, tz = cz - 13;
         for (int y = base + 1; y <= base + 34; y++) {
             for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) {
                 boolean edge = Math.abs(dx) == 3 || Math.abs(dz) == 3;
-                if (edge) put(out, tx + dx, y, tz + dz, y % 5 == 0 ? "minecraft:cut_sandstone" : "minecraft:mud_bricks",
-                        minX, minZ, maxX, maxZ);
+                boolean slit = (Math.abs(dx) == 3 && dz == 0 && Math.floorMod(y, 6) >= 2 && Math.floorMod(y, 6) <= 3)
+                        || (Math.abs(dz) == 3 && dx == 0 && Math.floorMod(y, 6) >= 2 && Math.floorMod(y, 6) <= 3);
+                if (edge && !slit) put(out, tx + dx, y, tz + dz,
+                        y % 5 == 0 ? "minecraft:cut_sandstone" : "minecraft:mud_bricks", minX, minZ, maxX, maxZ);
             }
         }
         for (int dx = -4; dx <= 4; dx++) for (int dz = -4; dz <= 4; dz++)
             if (Math.abs(dx) == 4 || Math.abs(dz) == 4)
                 put(out, tx + dx, base + 35, tz + dz, "minecraft:chiseled_sandstone", minX, minZ, maxX, maxZ);
+        put(out, tx, base + 36, tz, "minecraft:gold_block", minX, minZ, maxX, maxZ);
     }
 
     private static void house(VerdenTerrain t, int cx, int cz, int width, int depth, int hash, int style,
