@@ -23,8 +23,8 @@ public final class HejuryStructures {
         // Núcleo e bairros rurais periféricos: a vila ocupa uma área de algumas centenas de metros.
         // Os lotes são irregulares para evitar uma malha urbana artificial.
         int[][] lots = {
-            {-70,-60},{-15,-82},{55,-62},{-88,15},{-35,75},{42,72},{92,10},
-            {-130,-105},{-45,-140},{65,-132},{132,-70},{-130,110},{-50,140},{100,128}
+            {-58,-42},{-20,-58},{25,-45},{58,-15},{-62,8},{-25,20},{18,12},
+            {55,45},{-48,58},{-5,65},{35,75},{-88,-78},{85,70},{-95,85}
         };
         for (int i=0;i<lots.length;i++) {
             int x=loc.x+lots[i][0], z=loc.z+lots[i][1];
@@ -46,19 +46,20 @@ public final class HejuryStructures {
     }
 
     private static void paths(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
-        for(int x=Math.max(minX,cx-HALF);x<=Math.min(maxX,cx+HALF);x++) {
-            Column c=t.sample(x,cz);
-            if(!c.sea&&!c.hasWater()) put(out,x,c.surface + 1,cz,"minecraft:dirt_path",minX,minZ,maxX,maxZ);
+        // Caminhos curtos e orgânicos conectam os pequenos agrupamentos de moradias.
+        for(int x=Math.max(minX,cx-112);x<=Math.min(maxX,cx+112);x++) {
+            int z=cz+Math.floorMod(mix(x,31),7)-3;
+            Column c=t.sample(x,z);
+            if(!c.sea&&!c.hasWater()) put(out,x,c.surface+1,z,"minecraft:dirt_path",minX,minZ,maxX,maxZ);
         }
-        for(int z=Math.max(minZ,cz-HALF);z<=Math.min(maxZ,cz+HALF);z++) {
-            Column c=t.sample(cx,z);
-            if(!c.sea&&!c.hasWater()) put(out,cx,c.surface + 1,z,"minecraft:dirt_path",minX,minZ,maxX,maxZ);
+        for(int z=Math.max(minZ,cz-92);z<=Math.min(maxZ,cz+92);z++) {
+            int x=cx+Math.floorMod(mix(z,73),7)-3;
+            Column c=t.sample(x,z);
+            if(!c.sea&&!c.hasWater()) put(out,x,c.surface+1,z,"minecraft:dirt_path",minX,minZ,maxX,maxZ);
         }
-        // Ramificações para ligar os lotes mais afastados ao caminho central.
-        branch(t,cx,cz,cx-175,cz-120,minX,minZ,maxX,maxZ,out);
-        branch(t,cx,cz,cx+175,cz-105,minX,minZ,maxX,maxZ,out);
-        branch(t,cx,cz,cx-165,cz+155,minX,minZ,maxX,maxZ,out);
-        branch(t,cx,cz,cx+190,cz+135,minX,minZ,maxX,maxZ,out);
+        branch(t,cx,cz,cx-88,cz-72,minX,minZ,maxX,maxZ,out);
+        branch(t,cx,cz,cx+88,cz+72,minX,minZ,maxX,maxZ,out);
+        branch(t,cx,cz,cx-92,cz+82,minX,minZ,maxX,maxZ,out);
     }
 
     private static void branch(VerdenTerrain t,int x0,int z0,int x1,int z1,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
