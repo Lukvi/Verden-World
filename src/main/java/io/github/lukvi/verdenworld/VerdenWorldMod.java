@@ -1,6 +1,10 @@
 package io.github.lukvi.verdenworld;
 
 import io.github.lukvi.verdenworld.core.Location;
+import io.github.lukvi.verdenworld.sim.Characters;
+import io.github.lukvi.verdenworld.sim.Payloads;
+import io.github.lukvi.verdenworld.sim.Residents;
+import io.github.lukvi.verdenworld.sim.SimData;
 import io.github.lukvi.verdenworld.core.VerdenTerrain;
 import io.github.lukvi.verdenworld.world.VerdenBiomeSource;
 import io.github.lukvi.verdenworld.world.VerdenChunkGenerator;
@@ -38,6 +42,10 @@ public class VerdenWorldMod implements ModInitializer {
     public void onInitialize() {
         Registry.register(Registries.CHUNK_GENERATOR, id("continent"), VerdenChunkGenerator.CODEC);
         Registry.register(Registries.BIOME_SOURCE, id("continent"), VerdenBiomeSource.CODEC);
+        SimData.load();
+        Payloads.register();
+        Characters.register();
+        Residents.register();
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> VerdenCommands.register(dispatcher));
 
         // Mundo novo de Verden: nasce em Flerin. (Só quando o mundo ainda não tem tempo de jogo.)

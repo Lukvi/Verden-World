@@ -3,5 +3,6 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 OUT=build/classes; mkdir -p "$OUT"
-javac -d "$OUT" src/main/java/io/github/lukvi/verdenworld/core/*.java src/test/java/io/github/lukvi/verdenworld/core/CoreChecks.java
+javac -encoding UTF-8 -d "$OUT" src/main/java/io/github/lukvi/verdenworld/core/*.java src/main/java/io/github/lukvi/verdenworld/core/sim/*.java src/test/java/io/github/lukvi/verdenworld/core/*.java
 java -cp "$OUT" io.github.lukvi.verdenworld.core.CoreChecks src/main/resources/verden_world/maps
+java -cp "$OUT" io.github.lukvi.verdenworld.core.SimChecks src/main/resources/verden_world/sim

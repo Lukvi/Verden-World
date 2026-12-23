@@ -1,0 +1,8 @@
+# id|nome|localidade|ocupação|rotina (hora:lugar)
+# Habitantes PROVISÓRIOS sem nome próprio: não são personagens dos livros.
+f001|Feirante de Khemi|flerin|feirante|6:feira_khemi,19:casas_khemi
+f002|Artesã de Khemi|flerin|artesã|7:feira_khemi,18:cervo_de_bronze,21:casas_khemi
+f003|Músico de rua|flerin|músico|9:praca_de_djar,16:feira_khemi,20:cervo_de_bronze,23:casas_khemi
+f004|Retratista|flerin|forfatter|8:praca_de_djar,17:casas_khemi
+f005|Guarda do portão|flerin|guarda|5:portao_deserto,18:casas_loros
+f006|Morador de Lóros|flerin|sem ofício definido|5:feira_khemi,16:casas_loros

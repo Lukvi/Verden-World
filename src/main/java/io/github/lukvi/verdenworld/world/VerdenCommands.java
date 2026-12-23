@@ -6,6 +6,13 @@ import io.github.lukvi.verdenworld.VerdenWorldMod;
 import io.github.lukvi.verdenworld.core.Column;
 import io.github.lukvi.verdenworld.core.Location;
 import io.github.lukvi.verdenworld.core.VerdenTerrain;
+import io.github.lukvi.verdenworld.core.sim.CharacterProfile;
+import io.github.lukvi.verdenworld.core.sim.GameCalendar;
+import io.github.lukvi.verdenworld.core.sim.Place;
+import io.github.lukvi.verdenworld.core.sim.Resident;
+import io.github.lukvi.verdenworld.sim.Characters;
+import io.github.lukvi.verdenworld.sim.SimData;
+import io.github.lukvi.verdenworld.sim.SimState;
 import net.minecraft.command.CommandSource;
 import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.command.ServerCommandSource;
@@ -23,6 +30,11 @@ public final class VerdenCommands {
                         .then(CommandManager.argument("local", StringArgumentType.word())
                                 .suggests((ctx, b) -> CommandSource.suggestMatching(VerdenWorldMod.terrain().byId.keySet(), b))
                                 .executes(ctx -> tp(ctx.getSource(), StringArgumentType.getString(ctx, "local")))))
+                .then(CommandManager.literal("data").executes(ctx -> date(ctx.getSource())))
+                .then(CommandManager.literal("lugares").executes(ctx -> places(ctx.getSource())))
+                .then(CommandManager.literal("moradores").executes(ctx -> residents(ctx.getSource())))
+                .then(CommandManager.literal("personagem").executes(ctx -> character(ctx.getSource()))
+                        .then(CommandManager.literal("refazer").requires(s -> s.hasPermissionLevel(2)).executes(ctx -> redo(ctx.getSource()))))
                 .then(CommandManager.literal("list").executes(ctx -> list(ctx.getSource())))
                 .then(CommandManager.literal("where").executes(ctx -> where(ctx.getSource()))));
     }
@@ -40,6 +52,50 @@ public final class VerdenCommands {
             src.sendFeedback(() -> Text.literal(l.name + " (" + l.x + ", " + l.z + ")" + (l.pending ? "  [posição pendente de confirmação]" : "")), false);
             return 1;
         } catch (Exception e) { src.sendError(Text.literal("Apenas jogadores podem usar /verden tp")); return 0; }
+    }
+
+    private static int say(ServerCommandSource src, String text) {
+        src.sendFeedback(() -> Text.literal(text), false);
+        return 1;
+    }
+
+    private static int date(ServerCommandSource src) {
+        return say(src, SimData.config().calendar().at(src.getServer().getOverworld().getTimeOfDay()).toString());
+    }
+
+    private static int places(ServerCommandSource src) {
+        Location f = VerdenWorldMod.terrain().byId.get("flerin");
+        StringBuilder sb = new StringBuilder("Lugares de Flerin (posições provisórias):");
+        for (Place p : SimData.registry().places())
+            if (p.locality().equals("flerin")) sb.append("\n - ").append(p.name()).append(": X=").append(f.x + p.dx()).append(" Z=").append(f.z + p.dz());
+        return say(src, sb.toString());
+    }
+
+    private static int residents(ServerCommandSource src) {
+        double hour = GameCalendar.hourOf(src.getServer().getOverworld().getTimeOfDay());
+        StringBuilder sb = new StringBuilder("Habitantes agora:");
+        for (Resident r : SimData.registry().residents()) {
+            Resident.State s = r.stateAt(hour, SimData.registry());
+            sb.append("\n - ").append(r.name()).append(s.walking() ? ": indo para " : ": em ").append(s.destination().name());
+        }
+        return say(src, sb.toString());
+    }
+
+    private static int character(ServerCommandSource src) {
+        ServerPlayerEntity p = src.getPlayer();
+        if (p == null) return say(src, "Apenas jogadores têm personagem.");
+        CharacterProfile c = SimState.of(src.getServer()).character(p.getUuid());
+        if (c != null) return say(src, c.describe());
+        Characters.openCreator(p);
+        return 1;
+    }
+
+    private static int redo(ServerCommandSource src) {
+        ServerPlayerEntity p = src.getPlayer();
+        if (p == null) return say(src, "Apenas jogadores têm personagem.");
+        SimState.of(src.getServer()).removeCharacter(p.getUuid());
+        Characters.openCreator(p);
+        return 1;
     }
 
     private static int list(ServerCommandSource src) {
