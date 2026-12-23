@@ -14,6 +14,10 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.BlockPos.Mutable;
 
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.UUID;
+
 /**
  * Produção física de pequena escala: o morador precisa estar junto à sua oficina
  * e a um baú/barril próximo. Entradas são consumidas e saídas ficam no inventário.
