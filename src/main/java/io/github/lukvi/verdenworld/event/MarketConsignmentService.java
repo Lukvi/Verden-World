@@ -4,6 +4,7 @@ import io.github.lukvi.verdenworld.VerdenWorldMod;
 import io.github.lukvi.verdenworld.core.Location;
 import io.github.lukvi.verdenworld.core.MarketConsignmentPolicy;
 import io.github.lukvi.verdenworld.core.MarketQuote;
+import io.github.lukvi.verdenworld.core.MarketStockPolicy;
 import io.github.lukvi.verdenworld.core.MarketVendorCatalog;
 import io.github.lukvi.verdenworld.core.RegionalMarket;
 import io.github.lukvi.verdenworld.core.VerdenCalendar;
@@ -80,7 +81,7 @@ public final class MarketConsignmentService {
                 int available = count(storage.inventory(), product.item());
                 int current = state.marketStock(region, product.itemId(), day, quote.stock());
                 int transfer = MarketConsignmentPolicy.transferCount(
-                        available, current, MarketStockPolicyLimit.MAX_STOCK);
+                        available, current, MarketStockPolicy.MAX_STOCK);
                 if (transfer <= 0) continue;
 
                 // A execução ocorre no tick do servidor: removemos os itens antes
@@ -140,7 +141,4 @@ public final class MarketConsignmentService {
         }
     }
 
-    private static final class MarketStockPolicyLimit {
-        private static final int MAX_STOCK = 100_000;
-    }
 }
