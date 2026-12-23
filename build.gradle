@@ -53,7 +53,7 @@ processResources {
         }
 
         models.listFiles()?.findAll { it.name.endsWith('.json') }?.sort { it.name }?.each { model ->
-            String id = model.name[0..-6]
+            String id = model.name.substring(0, model.name.length() - 5)
             String key = id.toLowerCase(java.util.Locale.ROOT)
             int hash = id.hashCode()
             int variant = Math.floorMod(hash, 5)
