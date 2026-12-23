@@ -140,3 +140,7 @@ O painel regional agora exibe as cinco mercadorias cadastradas, incluindo o enso
 Aprender habilidades já implementadas no sistema de Aura agora custa Mønters, a moeda de Verden. O servidor verifica e remove o item `verden_world:monter`; esmeraldas vanilla não são aceitas como substitutas. Os valores de aprendizagem são adaptações de gameplay e não preços ou regras monetárias descritos nos livros.
 
 Ajudar um morador ferido com alimento também fortalece o vínculo com aquele personagem e concede experiência de Social uma vez por dia por morador. Essa progressão é uma mecânica de convivência, não uma relação canônica estabelecida pelos livros.
+
+## Exploração e progressão cotidiana
+
+A primeira visita a cada célula de 64×64 blocos no mundo de Verden concede 3 XP de Exploração e é salva no progresso individual. O painel usa esse registro para exibir quantas áreas o jogador já descobriu. O tamanho da área e a recompensa são parâmetros de gameplay, não medidas ou recompensas estabelecidas pelo cânone.
