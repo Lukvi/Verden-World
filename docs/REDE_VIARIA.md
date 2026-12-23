@@ -8,7 +8,7 @@ Criar ligações legíveis entre as localidades já presentes no mapa, dando con
 
 - **Estradas principais (7 blocos):** ligam capitais ao eixo comercial da Interseção dos Rios. Superfície predominantemente de cascalho, bordas de terra batida.
 - **Estradas regionais (5 blocos):** conectam capitais às cidades e vilas próximas. Superfície de caminho de terra, com acostamento discreto.
-- **Travessias fluviais:** nos trechos reconhecidos como rio, a via usa pedra para formar uma passagem baixa. Lagos e mar não são atravessados automaticamente.
+- **Travessias fluviais:** nos trechos reconhecidos como rio, a via usa um tabuleiro de pedra, guarda-corpos laterais e pilares espaçados até o leito. Lagos e mar não são atravessados automaticamente.
 
 ## Ligações implementadas
 
@@ -30,6 +30,10 @@ Criar ligações legíveis entre as localidades já presentes no mapa, dando con
 | Centro-Norte | Veroogh — Suttbahr | Regional |
 | Centro-Leste | Suttbahr — Flerin | Regional |
 
+## Pontes rodoviárias
+
+Nas travessias reconhecidas como rio, o caminho deixa de ser apenas uma faixa de pedra: o tabuleiro fica acima da água, recebe guarda-corpos de alvenaria nas laterais e pilares de pedra espaçados descem até o leito. A estrutura acompanha o traçado da estrada e é gerada por chunk, sem precisar construir a ponte inteira de uma só vez. A largura e o tipo de rio ainda precisam de inspeção visual em jogo para calibrar vãos e apoios.
+
 ## Pontos de descanso
 
 Nas quatro estradas principais, o gerador tenta posicionar dois pequenos abrigos em clareiras de terreno estável, afastados da faixa de circulação. Cada abrigo tem piso de terra batida, cobertura aberta de madeira, bancos, barril e iluminação. O abrigo só é criado quando o local não está em água e a variação de altura é pequena. São estruturas de gameplay, não hospedarias ou construções canônicas.
@@ -48,7 +52,7 @@ Nas quatro estradas principais, o gerador tenta posicionar dois pequenos abrigos
 
 ## Próximas melhorias possíveis
 
-- Pontes específicas para rios largos e vales profundos.
+- Pontes especiais para rios muito largos e vales profundos, com vãos e pilares adaptados à largura real.
 - Marcos de distância e pequenos postos de descanso em rotas longas.
 - Ramais para pontos de interesse e fazendas, quando houver evidência cartográfica ou confirmação do cânone.
 - Revisão de trechos que se aproximem demais de edifícios, encostas íngremes ou áreas alagadas.
