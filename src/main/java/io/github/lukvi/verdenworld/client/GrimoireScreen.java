@@ -100,16 +100,16 @@ public final class GrimoireScreen extends Screen {
         if (!abilities.isEmpty()) {
             RpgCanon.Ability selected = abilities.get(abilityIndex);
             String selectedId = abilityId(characterClass.name(), subclass.name(), selected.name());
-            int learnPrice = switch (selected.name()) {
-                case "Raio de Luz" -> 5;
-                case "Bola de Fogo" -> 7;
-                case "Cura" -> 6;
+            int studyLevels = switch (selected.name()) {
+                case "Raio de Luz" -> 3;
+                case "Bola de Fogo" -> 4;
+                case "Cura" -> 3;
                 default -> -1;
             };
             boolean learned = learnedAbilities.contains(selectedId);
             drawButton(context, left + 16, top + 238, 142, 20,
-                    learnPrice < 0 ? "EM ADAPTAÇÃO"
-                            : learned ? "APRENDIDA" : "APRENDER · " + learnPrice + " esmeraldas");
+                    studyLevels < 0 ? "EM ADAPTAÇÃO"
+                            : learned ? "APRENDIDA" : "ESTUDAR · " + studyLevels + " níveis");
             for (int slot = 0; slot < 4; slot++) {
                 boolean equipped = slot < equippedAbilities.size()
                         && selectedId.equals(equippedAbilities.get(slot));
@@ -236,13 +236,13 @@ public final class GrimoireScreen extends Screen {
             RpgCanon.Ability ability = subclasses.get(subclassIndex).abilities().get(abilityIndex);
             String key = abilityId(classes.get(classIndex).name(), subclasses.get(subclassIndex).name(), ability.name());
             if (x >= 16 && x <= 158) {
-                int price = switch (ability.name()) {
-                    case "Raio de Luz" -> 5;
-                    case "Bola de Fogo" -> 7;
-                    case "Cura" -> 6;
+                int studyLevels = switch (ability.name()) {
+                    case "Raio de Luz" -> 3;
+                    case "Bola de Fogo" -> 4;
+                    case "Cura" -> 3;
                     default -> -1;
                 };
-                if (price < 0 || learnedAbilities.contains(key)) return true;
+                if (studyLevels < 0 || learnedAbilities.contains(key)) return true;
                 ClientPlayNetworking.send(new VerdenAbilityPayload("learn", key, -1));
                 return true;
             }
