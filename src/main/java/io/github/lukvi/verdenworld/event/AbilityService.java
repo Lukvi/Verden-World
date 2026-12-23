@@ -188,6 +188,10 @@ public final class AbilityService {
     }
 
     private static boolean execute(ServerPlayerEntity player, AbilityInfo ability) {
+        if (ability.effect().equals("light_ray") || ability.effect().equals("fireball")
+                || ability.effect().equals("dark_fire") || ability.effect().equals("elemental_lightning"))
+            return launchProjectile(player, ability);
+
         ServerWorld world = player.getServerWorld();
         LivingEntity target;
         int damage;
@@ -309,6 +313,29 @@ public final class AbilityService {
                 return false;
             }
         }
+        return true;
+    }
+
+    private static boolean launchProjectile(ServerPlayerEntity player, AbilityInfo ability) {
+        ServerWorld world = player.getServerWorld();
+        int sides = switch (ability.effect()) {
+            case "light_ray", "fireball", "dark_fire", "elemental_lightning" -> 16;
+            default -> 12;
+        };
+        int damage = rollDamage(world, sides);
+        VerdenMagicProjectileEntity projectile = new VerdenMagicProjectileEntity(
+                VerdenWorldMod.MAGIC_PROJECTILE, world);
+        projectile.configure(player, ability.effect(), damage);
+        projectile.refreshPositionAndAngles(player.getX(), player.getEyeY() - 0.12,
+                player.getZ(), player.getYaw(), player.getPitch());
+        projectile.setVelocity(player, player.getPitch(), player.getYaw(), 0.0F, 1.85F, 0.25F);
+        world.spawnEntity(projectile);
+        world.playSound(null, player.getX(), player.getY(), player.getZ(),
+                ability.effect().equals("fireball") || ability.effect().equals("dark_fire")
+                        ? SoundEvents.ENTITY_BLAZE_SHOOT : SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME,
+                SoundCategory.PLAYERS, 0.9F, ability.effect().equals("dark_fire") ? 0.65F : 1.2F);
+        player.sendMessage(Text.literal(ability.name() + " lançado · dano potencial 1d" + sides),
+                true);
         return true;
     }
 

@@ -9,6 +9,7 @@ import io.github.lukvi.verdenworld.event.AbilityService;
 import io.github.lukvi.verdenworld.event.ResidentSpawnService;
 import io.github.lukvi.verdenworld.event.ResidentRoutineService;
 import io.github.lukvi.verdenworld.entity.VerdenResidentEntity;
+import io.github.lukvi.verdenworld.entity.VerdenMagicProjectileEntity;
 import io.github.lukvi.verdenworld.item.VerdenCalendarItem;
 import io.github.lukvi.verdenworld.item.VerdenMapItem;
 import io.github.lukvi.verdenworld.item.GrimoireItem;
@@ -70,6 +71,7 @@ public class VerdenWorldMod implements ModInitializer {
     public static final Item CASHTIEL_TABLET_SECOND = new LoreRecordItem(
             "casthiel_tablet_second", new Item.Settings().maxCount(1));
     public static final Item CARGO_CART = new CargoCartItem(new Item.Settings().maxCount(1));
+    public static final Item ARCANE_SHARD = new Item(new Item.Settings());
     public static final Item VERDEN_GUARD_SWORD = VerdenWeaponFactory.create("verden_guard_sword", 5, -2.4, 420);
     public static final Item TRAVELER_DAGGER = VerdenWeaponFactory.create("traveler_dagger", 3, -1.6, 260);
     public static final Item ASH_SPEAR = VerdenWeaponFactory.create("ash_spear", 4, -2.8, 360);
@@ -87,6 +89,7 @@ public class VerdenWorldMod implements ModInitializer {
                 entries.add(CASHTIEL_TABLET_SECOND);
                 entries.add(CALENDAR);
                 entries.add(CARGO_CART);
+                entries.add(ARCANE_SHARD);
                 entries.add(VERDEN_GUARD_SWORD);
                 entries.add(TRAVELER_DAGGER);
                 entries.add(ASH_SPEAR);
@@ -97,6 +100,10 @@ public class VerdenWorldMod implements ModInitializer {
             .create(VerdenCargoCartEntity::new, SpawnGroup.MISC)
             .dimensions(1.8F, 0.8F).maxTrackingRange(10).trackingTickInterval(3)
             .build("verden_world:cargo_cart");
+    public static final EntityType<VerdenMagicProjectileEntity> MAGIC_PROJECTILE = EntityType.Builder
+            .create(VerdenMagicProjectileEntity::new, SpawnGroup.MISC)
+            .dimensions(0.25F, 0.25F).maxTrackingRange(64).trackingTickInterval(1)
+            .build("verden_world:magic_projectile");
     public static final EntityType<VerdenResidentEntity> RESIDENT = EntityType.Builder
             .create(VerdenResidentEntity::new, SpawnGroup.CREATURE)
             .dimensions(0.6F, 1.95F).maxTrackingRange(48).trackingTickInterval(2)
@@ -132,6 +139,7 @@ public class VerdenWorldMod implements ModInitializer {
         Registry.register(Registries.ITEM, id("casthiel_tablet_second"), CASHTIEL_TABLET_SECOND);
         Registry.register(Registries.ITEM_GROUP, id("verden"), VERDEN_GROUP);
         Registry.register(Registries.ITEM, id("cargo_cart"), CARGO_CART);
+        Registry.register(Registries.ITEM, id("arcane_shard"), ARCANE_SHARD);
         Registry.register(Registries.ITEM, id("verden_guard_sword"), VERDEN_GUARD_SWORD);
         Registry.register(Registries.ITEM, id("traveler_dagger"), TRAVELER_DAGGER);
         Registry.register(Registries.ITEM, id("ash_spear"), ASH_SPEAR);
@@ -139,6 +147,7 @@ public class VerdenWorldMod implements ModInitializer {
         Registry.register(Registries.ITEM, id("smith_hammer"), SMITH_HAMMER);
         Registry.register(Registries.ENTITY_TYPE, id("cargo_cart"), CARGO_CART_ENTITY);
         Registry.register(Registries.ENTITY_TYPE, id("resident"), RESIDENT);
+        Registry.register(Registries.ENTITY_TYPE, id("magic_projectile"), MAGIC_PROJECTILE);
         FabricDefaultAttributeRegistry.register(RESIDENT, MobEntity.createMobAttributes());
         PayloadTypeRegistry.playS2C().register(VerdenPanelPayload.ID, VerdenPanelPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(VerdenCharacterSheetPayload.ID, VerdenCharacterSheetPayload.CODEC);
