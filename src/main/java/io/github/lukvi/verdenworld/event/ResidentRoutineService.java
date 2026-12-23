@@ -27,6 +27,8 @@ import java.util.Map;
 /** Rotinas dos residentes distribuídos; preserva a agenda original de Amália, Tomás e Ivo em Flerin. */
 public final class ResidentRoutineService {
     private static final Map<String, Entry> ENTRY_BY_ID = indexPopulation();
+    private record WorkstationCache(int phase, long expiresAt, BlockPos approach) { }
+    private static final Map<String, WorkstationCache> WORKSTATION_CACHE = new HashMap<>();
     private static final DailyRoutine AMALIA = new DailyRoutine(List.of(
             segment(0,300,DailyRoutine.Activity.HOME,"home"), segment(300,840,DailyRoutine.Activity.WORK,"bakery"),
             segment(840,1020,DailyRoutine.Activity.SOCIAL,"square"), segment(1020,1440,DailyRoutine.Activity.HOME,"home")));
@@ -155,8 +157,7 @@ public final class ResidentRoutineService {
         // Profissionais procuram estações de trabalho reais quando há uma por perto.
         // O destino genérico continua como fallback para estruturas ainda sem mobiliário.
         if (activity.animate()) {
-            BlockPos workstation = findWorkstation(world, x, z,
-                    resident.getResidentProfile().occupation(), resident.getBlockPos());
+            BlockPos workstation = workstationFor(world, resident, activity, x, z);
             if (workstation != null) {
                 x = workstation.getX();
                 z = workstation.getZ();
@@ -175,6 +176,19 @@ public final class ResidentRoutineService {
         } else if(resident.getNavigation().isIdle()) resident.getNavigation().startMovingTo(x+0.5,y,z+0.5,0.65);
     }
 
+    private static BlockPos workstationFor(ServerWorld world, VerdenResidentEntity resident,
+                                                WorkActivity activity, int centerX, int centerZ) {
+        String id = resident.getProfileId();
+        WorkstationCache cached = WORKSTATION_CACHE.get(id);
+        if (cached != null && cached.phase() == activity.phase() && cached.expiresAt() > world.getTime()) {
+            return cached.approach();
+        }
+        BlockPos found = findWorkstation(world, centerX, centerZ,
+                resident.getResidentProfile().occupation(), resident.getBlockPos());
+        WORKSTATION_CACHE.put(id, new WorkstationCache(activity.phase(), world.getTime() + 600L, found));
+        return found;
+    }
+
     /**
      * Localiza uma estação compatível com o ofício em um raio curto do setor de trabalho.
      * A busca só consulta chunks carregados e exige uma posição livre ao lado do bloco.
@@ -185,7 +199,7 @@ public final class ResidentRoutineService {
         BlockPos best = null;
         double bestScore = Double.MAX_VALUE;
         int[][] sides = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
-        for (int dx = -18; dx <= 18; dx++) for (int dz = -18; dz <= 18; dz++) {
+        for (int dx = -12; dx <= 12; dx++) for (int dz = -12; dz <= 12; dz++) {
             int bx = centerX + dx, bz = centerZ + dz;
             if (world.getChunkManager().getWorldChunk(bx >> 4, bz >> 4, false) == null) continue;
             int top = world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, bx, bz);
