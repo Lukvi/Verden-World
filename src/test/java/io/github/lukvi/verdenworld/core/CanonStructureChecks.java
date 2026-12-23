@@ -33,6 +33,10 @@ public final class CanonStructureChecks {
                 "Veroogh precisa das luzes/estandartes púrpura");
         check(veroogh.getOrDefault("minecraft:light_blue_stained_glass_pane", 0) > 0,
                 "Veroogh precisa de janelas amplas");
+        check(veroogh.getOrDefault("minecraft:barrel", 0) > 0,
+                "Veroogh precisa de balcões e mercadorias nas bancas");
+        check(veroogh.getOrDefault("minecraft:amethyst_block", 0) > 0,
+                "Veroogh precisa representar o comércio de curiosidades mágicas");
 
         Map<String, Integer> jord = new HashMap<>();
         Location jordCapital = terrain.byId.get("jord");
