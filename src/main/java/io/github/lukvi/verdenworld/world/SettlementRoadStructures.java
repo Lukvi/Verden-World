@@ -21,7 +21,7 @@ public final class SettlementRoadStructures {
             if (location.x + radius < minX || location.x - radius > maxX
                     || location.z + radius < minZ || location.z - radius > maxZ) continue;
             int spacing = streetSpacing(location);
-            int halfWidth = location.isCapital() ? 1 : 1;
+            int localHalfWidth = 1;
             String road = roadBlock(location);
             int x0 = Math.max(minX, location.x - radius), x1 = Math.min(maxX, location.x + radius);
             int z0 = Math.max(minZ, location.z - radius), z1 = Math.min(maxZ, location.z + radius);
@@ -32,6 +32,9 @@ public final class SettlementRoadStructures {
             for (int x = x0; x <= x1; x++) for (int z = z0; z <= z1; z++) {
                 int dx = x - location.x, dz = z - location.z;
                 int laneX = laneDistance(dx, spacing), laneZ = laneDistance(dz, spacing);
+                // A avenida central é mais larga nas capitais; as ruas secundárias continuam estreitas.
+                boolean mainAvenue = location.isCapital() && (Math.abs(dx) <= 2 || Math.abs(dz) <= 2);
+                int halfWidth = mainAvenue ? 2 : localHalfWidth;
                 boolean avenue = laneX <= halfWidth || laneZ <= halfWidth;
                 boolean footpath = (laneX > halfWidth && laneX <= halfWidth + sidewalkWidth)
                         || (laneZ > halfWidth && laneZ <= halfWidth + sidewalkWidth);
@@ -40,7 +43,7 @@ public final class SettlementRoadStructures {
                 if (column.sea || column.hasWater() || column.river || column.lake || column.beach) continue;
                 out.set(x, column.surface + 1, z, avenue ? road : sidewalk);
             }
-            streetFurniture(terrain, location, minX, minZ, maxX, maxZ, spacing, halfWidth, out);
+            streetFurniture(terrain, location, minX, minZ, maxX, maxZ, spacing, localHalfWidth, out);
         }
     }
 
