@@ -118,7 +118,10 @@ public final class MarketConsignmentService {
                 var block = world.getBlockState(cursor);
                 if (!block.isOf(Blocks.CHEST) && !block.isOf(Blocks.BARREL)) continue;
                 BlockEntity entity = world.getBlockEntity(cursor);
-                if (!(entity instanceof Inventory inventory) || !containsConsignableProduct(inventory)) continue;
+                if (!(entity instanceof Inventory inventory)
+                        || !MarketConsignmentPolicy.isConsignmentContainer(
+                                entity.getCustomName() == null ? null : entity.getCustomName().getString())
+                        || !containsConsignableProduct(inventory)) continue;
                 found.add(new StorageAt(cursor.toImmutable(), inventory));
             }
         found.sort(java.util.Comparator.comparingDouble(storage ->
