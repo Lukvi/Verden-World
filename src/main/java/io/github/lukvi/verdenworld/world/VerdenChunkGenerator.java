@@ -90,6 +90,11 @@ public class VerdenChunkGenerator extends ChunkGenerator {
             pos.set(x, y, z);
             if (chunk.getBlockState(pos).isAir()) chunk.setBlockState(pos, state(id), false);
         });
+        // Arquitetura canônica de Flerin: renderizada por chunk, com coordenadas determinísticas.
+        FlerinStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
+            pos.set(x, y, z);
+            chunk.setBlockState(pos, state(id), false);
+        });
         if (markers) placeMarkers(t, chunk, cp, new Column(), pos);
         Heightmap.populateHeightmaps(chunk, java.util.EnumSet.of(Heightmap.Type.OCEAN_FLOOR_WG, Heightmap.Type.WORLD_SURFACE_WG));
         return CompletableFuture.completedFuture(chunk);
@@ -98,7 +103,7 @@ public class VerdenChunkGenerator extends ChunkGenerator {
     /** Marcadores de topografia (provisórios, v0.1): um obelisco de pedra em cada localidade para validar a posição. Desligue com -Dverden.markers=false. */
     private void placeMarkers(VerdenTerrain t, Chunk chunk, ChunkPos cp, Column col, BlockPos.Mutable pos) {
         for (Location l : t.locations) {
-            if (!isSettlement(l) || l.x < cp.getStartX() || l.x > cp.getEndX() || l.z < cp.getStartZ() || l.z > cp.getEndZ()) continue;
+            if (!isSettlement(l) || "flerin".equals(l.id) || l.x < cp.getStartX() || l.x > cp.getEndX() || l.z < cp.getStartZ() || l.z > cp.getEndZ()) continue;
             t.sample(l.x, l.z, col);
             if (col.sea || col.hasWater()) continue;
             int h = l.isCapital() ? 48 : 24;
