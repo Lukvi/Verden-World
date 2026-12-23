@@ -43,7 +43,9 @@ public final class VerdenWorldClient implements ClientModInitializer {
             }
         });
         EntityRendererRegistry.register(VerdenWorldMod.RESIDENT, VerdenResidentRenderer::new);
-        ClientPlayNetworking.registerGlobalReceiver(VerdenAbilityStatePayload.ID, (payload, context) ->\n                GrimoireScreen.updateAbilityState(payload.data()));\n        ClientPlayNetworking.registerGlobalReceiver(VerdenAuraPayload.ID, (payload, context) -> {
+        ClientPlayNetworking.registerGlobalReceiver(VerdenAbilityStatePayload.ID, (payload, context) ->
+                GrimoireScreen.updateAbilityState(payload.data()));
+        ClientPlayNetworking.registerGlobalReceiver(VerdenAuraPayload.ID, (payload, context) -> {
             currentAura = Math.max(0, payload.current());
             maximumAura = Math.max(1, payload.maximum());
         });
