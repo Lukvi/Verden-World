@@ -89,6 +89,7 @@ public final class VerdenCommands {
                     .append(event.durationDays()).append('~')
                     .append(event.phaseOn(date.dayOfWorld()) == WorldEvent.Phase.ACTIVE ? 'A' : 'F');
         }
+        data.append(';').append(date.dayOfWorld()).append(';').append(player.hasPermissionLevel(2));
         ServerPlayNetworking.send(player, new VerdenPanelPayload(data.toString()));
     }
 
