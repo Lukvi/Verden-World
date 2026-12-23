@@ -9,8 +9,11 @@ import io.github.lukvi.verdenworld.core.sim.CharacterProfile;
 import io.github.lukvi.verdenworld.core.sim.GameCalendar;
 import io.github.lukvi.verdenworld.core.sim.LifeProgress;
 import io.github.lukvi.verdenworld.core.sim.LifeSkill;
+import io.github.lukvi.verdenworld.core.sim.Profession;
+import io.github.lukvi.verdenworld.core.sim.ProfessionProgress;
 import io.github.lukvi.verdenworld.sim.Characters;
 import io.github.lukvi.verdenworld.sim.LifeProgressState;
+import io.github.lukvi.verdenworld.sim.ProfessionProgressState;
 import io.github.lukvi.verdenworld.sim.Payloads;
 import io.github.lukvi.verdenworld.sim.SimData;
 import io.github.lukvi.verdenworld.sim.SimState;
@@ -65,6 +68,19 @@ public final class VerdenCommands {
             skills.add(item);
         }
         data.add("skills", skills);
+
+        ProfessionProgress professionProgress = ProfessionProgressState.of(source.getServer()).progress(player.getUuid());
+        JsonArray professions = new JsonArray();
+        for (Profession profession : Profession.values()) {
+            JsonObject item = new JsonObject();
+            item.addProperty("id", profession.id());
+            item.addProperty("name", profession.displayName());
+            item.addProperty("level", professionProgress.level(profession));
+            item.addProperty("xp", professionProgress.experience(profession));
+            item.addProperty("next", professionProgress.toNextLevel(profession));
+            professions.add(item);
+        }
+        data.add("professions", professions);
 
         ServerPlayNetworking.send(player, new Payloads.OpenDashboard(data.toString()));
         return 1;
