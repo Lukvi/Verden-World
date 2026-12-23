@@ -3,6 +3,9 @@ package io.github.lukvi.verdenworld.event;
 import io.github.lukvi.verdenworld.VerdenWorldMod;
 import io.github.lukvi.verdenworld.core.Location;
 import io.github.lukvi.verdenworld.core.VerdenTerrain;
+import io.github.lukvi.verdenworld.core.VerdenCalendar;
+import io.github.lukvi.verdenworld.core.WorldEvent;
+import io.github.lukvi.verdenworld.player.PlayerProgressState;
 import io.github.lukvi.verdenworld.entity.ResidentProfile;
 import io.github.lukvi.verdenworld.entity.VerdenResidentEntity;
 import io.github.lukvi.verdenworld.world.VerdenChunkGenerator;
@@ -43,11 +46,21 @@ public final class RoadEncounterService {
 
         VerdenTerrain terrain = VerdenWorldMod.terrain();
         for (ServerPlayerEntity player : world.getPlayers()) {
-            if (world.random.nextInt(4) != 0) continue;
+            int chanceDenominator = hasActiveTravelEvent(world, terrain, player) ? 2 : 4;
+            if (world.random.nextInt(chanceDenominator) != 0) continue;
             if (hasNearbyTraveler(world, player)) continue;
             if (nearSettlement(terrain, player)) continue;
             spawnTraveler(world, player);
         }
+    }
+
+    private static boolean hasActiveTravelEvent(ServerWorld world, VerdenTerrain terrain, ServerPlayerEntity player) {
+        Location nearest = terrain.nearestLocation(player.getBlockX(), player.getBlockZ());
+        if (nearest == null || nearest.region == null || nearest.region.isBlank()) return false;
+        long day = VerdenCalendar.atWorldTicks(world.getTime()).dayOfWorld();
+        return PlayerProgressState.get(world).worldEvents()
+                .activeOn(day, nearest.region.toLowerCase(java.util.Locale.ROOT)).stream()
+                .anyMatch(event -> event.category() == WorldEvent.Category.TRAVEL);
     }
 
     private static boolean hasNearbyTraveler(ServerWorld world, ServerPlayerEntity player) {
