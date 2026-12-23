@@ -16,6 +16,11 @@ public final class RegionalReputationPolicyChecks {
         check(RegionalReputationPolicy.purchasePrice(5, 25) == 4, "desconto reduz preço de compra");
         check(RegionalReputationPolicy.purchasePrice(1, 100) == 1, "preço nunca chega a zero");
         check(RegionalReputationPolicy.purchasePrice(5, -50) == 5, "reputação negativa não concede bônus");
+        check(RegionalReputationPolicy.salePrice(5, 0) == 4, "venda mantém a margem base do comerciante");
+        check(RegionalReputationPolicy.salePrice(5, 25) == 5, "reputação melhora o pagamento de venda");
+        check(RegionalReputationPolicy.salePrice(5, 100) == 8, "bônus de venda respeita o limite de reputação");
+        check(RegionalReputationPolicy.salePrice(1, 0) == 1, "venda nunca paga valor negativo ou zero");
+        check(RegionalReputationPolicy.salePrice(5, -50) == 4, "reputação inválida não aumenta pagamento");
         System.out.println("RegionalReputationPolicyChecks: OK");
     }
 

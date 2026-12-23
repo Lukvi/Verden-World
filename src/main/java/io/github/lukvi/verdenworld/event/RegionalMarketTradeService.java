@@ -106,7 +106,7 @@ public final class RegionalMarketTradeService {
                 player.sendMessage(Text.literal("Você não possui esse item para vender."), true);
                 return;
             }
-            int payout = Math.max(1, listedPrice - 1);
+            int payout = RegionalReputationPolicy.salePrice(listedPrice, reputation);
             player.getInventory().offerOrDrop(new ItemStack(VerdenWorldMod.MONTER, payout));
             state.adjustMarketStock(region.region, good.id(), day, quote.stock(), 1);
             player.sendMessage(Text.literal("Venda realizada: 1 " + good.item().getName().getString()

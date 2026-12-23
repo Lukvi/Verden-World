@@ -25,6 +25,16 @@ public final class RegionalReputationPolicy {
         return Math.max(1, basePrice - discount(reputation));
     }
 
+    /**
+     * Comerciantes pagam melhor a quem conquistou confiança local.
+     * O desconto de compra e o bônus de venda usam os mesmos marcos,
+     * mantendo o benefício limitado e previsível.
+     */
+    public static int salePrice(int basePrice, int reputation) {
+        if (basePrice <= 0) return 1;
+        return Math.max(1, basePrice - 1 + discount(reputation));
+    }
+
     private static int clamp(int reputation) {
         return Math.max(0, Math.min(MAX_REPUTATION, reputation));
     }
