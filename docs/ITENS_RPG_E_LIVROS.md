@@ -27,12 +27,14 @@ Essas famílias não são exclusivas de nenhuma classe. A aparência, receitas, 
 
 ## Grimório de Verden — primeira implementação
 
-O item **Grimório de Verden** já pode ser fabricado com livro, fragmento de ametista, tinta e pena. Ao usá-lo, abre um compêndio portátil que permite consultar classes, subclasses e habilidades registradas no Tomo, sem precisar abrir o painel central.
+O item **Grimório de Verden** já pode ser fabricado com livro, fragmento de ametista, tinta e pena. Ao usá-lo, abre um compêndio portátil para consultar o Tomo e estudar habilidades já adaptadas para Minecraft.
 
-- A interface é de consulta: não concede habilidades nem altera a ficha.
-- O catálogo apresenta os textos de habilidade disponíveis no cânone, preservando diferenças entre caminhos.
-- As categorias de aprendizado do grimório (Iniciais, Médios, Avançados e Outras), a aprendizagem por Mønters/Mestre e a execução real de feitiços ainda não estão implementadas. Não são simuladas por uma lista inventada.
+- O estudo das três primeiras habilidades jogáveis consome níveis de experiência do jogador, como custo provisório de dedicação e prática; não consome esmeraldas.
+- Raio de Luz e Cura exigem 3 níveis; Bola de Fogo exige 4 níveis.
+- O servidor valida ficha, habilidade disponível, experiência e aprendizado; o custo só é pago quando o aprendizado é confirmado.
+- As habilidades ainda precisam ser equipadas em um dos quatro espaços para serem usadas.
 - A receita é uma adaptação de crafting do Minecraft, não uma receita canônica dos livros.
+- Aprendizado com Mestres, páginas encontradas no mundo, categorias de domínio do grimório e economia de Mønters continuam como próximas etapas.
 
 ## Criação de personagem e ficha
 
@@ -69,7 +71,7 @@ Esta etapa inaugura a camada de habilidades utilizáveis. Os números abaixo sã
 - Quatro espaços persistentes para habilidades aprendidas.
 - O grimório permite solicitar aprendizado e equipar uma habilidade em um dos quatro espaços.
 - Teclas padrão: **Z, X, C e V** para executar os espaços 1–4.
-- Aprender as três primeiras habilidades adaptadas custa esmeraldas como substituto provisório de Mønters; o custo é pago uma única vez.
+- O estudo das três primeiras habilidades adaptadas consome níveis de experiência uma única vez: Raio de Luz (3), Cura (3) e Bola de Fogo (4). Esse custo é uma adaptação provisória de dedicação ao estudo, não uma regra do RPG.
 
 ### Habilidades com execução inicial
 | Habilidade do Tomo | Adaptação Minecraft | Custo | Recarga |
@@ -91,5 +93,5 @@ Os danos e a cura acima são valores de conversão para Minecraft; não substitu
 - As outras habilidades canônicas aparecem no grimório, mas ficam marcadas como **em adaptação** e não podem ser aprendidas até receberem um efeito funcional.
 - A validação, o consumo de Aura e a aplicação dos efeitos são feitos no servidor.
 - Os feitiços ainda são resolvidos instantaneamente: o rastro visual representa o percurso, mas não é um projétil físico que possa ser interceptado.
-- Ainda faltam aprendizado com NPCs/Mestres, economia própria de Mønters, progressão/recuperação mais elaborada e efeitos específicos para as demais habilidades.
+- O aprendizado com NPCs/Mestres e por páginas encontradas no mundo ainda não está implementado; o sistema atual é estudo individual no grimório. Também faltam economia própria de Mønters, progressão/recuperação mais elaborada e efeitos específicos para as demais habilidades.
 - Equipamentos continuam livres: nenhuma classe bloqueia o uso de armas, armaduras ou ferramentas.
