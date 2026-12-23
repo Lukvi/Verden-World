@@ -164,6 +164,35 @@ public class CoreChecks {
             long varied = whole.values().stream().filter(v -> !v.equals("minecraft:grass_block")).count();
             check(varied > 0, "nenhuma mancha de solo florestal foi gerada em Morke");
         }
+        // 9b2. praias: manchas de cascalho ficam restritas à areia costeira e não criam emendas.
+        {
+            Location okse = t.byId.get("okse");
+            int x0 = okse.x - 128, z0 = okse.z - 128;
+            java.util.Map<String, String> whole = new java.util.TreeMap<>(), split = new java.util.TreeMap<>();
+            long pebbles = 0;
+            for (int x = x0; x < x0 + 256; x++) for (int z = z0; z < z0 + 256; z++) {
+                t.sample(x, z, c);
+                String original = t.blockAt(c, x, c.surface, z);
+                String result = ForestFloor.surfaceBlock(c, x, z, original);
+                whole.put(x + "," + z, result);
+                if (!result.equals(original)) {
+                    pebbles++;
+                    check(c.beach && "minecraft:sand".equals(original)
+                            && ("minecraft:gravel".equals(result) || "minecraft:coarse_dirt".equals(result)),
+                            "mancha de praia fora da areia costeira");
+                }
+            }
+            for (int x = x0; x < x0 + 128; x++) for (int z = z0; z < z0 + 256; z++) {
+                t.sample(x, z, c);
+                split.put(x + "," + z, ForestFloor.surfaceBlock(c, x, z, t.blockAt(c, x, c.surface, z)));
+            }
+            for (int x = x0 + 128; x < x0 + 256; x++) for (int z = z0; z < z0 + 256; z++) {
+                t.sample(x, z, c);
+                split.put(x + "," + z, ForestFloor.surfaceBlock(c, x, z, t.blockAt(c, x, c.surface, z)));
+            }
+            check(whole.equals(split), "manchas de praia diferem entre janelas");
+            check(pebbles > 0, "nenhuma mancha de cascalho encontrada na costa de Okse");
+        }
         // 9c. pétalas em clareiras: presença, superfície válida e continuidade entre janelas.
         {
             Location gron = t.byId.get("floresta_gron");
