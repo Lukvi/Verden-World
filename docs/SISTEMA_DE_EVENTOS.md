@@ -22,3 +22,11 @@ O núcleo não gera eventos automaticamente. Não foram adicionados festivais, c
 O calendário já é persistente e a página inicial do painel mostra os anúncios regionais. Operadores já podem publicar avisos pela própria tela Início do painel; o servidor valida permissão, região, título, dia e duração. O bloco **Quadro de avisos de Verden** pode ser fabricado e colocado manualmente; ao interagir, abre o painel central. Quadros funcionais também são gerados nas áreas públicas já estruturadas de Flerin, Okse, Geerd, Hjam, Hejury, Hyjnottir e Porto de Jord. As posições exatas são adaptações de gameplay.
 
 A publicação de um aviso cria prazos de entrega regional calculados pela distância entre localidades: caravanas mercantes em rotas terrestres e navios mercantes quando há ligação portuária/insular; viagens longas são atribuídas a viajantes. A agenda só mostra a notícia após a chegada prevista. Moradores podem repetir notícias que já alcançaram sua região. Essa circulação é uma simulação temporal persistente, ainda sem entidades de caravanas percorrendo fisicamente cada estrada. Essas funções deverão ser integradas ao mesmo painel e aos serviços existentes, sem multiplicar comandos.
+
+
+### Economia e necessidades regionais
+A aba Mundo apresenta cotações simplificadas de trigo, pão, madeira e peixe. O estoque varia deterministicamente por região e dia; eventos locais de comércio, comunidade, viagem e clima alteram oferta e preço. Esses números são uma adaptação de gameplay, não valores econômicos estabelecidos no cânone. Ainda não há compra/venda direta pelo painel.
+
+Eventos ativos também podem gerar um pedido comunitário temporário na aba Pedidos: comércio solicita madeira para cargas, eventos comunitários pedem pão, mau tempo mobiliza ajuda à colheita, viagens demandam provisões e descobertas podem pedir tochas. Os pedidos não têm prazo nem penalidade e só podem ser concluídos enquanto o acontecimento correspondente estiver ativo.
+
+As rotinas de Amália, Tomás e Ivo reagem a acontecimentos ativos em Flerin: comércio, comunidade, viagem e descoberta os levam ao largo; mau tempo os recolhe em casa. Horários e reações são adaptações de gameplay.
