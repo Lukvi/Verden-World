@@ -53,5 +53,34 @@ mod = json.loads((resources / "fabric.mod.json").read_text(encoding="utf-8"))
 mixins = json.loads((resources / "verden_world.mixins.json").read_text(encoding="utf-8"))
 assert "io.github.lukvi.verdenworld.VerdenProgressionMod" in mod["entrypoints"]["main"]
 assert "FishingBobberMixin" in mixins["mixins"] and "ItemCraftedMixin" in mixins["mixins"]
-print(f"ResourceChecks: {len(json_files)} JSONs válidos; 10 receitas de ensopado; caixote, traduções e mixins conferidos.")
+
+# Valida o modelo cinematográfico de Lys como asset cúbico de escala Minecraft.
+geo_path = resources / "assets/verden_world/geo/cinematic/lys.geo.json"
+anim_path = resources / "assets/verden_world/animations/cinematic/lys.animation.json"
+texture_path = resources / "assets/verden_world/textures/cinematic/lys/lys_base.png"
+geometry = json.loads(geo_path.read_text(encoding="utf-8"))["minecraft:geometry"][0]
+bones = geometry["bones"]
+bone_names = {bone["name"] for bone in bones}
+assert len(bone_names) >= 8, "rig cinematográfico de Lys incompleto"
+assert all(bone.get("parent") in bone_names for bone in bones if bone["name"] != "root"), "osso com parent inexistente"
+cube_count = 0
+for bone in bones:
+    for cube in bone.get("cubes", []):
+        cube_count += 1
+        assert len(cube["origin"]) == 3 and len(cube["size"]) == 3, f"cubo inválido: {cube.get('name')}"
+        assert all(float(axis) > 0 for axis in cube["size"]), f"dimensão não positiva: {cube.get('name')}"
+        assert max(float(axis) for axis in cube["size"]) <= 40, f"volume fora da escala Minecraft: {cube.get('name')}"
+assert cube_count >= 20, "geometria de Lys perdeu peças essenciais"
+animation_data = json.loads(anim_path.read_text(encoding="utf-8"))["animations"]
+assert {"animation.lys.idle", "animation.lys.speaking", "animation.lys.welcome",
+        "animation.lys.explain", "animation.lys.empathy", "animation.lys.farewell"} <= set(animation_data)
+for animation in animation_data.values():
+    for bone_name in animation.get("bones", {}):
+        assert bone_name in bone_names, f"animação referencia osso inexistente: {bone_name}"
+png_header = texture_path.read_bytes()[:24]
+assert png_header[:8] == b"\\x89PNG\\r\\n\\x1a\\n", "textura de Lys não é PNG"
+texture_width = int.from_bytes(png_header[16:20], "big")
+texture_height = int.from_bytes(png_header[20:24], "big")
+assert (texture_width, texture_height) == (128, 128), "atlas de Lys deve permanecer em 128x128"
+print(f"ResourceChecks: {len(json_files)} JSONs válidos; 10 receitas; rig de Lys ({len(bone_names)} ossos/{cube_count} cubos), animações e textura conferidos; caixote, traduções e mixins OK.")
 PY
