@@ -48,7 +48,7 @@ Implementado:
 - persistência por UUID no estado salvo do Overworld;
 - XP por colher plantações maduras, cortar troncos, minerar blocos, coletar folhas/flores, alimentar animais, conhecer aldeões, explorar áreas novas, pescar, fabricar itens e produzir alimentos;
 - exploração registrada em células de 64 × 64 blocos, com cada área recompensada uma única vez por jogador;
-- primeiro encontro com cada aldeão registrado por UUID, sem repetir recompensa ao conversar várias vezes com a mesma pessoa;
+- primeiro encontro com cada aldeão registrado por UUID (+8 XP); novo dia de convivência concede +2 XP, sem repetir recompensas no mesmo dia;
 - fabricação de itens por jogadores desenvolve Artesanato; obtenção de itens com componente de alimento por fabricação/smelt desenvolve Culinária;
 - aviso discreto na barra de ação quando uma habilidade sobe de nível ou desbloqueia maestria;
 - maestria automática nos níveis 3, 6 e 9 de cada habilidade: cada marco concede +1 XP em futuros ganhos daquela habilidade (até +3 XP por recompensa);
@@ -60,9 +60,9 @@ Valores atuais de XP por ação:
 - tronco: 3 XP em Silvicultura;
 - bloco minerável por picareta: 2 XP em Mineração;
 - folhas ou flores: 1 XP em Coleta;
-- alimentar animal com item aceito por ele: 3 XP em Cuidado de Animais;
+- alimentar animal adulto com item aceito por ele: 3 XP em Cuidado de Animais;
 - primeiro encontro com cada aldeão: 8 XP em Socialização;
-- descobrir uma nova área de 64 × 64 blocos: 5 XP em Exploração;
+- descobrir uma nova área de 64 × 64 blocos: 3 XP em Exploração;
 - fabricar item não alimentício: 2 XP em Artesanato por resultado fabricado;
 - produzir alimento por crafting ou smelting: 3 XP em Culinária por resultado produzido;
 - recolher uma pescaria com itens: 4 XP em Pesca.
