@@ -47,9 +47,9 @@ public final class CommunityRequestService {
 
     /** Um pedido adicional surge quando um acontecimento local cria uma necessidade concreta. */
     public static Request regionalRequest(String region, long day, PlayerProgressState state) {
-        for (WorldEvent event : state.worldEvents().activeOn(day, region.toLowerCase(java.util.Locale.ROOT))) {
-            String regionKey = region.toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9]+", "_")
-                    .replaceAll("^_+|_+$", "");
+        String normalizedRegion = region.toLowerCase(java.util.Locale.ROOT);
+        String regionKey = normalizedRegion.replaceAll("[^a-z0-9]+", "_").replaceAll("^_+|_+$", "");
+        for (WorldEvent event : state.worldEvents().activeOn(day, normalizedRegion)) {
             String id = "regional_" + regionKey + "_" + event.id();
             Request request = switch (event.category()) {
                 case TRADE -> new Request(id, "Preparar carga para os mercadores",
@@ -70,6 +70,31 @@ public final class CommunityRequestService {
                 default -> null;
             };
             if (request != null) return request;
+        }
+
+        // Sem evento especial, a própria oscilação de estoque revela necessidades semanais.
+        var quotes = io.github.lukvi.verdenworld.core.RegionalMarket.snapshot(normalizedRegion, day,
+                state.worldEvents().activeOn(day, normalizedRegion));
+        long week = Math.floorDiv(day - 1, 7);
+        for (var quote : quotes) {
+            String id = "need_" + regionKey + "_" + quote.itemId().substring(quote.itemId().indexOf(':') + 1)
+                    + "_w" + week;
+            if ("minecraft:bread".equals(quote.itemId()) && quote.stock() <= 15)
+                return new Request(id, "Reabastecer a despensa",
+                        "O estoque de pão está baixo nesta região.", Items.BREAD, 6, 5,
+                        PlayerProgress.Skill.COOKING, 25);
+            if ("minecraft:wheat".equals(quote.itemId()) && quote.stock() <= 25)
+                return new Request(id, "Apoiar os agricultores",
+                        "O mercado precisa recompor o estoque de trigo.", Items.WHEAT, 10, 6,
+                        PlayerProgress.Skill.FARMING, 25);
+            if ("minecraft:oak_log".equals(quote.itemId()) && quote.stock() <= 13)
+                return new Request(id, "Repor madeira no mercado",
+                        "Os comerciantes precisam de madeira para reparos e cargas.", Items.OAK_LOG, 8, 6,
+                        PlayerProgress.Skill.WOODCUTTING, 25);
+            if ("minecraft:cod".equals(quote.itemId()) && quote.stock() <= 11)
+                return new Request(id, "Ajudar os pescadores",
+                        "O mercado local está com pouco peixe.", Items.COD, 6, 5,
+                        PlayerProgress.Skill.FISHING, 25);
         }
         return null;
     }
