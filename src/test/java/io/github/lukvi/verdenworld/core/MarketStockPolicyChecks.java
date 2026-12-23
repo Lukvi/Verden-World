@@ -25,6 +25,18 @@ public final class MarketStockPolicyChecks {
                 "ambiguous persisted key is rejected");
         require(!MarketStockPolicy.isValidSavedEntry("flerin|minecraft:wheat|12|3", 20),
                 "extra numeric key segment is rejected");
+        require(MarketStockPolicy.isValidMarketKey("Flerin", "minecraft:wheat", 12),
+                "valid region, item and day form a persistent stock key");
+        require(!MarketStockPolicy.isValidMarketKey("Flerin|Jord", "minecraft:wheat", 12),
+                "region separators are rejected");
+        require(!MarketStockPolicy.isValidMarketKey("Flerin", "minecraft:wheat|minecraft:bread", 12),
+                "item separators are rejected");
+        require(!MarketStockPolicy.isValidMarketKey(" ", "minecraft:wheat", 12),
+                "blank regions are rejected");
+        require(!MarketStockPolicy.isValidMarketKey("Flerin", "", 12),
+                "blank item identifiers are rejected");
+        require(!MarketStockPolicy.isValidMarketKey("Flerin", "minecraft:wheat", -1),
+                "negative days are rejected");
         require(MarketStockPolicy.shouldPruneEntry("flerin|minecraft:wheat|2", 10, 3),
                 "entries outside retention window are pruned");
         require(!MarketStockPolicy.shouldPruneEntry("flerin|minecraft:wheat|7", 10, 3),
