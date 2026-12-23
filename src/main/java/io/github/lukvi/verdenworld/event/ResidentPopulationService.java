@@ -49,6 +49,7 @@ public final class ResidentPopulationService {
         VerdenTerrain terrain = VerdenWorldMod.terrain();
         Set<String> populatedThisTick = new HashSet<>();
         for (ServerPlayerEntity player : world.getPlayers()) {
+            if (player.isSpectator()) continue;
             Location nearby = nearestSettlement(terrain, player);
             if (nearby == null || !populatedThisTick.add(nearby.id)) continue;
             populateOne(world, nearby);
