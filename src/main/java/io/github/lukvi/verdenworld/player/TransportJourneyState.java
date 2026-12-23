@@ -9,17 +9,22 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Comparator;
 
 /** Viagens físicas entre assentamentos, persistidas independentemente dos chunks carregados. */
 public final class TransportJourneyState extends PersistentState {
     private static final String SAVE_ID = "verden_transport_journeys";
+    private static final int MAX_JOURNEYS = 10000;
     private static final Type<TransportJourneyState> TYPE =
             new Type<>(TransportJourneyState::new, TransportJourneyState::fromNbt, null);
 
     public record Journey(long id, String kind, String origin, String destination,
-                          long departureDay, long arrivalDay, String status, String passengerProfileId,
+                          long departureDay, long arrivalDay, String status, List<String> passengerProfileIds,
                           Map<String, Integer> cargo) {
-        public Journey { cargo = Map.copyOf(cargo); }
+        public Journey {
+            passengerProfileIds = List.copyOf(passengerProfileIds);
+            cargo = Map.copyOf(cargo);
+        }
     }
 
     private final Map<Long, Journey> journeys = new HashMap<>();
@@ -30,17 +35,28 @@ public final class TransportJourneyState extends PersistentState {
     }
 
     public long schedule(String kind, String origin, String destination, long departureDay,
-                         long arrivalDay, String passengerProfileId, Map<String, Integer> cargo) {
+                         long arrivalDay, List<String> passengerProfileIds, Map<String, Integer> cargo) {
         if (kind == null || origin == null || destination == null || origin.equals(destination)
                 || departureDay < 1 || arrivalDay <= departureDay) return 0L;
+        while (journeys.size() >= MAX_JOURNEYS) {
+            Long oldestMaterialized = journeys.values().stream()
+                    .filter(journey -> "MATERIALIZED".equals(journey.status()))
+                    .min(Comparator.comparingLong(Journey::id))
+                    .map(Journey::id).orElse(null);
+            if (oldestMaterialized == null) return 0L;
+            journeys.remove(oldestMaterialized);
+        }
         long id = nextId++;
         Map<String, Integer> safeCargo = new HashMap<>();
         if (cargo != null) cargo.forEach((item, count) -> {
             if (item != null && !item.isBlank() && count != null && count > 0)
                 safeCargo.put(item, Math.min(4096, count));
         });
+        List<String> safePassengers = passengerProfileIds == null ? List.of()
+                : passengerProfileIds.stream().filter(profile -> profile != null && !profile.isBlank())
+                .distinct().limit(16).toList();
         journeys.put(id, new Journey(id, kind, origin, destination, departureDay,
-                arrivalDay, "IN_TRANSIT", passengerProfileId == null ? "" : passengerProfileId, safeCargo));
+                arrivalDay, "IN_TRANSIT", safePassengers, safeCargo));
         markDirty();
         return id;
     }
@@ -52,7 +68,7 @@ public final class TransportJourneyState extends PersistentState {
             Journey journey = entry.getValue();
             if (!"IN_TRANSIT".equals(journey.status()) || journey.arrivalDay() > day) continue;
             journeys.put(entry.getKey(), new Journey(journey.id(), journey.kind(), journey.origin(),
-                    journey.destination(), journey.departureDay(), journey.arrivalDay(), "ARRIVED", journey.passengerProfileId(), journey.cargo()));
+                    journey.destination(), journey.departureDay(), journey.arrivalDay(), "ARRIVED", journey.passengerProfileIds(), journey.cargo()));
             arrived++;
         }
         if (arrived > 0) markDirty();
@@ -71,7 +87,7 @@ public final class TransportJourneyState extends PersistentState {
         Journey journey = journeys.get(id);
         if (journey == null || !"ARRIVED".equals(journey.status())) return;
         journeys.put(id, new Journey(journey.id(), journey.kind(), journey.origin(), journey.destination(),
-                journey.departureDay(), journey.arrivalDay(), "MATERIALIZED", journey.passengerProfileId(), journey.cargo()));
+                journey.departureDay(), journey.arrivalDay(), "MATERIALIZED", journey.passengerProfileIds(), journey.cargo()));
         markDirty();
     }
 
@@ -93,7 +109,17 @@ public final class TransportJourneyState extends PersistentState {
             long id = entry.getLong("id");
             String kind = entry.getString("kind"), origin = entry.getString("origin");
             String destination = entry.getString("destination"), status = entry.getString("status");
-            String passengerProfileId = entry.getString("passenger_profile");
+            List<String> passengerProfileIds = new ArrayList<>();
+            int passengerCount = Math.max(0, Math.min(16, entry.getInt("passenger_count")));
+            for (int passengerIndex = 0; passengerIndex < passengerCount; passengerIndex++) {
+                String profileId = entry.getString("passenger_" + passengerIndex);
+                if (!profileId.isBlank()) passengerProfileIds.add(profileId);
+            }
+            // Migração dos saves criados antes da lista de passageiros.
+            if (passengerProfileIds.isEmpty()) {
+                String legacyPassenger = entry.getString("passenger_profile");
+                if (!legacyPassenger.isBlank()) passengerProfileIds.add(legacyPassenger);
+            }
             long departure = entry.getLong("departure_day"), arrival = entry.getLong("arrival_day");
             if (id <= 0 || kind.isBlank() || origin.isBlank() || destination.isBlank()
                     || departure < 1 || arrival <= departure
@@ -104,7 +130,7 @@ public final class TransportJourneyState extends PersistentState {
                 int amount = goods.getInt(item);
                 if (amount > 0) cargo.put(item, Math.min(4096, amount));
             }
-            state.journeys.put(id, new Journey(id, kind, origin, destination, departure, arrival, status, passengerProfileId, cargo));
+            state.journeys.put(id, new Journey(id, kind, origin, destination, departure, arrival, status, passengerProfileIds, cargo));
             state.nextId = Math.max(state.nextId, id + 1);
         }
         return state;
@@ -115,7 +141,7 @@ public final class TransportJourneyState extends PersistentState {
         nbt.putLong("next_id", nextId);
         nbt.putInt("count", journeys.size());
         int index = 0;
-        for (Journey journey : journeys.values()) {
+        for (Journey journey : journeys.values().stream().sorted(Comparator.comparingLong(Journey::id)).toList()) {
             NbtCompound entry = new NbtCompound();
             entry.putLong("id", journey.id());
             entry.putString("kind", journey.kind());
@@ -124,7 +150,9 @@ public final class TransportJourneyState extends PersistentState {
             entry.putLong("departure_day", journey.departureDay());
             entry.putLong("arrival_day", journey.arrivalDay());
             entry.putString("status", journey.status());
-            entry.putString("passenger_profile", journey.passengerProfileId());
+            entry.putInt("passenger_count", journey.passengerProfileIds().size());
+            for (int passengerIndex = 0; passengerIndex < journey.passengerProfileIds().size(); passengerIndex++)
+                entry.putString("passenger_" + passengerIndex, journey.passengerProfileIds().get(passengerIndex));
             NbtCompound cargo = new NbtCompound();
             journey.cargo().forEach(cargo::putInt);
             entry.put("cargo", cargo);
