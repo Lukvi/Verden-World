@@ -6,9 +6,14 @@ import net.minecraft.block.Blocks;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /** Rua urbana temporária do prólogo isekai; não acrescenta geografia ao cânone de Verden. */
 final class IntroductionCitySceneBuilder {
+    private static final Map<UUID, Long> START_TICKS = new ConcurrentHashMap<>();
+    private static final Map<UUID, Integer> LAST_CAR_Z = new ConcurrentHashMap<>();
     private IntroductionCitySceneBuilder() { }
     private static BlockPos base(ServerPlayerEntity player) {
         int hash = player.getUuid().hashCode();
@@ -25,11 +30,29 @@ final class IntroductionCitySceneBuilder {
                         player.getYaw(), player.getPitch()));
         BlockPos base = base(player);
         buildStreet(world, base, stage);
+        if (stage == 0) { START_TICKS.put(player.getUuid(), world.getTime()); LAST_CAR_Z.put(player.getUuid(), -12); }
         player.teleport(world, base.getX() + .5, base.getY() + 1.0, base.getZ() + 19.5, 180.0F, 4.0F);
         player.setVelocity(0, 0, 0);
         player.velocityModified = true;
     }
-    static void clear(ServerPlayerEntity player) { clear(player.getServerWorld(), base(player)); }
+    static void tick(ServerPlayerEntity player) {
+        UUID id = player.getUuid();
+        Long start = START_TICKS.get(id);
+        if (start == null || player.getServerWorld().getTime() % 3 != 0) return;
+        long elapsed = Math.max(0, player.getServerWorld().getTime() - start);
+        int nextZ = -12 + (int)Math.min(30, elapsed / 2);
+        Integer previous = LAST_CAR_Z.get(id);
+        if (previous != null && previous != nextZ) {
+            clearCar(player.getServerWorld(), base(player), previous);
+            buildCar(player.getServerWorld(), base(player), nextZ);
+            LAST_CAR_Z.put(id, nextZ);
+        }
+    }
+    static void clear(ServerPlayerEntity player) {
+        START_TICKS.remove(player.getUuid());
+        LAST_CAR_Z.remove(player.getUuid());
+        clear(player.getServerWorld(), base(player));
+    }
     private static void put(ServerWorld w, BlockPos b, int x, int y, int z, Block s) {
         w.setBlockState(b.add(x,y,z), s.getDefaultState(), Block.NOTIFY_ALL);
     }
@@ -73,13 +96,7 @@ final class IntroductionCitySceneBuilder {
             put(w,b,x,2,z,Blocks.IRON_BLOCK); put(w,b,x,3,z,Blocks.IRON_BARS);
             put(w,b,x,4,z,Blocks.IRON_BARS); put(w,b,x,5,z,Blocks.SEA_LANTERN);
         }
-        int carZ = stage == 0 ? -12 : 4;
-        fill(w,b,-2,2,1,carZ-3,carZ+3,Blocks.BLACK_CONCRETE);
-        fill(w,b,-2,2,2,carZ-2,carZ+2,Blocks.RED_CONCRETE);
-        fill(w,b,-1,1,3,carZ-1,carZ+1,Blocks.RED_STAINED_GLASS);
-        for(int x:new int[]{-2,2}) for(int z:new int[]{carZ-2,carZ+2}) put(w,b,x,1,z,Blocks.BLACK_CONCRETE);
-        fill(w,b,-1,1,2,carZ+3,carZ+3,Blocks.YELLOW_CONCRETE);
-        fill(w,b,-1,1,2,carZ-3,carZ-3,Blocks.REDSTONE_BLOCK);
+        buildCar(w,b,stage == 0 ? -12 : 4);
         // Figura anônima em escala Minecraft. No segundo quadro, aparece caída
         // após o impacto, sem ferimentos gráficos nem identidade pré-definida.
         if(stage==0) {
@@ -97,6 +114,19 @@ final class IntroductionCitySceneBuilder {
             put(w,b,-3,1,5,Blocks.BLACK_CONCRETE);
         }
         // A composição permanece limpa e legível: o veículo e a figura contam a ação.
+    }
+    private static void buildCar(ServerWorld w, BlockPos b, int carZ) {
+        fill(w,b,-2,2,1,carZ-3,carZ+3,Blocks.BLACK_CONCRETE);
+        fill(w,b,-2,2,2,carZ-2,carZ+2,Blocks.RED_CONCRETE);
+        fill(w,b,-1,1,3,carZ-1,carZ+1,Blocks.RED_STAINED_GLASS);
+        for(int x:new int[]{-2,2}) for(int z:new int[]{carZ-2,carZ+2}) put(w,b,x,1,z,Blocks.BLACK_CONCRETE);
+        fill(w,b,-1,1,2,carZ+3,carZ+3,Blocks.YELLOW_CONCRETE);
+        fill(w,b,-1,1,2,carZ-3,carZ-3,Blocks.REDSTONE_BLOCK);
+    }
+    private static void clearCar(ServerWorld w, BlockPos b, int carZ) {
+        fill(w,b,-2,2,1,carZ-3,carZ+3,Blocks.GRAY_CONCRETE);
+        fill(w,b,-2,2,2,carZ-2,carZ+2,Blocks.AIR);
+        fill(w,b,-1,1,3,carZ-1,carZ+1,Blocks.AIR);
     }
     private static void clear(ServerWorld w, BlockPos b) {
         for(int x=-27;x<=27;x++) for(int z=-26;z<=26;z++) for(int y=0;y<=22;y++)

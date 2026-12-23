@@ -53,7 +53,7 @@ final class IntroductionSceneBuilder {
             world.spawnEntity(lys);
         }
         player.teleport(world, base.getX() + 0.5, base.getY() + 1.0,
-                base.getZ() + 5.5, 180.0F, 0.0F);
+                base.getZ() + 3.0, 180.0F, -7.0F);
         player.setVelocity(0, 0, 0);
         player.velocityModified = true;
         act(lys, stage);

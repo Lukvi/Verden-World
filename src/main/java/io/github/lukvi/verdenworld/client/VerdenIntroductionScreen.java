@@ -11,11 +11,12 @@ import net.minecraft.text.Text;
  * iluminação em camadas, partículas, texto progressivo e escolhas acessíveis.
  */
 public final class VerdenIntroductionScreen extends Screen {
-    private static final int PANEL_HEIGHT = 150;
+    private static final int PANEL_HEIGHT = 132;
     private final int stage;
     private final int choice;
     private int age;
     private boolean waiting;
+    private boolean previousHudHidden;
     private static boolean fastText;
     private static boolean reducedFlashes;
 
@@ -23,6 +24,17 @@ public final class VerdenIntroductionScreen extends Screen {
         super(Text.literal("Verden — Uma segunda vida"));
         this.stage = stage;
         this.choice = choice;
+    }
+
+    @Override protected void init() {
+        super.init();
+        previousHudHidden = client.options.hudHidden;
+        client.options.hudHidden = true;
+    }
+
+    @Override public void removed() {
+        if (client != null) client.options.hudHidden = previousHudHidden;
+        super.removed();
     }
 
     @Override public void tick() {
@@ -42,7 +54,7 @@ public final class VerdenIntroductionScreen extends Screen {
             int tint = stage <= 1 ? 0x00000000 : 0x00FFFFFF;
             context.fill(0, 0, width, height, (alpha << 24) | tint);
         }
-        drawCinematicBars(context);
+        if (stage <= 1) drawCinematicBars(context);
         renderDialogue(context, mouseX, mouseY);
         super.render(context, mouseX, mouseY, delta);
     }
@@ -212,10 +224,10 @@ public final class VerdenIntroductionScreen extends Screen {
     }
 
     private void renderDialogue(DrawContext g, int mouseX, int mouseY) {
-        int panelTop = height - PANEL_HEIGHT - 18;
-        g.fill(18, panelTop + 4, width - 18, height - 18, 0xE9151720);
-        g.fill(18, panelTop, width - 18, panelTop + 3, 0xFFE3C78B);
-        g.fill(18, panelTop + 3, 22, height - 18, 0xAA9A7545);
+        int panelTop = height - PANEL_HEIGHT - 10;
+        g.fill(22, panelTop + 3, width - 22, height - 10, 0xB9161922);
+        g.fill(22, panelTop, width - 22, panelTop + 2, 0xFFD7C18F);
+        g.fill(22, panelTop + 2, 24, height - 10, 0x887E6948);
         String heading = switch (stage) {
             case 0 -> "UM DIA COMUM";
             case 1 -> "O ÚLTIMO INSTANTE";
@@ -228,7 +240,7 @@ public final class VerdenIntroductionScreen extends Screen {
         String full = narrative();
         int visible = Math.min(full.length(), Math.max(1, age / (fastText ? 1 : 2) + 1));
         String shown = full.substring(0, visible);
-        drawWrapped(g, shown, 36, panelTop + 34, width - 72, 3, 12, 0xFFF0EEE8);
+        drawWrapped(g, shown, 38, panelTop + 34, width - 76, 2, 13, 0xFFF0EEE8);
 
         if (stage == 2) {
             drawChoice(g, 0, "Onde estou?", panelTop, mouseX, mouseY);
@@ -246,8 +258,10 @@ public final class VerdenIntroductionScreen extends Screen {
             drawButton(g, width - 198, height - 48, 162, 22, label, mouseX, mouseY);
         }
         if (stage < 99) drawButton(g, 30, 18, 92, 20, "Pular cena", mouseX, mouseY);
-        drawButton(g, width - 222, 18, 94, 20, fastText ? "Texto: rápido" : "Texto: normal", mouseX, mouseY);
-        drawButton(g, width - 122, 18, 104, 20, reducedFlashes ? "Flash reduzido" : "Flash normal", mouseX, mouseY);
+        if (stage <= 1) {
+            drawButton(g, width - 194, 12, 82, 18, fastText ? "Texto rápido" : "Texto normal", mouseX, mouseY);
+            drawButton(g, width - 106, 12, 94, 18, reducedFlashes ? "Flash reduzido" : "Flash normal", mouseX, mouseY);
+        }
         if (waiting) g.drawCenteredTextWithShadow(textRenderer, Text.literal("…"), width / 2, height - 14, 0xFFFFFFFF);
     }
 
@@ -277,7 +291,7 @@ public final class VerdenIntroductionScreen extends Screen {
     private void drawChoice(DrawContext g, int index, String label, int panelTop, int mouseX, int mouseY) {
         int col = index % 2, row = index / 2;
         int x = 36 + col * ((width - 92) / 2);
-        int y = panelTop + 88 + row * 25;
+        int y = panelTop + 78 + row * 23;
         drawButton(g, x, y, (width - 112) / 2, 21, label, mouseX, mouseY);
     }
 
@@ -309,24 +323,24 @@ public final class VerdenIntroductionScreen extends Screen {
 
     @Override public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (button != 0 || waiting) return true;
-        if (mouseY >= 18 && mouseY <= 38 && mouseX >= width - 222 && mouseX <= width - 128) {
+        if (stage <= 1 && mouseY >= 12 && mouseY <= 30 && mouseX >= width - 194 && mouseX <= width - 112) {
             fastText = !fastText;
             return true;
         }
-        if (mouseY >= 18 && mouseY <= 38 && mouseX >= width - 122 && mouseX <= width - 18) {
+        if (stage <= 1 && mouseY >= 12 && mouseY <= 30 && mouseX >= width - 106 && mouseX <= width - 12) {
             reducedFlashes = !reducedFlashes;
             return true;
         }
-        if (mouseX >= 30 && mouseX <= 122 && mouseY >= 18 && mouseY <= 38) {
+        if (mouseX >= 30 && mouseX <= 122 && mouseY >= 12 && mouseY <= 32) {
             waiting = true;
             ClientPlayNetworking.send(new VerdenIntroductionActionPayload(-1, -1));
             return true;
         }
-        int panelTop = height - PANEL_HEIGHT - 18;
+        int panelTop = height - PANEL_HEIGHT - 10;
         if (stage == 2 || stage == 4) {
             for (int i = 0; i < 4; i++) {
                 int x = 36 + (i % 2) * ((width - 92) / 2);
-                int y = panelTop + 88 + (i / 2) * 25;
+                int y = panelTop + 78 + (i / 2) * 23;
                 if (mouseX >= x && mouseX <= x + (width - 112) / 2 && mouseY >= y && mouseY <= y + 21) {
                     waiting = true;
                     ClientPlayNetworking.send(new VerdenIntroductionActionPayload(stage, i));

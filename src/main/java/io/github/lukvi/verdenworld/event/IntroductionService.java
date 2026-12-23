@@ -21,6 +21,8 @@ public final class IntroductionService {
             for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
                 if (!(player.getServerWorld().getChunkManager().getChunkGenerator() instanceof VerdenChunkGenerator)) continue;
                 if (IntroductionProgressState.get(player.getServerWorld()).get(player.getUuid()).stage() < 99) {
+                    if (IntroductionProgressState.get(player.getServerWorld()).get(player.getUuid()).stage() == 0)
+                        IntroductionCitySceneBuilder.tick(player);
                     player.setVelocity(Vec3d.ZERO);
                     player.velocityModified = true;
                     player.setInvulnerable(true);
