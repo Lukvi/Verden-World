@@ -97,6 +97,9 @@ public final class VerdenDashboardScreen extends Screen {
                 {"Caldo de Raiz Doce", "2 Plantas Fermentáveis + Água Pura + Sal Grosso"},
                 {"Ensopado de Caça", "2 Carnes Frescas + Erva Comum + Água Pura"},
                 {"Torta de Peixe", "Peixe Dėll Ænder + 2 Farinhas + Sal Grosso"},
+                {"Banquete do Caçador", "3 Carnes Frescas + Pão Rústico + 2 Ervas Comuns"},
+                {"Festim Real", "Ensopado de Caça + Torta de Peixe + Pão Rústico"},
+                {"Banquete dos Deuses", "Festim Real + Essência Vital + 2 Carnes Frescas"},
                 {"Chá de Ervas", "2 Ervas Comuns + Água Pura"},
                 {"Infusão de Cogumelo", "2 Cogumelos Comuns + Água Pura"}
         };
