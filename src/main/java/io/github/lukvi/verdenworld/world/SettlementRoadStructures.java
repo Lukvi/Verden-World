@@ -33,8 +33,8 @@ public final class SettlementRoadStructures {
                 int dx = x - location.x, dz = z - location.z;
                 int laneX = laneDistance(dx, spacing), laneZ = laneDistance(dz, spacing);
                 // O eixo central é a avenida principal; as ruas dos quarteirões são mais estreitas.
-                int halfWidthX = laneX == 0 ? 2 : localHalfWidth;
-                int halfWidthZ = laneZ == 0 ? 2 : localHalfWidth;
+                int halfWidthX = dx == 0 ? 2 : localHalfWidth;
+                int halfWidthZ = dz == 0 ? 2 : localHalfWidth;
                 boolean avenue = laneX <= halfWidthX || laneZ <= halfWidthZ;
                 boolean footpath = (laneX > halfWidthX && laneX <= halfWidthX + sidewalkWidth)
                         || (laneZ > halfWidthZ && laneZ <= halfWidthZ + sidewalkWidth);
