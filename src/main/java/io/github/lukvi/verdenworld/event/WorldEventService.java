@@ -155,7 +155,7 @@ public final class WorldEventService {
             PlayerProgressState saved = PlayerProgressState.get(player.getServerWorld());
             boolean added = saved.addWorldEvent(event);
             if (added) {
-                long publishedDay = VerdenCalendar.atWorldTicks(player.getServerWorld().getTime()).dayOfWorld();
+                long publishedDay = VerdenCalendar.atWorldTicks(PlayerProgressState.persistentWorldTime(player.getServerWorld())).dayOfWorld();
                 saved.addWorldNewsDeliveries(WorldNewsNetwork.dispatch(event,
                         VerdenWorldMod.terrain().locations,
                         WorldNewsNetwork.departureDay(publishedDay, startDay)));
