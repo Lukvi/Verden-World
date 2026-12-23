@@ -336,6 +336,37 @@ public final class AbilityService {
                 world.spawnParticles(ParticleTypes.CLOUD, player.getX(), player.getBodyY(0.35), player.getZ(),
                         14, 0.35, 0.35, 0.35, 0.04);
             }
+            case "protective_ward" -> {
+                int duration = ability.name().equals("Aura Protetora") ? 6000 : 1200;
+                player.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, duration, 1, false, true));
+                player.addStatusEffect(new StatusEffectInstance(StatusEffects.ABSORPTION, duration, 1, false, true));
+                if (ability.name().equals("Escudo de Fogo"))
+                    player.addStatusEffect(new StatusEffectInstance(StatusEffects.FIRE_RESISTANCE, duration, 0, false, true));
+                world.spawnParticles(ParticleTypes.END_ROD, player.getX(), player.getBodyY(0.55), player.getZ(),
+                        28, 0.7, 0.8, 0.7, 0.03);
+                world.playSound(null, player.getX(), player.getY(), player.getZ(),
+                        SoundEvents.BLOCK_BEACON_ACTIVATE, SoundCategory.PLAYERS, 0.55F, 1.25F);
+            }
+            case "holy_mode" -> {
+                player.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, 6000, 1, false, true));
+                player.addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, 6000, 1, false, true));
+                player.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 6000, 0, false, true));
+                world.spawnParticles(ParticleTypes.END_ROD, player.getX(), player.getBodyY(0.55), player.getZ(),
+                        40, 0.8, 0.9, 0.8, 0.05);
+            }
+            case "brutal_mode" -> {
+                player.addStatusEffect(new StatusEffectInstance(StatusEffects.HEALTH_BOOST, 6000, 1, false, true));
+                player.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 6000, 0, false, true));
+                player.addStatusEffect(new StatusEffectInstance(StatusEffects.STRENGTH, 6000, 1, false, true));
+                world.spawnParticles(ParticleTypes.SOUL, player.getX(), player.getBodyY(0.55), player.getZ(),
+                        34, 0.7, 0.8, 0.7, 0.04);
+            }
+            case "poison_guard" -> {
+                player.addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, 2400, 0, false, true));
+                player.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 2400, 0, false, true));
+                world.spawnParticles(ParticleTypes.HAPPY_VILLAGER, player.getX(), player.getBodyY(0.55), player.getZ(),
+                        20, 0.5, 0.6, 0.5, 0.03);
+            }
             default -> {
                 player.sendMessage(Text.literal("Essa habilidade ainda não recebeu uma adaptação jogável."), true);
                 return false;
@@ -486,6 +517,14 @@ public final class AbilityService {
                              "Monge|Monge Espiritual|Agilidade Espiritual",
                              "Pirata|Pirata Pistoleiro|Reflexos Rápidos",
                              "Pirata|Pirata Caçador de Tesouros|Movimentos Rápidos" -> { effect = "speed_burst"; aura = 14; cooldown = 600; }
+                        case "Bardo|Bardo Banjista|Check de Proteção",
+                             "Mago|Mago Vulcânico|Escudo de Fogo",
+                             "Paladino|Paladino Divino|Aura Protetora",
+                             "Monge|Monge Alcoólatra|Chi Etílico",
+                             "Guerreiro|Guerreiro de Ferro|Escudo Defletor" -> { effect = "protective_ward"; aura = 20; cooldown = 1200; }
+                        case "Paladino|Paladino Divino|Modo Santo" -> { effect = "holy_mode"; aura = 24; cooldown = 12000; }
+                        case "Paladino|Paladino Sombrio|Modo Brutal" -> { effect = "brutal_mode"; aura = 24; cooldown = 12000; }
+                        case "Sacerdote|Sacerdote Purificante|Imunidade" -> { effect = "poison_guard"; aura = 16; cooldown = 2400; }
                         default -> { }
                     }
                     return new AbilityInfo(key, characterClass.name(), subclass.name(),
