@@ -35,6 +35,12 @@ A fundação geográfica inclui terreno determinístico, relevo, água, biomas e
 - Relações sociais e circulação entre localidades.
 - População e atividades que existam independentemente do jogador.
 - Simulação escalável: habitantes distantes podem usar atualizações simplificadas, sem precisar manter todos os NPCs ativos como entidades.
+- **Base técnica iniciada:** `DailyRoutine` representa agendas diárias por intervalos de minutos, com atividade e destino opcionais. O modelo valida sobreposições e permite consultar a atividade em qualquer minuto do ciclo. Ele não atribui horários, profissões ou costumes a nenhum povo/NPC; cada perfil futuro deverá receber sua própria agenda com base no cânone ou em decisões de gameplay documentadas.
+- Habitantes com identidade, rotina, necessidades e ocupações.
+- Casas e locais de trabalho associados a habitantes.
+- Relações sociais e circulação entre localidades.
+- População e atividades que existam independentemente do jogador.
+- Simulação escalável: habitantes distantes podem usar atualizações simplificadas, sem precisar manter todos os NPCs ativos como entidades.
 
 ### 3. Profissões e economia
 - Profissões acessíveis por escolha e progressão do jogador.
