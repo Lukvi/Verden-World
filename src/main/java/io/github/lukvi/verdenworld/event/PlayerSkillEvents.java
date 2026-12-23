@@ -6,7 +6,7 @@ import io.github.lukvi.verdenworld.player.PlayerProgressState;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
-import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.CropBlock;
 import net.minecraft.block.FlowerBlock;
@@ -58,7 +58,8 @@ public final class PlayerSkillEvents {
             return ActionResult.PASS;
         });
 
-        ServerPlayerEvents.LEAVE.register(player -> LAST_POSITIONS.remove(player.getUuid()));
+        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) ->
+                LAST_POSITIONS.remove(handler.player.getUuid()));
 
         ServerTickEvents.END_WORLD_TICK.register(world -> {
             if (!world.getRegistryKey().equals(World.OVERWORLD)) return;
