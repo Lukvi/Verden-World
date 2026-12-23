@@ -104,12 +104,14 @@ public final class ResidentRoutineService {
             int x = flerin.x + offset[0];
             int z = flerin.z + offset[1];
 
-            // Nunca force o carregamento de um chunk só para atualizar uma rotina.
-            // Se o destino ainda não estiver carregado, o morador tenta novamente
-            // na próxima atualização, quando a área estiver naturalmente disponível.
-            if (!world.getChunkManager().isChunkLoaded(x >> 4, z >> 4)) continue;
-
-            int y = world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z);
+            // Procura um bloco realmente caminhável perto do destino desejado.
+            // Não carrega chunks à força e não envia moradores para água, paredes,
+            // tetos baixos ou bordas sem piso.
+            BlockPos safeTarget = findWalkablePosition(world, x, z, 4);
+            if (safeTarget == null) continue;
+            x = safeTarget.getX();
+            z = safeTarget.getZ();
+            int y = safeTarget.getY();
             double distance = resident.squaredDistanceTo(x + 0.5, y, z + 0.5);
             String destinationKey = destination + ":" + x + ":" + z;
             boolean destinationChanged = resident.updateRoutineDestination(destinationKey);
@@ -252,8 +254,11 @@ public final class ResidentRoutineService {
                 villaes.x + 96, world.getTopY(), villaes.z + 96);
         int x = villaes.x + 58;
         int z = villaes.z + 60;
-        if (!world.getChunkManager().isChunkLoaded(x >> 4, z >> 4)) return;
-        int y = world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z);
+        BlockPos safeTarget = findWalkablePosition(world, x, z, 4);
+        if (safeTarget == null) return;
+        x = safeTarget.getX();
+        z = safeTarget.getZ();
+        int y = safeTarget.getY();
         String destinationKey = "tavern:" + x + ":" + z;
         for (VerdenResidentEntity resident : world.getEntitiesByType(VerdenWorldMod.RESIDENT,
                 area, candidate -> candidate.isAlive()
@@ -290,8 +295,11 @@ public final class ResidentRoutineService {
                             + Math.floorMod(guard.getUuid().hashCode(), route.length), route.length);
             int x = gateX + route[waypoint][0];
             int z = gateSouth + route[waypoint][1];
-            if (!world.getChunkManager().isChunkLoaded(x >> 4, z >> 4)) continue;
-            int y = world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z);
+            BlockPos safeTarget = findWalkablePosition(world, x, z, 3);
+            if (safeTarget == null) continue;
+            x = safeTarget.getX();
+            z = safeTarget.getZ();
+            int y = safeTarget.getY();
             String destination = "gate_patrol:" + waypoint + ":" + x + ":" + z;
             boolean changed = guard.updateRoutineDestination(destination);
             if (guard.squaredDistanceTo(x + 0.5, y, z + 0.5) <= 4.0) {
@@ -300,6 +308,34 @@ public final class ResidentRoutineService {
                 guard.getNavigation().startMovingTo(x + 0.5, y, z + 0.5, 0.72);
             }
         }
+    }
+
+    /**
+     * Resolve um destino para o bloco caminhável mais próximo, sem gerar chunks.
+     * A busca é pequena e só ocorre na atualização periódica das rotinas.
+     */
+    private static BlockPos findWalkablePosition(ServerWorld world, int targetX, int targetZ, int radius) {
+        BlockPos best = null;
+        int bestDistance = Integer.MAX_VALUE;
+        for (int dx = -radius; dx <= radius; dx++) {
+            for (int dz = -radius; dz <= radius; dz++) {
+                int x = targetX + dx;
+                int z = targetZ + dz;
+                int distance = dx * dx + dz * dz;
+                if (distance > bestDistance || !world.getChunkManager().isChunkLoaded(x >> 4, z >> 4))
+                    continue;
+                int y = world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z);
+                BlockPos feet = new BlockPos(x, y, z);
+                BlockPos head = feet.up();
+                BlockPos floor = feet.down();
+                if (!world.getBlockState(feet).isAir() || !world.getBlockState(head).isAir()
+                        || !world.getFluidState(feet).isEmpty() || !world.getFluidState(head).isEmpty()
+                        || !world.getBlockState(floor).isSolidBlock(world, floor)) continue;
+                best = feet.toImmutable();
+                bestDistance = distance;
+            }
+        }
+        return best;
     }
 
     private static int[] destinationOffset(String profile, String destination) {
