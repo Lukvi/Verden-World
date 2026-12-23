@@ -1,0 +1,27 @@
+package io.github.lukvi.verdenworld.core;
+
+import java.util.List;
+
+/**
+ * Regras de acesso físico ao mercado. O painel continua centralizado, mas
+ * comprar/vender exige estar junto a uma banca da localidade correspondente.
+ */
+public final class MarketAccessPolicy {
+    private MarketAccessPolicy() { }
+
+    public static boolean isWithinStall(String locationId, int playerX, int playerZ,
+                                        int locationX, int locationZ,
+                                        List<MarketVendorCatalog.Stall> stalls, int radius) {
+        if (locationId == null || locationId.isBlank() || stalls == null || radius < 0) return false;
+        long maxDistanceSquared = (long) radius * radius;
+        for (MarketVendorCatalog.Stall stall : stalls) {
+            if (!locationId.equals(stall.locationId())) continue;
+            long stallX = (long) locationX + stall.xOffset();
+            long stallZ = (long) locationZ + stall.zOffset();
+            long dx = (long) playerX - stallX;
+            long dz = (long) playerZ - stallZ;
+            if (dx * dx + dz * dz <= maxDistanceSquared) return true;
+        }
+        return false;
+    }
+}
