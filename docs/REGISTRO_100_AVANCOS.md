@@ -162,3 +162,6 @@ Este registro contabiliza entregas funcionais, recursos, integrações e verific
 
 128. Moradores desmontam automaticamente quando o destino da agenda muda, antes de a navegação ser reiniciada.
 129. A entidade de assento do Another Furniture conclui sua própria remoção no tick seguinte ao desmontar, preservando a atualização do sinal analógico do móvel.
+
+130. Moradores também podem usar cadeiras do Handcrafted por meio da interface `SittableBlock` e da entidade `Seat` do próprio mod.
+131. Assentos Handcrafted verificam ocupação, espaço livre, chunks carregados e limpam a entidade corretamente se a montagem falhar.
