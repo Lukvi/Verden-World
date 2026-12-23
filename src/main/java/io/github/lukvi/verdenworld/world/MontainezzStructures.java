@@ -93,10 +93,16 @@ public final class MontainezzStructures {
         Column c = t.sample(cx, cz);
         if (c.sea || c.hasWater()) return;
         int base = c.surface + 1;
+        // Janelas altas de vidro azulado deixam as lamparinas de cristal visíveis do exterior.
         for (int x : new int[]{cx - 10, cx, cx + 10}) {
-            put(out, x, base + 8, cz + 12, "minecraft:sea_lantern", minX, minZ, maxX, maxZ);
-            put(out, x, base + 9, cz + 12, "minecraft:iron_bars", minX, minZ, maxX, maxZ);
+            for (int y = 3; y <= 6; y++)
+                put(out, x, base + y, cz + 12, "minecraft:light_blue_stained_glass_pane", minX, minZ, maxX, maxZ);
+            put(out, x, base + 7, cz + 12, "minecraft:sea_lantern", minX, minZ, maxX, maxZ);
         }
+        // Entrada discreta, com pequena escadaria e luz suave na fachada.
+        for (int step = 1; step <= 3; step++)
+            for (int dx = -2; dx <= 2; dx++)
+                put(out, cx + dx, base - step, cz + 12 + step, "minecraft:stone_brick_stairs[facing=south]", minX, minZ, maxX, maxZ);
         for (int x : new int[]{cx - 8, cx + 8})
             for (int z : new int[]{cz - 5, cz + 5})
                 put(out, x, base + 1, z, "minecraft:white_bed", minX, minZ, maxX, maxZ);
@@ -115,6 +121,12 @@ public final class MontainezzStructures {
         for (int dx : new int[]{-17, 17}) for (int dz : new int[]{-13, 13})
             for (int y = 1; y <= 11; y++)
                 put(out, cx + dx, base + y, cz + dz, "minecraft:stone_brick_wall", minX, minZ, maxX, maxZ);
+        // Escadaria de pedra conduz ao terraço elevado da Casa da Paz.
+        for (int step = 1; step <= 8; step++) {
+            int half = Math.max(2, 8 - step / 2);
+            for (int dx = -half; dx <= half; dx++)
+                put(out, cx + dx, base - step, cz + 14 + step, "minecraft:stone_brick_stairs[facing=south]", minX, minZ, maxX, maxZ);
+        }
         for (int x = cx - 10; x <= cx + 10; x++)
             put(out, x, base + 10, cz - 14, "minecraft:stone_brick_slab", minX, minZ, maxX, maxZ);
     }
@@ -196,8 +208,28 @@ public final class MontainezzStructures {
                     put(out, x, base + y, z, window ? "minecraft:glass_pane"
                             : y == height ? detail : wall, minX, minZ, maxX, maxZ);
                 }
-                put(out, x, base + height + 1, z, "minecraft:stone_brick_stairs", minX, minZ, maxX, maxZ);
             }
+        // Telhado em níveis, com beiral e coroamento: evita a cobertura plana de escadas
+        // que deixava todos os edifícios com a mesma silhueta quadrada.
+        int roofX0 = x0 - 1, roofX1 = x1 + 1, roofZ0 = z0 - 1, roofZ1 = z1 + 1;
+        for (int x = roofX0; x <= roofX1; x++) for (int z = roofZ0; z <= roofZ1; z++) {
+            int rise = Math.min(4, Math.min(Math.min(x - roofX0, roofX1 - x),
+                    Math.min(z - roofZ0, roofZ1 - z)));
+            put(out, x, base + height + 1 + rise, z,
+                    rise == 0 ? "minecraft:stone_brick_stairs" : "minecraft:stone_brick_slab",
+                    minX, minZ, maxX, maxZ);
+        }
+        for (int x : new int[]{cx - 2, cx + 2}) {
+            put(out, x, base + height + 5, cz, "minecraft:stone_brick_wall", minX, minZ, maxX, maxZ);
+            put(out, x, base + height + 6, cz, "minecraft:lantern", minX, minZ, maxX, maxZ);
+        }
+        // Pórtico e degraus da entrada principal.
+        for (int x : new int[]{cx - w / 4, cx + w / 4})
+            for (int y = 1; y <= Math.min(height, 7); y++)
+                put(out, x, base + y, z1 + 1, detail, minX, minZ, maxX, maxZ);
+        for (int step = 1; step <= 3; step++)
+            for (int dx = -2; dx <= 2; dx++)
+                put(out, cx + dx, base - step, z1 + step, "minecraft:stone_brick_stairs[facing=south]", minX, minZ, maxX, maxZ);
     }
 
     private static void put(Trees.Sink out, int x, int y, int z, String id,
