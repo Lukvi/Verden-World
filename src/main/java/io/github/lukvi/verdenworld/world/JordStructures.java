@@ -200,13 +200,13 @@ public final class JordStructures {
             // comércio cenográficos e interativos, sem fixar mercadorias canônicas.
             switch (i) {
                 case -2 -> {
-                    put(out, sx - 2, base + 2, cz, "minecraft:barrel", minX, minZ, maxX, maxZ);
+                    put(out, sx - 2, base + 2, cz, "verden_world:wooden_crate", minX, minZ, maxX, maxZ);
                     put(out, sx + 2, base + 2, cz, "minecraft:composter", minX, minZ, maxX, maxZ);
                     put(out, sx, base + 2, cz - 2, "minecraft:hay_block", minX, minZ, maxX, maxZ);
                 }
                 case -1 -> {
                     put(out, sx - 2, base + 2, cz, "minecraft:smoker", minX, minZ, maxX, maxZ);
-                    put(out, sx + 2, base + 2, cz, "minecraft:barrel", minX, minZ, maxX, maxZ);
+                    put(out, sx + 2, base + 2, cz, "verden_world:wooden_crate", minX, minZ, maxX, maxZ);
                 }
                 case 0 -> {
                     put(out, sx - 2, base + 2, cz, "minecraft:cartography_table", minX, minZ, maxX, maxZ);
