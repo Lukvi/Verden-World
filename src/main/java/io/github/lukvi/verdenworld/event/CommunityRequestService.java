@@ -64,6 +64,21 @@ public final class CommunityRequestService {
                     PlayerProgress.Skill.ANIMAL_CARE, 30),
             new Request("flower_gathering", "Flores para a praça",
                     "Flores silvestres vão deixar a praça mais acolhedora.", Items.POPPY, 12, 4,
+                    PlayerProgress.Skill.FORAGING, 25),
+            new Request("cheese_toast_supply", "Lanche para os trabalhadores",
+                    "A oficina quer lanches simples para a pausa do meio do dia.", VerdenWorldMod.CHEESE_TOAST, 4, 5,
+                    PlayerProgress.Skill.COOKING, 30),
+            new Request("honey_carrots", "Colheita adocicada",
+                    "Prepare uma pequena reserva de cenouras com mel.", VerdenWorldMod.HONEYED_CARROTS, 4, 5,
+                    PlayerProgress.Skill.FARMING, 30),
+            new Request("cloth_for_sewing", "Tecido para costura",
+                    "A comunidade precisa de tecido rústico para remendos.", VerdenWorldMod.ROUGH_CLOTH, 8, 6,
+                    PlayerProgress.Skill.CRAFTING, 35),
+            new Request("lamp_oil_stock", "Óleo para as lamparinas",
+                    "Reponha o óleo usado para iluminar casas e oficinas.", VerdenWorldMod.LAMP_OIL, 6, 5,
+                    PlayerProgress.Skill.CRAFTING, 30),
+            new Request("apple_basket", "Maçãs recém-colhidas",
+                    "A cozinha da vila está preparando conservas.", Items.APPLE, 12, 4,
                     PlayerProgress.Skill.FORAGING, 25)
     );
 

@@ -24,14 +24,17 @@ public final class VerdenPanelScreen extends Screen {
             "smoked_fish_stock", "mushroom_supper", "foragers_basket",
             "healers_supplies", "toolmakers_repairs", "roadside_camps",
             "anglers_bait", "pumpkin_supper", "carpenter_stock",
-            "stone_path", "stable_leather", "flower_gathering"
+            "stone_path", "stable_leather", "flower_gathering",
+            "cheese_toast_supply", "honey_carrots", "cloth_for_sewing", "lamp_oil_stock", "apple_basket"
     };
     private static final String[] REQUEST_TITLES = {
             "Pães para a estalagem", "Colheita para Flerin", "Lenha para as casas",
             "Peixe para a despensa", "Jantar de cogumelos", "Cesta de frutas secas",
             "Suprimentos para curandeiros", "Ferramentas bem cuidadas", "Apoio aos viajantes",
             "Iscas para os pescadores", "Sopa para a noite", "Madeira para a oficina",
-            "Reparos nos caminhos", "Material para os arreios", "Flores para a praça"
+            "Reparos nos caminhos", "Material para os arreios", "Flores para a praça",
+            "Lanche para os trabalhadores", "Colheita adocicada", "Tecido para costura",
+            "Óleo para as lamparinas", "Maçãs recém-colhidas"
     };
     private static final String[] REQUEST_DETAILS = {
             "8 pães · 6 esmeraldas + 35 XP culinária",
@@ -48,7 +51,12 @@ public final class VerdenPanelScreen extends Screen {
             "32 tábuas · 5 esmeraldas + 30 XP artesanato",
             "48 pedregulhos · 5 esmeraldas + 30 XP mineração",
             "12 couros · 6 esmeraldas + 30 XP cuidado animal",
-            "12 papoulas · 4 esmeraldas + 25 XP coleta"
+            "12 papoulas · 4 esmeraldas + 25 XP coleta",
+            "4 pães com queijo · 5 esmeraldas + 30 XP culinária",
+            "4 porções · 5 esmeraldas + 30 XP agricultura",
+            "8 tecidos · 6 esmeraldas + 35 XP artesanato",
+            "6 óleos · 5 esmeraldas + 30 XP artesanato",
+            "12 maçãs · 4 esmeraldas + 25 XP coleta"
     };
     private final String playerName;
     private final long month;
