@@ -57,7 +57,7 @@ public final class ResidentAidService {
         if (!player.getAbilities().creativeMode) offered.decrement(1);
 
         // Usa o mesmo caminho da conversa para não duplicar nem perder XP social.
-        long day = VerdenCalendar.atWorldTicks(player.getServerWorld().getTime()).dayOfWorld();
+        long day = VerdenCalendar.atWorldTicks(PlayerProgressState.persistentWorldTime(player.getServerWorld())).dayOfWorld();
         ResidentConversationService.recordInteraction(player, resident, progress, day);
 
         String thanks = healingBonus > 0.0F
