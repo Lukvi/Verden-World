@@ -19,6 +19,7 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
 
 import java.util.List;
+import java.util.ArrayList;
 
 /** Primeiros pedidos permanentes da comunidade; sem prazo ou penalidade por ignorá-los. */
 public final class CommunityRequestService {
@@ -180,6 +181,13 @@ public final class CommunityRequestService {
             return;
         }
 
+        // Guarda uma cópia dos slots para que uma falha inesperada não consuma
+        // materiais sem concluir o pedido (por exemplo, uma entrega concorrente).
+        List<ItemStack> inventoryBefore = new ArrayList<>(player.getInventory().size());
+        for (int slot = 0; slot < player.getInventory().size(); slot++) {
+            inventoryBefore.add(player.getInventory().getStack(slot).copy());
+        }
+
         int remaining = request.amount();
         for (int slot = 0; slot < player.getInventory().size() && remaining > 0; slot++) {
             ItemStack stack = player.getInventory().getStack(slot);
@@ -191,10 +199,16 @@ public final class CommunityRequestService {
         }
         // O inventário precisa ser marcado após a remoção em lote para que
         // sincronização e salvamento persistam a entrega do pedido.
-        if (remaining != 0) return;
-        player.getInventory().markDirty();
+        if (remaining != 0) {
+            restoreInventory(player, inventoryBefore);
+            return;
+        }
 
-        if (!saved.completeRequest(player.getUuid(), request.id())) return;
+        if (!saved.completeRequest(player.getUuid(), request.id())) {
+            restoreInventory(player, inventoryBefore);
+            return;
+        }
+        player.getInventory().markDirty();
         Location supportedRegion = VerdenWorldMod.terrain().nearestLocation(
                 player.getBlockX(), player.getBlockZ());
         if (supportedRegion != null) {
@@ -211,6 +225,13 @@ public final class CommunityRequestService {
         recognizeNearbyResidents(player, saved, VerdenCalendar.atWorldTicks(
                 PlayerProgressState.persistentWorldTime(player.getServerWorld())).dayOfWorld());
         VerdenCommands.sendPanel(player);
+    }
+
+    private static void restoreInventory(ServerPlayerEntity player, List<ItemStack> snapshot) {
+        for (int slot = 0; slot < snapshot.size(); slot++) {
+            player.getInventory().setStack(slot, snapshot.get(slot).copy());
+        }
+        player.getInventory().markDirty();
     }
 
     /**
