@@ -141,7 +141,7 @@ public final class OkseStructures {
         for (int i = 0; i <= length; i++) {
             int x = cx + dx * i, z = cz + dz * i;
             for (int side = -2; side <= 2; side++) {
-                int px = x + (dz == 0 ? 0 : side), pz = z + (dx == 0 ? 0 : side);
+                int px = x + (dx == 0 ? side : 0), pz = z + (dz == 0 ? side : 0);
                 if (px < minX || px > maxX || pz < minZ || pz > maxZ) continue;
                 Column c = t.sample(px, pz);
                 int y = c.sea ? VerdenTerrain.SEA + 1 : c.surface + 1;
@@ -152,7 +152,7 @@ public final class OkseStructures {
                 }
             }
             if (i % 18 == 0) {
-                int px = x + (dz == 0 ? 3 : 0), pz = z + (dx == 0 ? 3 : 0);
+                int px = x + (dx == 0 ? 3 : 0), pz = z + (dz == 0 ? 3 : 0);
                 Column post = t.sample(px, pz);
                 int y = post.sea ? VerdenTerrain.SEA + 1 : post.surface + 1;
                 put(out, px, y, pz, "minecraft:oak_log", minX, minZ, maxX, maxZ);
