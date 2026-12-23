@@ -1,6 +1,7 @@
 package io.github.lukvi.verdenworld.event;
 
 import io.github.lukvi.verdenworld.VerdenWorldMod;
+import io.github.lukvi.verdenworld.core.Column;
 import io.github.lukvi.verdenworld.core.Location;
 import io.github.lukvi.verdenworld.core.VerdenTerrain;
 import io.github.lukvi.verdenworld.world.VerdenChunkGenerator;
@@ -70,7 +71,7 @@ public final class WildlifePopulationService {
             int z = player.getBlockZ() + offset[1];
             if (!world.getChunkManager().isChunkLoaded(x >> 4, z >> 4)) continue;
 
-            VerdenTerrain.Column column = terrain.sample(x, z);
+            Column column = terrain.sample(x, z);
             EntityType<? extends MobEntity> species = speciesFor(column.mcBiome, world.random.nextInt(4));
             if (species == null) continue;
 
