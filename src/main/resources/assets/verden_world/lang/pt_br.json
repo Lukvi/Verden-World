@@ -36,5 +36,6 @@
   "message.verden_world.guard_alert_lycanthrope": "A patrulha identificou um licantropo nas proximidades.",
   "screen.verden_world.atlas.discovery_registered": "Registrada no diário de viagem",
   "screen.verden_world.atlas.discovery_unknown": "Ainda não visitada",
-  "message.verden_world.market_closed": "A banca está fechada. O mercado retorna às 06:00."
+  "message.verden_world.market_closed": "A banca está fechada. O mercado retorna às 06:00.",
+  "message.verden_world.market_full": "O mercado está cheio deste produto e não pode aceitar mais unidades hoje."
 }
