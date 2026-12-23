@@ -10,6 +10,10 @@ public final class PatrolThreatPolicyChecks {
         check(!PatrolThreatPolicy.isWithinAlertRadius(Double.NaN, 18.0), "distância inválida deve ser rejeitada");
         check(!PatrolThreatPolicy.isWithinAlertRadius(1.0, Double.POSITIVE_INFINITY), "raio infinito deve ser rejeitado");
         check(!PatrolThreatPolicy.isWithinAlertRadius(-1.0, 18.0), "distância negativa deve ser rejeitada");
+        check("message.verden_world.guard_alert".equals(PatrolThreatPolicy.alertTranslationKey(false)),
+                "ameaça hostil comum deve usar o alerta geral");
+        check("message.verden_world.guard_alert_lycanthrope".equals(PatrolThreatPolicy.alertTranslationKey(true)),
+                "licantropo deve receber alerta específico");
         System.out.println("PatrolThreatPolicyChecks: raio esférico OK.");
     }
     private static void check(boolean condition, String message) {
