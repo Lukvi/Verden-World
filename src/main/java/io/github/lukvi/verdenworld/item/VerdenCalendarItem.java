@@ -27,7 +27,7 @@ public final class VerdenCalendarItem extends Item {
             VerdenCalendar.Date date = VerdenCalendar.atWorldTicks(world.getTime());
             VerdenCalendar.ClockTime time = VerdenCalendar.atDayTicks(world.getTimeOfDay());
             Location nearest = VerdenWorldMod.terrain().nearestLocation(user.getBlockX(), user.getBlockZ());
-            String region = nearest.region;
+            String region = nearest.region.toLowerCase(java.util.Locale.ROOT);
             StringBuilder message = new StringBuilder("Calendário de Verden\n")
                     .append("Mês ").append(date.monthNumber()).append(", dia ").append(date.dayOfMonth())
                     .append(" — ").append(time.formatted()).append("\n")
