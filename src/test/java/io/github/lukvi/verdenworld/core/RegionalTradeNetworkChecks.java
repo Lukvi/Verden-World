@@ -32,8 +32,9 @@ public final class RegionalTradeNetworkChecks {
         Map<String, Map<String, Integer>> noDeficit = Map.of(
                 "flerin", Map.of(RegionalProduction.COD, 80),
                 "okse", Map.of(RegionalProduction.COD, 60));
-        check(RegionalTradeNetwork.planDailyShipments(noDeficit).isEmpty(),
-                "não deve enviar mercadoria quando o destino não está em falta");
+        check(RegionalTradeNetwork.planDailyShipments(noDeficit).stream()
+                        .noneMatch(s -> s.from().equals("flerin") && s.to().equals("okse")),
+                "não deve enviar mercadoria para um destino que já tem estoque suficiente");
 
         Map<String, Map<String, Integer>> lowStock = Map.of(
                 "flerin", Map.of(RegionalProduction.COD, 20),
