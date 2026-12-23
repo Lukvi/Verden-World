@@ -40,14 +40,18 @@ public class VerdenWorldMod implements ModInitializer {
         Registry.register(Registries.BIOME_SOURCE, id("continent"), VerdenBiomeSource.CODEC);
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> VerdenCommands.register(dispatcher));
 
-        // Mundo novo de Verden: nasce em Jord. (Só quando o mundo ainda não tem tempo de jogo.)
+        // Mundo novo de Verden: nasce em Flerin. (Só quando o mundo ainda não tem tempo de jogo.)
         ServerWorldEvents.LOAD.register((server, world) -> {
             if (world.getRegistryKey() != World.OVERWORLD || !(world.getChunkManager().getChunkGenerator() instanceof VerdenChunkGenerator)) return;
             if (world.getTime() > 20) return;
-            Location jord = terrain().byId.get("jord");
-            int y = terrain().sample(jord.x, jord.z).surface + 1;
-            world.setSpawnPos(new BlockPos(jord.x, y, jord.z), 0.0f);
-            LOG.info("Spawn de Verden definido em Jord ({}, {}, {})", jord.x, y, jord.z);
+            Location flerin = terrain().byId.get("flerin");
+            if (flerin == null) {
+                LOG.error("Localidade inicial 'flerin' não foi encontrada nos dados do mundo.");
+                return;
+            }
+            int y = terrain().sample(flerin.x, flerin.z).surface + 1;
+            world.setSpawnPos(new BlockPos(flerin.x, y, flerin.z), 0.0f);
+            LOG.info("Spawn de Verden definido em Flerin ({}, {}, {})", flerin.x, y, flerin.z);
         });
         LOG.info("Verden-World carregado: {} localidades, escala 1:1", terrain().locations.size());
     }
