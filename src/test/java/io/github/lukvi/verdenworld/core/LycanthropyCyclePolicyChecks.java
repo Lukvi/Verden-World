@@ -11,6 +11,17 @@ public final class LycanthropyCyclePolicyChecks {
     public static void main(String[] args) {
         require(LycanthropyCyclePolicy.nextFullMoonDay(1) == 14,
                 "infecção no início do mês aguarda o dia 14");
+
+        require(LycanthropyCyclePolicy.canBeInfected(true, false, false),
+                "jogadores podem receber a infecção");
+        require(LycanthropyCyclePolicy.canBeInfected(false, true, false),
+                "aldeões podem receber a infecção");
+        require(!LycanthropyCyclePolicy.canBeInfected(false, false, false),
+                "animais e mobs sem transformação suportada não acumulam infecção");
+        require(!LycanthropyCyclePolicy.canBeInfected(false, true, true),
+                "residentes especiais permanecem protegidos");
+        require(!LycanthropyCyclePolicy.canBeInfected(false, false, true),
+                "alvos protegidos não recebem infecção mesmo sem classe de aldeão");
         require(LycanthropyCyclePolicy.nextFullMoonDay(13) == 14,
                 "infecção na véspera transforma na próxima lua cheia");
         require(LycanthropyCyclePolicy.nextFullMoonDay(14) == 42,
