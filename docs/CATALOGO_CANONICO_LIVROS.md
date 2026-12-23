@@ -45,6 +45,8 @@ A existência de um personagem nos livros não define automaticamente onde ele d
 | Pó de fada luminoso | Item registrado; uso na lamparina ainda não implementado |
 | Caderno de couro negro | Item narrativo registrado; permanece sem interação |
 | Adaga de lâmina curva | Arma registrada com atributos básicos adaptados |
+| Binky, cavalo nomeado | Ferramenta criativa invoca um cavalo chamado Binky; não fixa estábulo nem local de surgimento |
+| Coroa drenadora de vitalidade | Artefato narrativo registrado sem efeito mecânico inventado |
 | Ração militar de Caesar | Item alimentar registrado; parâmetros de nutrição são adaptação |
 
 ## Próximos blocos de implementação
@@ -54,6 +56,7 @@ A existência de um personagem nos livros não define automaticamente onde ele d
 3. Modelos distintos para pandarinos, tauren, elfos e anões.
 4. Equipamento de Dan com mecanismo de pressão e dardos como funcionalidades reais.
 5. Pó de fada integrado a fontes de iluminação e objetos do mundo.
+6. Definir, a partir das passagens completas, aparência/equipamento de Binky e a mecânica exata da coroa antes de lhes atribuir efeitos de sobrevivência.
 6. Cenários e estruturas que representem as cenas documentadas, sem transformar aparições mágicas ou estátuas em espécies de mob.
 
 ## Regra de fidelidade
