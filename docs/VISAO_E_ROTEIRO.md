@@ -18,7 +18,7 @@ A experiência pretendida combina exploração livre com simulação de vida e s
 
 ## Estado atual
 
-A fundação geográfica inclui terreno determinístico, relevo, água, biomas, vegetação e cadastro de localidades. O calendário conta dias pelo tempo total do mundo e usa meses mecânicos de 28 dias; nomes dos meses e duração do ano continuam indefinidos até confirmação canônica. A branch `feature/flerin-visual-pass` inicia a composição arquitetônica de Flerin com muralhas, casas de adobe reinterpretadas, praça, mercado, ruas, zigurate Mubarak e Câmara de Areia. A arquitetura ainda é uma primeira versão experimental; interiores, habitantes, serviços e sistemas sociais não estão implementados.
+A fundação geográfica inclui terreno determinístico, relevo, água, biomas e cadastro de localidades. A revisão visual global acrescenta vegetação mais densa e variada, manguezais, vegetação aquática, dunas deformadas, formações de badlands e torres de gelo. Os marcadores de localidades são opcionais e ficam ocultos por padrão. Flerin recebe uma primeira composição dos cinco distritos, jardins do recinto real, zigurate, Câmara e núcleo religioso. A arquitetura e a paisagem ainda são experimentais e precisam de validação visual no cliente Minecraft. O calendário conta dias pelo tempo total do mundo e usa meses mecânicos de 28 dias; nomes dos meses e duração do ano continuam indefinidos até confirmação canônica.
 
 ## Sistemas previstos
 
@@ -64,14 +64,15 @@ A fundação geográfica inclui terreno determinístico, relevo, água, biomas, 
 
 A prioridade imediata foi ajustada para que o desenvolvimento produza mudanças visíveis e testáveis dentro do Minecraft:
 
-1. **Fazer Flerin parecer Flerin:** arquitetura, materiais, paisagismo, muralhas, zigurate, Câmara de Areia, ruas e espaços urbanos com base nos livros.
-2. **Validar a experiência em jogo:** gerar um mundo novo, conferir escala, acessos, leitura visual, desempenho e corrigir problemas encontrados.
-3. **Expandir a identidade visual:** construir outras localidades por etapas, sempre com referências canônicas e sem copiar uma mesma planta para todas.
-4. **Adicionar conteúdo de vida:** interiores utilizáveis, lojas, oficinas, escolas, igrejas e demais espaços com função documentada.
-5. **Implementar habitantes e sociedade:** identidade, residência, rotina, relações e simulação distante.
-6. **Implementar vida econômica:** profissões, estoques, comércio, serviços e dinheiro.
-7. **Adicionar itens, criaturas e equipamentos canônicos**, adaptando-os para Minecraft sem perder sua identidade.
-8. **Polir a experiência:** interface, feedback, acessibilidade, balanceamento e desempenho.
+1. **Concluir a paisagem natural global:** comparar florestas, campos, pântanos, manguezais, desertos, badlands, montanhas, geleiras, rios e costas; ajustar densidades e transições com capturas do jogo.
+2. **Concluir Flerin:** validar a planta dos cinco distritos, melhorar fachadas, telhados, ruas, jardins, muralhas, marcos e interiores com base nos livros.
+3. **Validar a experiência em jogo:** conferir escala, acessos, leitura visual, desempenho, colisões e estabilidade em mundo novo.
+4. **Expandir a identidade visual:** construir outras localidades por etapas, sempre com referências canônicas e sem copiar uma mesma planta para todas.
+5. **Adicionar conteúdo de vida:** interiores utilizáveis, lojas, oficinas, escolas, igrejas e demais espaços com função documentada.
+6. **Implementar habitantes e sociedade:** identidade, residência, rotina, relações e simulação distante.
+7. **Implementar vida econômica:** profissões, estoques, comércio, serviços e dinheiro.
+8. **Adicionar itens, criaturas e equipamentos canônicos**, adaptando-os para Minecraft sem perder sua identidade.
+9. **Polir a experiência:** interface, feedback, acessibilidade, balanceamento e desempenho.
 
 A ordem pode mudar conforme os testes em jogo revelarem problemas, mas cada etapa deve entregar algo visível ou utilizável.
 
