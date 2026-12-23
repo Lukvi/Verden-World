@@ -8,7 +8,7 @@ As fontes consultadas não fixam o material das casas, uma praça formal, muralh
 
 ## Tradução visual no Minecraft
 
-A primeira composição mantém escala rural e baixa densidade:
+A composição atual ocupa aproximadamente 550 × 550 metros, com cerca de 27 lotes residenciais distribuídos entre o núcleo e áreas periféricas. É uma escala inicial de povoado rural, não uma cidade compacta.
 
 - poucas casas de um ou dois materiais simples, com telhados discretos;
 - chaminés e lareiras como detalhe recorrente;
@@ -18,6 +18,6 @@ A primeira composição mantém escala rural e baixa densidade:
 
 Madeira, pedra, telhados, poço e disposição dos lotes são escolhas de adaptação para gameplay, não detalhes literais estabelecidos pelo texto. Não foram adicionadas fortificações nem construções de prestígio.
 
-## Refinamento futuro
+A distribuição, quantidade e materiais são adaptações de worldgen; a fonte não informa o número exato de casas. A densidade é deliberadamente irregular, com caminhos ramificados, anexos de trabalho, poços e carroças para evitar que o lugar pareça apenas um conjunto de fachadas.\n\n## Refinamento futuro
 
 O próximo passo é validar a escala no jogo e, com referências mais específicas, detalhar o cotidiano: pátios, depósitos, cercas, animais e habitantes. A vila deve continuar parecendo habitada e vulnerável, sem se transformar numa cidade genérica.
