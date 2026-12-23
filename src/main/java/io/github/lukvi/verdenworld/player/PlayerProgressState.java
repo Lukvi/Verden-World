@@ -108,7 +108,7 @@ public final class PlayerProgressState extends PersistentState {
     public void addWorldNewsDeliveries(List<WorldNewsDelivery> deliveries) {
         boolean changed = false;
         for (WorldNewsDelivery delivery : deliveries) {
-            if (worldNews.size() >= 2048) break;
+            if (worldNews.size() >= 16384) break;
             boolean duplicate = worldNews.stream().anyMatch(existing ->
                     existing.eventId().equals(delivery.eventId()) && existing.regionId().equals(delivery.regionId()));
             if (!duplicate) {
@@ -313,7 +313,7 @@ public final class PlayerProgressState extends PersistentState {
         state.worldEvents.sort(Comparator.comparingLong(WorldEvent::startDay)
                 .thenComparing(WorldEvent::regionId).thenComparing(WorldEvent::id));
         NbtList savedNews = nbt.getList("world_news", 10);
-        for (int i = 0; i < savedNews.size() && state.worldNews.size() < 2048; i++) {
+        for (int i = 0; i < savedNews.size() && state.worldNews.size() < 16384; i++) {
             NbtCompound savedDelivery = savedNews.getCompound(i);
             try {
                 WorldNewsDelivery delivery = new WorldNewsDelivery(savedDelivery.getString("event_id"),
