@@ -11,6 +11,7 @@ import io.github.lukvi.verdenworld.core.WorldEventCalendar;
 import io.github.lukvi.verdenworld.core.WorldNewsDelivery;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.nbt.NbtLong;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.world.PersistentState;
@@ -545,7 +546,10 @@ public final class PlayerProgressState extends PersistentState {
                 NbtCompound savedLocations = savedDiscoveredLocations.getCompound(playerKey);
                 String[] ids = savedLocations.getKeys().toArray(String[]::new);
                 long[] days = new long[ids.length];
-                for (int i = 0; i < ids.length; i++) days[i] = savedLocations.getLong(ids[i]);
+                for (int i = 0; i < ids.length; i++) {
+                    // Saves anteriores armazenavam booleanos; eles continuam descobertos, mas sem data conhecida.
+                    if (savedLocations.get(ids[i]) instanceof NbtLong savedDay) days[i] = savedDay.longValue();
+                }
                 LocationDiscoveryProgress progress = LocationDiscoveryProgress.fromLocationRecords(ids, days);
                 if (progress.discoveredCount() > 0) state.discoveredLocations.put(playerId, progress);
             } catch (IllegalArgumentException ignored) {
