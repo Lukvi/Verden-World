@@ -8,6 +8,7 @@ import io.github.lukvi.verdenworld.core.VerdenTerrain;
 import io.github.lukvi.verdenworld.event.ExplorationService;
 import io.github.lukvi.verdenworld.event.CommunityRequestService;
 import io.github.lukvi.verdenworld.event.CharacterSheetService;
+import io.github.lukvi.verdenworld.event.CharacterHealthService;
 import io.github.lukvi.verdenworld.event.IntroductionService;
 import io.github.lukvi.verdenworld.event.AbilityService;
 import io.github.lukvi.verdenworld.event.ResidentSpawnService;
@@ -273,6 +274,7 @@ public class VerdenWorldMod implements ModInitializer {
         CommunityRequestService.register();
         ExplorationService.register();
         CharacterSheetService.register();
+        CharacterHealthService.register();
         IntroductionService.register();
         AbilityService.register();
         ResidentRoutineService.register();
