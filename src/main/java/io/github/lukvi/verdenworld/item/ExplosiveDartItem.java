@@ -45,10 +45,9 @@ public final class ExplosiveDartItem extends Item {
                     ? start.distanceTo(blockHit.getPos()) : RANGE + 1.0D;
 
             Box search = user.getBoundingBox().stretch(look.multiply(RANGE)).expand(1.0D);
-            LivingEntity target = world.getOtherEntities(user, search,
-                            entity -> entity instanceof LivingEntity living && living.isAlive())
-                    .stream().filter(entity -> entity instanceof LivingEntity)
-                    .map(entity -> (LivingEntity) entity)
+            Entity target = world.getOtherEntities(user, search,
+                            entity -> entity.isAlive() && entity.isPushable())
+                    .stream()
                     .filter(entity -> start.distanceTo(entity.getEyePos()) <= blockDistance
                             && start.distanceTo(entity.getEyePos()) <= RANGE
                             && look.dotProduct(entity.getEyePos().subtract(start).normalize()) > 0.92D)
@@ -56,9 +55,9 @@ public final class ExplosiveDartItem extends Item {
                     .orElse(null);
 
             Vec3d impact;
-            if (target != null) {
+            if (target instanceof LivingEntity livingTarget) {
                 impact = target.getPos().add(0.0D, target.getHeight() * 0.55D, 0.0D);
-                target.damage(user.getDamageSources().playerAttack(user), 7.0F);
+                livingTarget.damage(user.getDamageSources().playerAttack(user), 7.0F);
                 target.addVelocity(look.x * 0.55D, 0.22D, look.z * 0.55D);
                 for (Entity nearby : world.getOtherEntities(user, target.getBoundingBox().expand(2.1D),
                         entity -> entity instanceof LivingEntity living && living.isAlive() && entity != target)) {
@@ -67,6 +66,9 @@ public final class ExplosiveDartItem extends Item {
                     Vec3d push = splashTarget.getPos().subtract(target.getPos()).normalize();
                     splashTarget.addVelocity(push.x * 0.35D, 0.12D, push.z * 0.35D);
                 }
+            } else if (target != null) {
+                impact = target.getPos().add(0.0D, target.getHeight() * 0.5D, 0.0D);
+                target.addVelocity(look.x * 0.8D, 0.25D, look.z * 0.8D);
             } else if (blockHit.getType() == HitResult.Type.BLOCK) {
                 impact = blockHit.getPos();
                 var pos = blockHit.getBlockPos();
