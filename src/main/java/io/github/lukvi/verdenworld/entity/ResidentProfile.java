@@ -1,0 +1,47 @@
+package io.github.lukvi.verdenworld.entity;
+
+import io.github.lukvi.verdenworld.VerdenWorldMod;
+import net.minecraft.util.Identifier;
+
+/**
+ * Identidade de um habitante. Os campos são dados de jogo, separados da entidade
+ * e da renderização para permitir diálogos, preferências e rotinas sem refazer NPCs.
+ */
+public record ResidentProfile(
+        String id,
+        String displayName,
+        Identifier skin,
+        String occupation,
+        String temperament,
+        String interests,
+        String conversationStyle
+) {
+    public static final ResidentProfile AMALIA = new ResidentProfile(
+            "amalia", "Amália", VerdenWorldMod.id("textures/entity/residents/amalia.png"),
+            "Padeira", "Acolhedora e observadora", "Culinária, flores e histórias locais",
+            "Fala com gentileza e costuma perguntar como foi o dia."
+    );
+    public static final ResidentProfile TOMAS = new ResidentProfile(
+            "tomas", "Tomás", VerdenWorldMod.id("textures/entity/residents/tomas.png"),
+            "Agricultor", "Sociável e bem-humorado", "Plantio, animais e clima",
+            "Gosta de conversar sobre o trabalho e oferecer conselhos práticos."
+    );
+    public static final ResidentProfile IVO = new ResidentProfile(
+            "ivo", "Ivo", VerdenWorldMod.id("textures/entity/residents/ivo.png"),
+            "Carpinteiro", "Reservado e paciente", "Madeira, ferramentas e construções",
+            "Prefere conversas tranquilas e responde depois de pensar."
+    );
+
+    private static final ResidentProfile[] STARTING_RESIDENTS = {AMALIA, TOMAS, IVO};
+
+    public static ResidentProfile byId(String id) {
+        for (ResidentProfile profile : STARTING_RESIDENTS) {
+            if (profile.id().equals(id)) return profile;
+        }
+        return AMALIA;
+    }
+
+    public static ResidentProfile[] startingResidents() {
+        return STARTING_RESIDENTS.clone();
+    }
+}
