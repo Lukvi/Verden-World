@@ -1,6 +1,7 @@
 package io.github.lukvi.verdenworld;
 
 import io.github.lukvi.verdenworld.core.Location;
+import io.github.lukvi.verdenworld.item.CanonItems;
 import io.github.lukvi.verdenworld.sim.Characters;
 import io.github.lukvi.verdenworld.sim.LifeSkills;
 import io.github.lukvi.verdenworld.sim.Payloads;
@@ -43,6 +44,7 @@ public class VerdenWorldMod implements ModInitializer {
         Registry.register(Registries.CHUNK_GENERATOR, id("continent"), VerdenChunkGenerator.CODEC);
         Registry.register(Registries.BIOME_SOURCE, id("continent"), VerdenBiomeSource.CODEC);
         SimData.load();
+        CanonItems.register();
         Payloads.register();
         Characters.register();
         Residents.register();
