@@ -50,6 +50,16 @@ public class CoreChecks {
                 "resumo das habilidades desenvolvidas");
         check(afterFarming.skills().size() == PlayerProgress.Skill.values().length,
                 "catálogo completo de habilidades");
+        PlayerProgress combatProgress = PlayerProgress.empty()
+                .earning(PlayerProgress.Skill.COMBAT, 200)
+                .earning(PlayerProgress.Skill.DEFENSE, 100);
+        check(combatProgress.skill(PlayerProgress.Skill.COMBAT).level() == 1,
+                "combate evolui por impactos confirmados");
+        check(combatProgress.skill(PlayerProgress.Skill.DEFENSE).level() == 0
+                && combatProgress.skill(PlayerProgress.Skill.DEFENSE).experienceIntoLevel() == 100,
+                "defesa progride separadamente do combate");
+        check(combatProgress.developedSkills() == 2,
+                "combate e defesa contam como trilhas independentes");
 
         // 0d. exploração: descoberta em células de 64x64, inclusive coordenadas negativas.
         ExplorationProgress explored = ExplorationProgress.empty();
