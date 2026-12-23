@@ -178,6 +178,11 @@ assert '"textures/entity/residents/market_vendor.png"' in profile_source, "perfi
 renderer_source = (Path("src/main/java/io/github/lukvi/verdenworld/client/VerdenResidentRenderer.java")).read_text(encoding="utf-8")
 assert "entity.getResidentProfile().skin()" in renderer_source, "renderer não utiliza a skin do perfil"
 assert "DefaultSkinHelper" not in renderer_source, "renderer ainda substitui NPCs por skin vanilla"
+resident_model_source = Path("src/main/java/io/github/lukvi/verdenworld/client/VerdenResidentModel.java").read_text(encoding="utf-8")
+assert "extends EntityModel<VerdenResidentEntity>" in resident_model_source, "modelo cúbico próprio de residentes ausente"
+assert "ModelPartBuilder" in resident_model_source and "PlayerEntityModel" not in renderer_source, "residentes ainda dependem do modelo vanilla"
+client_source = Path("src/main/java/io/github/lukvi/verdenworld/client/VerdenWorldClient.java").read_text(encoding="utf-8")
+assert "EntityModelLayerRegistry.registerModelLayer(VerdenResidentModel.LAYER" in client_source, "camada do modelo próprio não foi registrada"
 for item_id in item_ids:
     model = json.loads((resources / f"assets/verden_world/models/item/{item_id}.json").read_text(encoding="utf-8"))
     assert model["textures"]["layer0"] == "verden_world:item/verden_items", f"ícone próprio ausente: {item_id}"
