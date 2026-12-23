@@ -119,7 +119,7 @@ public final class ResidentPopulationService {
         }
     }
 
-    private static boolean isSafeResidentGround(ServerWorld world, BlockPos floor) {
+    static boolean isSafeResidentGround(ServerWorld world, BlockPos floor) {
         var state = world.getBlockState(floor);
         return state.isSolidBlock(world, floor) && !state.isOf(Blocks.CACTUS)
                 && !state.isOf(Blocks.MAGMA_BLOCK) && !state.isOf(Blocks.CAMPFIRE)
