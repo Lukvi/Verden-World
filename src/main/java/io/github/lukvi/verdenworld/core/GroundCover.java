@@ -61,10 +61,13 @@ public final class GroundCover {
                         : r < 0.405 ? mushroom(h) : null) : null;
             case VerdenTerrain.FOREST_KARTOFFEL:
             case VerdenTerrain.TAIGA:
-            case VerdenTerrain.SNOW_TAIGA:
                 return grass ? (r < 0.19 ? "minecraft:short_grass"
                         : r < 0.34 ? "minecraft:fern"
                         : r < 0.37 ? "minecraft:moss_carpet" : null) : snowOrSparse(c, r);
+            case VerdenTerrain.SNOW_TAIGA:
+                return grass ? (r < 0.14 ? "minecraft:snow"
+                        : r < 0.28 ? "minecraft:short_grass"
+                        : r < 0.38 ? "minecraft:fern" : null) : snowOrSparse(c, r);
             case VerdenTerrain.JUNGLE:
             case VerdenTerrain.SPARSE_JUNGLE:
                 return grass ? (r < 0.27 ? "minecraft:short_grass"
