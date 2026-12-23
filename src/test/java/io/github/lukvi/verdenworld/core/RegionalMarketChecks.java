@@ -9,15 +9,15 @@ public final class RegionalMarketChecks {
         var trade = RegionalMarket.snapshot("Flerin", 12, List.of(event(WorldEvent.Category.TRADE)));
         var weather = RegionalMarket.snapshot("Flerin", 12, List.of(event(WorldEvent.Category.WEATHER)));
         check(trade.get(0).stock() == normal.get(0).stock() + 8, "feira aumenta oferta de trigo");
-        check(trade.get(0).priceEmeralds() <= normal.get(0).priceEmeralds(), "feira reduz preço");
+        check(trade.get(0).priceMonters() <= normal.get(0).priceMonters(), "feira reduz preço");
         check(weather.get(0).stock() == Math.max(0, normal.get(0).stock() - 8), "mau tempo reduz estoque de trigo");
-        check(weather.get(0).priceEmeralds() > normal.get(0).priceEmeralds(), "mau tempo aumenta preço");
+        check(weather.get(0).priceMonters() > normal.get(0).priceMonters(), "mau tempo aumenta preço");
         check(normal.equals(RegionalMarket.snapshot("Flerin", 12, List.of())), "cotação é determinística no mesmo dia");
         var initial = normal.get(0);
-        check(RegionalMarket.withStock(initial, initial.stock() - 5).priceEmeralds()
-                == initial.priceEmeralds() + 1, "escassez causada por compras aumenta preço");
-        check(RegionalMarket.withStock(initial, initial.stock() + 5).priceEmeralds()
-                == Math.max(1, initial.priceEmeralds() - 1), "excesso causado por vendas reduz preço");
+        check(RegionalMarket.withStock(initial, initial.stock() - 5).priceMonters()
+                == initial.priceMonters() + 1, "escassez causada por compras aumenta preço");
+        check(RegionalMarket.withStock(initial, initial.stock() + 5).priceMonters()
+                == Math.max(1, initial.priceMonters() - 1), "excesso causado por vendas reduz preço");
         System.out.println("RegionalMarketChecks: OK");
     }
     private static WorldEvent event(WorldEvent.Category category) {
