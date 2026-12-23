@@ -33,6 +33,7 @@ import io.github.lukvi.verdenworld.item.VerdenFoodFactory;
 import io.github.lukvi.verdenworld.item.FishingBaitItem;
 import io.github.lukvi.verdenworld.item.HerbalBundleItem;
 import io.github.lukvi.verdenworld.item.RoughClothItem;
+import io.github.lukvi.verdenworld.item.HerbalTeaItem;
 import io.github.lukvi.verdenworld.item.DeployableUtilityItem;
 import io.github.lukvi.verdenworld.network.VerdenPanelPayload;
 import io.github.lukvi.verdenworld.network.VerdenCharacterSheetPayload;
@@ -126,7 +127,7 @@ public class VerdenWorldMod implements ModInitializer {
     public static final Item REPAIR_KIT = new io.github.lukvi.verdenworld.item.RepairKitItem(new Item.Settings().maxCount(16));
     public static final Item BLANK_PARCHMENT = new Item(new Item.Settings());
     public static final Item LAMP_OIL = new Item(new Item.Settings());
-    public static final Item HERB_TEA = VerdenFoodFactory.create(4, 0.6f);
+    public static final Item HERB_TEA = new HerbalTeaItem(new Item.Settings().maxCount(16));
     public static final Item FISH_CHOWDER = VerdenFoodFactory.create(8, 0.8f);
     public static final Item BERRY_PORRIDGE = VerdenFoodFactory.create(6, 0.7f);
     public static final Item TRAVELER_ROPE = new Item(new Item.Settings().maxCount(16));
