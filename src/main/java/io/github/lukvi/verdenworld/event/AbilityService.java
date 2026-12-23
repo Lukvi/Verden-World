@@ -173,6 +173,11 @@ public final class AbilityService {
                         net.minecraft.sound.SoundCategory.PLAYERS, 0.85F, 0.8F);
             }
             case "healing" -> {
+                if (!io.github.lukvi.verdenworld.core.AbilityEffectPolicy.canApplyHealing(
+                        player.getHealth(), player.getMaxHealth())) {
+                    player.sendMessage(Text.literal("Sua vida já está completa."), true);
+                    return false;
+                }
                 player.heal(6.0F);
                 world.spawnParticles(ParticleTypes.HEART, player.getX(), player.getBodyY(0.7),
                         player.getZ(), 8, 0.45, 0.5, 0.45, 0.02);
