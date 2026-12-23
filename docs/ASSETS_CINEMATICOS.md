@@ -121,3 +121,10 @@ Nenhum desses materiais precisa estar pronto para iniciar a prova técnica. O au
 - [ ] Prova visual em cliente e ajuste de proporções.
 
 O autor não precisa instalar ferramentas gráficas. A produção dos modelos, texturas e animações deve continuar diretamente nos arquivos JSON/PNG/OGG do repositório; Blockbench e Blender não fazem parte do fluxo obrigatório nem são dependências do projeto. O teste dentro do Minecraft será solicitado apenas quando houver build de teste.
+
+
+## Modelos 3D dos habitantes
+
+Os moradores usam a geometria cúbica própria de `VerdenResidentModel`, definida diretamente em Java com `ModelPartBuilder`; o renderer não instancia `PlayerEntityModel`. A textura é selecionada pelo `ResidentProfile`, usando PNGs próprios versionados em `textures/entity/residents/`. O mercador possui skin pixel art 64×64 dedicada e um gesto de atendimento discreto. Os testes de recursos verificam presença, integridade PNG, dimensão e ligação entre perfil, modelo e renderer.
+
+A geometria usa a API de partes do Minecraft apenas como base técnica. O modelo final, suas proporções, a seleção de textura e os movimentos são controlados pelo código do mod.
