@@ -43,7 +43,7 @@ public final class GroundCover {
         boolean grass = "minecraft:grass_block".equals(c.topBlock);
         switch (c.biomeClass) {
             case VerdenTerrain.PLAINS:
-                return grass ? (r < 0.29 ? "minecraft:short_grass" : r < 0.345 ? flower(h) : null) : null;
+                return grass ? (r < 0.29 ? "minecraft:short_grass" : r < 0.345 ? flower(h, c.biomeClass) : null) : null;
             case VerdenTerrain.MEADOW:
                 return grass ? (r < 0.34 ? "minecraft:short_grass" : r < 0.43 ? flower(h) : null) : null;
             case VerdenTerrain.FOREST_BROTTUS:
@@ -99,8 +99,19 @@ public final class GroundCover {
         return r < 0.26 ? "minecraft:snow" : null;
     }
 
-    private static String flower(long h) {
-        return FLOWERS[(int) ((h >>> 40) % FLOWERS.length)];
+    private static String flower(long h, int biome) {
+        // Paletas por bioma evitam que toda pradaria e floresta tenha exatamente as mesmas flores.
+        final String[] meadow = {"minecraft:oxeye_daisy", "minecraft:cornflower", "minecraft:allium",
+                "minecraft:pink_tulip", "minecraft:white_tulip", "minecraft:orange_tulip", "minecraft:red_tulip"};
+        final String[] brottus = {"minecraft:dandelion", "minecraft:poppy", "minecraft:azure_bluet",
+                "minecraft:oxeye_daisy", "minecraft:cornflower"};
+        final String[] gron = {"minecraft:oxeye_daisy", "minecraft:allium", "minecraft:azure_bluet",
+                "minecraft:white_tulip", "minecraft:pink_tulip"};
+        final String[] jungle = {"minecraft:blue_orchid", "minecraft:fern", "minecraft:azure_bluet"};
+        String[] palette = biome == VerdenTerrain.MEADOW ? meadow
+                : biome == VerdenTerrain.FOREST_GRON || biome == VerdenTerrain.FOREST_VERLAAF ? gron
+                : biome == VerdenTerrain.JUNGLE || biome == VerdenTerrain.SPARSE_JUNGLE ? jungle : brottus;
+        return palette[(int) ((h >>> 40) % palette.length)];
     }
 
     private static String mushroom(long h) {
