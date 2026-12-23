@@ -4,6 +4,7 @@ import io.github.lukvi.verdenworld.core.PlayerProgress;
 import io.github.lukvi.verdenworld.core.RpgCanon;
 import io.github.lukvi.verdenworld.core.SkillProgress;
 import io.github.lukvi.verdenworld.network.VerdenRequestPayload;
+import io.github.lukvi.verdenworld.network.MarketTradePayload;
 import io.github.lukvi.verdenworld.network.VerdenCharacterSheetOpenPayload;
 import java.util.Locale;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -87,6 +88,16 @@ public final class VerdenPanelScreen extends Screen {
     }
 
     public int currentTabIndex() { return activeTab.ordinal(); }
+
+    private static String itemIdForQuote(String label) {
+        return switch (label) {
+            case "Trigo" -> "minecraft:wheat";
+            case "Pão" -> "minecraft:bread";
+            case "Madeira" -> "minecraft:oak_log";
+            case "Peixe" -> "minecraft:cod";
+            default -> "";
+        };
+    }
 
     private static String field(String[] fields, int index, String fallback) {
         return index < fields.length && !fields[index].isBlank() ? fields[index] : fallback;
@@ -203,23 +214,26 @@ public final class VerdenPanelScreen extends Screen {
 
     private void renderWorld(DrawContext context, int mouseX, int mouseY) {
         heading(context, "Mundo", "Informações da sua jornada pelo continente.");
-        context.drawTextWithShadow(textRenderer, Text.literal("Região mais próxima"), left + 22, top + 112, 0xFFBFB39C);
+        context.drawTextWithShadow(textRenderer, Text.literal("Região mais próxima"), left + 22, top + 108, 0xFFBFB39C);
         context.drawTextWithShadow(textRenderer, Text.literal(nearestName + "  ·  " + nearestRegion),
-                left + 22, top + 126, 0xFFF0E5CE);
+                left + 22, top + 121, 0xFFF0E5CE);
         context.drawTextWithShadow(textRenderer,
                 Text.literal(String.format(Locale.ROOT, "Distância aproximada: %.1f km", nearestDistance)),
-                left + 22, top + 145, 0xFFD0C5B1);
-        drawAction(context, left + 22, top + 170, 112, 20, "Abrir atlas", mouseX, mouseY);
+                left + 22, top + 137, 0xFFD0C5B1);
+        drawAction(context, left + 22, top + 151, 112, 18, "Abrir atlas", mouseX, mouseY);
         context.drawTextWithShadow(textRenderer, Text.literal("Áreas descobertas: " + exploredAreas),
-                left + 150, top + 176, 0xFFD0C5B1);
-        context.drawTextWithShadow(textRenderer, Text.literal("Mercado regional · estoque / preço"),
-                left + 22, top + 188, 0xFFFFD98E);
+                left + 150, top + 156, 0xFFD0C5B1);
+        context.drawTextWithShadow(textRenderer, Text.literal("Mercado regional · comprar e vender 1 unidade"),
+                left + 22, top + 174, 0xFFFFD98E);
         for (int i = 0; i < Math.min(4, marketQuotes.length); i++) {
             String[] quote = marketQuotes[i].split("~", -1);
             if (quote.length < 3) continue;
-            String line = quote[0] + "  ·  " + quote[1] + " un.  ·  " + quote[2] + " esmeraldas";
-            context.drawTextWithShadow(textRenderer, Text.literal(textRenderer.trimToWidth(line, PANEL_W - 48)),
-                    left + 22, top + 200 + i * 10, 0xFFD0C5B1);
+            int y = top + 188 + i * 13;
+            String line = quote[0] + " · " + quote[1] + " un. · " + quote[2] + " esmeraldas";
+            context.drawTextWithShadow(textRenderer, Text.literal(textRenderer.trimToWidth(line, 205)),
+                    left + 22, y + 3, 0xFFD0C5B1);
+            drawAction(context, left + 250, y, 58, 12, "Comprar", mouseX, mouseY);
+            drawAction(context, left + 312, y, 54, 12, "Vender", mouseX, mouseY);
         }
     }
 
@@ -434,9 +448,25 @@ public final class VerdenPanelScreen extends Screen {
             return true;
         }
         if (activeTab == Tab.WORLD && mouseX >= left + 22 && mouseX <= left + 134
-                && mouseY >= top + 170 && mouseY <= top + 190) {
+                && mouseY >= top + 151 && mouseY <= top + 169) {
             if (client != null) client.setScreen(new VerdenMapScreen(this));
             return true;
+        }
+        if (activeTab == Tab.WORLD && mouseY >= top + 188 && mouseY <= top + 240) {
+            int index = (int) ((mouseY - top - 188) / 13);
+            if (index >= 0 && index < Math.min(4, marketQuotes.length)) {
+                String[] quote = marketQuotes[index].split("~", -1);
+                if (quote.length >= 3) {
+                    if (mouseX >= left + 250 && mouseX <= left + 308) {
+                        ClientPlayNetworking.send(new MarketTradePayload("buy", itemIdForQuote(quote[0])));
+                        return true;
+                    }
+                    if (mouseX >= left + 312 && mouseX <= left + 366) {
+                        ClientPlayNetworking.send(new MarketTradePayload("sell", itemIdForQuote(quote[0])));
+                        return true;
+                    }
+                }
+            }
         }
 
         if (activeTab == Tab.RPG) {
