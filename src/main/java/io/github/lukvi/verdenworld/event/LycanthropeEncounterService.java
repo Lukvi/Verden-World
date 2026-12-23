@@ -47,6 +47,7 @@ public final class LycanthropeEncounterService {
                 .toList();
         if (huntingGrounds.isEmpty()) return;
         for (ServerPlayerEntity player : world.getPlayers()) {
+            if (player.isSpectator()) continue;
             boolean nearCanonicalGround = huntingGrounds.stream().anyMatch(location ->
                     distanceSquared(player.getX(), player.getZ(), location.x, location.z)
                             <= (double) REGION_RADIUS * REGION_RADIUS);
@@ -72,6 +73,7 @@ public final class LycanthropeEncounterService {
             int z = player.getBlockZ() + offset[1];
             if (!world.getChunkManager().isChunkLoaded(x >> 4, z >> 4)) continue;
 
+            if (nearSettlement(terrain, x, z)) continue;
             var column = terrain.sample(x, z);
             boolean suitableBiome = "minecraft:swamp".equals(column.mcBiome)
                     || "minecraft:mangrove_swamp".equals(column.mcBiome)
@@ -86,7 +88,13 @@ public final class LycanthropeEncounterService {
             BlockPos head = feet.up();
             BlockPos floor = feet.down();
             if (!world.getBlockState(feet).isAir() || !world.getBlockState(head).isAir()) continue;
-            if (!world.getBlockState(floor).isSolidBlock(world, floor)) continue;
+            var floorState = world.getBlockState(floor);
+            if (!floorState.isSolidBlock(world, floor)
+                    || floorState.isOf(net.minecraft.block.Blocks.CACTUS)
+                    || floorState.isOf(net.minecraft.block.Blocks.MAGMA_BLOCK)
+                    || floorState.isOf(net.minecraft.block.Blocks.POINTED_DRIPSTONE)
+                    || floorState.isOf(net.minecraft.block.Blocks.CAMPFIRE)
+                    || floorState.isOf(net.minecraft.block.Blocks.SOUL_CAMPFIRE)) continue;
             if (!world.getFluidState(feet).isEmpty() || !world.getFluidState(head).isEmpty()) continue;
 
             VerdenLycanthropeEntity creature = VerdenWorldMod.LYCANTHROPE.create(world);
@@ -98,6 +106,14 @@ public final class LycanthropeEncounterService {
             }
             return;
         }
+    }
+
+    private static boolean nearSettlement(VerdenTerrain terrain, int x, int z) {
+        for (Location location : terrain.locations) {
+            if (location.pending || !location.isSettlement()) continue;
+            if (distanceSquared(x, z, location.x, location.z) < 96.0 * 96.0) return true;
+        }
+        return false;
     }
 
     private static double distanceSquared(double x1, double z1, double x2, double z2) {
