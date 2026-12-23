@@ -12,6 +12,15 @@ jobs:
       - name: Verificações do núcleo (sem Minecraft)
         run: ./tools/run_checks.sh
       - name: Build do mod
-        run: gradle build --no-daemon
+        shell: bash
+        run: |
+          set +e
+          gradle build --no-daemon 2>&1 | tee build.log
+          code=${PIPESTATUS[0]}
+          if [ $code -ne 0 ]; then
+            grep -A3 -E 'error:|What went wrong' build.log | head -80 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}' | sed 's/^/::error title=Erros do build::/'
+            echo
+          fi
+          exit $code
       - uses: actions/upload-artifact@v4
         with: { name: verden-world-jar, path: build/libs/*.jar }
