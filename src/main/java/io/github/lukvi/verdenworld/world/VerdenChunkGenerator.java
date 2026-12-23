@@ -1,5 +1,6 @@
 package io.github.lukvi.verdenworld.world;
 
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.github.lukvi.verdenworld.VerdenWorldMod;
@@ -7,12 +8,15 @@ import io.github.lukvi.verdenworld.core.Column;
 import io.github.lukvi.verdenworld.core.Location;
 import io.github.lukvi.verdenworld.core.Trees;
 import io.github.lukvi.verdenworld.core.VerdenTerrain;
+import io.github.lukvi.verdenworld.core.sim.Town;
+import io.github.lukvi.verdenworld.sim.SimData;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
+import net.minecraft.command.argument.BlockArgumentParser;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.util.Identifier;
@@ -23,6 +27,7 @@ import net.minecraft.util.math.random.ChunkRandom;
 import net.minecraft.util.math.random.RandomSeed;
 import net.minecraft.world.ChunkRegion;
 import net.minecraft.world.HeightLimitView;
+import net.minecraft.world.StructureWorldAccess;
 import net.minecraft.world.SpawnHelper;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.biome.Biome;
@@ -54,6 +59,34 @@ public class VerdenChunkGenerator extends ChunkGenerator {
 
     private BlockState state(String id) {
         return states.computeIfAbsent(id, k -> Registries.BLOCK.get(Identifier.of(k)).getDefaultState());
+    }
+
+    private Town flerin;
+
+    /** A cidade é calculada uma vez, na primeira região gerada. */
+    private synchronized Town flerin() {
+        if (flerin == null) {
+            VerdenTerrain t = VerdenWorldMod.terrain();
+            Location f = t.byId.get("flerin");
+            flerin = new Town("flerin", f.x, f.z, SimData.registry(), (x, z) -> t.sample(x, z).surface);
+        }
+        return flerin;
+    }
+
+    /** Depois da decoração vanilla, para que cactos e afins não invadam ruas e casas. */
+    @Override
+    public void generateFeatures(StructureWorldAccess world, Chunk chunk, StructureAccessor structureAccessor) {
+        super.generateFeatures(world, chunk, structureAccessor);
+        BlockPos.Mutable pos = new BlockPos.Mutable();
+        for (Town.Block b : flerin().chunk(chunk.getPos().x, chunk.getPos().z))
+            world.setBlockState(pos.set(b.x(), b.y(), b.z()), parsed(b.state()), 2);
+    }
+
+    private BlockState parsed(String spec) {
+        return states.computeIfAbsent(spec, k -> {
+            try { return BlockArgumentParser.block(Registries.BLOCK.getReadOnlyWrapper(), k, false).blockState(); }
+            catch (CommandSyntaxException e) { throw new IllegalStateException("Bloco inválido: " + k, e); }
+        });
     }
 
     /** Folhas geradas fora de ordem precisam de persistent=true, senão decaem no primeiro tick aleatório. */
