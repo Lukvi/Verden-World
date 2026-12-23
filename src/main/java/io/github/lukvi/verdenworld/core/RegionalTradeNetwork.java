@@ -19,7 +19,6 @@ public final class RegionalTradeNetwork {
 
     private static final int EXPORT_THRESHOLD = 24;
     private static final int IMPORT_THRESHOLD = 8;
-    private static final int MAX_SHIPMENT = 8;
     private static final List<Route> ROUTES = List.of(
             road("nagdaar", "geerd"),
             road("geerd", "hejury"),
@@ -96,7 +95,11 @@ public final class RegionalTradeNetwork {
                     continue;
                 }
                 int budget = remainingExport.getOrDefault(source, Map.of()).getOrDefault(item, 0);
-                int amount = Math.min(MAX_SHIPMENT, Math.min(budget, Math.max(0, (surplus - deficit) / 4)));
+                RegionalLogisticsCatalog.Mode logisticsMode = RegionalLogisticsCatalog.Mode.valueOf(route.mode().name());
+                int weightLimited = RegionalLogisticsCatalog.weightCapacity(logisticsMode)
+                        / RegionalLogisticsCatalog.unitWeight(item);
+                int amount = Math.min(RegionalLogisticsCatalog.shipmentCapacity(logisticsMode),
+                        Math.min(weightLimited, Math.min(budget, Math.max(0, (surplus - deficit) / 4))));
                 if (amount <= 0) continue;
                 shipments.add(new Shipment(source, destination, item, amount, route.mode()));
                 remainingExport.get(source).put(item, budget - amount);

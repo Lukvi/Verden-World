@@ -46,10 +46,10 @@ public final class RegionalProduction {
         produce(net, TRAVEL_STEW, cooks, 12);
 
         int dailyDemand = population == 0 ? 0 : Math.max(1, population / 120);
-        consume(net, BREAD, dailyDemand);
+        consume(net, BREAD, dailyDemand + (population == 0 ? 0 : RegionalLogisticsCatalog.marketDemand(BREAD) / 3));
         consume(net, WHEAT, dailyDemand / 3);
-        consume(net, CARROT, dailyDemand / 3);
-        consume(net, COD, dailyDemand / 4);
+        consume(net, CARROT, dailyDemand / 3 + (population == 0 ? 0 : RegionalLogisticsCatalog.marketDemand(CARROT) / 3));
+        consume(net, COD, dailyDemand / 4 + (population == 0 ? 0 : RegionalLogisticsCatalog.marketDemand(COD) / 3));
         consume(net, COOKED_CHICKEN, dailyDemand / 4);
         consume(net, TRAVEL_STEW, Math.max(0, merchants / 20));
         return Map.copyOf(net);

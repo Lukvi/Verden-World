@@ -18,6 +18,10 @@ A implementação foi conferida em `verden.txt` e `Prelúdio e Agouro.txt`:
 - Veículos são ativados perto dos jogadores, limitados por área e não forçam carregamento de chunks. Barcos só surgem em água já carregada.
 - A economia também possui remessas simuladas por dia: excedentes seguem por ligações terrestres, fluviais e marítimas entre os estoques persistentes dos assentamentos. Essas ligações representam a rede de carroças, pequenos veleiros e navios mercantes em escala regional.
 
+## Expansão de 100 novidades
+
+O catálogo `100_NOVIDADES_TRANSPORTE_COMERCIO_VIAGEM.md` adiciona dez grupos: cargas, estações rodoviárias, instalações portuárias, melhorias navais, melhorias de carruagem, contratos comerciais, acontecimentos de rota, bancas de mercado, funções de tripulação e serviços de passageiros. Os pesos, limites de remessa, assentos e procura de mercado já influenciam a simulação.
+
 ## Limites e fidelidade
 
 Os livros confirmam os tipos de transporte e alguns detalhes específicos descritos acima. Capacidades numéricas, inventários, frequência de aparecimento, comportamento autônomo, geometria exata, cores de todas as embarcações e rotas automáticas são decisões de gameplay, não fatos canônicos.

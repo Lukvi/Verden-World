@@ -27,6 +27,10 @@ A economia agora planeja remessas diárias entre assentamentos conectados:
 
 A rede inclui todos os assentamentos cadastrados, inclusive Flerin. As conexões e os volumes são **adaptações de gameplay**; não afirmam que os livros estabelecem cada estrada, porto intermediário, calendário de viagem ou quantidade comercial.
 
+## Catálogo de conteúdo
+
+A rede usa o catálogo de 100 novidades de transporte, comércio e viagem em `100_NOVIDADES_TRANSPORTE_COMERCIO_VIAGEM.md`. Pesos de carga, capacidade por modal, serviços de passageiros e procura das bancas são aplicados no cálculo das remessas e do consumo.
+
 ## Limites desta etapa
 
 As remessas são uma simulação econômica diária, não ainda uma carga física visível dentro de cada carruagem ou navio. As entidades de transporte continuam tendo modelos e movimento demonstrativo local. O próximo passo é sincronizar manifestos e porões dos veículos com as remessas, criar atracação/partida em portos e expor preços/estoques nos balcões do painel.

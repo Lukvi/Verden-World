@@ -2,6 +2,7 @@ package io.github.lukvi.verdenworld.event;
 
 import io.github.lukvi.verdenworld.VerdenWorldMod;
 import io.github.lukvi.verdenworld.core.RegionalProduction;
+import io.github.lukvi.verdenworld.core.TransportManifest;
 import io.github.lukvi.verdenworld.core.RegionalTradeNetwork;
 import io.github.lukvi.verdenworld.entity.ResidentPopulationCatalog;
 import io.github.lukvi.verdenworld.entity.ResidentPopulationCatalog.Entry;
@@ -50,7 +51,10 @@ public final class RegionalEconomyService {
         int shipments = 0;
         for (RegionalTradeNetwork.Shipment shipment
                 : RegionalTradeNetwork.planDailyShipments(state.snapshotAll())) {
-            shipments += state.transfer(shipment.from(), shipment.to(), shipment.itemId(), shipment.amount());
+            TransportManifest manifest = TransportManifest.load(shipment,
+                    state.stock(shipment.from(), shipment.itemId()));
+            if (manifest.isEmpty()) continue;
+            shipments += state.transfer(manifest.from(), manifest.to(), manifest.itemId(), manifest.quantity());
         }
         VerdenWorldMod.LOG.debug("Economia regional: {} assentamentos, {} unidades transportadas no dia {}",
                 ResidentPopulationCatalog.activeSettlementIds().size(), shipments, day);
