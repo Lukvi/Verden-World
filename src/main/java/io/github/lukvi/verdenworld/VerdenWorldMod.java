@@ -106,7 +106,7 @@ public class VerdenWorldMod implements ModInitializer {
     public static final Item EXPLOSIVE_DART = new Item(new Item.Settings().maxCount(16));
     /** Poção vermelha de cura leve descrita no encontro inicial de Trinity e Dan. */
     public static final Item HEALING_POTION = new VerdenHealingPotionItem(new Item.Settings().maxCount(16));
-    /** Ração militar carregada por Caesar durante a expedição. */
+    /** Poção Ferticilios citada nos livros; valores de cura são adaptação de gameplay. */
     public static final Item FERTICILIOS_POTION = new FerticiliosPotionItem(new Item.Settings().maxCount(16));
     /** Pó luminoso usado para iluminar a oficina secreta de Dan; item narrativo. */
     public static final Item FAIRY_DUST = new Item(new Item.Settings().maxCount(16));
@@ -119,6 +119,7 @@ public class VerdenWorldMod implements ModInitializer {
     public static final Item BINKY_SUMMON = new BinkySummonItem(new Item.Settings().maxCount(1));
     /** Coroa descrita no episódio do elfo; artefato narrativo, sem efeito inventado. */
     public static final Item VITALITY_DRAINING_CROWN = new Item(new Item.Settings().maxCount(1));
+    /** Ração militar carregada por Caesar durante a expedição. */
     public static final Item MILITARY_RATION = new Item(new Item.Settings().food(
             new net.minecraft.component.type.FoodComponent.Builder().nutrition(6)
                     .saturationModifier(0.6f).build()).maxCount(16));
