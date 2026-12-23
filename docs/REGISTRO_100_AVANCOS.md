@@ -1,0 +1,142 @@
+# Registro de avanços do Verden-World
+
+Este registro contabiliza entregas funcionais, recursos, integrações e verificações já presentes no branch. Os números separam partes verificáveis de sistemas maiores; não significam 113 commits independentes. Valores, receitas e comportamentos identificados como adaptação de gameplay não são apresentados como cânone dos livros.
+
+## Cozinha e comércio
+
+1. Receita de ensopado de viagem com carne bovina.
+2. Receita com bacalhau.
+3. Receita com frango.
+4. Receita com coelho.
+5. Receita com porco.
+6. Receita com carneiro.
+7. Receita com salmão.
+8. Receita vegetal com beterraba.
+9. Receita com peixe tropical.
+10. Segunda combinação vegetal com batata assada.
+11. Trigo disponível no mercado regional.
+12. Pão disponível no mercado regional.
+13. Madeira disponível no mercado regional.
+14. Bacalhau disponível no mercado regional.
+15. Ensopado de viagem disponível no mercado regional.
+16. Cenoura disponível no mercado regional.
+17. Frango assado disponível no mercado regional.
+18. Couro disponível no mercado regional.
+19. Caixote decorativo disponível no mercado regional.
+20. Paginação do mercado para consultar nove produtos sem comprimir as linhas.
+21. Pedido comunitário para repor cenouras.
+22. Pedido comunitário para preparar provisões de frango.
+23. Pedido comunitário por couro para reparos.
+24. Pedido comunitário por caixotes de transporte.
+
+## Construção e espaços públicos
+
+25. Novo bloco decorativo de caixote de madeira.
+26. Receita de fabricação com tábuas de qualquer madeira.
+27. Blockstate próprio do caixote.
+28. Modelo de bloco próprio.
+29. Modelo de item próprio.
+30. Tradução portuguesa do caixote.
+31. Tradução inglesa do caixote.
+32. Caixotes integrados às bancas de Flerin.
+33. Caixotes integrados às bancas de Jord.
+34. Caixotes integrados ao pátio logístico do Porto de Jord.
+35. Caixotes de suprimentos associados aos quadros comunitários.
+36. Caixote liberado como assento no perfil SitOnEverything do modpack.
+37. Quadro comunitário com forma de colisão correspondente ao modelo.
+38. Quadro comunitário configurado como não opaco.
+39. Altura de colocação dos quadros corrigida para apoiar os postes no solo.
+40. Quadros renderizados depois das estruturas principais para evitar sobrescrita.
+41. Posições de quadros ignoram localidades pendentes ou não resolvidas.
+
+## Cobertura das localidades e sociedade
+
+42. Classificação centralizada de localidades aptas a receber população.
+43. Capitais reconhecidas como assentamentos.
+44. Cidades-montanha reconhecidas.
+45. Vilas reconhecidas.
+46. Vilas-porto reconhecidas.
+47. Vilas militares reconhecidas.
+48. Ilhas-vila reconhecidas.
+49. Ilhas-cidade reconhecidas.
+50. Minas reconhecidas como locais de trabalhadores.
+51. Florestas deixam de receber população civil automaticamente.
+52. Torres e pontos de interesse isolados deixam de receber população civil automaticamente.
+53. Geração de habitantes usa a classificação compartilhada.
+54. Rotinas de habitantes usam a mesma classificação.
+55. Jogadores espectadores não provocam geração de residentes.
+56. Uma localidade não recebe duas passagens de população no mesmo tick por causa de jogadores próximos.
+57. Rotina de atividade/trabalho para figurantes genéricos.
+58. Rotina de convivência social.
+59. Rotina de visita a áreas de comércio.
+60. Rotina curta de deslocamento para viajantes.
+61. Rotina de pausa e descanso.
+62. Eventos comunitários aproximam habitantes de áreas públicas.
+63. Eventos comerciais influenciam a rotina dos habitantes.
+64. Eventos de viagem influenciam a rotina dos habitantes.
+65. Eventos de descoberta influenciam a rotina dos habitantes.
+66. Eventos de clima interrompem deslocamentos de figurantes.
+67. Rotinas só consultam localidades próximas de jogadores.
+68. Rotinas não forçam carregamento de chunks.
+69. Destinos verificam espaço livre para os pés.
+70. Destinos verificam espaço livre para a cabeça.
+71. Destinos verificam piso sólido e ausência de fluido.
+72. Habitantes podem olhar para blocos de armazenamento e bancadas durante visitas ao mercado.
+73. Viajantes receberam gestos ambientais próprios.
+
+## Fauna e encontros
+
+74. Cuidado de animais concede XP uma vez por animal, por jogador, por dia de Verden.
+75. O limite diário de cuidado usa os dados persistentes de cooldown.
+76. Entradas antigas de cooldown de cuidado são podadas quando expiram.
+77. Mineração concede XP somente quando o jogador usa uma picareta.
+78. Coleta reconhece o tag completo de flores, incluindo variedades além da classe básica.
+79. Fauna ambiente não usa plantações como piso de spawn.
+80. Jogadores espectadores não provocam novos spawns de fauna.
+81. Eventos regionais de clima suspendem novos grupos de fauna.
+82. A exclusão de fauna urbana considera apenas assentamentos, não qualquer ponto de interesse.
+83. Encontros de licantropos ignoram jogadores espectadores.
+84. Encontros de licantropos evitam o entorno de assentamentos.
+85. Encontros de licantropos evitam pisos perigosos, como magma, fogueiras e estalagmites.
+
+## Equipamentos, magia e combate
+
+86. Cilindro de pressão recebeu classe de item funcional.
+87. Cilindro cria impulso em área sobre entidades deslocáveis.
+88. Impulso do cilindro não causa dano nem destrói blocos.
+89. Cilindro consome uma unidade e tem recarga.
+90. Cilindro recebeu receita própria.
+91. Dardo explosivo recebeu classe de item funcional.
+92. Dardo causa dano direto em alvos vivos.
+93. Dardo causa dano menor em área próxima.
+94. Dardo empurra entidades deslocáveis não vivas.
+95. Dardo só quebra blocos dentro do limite de dureza definido.
+96. Dardo protege blocos com entidade/inventário.
+97. Dardo respeita a permissão de modificação do jogador.
+98. Dardo consome uma unidade e tem recarga.
+99. Dardo recebeu receita própria.
+100. Habilidade de raio recebeu feedback sonoro próprio.
+101. Habilidade de fogo recebeu feedback sonoro próprio.
+102. Habilidade de cura recebeu feedback sonoro próprio.
+
+## Qualidade e validação
+
+103. Testes do mercado cobrem os nove produtos.
+104. Testes verificam demanda comunitária por hortaliças.
+105. Testes verificam redução de oferta de peixe em eventos de clima.
+106. Testes verificam provisões em eventos de viagem.
+107. Testes verificam oferta de caixotes em eventos comerciais.
+108. Testes do núcleo cobrem a classificação de vilas, minas, cidades e pontos de interesse.
+109. Testes verificam cobertura de quadros comunitários em dezesseis localidades.
+110. Testes verificam a altura de apoio dos quadros no solo.
+111. O pipeline valida a sintaxe de todos os JSONs de recursos.
+112. O pipeline verifica as dez variações de receita do ensopado.
+113. O pipeline verifica assets e traduções dos novos objetos e equipamentos.
+114. O pipeline verifica o entrypoint de progressão e os mixins de pesca e fabricação.
+
+## Limites conhecidos
+
+- Os quadros e caixotes têm posições de geração configuradas; a validação automatizada verifica as posições e recursos, mas ainda falta inspeção visual em um cliente Minecraft real para confirmar o resultado em cada cidade.
+- O cilindro, o dardo, suas receitas, danos, recargas e efeitos são adaptações de gameplay inspiradas nos itens descritos nos livros.
+- Não foi criado um modelo visual novo para o Leviatã nesta rodada; a criatura continua dependendo de implementação artística e comportamental própria.
+- O build do mod foi aprovado no commit de código `47f43d204e1c03fecee94082f87b2d119577fc39`; as alterações posteriores a esse commit neste registro são documentais.
