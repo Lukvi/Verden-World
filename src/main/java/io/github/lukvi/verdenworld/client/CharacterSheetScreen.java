@@ -119,13 +119,46 @@ public final class CharacterSheetScreen extends Screen {
 
     private void drawWrapped(DrawContext context, String value, int x, int y, int maxWidth,
                              int maxLines, int lineHeight, int color) {
-        String remaining = value == null ? "" : value.trim();
-        for (int line = 0; line < maxLines && !remaining.isEmpty(); line++) {
-            String fitted = textRenderer.trimToWidth(remaining, maxWidth);
-            if (fitted.isEmpty()) break;
-            context.drawTextWithShadow(textRenderer, Text.literal(fitted), x, y + line * lineHeight, color);
-            remaining = remaining.substring(fitted.length()).stripLeading();
+        String source = value == null ? "" : value.trim().replaceAll("\\s+", " ");
+        if (source.isEmpty() || maxLines <= 0) return;
+
+        List<String> lines = new ArrayList<>();
+        StringBuilder line = new StringBuilder();
+        for (String word : source.split(" ")) {
+            String candidate = line.isEmpty() ? word : line + " " + word;
+            if (textRenderer.getWidth(candidate) <= maxWidth) {
+                line.setLength(0);
+                line.append(candidate);
+                continue;
+            }
+            if (!line.isEmpty()) {
+                lines.add(line.toString());
+                line.setLength(0);
+            }
+            String remaining = word;
+            while (!remaining.isEmpty() && textRenderer.getWidth(remaining) > maxWidth) {
+                String part = textRenderer.trimToWidth(remaining, maxWidth);
+                if (part.isEmpty()) break;
+                lines.add(part);
+                remaining = remaining.substring(part.length());
+                if (lines.size() >= maxLines) break;
+            }
+            if (lines.size() >= maxLines) break;
+            line.append(remaining);
         }
+        if (!line.isEmpty() && lines.size() < maxLines) lines.add(line.toString());
+
+        boolean truncated = lines.size() >= maxLines
+                && !source.equals(String.join(" ", lines).replaceAll("\\s+", " ").trim());
+        if (truncated && !lines.isEmpty()) {
+            int last = lines.size() - 1;
+            String visible = lines.get(last);
+            while (!visible.isEmpty() && textRenderer.getWidth(visible + "…") > maxWidth)
+                visible = visible.substring(0, visible.length() - 1);
+            lines.set(last, visible + "…");
+        }
+        for (int i = 0; i < lines.size(); i++)
+            context.drawTextWithShadow(textRenderer, Text.literal(lines.get(i)), x, y + i * lineHeight, color);
     }
 
     private void row(DrawContext context, String label, String value, int y) {
