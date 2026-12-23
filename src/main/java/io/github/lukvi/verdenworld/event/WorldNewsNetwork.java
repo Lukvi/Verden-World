@@ -21,18 +21,24 @@ public final class WorldNewsNetwork {
 
     private record RegionCenter(double x, double z, boolean coastal) { }
 
+    private static String normalize(String value) {
+        return value == null ? "" : value.trim().toLowerCase(Locale.ROOT);
+    }
+
     public static List<WorldNewsDelivery> dispatch(WorldEvent event, List<Location> locations, long departureDay) {
         if (event == null || locations == null || departureDay < 1) throw new IllegalArgumentException("Dados de viagem inválidos");
         Map<String, double[]> sums = new HashMap<>();
         Map<String, Boolean> coastal = new HashMap<>();
         Map<String, Integer> counts = new HashMap<>();
         for (Location location : locations) {
-            String region = location.region.trim().toLowerCase(Locale.ROOT);
+            if (location == null || location.region == null || location.region.isBlank()) continue;
+            String region = normalize(location.region);
             double[] sum = sums.computeIfAbsent(region, ignored -> new double[2]);
             sum[0] += location.x;
             sum[1] += location.z;
             counts.merge(region, 1, Integer::sum);
-            if (location.kind.contains("porto") || location.kind.contains("ilha"))
+            String kind = normalize(location.kind);
+            if (kind.contains("porto") || kind.contains("ilha"))
                 coastal.put(region, true);
         }
         Map<String, RegionCenter> centers = new HashMap<>();
@@ -41,7 +47,8 @@ public final class WorldNewsNetwork {
             centers.put(region, new RegionCenter(sum[0] / count, sum[1] / count, coastal.getOrDefault(region, false)));
         });
 
-        String origin = event.regionId().toLowerCase(Locale.ROOT);
+        String origin = normalize(event.regionId());
+        if (origin.isBlank()) return List.of();
         RegionCenter from = centers.get(origin);
         if (from == null) return List.of();
         List<WorldNewsDelivery> deliveries = new ArrayList<>();
