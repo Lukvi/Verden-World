@@ -46,7 +46,7 @@ Implementado:
 - catálogo de dez habilidades sem classe obrigatória;
 - curva de níveis, XP parcial e limite no nível 10;
 - persistência por UUID no estado salvo do Overworld;
-- XP por colher plantações maduras, cortar troncos, minerar blocos, coletar folhas/flores, alimentar animais, conhecer aldeões, explorar áreas novas, fabricar itens e produzir alimentos;
+- XP por colher plantações maduras, cortar troncos, minerar blocos, coletar folhas/flores, alimentar animais, conhecer aldeões, explorar áreas novas, pescar, fabricar itens e produzir alimentos;
 - exploração registrada em células de 64 × 64 blocos, com cada área recompensada uma única vez por jogador;
 - primeiro encontro com cada aldeão registrado por UUID, sem repetir recompensa ao conversar várias vezes com a mesma pessoa;
 - fabricação de itens por jogadores desenvolve Artesanato; obtenção de itens com componente de alimento por fabricação/smelt desenvolve Culinária;
@@ -63,12 +63,13 @@ Valores atuais de XP por ação:
 - primeiro encontro com cada aldeão: 8 XP em Socialização;
 - descobrir uma nova área de 64 × 64 blocos: 5 XP em Exploração;
 - fabricar item não alimentício: 2 XP em Artesanato por resultado fabricado;
-- produzir alimento por crafting ou smelting: 3 XP em Culinária por resultado produzido.
+- produzir alimento por crafting ou smelting: 3 XP em Culinária por resultado produzido;
+- recolher uma pescaria com itens: 4 XP em Pesca.
 
 Ações realizadas no Criativo não concedem XP. O progresso, as áreas descobertas e os primeiros encontros ficam salvos por jogador no estado persistente do mundo.
 
 Ainda por implementar:
-- XP por pesca;
+- balanceamento dos valores após testes prolongados no jogo;
 - interface própria de habilidades;
 - profissões opcionais, ferramentas especializadas, receitas e vantagens;
 - balanceamento dos valores após testes prolongados no jogo.
