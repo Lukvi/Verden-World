@@ -98,7 +98,14 @@ public final class IntersectionStructures {
         }
         put(o, x - 4, b + 1, z + 2, "minecraft:barrel", ax, az, bx, bz);
         put(o, x + 4, b + 1, z + 2, "minecraft:barrel", ax, az, bx, bz);
-        put(o, x, b + 1, z + 2, "minecraft:oak_boat", ax, az, bx, bz);
+        // Pequena canoa cenográfica construída com blocos válidos (barcos vanilla são entidades, não blocos).
+        put(o, x, b + 1, z + 5, "minecraft:spruce_slab", ax, az, bx, bz);
+        for (int dz = 2; dz <= 4; dz++) {
+            put(o, x - 1, b + 1, z + dz, "minecraft:spruce_slab", ax, az, bx, bz);
+            put(o, x + 1, b + 1, z + dz, "minecraft:spruce_slab", ax, az, bx, bz);
+        }
+        put(o, x, b + 1, z + 2, "minecraft:spruce_slab", ax, az, bx, bz);
+        put(o, x, b + 2, z + 3, "minecraft:oak_fence", ax, az, bx, bz);
     }
 
     private static void put(Trees.Sink o, int x, int y, int z, String id, int ax, int az, int bx, int bz) {
