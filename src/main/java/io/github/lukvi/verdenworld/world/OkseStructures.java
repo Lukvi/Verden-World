@@ -34,8 +34,8 @@ public final class OkseStructures {
     private static void streets(VerdenTerrain t, int cx, int cz, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
         // Ruas principais em paralelepípedos, com pequenas variações e bordas de pedra.
         for (int k = -2; k <= 2; k++) {
-            int z = cz + k * 42;
-            for (int x = Math.max(minX, cx - HALF); x <= Math.min(maxX, cx + HALF); x++) {
+            int z = cz + k * 34;
+            for (int x = Math.max(minX, cx - 165); x <= Math.min(maxX, cx + 165); x++) {
                 Column c = t.sample(x, z);
                 if (c.sea || c.hasWater() || c.beach) continue;
                 String block = Math.floorMod(x + k * 13, 9) == 0 ? "minecraft:mossy_cobblestone" : "minecraft:cobblestone";
@@ -43,8 +43,8 @@ public final class OkseStructures {
             }
         }
         for (int k = -2; k <= 2; k++) {
-            int x = cx + k * 46;
-            for (int z = Math.max(minZ, cz - HALF); z <= Math.min(maxZ, cz + HALF); z++) {
+            int x = cx + k * 36;
+            for (int z = Math.max(minZ, cz - 165); z <= Math.min(maxZ, cz + 165); z++) {
                 Column c = t.sample(x, z);
                 if (c.sea || c.hasWater() || c.beach) continue;
                 put(out, x, c.surface, z, Math.floorMod(z + k * 17, 11) == 0
@@ -58,10 +58,10 @@ public final class OkseStructures {
         for (int gx = -2; gx <= 2; gx++) for (int gz = -2; gz <= 2; gz++) {
             int h = mix(gx, gz);
             if (Math.floorMod(h, 5) == 0) continue; // espaços abertos entre as casas
-            int x = cx + gx * 76 + Math.floorMod(h, 17) - 8;
-            int z = cz + gz * 76 + Math.floorMod(h >>> 5, 17) - 8;
-            int w = 11 + Math.floorMod(h >>> 9, 5);
-            int d = 10 + Math.floorMod(h >>> 13, 5);
+            int x = cx + gx * 58 + Math.floorMod(h, 13) - 6;
+            int z = cz + gz * 58 + Math.floorMod(h >>> 5, 13) - 6;
+            int w = 9 + Math.floorMod(h >>> 9, 5);
+            int d = 8 + Math.floorMod(h >>> 13, 5);
             house(t, x, z, w, d, h, minX, minZ, maxX, maxZ, out);
             index++;
         }
@@ -102,8 +102,8 @@ public final class OkseStructures {
         for (int gx = -2; gx <= 2; gx++) for (int gz = -2; gz <= 2; gz++) {
             int h = mix(gx + 41, gz - 13);
             if (Math.floorMod(h, 3) == 0) continue;
-            int x = cx + gx * 76 + Math.floorMod(h >>> 7, 21) - 10;
-            int z = cz + gz * 76 + Math.floorMod(h >>> 12, 21) - 10;
+            int x = cx + gx * 58 + Math.floorMod(h >>> 7, 17) - 8;
+            int z = cz + gz * 58 + Math.floorMod(h >>> 12, 17) - 8;
             Column c = t.sample(x, z);
             if (c.sea || c.hasWater() || c.beach || c.flat > 0.9) continue;
             for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) {
@@ -128,7 +128,7 @@ public final class OkseStructures {
     private static void waterfront(VerdenTerrain t, int cx, int cz, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
         // Procura água próxima em quatro direções; não presume qual lado da vila é a costa.
         int bestX = 0, bestZ = 0, best = Integer.MAX_VALUE;
-        for (int r = 80; r <= 420; r += 20) for (int[] dir : new int[][]{{1,0},{-1,0},{0,1},{0,-1}}) {
+        for (int r = 80; r <= 320; r += 20) for (int[] dir : new int[][]{{1,0},{-1,0},{0,1},{0,-1}}) {
             int x = cx + dir[0] * r, z = cz + dir[1] * r;
             Column c = t.sample(x, z);
             if ((c.sea || c.hasWater()) && r < best) { best = r; bestX = x; bestZ = z; }
@@ -228,11 +228,11 @@ public final class OkseStructures {
 
     /** Armazéns baixos de madeira para representar a circulação de mercadorias do porto. */
     private static void warehouses(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
-        int[][] sites={{190,90},{-190,95},{190,-95}};
+        int[][] sites={{138,66},{-138,68},{138,-68}};
         for(int i=0;i<sites.length;i++) {
             int x=cx+sites[i][0],z=cz+sites[i][1];
             Column col=t.sample(x,z); if(col.sea||col.hasWater()||col.beach) continue;
-            int w=23+(i%2)*4,d=17,base=col.surface+1,x0=x-w/2,x1=x0+w-1,z0=z-d/2,z1=z0+d-1;
+            int w=17+(i%2)*4,d=13,base=col.surface+1,x0=x-w/2,x1=x0+w-1,z0=z-d/2,z1=z0+d-1;
             String wall=i==0?"minecraft:oak_planks":"minecraft:spruce_planks";
             for(int px=Math.max(minX,x0);px<=Math.min(maxX,x1);px++)
                 for(int pz=Math.max(minZ,z0);pz<=Math.min(maxZ,z1);pz++) {
@@ -256,7 +256,7 @@ public final class OkseStructures {
 
     /** Pórticos floridos sobre algumas ruas: a identidade de Okse não fica restrita aos jardins privados. */
     private static void flowerArches(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
-        int[][] gates={{-92,-84},{92,-84},{-92,84},{92,84},{0,-168},{0,168}};
+        int[][] gates={{-70,-62},{70,-62},{-70,62},{70,62},{0,-118},{0,118}};
         for(int[] g:gates) {
             int x=cx+g[0],z=cz+g[1]; Column col=t.sample(x,z);
             if(col.sea||col.hasWater()||col.beach) continue;
@@ -275,9 +275,9 @@ public final class OkseStructures {
 
     /** Carroças paradas no pátio de carga; modelos estáticos, não entidades móveis. */
     private static void cartYard(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
-        Column col=t.sample(cx+112,cz+12);
+        Column col=t.sample(cx+80,cz+8);
         if(col.sea||col.hasWater()||col.beach) return;
-        int[][] carts={{112,12},{132,28},{-120,18}};
+        int[][] carts={{80,8},{94,20},{-84,13}};
         for(int[] p:carts) {
             int x=cx+p[0],z=cz+p[1]; Column c=t.sample(x,z);
             if(c.sea||c.hasWater()||c.beach) continue;
