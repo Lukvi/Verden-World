@@ -40,6 +40,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.LinkedHashSet;
 import java.util.Set;
 import java.util.UUID;
 
@@ -271,6 +272,8 @@ public final class ResidentTransportService {
                                          TransportCatalog.Kind kind, TransportItinerary.Itinerary itinerary,
                                          VerdenResidentEntity passenger) {
         if (itinerary == null || vehicle.getCommandTags().contains("verden_journey_no_route")) return 0L;
+        TransportJourneyState journeyState = TransportJourneyState.get(world);
+        if (!journeyState.canSchedule()) return 0L;
         Map<String, Integer> cargo = new HashMap<>();
         if (vehicle instanceof ChestBoatEntity chestBoat) {
             for (int slot = 0; slot < chestBoat.size(); slot++) {
@@ -290,7 +293,7 @@ public final class ResidentTransportService {
         for (Entity rider : vehicle.getPassengerList()) {
             if (rider instanceof VerdenResidentEntity resident) passengerProfiles.add(resident.getProfileId());
         }
-        long id = TransportJourneyState.get(world).schedule(kind.name(), origin.settlementId(),
+        long id = journeyState.schedule(kind.name(), origin.settlementId(),
                 itinerary.destination(), departureDay, arrivalDay,
                 List.copyOf(passengerProfiles), cargo);
         if (id > 0) {
@@ -299,6 +302,12 @@ public final class ResidentTransportService {
             if (passenger != null) {
                 passenger.addCommandTag("verden_journey_id_" + id);
                 passenger.addCommandTag("verden_journey_origin_passenger");
+            }
+            for (Entity rider : vehicle.getPassengerList()) {
+                if (rider instanceof VerdenResidentEntity resident) {
+                    resident.addCommandTag("verden_journey_id_" + id);
+                    resident.addCommandTag("verden_journey_origin_passenger");
+                }
             }
             setJourneyStatus(vehicle, "in_transit");
         }
