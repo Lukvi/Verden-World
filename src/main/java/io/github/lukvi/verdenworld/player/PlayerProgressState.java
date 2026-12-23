@@ -160,14 +160,9 @@ public final class PlayerProgressState extends PersistentState {
         int updated = MarketStockPolicy.adjust(
                 marketStocks.getOrDefault(key, MarketStockPolicy.initial(initialStock)), delta);
         marketStocks.put(key, updated);
-        if (marketStocks.size() > 4096) {
-            long oldestDay = Math.max(0L, day - 3L);
-            marketStocks.keySet().removeIf(savedKey -> {
-                int split = savedKey.lastIndexOf('|');
-                if (split < 0) return true;
-                try { return Long.parseLong(savedKey.substring(split + 1)) < oldestDay; }
-                catch (NumberFormatException ignored) { return true; }
-            });
+        if (marketStocks.size() > MarketStockPolicy.MAX_ENTRIES) {
+            marketStocks.keySet().removeIf(savedKey ->
+                    MarketStockPolicy.shouldPruneEntry(savedKey, day, MarketStockPolicy.RETAINED_DAYS));
         }
         markDirty();
         return updated;
@@ -457,8 +452,9 @@ public final class PlayerProgressState extends PersistentState {
         }
         NbtCompound savedMarketStocks = nbt.getCompound("market_stocks");
         for (String key : savedMarketStocks.getKeys()) {
+            if (state.marketStocks.size() >= MarketStockPolicy.MAX_ENTRIES) break;
             int stock = savedMarketStocks.getInt(key);
-            if (stock >= 0 && stock <= 100000) state.marketStocks.put(key, stock);
+            if (MarketStockPolicy.isValidSavedEntry(key, stock)) state.marketStocks.put(key, stock);
         }
         NbtCompound savedPlayers = nbt.getCompound("players");
         for (String playerKey : savedPlayers.getKeys()) {
