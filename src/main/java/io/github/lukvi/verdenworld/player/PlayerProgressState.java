@@ -23,6 +23,7 @@ public final class PlayerProgressState extends PersistentState {
     private final Map<UUID, PlayerProgress> players = new HashMap<>();
     private final Map<UUID, ExplorationProgress> exploration = new HashMap<>();
     private final Map<UUID, Set<UUID>> knownVillagers = new HashMap<>();
+    private final Map<UUID, Set<String>> completedRequests = new HashMap<>();
 
     public static PlayerProgressState get(ServerWorld world) {
         ServerWorld overworld = world.getServer().getOverworld();
@@ -37,7 +38,6 @@ public final class PlayerProgressState extends PersistentState {
         return exploration.getOrDefault(playerId, ExplorationProgress.empty());
     }
 
-    /** Registra uma área nova; retorna true apenas na primeira descoberta. */
     public boolean discoverArea(UUID playerId, int blockX, int blockZ) {
         ExplorationProgress before = exploration(playerId);
         ExplorationProgress after = before.discovering(blockX, blockZ);
@@ -47,7 +47,6 @@ public final class PlayerProgressState extends PersistentState {
         return true;
     }
 
-    /** Registra o primeiro contato com um aldeão específico para este jogador. */
     public boolean meetVillager(UUID playerId, UUID villagerId) {
         Set<UUID> contacts = knownVillagers.computeIfAbsent(playerId, ignored -> new HashSet<>());
         if (!contacts.add(villagerId)) return false;
@@ -57,6 +56,17 @@ public final class PlayerProgressState extends PersistentState {
 
     public int knownVillagerCount(UUID playerId) {
         return knownVillagers.getOrDefault(playerId, Set.of()).size();
+    }
+
+    public boolean isRequestCompleted(UUID playerId, String requestId) {
+        return completedRequests.getOrDefault(playerId, Set.of()).contains(requestId);
+    }
+
+    public boolean completeRequest(UUID playerId, String requestId) {
+        Set<String> completed = completedRequests.computeIfAbsent(playerId, ignored -> new HashSet<>());
+        if (!completed.add(requestId)) return false;
+        markDirty();
+        return true;
     }
 
     public SkillProgress earn(UUID playerId, PlayerProgress.Skill skill, long amount) {
@@ -114,6 +124,21 @@ public final class PlayerProgressState extends PersistentState {
                 // UUID de jogador inválido.
             }
         }
+
+        NbtCompound savedRequests = nbt.getCompound("completed_requests");
+        for (String playerKey : savedRequests.getKeys()) {
+            try {
+                UUID playerId = UUID.fromString(playerKey);
+                NbtCompound requests = savedRequests.getCompound(playerKey);
+                Set<String> completed = new HashSet<>();
+                for (String requestId : requests.getKeys()) {
+                    if (requests.getBoolean(requestId)) completed.add(requestId);
+                }
+                state.completedRequests.put(playerId, completed);
+            } catch (IllegalArgumentException ignored) {
+                // UUID de jogador inválido.
+            }
+        }
         return state;
     }
 
@@ -141,6 +166,14 @@ public final class PlayerProgressState extends PersistentState {
             savedContacts.put(playerId.toString(), villagers);
         });
         nbt.put("known_villagers", savedContacts);
+
+        NbtCompound savedRequests = new NbtCompound();
+        completedRequests.forEach((playerId, completed) -> {
+            NbtCompound requests = new NbtCompound();
+            completed.forEach(requestId -> requests.putBoolean(requestId, true));
+            savedRequests.put(playerId.toString(), requests);
+        });
+        nbt.put("completed_requests", savedRequests);
         return nbt;
     }
 }
