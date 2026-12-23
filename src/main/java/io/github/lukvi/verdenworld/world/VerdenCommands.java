@@ -148,8 +148,19 @@ public final class VerdenCommands {
                         .append(saved.firstLocationDiscoveryDay(player.getUuid(), lastDiscovery.id));
             }
         }
+        data.append(';');
+        boolean firstJourneyEntry = true;
+        for (String locationId : journey) {
+            Location discovered = terrain.byId.get(locationId);
+            if (discovered == null) continue;
+            if (!firstJourneyEntry) data.append('|');
+            String safeName = discovered.name.replace(';', ' ').replace('|', ' ').replace('~', ' ');
+            data.append(safeName).append('~')
+                    .append(saved.firstLocationDiscoveryDay(player.getUuid(), discovered.id));
+            firstJourneyEntry = false;
+        }
         ServerPlayNetworking.send(player, new VerdenPanelPayload(data.toString(),
-                Math.max(0, Math.min(6, initialTab))));
+                Math.max(0, Math.min(7, initialTab))));
     }
 
     private static int teleport(ServerCommandSource source, String id) {
