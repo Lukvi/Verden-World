@@ -39,11 +39,14 @@ As coordenadas são uma adaptação de gameplay, não fatos canônicos. A planta
 
 ## O que esta primeira versão constrói
 
-- Um perímetro provisório de muralhas e um portão oeste.
-- Uma praça central provisória, barracas, ruas e casas de adobe reinterpretadas.
-- Um zigurate escalonado e uma Câmara de assembleia simplificada.
-- Reservatórios de água e vegetação desértica.
-- Os cinco distritos agora têm zonas próprias e tratamentos distintos. A composição ainda é uma primeira interpretação: Lóros recebe casas menores e mais densas; Khemi, construções residenciais e hospedarias maiores; Djar, templo e torre; Akhen, concentração de lojas e barracas; e o Distrito Real, os edifícios monumentais.
+- Muralhas e portões oeste/norte, associados aos acessos de Yettus e Djar.
+- **Lóros:** casas menores, mais próximas e parte delas com segundo pavimento, para criar uma silhueta residencial apertada.
+- **Khemi:** casas maiores e duas construções de hospedagem/taverna como marcos do bairro.
+- **Djar:** Templo de Hórus-Rei, torre alta, praça pavimentada, escadaria cerimonial e uma igreja decaísta.
+- **Akhen:** núcleo comercial com lojas e barracas em torno de uma praça de mercado.
+- **Distrito Real:** zigurate escalonado, Câmara de assembleia e quatro jardins com palmeiras estilizadas, espelhos d'água, bancos e obeliscos.
+- Ruas de arenito conectando os setores, casas de adobe reinterpretadas, mosaicos, reservatórios e pátios.
+- Os cinco distritos têm zonas próprias. A planta, as distâncias internas e a arquitetura detalhada continuam sendo uma primeira interpretação de gameplay.
 
 ## Pontos que exigem cuidado antes de considerar Flerin fiel
 
@@ -53,7 +56,7 @@ As coordenadas são uma adaptação de gameplay, não fatos canônicos. A planta
 
 ## Separação entre cânone e adaptação
 
-Os elementos arquitetônicos e materiais gerais acima vêm das descrições dos livros. O Minecraft não possui blocos de adobe idênticos ao material descrito; tijolos de lama, lama compactada e arenito são uma tradução visual de gameplay.
+Os elementos arquitetônicos e materiais gerais acima vêm das descrições dos livros. O Minecraft não possui blocos de adobe idênticos ao material descrito; tijolos de lama, lama compactada e arenito são uma tradução visual de gameplay. A forma das palmeiras dos jardins, a posição dos espelhos d'água, o desenho dos obeliscos, os telhados e a distribuição de cada lote são decisões visuais provisórias, não descrições literais do cânone.
 
 Os livros não fornecem coordenadas precisas para cada construção nem uma planta completa da cidade. Por isso, o posicionamento relativo do zigurate, da Câmara, da praça, das ruas, do portão e das casas é uma **composição provisória de gameplay**, ancorada na coordenada canônica de Flerin já existente no mapa. Não deve ser confundida com uma planta oficial do reino.
 
