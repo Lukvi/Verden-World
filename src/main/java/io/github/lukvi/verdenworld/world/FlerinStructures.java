@@ -202,10 +202,34 @@ public final class FlerinStructures {
             for (int z = Math.max(minZ, cz - halfZ); z <= Math.min(maxZ, cz + halfZ); z++) {
                 boolean edge = x == cx - halfX || x == cx + halfX || z == cz - halfZ || z == cz + halfZ;
                 put(out, x, base, z, "minecraft:cut_sandstone", minX, minZ, maxX, maxZ);
-                if (edge) for (int y = base + 1; y <= base + 9; y++)
-                    put(out, x, y, z, y == base + 9 ? "minecraft:chiseled_sandstone" : "minecraft:mud_bricks", minX, minZ, maxX, maxZ);
+                if (edge) for (int y = base + 1; y <= base + 9; y++) {
+                    boolean entrance = z == cz + halfZ && Math.abs(x - cx) <= 3 && y <= base + 4;
+                    if (!entrance) {
+                        String wall = y == base + 9 ? "minecraft:chiseled_sandstone"
+                                : y == base + 1 ? "minecraft:cut_sandstone" : "minecraft:smooth_sandstone";
+                        put(out, x, y, z, wall, minX, minZ, maxX, maxZ);
+                    }
+                }
             }
         }
+        // Portas de madeira entalhada, reforçadas com ferragens, sob um arco com relevo real.
+        put(out, cx - 1, base + 1, cz + halfZ,
+                "minecraft:dark_oak_door[facing=north,half=lower,hinge=left,open=false,powered=false]", minX, minZ, maxX, maxZ);
+        put(out, cx - 1, base + 2, cz + halfZ,
+                "minecraft:dark_oak_door[facing=north,half=upper,hinge=left,open=false,powered=false]", minX, minZ, maxX, maxZ);
+        put(out, cx, base + 1, cz + halfZ,
+                "minecraft:dark_oak_door[facing=north,half=lower,hinge=right,open=false,powered=false]", minX, minZ, maxX, maxZ);
+        put(out, cx, base + 2, cz + halfZ,
+                "minecraft:dark_oak_door[facing=north,half=upper,hinge=right,open=false,powered=false]", minX, minZ, maxX, maxZ);
+        for (int x : new int[]{cx - 3, cx + 2}) for (int y = base + 1; y <= base + 4; y++)
+            put(out, x, y, cz + halfZ, "minecraft:iron_bars", minX, minZ, maxX, maxZ);
+        for (int x = cx - 4; x <= cx + 3; x++)
+            put(out, x, base + 5, cz + halfZ + 1, "minecraft:cut_sandstone", minX, minZ, maxX, maxZ);
+        for (int y = base + 1; y <= base + 5; y++) {
+            put(out, cx - 4, y, cz + halfZ + 1, "minecraft:chiseled_sandstone", minX, minZ, maxX, maxZ);
+            put(out, cx + 3, y, cz + halfZ + 1, "minecraft:chiseled_sandstone", minX, minZ, maxX, maxZ);
+        }
+        put(out, cx, base + 6, cz + halfZ + 1, "minecraft:chiseled_sandstone", minX, minZ, maxX, maxZ);
         // Colunas quadrangulares de arenito esculpido, com base e faixas de relevo; sem ordem clássica importada.
         for (int x : new int[]{cx - 25, cx - 13, cx + 13, cx + 25}) {
             for (int z : new int[]{cz - 16, cz + 16}) carvedColumn(x, z, base, minX, minZ, maxX, maxZ, out);
