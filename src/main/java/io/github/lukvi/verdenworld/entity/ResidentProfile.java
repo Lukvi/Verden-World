@@ -97,7 +97,7 @@ public record ResidentProfile(
 
     /** Comerciante genérico de mercado; papel de gameplay, não profissão ou personagem canônico. */
     public static final ResidentProfile MARKET_VENDOR = new ResidentProfile(
-            "market_vendor", "Mercador", VerdenWorldMod.id("textures/entity/residents/local.png"),
+            "market_vendor", "Mercador", VerdenWorldMod.id("textures/entity/residents/market_vendor.png"),
             "Comércio local", "Atencioso e prático", "Mercadorias disponíveis na região",
             "Apresenta os produtos do mercado e orienta o visitante ao painel comercial.",
             "Saudações! As bancas da cidade estão abertas. Posso mostrar os produtos disponíveis na região.",
