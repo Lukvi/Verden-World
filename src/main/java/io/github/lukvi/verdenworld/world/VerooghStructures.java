@@ -27,16 +27,17 @@ public final class VerooghStructures {
         civicFountain(t, city.x + 112, city.z + 12, minX, minZ, maxX, maxZ, out);
         palace(t, palaceX, palaceZ, minX, minZ, maxX, maxZ, out);
 
-        for (int gx = -3; gx <= 3; gx++) for (int gz = -3; gz <= 3; gz++) {
-            if (gx == 0 && gz == -1) continue;
+        // Quarteirões residenciais e comerciais ocupam a cidade para além do palácio.
+        // A malha é mais densa que a versão inicial, mas mantém intervalos para ruas e pátios.
+        for (int gx = -5; gx <= 5; gx++) for (int gz = -4; gz <= 4; gz++) {
             int hash = mix(gx * 37 + 11, gz * 53 - 7);
-            int x = city.x + gx * 74 + Math.floorMod(hash, 15) - 7;
-            int z = city.z + gz * 68 + Math.floorMod(hash >>> 5, 15) - 7;
+            int x = city.x + gx * 52 + Math.floorMod(hash, 11) - 5;
+            int z = city.z + gz * 48 + Math.floorMod(hash >>> 5, 11) - 5;
             if (Math.abs(x - palaceX) < 85 && Math.abs(z - palaceZ) < 70) continue;
             if (Math.abs(x - (city.x - 105)) < 48 && Math.abs(z - (city.z + 90)) < 42) continue;
             if (Math.abs(x - (city.x + 112)) < 24 && Math.abs(z - (city.z + 12)) < 24) continue;
-            building(t, x, z, 13 + Math.floorMod(hash >>> 9, 7),
-                    11 + Math.floorMod(hash >>> 15, 6), 9 + Math.floorMod(hash >>> 21, 7),
+            building(t, x, z, 18 + Math.floorMod(hash >>> 9, 7),
+                    15 + Math.floorMod(hash >>> 15, 7), 9 + Math.floorMod(hash >>> 21, 7),
                     hash, minX, minZ, maxX, maxZ, out);
         }
     }
