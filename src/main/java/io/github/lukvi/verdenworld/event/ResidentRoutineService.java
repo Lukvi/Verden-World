@@ -3,6 +3,7 @@ package io.github.lukvi.verdenworld.event;
 import io.github.lukvi.verdenworld.core.DailyRoutine;
 import io.github.lukvi.verdenworld.core.Location;
 import io.github.lukvi.verdenworld.core.VerdenCalendar;
+import io.github.lukvi.verdenworld.core.WorkshopProductionPolicy;
 import io.github.lukvi.verdenworld.core.WalkableTargetResolver;
 import io.github.lukvi.verdenworld.core.RoutineDestinationResolver;
 import io.github.lukvi.verdenworld.core.ResidentHomePolicy;
@@ -498,14 +499,14 @@ public final class ResidentRoutineService {
     }
 
     private static boolean isWorkstationFor(String profile, net.minecraft.block.BlockState state) {
-        return switch (profile) {
-            case "amalia" -> state.isOf(Blocks.SMOKER) || state.isOf(Blocks.FURNACE)
-                    || state.isOf(Blocks.BLAST_FURNACE);
-            case "tomas" -> state.isOf(Blocks.COMPOSTER);
-            case "ivo" -> state.isOf(Blocks.CRAFTING_TABLE) || state.isOf(Blocks.STONECUTTER)
-                    || state.isOf(Blocks.LOOM);
-            default -> false;
-        };
+        String stationId = state.isOf(Blocks.FURNACE) ? "minecraft:furnace"
+                : state.isOf(Blocks.SMOKER) ? "minecraft:smoker"
+                : state.isOf(Blocks.BLAST_FURNACE) ? "minecraft:blast_furnace"
+                : state.isOf(Blocks.COMPOSTER) ? "minecraft:composter"
+                : state.isOf(Blocks.CRAFTING_TABLE) ? "minecraft:crafting_table"
+                : state.isOf(Blocks.STONECUTTER) ? "minecraft:stonecutter"
+                : state.isOf(Blocks.LOOM) ? "minecraft:loom" : null;
+        return WorkshopProductionPolicy.supportsWorkstation(profile, stationId);
     }
 
     /**
