@@ -4,6 +4,7 @@ import io.github.lukvi.verdenworld.VerdenWorldMod;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import io.github.lukvi.verdenworld.core.DailyRoutine;
+import io.github.lukvi.verdenworld.core.CommunityEventCalendar;
 import io.github.lukvi.verdenworld.core.Location;
 import io.github.lukvi.verdenworld.core.ResidentWorkCatalog;
 import io.github.lukvi.verdenworld.core.HouseholdActivityCatalog;
@@ -15,6 +16,7 @@ import io.github.lukvi.verdenworld.entity.VerdenResidentEntity;
 import io.github.lukvi.verdenworld.world.VerdenChunkGenerator;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.text.Text;
 import net.minecraft.util.Hand;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.util.math.BlockPos;
@@ -55,16 +57,21 @@ public final class ResidentRoutineService {
 
     private static void tick(ServerWorld world) {
         if (world.getTime()%100L!=0L || !(world.getChunkManager().getChunkGenerator() instanceof VerdenChunkGenerator)) return;
-        int minute=(int)((world.getTimeOfDay()%24000L)*1440L/24000L);
-        tickDistributedResidents(world, minute);
+        long day = Math.max(0L, world.getTime() / 24_000L);
+        long dayTick = Math.floorMod(world.getTimeOfDay(), 24_000L);
+        int minute=(int)(dayTick*1440L/24_000L);
+        tickDistributedResidents(world, minute, day, dayTick);
         tickFlerinDemoResidents(world, minute);
     }
 
-    private static void tickDistributedResidents(ServerWorld world,int minute) {
+    private static void tickDistributedResidents(ServerWorld world,int minute,long day,long dayTick) {
         int phase=minute<360?0:minute<720?1:minute<900?2:minute<1140?3:4;
         for (String id:ResidentPopulationCatalog.activeSettlementIds()) {
             Location town=VerdenWorldMod.terrain().byId.get(id);
             if (town==null || town.pending) continue;
+            CommunityEventCalendar.Event communityEvent = CommunityEventCalendar.forDay(id, day);
+            boolean eventActive = communityEvent.activeAt(dayTick);
+            if (communityEvent.startsAt(dayTick)) announceEvent(world, town, id, communityEvent);
             int radius=ResidentPopulationCatalog.settlementRadius(id)+48;
             Box area=new Box(town.x-radius,world.getBottomY(),town.z-radius,town.x+radius,world.getTopY(),town.z+radius);
             for (VerdenResidentEntity resident:world.getEntitiesByType(VerdenWorldMod.RESIDENT,area,VerdenResidentEntity::isAlive)) {
@@ -72,9 +79,26 @@ public final class ResidentRoutineService {
                 Entry entry=ENTRY_BY_ID.get(resident.getProfileId());
                 if (entry==null || !entry.settlementId().equals(id)) continue;
                 WorkActivity activity=ResidentWorkCatalog.activityFor(resident.getResidentProfile().occupation(),phase);
-                if (phase == 4) {
-                    moveToHousehold(world, resident, town, world.getTimeOfDay() / 24000L);
+                if (eventActive) {
+                    WorkActivity gathering = new WorkActivity(resident.getResidentProfile().occupation(), phase,
+                            communityEvent.activity(), communityEvent.destination(), 0, 0, true);
+                    moveToActivity(world,resident,entry,town,gathering);
+                } else if (phase == 4) {
+                    moveToHousehold(world, resident, town, day);
                 } else if (activity!=null) moveToActivity(world,resident,entry,town,activity);
+            }
+        }
+    }
+
+    private static void announceEvent(ServerWorld world, Location town, String settlementId,
+                                      CommunityEventCalendar.Event event) {
+        int radius = Math.max(96, ResidentPopulationCatalog.settlementRadius(settlementId) + 48);
+        double radiusSquared = (double) radius * radius;
+        Text announcement = Text.literal("§6[" + town.name + "] " + event.title() + "§r: "
+                + event.description());
+        for (var player : world.getPlayers()) {
+            if (player.squaredDistanceTo(town.x + 0.5, player.getY(), town.z + 0.5) <= radiusSquared) {
+                player.sendMessage(announcement, false);
             }
         }
     }
