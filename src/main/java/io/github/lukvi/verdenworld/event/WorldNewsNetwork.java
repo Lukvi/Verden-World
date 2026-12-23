@@ -53,7 +53,8 @@ public final class WorldNewsNetwork {
         Map<String, Boolean> coastal = new HashMap<>();
         Map<String, Integer> counts = new HashMap<>();
         for (Location location : locations) {
-            if (location == null || location.region == null || location.region.isBlank()) continue;
+            if (location == null || location.pending || location.region == null || location.region.isBlank()
+                    || !Double.isFinite(location.x) || !Double.isFinite(location.z)) continue;
             String region = normalize(location.region);
             double[] sum = sums.computeIfAbsent(region, ignored -> new double[2]);
             sum[0] += location.x;

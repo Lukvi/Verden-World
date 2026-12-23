@@ -9,7 +9,9 @@ public final class WorldNewsNetworkChecks {
         List<Location> locations = List.of(
                 new Location("north", "North", "capital", "North", 0, 0, 0, 0, "CANON", false),
                 new Location("south", "South", "vila", "South", 70_000, 0, 0, 0, "CANON", false),
-                new Location("island_port", "Island Port", "ILHA-PORTO", " Island ", 0, 70_000, 0, 0, "CANON", false)
+                new Location("island_port", "Island Port", "ILHA-PORTO", " Island ", 0, 70_000, 0, 0, "CANON", false),
+                // Localidades pendentes não devem distorcer distâncias nem rotas ativas.
+                new Location("planned_north", "Planned North", "vila", "North", 1_000_000, 1_000_000, 0, 0, "CANON", true)
         );
         WorldEvent event = new WorldEvent("market_notice", "Mercado aberto", "Aviso de teste",
                 " NORTH ", WorldEvent.Category.TRADE, WorldEvent.Origin.GAMEPLAY_ADAPTATION,
