@@ -26,20 +26,27 @@ public final class SettlementRoadStructures {
             String road = roadBlock(location);
             int x0 = Math.max(minX, location.x - radius), x1 = Math.min(maxX, location.x + radius);
             int z0 = Math.max(minZ, location.z - radius), z1 = Math.min(maxZ, location.z + radius);
+            int sidewalkWidth = location.isCapital() ? 2 : 1;
+            String sidewalk = location.isCapital() ? "minecraft:stone_bricks"
+                    : "cidade-montanha".equals(location.kind) ? "minecraft:stone"
+                    : "minecraft:gravel";
             for (int x = x0; x <= x1; x++) for (int z = z0; z <= z1; z++) {
                 int dx = x - location.x, dz = z - location.z;
-                boolean avenue = nearLane(dx, spacing, halfWidth) || nearLane(dz, spacing, halfWidth);
-                if (!avenue) continue;
+                int laneX = laneDistance(dx, spacing), laneZ = laneDistance(dz, spacing);
+                boolean avenue = laneX <= halfWidth || laneZ <= halfWidth;
+                boolean footpath = (laneX > halfWidth && laneX <= halfWidth + sidewalkWidth && laneZ <= halfWidth)
+                        || (laneZ > halfWidth && laneZ <= halfWidth + sidewalkWidth && laneX <= halfWidth);
+                if (!avenue && !footpath) continue;
                 terrain.sample(x, z, column);
                 if (column.sea || column.hasWater() || column.river || column.lake || column.beach) continue;
-                out.set(x, column.surface + 1, z, road);
+                out.set(x, column.surface + 1, z, avenue ? road : sidewalk);
             }
         }
     }
 
-    private static boolean nearLane(int offset, int spacing, int halfWidth) {
+    private static int laneDistance(int offset, int spacing) {
         int distance = Math.floorMod(offset + spacing / 2, spacing) - spacing / 2;
-        return Math.abs(distance) <= halfWidth;
+        return Math.abs(distance);
     }
 
     private static String roadBlock(Location location) {
