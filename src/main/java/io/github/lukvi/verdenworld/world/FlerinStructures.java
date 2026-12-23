@@ -152,14 +152,13 @@ public final class FlerinStructures {
                             boolean relief = dy == 2 && ((x == cx - r || x == cx + r)
                                     ? Math.floorMod(z - cz, 14) == 0 : Math.floorMod(x - cx, 14) == 0);
                             String wall = dy == 0 || dy == 4 ? "minecraft:cut_sandstone" : "minecraft:mud_bricks";
-                            if (dy == 2 && corner) wall = "minecraft:gold_block";
-                            else if (relief) wall = "minecraft:chiseled_sandstone";
+                            if (relief || (dy == 2 && corner)) wall = "minecraft:chiseled_sandstone";
                             put(out, x, y + dy, z, wall, minX, minZ, maxX, maxZ);
                         }
                     }
                 }
                 // Cada terraço recebe um piso contínuo, sustentando o nível superior.
-                put(out, x, y + 4, z, edge ? "minecraft:cut_sandstone" : "minecraft:smooth_sandstone", minX, minZ, maxX, maxZ);
+                put(out, x, y + 4, z, edge ? "minecraft:cut_sandstone" : "minecraft:packed_mud", minX, minZ, maxX, maxZ);
                 if (level == 0 && (x == cx - r + 1 || x == cx + r - 1 || z == cz - r + 1 || z == cz + r - 1))
                     put(out, x, y + 4, z, "minecraft:chiseled_sandstone", minX, minZ, maxX, maxZ);
             }
@@ -792,7 +791,7 @@ public final class FlerinStructures {
         int x0 = cx - width / 2, x1 = x0 + width - 1, z0 = cz - depth / 2, z1 = z0 + depth - 1;
         for (int x = Math.max(minX, x0); x <= Math.min(maxX, x1); x++) {
             for (int z = Math.max(minZ, z0); z <= Math.min(maxZ, z1); z++) {
-                put(out, x, base, z, "minecraft:smooth_sandstone", minX, minZ, maxX, maxZ);
+                put(out, x, base, z, "minecraft:packed_mud", minX, minZ, maxX, maxZ);
                 boolean edge = x == x0 || x == x1 || z == z0 || z == z1;
                 if (edge) for (int dy = 1; dy <= wallHeight - 1; dy++) {
                     boolean door = z == z1 && x == cx && dy <= 2;
@@ -850,8 +849,9 @@ public final class FlerinStructures {
                 default -> put(out, cx, base + 1, front, "minecraft:fletching_table", minX, minZ, maxX, maxZ);
             }
         }
-        int cisternY = base + wallHeight + ((style == 0 && (hash & 1) == 0) ? 6 : 0);
-        put(out, cx + width / 2 - 2, cisternY, cz - depth / 2 + 2, "minecraft:water_cauldron[level=3]", minX, minZ, maxX, maxZ);
+        // Vasos de recolha de água ficam no pátio, junto às paredes, não como ornamento aleatório no telhado.
+        put(out, cx + width / 2 - 2, base + 1, cz - depth / 2 - 2, "minecraft:water_cauldron[level=3]", minX, minZ, maxX, maxZ);
+        put(out, cx - width / 2 + 2, base + 1, cz - depth / 2 - 2, "minecraft:decorated_pot", minX, minZ, maxX, maxZ);
         // Pátio seco com vegetação adaptada ao deserto.
         int yardX = cx + width / 2 + 2, yardZ = cz + depth / 2;
         Column yard = t.sample(yardX, yardZ);
