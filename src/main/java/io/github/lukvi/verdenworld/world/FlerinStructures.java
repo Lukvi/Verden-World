@@ -432,7 +432,7 @@ public final class FlerinStructures {
                 for (int dy = 1; dy <= 3; dy++) put(out, x0 + dx, y + dy, z0 + dz, "minecraft:oak_fence", minX, minZ, maxX, maxZ);
             // Balcão, armazenamento e água para os comerciantes.
             for (int dx = -2; dx <= 2; dx++) put(out, x0 + dx, y + 1, z0 + 2, "minecraft:barrel", minX, minZ, maxX, maxZ);
-            put(out, x0, y + 1, z0 - 2, "minecraft:water_cauldron", minX, minZ, maxX, maxZ);
+            put(out, x0, y + 1, z0 - 2, "minecraft:water_cauldron[level=3]", minX, minZ, maxX, maxZ);
             put(out, x0 + 2, y + 1, z0 - 2, "minecraft:composter", minX, minZ, maxX, maxZ);
             put(out, x0, y + 3, z0, "minecraft:lantern[hanging=true]", minX, minZ, maxX, maxZ);
         }
@@ -566,7 +566,7 @@ public final class FlerinStructures {
             put(out, cx + width / 2 - 1, base + 1, cz + depth / 2 + 1, "minecraft:crafting_table", minX, minZ, maxX, maxZ);
         }
         int cisternY = base + wallHeight + ((style == 0 && (hash & 1) == 0) ? 6 : 0);
-        put(out, cx + width / 2 - 2, cisternY, cz - depth / 2 + 2, "minecraft:water_cauldron", minX, minZ, maxX, maxZ);
+        put(out, cx + width / 2 - 2, cisternY, cz - depth / 2 + 2, "minecraft:water_cauldron[level=3]", minX, minZ, maxX, maxZ);
         // Pátio seco com vegetação adaptada ao deserto.
         int yardX = cx + width / 2 + 2, yardZ = cz + depth / 2;
         Column yard = t.sample(yardX, yardZ);
