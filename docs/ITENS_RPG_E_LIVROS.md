@@ -34,7 +34,9 @@ O item **Grimório de Verden** já pode ser fabricado com livro, fragmento de am
 - O servidor valida ficha, habilidade disponível, experiência e aprendizado; o custo só é pago quando o aprendizado é confirmado.
 - As habilidades ainda precisam ser equipadas em um dos quatro espaços para serem usadas.
 - A receita é uma adaptação de crafting do Minecraft, não uma receita canônica dos livros.
-- O estudo por páginas consumíveis já existe para Raio de Luz e Bola de Fogo; a distribuição dessas páginas em baús, estruturas e recompensas ainda será configurada. Categorias de domínio e economia de Mønters continuam como próximas etapas.
+- O estudo por páginas consumíveis já existe para Raio de Luz e Bola de Fogo. Cada página tem ícone próprio e só é consumida após a validação no servidor. A distribuição em baús, estruturas e recompensas ainda será configurada.
+- O Grimório possui um **Caderno de Descobertas** persistente: registra as habilidades assimiladas e identifica se vieram de uma página ou do estudo convencional. O registro acompanha o jogador entre sessões.
+- Categorias de domínio e economia de Mønters continuam como próximas etapas.
 
 ## Criação de personagem e ficha
 
