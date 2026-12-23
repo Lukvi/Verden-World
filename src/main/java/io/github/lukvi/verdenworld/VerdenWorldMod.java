@@ -3,6 +3,8 @@ package io.github.lukvi.verdenworld;
 import io.github.lukvi.verdenworld.core.Location;
 import io.github.lukvi.verdenworld.core.VerdenTerrain;
 import io.github.lukvi.verdenworld.event.CommunityRequestService;
+import io.github.lukvi.verdenworld.event.ResidentSpawnService;
+import io.github.lukvi.verdenworld.entity.VerdenResidentEntity;
 import io.github.lukvi.verdenworld.item.VerdenCalendarItem;
 import io.github.lukvi.verdenworld.item.VerdenMapItem;
 import io.github.lukvi.verdenworld.entity.VerdenCargoCartEntity;
@@ -55,6 +57,10 @@ public class VerdenWorldMod implements ModInitializer {
             .create(VerdenCargoCartEntity::new, SpawnGroup.MISC)
             .dimensions(1.8F, 0.8F).maxTrackingRange(10).trackingTickInterval(3)
             .build("verden_world:cargo_cart");
+    public static final EntityType<VerdenResidentEntity> RESIDENT = EntityType.Builder
+            .create(VerdenResidentEntity::new, SpawnGroup.CREATURE)
+            .dimensions(0.6F, 1.95F).maxTrackingRange(48).trackingTickInterval(2)
+            .build("verden_world:resident");
     private static VerdenTerrain terrain;
 
     public static synchronized VerdenTerrain terrain() {
@@ -76,6 +82,7 @@ public class VerdenWorldMod implements ModInitializer {
         Registry.register(Registries.ITEM_GROUP, id("verden"), VERDEN_GROUP);
         Registry.register(Registries.ITEM, id("cargo_cart"), CARGO_CART);
         Registry.register(Registries.ENTITY_TYPE, id("cargo_cart"), CARGO_CART_ENTITY);
+        Registry.register(Registries.ENTITY_TYPE, id("resident"), RESIDENT);
         PayloadTypeRegistry.playS2C().register(VerdenPanelPayload.ID, VerdenPanelPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(VerdenRequestPayload.ID, VerdenRequestPayload.CODEC);
         CommunityRequestService.register();
@@ -104,6 +111,7 @@ public class VerdenWorldMod implements ModInitializer {
             }
             int y = terrain().sample(flerin.x, flerin.z).surface + 2;
             world.setSpawnPos(new BlockPos(flerin.x, y, flerin.z), 0.0f);
+            ResidentSpawnService.spawnInitialResidents(world, flerin);
             LOG.info("Spawn de Verden definido em Flerin ({}, {}, {})", flerin.x, y, flerin.z);
         });
         LOG.info("Verden-World carregado: {} localidades, escala 1:1", terrain().locations.size());
