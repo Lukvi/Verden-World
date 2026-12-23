@@ -1,0 +1,144 @@
+# Mapa de cobertura — Verden-World
+
+Atualizado em 2026-12-23. Este documento mede a amplitude do mod, não a qualidade final de cada sistema. A classificação considera o código e a documentação da branch `feature/verden-panel-events`; não substitui testes dentro do Minecraft.
+
+## Legenda
+
+- **Base presente** — já existe uma implementação utilizável ou uma fundação técnica concreta.
+- **Parcial** — há uma primeira funcionalidade, mas falta uma parte importante para entregar a experiência pretendida.
+- **Inicial** — há protótipo, conteúdo isolado ou documentação, ainda sem sistema jogável abrangente.
+- **Pendente** — não há implementação funcional suficiente para considerar a área coberta.
+- **Validação pendente** — o código existe, mas precisa ser observado e testado no cliente Minecraft.
+
+## Visão geral
+
+| Área | Cobertura atual | Estado | Principal lacuna |
+|---|---|---|---|
+| Geografia e mundo | Terreno determinístico, biomas, rios, lagos e 58 localidades | Base presente; validação pendente | Inspeção visual, transições, escala e correções cartográficas |
+| Habitantes e relações | Moradores nomeados e genéricos, viajantes, conversas, afinidade, ajuda e atenção social | Parcial | Vida autônoma mais ampla, atividades variadas e persistência/simulação distante |
+| Natureza e ecossistemas | Vegetação por bioma e fauna vanilla regional com limite de população | Parcial | Comportamentos animais, cadeias ecológicas e conferência da fauna canônica |
+| Construções e localidades | Composições iniciais de várias cidades e vilas, além de alguns espaços públicos | Parcial; validação pendente | Interiores funcionais, serviços e inspeção visual de cada localidade |
+| Exploração e viagens | Atlas, bússola de localidades, encontros de viajantes e acampamento simples | Parcial | Estradas reconhecíveis, placas direcionais, transporte e circulação física entre regiões |
+| Acontecimentos e missões | Calendário, avisos regionais, notícias em trânsito e pedidos comunitários | Parcial | Eventos espontâneos do mundo, consequências e variedade de atividades |
+| Sociedade e segurança | Relações individuais, alguns espaços de guarda e contexto regional | Inicial | Patrulhas, leis, facções, reputação e conflitos sistêmicos |
+| Magia e conhecimento | Referências de RPG no painel e algumas criaturas/efeitos especiais | Inicial | Sistema mágico jogável, aprendizado, fontes, custos e conteúdo fiel às obras |
+| Itens e equipamentos | Mønter, calendário, bússola, quadro de avisos e antídoto experimental | Parcial | Catálogo canônico, identidade visual própria e variedade de equipamentos |
+| Moradia e vida cotidiana | Casas geradas, rotinas iniciais, habilidades cozy e pedidos | Inicial | Comprar/alugar/construir moradia, mobiliar, cozinhar e atividades cotidianas |
+| Interface e progressão | Painel central `/verden`, abas de vida, mundo, pessoa, pedidos, cozinha e RPG | Parcial | Completar telas pendentes, feedback e integração de sistemas |
+
+## Diagnóstico por área
+
+### 1. Geografia e mundo — base presente
+
+**Já existe:** gerador próprio, relevo, biomas, hidrografia, localidades posicionadas, geração determinística e ferramentas de inspeção cartográfica.
+
+**Falta:** validar no cliente Minecraft a escala, as transições, a leitura das regiões e a qualidade visual. Algumas posições e rios continuam explicitamente pendentes ou hipotéticos.
+
+**Próxima entrega pequena:** roteiro de inspeção por região, com capturas e registro de problemas sem alterar coordenadas canônicas por conveniência.
+
+### 2. Habitantes e relações — parcial
+
+**Já existe:** Amália, Tomás e Ivo como perfis originais de gameplay; população genérica gradual; conversas contextuais; afinidade; marcos de diálogo; ajuda com pão; atenção social entre habitantes; viajantes genéricos; rotinas iniciais em Flerin.
+
+**Falta:** mais variedade de ações observáveis, interação com objetos/estabelecimentos, simulação simplificada fora de alcance e integração consistente com moradia e trabalho. Os perfis originais não devem ser confundidos com personagens dos livros.
+
+**Próxima entrega pequena:** não ampliar agora a árvore de diálogos. Primeiro dar aos habitantes uma atividade cotidiana observável além de caminhar e conversar, sem atribuir profissões ou costumes canônicos sem fonte.
+
+### 3. Natureza e ecossistemas — parcial
+
+**Já existe:** vegetação determinística por bioma, cobertura de solo, formações naturais, plantas aquáticas e população limitada de animais vanilla.
+
+**Falta:** comportamentos básicos (pastar, fugir, procurar abrigo, descansar), interação simples com o ambiente e revisão das espécies contra as descrições canônicas disponíveis.
+
+**Próxima entrega pequena:** implementar um comportamento natural simples para uma espécie já presente, testar custo e persistência e só então replicar o padrão onde fizer sentido.
+
+### 4. Construções e localidades — parcial
+
+**Já existe:** composições iniciais de Flerin, Veroogh, Jord, Nagdaar, Montainezz, Rodi, Hjam, Hyjnottir, Villaes e outras localidades com diferentes níveis de detalhe; alguns quadros de avisos e espaços públicos.
+
+**Falta:** interiores acessíveis e úteis, serviços que funcionem, identidade visual própria para localidades ainda pendentes e inspeção visual real. Suttbahr continua sem arquitetura específica por falta de fonte suficiente.
+
+**Próxima entrega pequena:** escolher um único edifício já documentado e torná-lo utilizável por dentro, sem inventar instituições ou serviços para preencher espaço.
+
+### 5. Exploração e viagens — parcial
+
+**Já existe:** Atlas, bússola que aponta para localidades mapeadas, viajantes ocasionais e pequenos acampamentos de estrada.
+
+**Falta:** estradas legíveis e conectadas, placas direcionais customizáveis, transporte funcional e viajantes/caravanas/navios que se desloquem fisicamente. A notícia em trânsito ainda é uma simulação temporal, não uma caravana visível.
+
+**Próxima entrega pequena:** criar um primeiro trecho de estrada de teste com sinalização funcional e bonita, sem declarar que o traçado é canônico.
+
+### 6. Acontecimentos e missões — parcial
+
+**Já existe:** calendário persistente, avisos administrativos regionais, notícias com prazo de chegada, pedidos permanentes e pedidos situacionais ligados a avisos/eventos.
+
+**Falta:** acontecimentos espontâneos e autônomos, variedade de consequências, participação de NPCs e atividades que não dependam de um operador publicar um aviso.
+
+**Próxima entrega pequena:** um acontecimento ambiental simples, de curta duração e claramente marcado como adaptação de gameplay, com resposta opcional do jogador.
+
+### 7. Sociedade e segurança — inicial
+
+**Já existe:** relações sociais individuais, contexto de algumas localidades, estruturas de guarda/barracas em composições específicas e entidades hostis pontuais.
+
+**Falta:** patrulhas, resposta a ameaças, reputação local, regras de acesso, facções e relações entre localidades. Não criar leis, hierarquias ou facções como cânone sem referência.
+
+**Próxima entrega pequena:** uma patrulha funcional e localizada em um lugar cuja presença de guardas seja sustentada pelas fontes, começando por comportamento simples e sem sistema político inventado.
+
+### 8. Magia e conhecimento — inicial
+
+**Já existe:** conteúdo de referência de classes/subclasses do RPG no painel e efeitos/entidades especiais isolados.
+
+**Falta:** um sistema mágico próprio jogável, aprendizagem, fontes de conhecimento, limites, custos, progressão e integração com itens. As regras devem vir dos livros/Tomo; lacunas precisam ser perguntadas ao autor ou marcadas como adaptação.
+
+**Próxima entrega pequena:** inventariar os elementos mágicos efetivamente documentados nas fontes do projeto antes de programar novas habilidades.
+
+### 9. Itens e equipamentos — parcial
+
+**Já existe:** Mønter, calendário, bússola, quadro de avisos, antídoto experimental e itens usados em pedidos/mercados.
+
+**Falta:** catálogo amplo de itens dos livros, texturas próprias, equipamentos com identidade e receitas fiéis. A moeda ainda usa textura provisória.
+
+**Próxima entrega pequena:** produzir a arte própria do Mønter com o “M” dourado, sem abrir uma nova leva de itens antes de organizar o catálogo canônico.
+
+### 10. Moradia e vida cotidiana — inicial
+
+**Já existe:** casas geradas, algumas rotinas de moradores, habilidades de atividade e pedidos comunitários; o jogador continua livre e sem propriedade/profissão inicial.
+
+**Falta:** sistema de moradia do jogador, decoração colocável com função, cozinha utilizável, necessidades leves e atividades cotidianas que deem propósito aos interiores.
+
+**Próxima entrega pequena:** tornar um espaço doméstico simples funcional como protótipo, sem impor residência inicial ao jogador.
+
+### 11. Interface e progressão — parcial
+
+**Já existe:** painel central único `/verden`, calendário, mundo, pessoa, pedidos, habilidades e referência de RPG.
+
+**Falta:** completar a aba Cozinha, concluir telas de criação/identidade que forem realmente necessárias sem contrariar a liberdade do personagem, e integrar novos sistemas ao painel em vez de criar comandos paralelos.
+
+**Próxima entrega pequena:** preencher uma função concreta da aba Cozinha quando houver uma receita/ciclo culinário mínimo implementado.
+
+## Método de desenvolvimento equilibrado
+
+A partir desta auditoria, o trabalho deve acontecer em ciclos curtos e alternados:
+
+1. Selecionar uma lacuna de uma área com cobertura baixa.
+2. Conferir livros, atlas e código antes de decidir a implementação.
+3. Implementar uma entrega pequena, utilizável e testável.
+4. Atualizar esta matriz e a auditoria de fidelidade.
+5. Alternar para outra área no próximo ciclo; não continuar polindo a mesma categoria só porque há ideias adicionais.
+
+**Regra de equilíbrio:** não iniciar uma segunda melhoria de aprofundamento numa área enquanto houver uma lacuna básica mais importante em outra, salvo correção de bug, segurança, desempenho ou dependência técnica.
+
+**Regra de escopo:** uma entrega não precisa concluir uma área. Precisa acrescentar uma peça funcional sem criar uma promessa de sistema que ainda não existe.
+
+**Regra de fidelidade:** toda novidade deve ser marcada como cânone confirmado, adaptação de gameplay ou pendência. Quando a fonte não definir arquitetura, costume, profissão, rota ou regra mágica, não transformar uma suposição em lore.
+
+## Próxima prioridade recomendada
+
+A próxima rodada deve sair de Habitantes e entrar em **Natureza e ecossistemas**, que já possui geração e fauna inicial, mas ainda carece de comportamentos observáveis. Depois, alternar para **Exploração e viagens** (primeiro trecho de estrada e placas), **Moradia e vida cotidiana** (um interior funcional) e **Sociedade e segurança** (patrulha localizada). A ordem pode ser ajustada se a inspeção visual revelar uma falha crítica.
+
+## Limites desta auditoria
+
+- A classificação é documental e baseada no estado do código/documentação desta branch em 2026-12-23.
+- “Base presente” não significa concluído, equilibrado ou visualmente aprovado.
+- A compilação/CI valida código, não beleza, diversão ou fidelidade visual.
+- A inspeção no Minecraft continua necessária para estruturas, paisagem, navegação e comportamento em jogo.
