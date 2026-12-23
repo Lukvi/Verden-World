@@ -79,7 +79,8 @@ public final class PlayerSkillEvents {
                     continue;
                 }
 
-                RegionalDiscoveryService.discoverNearby(world, player);
+                if (previous != null && current.squaredDistanceTo(previous) > 0.01)
+                    RegionalDiscoveryService.discoverNearby(world, player);
 
                 if (saved.discoverArea(player.getUuid(), player.getBlockX(), player.getBlockZ())) {
                     award(world, player, PlayerProgress.Skill.EXPLORATION, 5);
