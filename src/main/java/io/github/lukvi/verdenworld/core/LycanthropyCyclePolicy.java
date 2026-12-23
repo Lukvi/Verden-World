@@ -9,6 +9,14 @@ package io.github.lukvi.verdenworld.core;
 public final class LycanthropyCyclePolicy {
     public static final int FULL_MOON_DAY = 14;
 
+    /**
+     * Somente jogadores e aldeões podem carregar a infecção persistente.
+     * A proteção de residentes especiais evita transformar NPCs identificados.
+     */
+    public static boolean canBeInfected(boolean player, boolean villager, boolean protectedResident) {
+        return (player || villager) && !protectedResident;
+    }
+
     private LycanthropyCyclePolicy() { }
 
     /** Primeiro dia de lua cheia estritamente posterior ao dia da infecção. */
