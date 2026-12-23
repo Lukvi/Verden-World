@@ -42,7 +42,7 @@ public final class VerdenResidentEntity extends VillagerEntity {
     }
 
     @Override
-    protected void writeCustomDataToNbt(NbtCompound nbt) {
+    public void writeCustomDataToNbt(NbtCompound nbt) {
         super.writeCustomDataToNbt(nbt);
         nbt.putString("verden_resident_profile", getProfileId());
     }
