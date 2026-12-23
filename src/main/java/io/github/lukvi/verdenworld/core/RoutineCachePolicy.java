@@ -2,7 +2,7 @@ package io.github.lukvi.verdenworld.core;
 
 /** Define durações distintas para resultados positivos e negativos de buscas de rotina. */
 public final class RoutineCachePolicy {
-    public static final long NEGATIVE_CACHE_TTL = 120L;
+    public static final long NEGATIVE_CACHE_TTL = 99L;
 
     private RoutineCachePolicy() { }
 
