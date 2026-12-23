@@ -16,6 +16,12 @@ public final class MarketConsignmentPolicyChecks {
                 "invalid negative current stock is treated as empty");
         require(MarketConsignmentPolicy.transferCount(20, 0, 0) == 0,
                 "zero capacity disables transfer");
+        require(MarketConsignmentPolicy.transferCount(20, 0, 100_000, 5) == 5,
+                "multiple stalls share one regional per-cycle transfer budget");
+        require(MarketConsignmentPolicy.transferCount(20, 0, 100_000, 0) == 0,
+                "exhausted regional cycle budget prevents further transfers");
+        require(MarketConsignmentPolicy.transferCount(20, 0, 100_000, -2) == 0,
+                "negative regional cycle budget is safely rejected");
         System.out.println("MarketConsignmentPolicyChecks: OK");
     }
 
