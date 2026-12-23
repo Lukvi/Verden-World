@@ -13,9 +13,9 @@ A produção ocorre no servidor, consome os insumos do inventário e deposita os
 
 | Perfil | Estações aceitas | Insumo | Produto |
 |---|---|---|---|
-| Amália — padeira | Fornalha, defumador, alto-forno | 3 trigo | 1 pão |
+| Amália — padeira | Fornalha, defumador | 3 trigo | 1 pão |
 | Tomás — agricultor | Composteira | 4 sementes de trigo | 1 farinha de osso |
-| Ivo — carpinteiro | Bancada, cortador de pedras, tear | 1 tronco de carvalho | 4 tábuas de carvalho |
+| Ivo — carpinteiro | Bancada de trabalho | 1 tronco de carvalho | 4 tábuas de carvalho |
 
 ## Limites e segurança
 
@@ -29,3 +29,5 @@ A produção ocorre no servidor, consome os insumos do inventário e deposita os
 ## Fronteira canônica
 
 As receitas, os tempos e as associações entre moradores e estações são adaptações de gameplay. Não afirmam que esses personagens, suas oficinas ou essas práticas existam nos livros *Prelúdio* e *Agouro*.
+
+A lista de estações é intencionalmente restrita: alto-forno não é usado para assar alimentos, cortador de pedras não transforma madeira em tábuas e tear não é uma oficina de carpintaria. Essas combinações foram removidas para que a proximidade física não implique receitas sem relação com a estação.
