@@ -147,4 +147,12 @@ A primeira visita a cada célula de 64×64 blocos no mundo de Verden concede 3 X
 
 ## Habilidades ligadas às atividades do mundo
 
-A progressão cotidiana reconhece três ações: troncos quebrados desenvolvem Silvicultura; blocos marcados como mineráveis por picareta desenvolvem Mineração; culturas maduras colhidas desenvolvem Agricultura. O servidor concede XP após a quebra válida, sem depender de comandos ou de uma profissão escolhida. Os ganhos de 1 XP por tronco/bloco e 2 XP por cultura são adaptações de gameplay.
+A progressão cotidiana reconhece várias ações, sem exigir profissão escolhida:
+- Culturas maduras quebradas desenvolvem **Agricultura** (+4 XP).
+- Troncos desenvolvem **Silvicultura** (+3 XP).
+- Blocos marcados como mineráveis por picareta desenvolvem **Mineração** (+2 XP).
+- Folhas e flores coletadas desenvolvem **Coleta** (+1 XP).
+- Alimentar animais com um item válido de reprodução/desenvolvimento, quando não estão em período de reprodução, desenvolve **Cuidado de animais** (+3 XP).
+- O primeiro encontro com um aldeão vanilla registra o contato e concede **Socialização** (+8 XP); reencontros em dias diferentes atualizam o vínculo, sem repetir a recompensa de primeiro contato.
+
+Os valores são adaptações de gameplay. A exploração permanece em serviço separado: a primeira visita a cada célula de 64×64 blocos concede 3 XP e é persistida.
