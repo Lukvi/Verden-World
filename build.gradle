@@ -99,7 +99,7 @@ processResources {
             g.setRenderingHint(java.awt.RenderingHints.KEY_INTERPOLATION, java.awt.RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR)
             rect(g, new java.awt.Color(0,0,0,0), 0,0,32,32)
             // Pixel-art shadow and consistent dark outline.
-            rect(g, color(17,13,17,120), 5,28,22,2)
+            rect(g, new java.awt.Color(17,13,17,120), 5,28,22,2)
 
             if (weapon) {
                 // Hand-built pixel silhouettes: blade, fuller, guard, grip and pommel.
