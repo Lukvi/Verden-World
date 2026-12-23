@@ -100,6 +100,17 @@ public final class VerdenTerrain {
 
     // ------------------------------------------------------------------ amostragem
     double baseHeight(double px, double py) { return hgt.bilinear(px, py) / 128.0 - 64.0; }
+    private double mountainWeight(double px, double py) {
+        double fx = px - 0.5, fy = py - 0.5;
+        int x0 = (int) Math.floor(fx), y0 = (int) Math.floor(fy);
+        double tx = fx - x0, ty = fy - y0;
+        double a = (bio.raw(x0, y0) == MOUNTAIN ? 1.0 : 0.0) * (1 - tx)
+                + (bio.raw(x0 + 1, y0) == MOUNTAIN ? 1.0 : 0.0) * tx;
+        double b = (bio.raw(x0, y0 + 1) == MOUNTAIN ? 1.0 : 0.0) * (1 - tx)
+                + (bio.raw(x0 + 1, y0 + 1) == MOUNTAIN ? 1.0 : 0.0) * tx;
+        return smooth((a * (1 - ty) + b * ty - 0.08) / 0.84);
+    }
+
     private static double smooth(double t) { t = t < 0 ? 0 : (t > 1 ? 1 : t); return t * t * (3 - 2 * t); }
     private static double lerp(double a, double b, double t) { return a + (b - a) * t; }
 
@@ -130,8 +141,44 @@ public final class VerdenTerrain {
         double wr = smooth((rough - 35) / 50.0);
         double d = rough * ((1 - wr) * 0.5 * n + wr * (r * 1.15 - 0.3)) + 0.25 * rough * nz.fbm(x / 220.0, z / 220.0, 3)
                 + 1.3 * nz.fbm(x / 24.0, z / 24.0, 2);
-        if (cls == DESERT) d += 5.0 * Math.pow(0.5 + 0.5 * Math.sin((x * 0.8 + z * 0.6) / 46.0 + 3.0 * nz.noise(x / 700.0, z / 700.0)), 2);
-        double h = t > 0 ? base + d * smooth(t / 4.0) + 7.0 * nz.fbm(x / 15000.0 + 3, z / 15000.0 - 8, 3) * smooth(t / 6.0) * (1 - wr) : base + d * 0.25;
+        if (cls == DESERT) {
+            // Dunas longas e assimétricas: o domínio é deformado por ruído para evitar ondulações paralelas repetitivas.
+            double warpX = x + 260.0 * nz.noise(x / 1200.0, z / 1200.0);
+            double warpZ = z + 180.0 * nz.noise(x / 1200.0 + 7.0, z / 1200.0 - 11.0);
+            double phase = (warpX * 0.8 + warpZ * 0.6) / 185.0 + 1.6 * nz.noise(x / 950.0, z / 950.0);
+            double crest = 0.5 + 0.5 * Math.sin(phase);
+            double dune = Math.pow(crest, 2.2);
+            double secondary = nz.ridged(warpX / 430.0, warpZ / 560.0, 3);
+            d += 7.5 * dune + 1.4 * (secondary - 0.5) + 0.9 * nz.fbm(x / 85.0, z / 85.0, 2);
+        }
+        // --- relevo regional em múltiplas escalas
+        // O raster de altura preserva a geografia-base; esta camada dá volume onde o raster é suave.
+        // Frequências longas formam elevações e vales contínuos, sem ruído bloco a bloco.
+        double continental = nz.fbm(x / 13500.0 + 17.0, z / 13500.0 - 23.0, 3);
+        double rolling = nz.fbm(x / 3600.0 - 8.0, z / 3600.0 + 14.0, 4);
+        double ridgeField = nz.ridged(x / 5600.0 + 41.0, z / 5600.0 - 19.0, 4);
+        double amplitude = cls == SWAMP || cls == MANGROVE ? 3.0
+                : cls == DESERT || cls == BADLANDS ? 7.0
+                : cls == PLAINS || cls == MEADOW || cls == SNOW_PLAINS ? 12.0 : 16.0;
+        // Relevo de base contínuo: colinas largas e ondulações menores permanecem
+        // presentes também na transição entre biomas, sem criar degraus na fronteira.
+        amplitude += Math.max(0.0, rough - 24.0) * 0.075;
+        double middleHills = nz.fbm(x / 1850.0 + 29.0, z / 1850.0 - 13.0, 3);
+        double localHills = nz.fbm(x / 620.0 - 5.0, z / 620.0 + 31.0, 2);
+        double lowlandRelief = continental * (amplitude * 0.95) + rolling * (amplitude * 1.2)
+                + middleHills * (cls == SWAMP || cls == MANGROVE ? 1.2 : 5.5)
+                + localHills * (cls == SWAMP || cls == MANGROVE ? 0.7 : 2.0)
+                + (ridgeField - 0.5) * Math.min(18.0, rough * 0.075);
+        // A máscara categórica do bioma é suavizada por interpolação dos quatro
+        // pixels vizinhos. Assim, cadeias montanhosas ganham base e perdem altura
+        // gradualmente ao encontrar campos e florestas (1 px cartográfico = 400 m).
+        double mountainWeight = inside ? mountainWeight(px, py) : 0.0;
+        double mountainRelief = continental * 14.0 + (ridgeField - 0.40) * 78.0 + rolling * 14.0;
+        double regionalRelief = lerp(lowlandRelief, mountainRelief, mountainWeight);
+        double h = t > 0
+                ? base + d * smooth(t / 4.0) + regionalRelief * smooth(t / 3.0)
+                    + 7.0 * nz.fbm(x / 15000.0 + 3, z / 15000.0 - 8, 3) * smooth(t / 6.0) * (1 - wr)
+                : base + d * 0.25;
 
         // --- platôs das localidades
         if (t > 0) for (Location loc : locations) {

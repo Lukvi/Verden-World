@@ -1,1 +1,7 @@
-{ "generator.verden_world.verden": "Verden", "item.verden_world.calendar": "Verden Calendar" }
+{
+  "generator.verden_world.verden": "Verden",
+  "item.verden_world.calendar": "Verden Calendar",
+  "item.verden_world.cargo_cart": "Cargo Cart",
+  "item.verden_world.world_map": "Verden Atlas",
+  "itemGroup.verden_world.verden": "Verden"
+}

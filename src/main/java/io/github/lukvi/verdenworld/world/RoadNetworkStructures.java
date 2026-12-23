@@ -1,0 +1,261 @@
+package io.github.lukvi.verdenworld.world;
+
+import io.github.lukvi.verdenworld.core.Column;
+import io.github.lukvi.verdenworld.core.Trees;
+import io.github.lukvi.verdenworld.core.VerdenTerrain;
+
+/**
+ * Rede viária de Verden. Traçados são adaptações de gameplay entre localidades existentes.
+ * Estradas são gravadas na camada superficial (não empilhadas sobre a grama) e seguem o relevo.
+ */
+public final class RoadNetworkStructures {
+    private RoadNetworkStructures() { }
+
+    private static final Route[] ROUTES = {
+            new Route("Veroogh–Interseção", "veroogh", "intersecao_rios", 7, 0.055),
+            new Route("Nagdaar–Interseção", "nagdaar", "intersecao_rios", 7, -0.045),
+            new Route("Jord–Interseção", "jord", "intersecao_rios", 7, 0.035),
+            new Route("Flerin–Interseção", "flerin", "intersecao_rios", 7, -0.040),
+            new Route("Veroogh–Montainezz", "veroogh", "montainezz", 5, 0.025),
+            new Route("Veroogh–Geerd", "veroogh", "geerd", 5, -0.035),
+            new Route("Nagdaar–Hejury", "nagdaar", "hejury", 5, 0.025),
+            new Route("Nagdaar–Hyjnottir", "nagdaar", "hyjnottir", 5, -0.025),
+            new Route("Jord–Okse", "jord", "okse", 5, 0.030),
+            new Route("Flerin–Verfaeg", "flerin", "verfaeg", 5, 0.025),
+            new Route("Verfaeg–Villaes", "verfaeg", "villaes", 5, -0.025),
+            new Route("Flerin–Rodi", "flerin", "rodi", 5, -0.030),
+            new Route("Rodi–Hjam", "rodi", "hjam", 5, 0.025),
+            new Route("Veroogh–Suttbahr", "veroogh", "suttbahr", 5, -0.025),
+            new Route("Suttbahr–Flerin", "suttbahr", "flerin", 5, 0.030)
+    };
+
+    public static void render(VerdenTerrain t, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
+        for (Route route : ROUTES) {
+            Point a = location(t, route.from), b = location(t, route.to);
+            if (a == null || b == null) continue;
+            double dx = b.x - a.x, dz = b.z - a.z, length = Math.hypot(dx, dz);
+            if (length < 1) continue;
+            double bend = length * route.curve;
+            Point control = new Point((a.x + b.x) * 0.5 - dz / length * bend,
+                    (a.z + b.z) * 0.5 + dx / length * bend);
+            double pad = 36;
+            double loX = Math.min(a.x, Math.min(b.x, control.x)) - pad;
+            double hiX = Math.max(a.x, Math.max(b.x, control.x)) + pad;
+            double loZ = Math.min(a.z, Math.min(b.z, control.z)) - pad;
+            double hiZ = Math.max(a.z, Math.max(b.z, control.z)) + pad;
+            if (maxX < loX || minX > hiX || maxZ < loZ || minZ > hiZ) continue;
+
+            // Primeiro localiza o trecho da curva próximo ao chunk; só esse trecho é rasterizado.
+            double bestT = 0, best = Double.POSITIVE_INFINITY;
+            double cx = (minX + maxX) * 0.5, cz = (minZ + maxZ) * 0.5;
+            for (int i = 0; i <= 128; i++) {
+                double q = i / 128.0;
+                Point p = bezier(a, control, b, q);
+                double d = sq(p.x - cx) + sq(p.z - cz);
+                if (d < best) { best = d; bestT = q; }
+            }
+            if (best > 1050.0 * 1050.0) continue;
+            double window = Math.min(0.20, 1050.0 / length + 1.0 / 128.0);
+            double from = Math.max(0, bestT - window), to = Math.min(1, bestT + window);
+            int steps = Math.max(1, (int)Math.ceil((to - from) * length / 1.5));
+            for (int i = 0; i <= steps; i++) {
+                double q = from + (to - from) * i / steps;
+                Point p = bezier(a, control, b, q);
+                double tx = 2 * ((1 - q) * (control.x - a.x) + q * (b.x - control.x));
+                double tz = 2 * ((1 - q) * (control.z - a.z) + q * (b.z - control.z));
+                double tangent = Math.max(0.001, Math.hypot(tx, tz));
+                double nx = -tz / tangent, nz = tx / tangent;
+                int px = (int)Math.round(p.x), pz = (int)Math.round(p.z);
+                if (px < minX - 5 || px > maxX + 5 || pz < minZ - 5 || pz > maxZ + 5) continue;
+                for (int side = -route.width / 2; side <= route.width / 2; side++) {
+                    int x = (int)Math.round(px + nx * side), z = (int)Math.round(pz + nz * side);
+                    if (x < minX || x > maxX || z < minZ || z > maxZ) continue;
+                    Column c = t.sample(x, z);
+                    if (c.sea || c.lake) continue; // não atravessa mares ou lagos; rios recebem ponte baixa.
+                    String material;
+                    int y;
+                    if (c.river && c.hasWater()) {
+                        material = "minecraft:stone_bricks";
+                        y = c.water + 1;
+                    } else {
+                        y = c.surface;
+                        int edge = Math.abs(side);
+                        material = edge == route.width / 2 ? "minecraft:coarse_dirt"
+                                : (route.width >= 7 && edge <= 1 ? "minecraft:gravel" : "minecraft:dirt_path");
+                    }
+                    if (y > VerdenTerrain.MIN_Y && y < VerdenTerrain.MAX_Y) {
+                        // Limpa vegetação baixa e troncos no corredor para a via não passar sob copas.
+                        for (int clear = 1; clear <= 5; clear++)
+                            if (y + clear < VerdenTerrain.MAX_Y) out.set(x, y + clear, z, "minecraft:air");
+                        out.set(x, y, z, material);
+                        if (c.river && c.hasWater()) {
+                            // Guarda-corpos acompanham as duas bordas da ponte.
+                            if (Math.abs(side) == route.width / 2)
+                                out.set(x, y + 1, z, "minecraft:stone_brick_wall");
+                            // Pilares espaçados apoiam o tabuleiro no leito, sem preencher o rio inteiro.
+                            if (side == 0 && i % 6 == 0)
+                                for (int support = y - 1; support > c.surface; support--)
+                                    out.set(x, support, z, "minecraft:stone_bricks");
+                        }
+                    }
+                }
+            }
+        }
+        renderDirectionSigns(t, minX, minZ, maxX, maxZ, out);
+        renderRestStops(t, minX, minZ, maxX, maxZ, out);
+    }
+
+    /**
+     * Placas direcionais periódicas. Cada conjunto usa setas físicas e placas editáveis
+     * pelo jogador; o material de destaque identifica a rota sem depender de texto fixo.
+     * A posição é determinística e os destinos são os nomes reais das localidades.
+     */
+    private static void renderDirectionSigns(VerdenTerrain t, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
+        for (Route route : ROUTES) {
+            Point a = location(t, route.from), b = location(t, route.to);
+            if (a == null || b == null) continue;
+            double dx = b.x - a.x, dz = b.z - a.z, length = Math.hypot(dx, dz);
+            if (length < 700) continue;
+            double bend = length * route.curve;
+            Point control = new Point((a.x + b.x) * 0.5 - dz / length * bend,
+                    (a.z + b.z) * 0.5 + dx / length * bend);
+            // Um marco por trecho longo; estradas principais recebem dois.
+            double[] marks = route.width >= 7 ? new double[]{0.28, 0.72} : new double[]{0.50};
+            for (double q : marks) {
+                Point p = bezier(a, control, b, q);
+                double tx = 2 * ((1 - q) * (control.x - a.x) + q * (b.x - control.x));
+                double tz = 2 * ((1 - q) * (control.z - a.z) + q * (b.z - control.z));
+                double tangent = Math.max(0.001, Math.hypot(tx, tz));
+                double nx = -tz / tangent, nz = tx / tangent;
+                // A placa fica fora do acostamento, sem ocupar a faixa de circulação.
+                int x = (int)Math.round(p.x + nx * (route.width / 2.0 + 4));
+                int z = (int)Math.round(p.z + nz * (route.width / 2.0 + 4));
+                if (x + 8 < minX || x - 8 > maxX || z + 8 < minZ || z - 8 > maxZ) continue;
+                Column ground = t.sample(x, z);
+                if (ground.sea || ground.river || ground.lake || ground.hasWater()) continue;
+                int base = ground.surface + 1;
+                // Base de pedra e poste de madeira escura, com pequena moldura.
+                put(out, x, base, z, "minecraft:stone_bricks", minX, minZ, maxX, maxZ);
+                for (int y = 1; y <= 4; y++)
+                    put(out, x, base + y, z, "minecraft:stripped_spruce_log", minX, minZ, maxX, maxZ);
+                String accent = signAccent(route);
+                // Dois braços seguem o eixo real da estrada, em sentidos opostos.
+                int armX = (int)Math.round(tx / tangent * 2), armZ = (int)Math.round(tz / tangent * 2);
+                int boardY = base + 3;
+                put(out, x + armX, boardY, z + armZ, "minecraft:spruce_planks", minX, minZ, maxX, maxZ);
+                put(out, x - armX, boardY, z - armZ, "minecraft:spruce_planks", minX, minZ, maxX, maxZ);
+                put(out, x + armX * 2, boardY, z + armZ * 2, accent, minX, minZ, maxX, maxZ);
+                put(out, x - armX * 2, boardY, z - armZ * 2, accent, minX, minZ, maxX, maxZ);
+                put(out, x + armX * 2, boardY + 1, z + armZ * 2, "minecraft:spruce_slab[type=bottom]", minX, minZ, maxX, maxZ);
+                put(out, x - armX * 2, boardY + 1, z - armZ * 2, "minecraft:spruce_slab[type=bottom]", minX, minZ, maxX, maxZ);
+                // Placas vanilla editáveis pelo jogador ficam voltadas para o caminho.
+                int towardPost = signRotation(-armX, -armZ);
+                int towardPostOpposite = signRotation(armX, armZ);
+                put(out, x + armX * 2, boardY, z + armZ * 2,
+                        "minecraft:oak_sign[rotation=" + towardPost + "]", minX, minZ, maxX, maxZ);
+                put(out, x - armX * 2, boardY, z - armZ * 2,
+                        "minecraft:oak_sign[rotation=" + towardPostOpposite + "]", minX, minZ, maxX, maxZ);
+                // Ponteiras metálicas destacam visualmente os dois sentidos da rota.
+                String arrow = "minecraft:" + (route.width >= 7 ? "gold_block" : "cut_copper");
+                put(out, x + armX * 2, boardY - 1, z + armZ * 2, arrow, minX, minZ, maxX, maxZ);
+                put(out, x - armX * 2, boardY - 1, z - armZ * 2, arrow, minX, minZ, maxX, maxZ);
+                put(out, x, base + 5, z, "minecraft:lantern", minX, minZ, maxX, maxZ);
+            }
+        }
+    }
+
+    private static String signAccent(Route route) {
+        if ("flerin".equals(route.from) || "flerin".equals(route.to)) return "minecraft:orange_terracotta";
+        if ("veroogh".equals(route.from) || "veroogh".equals(route.to)) return "minecraft:quartz_pillar";
+        if ("nagdaar".equals(route.from) || "nagdaar".equals(route.to)) return "minecraft:polished_blackstone";
+        if ("jord".equals(route.from) || "jord".equals(route.to) || "okse".equals(route.from) || "okse".equals(route.to))
+            return "minecraft:prismarine_bricks";
+        return "minecraft:dark_oak_planks";
+    }
+
+    private static int direction(double dx, double dz) {
+        if (Math.abs(dx) > Math.abs(dz)) return dx >= 0 ? 1 : 3;
+        return dz >= 0 ? 2 : 0;
+    }
+    private static String facingName(int direction) {
+        return new String[]{"north", "east", "south", "west"}[direction & 3];
+    }
+    private static int signRotation(double dx, double dz) {
+        int d = direction(dx, dz);
+        return new int[]{8, 12, 0, 4}[d];
+    }
+
+    /** Abrigos de descanso nas rotas principais; adaptação de gameplay, não marco canônico. */
+    private static void renderRestStops(VerdenTerrain t, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
+        for (Route route : ROUTES) {
+            if (route.width < 7) continue;
+            Point a = location(t, route.from), b = location(t, route.to);
+            if (a == null || b == null) continue;
+            double dx = b.x - a.x, dz = b.z - a.z, length = Math.hypot(dx, dz);
+            if (length < 1) continue;
+            double bend = length * route.curve;
+            Point control = new Point((a.x + b.x) * 0.5 - dz / length * bend, (a.z + b.z) * 0.5 + dx / length * bend);
+            for (double q : new double[]{0.34, 0.67}) {
+                Point p = bezier(a, control, b, q);
+                double tx = 2 * ((1 - q) * (control.x - a.x) + q * (b.x - control.x));
+                double tz = 2 * ((1 - q) * (control.z - a.z) + q * (b.z - control.z));
+                double tangent = Math.max(0.001, Math.hypot(tx, tz));
+                int cx = (int)Math.round(p.x - tz / tangent * 18), cz = (int)Math.round(p.z + tx / tangent * 18);
+                if (cx + 6 < minX || cx - 6 > maxX || cz + 6 < minZ || cz - 6 > maxZ) continue;
+                Column center = t.sample(cx, cz);
+                if (center.sea || center.lake || center.river || center.hasWater()) continue;
+                int base = center.surface; boolean suitable = true;
+                for (int x = -4; x <= 4; x++) for (int z = -4; z <= 4; z++) {
+                    Column col = t.sample(cx + x, cz + z);
+                    if (col.sea || col.lake || col.river || col.hasWater() || Math.abs(col.surface - base) > 1) suitable = false;
+                }
+                if (!suitable) continue;
+                for (int x = -4; x <= 4; x++) for (int z = -4; z <= 4; z++) {
+                    Column col = t.sample(cx + x, cz + z);
+                    put(out, cx + x, col.surface, cz + z, Math.abs(x) == 4 || Math.abs(z) == 4 ? "minecraft:coarse_dirt" : "minecraft:dirt_path", minX, minZ, maxX, maxZ);
+                }
+                for (int sx : new int[]{-3, 3}) for (int sz : new int[]{-3, 3})
+                    for (int y = 1; y <= 4; y++) put(out, cx + sx, base + y, cz + sz, "minecraft:oak_log", minX, minZ, maxX, maxZ);
+                for (int d = -4; d <= 4; d++) {
+                    put(out, cx + d, base + 5, cz - 4, "minecraft:spruce_planks", minX, minZ, maxX, maxZ);
+                    put(out, cx + d, base + 5, cz + 4, "minecraft:spruce_planks", minX, minZ, maxX, maxZ);
+                    put(out, cx - 4, base + 5, cz + d, "minecraft:spruce_planks", minX, minZ, maxX, maxZ);
+                    put(out, cx + 4, base + 5, cz + d, "minecraft:spruce_planks", minX, minZ, maxX, maxZ);
+                }
+                put(out, cx - 2, base + 1, cz, "minecraft:spruce_stairs[facing=east]", minX, minZ, maxX, maxZ);
+                put(out, cx + 2, base + 1, cz, "minecraft:spruce_stairs[facing=west]", minX, minZ, maxX, maxZ);
+                put(out, cx, base + 1, cz + 2, "minecraft:barrel", minX, minZ, maxX, maxZ);
+                put(out, cx, base + 4, cz, "minecraft:lantern[hanging=true]", minX, minZ, maxX, maxZ);
+                put(out, cx, base + 1, cz - 4, "minecraft:oak_sign[rotation=8]", minX, minZ, maxX, maxZ);
+            }
+        }
+    }
+
+    private static void put(Trees.Sink out, int x, int y, int z, String block, int minX, int minZ, int maxX, int maxZ) {
+        if (x >= minX && x <= maxX && z >= minZ && z <= maxZ && y > VerdenTerrain.MIN_Y && y < VerdenTerrain.MAX_Y) out.set(x, y, z, block);
+    }
+
+    private static Point location(VerdenTerrain t, String id) {
+        var l = t.byId.get(id);
+        return l == null ? null : new Point(l.x, l.z);
+    }
+    private static Point bezier(Point a, Point c, Point b, double t) {
+        double u = 1 - t;
+        return new Point(u * u * a.x + 2 * u * t * c.x + t * t * b.x,
+                u * u * a.z + 2 * u * t * c.z + t * t * b.z);
+    }
+    private static double sq(double x) { return x * x; }
+
+    private static final class Point {
+        final double x, z;
+        Point(double x, double z) { this.x = x; this.z = z; }
+    }
+    private static final class Route {
+        final String name, from, to;
+        final int width;
+        final double curve;
+        Route(String name, String from, String to, int width, double curve) {
+            this.name = name; this.from = from; this.to = to; this.width = width; this.curve = curve;
+        }
+    }
+}

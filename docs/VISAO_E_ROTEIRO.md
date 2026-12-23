@@ -18,7 +18,7 @@ A experiência pretendida combina exploração livre com simulação de vida e s
 
 ## Estado atual
 
-A versão inicial concentra-se na fundação geográfica: terreno determinístico, relevo, água, biomas, vegetação e cadastro de localidades. Foi adicionada a primeira funcionalidade de calendário: dias contados pelo tempo total do mundo e meses mecânicos de 28 dias. Nomes dos meses e duração do ano continuam indefinidos até confirmação canônica. As localidades ainda precisam receber construções e conteúdo próprio. Os sistemas sociais e de vida ainda não estão implementados.
+A fundação geográfica inclui terreno determinístico, relevo, água, biomas e cadastro de localidades. A revisão visual global acrescenta vegetação mais densa e variada, manguezais, vegetação aquática, dunas deformadas, formações de badlands e torres de gelo. Os marcadores de localidades são opcionais e ficam ocultos por padrão. Flerin recebe uma primeira composição dos cinco distritos, jardins do recinto real, zigurate, Câmara e núcleo religioso. A arquitetura e a paisagem ainda são experimentais e precisam de validação visual no cliente Minecraft. O calendário conta dias pelo tempo total do mundo e usa meses mecânicos de 28 dias; nomes dos meses e duração do ano continuam indefinidos até confirmação canônica.
 
 ## Sistemas previstos
 
@@ -35,6 +35,9 @@ A versão inicial concentra-se na fundação geográfica: terreno determinístic
 - Relações sociais e circulação entre localidades.
 - População e atividades que existam independentemente do jogador.
 - Simulação escalável: habitantes distantes podem usar atualizações simplificadas, sem precisar manter todos os NPCs ativos como entidades.
+- **Base técnica iniciada:** `DailyRoutine` representa agendas diárias por intervalos de minutos, com atividade e destino opcionais. O modelo valida sobreposições, mantém os segmentos imutáveis e consulta horários por busca binária. Ele não atribui horários, profissões ou costumes a nenhum povo/NPC; cada perfil futuro deverá receber sua própria agenda com base no cânone ou em decisões de gameplay documentadas.
+- **Cadastro de população iniciado:** `InhabitantProfile` guarda uma identidade técnica explícita, nome de exibição, referências opcionais de residência/trabalho e uma agenda. `PopulationDirectory` mantém um catálogo imutável, com consultas por ID, residência e local de trabalho. O catálogo ainda é uma estrutura em memória: a integração com os dados persistentes do mundo e a simulação temporal offline são etapas seguintes. Nenhum habitante é criado automaticamente e nenhum perfil canônico foi inventado.
+- **Projeção temporal iniciada:** `PopulationSimulation` calcula, a partir do relógio do Minecraft, a atividade e a localidade prevista de cada perfil cadastrado. A projeção pode abranger toda a população ou apenas residentes de uma localidade, sem criar/carregar entidades. Atividades sem destino explícito só usam residência/trabalho quando a própria atividade é `HOME`/`WORK`; lacunas continuam indefinidas. Isso ainda não move NPCs, persiste população nem simula o tempo offline.
 
 ### 3. Profissões e economia
 - Profissões acessíveis por escolha e progressão do jogador.
@@ -60,15 +63,21 @@ A versão inicial concentra-se na fundação geográfica: terreno determinístic
 - Notícias, avisos, rumores e informações que circulem entre habitantes e localidades.
 - O jogador pode descobrir, ignorar ou participar dos acontecimentos sem ser necessário para que eles existam.
 
-## Ordem de implementação sugerida
+## Ordem de implementação
 
-1. **Estabilizar a fundação:** geração de chunks, desempenho em teletransportes, salvamento e carregamento confiáveis.
-2. **Criar a base de dados do mundo:** calendário, estado persistente, localidades, população e registros de conteúdo.
-3. **Implementar habitantes:** identidade, residência, rotina básica e simulação distante.
-4. **Implementar vida econômica:** profissões, estoques, comércio e dinheiro.
-5. **Adicionar conteúdo canônico:** itens, criaturas, equipamentos, objetos e demais elementos confirmados nos livros.
-6. **Dar vida às localidades:** construções funcionais, serviços, rotas, eventos e informação.
-7. **Polir a experiência:** interface, feedback, acessibilidade, balanceamento e desempenho.
+A prioridade imediata foi ajustada para que o desenvolvimento produza mudanças visíveis e testáveis dentro do Minecraft:
+
+1. **Concluir a paisagem natural global:** comparar florestas, campos, pântanos, manguezais, desertos, badlands, montanhas, geleiras, rios e costas; ajustar densidades e transições com capturas do jogo.
+2. **Concluir Flerin:** validar a planta dos cinco distritos, melhorar fachadas, telhados, ruas, jardins, muralhas, marcos e interiores com base nos livros.
+3. **Validar a experiência em jogo:** conferir escala, acessos, leitura visual, desempenho, colisões e estabilidade em mundo novo.
+4. **Expandir a identidade visual:** construir outras localidades por etapas, sempre com referências canônicas e sem copiar uma mesma planta para todas.
+5. **Adicionar conteúdo de vida:** interiores utilizáveis, lojas, oficinas, escolas, igrejas e demais espaços com função documentada.
+6. **Implementar habitantes e sociedade:** identidade, residência, rotina, relações e simulação distante.
+7. **Implementar vida econômica:** profissões, estoques, comércio, serviços e dinheiro.
+8. **Adicionar itens, criaturas e equipamentos canônicos**, adaptando-os para Minecraft sem perder sua identidade.
+9. **Polir a experiência:** interface, feedback, acessibilidade, balanceamento e desempenho.
+
+A ordem pode mudar conforme os testes em jogo revelarem problemas, mas cada etapa deve entregar algo visível ou utilizável.
 
 ## Critério de qualidade
 
