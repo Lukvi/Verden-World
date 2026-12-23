@@ -152,7 +152,7 @@ public final class PlayerProgressState extends PersistentState {
 
     /** A mordida transmite a infecção; a transformação é resolvida apenas na lua cheia. */
     public boolean infectWithLycanthropy(UUID entityId, long day) {
-        if (lycanthropyInfections.containsKey(entityId)) return false;
+        if (lycanthropyInfections.containsKey(entityId) || lycanthropyInfections.size() >= 4096) return false;
         lycanthropyInfections.put(entityId, new LycanthropyInfection(entityId, Math.max(1L, day), false));
         markDirty();
         return true;
