@@ -37,6 +37,7 @@ public final class PlayerSkillEvents {
 
             PlayerProgressState saved = PlayerProgressState.get(serverWorld);
             if (entity instanceof AnimalEntity animal
+                    && animal.getBreedingAge() <= 0
                     && !animal.isInLove()
                     && animal.isBreedingItem(player.getStackInHand(hand))) {
                 // Só reconhece uma alimentação válida; a interação vanilla continua normalmente.
@@ -51,8 +52,6 @@ public final class PlayerSkillEvents {
             }
             return ActionResult.PASS;
         });
-
-
     }
 
     public static void award(ServerWorld world, ServerPlayerEntity player,
