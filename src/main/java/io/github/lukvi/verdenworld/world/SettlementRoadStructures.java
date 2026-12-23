@@ -32,12 +32,12 @@ public final class SettlementRoadStructures {
             for (int x = x0; x <= x1; x++) for (int z = z0; z <= z1; z++) {
                 int dx = x - location.x, dz = z - location.z;
                 int laneX = laneDistance(dx, spacing), laneZ = laneDistance(dz, spacing);
-                // A avenida central é mais larga nas capitais; as ruas secundárias continuam estreitas.
-                boolean mainAvenue = location.isCapital() && (Math.abs(dx) <= 2 || Math.abs(dz) <= 2);
-                int halfWidth = mainAvenue ? 2 : localHalfWidth;
-                boolean avenue = laneX <= halfWidth || laneZ <= halfWidth;
-                boolean footpath = (laneX > halfWidth && laneX <= halfWidth + sidewalkWidth)
-                        || (laneZ > halfWidth && laneZ <= halfWidth + sidewalkWidth);
+                // O eixo central é a avenida principal; as ruas dos quarteirões são mais estreitas.
+                int halfWidthX = laneX == 0 ? 2 : localHalfWidth;
+                int halfWidthZ = laneZ == 0 ? 2 : localHalfWidth;
+                boolean avenue = laneX <= halfWidthX || laneZ <= halfWidthZ;
+                boolean footpath = (laneX > halfWidthX && laneX <= halfWidthX + sidewalkWidth)
+                        || (laneZ > halfWidthZ && laneZ <= halfWidthZ + sidewalkWidth);
                 if (!avenue && !footpath) continue;
                 terrain.sample(x, z, column);
                 if (column.sea || column.hasWater() || column.river || column.lake || column.beach) continue;
@@ -57,7 +57,7 @@ public final class SettlementRoadStructures {
     private static int streetSpacing(Location location) {
         if (location.isCapital()) return 120;
         if ("cidade-montanha".equals(location.kind)) return 104;
-        return 96;
+        return 128;
     }
 
     /** Iluminação pública discreta em cruzamentos; adereço genérico de gameplay, não costume canônico. */
