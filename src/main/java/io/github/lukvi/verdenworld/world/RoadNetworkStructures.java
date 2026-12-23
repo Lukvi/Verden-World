@@ -101,7 +101,81 @@ public final class RoadNetworkStructures {
                 }
             }
         }
+        renderDirectionSigns(t, minX, minZ, maxX, maxZ, out);
         renderRestStops(t, minX, minZ, maxX, maxZ, out);
+    }
+
+    /**
+     * Placas direcionais periódicas. Cada conjunto usa setas físicas e placas editáveis
+     * pelo jogador; o material de destaque identifica a rota sem depender de texto fixo.
+     * A posição é determinística e os destinos são os nomes reais das localidades.
+     */
+    private static void renderDirectionSigns(VerdenTerrain t, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
+        for (Route route : ROUTES) {
+            Point a = location(t, route.from), b = location(t, route.to);
+            if (a == null || b == null) continue;
+            double dx = b.x - a.x, dz = b.z - a.z, length = Math.hypot(dx, dz);
+            if (length < 700) continue;
+            double bend = length * route.curve;
+            Point control = new Point((a.x + b.x) * 0.5 - dz / length * bend,
+                    (a.z + b.z) * 0.5 + dx / length * bend);
+            // Um marco por trecho longo; estradas principais recebem dois.
+            double[] marks = route.width >= 7 ? new double[]{0.28, 0.72} : new double[]{0.50};
+            for (double q : marks) {
+                Point p = bezier(a, control, b, q);
+                double tx = 2 * ((1 - q) * (control.x - a.x) + q * (b.x - control.x));
+                double tz = 2 * ((1 - q) * (control.z - a.z) + q * (b.z - control.z));
+                double tangent = Math.max(0.001, Math.hypot(tx, tz));
+                double nx = -tz / tangent, nz = tx / tangent;
+                // A placa fica fora do acostamento, sem ocupar a faixa de circulação.
+                int x = (int)Math.round(p.x + nx * (route.width / 2.0 + 4));
+                int z = (int)Math.round(p.z + nz * (route.width / 2.0 + 4));
+                if (x + 8 < minX || x - 8 > maxX || z + 8 < minZ || z - 8 > maxZ) continue;
+                Column ground = t.sample(x, z);
+                if (ground.sea || ground.river || ground.lake || ground.hasWater()) continue;
+                int base = ground.surface + 1;
+                // Base de pedra e poste de madeira escura, com pequena moldura.
+                put(out, x, base, z, "minecraft:stone_bricks", minX, minZ, maxX, maxZ);
+                for (int y = 1; y <= 4; y++)
+                    put(out, x, base + y, z, "minecraft:stripped_spruce_log", minX, minZ, maxX, maxZ);
+                String accent = signAccent(route);
+                // Dois braços em sentidos opostos; cada braço tem uma placa editável.
+                int facing = direction(tx, tz);
+                String leftFacing = facingName((facing + 2) & 3);
+                String rightFacing = facingName(facing);
+                int boardY = base + 3;
+                put(out, x - 1, boardY, z, "minecraft:spruce_planks", minX, minZ, maxX, maxZ);
+                put(out, x + 1, boardY, z, "minecraft:spruce_planks", minX, minZ, maxX, maxZ);
+                put(out, x - 2, boardY, z, accent, minX, minZ, maxX, maxZ);
+                put(out, x + 2, boardY, z, accent, minX, minZ, maxX, maxZ);
+                put(out, x - 2, boardY + 1, z, "minecraft:spruce_slab[type=bottom]", minX, minZ, maxX, maxZ);
+                put(out, x + 2, boardY + 1, z, "minecraft:spruce_slab[type=bottom]", minX, minZ, maxX, maxZ);
+                put(out, x - 2, boardY, z + 1, "minecraft:oak_sign[rotation=8]", minX, minZ, maxX, maxZ);
+                put(out, x + 2, boardY, z - 1, "minecraft:oak_sign[rotation=8]", minX, minZ, maxX, maxZ);
+                // Setas em relevo apontam ao longo da rota; as placas podem ser editadas.
+                String arrow = "minecraft:" + (route.width >= 7 ? "gold_block" : "cut_copper");
+                put(out, x - 2, boardY - 1, z, arrow, minX, minZ, maxX, maxZ);
+                put(out, x + 2, boardY - 1, z, arrow, minX, minZ, maxX, maxZ);
+                put(out, x, base + 5, z, "minecraft:lantern", minX, minZ, maxX, maxZ);
+            }
+        }
+    }
+
+    private static String signAccent(Route route) {
+        if ("flerin".equals(route.from) || "flerin".equals(route.to)) return "minecraft:orange_terracotta";
+        if ("veroogh".equals(route.from) || "veroogh".equals(route.to)) return "minecraft:quartz_pillar";
+        if ("nagdaar".equals(route.from) || "nagdaar".equals(route.to)) return "minecraft:polished_blackstone";
+        if ("jord".equals(route.from) || "jord".equals(route.to) || "okse".equals(route.from) || "okse".equals(route.to))
+            return "minecraft:prismarine_bricks";
+        return "minecraft:dark_oak_planks";
+    }
+
+    private static int direction(double dx, double dz) {
+        if (Math.abs(dx) > Math.abs(dz)) return dx >= 0 ? 1 : 3;
+        return dz >= 0 ? 2 : 0;
+    }
+    private static String facingName(int direction) {
+        return new String[]{"north", "east", "south", "west"}[direction & 3];
     }
 
     /** Abrigos de descanso nas rotas principais; adaptação de gameplay, não marco canônico. */
