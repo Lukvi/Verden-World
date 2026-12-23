@@ -10,6 +10,7 @@ import io.github.lukvi.verdenworld.event.WeaponCombatService;
 import io.github.lukvi.verdenworld.event.DodgeService;
 import io.github.lukvi.verdenworld.event.ShieldParryService;
 import io.github.lukvi.verdenworld.event.EnemyCombatService;
+import io.github.lukvi.verdenworld.event.PlayerCombatSkillEvents;
 import io.github.lukvi.verdenworld.event.ResidentSpawnService;
 import io.github.lukvi.verdenworld.event.ResidentRoutineService;
 import io.github.lukvi.verdenworld.event.ResidentPopulationService;
@@ -513,6 +514,7 @@ public class VerdenWorldMod implements ModInitializer {
         DodgeService.register();
         ShieldParryService.register();
         EnemyCombatService.register();
+        PlayerCombatSkillEvents.register();
         ResidentRoutineService.register();
         ResidentPopulationService.register();
         ResidentTransportService.register();
