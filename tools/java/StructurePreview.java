@@ -22,6 +22,14 @@ public final class StructurePreview {
         put("gravel",0x918b80); put("coarse_dirt",0x806044); put("dirt_path",0xa68a5e);
         put("moss_block",0x587d43); put("moss_carpet",0x6d8a4b); put("gray_carpet",0x66615e);
         put("deepslate_bricks",0x48484c); put("polished_andesite",0x999a98);
+        put("oak_leaves",0x4e873f); put("birch_leaves",0x79a94d); put("dark_oak_leaves",0x355f32);
+        put("spruce_leaves",0x426d43); put("jungle_leaves",0x347b3d); put("mangrove_leaves",0x477d45);
+        put("moss_block",0x587d43); put("moss_carpet",0x6d8a4b); put("podzol",0x70533b);
+        put("coarse_dirt",0x806044); put("mud",0x554b40); put("cactus",0x4f8b43);
+        put("dead_bush",0x92734a); put("sugar_cane",0x8dbb62); put("seagrass",0x3f987b);
+        put("kelp",0x397c5d); put("lily_pad",0x397c52); put("packed_ice",0xa8d5e8);
+        put("blue_ice",0x76b9df); put("andesite",0x85898b); put("diorite",0xb8b7b1);
+        put("red_sandstone",0xc16e48); put("red_terracotta",0xa64f3b);
         put("dark_prismarine",0x315e59); put("oak_log",0x8a6339); put("spruce_log",0x705033);
     }
     private static void put(String id,int rgb){COLORS.put("minecraft:"+id,rgb);}
@@ -45,14 +53,28 @@ public final class StructurePreview {
         HjamStructures.render(t,minX,minZ,maxX,maxZ,sink);
         HejuryStructures.render(t,minX,minZ,maxX,maxZ,sink);
     }
+    private static long voxelKey(int x,int y,int z) {
+        return (((long)x & 0x3ffffffL) << 38) | (((long)y & 0xfffL) << 26) | ((long)z & 0x3ffffffL);
+    }
+    private static void addVoxel(Map<Long,Cell> tops,Set<Long> occupied,int x,int y,int z,String block) {
+        long key=voxelKey(x,y,z);
+        if(!occupied.add(key)) return; // replica a regra de não sobrescrever blocos já gerados
+        long column=(((long)x)<<32)^(z&0xffffffffL);
+        Cell old=tops.get(column);
+        if(old==null||y>=old.y) tops.put(column,new Cell(y,block));
+    }
     private static void render(VerdenTerrain t,String id,int radius,Path out)throws Exception {
         Location l=t.byId.get(id); if(l==null)return;
         int size=radius*2+1, minX=l.x-radius,minZ=l.z-radius,maxX=l.x+radius,maxZ=l.z+radius;
         Map<Long,Cell> voxels=new HashMap<>();
-        structures(t,minX,minZ,maxX,maxZ,(x,y,z,b)->{
-            long key=(((long)x)<<32)^(z&0xffffffffL);
-            Cell old=voxels.get(key); if(old==null||y>=old.y)voxels.put(key,new Cell(y,b));
-        });
+        Set<Long> occupied=new HashSet<>();
+        Trees.Sink natural=(x,y,z,b)->addVoxel(voxels,occupied,x,y,z,b);
+        // Mesma ordem de geração do VerdenChunkGenerator: natureza primeiro, arquitetura depois.
+        Trees.render(t,minX,minZ,maxX,maxZ,natural);
+        GroundCover.render(t,minX,minZ,maxX,maxZ,natural);
+        SurfaceDetails.render(t,minX,minZ,maxX,maxZ,natural);
+        WaterCover.render(t,minX,minZ,maxX,maxZ,null,natural);
+        structures(t,minX,minZ,maxX,maxZ,natural);
         BufferedImage img=new BufferedImage(size,size,BufferedImage.TYPE_INT_RGB);
         Column c=new Column();
         for(int pz=0;pz<size;pz++)for(int px=0;px<size;px++){
