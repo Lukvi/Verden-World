@@ -47,6 +47,9 @@ public final class CharacterSheetScreen extends Screen {
         top = (height - HEIGHT) / 2;
     }
 
+    @Override
+    public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) { }
+
     @Override public void render(DrawContext context, int mouseX, int mouseY, float delta) {
         context.fill(0, 0, width, height, 0xB8000000);
         context.fill(left - 3, top - 3, left + WIDTH + 3, top + HEIGHT + 3, 0xFF171511);
