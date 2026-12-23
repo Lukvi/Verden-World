@@ -543,11 +543,11 @@ public final class FlerinStructures {
 
         if (tavern) {
             // Cozinha compacta da taverna: fornos, defumador, bancada e provisões.
-            put(out, x - 8, base + 1, z - 2, "minecraft:smoker", minX, minZ, maxX, maxZ);
-            put(out, x - 7, base + 1, z - 2, "minecraft:furnace", minX, minZ, maxX, maxZ);
-            put(out, x - 8, base + 1, z - 3, "minecraft:cauldron", minX, minZ, maxX, maxZ);
-            put(out, x - 7, base + 1, z - 3, "minecraft:crafting_table", minX, minZ, maxX, maxZ);
-            put(out, x - 9, base + 1, z - 4, "minecraft:barrel", minX, minZ, maxX, maxZ);
+            put(out, x - 8, base + 1, z + 1, "minecraft:smoker", minX, minZ, maxX, maxZ);
+            put(out, x - 7, base + 1, z + 1, "minecraft:furnace", minX, minZ, maxX, maxZ);
+            put(out, x - 8, base + 1, z + 2, "minecraft:cauldron", minX, minZ, maxX, maxZ);
+            put(out, x - 7, base + 1, z + 2, "minecraft:crafting_table", minX, minZ, maxX, maxZ);
+            put(out, x - 9, base + 1, z + 3, "minecraft:barrel", minX, minZ, maxX, maxZ);
         } else {
             // A segunda hospedaria recebe uma pequena sala de leitura e atendimento.
             put(out, x - 8, base + 1, z - 2, "minecraft:bookshelf", minX, minZ, maxX, maxZ);
