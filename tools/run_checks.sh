@@ -687,3 +687,14 @@ non_sitting = activity.split("if (!maySit)", 1)[1].split("} else if", 1)[0]
 assert "AnotherFurnitureSeatCompat.standUp(this);" in non_sitting, "rotina não libera assento Another Furniture fora do descanso"
 assert "HandcraftedSeatCompat.standUp(this);" in non_sitting, "rotina não libera assento Handcrafted fora do descanso"
 PY
+
+# Encontros de estrada devem reutilizar a mesma política de terreno seguro dos demais residentes.
+python3 - <<'PY'
+from pathlib import Path
+road = Path("src/main/java/io/github/lukvi/verdenworld/event/RoadEncounterService.java").read_text(encoding="utf-8")
+population = Path("src/main/java/io/github/lukvi/verdenworld/event/ResidentPopulationService.java").read_text(encoding="utf-8")
+assert road.count("ResidentPopulationService.isSafeResidentGround(world, floor)") == 1, "viajante deve usar o validador central de terreno"
+assert road.count("ResidentPopulationService.isSafeResidentGround(world, pos)") == 1, "acampamento deve usar o validador central de terreno"
+assert "private static boolean isSafeGround(" not in road, "validador local divergente não deve voltar"
+assert "static boolean isSafeResidentGround(ServerWorld world, BlockPos floor)" in population, "validador compartilhado de residentes ausente"
+PY
