@@ -1,0 +1,57 @@
+package io.github.lukvi.verdenworld.event;
+
+import io.github.lukvi.verdenworld.VerdenWorldMod;
+import io.github.lukvi.verdenworld.core.RpgCanon;
+import io.github.lukvi.verdenworld.network.VerdenCharacterSheetPayload;
+import io.github.lukvi.verdenworld.network.VerdenCharacterSheetSubmitPayload;
+import io.github.lukvi.verdenworld.player.PlayerProgressState;
+import io.github.lukvi.verdenworld.world.VerdenCommands;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.text.Text;
+
+import java.util.Arrays;
+import java.util.List;
+
+/** Fluxo de criação e edição da ficha RPG, sempre validado no servidor. */
+public final class CharacterSheetService {
+    private CharacterSheetService() { }
+
+    public static void register() {
+        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) ->
+                server.execute(() -> {
+                    ServerPlayerEntity player = handler.player;
+                    PlayerProgressState state = PlayerProgressState.get(player.getServerWorld());
+                    if (!state.hasCharacterSheet(player.getUuid())) {
+                        ServerPlayNetworking.send(player, new VerdenCharacterSheetPayload(""));
+                    }
+                }));
+
+        ServerPlayNetworking.registerGlobalReceiver(VerdenCharacterSheetSubmitPayload.ID,
+                (payload, context) -> context.server().execute(() -> save(context.player(), payload)));
+    }
+
+    private static void save(ServerPlayerEntity player, VerdenCharacterSheetSubmitPayload payload) {
+        RpgCanon canon = VerdenWorldMod.rpgCanon();
+        if (canon.race(payload.race()) == null
+                || canon.characterClass(payload.characterClass()) == null
+                || !canon.hasSubclass(payload.characterClass(), payload.subclass())) {
+            player.sendMessage(Text.literal("A ficha contém uma opção inválida. Confira raça, classe e subclasse."), false);
+            return;
+        }
+
+        List<String> skills = payload.skills().isBlank() ? List.of()
+                : Arrays.stream(payload.skills().split(",")).distinct().toList();
+        if (skills.size() > 3 || skills.stream().anyMatch(skill -> !canon.skills().containsKey(skill))) {
+            player.sendMessage(Text.literal("Escolha no máximo três perícias profissionais válidas."), false);
+            return;
+        }
+
+        PlayerProgressState state = PlayerProgressState.get(player.getServerWorld());
+        state.saveCharacterSheet(player.getUuid(), payload.race(), payload.characterClass(),
+                payload.subclass(), skills);
+        player.sendMessage(Text.literal("Sua ficha de Verden foi salva."), false);
+        VerdenCommands.sendPanel(player);
+    }
+}
