@@ -249,3 +249,6 @@ O encontro descrito nos Campos Malditos confirma que o licantropo é uma criatur
 ## Segunda leva de objetos dos livros
 
 Foram adicionados Poção Ferticilios, Pó de fada, Caderno de couro negro e Adaga de lâmina curva. Ferticilios recupera vida e aplica regeneração como adaptação de gameplay; pó de fada e caderno permanecem itens narrativos sem efeitos inventados; a adaga usa atributos básicos de arma curta. Nenhum dos quatro itens tem receita ou distribuição automática.
+
+
+A ambientação recebeu dois blocos de construção luminosos: a lamparina associada ao pó de fada da oficina de Dan e o cristal de âmbar inspirado na iluminação da mina subterrânea. Ambos estão disponíveis para construção; não foram usados para inventar uma localização de estrutura nem uma receita narrativa.
