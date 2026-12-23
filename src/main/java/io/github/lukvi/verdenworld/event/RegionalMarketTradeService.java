@@ -56,8 +56,7 @@ public final class RegionalMarketTradeService {
         // enviar MarketTradePayload sem interagir com o comerciante físico.
         int minuteOfDay = MarketVendorCatalog.minuteOfDay(player.getServerWorld().getTimeOfDay());
         if (!MarketVendorCatalog.isOpenAt(minuteOfDay)) {
-            player.sendMessage(Text.literal(
-                    "O mercado está fechado. As negociações retornam às 06:00."), true);
+            player.sendMessage(Text.translatable("message.verden_world.market_closed"), true);
             VerdenCommands.sendPanel(player, 2);
             return;
         }
