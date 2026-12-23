@@ -142,3 +142,4 @@ Este registro contabiliza entregas funcionais, recursos, integrações e verific
 - O build do mod foi aprovado no head `4f40748dae95dcf934e80acde13923640f5da223`, incluindo a distribuição revisada de equipamentos dos moradores.
 
 115. A maioria dos moradores comuns permanece desarmada; viajantes e uma minoria podem portar equipamento, sem transformar a população inteira em combatentes.
+116. A licantropia só registra infecção em jogadores e aldeões elegíveis; animais e outros mobs sem transformação implementada não ocupam o estado persistente.
