@@ -40,7 +40,7 @@ public final class RegionalProduction {
         produce(net, CARROT, farmers, 8);
         produce(net, BREAD, bakers, 5);
         produce(net, OAK_LOG, carpenters, 7);
-        produce(net, COD, fishers, 5);
+        produce(net, COD, fishers, 4);
         produce(net, LEATHER, tanners, 7);
         produce(net, COOKED_CHICKEN, cooks + animalKeepers, 9);
         produce(net, TRAVEL_STEW, cooks, 12);
