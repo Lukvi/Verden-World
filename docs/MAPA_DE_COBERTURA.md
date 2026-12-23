@@ -305,3 +305,12 @@ A fauna ambiente agora considera a classificação real de assentamentos antes d
 Os cilindros de pressão de Dan agora podem ser usados como consumíveis: criam uma rajada que empurra entidades próximas, sem causar dano ou destruir terreno. Os dardos explosivos são ataques de curto alcance que atingem entidades vivas, empurram alvos deslocáveis e podem quebrar apenas blocos frágeis, sem entidade de bloco e com permissão de construção. Ambos têm receitas, consumo e recarga. As habilidades de raio, fogo e cura receberam feedback sonoro próprio além dos efeitos de partículas. Os comportamentos e valores são adaptações de gameplay.
 
 A maioria dos moradores comuns agora aparece desarmada; viajantes e uma minoria determinística podem portar armas conforme a subclasse de gameplay, enquanto a patrulha de Nagdaar mantém seu equipamento de guarda. Isso reduz a aparência de que toda a população é formada por combatentes.
+
+
+## Revisão de escala e malha urbana
+
+A escala jogável do continente foi compactada para **75% da distância anterior**: a referência raster de 400 blocos por pixel passa a equivaler a 300 blocos por pixel. Coordenadas das localidades, rios, larguras fluviais e lagos são convertidas em conjunto; o relevo e os ruídos de terreno acompanham a mesma transformação. Assim, regiões ficam 25% mais próximas sem encolher casas, portas, móveis ou personagens.
+
+Foi adicionada uma primeira malha determinística de ruas locais em torno das localidades habitadas. Capitais recebem vias de pedra/cobblestone; vilas recebem caminhos de terra; núcleos de montanha recebem ruas de pedra. A malha ocupa apenas espaços livres, preservando casas, canais, cais e construções específicas. O traçado é uma adaptação de gameplay, não uma afirmação de ruas canônicas nos livros.
+
+A revisão visual de Villaes ainda está em andamento: a vila precisa de uma ligação clara e curta entre o núcleo habitado e a praia, além de um conjunto de casas mais alinhado e legível. Não se deve considerar essa localidade visualmente finalizada até a inspeção no cliente.
