@@ -157,10 +157,48 @@ public final class NagdaarStructures {
         wallTower(t,west,south,minX,minZ,maxX,maxZ,out);
         wallTower(t,east,south,minX,minZ,maxX,maxZ,out);
         gatehouse(t,gateX,south,minX,minZ,maxX,maxZ,out);
+        gateApproach(t,gateX,south,minX,minZ,maxX,maxZ,out);
         wallWalk(t,west,east,north,south,minX,minZ,maxX,maxZ,out);
     }
 
-    /** Passarela interna contínua: adaptação funcional/visual da muralha medieval. */
+    /**
+     * Pátio de acesso ao portão e estrada de ligação à cidade baixa.
+     * A praça, a largura e a iluminação são adaptações de gameplay.
+     */
+    private static void gateApproach(VerdenTerrain t,int gateX,int south,
+                                     int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
+        // Pátio exterior e interior, sem nivelar artificialmente o relevo.
+        for(int x=gateX-15;x<=gateX+15;x++) {
+            for(int z=south-24;z<=south+30;z++) {
+                Column col=t.sample(x,z); if(col.sea||col.hasWater()) continue;
+                int dx=Math.abs(x-gateX), dz=Math.abs(z-south);
+                boolean court=dx<=15&&dz<=13;
+                boolean road=dx<=4&&z<south-12&&z>=south-82;
+                if(!court&&!road) continue;
+                int h=mix(x,z);
+                String paving=(Math.floorMod(h,13)==0)?"minecraft:mossy_stone_bricks"
+                        :(Math.floorMod(h,9)==0?"minecraft:stone_bricks":"minecraft:cobblestone");
+                put(out,x,col.surface+1,z,paving,minX,minZ,maxX,maxZ);
+                if(court&&(dx==15||dz==13)&&Math.floorMod(dx+dz,3)==0)
+                    put(out,x,col.surface+2,z,"minecraft:stone_brick_wall",minX,minZ,maxX,maxZ);
+            }
+        }
+        // Lanternas em pares marcam a aproximação sem transformar a entrada em avenida moderna.
+        for(int z=south-18;z>=south-78;z-=20) {
+            gateLamp(t,gateX-7,z,minX,minZ,maxX,maxZ,out);
+            gateLamp(t,gateX+7,z,minX,minZ,maxX,maxZ,out);
+        }
+    }
+
+    private static void gateLamp(VerdenTerrain t,int x,int z,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
+        Column col=t.sample(x,z); if(col.sea||col.hasWater()) return;
+        int y=col.surface+1;
+        put(out,x,y,z,"minecraft:stone_brick_wall",minX,minZ,maxX,maxZ);
+        put(out,x,y+1,z,"minecraft:stone_brick_wall",minX,minZ,maxX,maxZ);
+        put(out,x,y+2,z,"minecraft:lantern",minX,minZ,maxX,maxZ);
+    }
+
+    /** Passarela contínua: adaptação funcional/visual da muralha medieval. */
     private static void wallWalk(VerdenTerrain t,int west,int east,int north,int south,
                                  int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
         for(int x=west+8;x<east-7;x++) {
