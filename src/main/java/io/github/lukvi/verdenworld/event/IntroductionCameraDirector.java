@@ -29,11 +29,11 @@ final class IntroductionCameraDirector {
                 ? IntroductionCitySceneBuilder.base(player)
                 : IntroductionSceneBuilder.base(player);
 
-        player.setPosition(anchor.getX() + 0.5 + pose.x(),
-                anchor.getY() + pose.y(),
-                anchor.getZ() + pose.z());
-        player.setYaw(pose.yaw());
-        player.setPitch(pose.pitch());
+        // A câmera é o próprio jogador: use teleport para enviar a correção de posição
+        // ao cliente. setPosition isolado só altera o servidor e deixa a câmera local parada.
+        player.teleport(player.getServerWorld(), anchor.getX() + 0.5 + pose.x(),
+                anchor.getY() + pose.y(), anchor.getZ() + pose.z(),
+                pose.yaw(), pose.pitch());
         player.setVelocity(Vec3d.ZERO);
         player.velocityModified = true;
     }
