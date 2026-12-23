@@ -3,6 +3,7 @@ package io.github.lukvi.verdenworld.event;
 import io.github.lukvi.verdenworld.VerdenWorldMod;
 import io.github.lukvi.verdenworld.core.WorldEvent;
 import io.github.lukvi.verdenworld.core.VerdenCalendar;
+import io.github.lukvi.verdenworld.core.WorldEventNarrativePolicy;
 import io.github.lukvi.verdenworld.network.WorldEventCreatePayload;
 import io.github.lukvi.verdenworld.player.PlayerProgressState;
 import io.github.lukvi.verdenworld.world.VerdenCommands;
@@ -68,29 +69,12 @@ public final class WorldEventService {
             case 2 -> WorldEvent.Category.TRAVEL;
             default -> WorldEvent.Category.DISCOVERY;
         };
-        String title;
-        String description;
-        switch (category) {
-            case COMMUNITY -> {
-                title = "Atividade comunitária";
-                description = "Moradores estão organizando uma tarefa coletiva na região.";
-            }
-            case TRADE -> {
-                title = "Movimento de mercadorias";
-                description = "Comerciantes estão reorganizando cargas e estoques na região.";
-            }
-            case TRAVEL -> {
-                title = "Movimento de viajantes";
-                description = "Viajantes passam pela região e procuram provisões para continuar.";
-            }
-            default -> {
-                title = "Relato de descoberta";
-                description = "Circulam relatos locais sobre um ponto de interesse a explorar.";
-            }
-        }
+        // Variações são ambientação de gameplay; não afirmam fatos canônicos nem efeitos simulados.
+        WorldEventNarrativePolicy.Narrative narrative =
+                WorldEventNarrativePolicy.variant(category, world.random.nextInt(3));
 
         String id = "world_day_" + day + "_" + regionKey;
-        WorldEvent event = new WorldEvent(id, title, description, region, category,
+        WorldEvent event = new WorldEvent(id, narrative.title(), narrative.description(), region, category,
                 WorldEvent.Origin.GAMEPLAY_ADAPTATION,
                 "Acontecimento espontâneo de gameplay", day, 2);
         if (saved.addWorldEvent(event)) {
