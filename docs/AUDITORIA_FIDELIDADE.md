@@ -60,8 +60,30 @@ Amália, Tomás e Ivo são perfis originais criados para dar vida à primeira vi
 
 - **Cânone:** adobe nas moradias, mosaicos nas janelas, vasos para água da chuva, ornamentos coloridos, cactos e arbustos; zigurate Mubarak de múltiplos terraços, inscrições e relevos; cinco distritos: Real, Lóros, Khemi, Djar e Akhen.
 - **Cânone de Lóros:** extremo oeste, junto à entrada, ruas estreitas de paralelepípedos, casas e lojas densamente amontoadas e vielas escuras.
-- **Estado do mod:** já há composição arquitetônica, ruas e distritos em Flerin. A Câmara de Arenito agora usa paredes de arenito, colunas quadrangulares esculpidas, portas duplas de madeira com reforços de ferro e arco decorativo com relevo. A localização exata dos bairros e o desenho dos quarteirões são adaptações, pois o texto descreve relações e características, não um mapa cadastral completo.
-- **Pendente:** o material consultado usa tanto “Câmara de Arenito” quanto “Câmara de Areia”. Uma passagem descreve o salão retangular, as paredes de arenito, colunas esculpidas, portas entalhadas reforçadas com ferro, arco com emblema, teto abobadado, vigas escuras, lustres de cristal, mesa em U, cadeiras, tapeçarias, bandeiras, tapetes e esculturas. Outra passagem menciona colunas jônicas na Câmara de Areia. Não presumir que os dois nomes sejam o mesmo edifício até confirmar a relação. A composição atual representa o salão retangular; a distinção entre os nomes permanece aberta. A referência a colunas jônicas não foi aplicada automaticamente a esse edifício, para não fundir duas descrições potencialmente distintas.
+- **Estado do mod:** a composição de Flerin foi refinada com adobe/argila compactada como base das moradias, janelas de vidro colorido como representação dos mosaicos, vasos de água no nível dos pátios, ornamentos coloridos e vegetação de deserto. O zigurate mantém seis terraços escalonados, escadaria monumental e relevos de arenito; removi os blocos de ouro que não tinham apoio textual. A Câmara de Arenito/Areia está unificada como o mesmo edifício, conforme confirmação do autor, e recebeu colunata jônica estilizada à esquerda, além do salão, mesa em U, tapeçarias e abóbada.
+- **Adaptação:** os blocos representam materiais e mosaicos de forma aproximada; o desenho de cada padrão, a posição exata dos vasos, a distribuição dos terraços e os detalhes de escultura não são coordenadas ou projetos técnicos descritos no texto. A posição dos cinco distritos continua sendo uma planta de gameplay, respeitando as relações cardeais e de vizinhança conhecidas.
+
+### Hjam — povoado entre as dunas
+
+**Cânone observado:** Hjam é visto ao longe entre as dunas, com construções simples. Comerciantes viajam até o vilarejo em montarias, carregando cestos e sacolas; o comércio está ligado também a acampamentos de caravana em Yettus, com tendas compartilhadas sustentadas por paus e cordas.
+
+**Agora:** `HjamStructures` mantém casas pequenas e simples e substitui o conjunto de lojas permanentes por tendas de comércio temporárias, com cestos, fardos e barris. O poço e as antigas lojas fixas deixaram de ser gerados no arranjo principal.
+
+**Adaptação:** materiais, quantidade de casas, posição da área de troca e desenho das tendas. O livro não fixa uma planta nem o material exato das casas; a composição deve permanecer modesta, sem transformar Hjam numa cidade monumental.
+
+### Hyjnottir — vilarejo sob controle de Nagdaar
+
+**Cânone observado:** construções de rochas desgastadas, fumaça e suor no ambiente, mercado improvisado na praça, poucos comerciantes e consumidores desconfiados; o vilarejo está sob controle repressivo de Nagdaar.
+
+**Agora:** `HyjnottirStructures` foi reduzida para um núcleo mais compacto, com casas de pedra, vias de pedra desgastada, mercado improvisado e pequenos pontos de fogo/fumaça.
+
+**Adaptação:** distribuição das casas, edifícios de serviço e pontos de fogo. Eles não representam instituições ou estabelecimentos nomeados no livro. A atmosfera política é contexto narrativo; a arquitetura não deve receber fortificações ou monumentos não descritos.
+
+### Suttbahr — arquitetura ainda não definida
+
+**Cânone observado:** o Guia de Cartografia situa Suttbahr ao norte de Flerin e a leste de Veroogh, na região de transição entre esses territórios.
+
+**Pendente:** nas passagens localizadas até agora, não há descrição arquitetônica suficiente para definir materiais, telhados, estilo urbano ou edifícios característicos. Por isso, não criei uma estrutura própria nem atribuí a Suttbahr uma estética de Flerin ou Veroogh. O marcador cartográfico permanece, mas a arquitetura aguarda fonte textual mais específica.
 
 ### Rodi — cidade dos canais
 
@@ -110,8 +132,8 @@ O mundo deve continuar permitindo personagem livre: nome e aparência definidos 
 ## Próxima ordem de fidelidade
 
 1. Fazer a arte própria do Mønter com o “M” dourado.
-2. Revisar Flerin distrito por distrito e separar corretamente Câmara de Arenito/Câmara de Areia após confirmação.
-3. Ampliar a cobertura arquitetônica das demais localidades canônicas, começando por Suttbahr, Villaes, Hjam, Rodi e Hyjnottir.
+2. Revisar Flerin distrito por distrito, incluindo a inspeção visual do zigurate, das casas de adobe e dos cinco bairros.
+3. Encontrar descrições adicionais de Suttbahr antes de definir sua arquitetura; revisar a posição costeira de Villaes no mapa e inspecionar Hjam, Rodi e Hyjnottir.
 5. Revisar rios e posições provisórias contra o mapa cartográfico de referência.
 6. Depois, expandir serviços, NPCs, mercados locais, hospedarias, estábulos, transporte e circulação física de mercadorias.
 
