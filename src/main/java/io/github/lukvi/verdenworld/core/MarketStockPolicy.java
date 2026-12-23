@@ -32,6 +32,19 @@ public final class MarketStockPolicy {
         }
     }
 
+    /** Dia persistido para ordenação determinística; chaves inválidas são consideradas mais antigas. */
+    public static long savedDay(String key) {
+        if (key == null) return Long.MIN_VALUE;
+        int separator = key.lastIndexOf('|');
+        if (separator < 0 || separator == key.length() - 1) return Long.MIN_VALUE;
+        try {
+            long day = Long.parseLong(key.substring(separator + 1));
+            return day >= 0L ? day : Long.MIN_VALUE;
+        } catch (NumberFormatException ignored) {
+            return Long.MIN_VALUE;
+        }
+    }
+
     /** Remove somente entradas cuja data seja anterior à janela de retenção. */
     public static boolean shouldPruneEntry(String key, long currentDay, int retainedDays) {
         if (key == null || retainedDays < 0) return true;
