@@ -68,6 +68,7 @@ public final class CharacterSheetService {
         PlayerProgressState state = PlayerProgressState.get(player.getServerWorld());
         state.saveCharacterSheet(player.getUuid(), payload.race(), payload.characterClass(),
                 payload.subclass(), skills);
+        CharacterHealthService.apply(player);
         player.sendMessage(Text.literal("Sua ficha de Verden foi salva."), false);
         VerdenCommands.sendPanel(player);
     }
