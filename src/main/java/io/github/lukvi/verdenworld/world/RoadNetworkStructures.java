@@ -148,9 +148,13 @@ public final class RoadNetworkStructures {
                 put(out, x - armX * 2, boardY, z - armZ * 2, accent, minX, minZ, maxX, maxZ);
                 put(out, x + armX * 2, boardY + 1, z + armZ * 2, "minecraft:spruce_slab[type=bottom]", minX, minZ, maxX, maxZ);
                 put(out, x - armX * 2, boardY + 1, z - armZ * 2, "minecraft:spruce_slab[type=bottom]", minX, minZ, maxX, maxZ);
-                // Placas vanilla editáveis pelo jogador ficam na face dos dois painéis.
-                put(out, x + armX * 2, boardY, z + armZ * 2, "minecraft:oak_sign[rotation=8]", minX, minZ, maxX, maxZ);
-                put(out, x - armX * 2, boardY, z - armZ * 2, "minecraft:oak_sign[rotation=8]", minX, minZ, maxX, maxZ);
+                // Placas vanilla editáveis pelo jogador ficam voltadas para o caminho.
+                int towardPost = signRotation(-armX, -armZ);
+                int towardPostOpposite = signRotation(armX, armZ);
+                put(out, x + armX * 2, boardY, z + armZ * 2,
+                        "minecraft:oak_sign[rotation=" + towardPost + "]", minX, minZ, maxX, maxZ);
+                put(out, x - armX * 2, boardY, z - armZ * 2,
+                        "minecraft:oak_sign[rotation=" + towardPostOpposite + "]", minX, minZ, maxX, maxZ);
                 // Ponteiras metálicas destacam visualmente os dois sentidos da rota.
                 String arrow = "minecraft:" + (route.width >= 7 ? "gold_block" : "cut_copper");
                 put(out, x + armX * 2, boardY - 1, z + armZ * 2, arrow, minX, minZ, maxX, maxZ);
@@ -175,6 +179,10 @@ public final class RoadNetworkStructures {
     }
     private static String facingName(int direction) {
         return new String[]{"north", "east", "south", "west"}[direction & 3];
+    }
+    private static int signRotation(double dx, double dz) {
+        int d = direction(dx, dz);
+        return new int[]{8, 12, 0, 4}[d];
     }
 
     /** Abrigos de descanso nas rotas principais; adaptação de gameplay, não marco canônico. */
