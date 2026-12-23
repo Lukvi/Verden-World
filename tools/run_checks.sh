@@ -394,3 +394,19 @@ assert "private static void tickAutomaticEvents(MinecraftServer server)" in worl
 assert "PlayerProgressState.persistentWorldTime(world)" in world_events, "eventos automáticos não usam o relógio persistente"
 assert "ServerTickEvents.END_WORLD_TICK.register" not in world_events, "registro por dimensão pode duplicar eventos globais"
 PY
+
+# Rotinas descartam aproximações em cache quando a cama/oficina de origem foi removida.
+python3 - <<'PY'
+from pathlib import Path
+source = Path("src/main/java/io/github/lukvi/verdenworld/event/ResidentRoutineService.java").read_text(encoding="utf-8")
+cache = source.split("private static BlockPos cachedApproach", 1)[1].split("private static DailyRoutine.Segment", 1)[0]
+assert "Predicate<BlockPos> sourceStillValid" in cache, "cache de rotina não recebe validador da estrutura de origem"
+assert "if (!sourceStillValid.test(cached.position()))" in cache, "cache positivo não invalida estruturas removidas"
+bed = source.split("private static BlockPos findNearestBedApproach", 1)[1].split("private static BlockPos scanNearestBedApproach", 1)[0]
+assert "approach -> hasAdjacentBed(world, approach)" in bed, "cache de cama não valida a cama original"
+work = source.split("private static BlockPos findNearestWorkstationApproach", 1)[1].split("private static BlockPos scanNearestWorkstationApproach", 1)[0]
+assert "approach -> hasAdjacentWorkstation(world, profile, approach)" in work, "cache de oficina não valida a estação original"
+for method in ("hasAdjacentBed", "hasAdjacentWorkstation"):
+    body = source.split("private static boolean " + method, 1)[1].split("\\n    }", 1)[0]
+    assert "isChunkLoaded" in body, f"{method} não protege a busca de chunks descarregados"
+PY
