@@ -15,6 +15,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
+import io.github.lukvi.verdenworld.compat.AnotherFurnitureSeatCompat;
 import io.github.lukvi.verdenworld.event.ResidentConversationService;
 import io.github.lukvi.verdenworld.event.ResidentAidService;
 import io.github.lukvi.verdenworld.core.DailyRoutine;
@@ -196,7 +197,18 @@ public final class VerdenResidentEntity extends VillagerEntity {
         // O serviço de rotinas já chama este método em intervalos de 100 ticks.
         // Não sincronizar com age % 100: entidades criadas em fases diferentes
         // poderiam nunca coincidir com o relógio global e perder todas as ações.
-        if (getWorld().isClient || activity == null || !isAlive() || random.nextInt(3) != 0) return;
+        if (getWorld().isClient || activity == null || !isAlive()) return;
+
+        boolean maySit = activity == DailyRoutine.Activity.REST
+                || activity == DailyRoutine.Activity.HOME
+                || activity == DailyRoutine.Activity.SOCIAL;
+        if (!maySit) {
+            AnotherFurnitureSeatCompat.standUp(this);
+        } else if (AnotherFurnitureSeatCompat.isSeated(this)) {
+            return;
+        }
+        if (random.nextInt(3) != 0) return;
+        if (maySit && AnotherFurnitureSeatCompat.trySit(this)) return;
 
         if (activity == DailyRoutine.Activity.WORK) {
             // Gesto simples de trabalho: não inventa profissão nem ferramenta.
