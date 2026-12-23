@@ -13,5 +13,10 @@
   "key.verden_world.ability_1": "Usar habilidade do slot 1",
   "key.verden_world.ability_2": "Usar habilidade do slot 2",
   "key.verden_world.ability_3": "Usar habilidade do slot 3",
-  "key.verden_world.ability_4": "Usar habilidade do slot 4"
+  "key.verden_world.ability_4": "Usar habilidade do slot 4",
+  "item.verden_world.verden_guard_sword": "Espada da Guarda",
+  "item.verden_world.traveler_dagger": "Adaga de Viajante",
+  "item.verden_world.ash_spear": "Lança de Freixo",
+  "item.verden_world.rune_staff": "Cajado Rúnico",
+  "item.verden_world.smith_hammer": "Martelo de Ferreiro"
 }

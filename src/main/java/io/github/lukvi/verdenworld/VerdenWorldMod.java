@@ -16,6 +16,7 @@ import io.github.lukvi.verdenworld.item.KnowledgePageItem;
 import io.github.lukvi.verdenworld.item.LoreRecordItem;
 import io.github.lukvi.verdenworld.entity.VerdenCargoCartEntity;
 import io.github.lukvi.verdenworld.item.CargoCartItem;
+import io.github.lukvi.verdenworld.item.VerdenWeaponFactory;
 import io.github.lukvi.verdenworld.network.VerdenPanelPayload;
 import io.github.lukvi.verdenworld.network.VerdenCharacterSheetPayload;
 import io.github.lukvi.verdenworld.network.VerdenCharacterSheetSubmitPayload;
@@ -69,6 +70,11 @@ public class VerdenWorldMod implements ModInitializer {
     public static final Item CASHTIEL_TABLET_SECOND = new LoreRecordItem(
             "casthiel_tablet_second", new Item.Settings().maxCount(1));
     public static final Item CARGO_CART = new CargoCartItem(new Item.Settings().maxCount(1));
+    public static final Item VERDEN_GUARD_SWORD = VerdenWeaponFactory.create("verden_guard_sword", 5, -2.4, 420);
+    public static final Item TRAVELER_DAGGER = VerdenWeaponFactory.create("traveler_dagger", 3, -1.6, 260);
+    public static final Item ASH_SPEAR = VerdenWeaponFactory.create("ash_spear", 4, -2.8, 360);
+    public static final Item RUNE_STAFF = VerdenWeaponFactory.create("rune_staff", 2, -1.2, 300);
+    public static final Item SMITH_HAMMER = VerdenWeaponFactory.create("smith_hammer", 6, -3.1, 500);
     public static final ItemGroup VERDEN_GROUP = FabricItemGroup.builder()
             .displayName(Text.translatable("itemGroup.verden_world.verden"))
             .icon(() -> new ItemStack(WORLD_MAP))
@@ -81,6 +87,11 @@ public class VerdenWorldMod implements ModInitializer {
                 entries.add(CASHTIEL_TABLET_SECOND);
                 entries.add(CALENDAR);
                 entries.add(CARGO_CART);
+                entries.add(VERDEN_GUARD_SWORD);
+                entries.add(TRAVELER_DAGGER);
+                entries.add(ASH_SPEAR);
+                entries.add(RUNE_STAFF);
+                entries.add(SMITH_HAMMER);
             }).build();
     public static final EntityType<VerdenCargoCartEntity> CARGO_CART_ENTITY = EntityType.Builder
             .create(VerdenCargoCartEntity::new, SpawnGroup.MISC)
@@ -121,6 +132,11 @@ public class VerdenWorldMod implements ModInitializer {
         Registry.register(Registries.ITEM, id("casthiel_tablet_second"), CASHTIEL_TABLET_SECOND);
         Registry.register(Registries.ITEM_GROUP, id("verden"), VERDEN_GROUP);
         Registry.register(Registries.ITEM, id("cargo_cart"), CARGO_CART);
+        Registry.register(Registries.ITEM, id("verden_guard_sword"), VERDEN_GUARD_SWORD);
+        Registry.register(Registries.ITEM, id("traveler_dagger"), TRAVELER_DAGGER);
+        Registry.register(Registries.ITEM, id("ash_spear"), ASH_SPEAR);
+        Registry.register(Registries.ITEM, id("rune_staff"), RUNE_STAFF);
+        Registry.register(Registries.ITEM, id("smith_hammer"), SMITH_HAMMER);
         Registry.register(Registries.ENTITY_TYPE, id("cargo_cart"), CARGO_CART_ENTITY);
         Registry.register(Registries.ENTITY_TYPE, id("resident"), RESIDENT);
         FabricDefaultAttributeRegistry.register(RESIDENT, MobEntity.createMobAttributes());
