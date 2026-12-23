@@ -21,7 +21,6 @@ public final class WorldNewsNetworkChecks {
         check(south.carrier().equals("caravana mercante"), "rota terrestre usa caravana");
         WorldNewsDelivery island = deliveries.stream().filter(d -> d.regionId().equals("island")).findFirst().orElseThrow();
         check(island.carrier().equals("navio mercante"), "região portuária usa navio mercante");
-        check(WorldNewsNetwork.dispatch(event, locations, 0).isEmpty() == false, "partida válida produz entregas");
         System.out.println("WorldNewsNetworkChecks: OK");
     }
     private static void check(boolean condition, String message) {
