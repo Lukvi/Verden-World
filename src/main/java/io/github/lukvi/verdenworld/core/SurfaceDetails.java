@@ -5,10 +5,66 @@ public final class SurfaceDetails {
     private SurfaceDetails() { }
 
     public static void render(VerdenTerrain t, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
+        renderRockOutcrops(t, minX, minZ, maxX, maxZ, out);
         renderCacti(t, minX, minZ, maxX, maxZ, out);
         renderReeds(t, minX, minZ, maxX, maxZ, out);
         renderBadlandsButtes(t, minX, minZ, maxX, maxZ, out);
         renderIceSpikes(t, minX, minZ, maxX, maxZ, out);
+    }
+
+    /**
+     * Afloramentos baixos quebram a repetição de superfícies planas em encostas e florestas.
+     * A posição vem de células globais, portanto os conjuntos não mudam nas bordas dos chunks.
+     */
+    private static void renderRockOutcrops(VerdenTerrain t, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
+        int cell = 22, reach = 3;
+        int gx0 = Math.floorDiv(minX - reach, cell), gx1 = Math.floorDiv(maxX + reach, cell);
+        int gz0 = Math.floorDiv(minZ - reach, cell), gz1 = Math.floorDiv(maxZ + reach, cell);
+        Column c = new Column();
+        for (int gx = gx0; gx <= gx1; gx++) for (int gz = gz0; gz <= gz1; gz++) {
+            long h = Trees.mix(gx, gz, 4409);
+            int x = gx * cell + 3 + Math.floorMod((int) (h >>> 8), cell - 6);
+            int z = gz * cell + 3 + Math.floorMod((int) (h >>> 14), cell - 6);
+            if (x < minX - reach || x > maxX + reach || z < minZ - reach || z > maxZ + reach) continue;
+            t.sample(x, z, c);
+            boolean mountain = c.biomeClass == VerdenTerrain.MOUNTAIN;
+            boolean forest = c.biomeClass == VerdenTerrain.FOREST_BROTTUS
+                    || c.biomeClass == VerdenTerrain.FOREST_MORKE
+                    || c.biomeClass == VerdenTerrain.FOREST_GRON
+                    || c.biomeClass == VerdenTerrain.FOREST_KARTOFFEL
+                    || c.biomeClass == VerdenTerrain.FOREST_VERLAAF
+                    || c.biomeClass == VerdenTerrain.TAIGA;
+            double chance = mountain ? 0.24 : forest ? 0.045 : 0.0;
+            if (chance == 0.0 || ((h >>> 20) & 0xFFFF) / 65536.0 >= chance) continue;
+            int radius = 1 + (int) ((h >>> 32) & 1);
+            int height = 1 + (int) ((h >>> 40) & 1);
+            for (int dx = -radius; dx <= radius; dx++) for (int dz = -radius; dz <= radius; dz++) {
+                if (dx * dx + dz * dz > radius * radius + 1) continue;
+                int px = x + dx, pz = z + dz;
+                if (px < minX || px > maxX || pz < minZ || pz > maxZ) continue;
+                t.sample(px, pz, c);
+                if (c.sea || c.hasWater() || c.flat > 0.12 || c.beach) continue;
+                boolean valid = mountain ? c.biomeClass == VerdenTerrain.MOUNTAIN
+                        : (c.biomeClass == VerdenTerrain.FOREST_BROTTUS
+                        || c.biomeClass == VerdenTerrain.FOREST_MORKE
+                        || c.biomeClass == VerdenTerrain.FOREST_GRON
+                        || c.biomeClass == VerdenTerrain.FOREST_KARTOFFEL
+                        || c.biomeClass == VerdenTerrain.FOREST_VERLAAF
+                        || c.biomeClass == VerdenTerrain.TAIGA);
+                if (!valid) continue;
+                for (int dy = 0; dy < height; dy++) {
+                    String block;
+                    if (mountain) {
+                        block = ((h >>> 44) & 3) == 0 ? "minecraft:andesite"
+                                : (((h >>> 46) & 3) == 0 ? "minecraft:diorite" : "minecraft:stone");
+                    } else {
+                        block = dy == 0 && ((h >>> 48) & 3) == 0
+                                ? "minecraft:mossy_cobblestone" : "minecraft:cobblestone";
+                    }
+                    put(out, px, c.surface + 1 + dy, pz, block, minX, minZ, maxX, maxZ);
+                }
+            }
+        }
     }
 
     /** Formações estratificadas de arenito e terracota nas áreas de badlands/mineração. */
