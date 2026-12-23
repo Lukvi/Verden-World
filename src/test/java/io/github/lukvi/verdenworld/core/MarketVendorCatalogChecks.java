@@ -7,6 +7,11 @@ import java.util.Set;
 public final class MarketVendorCatalogChecks {
     public static void main(String[] args) {
         var stalls = MarketVendorCatalog.stalls();
+        if (!MarketVendorCatalog.isOpenAt(360) || !MarketVendorCatalog.isOpenAt(1199)
+                || MarketVendorCatalog.isOpenAt(359) || MarketVendorCatalog.isOpenAt(1200)
+                || !MarketVendorCatalog.isOpenAt(24 * 60 + 360)
+                || MarketVendorCatalog.isOpenAt(-1))
+            throw new AssertionError("horário comercial deve respeitar abertura inclusiva, fechamento exclusivo e dias cíclicos");
         if (stalls.size() != 9)
             throw new AssertionError("esperadas nove bancas, encontradas " + stalls.size());
         Set<String> tags = new HashSet<>();
