@@ -202,7 +202,6 @@ public final class ResidentWorkshopService {
         int capacity = 0;
         ItemStack probe = new ItemStack(item);
         int inventoryLimit = inventory.getMaxCountPerStack();
-        if (!inventory.isValid(0, probe) && inventory.size() == 1) return 0;
         for (int slot = 0; slot < inventory.size(); slot++) {
             ItemStack stack = inventory.getStack(slot);
             if (!inventory.isValid(slot, probe)) continue;
