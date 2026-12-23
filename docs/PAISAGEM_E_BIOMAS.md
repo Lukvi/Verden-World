@@ -56,3 +56,12 @@ Espécies, densidades, forma das copas e frequência das formações são **adap
 ## Estado
 
 Esta é uma primeira passada ambiental global, não o acabamento final. A próxima rodada deve ser guiada por capturas reais do jogo e por comparação entre as regiões, ajustando densidades, escalas, transições e silhuetas sem alterar o cânone geográfico.
+
+
+## Localidades com base textual
+
+- **Okse:** primeira composição de assentamento fora de Flerin. Usa casas simples de madeira, jardins floridos, vasos, ruas de paralelepípedos floridos e palmeiras costeiras, conforme a descrição do vilarejo no Prelúdio. O cais e a malha exata das ruas são adaptações de gameplay; a costa é procurada no terreno em vez de presumir um ponto cardeal.
+- **Porto de Jord:** composição inicial do porto da baía com cais robusto de madeira, pedra e lanternas, área de carga e quartel austero com pátio e bandeiras. Elementos descritos nas cenas do Prelúdio; posição e planta do conjunto são adaptações para o mapa.
+- **Flerin:** arquitetura e distritos continuam baseados nas descrições do Prelúdio e no atlas. A malha de ruas e a distribuição precisa dos lotes permanecem adaptações.
+
+**Regra de expansão:** uma localidade só recebe arquitetura específica quando existe descrição textual ou confirmação do autor. Onde há apenas nome, posição e categoria no atlas, preservar o terreno e marcar a arquitetura como pendente em vez de inventar um estilo.
