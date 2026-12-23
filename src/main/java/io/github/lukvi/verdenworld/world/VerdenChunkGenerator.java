@@ -34,7 +34,8 @@ import net.minecraft.world.gen.noise.NoiseConfig;
 
 /**
  * Gerador do continente de Verden. Cada coluna vem de VerdenTerrain (determinístico, igual ao das imagens de pré-visualização).
- * v0.1: relevo, oceanos, rios, lagos, biomas e platôs das cidades. Sem cavernas e sem estruturas vanilla.
+ * Revisão visual: vegetação por bioma, detalhes aquáticos, dunas, formações de badlands/gelo e arquitetura inicial de Flerin.
+ * Ainda sem cavernas ou estruturas vanilla; as estruturas próprias são geradas por classes do projeto.
  */
 public class VerdenChunkGenerator extends ChunkGenerator {
     public static final MapCodec<VerdenChunkGenerator> CODEC = RecordCodecBuilder.mapCodec(instance ->
