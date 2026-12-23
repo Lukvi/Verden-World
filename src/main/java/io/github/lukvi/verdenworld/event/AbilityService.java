@@ -140,7 +140,7 @@ public final class AbilityService {
         ServerWorld world = player.getServerWorld();
         switch (ability.effect()) {
             case "light_ray" -> {
-                LivingEntity target = findTarget(player, 18.0);
+                LivingEntity target = findTarget(player, 18.0, false);
                 if (impactBlockIfFirst(player, target, 18.0, 1.0F)) break;
                 if (target == null) {
                     player.sendMessage(Text.literal("Não há alvo à sua frente."), true);
@@ -155,7 +155,7 @@ public final class AbilityService {
                         net.minecraft.sound.SoundCategory.PLAYERS, 0.75F, 1.35F);
             }
             case "fireball" -> {
-                LivingEntity target = findTarget(player, 18.0);
+                LivingEntity target = findTarget(player, 18.0, false);
                 if (impactBlockIfFirst(player, target, 18.0, 2.0F)) break;
                 if (target == null) {
                     player.sendMessage(Text.literal("Não há alvo à sua frente."), true);
@@ -173,7 +173,7 @@ public final class AbilityService {
                         net.minecraft.sound.SoundCategory.PLAYERS, 0.85F, 0.8F);
             }
             case "healing_ally" -> {
-                LivingEntity target = findTarget(player, 8.0);
+                LivingEntity target = findTarget(player, 8.0, true);
                 if (target == null || !io.github.lukvi.verdenworld.core.AbilityEffectPolicy
                         .canApplyAllyHealing(player.isTeammate(target), target.getHealth(), target.getMaxHealth())) {
                     player.sendMessage(Text.literal("Mire em um aliado ferido da sua equipe."), true);
@@ -209,11 +209,13 @@ public final class AbilityService {
         return result;
     }
 
-    private static LivingEntity findTarget(ServerPlayerEntity player, double range) {
+    private static LivingEntity findTarget(ServerPlayerEntity player, double range, boolean alliesOnly) {
         Vec3d look = player.getRotationVec(1.0F).normalize();
         Box search = player.getBoundingBox().stretch(look.multiply(range)).expand(1.4);
         return player.getWorld().getOtherEntities(player, search,
                         entity -> entity instanceof LivingEntity living && living.isAlive() && !living.isSpectator()
+                                && io.github.lukvi.verdenworld.core.AbilityEffectPolicy
+                                        .canSelectTarget(player.isTeammate(living), alliesOnly)
 )
                 .stream().map(entity -> (LivingEntity) entity)
                 .filter(entity -> {
