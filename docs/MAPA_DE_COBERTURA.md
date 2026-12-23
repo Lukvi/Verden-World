@@ -94,7 +94,7 @@ Atualizado em 2026-12-23. Este documento mede a amplitude do mod, não a qualida
 
 ### 9. Itens e equipamentos — parcial
 
-**Já existe:** Mønter, calendário, bússola, quadro de avisos, antídoto experimental e itens usados em pedidos/mercados.
+**Já existe:** Mønter, calendário, bússola, quadro de avisos, antídoto experimental, placa direcional editável, ensopado consumível com retorno da tigela e itens usados em pedidos/mercados.
 
 **Falta:** catálogo amplo de itens dos livros, texturas próprias, equipamentos com identidade e receitas fiéis. A moeda ainda usa textura provisória.
 
@@ -106,7 +106,7 @@ Atualizado em 2026-12-23. Este documento mede a amplitude do mod, não a qualida
 
 **Falta:** sistema de moradia do jogador, decoração colocável com função, cozinha utilizável, necessidades leves e atividades cotidianas que deem propósito aos interiores.
 
-**Próxima entrega pequena:** tornar um espaço doméstico simples funcional como protótipo, sem impor residência inicial ao jogador.
+**Próxima entrega pequena:** tornar um espaço doméstico simples funcional como protótipo, sem impor residência inicial ao jogador. O ensopado de viagem é apenas uma primeira peça culinária portátil, não substitui cozinha ou interiores funcionais.
 
 ### 11. Interface e progressão — parcial
 
