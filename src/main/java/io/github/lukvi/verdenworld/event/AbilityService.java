@@ -1,0 +1,216 @@
+package io.github.lukvi.verdenworld.event;
+
+import io.github.lukvi.verdenworld.VerdenWorldMod;
+import io.github.lukvi.verdenworld.core.RpgCanon;
+import io.github.lukvi.verdenworld.network.VerdenAbilityPayload;
+import io.github.lukvi.verdenworld.player.PlayerProgressState;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.particle.ParticleTypes;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.text.Text;
+import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Vec3d;
+
+import java.text.Normalizer;
+import java.util.Comparator;
+import java.util.Locale;
+
+/**
+ * Primeira camada jogável do sistema de Aura e habilidades.
+ * Custos e efeitos aqui são valores de adaptação Minecraft, não regras originais do Tomo.
+ */
+public final class AbilityService {
+    public static final int SLOT_COUNT = 4;
+    private AbilityService() { }
+
+    public static String id(String characterClass, String subclass, String ability) {
+        return slug(characterClass) + "." + slug(subclass) + "." + slug(ability);
+    }
+
+    private static String slug(String value) {
+        return Normalizer.normalize(value, Normalizer.Form.NFD)
+                .replaceAll("\\p{M}", "").toLowerCase(Locale.ROOT)
+                .replaceAll("[^a-z0-9]+", "_").replaceAll("^_|_$", "");
+    }
+
+    public static void register() {
+        ServerTickEvents.END_WORLD_TICK.register(world -> {
+            if (world.getRegistryKey() != net.minecraft.world.World.OVERWORLD) return;
+            for (ServerPlayerEntity player : world.getPlayers()) {
+                PlayerProgressState.get(world).regenerateAura(player.getUuid(), world.getTime());
+            }
+        });
+        ServerPlayNetworking.registerGlobalReceiver(VerdenAbilityPayload.ID, (payload, context) ->
+                context.server().execute(() -> handle(context.player(), payload)));
+    }
+
+    private static void handle(ServerPlayerEntity player, VerdenAbilityPayload payload) {
+        if (payload.action() == null || payload.abilityId() == null || payload.abilityId().length() > 160) return;
+        PlayerProgressState state = PlayerProgressState.get(player.getServerWorld());
+        switch (payload.action()) {
+            case "learn" -> learn(player, state, payload.abilityId());
+            case "equip" -> equip(player, state, payload.abilityId(), payload.slot());
+            case "use" -> use(player, state, payload.slot());
+            default -> { }
+        }
+    }
+
+    private static void learn(ServerPlayerEntity player, PlayerProgressState state, String abilityId) {
+        AbilityInfo ability = find(abilityId);
+        if (ability == null) {
+            player.sendMessage(Text.literal("Essa habilidade não consta no Tomo."), true);
+            return;
+        }
+        if (state.knowsAbility(player.getUuid(), abilityId)) {
+            player.sendMessage(Text.literal("Você já aprendeu essa habilidade."), true);
+            return;
+        }
+        var sheet = state.characterSheet(player.getUuid());
+        if (!sheet.getString("class").equals(ability.characterClass())
+                || !sheet.getString("subclass").equals(ability.subclass())) {
+            player.sendMessage(Text.literal("Você precisa da classe e subclasse correspondentes para aprender essa habilidade."), true);
+            return;
+        }
+        int price = ability.price();
+        if (!player.getAbilities().creativeMode && countEmeralds(player) < price) {
+            player.sendMessage(Text.literal("Aprender essa habilidade custa " + price + " esmeraldas."), true);
+            return;
+        }
+        if (!player.getAbilities().creativeMode) removeEmeralds(player, price);
+        state.learnAbility(player.getUuid(), abilityId);
+        player.sendMessage(Text.literal("Habilidade aprendida: " + ability.name()).formatted(net.minecraft.util.Formatting.GREEN), true);
+    }
+
+    private static void equip(ServerPlayerEntity player, PlayerProgressState state, String abilityId, int slot) {
+        if (slot < 0 || slot >= SLOT_COUNT || !state.knowsAbility(player.getUuid(), abilityId)) return;
+        if (state.equipAbility(player.getUuid(), slot, abilityId, SLOT_COUNT))
+            player.sendMessage(Text.literal("Habilidade equipada no espaço " + (slot + 1) + "."), true);
+    }
+
+    private static void use(ServerPlayerEntity player, PlayerProgressState state, int slot) {
+        if (slot < 0 || slot >= SLOT_COUNT) return;
+        var equipped = state.equippedAbilities(player.getUuid());
+        if (slot >= equipped.size() || equipped.get(slot).isBlank()) {
+            player.sendMessage(Text.literal("Esse espaço de habilidade está vazio."), true);
+            return;
+        }
+        AbilityInfo ability = find(equipped.get(slot));
+        if (ability == null || !state.knowsAbility(player.getUuid(), ability.id())) return;
+        long now = player.getWorld().getTime();
+        if (state.isAbilityOnCooldown(player.getUuid(), ability.id(), now)) {
+            player.sendMessage(Text.literal("Essa habilidade ainda está se recuperando."), true);
+            return;
+        }
+        if (state.aura(player.getUuid()) < ability.auraCost()) {
+            player.sendMessage(Text.literal("Aura insuficiente: " + state.aura(player.getUuid())
+                    + "/" + ability.auraCost() + "."), true);
+            return;
+        }
+        if (!execute(player, ability)) return;
+        state.spendAura(player.getUuid(), ability.auraCost());
+        state.setAbilityCooldown(player.getUuid(), ability.id(), now + ability.cooldownTicks());
+        player.sendMessage(Text.literal(ability.name() + "  ·  -" + ability.auraCost() + " Aura"), true);
+    }
+
+    private static boolean execute(ServerPlayerEntity player, AbilityInfo ability) {
+        ServerWorld world = player.getServerWorld();
+        switch (ability.effect()) {
+            case "light_ray" -> {
+                LivingEntity target = findTarget(player, 18.0);
+                if (target == null) {
+                    player.sendMessage(Text.literal("Não há alvo à sua frente."), true);
+                    return false;
+                }
+                target.damage(world, player.getDamageSources().magic(), 6.0F);
+                world.spawnParticles(ParticleTypes.END_ROD, target.getX(), target.getBodyY(0.55),
+                        target.getZ(), 18, 0.25, 0.35, 0.25, 0.035);
+            }
+            case "fireball" -> {
+                LivingEntity target = findTarget(player, 18.0);
+                if (target == null) {
+                    player.sendMessage(Text.literal("Não há alvo à sua frente."), true);
+                    return false;
+                }
+                target.damage(world, player.getDamageSources().magic(), 8.0F);
+                target.setOnFireFor(4);
+                world.spawnParticles(ParticleTypes.FLAME, target.getX(), target.getBodyY(0.5),
+                        target.getZ(), 28, 0.45, 0.4, 0.45, 0.06);
+                world.spawnParticles(ParticleTypes.LAVA, target.getX(), target.getBodyY(0.5),
+                        target.getZ(), 5, 0.25, 0.25, 0.25, 0.02);
+            }
+            case "healing" -> {
+                player.heal(6.0F);
+                world.spawnParticles(ParticleTypes.HEART, player.getX(), player.getBodyY(0.7),
+                        player.getZ(), 8, 0.45, 0.5, 0.45, 0.02);
+            }
+            default -> {
+                player.sendMessage(Text.literal("Essa habilidade ainda não recebeu uma adaptação jogável."), true);
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static LivingEntity findTarget(ServerPlayerEntity player, double range) {
+        Vec3d look = player.getRotationVec(1.0F).normalize();
+        Box search = player.getBoundingBox().stretch(look.multiply(range)).expand(1.4);
+        return player.getWorld().getOtherEntities(player, search,
+                        entity -> entity instanceof LivingEntity living && living.isAlive() && !living.isSpectator())
+                .stream().map(entity -> (LivingEntity) entity)
+                .filter(entity -> {
+                    Vec3d direction = entity.getEyePos().subtract(player.getEyePos()).normalize();
+                    return look.dotProduct(direction) > 0.88
+                            && player.getEyePos().distanceTo(entity.getEyePos()) <= range;
+                })
+                .min(Comparator.comparingDouble(player::squaredDistanceTo)).orElse(null);
+    }
+
+    private record AbilityInfo(String id, String characterClass, String subclass, String name,
+                               int price, int auraCost, int cooldownTicks, String effect) { }
+
+    private static AbilityInfo find(String id) {
+        RpgCanon canon = VerdenWorldMod.rpgCanon();
+        for (RpgCanon.CharacterClass characterClass : canon.classes().values()) {
+            for (RpgCanon.Subclass subclass : characterClass.subclasses().values()) {
+                for (RpgCanon.Ability ability : subclass.abilities()) {
+                    String key = id(characterClass.name(), subclass.name(), ability.name());
+                    if (!key.equals(id)) continue;
+                    return switch (ability.name()) {
+                        case "Raio de Luz" -> new AbilityInfo(key, characterClass.name(), subclass.name(),
+                                ability.name(), 5, 15, 40, "light_ray");
+                        case "Bola de Fogo" -> new AbilityInfo(key, characterClass.name(), subclass.name(),
+                                ability.name(), 7, 22, 80, "fireball");
+                        case "Cura" -> new AbilityInfo(key, characterClass.name(), subclass.name(),
+                                ability.name(), 6, 18, 100, "healing");
+                        default -> new AbilityInfo(key, characterClass.name(), subclass.name(),
+                                ability.name(), 5, 15, 60, "unimplemented");
+                    };
+                }
+            }
+        }
+        return null;
+    }
+
+    private static int countEmeralds(ServerPlayerEntity player) {
+        int count = 0;
+        for (int i = 0; i < player.getInventory().size(); i++) {
+            var stack = player.getInventory().getStack(i);
+            if (stack.isOf(net.minecraft.item.Items.EMERALD)) count += stack.getCount();
+        }
+        return count;
+    }
+
+    private static void removeEmeralds(ServerPlayerEntity player, int amount) {
+        int remaining = amount;
+        for (int i = 0; i < player.getInventory().size() && remaining > 0; i++) {
+            var stack = player.getInventory().getStack(i);
+            if (!stack.isOf(net.minecraft.item.Items.EMERALD)) continue;
+            int removed = Math.min(remaining, stack.getCount());
+            stack.decrement(removed);
+            remaining -= removed;
+        }
+    }
+}
