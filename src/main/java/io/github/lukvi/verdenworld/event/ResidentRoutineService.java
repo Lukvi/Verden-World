@@ -64,6 +64,7 @@ public final class ResidentRoutineService {
     private static final long WORK_CACHE_TTL = 200L;
     private static final Map<UUID, CachedApproach> BED_APPROACH_CACHE = new LinkedHashMap<>(64, 0.75F, true);
     private static final Map<UUID, CachedApproach> WORK_APPROACH_CACHE = new LinkedHashMap<>(64, 0.75F, true);
+    private static final Map<UUID, CachedApproach> HOME_DISCOVERY_CACHE = new LinkedHashMap<>(64, 0.75F, true);
 
     private ResidentRoutineService() { }
 
@@ -236,10 +237,30 @@ public final class ResidentRoutineService {
                 DailyRoutine.Activity activity = plan.activity();
 
                 if (plan.remainInPlace()) {
-                    String restKey = "ambient_rest:" + resident.getBlockX() + ":" + resident.getBlockZ();
-                    resident.updateRoutineDestination(restKey);
-                    resident.getNavigation().stop();
-                    resident.performRoutineActivity(activity);
+                    // Figurantes genéricos também procuram uma cama real quando
+                    // descansam. Sem cama próxima, preservam o comportamento
+                    // anterior e permanecem onde estão.
+                    BlockPos homeAnchor = discoverHomeAnchor(world, resident);
+                    BlockPos bedApproach = homeAnchor == null ? null
+                            : findNearestBedApproach(world, resident);
+                    if (bedApproach != null) {
+                        String restKey = "ambient_bed_rest:" + bedApproach.getX()
+                                + ":" + bedApproach.getY() + ":" + bedApproach.getZ();
+                        boolean changed = resident.updateRoutineDestination(restKey);
+                        if (resident.squaredDistanceTo(bedApproach.getX() + 0.5,
+                                bedApproach.getY(), bedApproach.getZ() + 0.5) <= 4.0) {
+                            resident.getNavigation().stop();
+                            resident.performRoutineActivity(activity);
+                        } else if (changed || resident.getNavigation().isIdle()) {
+                            resident.getNavigation().startMovingTo(bedApproach.getX() + 0.5,
+                                    bedApproach.getY(), bedApproach.getZ() + 0.5, 0.58);
+                        }
+                    } else {
+                        String restKey = "ambient_rest:" + resident.getBlockX() + ":" + resident.getBlockZ();
+                        resident.updateRoutineDestination(restKey);
+                        resident.getNavigation().stop();
+                        resident.performRoutineActivity(activity);
+                    }
                     continue;
                 }
 
@@ -350,6 +371,56 @@ public final class ResidentRoutineService {
                 guard.getNavigation().startMovingTo(x + 0.5, y, z + 0.5, 0.72);
             }
         }
+    }
+
+    /**
+     * Descobre uma cama já existente perto do figurante e guarda sua posição
+     * como endereço residencial. Resultados negativos também ficam em cache
+     * por alguns segundos para não repetir a varredura a cada atualização.
+     */
+    private static BlockPos discoverHomeAnchor(ServerWorld world, VerdenResidentEntity resident) {
+        BlockPos existing = resident.getHomeAnchor();
+        if (existing != null) return existing;
+
+        long now = world.getTime();
+        CachedApproach cached = HOME_DISCOVERY_CACHE.get(resident.getUuid());
+        if (cached != null && now < cached.expiresAt()) {
+            BlockPos position = cached.position();
+            if (position == null) return null;
+            if (world.getChunkManager().isChunkLoaded(position.getX() >> 4, position.getZ() >> 4)
+                    && world.getBlockState(position).isIn(BlockTags.BEDS)) {
+                resident.setHomeAnchor(position);
+                return position;
+            }
+            HOME_DISCOVERY_CACHE.remove(resident.getUuid());
+        } else if (cached != null) {
+            HOME_DISCOVERY_CACHE.remove(resident.getUuid());
+        }
+
+        BlockPos origin = resident.getBlockPos();
+        BlockPos nearest = null;
+        double bestDistance = Double.MAX_VALUE;
+        for (int dx = -12; dx <= 12; dx++) for (int dz = -12; dz <= 12; dz++)
+            for (int dy = -3; dy <= 4; dy++) {
+                BlockPos candidate = origin.add(dx, dy, dz);
+                if (!world.getChunkManager().isChunkLoaded(candidate.getX() >> 4, candidate.getZ() >> 4)
+                        || !world.getBlockState(candidate).isIn(BlockTags.BEDS)) continue;
+                double distance = resident.squaredDistanceTo(candidate.getX() + 0.5,
+                        candidate.getY() + 0.5, candidate.getZ() + 0.5);
+                if (distance < bestDistance) {
+                    bestDistance = distance;
+                    nearest = candidate.toImmutable();
+                }
+            }
+
+        HOME_DISCOVERY_CACHE.put(resident.getUuid(),
+                new CachedApproach("ambient_home", nearest, now + BED_CACHE_TTL));
+        while (HOME_DISCOVERY_CACHE.size() > MAX_CACHED_APPROACHES) {
+            UUID eldest = HOME_DISCOVERY_CACHE.keySet().iterator().next();
+            HOME_DISCOVERY_CACHE.remove(eldest);
+        }
+        if (nearest != null) resident.setHomeAnchor(nearest);
+        return nearest;
     }
 
     /**
