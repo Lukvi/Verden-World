@@ -42,6 +42,7 @@ public final class VerdenPanelScreen extends Screen {
     private final RpgCanon rpgCanon = RpgCanon.load();
     private int selectedRpgClass;
     private String selectedRpgSubclass;
+    private int selectedRpgAbilityOffset;
     private Tab activeTab = Tab.HOME;
     private int left;
     private int top;
@@ -260,18 +261,25 @@ public final class VerdenPanelScreen extends Screen {
                 context.drawTextWithShadow(textRenderer,
                         Text.literal(textRenderer.trimToWidth(subclass.description(), PANEL_W - 42)),
                         left + 20, top + 168, 0xFFE5DDCC);
-                int shown = Math.min(4, subclass.abilities().size());
+                int totalAbilities = subclass.abilities().size();
+                selectedRpgAbilityOffset = totalAbilities == 0 ? 0
+                        : Math.floorMod(selectedRpgAbilityOffset, ((totalAbilities - 1) / 4 + 1) * 4);
+                int shown = Math.min(4, Math.max(0, totalAbilities - selectedRpgAbilityOffset));
                 for (int i = 0; i < shown; i++) {
-                    var ability = subclass.abilities().get(i);
+                    var ability = subclass.abilities().get(selectedRpgAbilityOffset + i);
                     String line = ability.name() + " — " + ability.description();
                     context.drawTextWithShadow(textRenderer,
                             Text.literal(textRenderer.trimToWidth(line, PANEL_W - 42)),
                             left + 20, top + 185 + i * 12, 0xFFFFD98E);
                 }
-                if (subclass.abilities().size() > shown) {
-                    context.drawTextWithShadow(textRenderer,
-                            Text.literal("… e mais " + (subclass.abilities().size() - shown) + " habilidade(s)"),
-                            left + 20, top + 233, 0xFFBFB39C);
+                if (totalAbilities > 4) {
+                    drawAction(context, left + 20, top + 232, 24, 14, "‹", mouseX, mouseY);
+                    drawAction(context, left + PANEL_W - 44, top + 232, 24, 14, "›", mouseX, mouseY);
+                    int first = selectedRpgAbilityOffset + 1;
+                    int last = Math.min(totalAbilities, selectedRpgAbilityOffset + shown);
+                    context.drawCenteredTextWithShadow(textRenderer,
+                            Text.literal("Habilidades " + first + "–" + last + " de " + totalAbilities),
+                            left + PANEL_W / 2, top + 235, 0xFFBFB39C);
                 }
                 return;
             }
@@ -368,10 +376,27 @@ public final class VerdenPanelScreen extends Screen {
         if (activeTab == Tab.RPG) {
             var classes = new java.util.ArrayList<>(rpgCanon.classes().values());
             if (selectedRpgSubclass != null) {
+                var selectedClass = classes.get(Math.floorMod(selectedRpgClass, classes.size()));
+                var selectedSubclass = selectedClass.subclasses().get(selectedRpgSubclass);
+                int abilityCount = selectedSubclass == null ? 0 : selectedSubclass.abilities().size();
                 if (mouseX >= left + 18 && mouseX <= left + 76
                         && mouseY >= top + 101 && mouseY <= top + 119) {
                     selectedRpgSubclass = null;
+                    selectedRpgAbilityOffset = 0;
                     return true;
+                }
+                if (abilityCount > 4 && mouseY >= top + 232 && mouseY <= top + 246) {
+                    int lastPage = ((abilityCount - 1) / 4) * 4;
+                    if (mouseX >= left + 20 && mouseX <= left + 44) {
+                        selectedRpgAbilityOffset = selectedRpgAbilityOffset <= 0 ? lastPage
+                                : Math.max(0, selectedRpgAbilityOffset - 4);
+                        return true;
+                    }
+                    if (mouseX >= left + PANEL_W - 44 && mouseX <= left + PANEL_W - 20) {
+                        selectedRpgAbilityOffset = selectedRpgAbilityOffset >= lastPage ? 0
+                                : selectedRpgAbilityOffset + 4;
+                        return true;
+                    }
                 }
             } else {
                 if (mouseY >= top + 103 && mouseY <= top + 121
@@ -391,6 +416,7 @@ public final class VerdenPanelScreen extends Screen {
                     if (index < 3 && mouseX >= left + 16 && mouseX <= left + PANEL_W - 16
                             && mouseY >= y - 2 && mouseY <= y + 21) {
                         selectedRpgSubclass = subclass.name();
+                        selectedRpgAbilityOffset = 0;
                         return true;
                     }
                     index++;
