@@ -6,7 +6,7 @@ import io.github.lukvi.verdenworld.core.Trees;
 import io.github.lukvi.verdenworld.core.VerdenTerrain;
 
 /**
- * Hjam: casas, lojas e poço comunitário aparecem diretamente na descrição do vilarejo.
+ * Hjam: construções simples entre dunas e comerciantes itinerantes; a planta e os materiais são adaptações de gameplay.
  * A planta e os materiais são adaptações de worldgen; o texto não fixa quantidades.
  */
 public final class HjamStructures {
