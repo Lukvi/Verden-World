@@ -99,6 +99,22 @@ public final class CommunityRequestService {
                 return new Request(id, "Ajudar os pescadores",
                         "O mercado local está com pouco peixe.", Items.COD, 6, 5,
                         PlayerProgress.Skill.FISHING, 25);
+            if ("minecraft:carrot".equals(quote.itemId()) && quote.stock() <= 18)
+                return new Request(id, "Repor a cesta de hortaliças",
+                        "A comunidade precisa de cenouras frescas para a cozinha.", Items.CARROT, 8, 4,
+                        PlayerProgress.Skill.FARMING, 25);
+            if ("minecraft:cooked_chicken".equals(quote.itemId()) && quote.stock() <= 8)
+                return new Request(id, "Preparar provisões de carne",
+                        "A despensa local precisa de frango assado.", Items.COOKED_CHICKEN, 5, 6,
+                        PlayerProgress.Skill.COOKING, 30);
+            if ("minecraft:leather".equals(quote.itemId()) && quote.stock() <= 6)
+                return new Request(id, "Materiais para reparos",
+                        "Os artesãos precisam de couro para pequenos consertos.", Items.LEATHER, 4, 6,
+                        PlayerProgress.Skill.CRAFTING, 30);
+            if ("verden_world:wooden_crate".equals(quote.itemId()) && quote.stock() <= 4)
+                return new Request(id, "Caixotes para transporte",
+                        "O comércio local precisa organizar mercadorias e provisões.", VerdenWorldMod.WOODEN_CRATE_ITEM, 3, 5,
+                        PlayerProgress.Skill.CRAFTING, 25);
         }
         return null;
     }
