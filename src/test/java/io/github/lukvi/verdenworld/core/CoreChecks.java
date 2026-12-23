@@ -18,6 +18,12 @@ public class CoreChecks {
                 0, 0, 0, 0, "CANON", false);
         check(village.isSettlement(), "vilas recebem população");
         check(mine.isSettlement(), "minas podem receber trabalhadores locais");
+        check(new Location("test_mountain_city", "Cidade montanhosa", "cidade-montanha", "Teste",
+                0, 0, 0, 0, "CANON", false).isSettlement(), "cidades montanhosas recebem população");
+        check(new Location("test_island_city", "Cidade insular", "ilha-cidade", "Teste",
+                0, 0, 0, 0, "CANON", false).isSettlement(), "cidades insulares recebem população");
+        check(!new Location("test_fortress", "Fortaleza", "fortaleza-torre", "Teste",
+                0, 0, 0, 0, "CANON", false).isSettlement(), "torres-fortaleza não recebem população civil automática");
         check(!tower.isSettlement(), "torres não recebem população civil automaticamente");
         check(!forest.isSettlement(), "florestas não recebem população civil automaticamente");
 
