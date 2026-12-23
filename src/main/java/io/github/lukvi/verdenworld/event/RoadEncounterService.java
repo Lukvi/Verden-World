@@ -128,6 +128,13 @@ public final class RoadEncounterService {
      * Pequeno abrigo improvisado, construído apenas em espaço vazio e em terreno
      * já sólido. É uma ambientação temporária de gameplay, não arquitetura canônica.
      */
+    private static boolean allChunksLoaded(ServerWorld world, BlockPos[] positions) {
+        for (BlockPos pos : positions) {
+            if (!world.getChunkManager().isChunkLoaded(pos.getX() >> 4, pos.getZ() >> 4)) return false;
+        }
+        return true;
+    }
+
     private static boolean buildSmallRoadsideCamp(ServerWorld world, int x, int y, int z) {
         boolean alongX = world.random.nextBoolean();
         int dx = alongX ? 1 : 0;
@@ -141,6 +148,11 @@ public final class RoadEncounterService {
         BlockPos supplies = new BlockPos(x - dz * 2, y, z - dx * 2);
         BlockPos[] airPositions = {leftPost, rightPost, roof, leftTop, rightTop, fire, supplies};
         BlockPos[] floorPositions = {leftPost.down(), rightPost.down(), fire.down(), supplies.down()};
+
+        // A barraca pode atravessar uma borda de chunk mesmo quando o viajante
+        // está num chunk carregado. Validar o conjunto inteiro evita leituras
+        // que forcem chunks vizinhos a carregar durante um encontro aleatório.
+        if (!allChunksLoaded(world, airPositions) || !allChunksLoaded(world, floorPositions)) return false;
 
         for (BlockPos pos : airPositions) {
             if (!world.getBlockState(pos).isAir() || !world.getFluidState(pos).isEmpty()) return false;
