@@ -61,18 +61,19 @@ final class IntroductionSceneBuilder {
 
     static void finish(ServerPlayerEntity player) {
         ServerWorld world = player.getServerWorld();
+        IntroductionProgressState state = IntroductionProgressState.get(world);
+        IntroductionProgressState.ReturnPoint point = state.returnPoint(player.getUuid());
+        if (point == null) return;
+
         BlockPos base = base(player);
         Box bounds = new Box(base.getX() - 12, base.getY() - 4, base.getZ() - 12,
                 base.getX() + 12, base.getY() + 18, base.getZ() + 12);
         world.getEntitiesByClass(LysCinematicEntity.class, bounds,
                 entity -> entity.getCommandTags().contains(tag(player))).forEach(LysCinematicEntity::discard);
+        clearHall(world, base);
 
-        IntroductionProgressState state = IntroductionProgressState.get(world);
-        IntroductionProgressState.ReturnPoint point = state.returnPoint(player.getUuid());
-        if (point != null) {
-            player.teleport(world, point.x(), point.y(), point.z(), point.yaw(), point.pitch());
-            state.setReturnPoint(player.getUuid(), null);
-        }
+        player.teleport(world, point.x(), point.y(), point.z(), point.yaw(), point.pitch());
+        state.setReturnPoint(player.getUuid(), null);
     }
 
     private static void act(LysCinematicEntity lys, int stage) {
@@ -88,6 +89,14 @@ final class IntroductionSceneBuilder {
 
     private static void set(ServerWorld world, BlockPos pos, net.minecraft.block.BlockState block) {
         world.setBlockState(pos, block, Block.NOTIFY_ALL);
+    }
+
+    private static void clearHall(ServerWorld world, BlockPos base) {
+        for (int x = -8; x <= 8; x++) for (int z = -10; z <= 10; z++) {
+            for (int y = 0; y <= 12; y++) {
+                world.setBlockState(base.add(x, y, z), Blocks.AIR.getDefaultState(), Block.NOTIFY_ALL);
+            }
+        }
     }
 
     private static void buildHall(ServerWorld world, BlockPos base) {
