@@ -15,6 +15,16 @@ public final class MarketStockPolicyChecks {
                 "addition cannot overflow");
         require(MarketStockPolicy.adjust(Integer.MIN_VALUE, -1) == 0,
                 "subtraction cannot overflow");
+        require(MarketStockPolicy.canAcceptSale(0),
+                "an empty market accepts sales");
+        require(MarketStockPolicy.canAcceptSale(MarketStockPolicy.MAX_STOCK - 1),
+                "the last available stock unit can be sold into");
+        require(!MarketStockPolicy.canAcceptSale(MarketStockPolicy.MAX_STOCK),
+                "a full market rejects sales instead of paying without stock");
+        require(!MarketStockPolicy.canAcceptSale(MarketStockPolicy.MAX_STOCK + 1),
+                "invalid over-cap stock cannot accept sales");
+        require(!MarketStockPolicy.canAcceptSale(-1),
+                "invalid negative stock cannot accept sales");
         require(MarketStockPolicy.isValidSavedEntry("flerin|minecraft:wheat|12", 20),
                 "valid persisted market key is accepted");
         require(!MarketStockPolicy.isValidSavedEntry("flerin|minecraft:wheat|bad", 20),
