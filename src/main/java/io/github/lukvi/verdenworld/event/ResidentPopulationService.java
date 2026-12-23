@@ -76,7 +76,50 @@ public final class ResidentPopulationService {
         };
     }
 
+    /**
+     * Conteúdo original de gameplay em Villaes: Lina recebe visitantes junto à
+     * entrada da taverna. O perfil não é personagem dos livros.
+     */
+    private static void spawnNamedResidents(ServerWorld world, Location location) {
+        if (!"villaes".equals(location.id)) return;
+
+        Box area = new Box(location.x - 96, world.getBottomY(), location.z - 96,
+                location.x + 96, world.getTopY(), location.z + 96);
+        boolean alreadyExists = !world.getEntitiesByType(VerdenWorldMod.RESIDENT, area,
+                resident -> resident.isAlive()
+                        && ResidentProfile.VILLAES_TAVERN_HOST.id().equals(resident.getProfileId())).isEmpty();
+        if (alreadyExists) return;
+
+        // A porta da taverna fica no lado sul do edifício. Procuramos um ponto
+        // livre diante da entrada, sem forçar o carregamento de chunks.
+        int[][] offsets = {{58, 60}, {56, 60}, {60, 60}, {58, 63}, {54, 60}};
+        for (int[] offset : offsets) {
+            int x = location.x + offset[0];
+            int z = location.z + offset[1];
+            if (!world.getChunkManager().isChunkLoaded(x >> 4, z >> 4)) continue;
+
+            int y = world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z);
+            BlockPos feet = new BlockPos(x, y, z);
+            BlockPos head = feet.up();
+            BlockPos floor = feet.down();
+            if (!world.getBlockState(feet).isAir() || !world.getBlockState(head).isAir()) continue;
+            if (!world.getBlockState(floor).isSolidBlock(world, floor)) continue;
+            if (!world.getFluidState(feet).isEmpty() || !world.getFluidState(head).isEmpty()) continue;
+
+            VerdenResidentEntity resident = VerdenWorldMod.RESIDENT.create(world);
+            if (resident == null) return;
+            resident.assignProfile(ResidentProfile.VILLAES_TAVERN_HOST);
+            resident.refreshPositionAndAngles(x + 0.5, y, z + 0.5, 180.0F, 0.0F);
+            if (world.spawnEntity(resident)) {
+                VerdenWorldMod.LOG.info("NPC de gameplay {} criado em Villaes ({}, {}, {})",
+                        ResidentProfile.VILLAES_TAVERN_HOST.displayName(), x, y, z);
+            }
+            return;
+        }
+    }
+
     private static void populateOne(ServerWorld world, Location location) {
+        spawnNamedResidents(world, location);
         Box area = new Box(location.x - POPULATION_RADIUS, world.getBottomY(), location.z - POPULATION_RADIUS,
                 location.x + POPULATION_RADIUS, world.getTopY(), location.z + POPULATION_RADIUS);
         List<VerdenResidentEntity> residents = world.getEntitiesByType(
