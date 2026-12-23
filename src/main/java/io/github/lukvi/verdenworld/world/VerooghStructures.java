@@ -329,6 +329,26 @@ public final class VerooghStructures {
         }
         for (int dx : new int[]{-2, 2})
             put(out, cx + dx, base + height + 2, cz, "minecraft:purple_banner", minX, minZ, maxX, maxZ);
+
+        // Interior funcional básico: entrada, mesa, assentos, armazenamento e luz.
+        // É uma adaptação de gameplay; não fixa a decoração doméstica canônica de Veroogh.
+        put(out, cx, base + 1, z1, "minecraft:oak_door[facing=south,half=lower,hinge=left,open=false,powered=false]",
+                minX, minZ, maxX, maxZ);
+        put(out, cx, base + 2, z1, "minecraft:oak_door[facing=south,half=upper,hinge=left,open=false,powered=false]",
+                minX, minZ, maxX, maxZ);
+        put(out, cx, base + 1, cz - 1, "minecraft:oak_slab[type=bottom]", minX, minZ, maxX, maxZ);
+        put(out, cx - 1, base + 1, cz - 1, "minecraft:oak_stairs[facing=east]", minX, minZ, maxX, maxZ);
+        put(out, cx + 1, base + 1, cz - 1, "minecraft:oak_stairs[facing=west]", minX, minZ, maxX, maxZ);
+        put(out, cx - 2, base + 1, cz - 3, "minecraft:barrel", minX, minZ, maxX, maxZ);
+        put(out, cx + 2, base + 1, cz - 3, "minecraft:chest", minX, minZ, maxX, maxZ);
+        put(out, cx - 2, base + 1, cz + 2, "minecraft:bookshelf", minX, minZ, maxX, maxZ);
+        put(out, cx, base + height, cz, "minecraft:lantern[hanging=true]", minX, minZ, maxX, maxZ);
+        switch (Math.floorMod(hash >>> 4, 4)) {
+            case 0 -> put(out, cx + 2, base + 1, cz + 2, "minecraft:crafting_table", minX, minZ, maxX, maxZ);
+            case 1 -> put(out, cx + 2, base + 1, cz + 2, "minecraft:cartography_table", minX, minZ, maxX, maxZ);
+            case 2 -> put(out, cx + 2, base + 1, cz + 2, "minecraft:loom", minX, minZ, maxX, maxZ);
+            default -> put(out, cx + 2, base + 1, cz + 2, "minecraft:lectern", minX, minZ, maxX, maxZ);
+        }
     }
 
     private static void put(Trees.Sink out, int x, int y, int z, String id,
