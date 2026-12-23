@@ -56,7 +56,8 @@ public class VerdenWorldMod implements ModInitializer {
                 LOG.error("Localidade inicial 'flerin' não foi encontrada nos dados do mundo.");
                 return;
             }
-            int y = terrain().sample(flerin.x, flerin.z).surface + 1;
+            // Flerin agora possui uma praça pavimentada no ponto central; o spawn fica um bloco acima dela.
+            int y = terrain().sample(flerin.x, flerin.z).surface + 2;
             world.setSpawnPos(new BlockPos(flerin.x, y, flerin.z), 0.0f);
             LOG.info("Spawn de Verden definido em Flerin ({}, {}, {})", flerin.x, y, flerin.z);
         });
