@@ -298,3 +298,13 @@ assert "if (point == null) return;" not in finish, "limpeza da introdução aind
 assert finish.index("getEntitiesByClass") < finish.index("if (point != null)"), "Lys deve ser removida antes do teleporte opcional"
 assert finish.index("clearHall(world, base)") < finish.index("if (point != null)"), "salão deve ser limpo antes do teleporte opcional"
 PY
+
+# A Aura precisa atualizar jogadores em qualquer dimensão usando um único relógio.
+python3 - <<'PY'
+from pathlib import Path
+source = Path("src/main/java/io/github/lukvi/verdenworld/event/AbilityService.java").read_text(encoding="utf-8")
+assert "ServerTickEvents.END_SERVER_TICK.register" in source, "Aura ainda depende do tick de uma dimensão"
+assert "server.getPlayerManager().getPlayerList()" in source, "Aura não percorre todos os jogadores conectados"
+assert "ServerWorld overworld = server.getOverworld();" in source, "relógio global do Overworld não definido"
+assert "ServerTickEvents.END_WORLD_TICK.register" not in source, "tick por dimensão antigo ainda registrado"
+PY
