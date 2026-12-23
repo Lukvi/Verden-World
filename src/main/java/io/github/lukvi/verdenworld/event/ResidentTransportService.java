@@ -175,6 +175,8 @@ public final class ResidentTransportService {
             return false;
         }
 
+        if (vehicle instanceof VerdenPassengerCarriageEntity)
+            attachNearbyPassenger(world, driver, vehicle, 18.0);
         long journeyId = scheduleJourney(world, vehicle == null ? horse : vehicle, entry, kind, itinerary, driver);
         if (journeyId > 0) {
             horse.addCommandTag("verden_journey_id_" + journeyId);
@@ -185,7 +187,6 @@ public final class ResidentTransportService {
                     teamHorse.addCommandTag("verden_journey_id_" + journeyId);
                     teamHorse.addCommandTag("verden_journey_origin_vehicle");
                 }
-                attachNearbyPassenger(world, driver, vehicle, 18.0);
             }
         }
         return true;
@@ -235,9 +236,9 @@ public final class ResidentTransportService {
             boat.discard();
             return false;
         }
-        scheduleJourney(world, boat, entry, kind, itinerary, captain);
         if (kind == TransportCatalog.Kind.MERCHANT_SHIP)
             attachNearbyPassenger(world, captain, boat, 20.0);
+        scheduleJourney(world, boat, entry, kind, itinerary, captain);
         return true;
     }
 
@@ -284,9 +285,14 @@ public final class ResidentTransportService {
         }
         long departureDay = Math.max(1L, world.getTime() / 24000L + 1L);
         long arrivalDay = departureDay + Math.max(1L, itinerary.travelDays());
+        LinkedHashSet<String> passengerProfiles = new LinkedHashSet<>();
+        if (passenger != null) passengerProfiles.add(passenger.getProfileId());
+        for (Entity rider : vehicle.getPassengerList()) {
+            if (rider instanceof VerdenResidentEntity resident) passengerProfiles.add(resident.getProfileId());
+        }
         long id = TransportJourneyState.get(world).schedule(kind.name(), origin.settlementId(),
                 itinerary.destination(), departureDay, arrivalDay,
-                passenger == null ? "" : passenger.getProfileId(), cargo);
+                List.copyOf(passengerProfiles), cargo);
         if (id > 0) {
             vehicle.addCommandTag("verden_journey_id_" + id);
             vehicle.addCommandTag("verden_journey_origin_vehicle");
@@ -367,7 +373,7 @@ public final class ResidentTransportService {
         if (existingVehicle != null) {
             if (passengerShouldRideHorse && existingVehicle instanceof HorseEntity horse
                     && !ensureLandTrailer(world, journey, horse)) return false;
-            return ensureJourneyPassenger(world, journey, existingVehicle, existingVehicle.getBlockPos());
+            return ensureJourneyPassengers(world, journey, existingVehicle, existingVehicle.getBlockPos());
         }
 
         boolean watercraft = kind == TransportCatalog.Kind.SMALL_SAILBOAT
@@ -390,7 +396,7 @@ public final class ResidentTransportService {
             horse.addCommandTag(ORIGIN_Z_PREFIX + spawn.getZ());
             horse.setCustomName(Text.literal("Montaria em chegada"));
             if (!world.isSpaceEmpty(horse) || !world.spawnEntity(horse)) return false;
-            return ensureJourneyPassenger(world, journey, horse, spawn);
+            return ensureJourneyPassengers(world, journey, horse, spawn);
         }
 
         if (watercraft) {
@@ -408,7 +414,7 @@ public final class ResidentTransportService {
                     ? "Navio mercante em chegada" : "Barco à vela em chegada"));
             if (boat instanceof ChestBoatEntity chestBoat) restoreCargo(chestBoat, journey.cargo());
             if (!world.isSpaceEmpty(boat) || !world.spawnEntity(boat)) return false;
-            return ensureJourneyPassenger(world, journey, boat, spawn);
+            return ensureJourneyPassengers(world, journey, boat, spawn);
         }
 
         HorseEntity horse = EntityType.HORSE.create(world);
@@ -439,7 +445,7 @@ public final class ResidentTransportService {
             return false;
         }
         cart.attachLeash(horse, true);
-        return ensureJourneyPassenger(world, journey, horse, spawn);
+        return ensureJourneyPassengers(world, journey, horse, spawn);
     }
 
     private static boolean ensureLandTrailer(ServerWorld world, TransportJourneyState.Journey journey,
@@ -498,31 +504,56 @@ public final class ResidentTransportService {
         vehicle.markDirty();
     }
 
-    private static boolean ensureJourneyPassenger(ServerWorld world, TransportJourneyState.Journey journey,
-                                               Entity vehicle, BlockPos position) {
-        String profileId = journey.passengerProfileId();
-        if (profileId == null || profileId.isBlank()) {
-            attachLocalResident(world, vehicle, position);
+    private static boolean ensureJourneyPassengers(ServerWorld world, TransportJourneyState.Journey journey,
+                                                Entity primaryVehicle, BlockPos position) {
+        List<String> profiles = journey.passengerProfileIds();
+        if (profiles.isEmpty()) {
+            attachLocalResident(world, primaryVehicle, position);
             return true;
         }
+
+        TransportCatalog.Kind kind;
+        try { kind = TransportCatalog.Kind.valueOf(journey.kind()); }
+        catch (IllegalArgumentException invalid) { return false; }
+
+        Entity secondaryVehicle = primaryVehicle;
+        if (kind == TransportCatalog.Kind.CARRIAGE || kind == TransportCatalog.Kind.CARGO_CART) {
+            Box area = primaryVehicle.getBoundingBox().expand(12.0, 8.0, 12.0);
+            secondaryVehicle = world.getEntitiesByClass(ChestBoatEntity.class, area,
+                    entity -> entity.isAlive()
+                            && entity.getCommandTags().contains("verden_journey_id_" + journey.id())
+                            && entity.getCommandTags().contains("verden_journey_materialized_vehicle"))
+                    .stream().findFirst().orElse(primaryVehicle);
+        }
+
         String journeyTag = "verden_journey_id_" + journey.id();
         Box area = new Box(position).expand(32.0, 12.0, 32.0);
-        boolean alreadyPresent = !world.getEntitiesByType(VerdenWorldMod.RESIDENT, area,
-                resident -> resident.isAlive() && resident.getCommandTags().contains(journeyTag)
-                        && resident.getCommandTags().contains("verden_journey_materialized_passenger")).isEmpty();
-        if (alreadyPresent) return true;
+        for (int index = 0; index < profiles.size(); index++) {
+            String profileId = profiles.get(index);
+            String passengerTag = "verden_journey_passenger_" + index;
+            Entity mount = index == 0 || secondaryVehicle == primaryVehicle ? primaryVehicle : secondaryVehicle;
+            VerdenResidentEntity existing = world.getEntitiesByType(VerdenWorldMod.RESIDENT, area,
+                    resident -> resident.isAlive() && resident.getCommandTags().contains(journeyTag)
+                            && resident.getCommandTags().contains(passengerTag))
+                    .stream().findFirst().orElse(null);
+            if (existing != null) {
+                if (!existing.hasVehicle() && !existing.startRiding(mount, true)) return false;
+                continue;
+            }
 
-        VerdenResidentEntity passenger = VerdenWorldMod.RESIDENT.create(world);
-        if (passenger == null) return false;
-        passenger.assignProfile(ResidentProfile.byId(profileId));
-        passenger.addCommandTag(journeyTag);
-        passenger.addCommandTag("verden_journey_materialized_passenger");
-        passenger.refreshPositionAndAngles(position.getX() + 0.5, position.getY(),
-                position.getZ() + 0.5, 0.0F, 0.0F);
-        if (!world.spawnEntity(passenger)) return false;
-        if (!passenger.startRiding(vehicle, true)) {
-            passenger.discard();
-            return false;
+            VerdenResidentEntity passenger = VerdenWorldMod.RESIDENT.create(world);
+            if (passenger == null) return false;
+            passenger.assignProfile(ResidentProfile.byId(profileId));
+            passenger.addCommandTag(journeyTag);
+            passenger.addCommandTag("verden_journey_materialized_passenger");
+            passenger.addCommandTag(passengerTag);
+            passenger.refreshPositionAndAngles(position.getX() + 0.5, position.getY(),
+                    position.getZ() + 0.5, 0.0F, 0.0F);
+            if (!world.spawnEntity(passenger)) return false;
+            if (!passenger.startRiding(mount, true)) {
+                passenger.discard();
+                return false;
+            }
         }
         return true;
     }
