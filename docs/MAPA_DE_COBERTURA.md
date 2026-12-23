@@ -62,7 +62,7 @@ Atualizado em 2026-12-23. Este documento mede a amplitude do mod, não a qualida
 
 ### 5. Exploração e viagens — parcial
 
-**Já existe:** Atlas, bússola que aponta para localidades mapeadas, viajantes ocasionais, pequenos acampamentos de estrada e item de placa direcional fabricável/editável pelo editor nativo do Minecraft.
+**Já existe:** Atlas, bússola que aponta para localidades mapeadas, viajantes ocasionais, acampamentos de estrada com orientação e paletas variadas, e item de placa direcional fabricável/editável pelo editor nativo do Minecraft.
 
 **Falta:** estradas legíveis e conectadas, placas direcionais customizáveis, transporte funcional e viajantes/caravanas/navios que se desloquem fisicamente. A notícia em trânsito ainda é uma simulação temporal, não uma caravana visível.
 
@@ -151,4 +151,11 @@ As cabanas costeiras agora recebem interiores modestos e utilizáveis: camas, ba
 
 ## Entrega recente — primeira NPC nomeada em Villaes
 
-Lina é uma personagem original de gameplay posicionada diante da entrada da taverna de Villaes. Ela tem perfil e diálogos próprios, surge quando o jogador se aproxima da localidade e não exige comando. Seu nome, função e personalidade foram criados para o mod; não são apresentados como informação dos livros. A geração respeita chunks já carregados e procura um ponto seguro diante da entrada. A rotina específica e a aparência individual ainda estão pendentes.
+Lina é uma personagem original de gameplay posicionada diante da entrada da taverna de Villaes. Ela tem perfil e diálogos próprios, surge quando o jogador se aproxima da localidade e não exige comando. Seu nome, função e personalidade foram criados para o mod; não são apresentados como informação dos livros. A geração respeita chunks já carregados e procura um ponto seguro diante da entrada. A rotina específica de Lina foi acrescentada: ela permanece na taverna e alterna descanso, trabalho e convívio ao longo do dia. A aparência individual ainda está pendente.
+
+
+## Entrega recente — rotina de Villaes e acampamentos de viagem
+
+Lina agora recebe uma agenda diária de gameplay ligada à taverna de Villaes: descanso, trabalho e convívio em diferentes períodos. Eventos regionais podem mudar sua atividade para descanso em caso de clima ou convívio nos demais eventos. A rotina usa apenas o ponto já empregado para posicioná-la diante/próxima da taverna; não inventa uma residência para a NPC.
+
+Os encontros de estrada agora podem montar o mesmo abrigo improvisado em duas orientações e três paletas de madeira/tecido. A área ocupada permanece pequena, e a construção só ocorre quando os espaços estão vazios e o solo é sólido. Trata-se de variedade visual de gameplay, não de um modelo de acampamento canônico.
