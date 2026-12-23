@@ -8,6 +8,21 @@ public final class ForestFloor {
     private ForestFloor() { }
 
     public static String surfaceBlock(Column column, int x, int z, String original) {
+        if (column.beach && "minecraft:sand".equals(original)) {
+            int cell = 9;
+            int gx = Math.floorDiv(x, cell), gz = Math.floorDiv(z, cell);
+            long h = Trees.mix(gx, gz, 8819);
+            int cx = gx * cell + 2 + Math.floorMod((int) (h >>> 8), cell - 4);
+            int cz = gz * cell + 2 + Math.floorMod((int) (h >>> 14), cell - 4);
+            int dx = x - cx, dz = z - cz;
+            int radius = 1 + (int) ((h >>> 32) & 1);
+            if (dx * dx + dz * dz <= radius * radius
+                    && ((h >>> 20) & 0xFFFF) / 65536.0 < 0.16) {
+                long grain = Trees.mix(x, z, h);
+                return ((grain >>> 42) & 3) == 0 ? "minecraft:gravel" : "minecraft:coarse_dirt";
+            }
+            return original;
+        }
         if (!"minecraft:grass_block".equals(original)) return original;
 
         int biome = column.biomeClass;
