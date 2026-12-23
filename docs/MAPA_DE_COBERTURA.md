@@ -22,7 +22,7 @@ Atualizado em 2026-12-23. Este documento mede a amplitude do mod, não a qualida
 | Acontecimentos e missões | Calendário, avisos regionais, notícias em trânsito, pedidos comunitários e eventos espontâneos raros | Parcial | Mais consequências jogáveis, participação de NPCs e variedade de atividades |
 | Sociedade e segurança | Relações individuais, alguns espaços de guarda e contexto regional | Inicial | Patrulhas, leis, facções, reputação e conflitos sistêmicos |
 | Magia e conhecimento | Referências de RPG no painel e algumas criaturas/efeitos especiais | Inicial | Sistema mágico jogável, aprendizado, fontes, custos e conteúdo fiel às obras |
-| Itens e equipamentos | Mønter, calendário, bússola, quadro, antídoto, placa editável e ensopado consumível | Parcial | Catálogo canônico, texturas próprias e variedade de equipamentos |
+| Itens e equipamentos | Mønter, calendário, bússola, quadro, antídoto, placa editável e ensopado consumível/comercializável | Parcial | Catálogo canônico, texturas próprias e variedade de equipamentos |
 | Moradia e vida cotidiana | Casas geradas, rotinas iniciais, habilidades cozy e pedidos | Inicial | Comprar/alugar/construir moradia, mobiliar, cozinhar e atividades cotidianas |
 | Interface e progressão | Painel central `/verden`, abas de vida, mundo, pessoa, pedidos, cozinha e RPG | Parcial | Completar telas pendentes, feedback e integração de sistemas |
 
@@ -182,3 +182,10 @@ Os nomes em inglês de bússola, placa direcional e ensopado de viagem foram com
 ## Entrega recente — pequenos cuidados de exploração e ecologia
 
 A fauna ambiente agora evita superfícies perigosas ao surgir, incluindo cactus, blocos de magma, fogueiras e fogo. Isso é uma proteção técnica de gameplay, não uma regra ecológica canônica. Acampamentos improvisados de viajantes ganharam um barril vazio de suprimentos, colocado apenas quando o espaço e o solo estão livres; o conteúdo continua sendo responsabilidade do jogador. A rede de notícias normaliza nomes de regiões e tipos de localidade antes de identificar portos/ilhas, evitando diferenças de maiúsculas/minúsculas e espaços que poderiam alterar o meio de entrega. Os prazos de viagem permanecem adaptações de gameplay.
+
+
+## Entrega recente — culinária e comércio de provisões
+
+O ensopado de viagem agora possui uma segunda receita de gameplay: tigela, bacalhau cozido, cenoura e batata. A receita original com carne bovina continua disponível. O ensopado também entrou no mercado regional, com estoque e preço variáveis; eventos de comércio e viagem aumentam sua oferta. Quando o estoque local cai suficientemente, pode surgir um pedido opcional de reposição que recompensa Mønters e experiência de culinária. Nenhuma dessas receitas ou cotações é apresentada como cânone dos livros.
+
+A bússola de localidades também informa a região do destino, tanto ao confirmar a localidade atual quanto ao apontar a direção de outra. Isso acrescenta contexto geográfico sem inventar rotas ou alterar o atlas.
