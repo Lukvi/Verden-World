@@ -255,7 +255,7 @@ public final class FlerinStructures {
                 put(out, x, beamY, z, "minecraft:dark_oak_planks", minX, minZ, maxX, maxZ);
             for (int x : new int[]{cx - 15, cx, cx + 15}) {
                 put(out, x, beamY - 1, z, "minecraft:chain", minX, minZ, maxX, maxZ);
-                put(out, x, beamY - 2, z, "minecraft:lantern", minX, minZ, maxX, maxZ);
+                put(out, x, beamY - 2, z, "minecraft:lantern[hanging=true]", minX, minZ, maxX, maxZ);
             }
         }
         // Pedestais e esculturas simbólicas nos quatro cantos internos.
@@ -320,7 +320,7 @@ public final class FlerinStructures {
         }
         for (int dx : new int[]{-6, 6}) for (int dz : new int[]{-6, 6}) {
             put(out, cx + dx, base + 3, cz + dz, "minecraft:cut_sandstone", minX, minZ, maxX, maxZ);
-            put(out, cx + dx, base + 4, cz + dz, "minecraft:lantern", minX, minZ, maxX, maxZ);
+            put(out, cx + dx, base + 4, cz + dz, "minecraft:lantern[hanging=true]", minX, minZ, maxX, maxZ);
         }
     }
 
@@ -506,7 +506,7 @@ public final class FlerinStructures {
         for (int dx : new int[]{-4, 4}) for (int dz = -7; dz <= -2; dz++)
             for (int dy = 1; dy <= 5; dy++)
                 put(out, x + dx, base + dy, z + dz, "minecraft:packed_mud", minX, minZ, maxX, maxZ);
-        for (int dx = -9; dx <= 9; dx++) if (Math.abs(dx) > 1)
+        for (int dx = -9; dx <= 9; dx++) if (Math.abs(dx + 7) > 1 && Math.abs(dx) > 1 && Math.abs(dx - 7) > 1)
             for (int dy = 1; dy <= 5; dy++)
                 put(out, x + dx, base + dy, z - 1, "minecraft:packed_mud", minX, minZ, maxX, maxZ);
 
@@ -534,9 +534,9 @@ public final class FlerinStructures {
         }
         for (int lx : new int[]{-6, 0, 6}) {
             put(out, x + lx, base + 6, z - 2, "minecraft:chain", minX, minZ, maxX, maxZ);
-            put(out, x + lx, base + 5, z - 2, "minecraft:lantern", minX, minZ, maxX, maxZ);
+            put(out, x + lx, base + 5, z - 2, "minecraft:lantern[hanging=true]", minX, minZ, maxX, maxZ);
             put(out, x + lx, base + 6, z + 2, "minecraft:chain", minX, minZ, maxX, maxZ);
-            put(out, x + lx, base + 5, z + 2, "minecraft:lantern", minX, minZ, maxX, maxZ);
+            put(out, x + lx, base + 5, z + 2, "minecraft:lantern[hanging=true]", minX, minZ, maxX, maxZ);
         }
         put(out, x - 8, base + 1, z + 6, "minecraft:orange_carpet", minX, minZ, maxX, maxZ);
         put(out, x + 8, base + 1, z + 6, "minecraft:orange_carpet", minX, minZ, maxX, maxZ);
