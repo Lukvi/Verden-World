@@ -1,5 +1,9 @@
 package io.github.lukvi.verdenworld.event;
 
+import io.github.lukvi.verdenworld.VerdenWorldMod;
+import io.github.lukvi.verdenworld.core.Location;
+import io.github.lukvi.verdenworld.core.MarketConsignmentPolicy;
+import io.github.lukvi.verdenworld.core.MarketVendorCatalog;
 import io.github.lukvi.verdenworld.core.WorkshopProductionPolicy;
 import io.github.lukvi.verdenworld.core.WorkshopStoragePolicy;
 import io.github.lukvi.verdenworld.core.WorkshopSearchPolicy;
@@ -11,6 +15,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.Nameable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.BlockPos.Mutable;
 
@@ -118,6 +123,7 @@ public final class ResidentWorkshopService {
                                           Item input, int inputCount, Item output, int outputCount) {
         Inventory best = null;
         double bestDistance = Double.MAX_VALUE;
+        boolean bestIsMarketConsignment = false;
         Mutable cursor = new Mutable();
         for (int dx = -3; dx <= 3; dx++) for (int dy = -2; dy <= 2; dy++)
             for (int dz = -3; dz <= 3; dz++) {
@@ -129,13 +135,44 @@ public final class ResidentWorkshopService {
                 if (!(blockEntity instanceof Inventory inventory)
                         || !WorkshopStoragePolicy.canProduce(availableCount(inventory, input),
                         freeCapacity(inventory, output), inputCount, outputCount)) continue;
+
+                // Se houver um depósito explicitamente marcado e alcançável pela
+                // coleta do mercado, a oficina o prioriza. Baús comuns continuam
+                // funcionando como alternativa e nunca são consignados por acidente.
+                boolean marketConsignment = isMarketConsignmentStorage(world, cursor, blockEntity);
                 double distance = cursor.getSquaredDistance(station);
-                if (distance < bestDistance) {
+                if (best == null
+                        || WorkshopStoragePolicy.shouldPreferConsignmentStorage(
+                                marketConsignment, marketConsignment, bestIsMarketConsignment)
+                        || (marketConsignment == bestIsMarketConsignment && distance < bestDistance)) {
                     bestDistance = distance;
                     best = inventory;
+                    bestIsMarketConsignment = marketConsignment;
                 }
             }
         return best;
+    }
+
+    /** O depósito só conta como ligado ao mercado se a coleta existente o alcança. */
+    private static boolean isMarketConsignmentStorage(ServerWorld world, BlockPos storage,
+                                                       BlockEntity blockEntity) {
+        if (!(blockEntity instanceof Nameable nameable)) return false;
+        var customName = nameable.getCustomName();
+        if (!MarketConsignmentPolicy.isConsignmentContainer(
+                customName == null ? null : customName.getString())) return false;
+
+        for (MarketVendorCatalog.Stall stall : MarketVendorCatalog.stalls()) {
+            Location location = VerdenWorldMod.terrain().byId.get(stall.locationId());
+            if (location == null || location.pending) continue;
+            int x = location.x + stall.xOffset();
+            int z = location.z + stall.zOffset();
+            if (!world.getChunkManager().isChunkLoaded(x >> 4, z >> 4)) continue;
+            int y = world.getTopY(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z);
+            if (Math.abs(storage.getX() - x) <= 4
+                    && Math.abs(storage.getZ() - z) <= 4
+                    && Math.abs(storage.getY() - y) <= 2) return true;
+        }
+        return false;
     }
 
     private static Item item(String id) {

@@ -12,4 +12,14 @@ public final class WorkshopStoragePolicy {
         return availableInput >= requiredInput && freeOutputCapacity >= requiredOutput
                 && requiredInput > 0 && requiredOutput > 0;
     }
+
+    /**
+     * Dá preferência ao depósito de consignação apenas quando a coleta do
+     * mercado realmente o alcança; armazenamento comum continua elegível.
+     */
+    public static boolean shouldPreferConsignmentStorage(boolean candidateMarked,
+                                                         boolean candidateConnectedToMarket,
+                                                         boolean selectedIsMarketConsignment) {
+        return candidateMarked && candidateConnectedToMarket && !selectedIsMarketConsignment;
+    }
 }

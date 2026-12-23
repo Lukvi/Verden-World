@@ -20,6 +20,14 @@ public final class WorkshopStoragePolicyChecks {
                 "negative available input is rejected");
         require(!WorkshopStoragePolicy.canProduce(64, -1, 1, 1),
                 "negative capacity is rejected");
+        require(WorkshopStoragePolicy.shouldPreferConsignmentStorage(true, true, false),
+                "connected marked consignment storage is preferred over an ordinary chest");
+        require(!WorkshopStoragePolicy.shouldPreferConsignmentStorage(true, false, false),
+                "marked storage outside market pickup range is not preferred");
+        require(!WorkshopStoragePolicy.shouldPreferConsignmentStorage(false, true, false),
+                "ordinary storage is never treated as consignment");
+        require(!WorkshopStoragePolicy.shouldPreferConsignmentStorage(true, true, true),
+                "a second consignment chest does not displace the selected one");
         System.out.println("WorkshopStoragePolicyChecks: OK");
     }
 
