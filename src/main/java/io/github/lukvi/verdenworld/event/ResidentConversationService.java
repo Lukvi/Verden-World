@@ -20,7 +20,13 @@ public final class ResidentConversationService {
 
         // A interação social precisa ser registrada antes de consultar o vínculo.
         // O estado limita o ganho de afinidade a uma interação por morador, por dia.
+        PlayerProgressState.VillagerBond previousBond =
+                state.villagerBond(player.getUuid(), resident.getUuid());
+        boolean dailyInteraction = previousBond == null || day > previousBond.lastInteractionDay();
         state.interactWithVillager(player.getUuid(), resident.getUuid(), profile.displayName(), day);
+        if (dailyInteraction) {
+            state.earn(player.getUuid(), io.github.lukvi.verdenworld.core.PlayerProgress.Skill.SOCIAL, 1);
+        }
         PlayerProgressState.VillagerBond bond = state.villagerBond(player.getUuid(), resident.getUuid());
         int affinity = bond == null ? 0 : bond.affinity();
         String line = affinity >= 3 ? profile.familiarGreeting() : profile.firstGreeting();
