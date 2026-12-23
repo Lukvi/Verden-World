@@ -19,9 +19,9 @@ public final class HjamStructures {
         lanes(t,loc.x,loc.z,minX,minZ,maxX,maxZ,out);
         square(t,loc.x,loc.z,minX,minZ,maxX,maxZ,out);
         int[][] homes={
-            {-78,-62},{-24,-82},{42,-72},{82,-20},
-            {-82,8},{-55,70},{18,88},{78,62},
-            {-112,82},{-115,-55},{112,-90},{125,105}
+            {-92,-58},{-48,-94},{8,-98},{72,-82},{104,-34},
+            {-104,12},{-62,58},{-12,94},{48,92},{96,58},
+            {-116,66},{108,104}
         };
         for(int i=0;i<homes.length;i++) house(t,loc.x+homes[i][0],loc.z+homes[i][1],11+(i%3)*2,10+(i%2)*2,i,minX,minZ,maxX,maxZ,out);
         // Lojas junto ao largo, diferenciadas pelos balcões e mercadorias visíveis.
@@ -36,12 +36,20 @@ public final class HjamStructures {
     }
 
     private static void lanes(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
-        branch(t,cx,cz,cx-205,cz-130,minX,minZ,maxX,maxZ,out);
-        branch(t,cx,cz,cx+205,cz-120,minX,minZ,maxX,maxZ,out);
-        branch(t,cx,cz,cx-190,cz+165,minX,minZ,maxX,maxZ,out);
-        branch(t,cx,cz,cx+190,cz+160,minX,minZ,maxX,maxZ,out);
-        branch(t,cx-65,cz-15,cx+75,cz-15,minX,minZ,maxX,maxZ,out);
-        branch(t,cx-65,cz+55,cx+75,cz+55,minX,minZ,maxX,maxZ,out);
+        // Um circuito irregular acompanha os lotes e liga os quatro pequenos setores.
+        // As ligações terminam em ruas locais, em vez de prolongar eixos até ao horizonte.
+        branch(t,cx-112,cz-54,cx-72,cz-112,minX,minZ,maxX,maxZ,out);
+        branch(t,cx-72,cz-112,cx+34,cz-116,minX,minZ,maxX,maxZ,out);
+        branch(t,cx+34,cz-116,cx+112,cz-54,minX,minZ,maxX,maxZ,out);
+        branch(t,cx+112,cz-54,cx+116,cz+48,minX,minZ,maxX,maxZ,out);
+        branch(t,cx+116,cz+48,cx+45,cz+112,minX,minZ,maxX,maxZ,out);
+        branch(t,cx+45,cz+112,cx-65,cz+112,minX,minZ,maxX,maxZ,out);
+        branch(t,cx-65,cz+112,cx-120,cz+42,minX,minZ,maxX,maxZ,out);
+        branch(t,cx-120,cz+42,cx-112,cz-54,minX,minZ,maxX,maxZ,out);
+        branch(t,cx-38,cz+4,cx-78,cz-48,minX,minZ,maxX,maxZ,out);
+        branch(t,cx+38,cz+4,cx+78,cz-48,minX,minZ,maxX,maxZ,out);
+        branch(t,cx-35,cz+48,cx-72,cz+82,minX,minZ,maxX,maxZ,out);
+        branch(t,cx+38,cz+48,cx+82,cz+82,minX,minZ,maxX,maxZ,out);
     }
 
     private static void branch(VerdenTerrain t,int x0,int z0,int x1,int z1,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {

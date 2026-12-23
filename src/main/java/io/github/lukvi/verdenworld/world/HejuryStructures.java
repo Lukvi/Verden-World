@@ -23,8 +23,8 @@ public final class HejuryStructures {
         // Núcleo e bairros rurais periféricos: a vila ocupa uma área de algumas centenas de metros.
         // Os lotes são irregulares para evitar uma malha urbana artificial.
         int[][] lots = {
-            {-58,-42},{-20,-58},{25,-45},{58,-15},{-62,8},{-25,20},{18,12},
-            {55,45},{-48,58},{-5,65},{35,75},{-88,-78},{85,70},{-95,85}
+            {-76,-54},{-42,-78},{8,-76},{52,-58},{82,-18},{-78,2},{-42,28},
+            {8,38},{58,42},{-62,76},{-8,86},{38,82},{-108,-42},{104,62}
         };
         for (int i=0;i<lots.length;i++) {
             int x=loc.x+lots[i][0], z=loc.z+lots[i][1];
@@ -46,12 +46,18 @@ public final class HejuryStructures {
     }
 
     private static void paths(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
-        // Trilhas de terra ligam os pequenos agrupamentos sem formar uma cruz ou grade.
-        branch(t,cx-8,cz+8,cx-92,cz-76,minX,minZ,maxX,maxZ,out);
-        branch(t,cx+8,cz+8,cx+96,cz-58,minX,minZ,maxX,maxZ,out);
-        branch(t,cx-6,cz+12,cx-108,cz+88,minX,minZ,maxX,maxZ,out);
-        branch(t,cx+8,cz+12,cx+94,cz+84,minX,minZ,maxX,maxZ,out);
-        branch(t,cx-12,cz-6,cx+52,cz-104,minX,minZ,maxX,maxZ,out);
+        // Caminho de aldeia em circuito aberto: acompanha os quintais e conecta
+        // os grupos de casas sem produzir cinco raios convergentes no centro.
+        branch(t,cx-88,cz-62,cx-48,cz-104,minX,minZ,maxX,maxZ,out);
+        branch(t,cx-48,cz-104,cx+38,cz-98,minX,minZ,maxX,maxZ,out);
+        branch(t,cx+38,cz-98,cx+96,cz-48,minX,minZ,maxX,maxZ,out);
+        branch(t,cx+96,cz-48,cx+104,cz+42,minX,minZ,maxX,maxZ,out);
+        branch(t,cx+104,cz+42,cx+48,cz+104,minX,minZ,maxX,maxZ,out);
+        branch(t,cx+48,cz+104,cx-48,cz+112,minX,minZ,maxX,maxZ,out);
+        branch(t,cx-48,cz+112,cx-104,cz+52,minX,minZ,maxX,maxZ,out);
+        branch(t,cx-104,cz+52,cx-88,cz-62,minX,minZ,maxX,maxZ,out);
+        branch(t,cx-8,cz+8,cx-42,cz-42,minX,minZ,maxX,maxZ,out);
+        branch(t,cx+8,cz+12,cx+48,cz+62,minX,minZ,maxX,maxZ,out);
     }
 
     private static void branch(VerdenTerrain t,int x0,int z0,int x1,int z1,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
