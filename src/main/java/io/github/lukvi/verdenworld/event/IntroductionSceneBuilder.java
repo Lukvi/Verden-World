@@ -63,8 +63,10 @@ final class IntroductionSceneBuilder {
         ServerWorld world = player.getServerWorld();
         IntroductionProgressState state = IntroductionProgressState.get(world);
         IntroductionProgressState.ReturnPoint point = state.returnPoint(player.getUuid());
-        if (point == null) return;
 
+        // A limpeza do set não pode depender do ponto de retorno: esse dado pode
+        // faltar após uma recuperação administrativa ou um save antigo/incompleto.
+        // A área é reservada à introdução e deve ser liberada mesmo nesse caso.
         BlockPos base = base(player);
         Box bounds = new Box(base.getX() - 12, base.getY() - 4, base.getZ() - 12,
                 base.getX() + 12, base.getY() + 18, base.getZ() + 12);
@@ -72,8 +74,10 @@ final class IntroductionSceneBuilder {
                 entity -> entity.getCommandTags().contains(tag(player))).forEach(LysCinematicEntity::discard);
         clearHall(world, base);
 
-        player.teleport(world, point.x(), point.y(), point.z(), point.yaw(), point.pitch());
-        state.setReturnPoint(player.getUuid(), null);
+        if (point != null) {
+            player.teleport(world, point.x(), point.y(), point.z(), point.yaw(), point.pitch());
+            state.setReturnPoint(player.getUuid(), null);
+        }
     }
 
     private static void act(LysCinematicEntity lys, int stage) {
