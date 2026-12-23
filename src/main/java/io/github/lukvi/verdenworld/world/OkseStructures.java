@@ -25,6 +25,10 @@ public final class OkseStructures {
         houses(t, loc.x, loc.z, minX, minZ, maxX, maxZ, out);
         gardens(t, loc.x, loc.z, minX, minZ, maxX, maxZ, out);
         waterfront(t, loc.x, loc.z, minX, minZ, maxX, maxZ, out);
+        tradeSquare(t, loc.x, loc.z, minX, minZ, maxX, maxZ, out);
+        warehouses(t, loc.x, loc.z, minX, minZ, maxX, maxZ, out);
+        flowerArches(t, loc.x, loc.z, minX, minZ, maxX, maxZ, out);
+        cartYard(t, loc.x, loc.z, minX, minZ, maxX, maxZ, out);
     }
 
     private static void streets(VerdenTerrain t, int cx, int cz, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
@@ -160,6 +164,110 @@ public final class OkseStructures {
             z += (dx == 0 ? (i - length / 2) : 0);
             Column c = t.sample(x, z);
             if (!c.sea && !c.hasWater()) palm(x, z, c.surface + 1, minX, minZ, maxX, maxZ, out);
+        }
+    }
+
+    /** Praça de trocas para o fluxo de mercadores e marinheiros descrito no livro. */
+    private static void tradeSquare(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
+        for(int x=Math.max(minX,cx-32);x<=Math.min(maxX,cx+32);x++)
+            for(int z=Math.max(minZ,cz-26);z<=Math.min(maxZ,cz+26);z++) {
+                Column col=t.sample(x,z);
+                if(col.sea||col.hasWater()||col.beach) continue;
+                int dx=x-cx,dz=z-cz;
+                if(dx*dx+dz*dz<1050) {
+                    String paving=Math.floorMod(x*3+z,11)==0?"minecraft:mossy_cobblestone":"minecraft:cobblestone";
+                    put(out,x,col.surface+1,z,paving,minX,minZ,maxX,maxZ);
+                }
+            }
+        // Bancas baixas e abertas, com produtos de viagem e carga.
+        for(int i=0;i<5;i++) {
+            int sx=cx-22+i*11,sz=cz-8;
+            Column col=t.sample(sx,sz); if(col.sea||col.hasWater()||col.beach) continue;
+            int y=col.surface+1;
+            for(int dx=-3;dx<=3;dx++) {
+                put(out,sx+dx,y,sz,"minecraft:oak_slab",minX,minZ,maxX,maxZ);
+                if(dx%2==0) {
+                    put(out,sx+dx,y+1,sz-2,"minecraft:oak_fence",minX,minZ,maxX,maxZ);
+                    put(out,sx+dx,y+1,sz+2,"minecraft:oak_fence",minX,minZ,maxX,maxZ);
+                    put(out,sx+dx,y+3,sz,"minecraft:white_wool",minX,minZ,maxX,maxZ);
+                }
+            }
+            for(int dx:new int[]{-2,0,2}) put(out,sx+dx,y+1,sz,"minecraft:barrel",minX,minZ,maxX,maxZ);
+            put(out,sx,y+1,sz+2,"minecraft:hay_block",minX,minZ,maxX,maxZ);
+        }
+        // Um marco central de amarração e encontro, sem monumento ou estátua inventada.
+        Column center=t.sample(cx,cz);
+        if(!center.sea&&!center.hasWater()&&!center.beach) {
+            put(out,cx,center.surface+1,cz,"minecraft:barrel",minX,minZ,maxX,maxZ);
+            put(out,cx+1,center.surface+1,cz,"minecraft:barrel",minX,minZ,maxX,maxZ);
+            put(out,cx,center.surface+2,cz,"minecraft:lantern",minX,minZ,maxX,maxZ);
+        }
+    }
+
+    /** Armazéns baixos de madeira para representar a circulação de mercadorias do porto. */
+    private static void warehouses(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
+        int[][] sites={{145,142},{-150,145},{150,-145}};
+        for(int i=0;i<sites.length;i++) {
+            int x=cx+sites[i][0],z=cz+sites[i][1];
+            Column col=t.sample(x,z); if(col.sea||col.hasWater()||col.beach) continue;
+            int w=23+(i%2)*4,d=17,base=col.surface+1,x0=x-w/2,x1=x0+w-1,z0=z-d/2,z1=z0+d-1;
+            String wall=i==0?"minecraft:oak_planks":"minecraft:spruce_planks";
+            for(int px=Math.max(minX,x0);px<=Math.min(maxX,x1);px++)
+                for(int pz=Math.max(minZ,z0);pz<=Math.min(maxZ,z1);pz++) {
+                    put(out,px,base,pz,"minecraft:stone_bricks",minX,minZ,maxX,maxZ);
+                    boolean edge=px==x0||px==x1||pz==z0||pz==z1;
+                    if(edge) for(int y=1;y<=5;y++) {
+                        boolean loadingDoor=pz==z1&&Math.abs(px-x)<=3&&y<=4;
+                        if(!loadingDoor) put(out,px,base+y,pz,wall,minX,minZ,maxX,maxZ);
+                    }
+                    int e=Math.min(Math.min(px-x0,x1-px),Math.min(pz-z0,z1-pz));
+                    if(e==0) put(out,px,base+6,pz,"minecraft:spruce_stairs",minX,minZ,maxX,maxZ);
+                    else if(e<=2) put(out,px,base+7,pz,"minecraft:spruce_planks",minX,minZ,maxX,maxZ);
+                    else put(out,px,base+7,pz,"minecraft:oak_slab",minX,minZ,maxX,maxZ);
+                }
+            for(int dx:new int[]{-w/2-2,w/2+2}) for(int dz:new int[]{-4,0,4})
+                put(out,x+dx,base+1,z+dz,"minecraft:barrel",minX,minZ,maxX,maxZ);
+            put(out,x,base+1,z+d/2+2,"minecraft:hay_block",minX,minZ,maxX,maxZ);
+            put(out,x+2,base+1,z+d/2+2,"minecraft:chest",minX,minZ,maxX,maxZ);
+        }
+    }
+
+    /** Pórticos floridos sobre algumas ruas: a identidade de Okse não fica restrita aos jardins privados. */
+    private static void flowerArches(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
+        int[][] gates={{-92,-84},{92,-84},{-92,84},{92,84},{0,-168},{0,168}};
+        for(int[] g:gates) {
+            int x=cx+g[0],z=cz+g[1]; Column col=t.sample(x,z);
+            if(col.sea||col.hasWater()||col.beach) continue;
+            int y=col.surface+1;
+            for(int dx:new int[]{-4,4}) {
+                for(int dy=0;dy<4;dy++) put(out,x+dx,y+dy,z,"minecraft:oak_fence",minX,minZ,maxX,maxZ);
+                put(out,x+dx,y+4,z,"minecraft:flowering_azalea_leaves",minX,minZ,maxX,maxZ);
+                put(out,x+dx,y+3,z,"minecraft:flower_pot",minX,minZ,maxX,maxZ);
+            }
+            for(int dx=-4;dx<=4;dx++) {
+                put(out,x+dx,y+4,z,"minecraft:flowering_azalea_leaves",minX,minZ,maxX,maxZ);
+                if(Math.abs(dx)%2==0) put(out,x+dx,y+3,z,"minecraft:pink_petals",minX,minZ,maxX,maxZ);
+            }
+        }
+    }
+
+    /** Carroças paradas no pátio de carga; modelos estáticos, não entidades móveis. */
+    private static void cartYard(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
+        Column col=t.sample(cx+112,cz+12);
+        if(col.sea||col.hasWater()||col.beach) return;
+        int[][] carts={{112,12},{132,28},{-120,18}};
+        for(int[] p:carts) {
+            int x=cx+p[0],z=cz+p[1]; Column c=t.sample(x,z);
+            if(c.sea||c.hasWater()||c.beach) continue;
+            int y=c.surface+1;
+            for(int dx=-2;dx<=2;dx++) put(out,x+dx,y+1,z,"minecraft:oak_slab",minX,minZ,maxX,maxZ);
+            for(int dx:new int[]{-2,2}) {
+                put(out,x+dx,y,z,"minecraft:dark_oak_fence",minX,minZ,maxX,maxZ);
+                put(out,x+dx,y+2,z,"minecraft:oak_fence",minX,minZ,maxX,maxZ);
+            }
+            put(out,x-1,y+2,z,"minecraft:hay_block",minX,minZ,maxX,maxZ);
+            put(out,x,y+2,z,"minecraft:barrel",minX,minZ,maxX,maxZ);
+            put(out,x+1,y+2,z,"minecraft:hay_block",minX,minZ,maxX,maxZ);
         }
     }
 
