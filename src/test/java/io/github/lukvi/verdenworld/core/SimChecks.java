@@ -102,15 +102,20 @@ public class SimChecks {
         City city = new City(f.x, f.z, 36_800, h, (x, z) -> terrain.sample(x, z).hasWater(), town);
         check(City.districtAt(0, -1400) == City.District.DJAR && City.districtAt(0, 0) == City.District.KHEMI && City.districtAt(0, 1400) == City.District.REAL, "Khemi entre Djar e o Real");
         check(City.districtAt(-9900, 0) == City.District.LOROS, "Lóros no extremo oeste");
-        int[][] spots = {{0, 0}, {600, 600}, {-9800, 200}, {4000, 300}, {600, 3000}, {0, -10003}, {20000, 0}, {36700, 0}};
+        int[][] spots = {{0, 0}, {0, -1400}, {600, 600}, {-9800, 200}, {4000, 300}, {600, 3000}, {0, -10003}, {20000, 0}, {36700, 0}};
+        int[] bazaar = {0}, sacredWindows = {0};
         for (int[] q : spots) {
             int[] n = {0};
             city.chunk((f.x + q[0]) >> 4, (f.z + q[1]) >> 4, (x, y, z, s) -> {
                 n[0]++;
                 check((x >> 4) == ((f.x + q[0]) >> 4) && (z >> 4) == ((f.z + q[1]) >> 4), "bloco fora do chunk");
+                if (s.contains("orange_wool") || s.contains("yellow_wool") || s.contains("cyan_wool")) bazaar[0]++;
+                if (s.contains("blue_stained_glass_pane")) sacredWindows[0]++;
             });
             check(n[0] > 0, "cidade vazia em " + q[0] + "," + q[1]);
         }
+        check(bazaar[0] > 0, "Akhen recebe toldos coloridos de comércio");
+        check(sacredWindows[0] > 0, "Djar recebe janelas azuis emolduradas");
         if (a.length > 1) {   // prévia vista de cima: x z bloco (o mais alto de cada coluna)
             java.util.Map<Long, Town.Block> top = new java.util.HashMap<>();
             for (int cx = (f.x - 1100) >> 4; cx <= (f.x + 400) >> 4; cx++) for (int cz = (f.z - 800) >> 4; cz <= (f.z + 200) >> 4; cz++)
