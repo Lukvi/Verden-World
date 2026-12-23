@@ -74,6 +74,13 @@ java -cp "$OUT" io.github.lukvi.verdenworld.core.ResidentSocialRewardPolicyCheck
 java -cp "$OUT" io.github.lukvi.verdenworld.core.TerrainDiagnosticsChecks src/main/resources/verden_world/maps
 java -cp "$OUT" io.github.lukvi.verdenworld.core.StructurePreviewDiagnosticsChecks src/main/resources/verden_world/maps
 
+# A publicação administrativa deve ignorar metadados regionais ausentes.
+python3 - <<'PY'
+from pathlib import Path
+source = Path("src/main/java/io/github/lukvi/verdenworld/event/WorldEventService.java").read_text(encoding="utf-8")
+assert ".anyMatch(candidate -> candidate != null && candidate.equalsIgnoreCase(normalizedRegion))" in source, "publicação de eventos ainda pode falhar com região nula"
+PY
+
 # Valida todos os JSONs de recursos e o catálogo de receitas/objetos.
 python3 - <<'PY'
 import json
