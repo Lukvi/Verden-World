@@ -3,6 +3,7 @@ package io.github.lukvi.verdenworld;
 import io.github.lukvi.verdenworld.core.Location;
 import io.github.lukvi.verdenworld.core.VerdenTerrain;
 import io.github.lukvi.verdenworld.item.VerdenCalendarItem;
+import io.github.lukvi.verdenworld.item.VerdenMapItem;
 import io.github.lukvi.verdenworld.entity.VerdenCargoCartEntity;
 import io.github.lukvi.verdenworld.item.CargoCartItem;
 import io.github.lukvi.verdenworld.world.VerdenBiomeSource;
@@ -12,9 +13,11 @@ import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerWorldEvents;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
-import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
+import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.minecraft.item.Item;
-import net.minecraft.item.ItemGroups;
+import net.minecraft.item.ItemGroup;
+import net.minecraft.item.ItemStack;
+import net.minecraft.text.Text;
 import net.minecraft.item.Items;
 import net.minecraft.entity.passive.AbstractHorseEntity;
 import net.minecraft.entity.EntityType;
@@ -34,6 +37,15 @@ public class VerdenWorldMod implements ModInitializer {
     public static final String ID = "verden_world";
     public static final Logger LOG = LoggerFactory.getLogger(ID);
     public static final Item CALENDAR = new VerdenCalendarItem(new Item.Settings().maxCount(1));
+    public static final Item WORLD_MAP = new VerdenMapItem(new Item.Settings().maxCount(1));
+    public static final ItemGroup VERDEN_GROUP = FabricItemGroup.builder(id("verden"))
+            .displayName(Text.literal("Verden"))
+            .icon(() -> new ItemStack(WORLD_MAP))
+            .entries((context, entries) -> {
+                entries.add(WORLD_MAP);
+                entries.add(CALENDAR);
+                entries.add(CARGO_CART);
+            }).build();
     public static final Item CARGO_CART = new CargoCartItem(new Item.Settings().maxCount(1));
     public static final EntityType<VerdenCargoCartEntity> CARGO_CART_ENTITY = EntityType.Builder
             .create(VerdenCargoCartEntity::new, SpawnGroup.MISC)
@@ -57,9 +69,11 @@ public class VerdenWorldMod implements ModInitializer {
         Registry.register(Registries.CHUNK_GENERATOR, id("continent"), VerdenChunkGenerator.CODEC);
         Registry.register(Registries.BIOME_SOURCE, id("continent"), VerdenBiomeSource.CODEC);
         Registry.register(Registries.ITEM, id("calendar"), CALENDAR);
+        Registry.register(Registries.ITEM, id("world_map"), WORLD_MAP);
+        Registry.register(Registries.ITEM_GROUP, id("verden"), VERDEN_GROUP);
         Registry.register(Registries.ITEM, id("cargo_cart"), CARGO_CART);
         Registry.register(Registries.ENTITY_TYPE, id("cargo_cart"), CARGO_CART_ENTITY);
-        ItemGroupEvents.modifyEntriesEvent(ItemGroups.TOOLS).register(entries -> { entries.add(CALENDAR); entries.add(CARGO_CART); });
+
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> VerdenCommands.register(dispatcher));
 
         // Com uma guia na mão, clicar no cavalo engata a carroça de carga mais próxima.
