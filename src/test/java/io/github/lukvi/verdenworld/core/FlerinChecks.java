@@ -45,6 +45,10 @@ public final class FlerinChecks {
         long kitchen = whole.values().stream().filter("minecraft:smoker"::equals).count();
         long readingRoom = whole.values().stream().filter("minecraft:lectern"::equals).count();
         long tables = whole.values().stream().filter("minecraft:dark_oak_pressure_plate"::equals).count();
+        long churchBells = whole.values().stream().filter("minecraft:bell"::equals).count();
+        long churchWindows = whole.values().stream().filter("minecraft:blue_stained_glass"::equals).count();
+        long waterMirrors = whole.values().stream().filter("minecraft:water"::equals).count();
+        long seaLanterns = whole.values().stream().filter("minecraft:sea_lantern"::equals).count();
 
         check(beds >= 6, "as duas hospedarias possuem camas");
         check(linens >= 6, "as camas possuem roupa de cama");
@@ -53,6 +57,10 @@ public final class FlerinChecks {
         check(kitchen >= 1, "a taverna possui cozinha");
         check(readingRoom >= 1, "a segunda hospedaria possui sala de leitura");
         check(tables >= 4, "os salões comuns possuem mesas");
+        check(churchBells >= 1, "a igreja decaísta possui campanário com sino");
+        check(churchWindows >= 8, "a igreja decaísta possui vitral geométrico");
+        check(waterMirrors >= 20, "a Praça de Djar possui espelhos d'água");
+        check(seaLanterns >= 3, "a praça e a igreja possuem iluminação embutida");
 
         System.out.println(failures == 0 ? "OK: arquitetura e interiores de Flerin"
                 : failures + " falha(s) na arquitetura de Flerin");
