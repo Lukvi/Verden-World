@@ -30,10 +30,22 @@ public final class PlayerProgressState extends PersistentState {
     private final Map<UUID, Set<UUID>> knownVillagers = new HashMap<>();
     private final Map<UUID, Map<UUID, VillagerBond>> villagerBonds = new HashMap<>();
     private final Map<UUID, Set<String>> completedRequests = new HashMap<>();
+    private boolean initialResidentsSpawned;
 
     public static PlayerProgressState get(ServerWorld world) {
         ServerWorld overworld = world.getServer().getOverworld();
         return overworld.getPersistentStateManager().getOrCreate(TYPE, SAVE_ID);
+    }
+
+    public boolean initialResidentsSpawned() {
+        return initialResidentsSpawned;
+    }
+
+    public void markInitialResidentsSpawned() {
+        if (!initialResidentsSpawned) {
+            initialResidentsSpawned = true;
+            markDirty();
+        }
     }
 
     public PlayerProgress get(UUID playerId) {
@@ -115,6 +127,7 @@ public final class PlayerProgressState extends PersistentState {
 
     private static PlayerProgressState fromNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
         PlayerProgressState state = new PlayerProgressState();
+        state.initialResidentsSpawned = nbt.getBoolean("initial_residents_spawned");
         NbtCompound savedPlayers = nbt.getCompound("players");
         for (String playerKey : savedPlayers.getKeys()) {
             try {
@@ -203,6 +216,7 @@ public final class PlayerProgressState extends PersistentState {
 
     @Override
     public NbtCompound writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
+        nbt.putBoolean("initial_residents_spawned", initialResidentsSpawned);
         NbtCompound savedPlayers = new NbtCompound();
         players.forEach((playerId, progress) -> {
             NbtCompound savedSkills = new NbtCompound();
