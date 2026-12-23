@@ -78,7 +78,7 @@ public class SimChecks {
         Town town = new Town("flerin", f.x, f.z, base, h);
         check(town.size() > 1000 && town.size() == new Town("flerin", f.x, f.z, base, h).size(), "cidade determinística");
         check(count(town, "Moradias de Khemi") == 12 && count(town, "Moradias de Lóros") == 30, "todas as casas couberam");
-        int[] townMud = {0}, townConcrete = {0}, townMosaic = {0};
+        int[] townMud = {0}, townConcrete = {0}, townMosaic = {0}, oasisPalms = {0};
         java.util.Set<Long> checkedChunks = new java.util.HashSet<>();
         for (Town.Lot lot : town.lots) {
             for (int cx = Math.floorDiv(lot.x1(), 16); cx <= Math.floorDiv(lot.x2(), 16); cx++)
@@ -87,10 +87,12 @@ public class SimChecks {
                         if (b.state().endsWith(":packed_mud") || b.state().endsWith(":mud_bricks")) townMud[0]++;
                         if (b.state().endsWith(":light_gray_concrete")) townConcrete[0]++;
                         if (b.state().startsWith("minecraft:orange_stained_glass_pane")) townMosaic[0]++;
+                        if (b.state().startsWith("minecraft:acacia_log[axis=y]")) oasisPalms[0]++;
                     }
         }
         check(townMud[0] > 0 && townMosaic[0] > 0, "moradias usam adobe/barro e janelas coloridas");
         check(townConcrete[0] == 0, "moradias de Flerin não usam concreto moderno");
+        check(oasisPalms[0] >= 4, "praça-oásis recebe palmeiras decorativas");
         for (String n : new String[]{"Cervo de Bronze", "Câmara de Arenito", "Zigurate da Família Mubarak", "Praça-oásis"})
             check(count(town, n) == 1, "construído: " + n);
         for (Town.Lot l : town.lots) {
@@ -102,7 +104,7 @@ public class SimChecks {
         City city = new City(f.x, f.z, 36_800, h, (x, z) -> terrain.sample(x, z).hasWater(), town);
         check(City.districtAt(0, -1400) == City.District.DJAR && City.districtAt(0, 0) == City.District.KHEMI && City.districtAt(0, 1400) == City.District.REAL, "Khemi entre Djar e o Real");
         check(City.districtAt(-9900, 0) == City.District.LOROS, "Lóros no extremo oeste");
-        int[][] spots = {{0, 0}, {0, -1400}, {600, 600}, {-9800, 200}, {4000, 300}, {600, 3000}, {0, -10003}, {20000, 0}, {36700, 0}};
+        int[][] spots = {{0, 0}, {0, -1400}, {600, 600}, {4010, 316}, {-9800, 200}, {4000, 300}, {600, 3000}, {0, -10003}, {20000, 0}, {36700, 0}};
         int[] bazaar = {0}, sacredWindows = {0};
         for (int[] q : spots) {
             int[] n = {0};
