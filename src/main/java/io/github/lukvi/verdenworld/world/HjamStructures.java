@@ -87,8 +87,12 @@ public final class HjamStructures {
             else if(e<=2) put(out,x,base+6,z,"minecraft:smooth_sandstone",minX,minZ,maxX,maxZ);
             else put(out,x,base+6,z,"minecraft:sandstone_slab",minX,minZ,maxX,maxZ);
         }
+        // Pequeno conjunto doméstico, mantendo espaço livre para circulação.
         put(out,cx+w/2-2,base+1,cz-d/2+2,"minecraft:barrel",minX,minZ,maxX,maxZ);
         put(out,cx-w/2-1,base+1,cz+2,"minecraft:composter",minX,minZ,maxX,maxZ);
+        put(out,cx-2,base+1,cz-1,"minecraft:chest",minX,minZ,maxX,maxZ);
+        put(out,cx+2,base+1,cz-1,"minecraft:crafting_table",minX,minZ,maxX,maxZ);
+        put(out,cx+2,base+1,cz+2,"minecraft:furnace",minX,minZ,maxX,maxZ);
     }
 
     private static void shop(VerdenTerrain t,int cx,int cz,int type,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
