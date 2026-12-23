@@ -603,3 +603,27 @@ assert "if (stage <= 1 && keyCode == GLFW.GLFW_KEY_F)" not in screen, "atalho de
 assert "if (stage <= 1 && keyCode == GLFW.GLFW_KEY_R)" not in screen, "atalho de flashes reduzidos deve funcionar durante toda a introdução"
 assert '"1–4: escolher  ·  F: texto  ·  R: flashes  ·  S: pular"' in screen, "escolhas não informam atalhos de acessibilidade"
 PY
+
+# Handcrafted fornece cadeiras pela interface SittableBlock e pela entidade Seat.
+python3 - <<'PY'
+from pathlib import Path
+compat = Path("src/main/java/io/github/lukvi/verdenworld/compat/HandcraftedSeatCompat.java").read_text(encoding="utf-8")
+resident = Path("src/main/java/io/github/lukvi/verdenworld/entity/VerdenResidentEntity.java").read_text(encoding="utf-8")
+build = Path("build.gradle").read_text(encoding="utf-8")
+assert 'isModLoaded(MOD_ID)' in compat, "Handcrafted deve ser detectado antes da integração"
+assert 'Class.forName(SEAT_ENTITY_NAME)' in compat, "entidade Seat do Handcrafted não é resolvida"
+assert 'Class.forName(SITTABLE_BLOCK_NAME)' in compat, "interface SittableBlock do Handcrafted não é resolvida"
+assert 'getMethod("of", World.class, BlockPos.class, Direction.class)' in compat, "fábrica oficial do assento não é usada"
+assert 'getMethod("removeSeat")' in compat, "falha de montagem precisa limpar a entidade do Handcrafted"
+assert 'isChunkLoaded(cursor.getX() >> 4, cursor.getZ() >> 4)' in compat, "busca Handcrafted não pode carregar chunks"
+assert compat.index('isChunkLoaded(cursor.getX() >> 4, cursor.getZ() >> 4)') < compat.index('world.getBlockState(seatPos)'), "chunk deve ser validado antes de ler cadeira Handcrafted"
+assert 'sittableBlockClass.isInstance(world.getBlockState(seatPos).getBlock())' in compat, "somente blocos sentáveis do Handcrafted são elegíveis"
+assert 'entity.hasPassengers()' in compat, "cadeiras Handcrafted ocupadas devem ser ignoradas"
+assert 'resident.startRiding(seat, true)' in compat, "morador deve usar a entidade Seat oficial"
+assert 'removeSeatMethod.invoke(seat)' in compat, "assento vazio deve ser limpo se a montagem falhar"
+assert 'resident.stopRiding();' in compat, "morador deve desmontar quando sair da rotina"
+assert 'HandcraftedSeatCompat.trySit(this)' in resident, "rotina não tenta usar cadeiras Handcrafted"
+assert 'HandcraftedSeatCompat.isSeated(this)' in resident, "rotina não mantém ocupação Handcrafted"
+assert 'HandcraftedSeatCompat.standUp(this)' in resident, "mudança de destino não libera cadeira Handcrafted"
+assert 'handcrafted' not in build, "integração não pode exigir API de compilação do Handcrafted"
+PY
