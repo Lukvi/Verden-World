@@ -1,6 +1,9 @@
 package io.github.lukvi.verdenworld.entity;
 
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.EquipmentSlot;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
@@ -25,6 +28,7 @@ public final class VerdenResidentEntity extends VillagerEntity {
             VerdenResidentEntity.class, TrackedDataHandlerRegistry.STRING);
     private String routineDestination = "";
     private ResidentIdentity identity;
+    private boolean identityEquipmentAssigned;
 
     public VerdenResidentEntity(EntityType<? extends VillagerEntity> type, World world) {
         super(type, world);
@@ -41,6 +45,7 @@ public final class VerdenResidentEntity extends VillagerEntity {
         setCustomName(net.minecraft.text.Text.literal(profile.displayName()));
         setCustomNameVisible(true);
         if (identity == null) identity = ResidentIdentity.generate(getUuid());
+        applyIdentityEquipment();
         setPersistent();
     }
 
@@ -59,6 +64,44 @@ public final class VerdenResidentEntity extends VillagerEntity {
 
     public void assignIdentity(String locationId) {
         identity = ResidentIdentity.generate(getUuid(), locationId);
+        applyIdentityEquipment();
+    }
+
+    /**
+     * Adaptação visual baseada no campo de armas da subclasse do Tomo.
+     * Não concede dano ou habilidades de combate: só dá aos figurantes um
+     * equipamento coerente e visível, sem transformar todo morador em guarda.
+     */
+    private void applyIdentityEquipment() {
+        if (identity == null) return;
+        var characterClass = io.github.lukvi.verdenworld.VerdenWorldMod.rpgCanon()
+                .characterClass(identity.characterClass());
+        if (characterClass == null) return;
+        var subclass = characterClass.subclasses().get(identity.subclass());
+        if (subclass == null) return;
+
+        String weapons = subclass.weapons().toLowerCase(java.util.Locale.ROOT);
+        ItemStack item = ItemStack.EMPTY;
+        if (weapons.contains("arco") || weapons.contains("bestas")) {
+            item = new ItemStack(weapons.contains("bestas") && !weapons.contains("arco")
+                    ? Items.CROSSBOW : Items.BOW);
+        } else if (weapons.contains("adagas") || weapons.contains("espadas")
+                || weapons.contains("espada")) {
+            item = new ItemStack(Items.IRON_SWORD);
+        } else if (weapons.contains("machados")) {
+            item = new ItemStack(Items.IRON_AXE);
+        } else if (weapons.contains("lanças")) {
+            item = new ItemStack(Items.TRIDENT);
+        } else if (weapons.contains("cajados")) {
+            item = new ItemStack(Items.STICK);
+        } else if (weapons.contains("varinhas")) {
+            item = new ItemStack(Items.BLAZE_ROD);
+        }
+        if (!item.isEmpty()) {
+            equipStack(EquipmentSlot.MAINHAND, item);
+            setEquipmentDropChance(EquipmentSlot.MAINHAND, 0.0F);
+        }
+        identityEquipmentAssigned = true;
     }
 
     /**
@@ -137,6 +180,7 @@ public final class VerdenResidentEntity extends VillagerEntity {
         nbt.putString("verden_race", savedIdentity.race());
         nbt.putString("verden_class", savedIdentity.characterClass());
         nbt.putString("verden_subclass", savedIdentity.subclass());
+        nbt.putBoolean("verden_identity_equipment_assigned", identityEquipmentAssigned);
     }
 
     @Override
@@ -152,5 +196,7 @@ public final class VerdenResidentEntity extends VillagerEntity {
         } else {
             identity = ResidentIdentity.generate(getUuid());
         }
+        identityEquipmentAssigned = nbt.getBoolean("verden_identity_equipment_assigned");
+        if (!identityEquipmentAssigned) applyIdentityEquipment();
     }
 }
