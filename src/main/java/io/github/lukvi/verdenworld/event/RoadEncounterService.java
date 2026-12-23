@@ -71,12 +71,10 @@ public final class RoadEncounterService {
     }
 
     private static boolean nearSettlement(VerdenTerrain terrain, ServerPlayerEntity player) {
-        double limit = (double) SETTLEMENT_CLEARANCE * SETTLEMENT_CLEARANCE;
         for (Location location : terrain.locations) {
-            if (location.pending) continue;
-            double dx = location.x - player.getX();
-            double dz = location.z - player.getZ();
-            if (dx * dx + dz * dz < limit) return true;
+            if (io.github.lukvi.verdenworld.core.SettlementClearancePolicy.blocksEncounter(
+                    location.pending, location.isSettlement(), location.x, location.z,
+                    player.getX(), player.getZ(), SETTLEMENT_CLEARANCE)) return true;
         }
         return false;
     }
