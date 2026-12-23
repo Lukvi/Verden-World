@@ -136,26 +136,49 @@ public final class OkseStructures {
         if (best == Integer.MAX_VALUE) return;
         int dx = Integer.compare(bestX, cx), dz = Integer.compare(bestZ, cz);
         int endX = cx + dx * (best + 35), endZ = cz + dz * (best + 35);
-        // Cais de madeira avança da vila até a margem, com postes e lanternas.
+        // Cais principal largo o bastante para circulação de carga e pessoas.
         int length = best + 35;
         for (int i = 0; i <= length; i++) {
             int x = cx + dx * i, z = cz + dz * i;
-            if (x < minX || x > maxX || z < minZ || z > maxZ) continue;
-            Column c = t.sample(x, z);
-            int y = c.sea ? VerdenTerrain.SEA + 1 : c.surface + 1;
-            put(out, x, y, z, "minecraft:oak_planks", minX, minZ, maxX, maxZ);
-            if (i % 8 == 0) {
-                for (int side = -1; side <= 1; side += 2) {
-                    int px = x + (dz == 0 ? 0 : side), pz = z + (dx == 0 ? 0 : side);
+            for (int side = -2; side <= 2; side++) {
+                int px = x + (dz == 0 ? 0 : side), pz = z + (dx == 0 ? 0 : side);
+                if (px < minX || px > maxX || pz < minZ || pz > maxZ) continue;
+                Column c = t.sample(px, pz);
+                int y = c.sea ? VerdenTerrain.SEA + 1 : c.surface + 1;
+                put(out, px, y, pz, "minecraft:oak_planks", minX, minZ, maxX, maxZ);
+                if (Math.abs(side) == 2 && i % 7 == 0) {
                     put(out, px, y + 1, pz, "minecraft:oak_fence", minX, minZ, maxX, maxZ);
+                    put(out, px, y + 2, pz, "minecraft:oak_fence", minX, minZ, maxX, maxZ);
                 }
             }
+            if (i % 18 == 0) {
+                int px = x + (dz == 0 ? 3 : 0), pz = z + (dx == 0 ? 3 : 0);
+                Column post = t.sample(px, pz);
+                int y = post.sea ? VerdenTerrain.SEA + 1 : post.surface + 1;
+                put(out, px, y, pz, "minecraft:oak_log", minX, minZ, maxX, maxZ);
+                put(out, px, y + 1, pz, "minecraft:oak_log", minX, minZ, maxX, maxZ);
+                put(out, px, y + 2, pz, "minecraft:lantern", minX, minZ, maxX, maxZ);
+            }
         }
-        for (int i = 0; i <= length; i += 12) {
-            int x = cx + dx * i, z = cz + dz * i;
-            Column c = t.sample(x, z);
-            int y = c.sea ? VerdenTerrain.SEA + 2 : c.surface + 2;
-            put(out, x + (dz == 0 ? 2 : 0), y, z + (dx == 0 ? 2 : 0), "minecraft:lantern", minX, minZ, maxX, maxZ);
+        // Plataforma de carga transversal na ponta do cais.
+        int endX = cx + dx * length, endZ = cz + dz * length;
+        for (int along = -8; along <= 8; along++) for (int across = -6; across <= 6; across++) {
+            int px = endX + (dx == 0 ? across : along);
+            int pz = endZ + (dz == 0 ? across : along);
+            if (px < minX || px > maxX || pz < minZ || pz > maxZ) continue;
+            Column c = t.sample(px, pz);
+            int y = c.sea ? VerdenTerrain.SEA + 1 : c.surface + 1;
+            put(out, px, y, pz, "minecraft:oak_planks", minX, minZ, maxX, maxZ);
+            if ((Math.abs(along) == 8 || Math.abs(across) == 6)
+                    && Math.floorMod(along + across, 3) == 0)
+                put(out, px, y + 1, pz, "minecraft:oak_fence", minX, minZ, maxX, maxZ);
+        }
+        for (int side : new int[]{-5,5}) {
+            int px = endX + (dx == 0 ? side : 0), pz = endZ + (dz == 0 ? side : 0);
+            Column c = t.sample(px,pz);
+            int y = c.sea ? VerdenTerrain.SEA + 1 : c.surface + 1;
+            put(out,px,y,pz,"minecraft:oak_log",minX,minZ,maxX,maxZ);
+            put(out,px,y+1,pz,"minecraft:oak_log",minX,minZ,maxX,maxZ);
         }
         // Palmeiras marcam a borda costeira sem introduzir uma espécie tropical no interior do vilarejo.
         for (int i = 0; i <= length; i += 34) {
