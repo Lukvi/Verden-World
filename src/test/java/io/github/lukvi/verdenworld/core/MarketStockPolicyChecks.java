@@ -23,6 +23,8 @@ public final class MarketStockPolicyChecks {
                 "negative persisted stock is rejected");
         require(!MarketStockPolicy.isValidSavedEntry("flerin|minecraft:wheat|12|extra", 20),
                 "ambiguous persisted key is rejected");
+        require(!MarketStockPolicy.isValidSavedEntry("flerin|minecraft:wheat|12|3", 20),
+                "extra numeric key segment is rejected");
         require(MarketStockPolicy.shouldPruneEntry("flerin|minecraft:wheat|2", 10, 3),
                 "entries outside retention window are pruned");
         require(!MarketStockPolicy.shouldPruneEntry("flerin|minecraft:wheat|7", 10, 3),
