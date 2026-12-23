@@ -25,7 +25,15 @@ public final class RegionalProduction {
 
     /** Retorna variação líquida diária por mercadoria a partir dos ofícios virtuais do assentamento. */
     public static Map<String, Integer> dailyNet(int population, Map<String, Integer> occupationCounts) {
-        if (population < 0 || occupationCounts == null) throw new IllegalArgumentException("População inválida");
+        return dailyNet(population, occupationCounts, 100);
+    }
+
+    /** Varia a procura das bancas durante eventos locais; 100 representa um dia comum. */
+    public static Map<String, Integer> dailyNet(int population, Map<String, Integer> occupationCounts,
+                                                int marketDemandMultiplierPercent) {
+        if (population < 0 || occupationCounts == null
+                || marketDemandMultiplierPercent < 0 || marketDemandMultiplierPercent > 500)
+            throw new IllegalArgumentException("Parâmetros de produção inválidos");
         Map<String, Integer> net = new HashMap<>();
         int farmers = count(occupationCounts, "agricultor");
         int bakers = count(occupationCounts, "padeiro");
@@ -46,13 +54,17 @@ public final class RegionalProduction {
         produce(net, TRAVEL_STEW, cooks, 12);
 
         int dailyDemand = population == 0 ? 0 : Math.max(1, population / 120);
-        consume(net, BREAD, dailyDemand + (population == 0 ? 0 : RegionalLogisticsCatalog.marketDemand(BREAD) / 3));
+        consume(net, BREAD, dailyDemand + (population == 0 ? 0 : scaledMarketDemand(BREAD, marketDemandMultiplierPercent) / 3));
         consume(net, WHEAT, dailyDemand / 3);
-        consume(net, CARROT, dailyDemand / 3 + (population == 0 ? 0 : RegionalLogisticsCatalog.marketDemand(CARROT) / 3));
-        consume(net, COD, dailyDemand / 4 + (population == 0 ? 0 : RegionalLogisticsCatalog.marketDemand(COD) / 3));
+        consume(net, CARROT, dailyDemand / 3 + (population == 0 ? 0 : scaledMarketDemand(CARROT, marketDemandMultiplierPercent) / 3));
+        consume(net, COD, dailyDemand / 4 + (population == 0 ? 0 : scaledMarketDemand(COD, marketDemandMultiplierPercent) / 3));
         consume(net, COOKED_CHICKEN, dailyDemand / 4);
         consume(net, TRAVEL_STEW, Math.max(0, merchants / 20));
         return Map.copyOf(net);
+    }
+
+    private static int scaledMarketDemand(String item, int multiplierPercent) {
+        return RegionalLogisticsCatalog.marketDemand(item) * multiplierPercent / 100;
     }
 
     private static int count(Map<String, Integer> counts, String fragment) {

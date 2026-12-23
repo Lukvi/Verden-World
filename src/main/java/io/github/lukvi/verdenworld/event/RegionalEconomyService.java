@@ -2,6 +2,7 @@ package io.github.lukvi.verdenworld.event;
 
 import io.github.lukvi.verdenworld.VerdenWorldMod;
 import io.github.lukvi.verdenworld.core.RegionalProduction;
+import io.github.lukvi.verdenworld.core.CommunityEventCalendar;
 import io.github.lukvi.verdenworld.core.TransportManifest;
 import io.github.lukvi.verdenworld.core.RegionalTradeNetwork;
 import io.github.lukvi.verdenworld.entity.ResidentPopulationCatalog;
@@ -44,7 +45,8 @@ public final class RegionalEconomyService {
                 occupations.merge(resident.profile().occupation(), 1, Integer::sum);
             }
             int population = ResidentPopulationCatalog.populationForSettlement(settlement);
-            RegionalProduction.dailyNet(population, occupations)
+            int marketDemand = CommunityEventCalendar.marketDemandMultiplierPercent(settlement, day - 1L);
+            RegionalProduction.dailyNet(population, occupations, marketDemand)
                     .forEach((item, delta) -> state.apply(settlement, item, delta));
         }
 

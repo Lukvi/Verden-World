@@ -71,6 +71,18 @@ public final class CommunityEventCalendar {
         return WEEKLY_CYCLE.get(index);
     }
 
+    /** Percentual de procura adicional provocado pelo evento local nas bancas. */
+    public static int marketDemandMultiplierPercent(String settlementId, long day) {
+        return switch (forDay(settlementId, day).id()) {
+            case "market_day" -> 150;
+            case "caravan_arrival" -> 175;
+            case "harvest_feast" -> 200;
+            case "craft_fair", "river_gathering" -> 125;
+            case "public_assembly", "lantern_evening" -> 110;
+            default -> 100;
+        };
+    }
+
     public static List<Event> cycle() {
         return WEEKLY_CYCLE;
     }
