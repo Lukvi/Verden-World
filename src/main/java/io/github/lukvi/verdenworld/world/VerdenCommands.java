@@ -95,7 +95,7 @@ public final class VerdenCommands {
                     .append('~').append(safeCarrier);
         }
         data.append(';').append(date.dayOfWorld()).append(';').append(player.hasPermissionLevel(2));
-        var activeLocalEvents = saved.worldEvents().activeOn(date.dayOfWorld(), nearest.region);
+        var activeLocalEvents = saved.worldEvents().activeOn(date.dayOfWorld(), nearest.region.toLowerCase(java.util.Locale.ROOT));
         data.append(';').append(RegionalMarket.serialize(
                 RegionalMarket.snapshot(nearest.region, date.dayOfWorld(), activeLocalEvents)));
         data.append(';').append(CommunityRequestService.panelRegionalRequest(
