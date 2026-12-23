@@ -6,6 +6,7 @@ import io.github.lukvi.verdenworld.item.VerdenCalendarItem;
 import io.github.lukvi.verdenworld.item.VerdenMapItem;
 import io.github.lukvi.verdenworld.entity.VerdenCargoCartEntity;
 import io.github.lukvi.verdenworld.item.CargoCartItem;
+import io.github.lukvi.verdenworld.network.VerdenPanelPayload;
 import io.github.lukvi.verdenworld.world.VerdenBiomeSource;
 import io.github.lukvi.verdenworld.world.VerdenChunkGenerator;
 import io.github.lukvi.verdenworld.world.VerdenCommands;
@@ -14,6 +15,7 @@ import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerWorldEvents;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemGroup;
 import net.minecraft.item.ItemStack;
@@ -73,6 +75,7 @@ public class VerdenWorldMod implements ModInitializer {
         Registry.register(Registries.ITEM_GROUP, id("verden"), VERDEN_GROUP);
         Registry.register(Registries.ITEM, id("cargo_cart"), CARGO_CART);
         Registry.register(Registries.ENTITY_TYPE, id("cargo_cart"), CARGO_CART_ENTITY);
+        PayloadTypeRegistry.playS2C().register(VerdenPanelPayload.ID, VerdenPanelPayload.CODEC);
 
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> VerdenCommands.register(dispatcher));
 
