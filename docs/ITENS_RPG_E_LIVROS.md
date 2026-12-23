@@ -80,8 +80,16 @@ Esta etapa inaugura a camada de habilidades utilizáveis. Os números abaixo sã
 
 Os danos e a cura acima são valores de conversão para Minecraft; não substituem os dados de dados/dano do RPG. A identificação e o texto original das habilidades continuam vindo do catálogo do Tomo.
 
+### Efeitos, alcance e feedback
+- **Raio de Luz:** traço luminoso entre conjurador e alvo, faíscas no percurso, clarão e som cristalino no impacto.
+- **Bola de Fogo:** rastro de chamas e fumaça, explosão visual no impacto, queimadura e som de disparo/impacto.
+- **Cura:** partículas de coração e brilho ascendente, acompanhados por som suave.
+- Habilidades direcionadas exigem linha de visão: blocos sólidos impedem atingir entidades atrás deles.
+- A regeneração e a sincronização da Aura funcionam mesmo quando o jogador está no Nether ou no End; o estado continua persistido por jogador.
+
 ### Limites desta etapa
-- As outras habilidades canônicas aparecem no grimório, mas ficam marcadas como **em adaptação** e não podem ser compradas/equipadas até receberem um efeito funcional.
-- A validação e o consumo são feitos no servidor.
-- Ainda faltam a interface completa de gerenciamento dos quatro espaços, aprendizado com NPCs/Mestres, economia própria de Mønters, efeitos avançados, área/linha de visão, animações específicas, custos variáveis por categoria e sistema de progressão/recuperação mais elaborado.
+- As outras habilidades canônicas aparecem no grimório, mas ficam marcadas como **em adaptação** e não podem ser aprendidas até receberem um efeito funcional.
+- A validação, o consumo de Aura e a aplicação dos efeitos são feitos no servidor.
+- Os feitiços ainda são resolvidos instantaneamente: o rastro visual representa o percurso, mas não é um projétil físico que possa ser interceptado.
+- Ainda faltam aprendizado com NPCs/Mestres, economia própria de Mønters, progressão/recuperação mais elaborada e efeitos específicos para as demais habilidades.
 - Equipamentos continuam livres: nenhuma classe bloqueia o uso de armas, armaduras ou ferramentas.
