@@ -11,14 +11,14 @@ A composição combina a malha residencial já existente com:
 - três armazéns de madeira para carga e mercadorias;
 - pátio com três carroças estáticas e volumes de carga;
 - seis pórticos floridos em ruas de acesso;
-- cais costeiro, postes e palmeiras na margem;
+- cais costeiro alargado para circulação, plataforma transversal de carga na extremidade, postes de amarração/iluminação e palmeiras na margem;
 - jardins cercados, vasos e casas de madeira em lotes irregulares.
 
 O objetivo é mostrar a tensão visual que o livro descreve: um lugar florido e acolhedor, mas atravessado por atividade portuária constante.
 
 ## Limites do cânone
 
-O livro confirma o movimento comercial, marinheiros, mercadores, carroças, porto, jardins e decoração floral. Não nomeia uma taverna, um mercado específico ou armazéns individuais. A praça de trocas, bancas, armazéns e carroças estáticas são adaptações de gameplay para materializar o fluxo comercial, não estabelecimentos canônicos com nomes próprios.
+O livro confirma o movimento comercial, marinheiros, mercadores, carroças, porto, jardins e decoração floral. Não nomeia uma taverna, um mercado específico ou armazéns individuais. A praça de trocas, bancas, armazéns, carroças estáticas, largura do cais e plataforma transversal são adaptações de gameplay para materializar o fluxo comercial, não estabelecimentos canônicos com nomes próprios.
 
 ## Validação pendente
 
