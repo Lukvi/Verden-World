@@ -31,15 +31,17 @@
     "verden_world.mixins.json"
   ],
   "suggests": {
+    "sitoneverything": "*",
+    "architectury": "*",
+    "farm_and_charm": "*",
+    "comforts": "*",
+    "ambientsounds": "*",
+    "creativecore": "*",
     "lithium": "*",
     "ferritecore": "*",
     "modernfix": "*",
     "sodium": "*",
     "immediatelyfast": "*",
-    "entityculling": "*",
-    "farm_and_charm": "*",
-    "comforts": "*",
-    "ambientsounds": "*",
-    "soundscape": "*"
+    "entityculling": "*"
   }
 }
