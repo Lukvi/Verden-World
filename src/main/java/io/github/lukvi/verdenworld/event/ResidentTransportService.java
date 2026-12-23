@@ -2,6 +2,10 @@ package io.github.lukvi.verdenworld.event;
 
 import io.github.lukvi.verdenworld.VerdenWorldMod;
 import io.github.lukvi.verdenworld.core.TransportCatalog;
+import io.github.lukvi.verdenworld.core.TransportItinerary;
+import io.github.lukvi.verdenworld.core.SettlementRoutePlanner;
+import io.github.lukvi.verdenworld.core.Location;
+import net.minecraft.entity.Entity;
 import io.github.lukvi.verdenworld.core.CargoSlotPlanner;
 import io.github.lukvi.verdenworld.core.RegionalProduction;
 import io.github.lukvi.verdenworld.entity.ResidentPopulationCatalog;
@@ -122,6 +126,7 @@ public final class ResidentTransportService {
         horse.setPersistent();
         horse.addCommandTag(HORSE_TAG);
         horse.addCommandTag("verden_route_" + entry.settlementId());
+        addItineraryTags(world, horse, entry, kind);
         horse.addCommandTag(ORIGIN_X_PREFIX + spawn.getX());
         horse.addCommandTag(ORIGIN_Z_PREFIX + spawn.getZ());
         horse.setCustomName(Text.literal("Montaria de viagem"));
@@ -136,6 +141,7 @@ public final class ResidentTransportService {
                 vehicle.addCommandTag("verden_cargo_cart");
                 vehicle.addCommandTag(CART_TAG);
                 vehicle.addCommandTag("verden_route_" + entry.settlementId());
+                addItineraryTags(world, vehicle, entry, kind);
                 vehicle.setCustomName(Text.literal("Carroça de carga"));
             }
         } else if (kind == TransportCatalog.Kind.CARRIAGE) {
@@ -145,6 +151,7 @@ public final class ResidentTransportService {
                 vehicle.addCommandTag("verden_passenger_carriage");
                 vehicle.addCommandTag(CART_TAG);
                 vehicle.addCommandTag("verden_route_" + entry.settlementId());
+                addItineraryTags(world, vehicle, entry, kind);
                 vehicle.setCustomName(Text.literal("Carruagem de passageiros"));
             }
         }
@@ -181,6 +188,7 @@ public final class ResidentTransportService {
         team.setPersistent();
         team.addCommandTag("verden_carriage_team_horse");
         team.addCommandTag("verden_route_" + entry.settlementId());
+        addItineraryTags(world, team, entry, TransportCatalog.Kind.MOUNT);
         team.setCustomName(Text.literal("Cavalo de parelha"));
         team.setCustomNameVisible(false);
         if (world.isSpaceEmpty(team) && world.spawnEntity(team)) team.attachLeash(lead, true);
@@ -198,6 +206,7 @@ public final class ResidentTransportService {
                 captain.getYaw(), 0.0F);
         boat.addCommandTag(WATERCRAFT_TAG);
         boat.addCommandTag("verden_route_" + entry.settlementId());
+        addItineraryTags(world, boat, entry, kind);
         boat.addCommandTag(ORIGIN_X_PREFIX + water.getX());
         boat.addCommandTag(ORIGIN_Z_PREFIX + water.getZ());
         boat.setCustomName(Text.literal(kind == TransportCatalog.Kind.MERCHANT_SHIP
@@ -212,6 +221,30 @@ public final class ResidentTransportService {
         if (kind == TransportCatalog.Kind.MERCHANT_SHIP)
             attachNearbyPassenger(world, captain, boat, 20.0);
         return true;
+    }
+
+    /**
+     * Associa o veículo a um destino conectado pela rede real de localidades.
+     * O trajeto distante é mantido como viagem simulada; a entidade não força chunks.
+     */
+    private static void addItineraryTags(ServerWorld world, Entity vehicle, Entry origin,
+                                          TransportCatalog.Kind kind) {
+        Map<String, SettlementRoutePlanner.Position> positions = new HashMap<>();
+        for (Location location : VerdenWorldMod.terrain().locations) {
+            positions.put(location.id, new SettlementRoutePlanner.Position(location.x, location.z));
+        }
+        TransportItinerary.Itinerary itinerary = TransportItinerary.plan(origin.settlementId(), kind, positions);
+        if (itinerary == null) {
+            vehicle.addCommandTag("verden_journey_no_route");
+            return;
+        }
+        vehicle.addCommandTag("verden_journey_origin_" + itinerary.origin());
+        vehicle.addCommandTag("verden_journey_destination_" + itinerary.destination());
+        vehicle.addCommandTag("verden_journey_next_stop_" + itinerary.nextStop());
+        vehicle.addCommandTag("verden_journey_mode_" + itinerary.firstMode().name().toLowerCase(java.util.Locale.ROOT));
+        vehicle.addCommandTag("verden_journey_days_" + itinerary.travelDays());
+        vehicle.addCommandTag("verden_journey_distance_" + Math.round(itinerary.distance()));
+        vehicle.addCommandTag("verden_journey_status_scheduled");
     }
 
     /**
