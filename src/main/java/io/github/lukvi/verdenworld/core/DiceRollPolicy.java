@@ -33,7 +33,7 @@ public final class DiceRollPolicy {
             int modifier = matcher.group(4) == null ? 0 : Integer.parseInt(matcher.group(4));
             if ("-".equals(matcher.group(3))) modifier = -modifier;
             return Optional.of(new Expression(dice, sides, modifier));
-        } catch (NumberFormatException | IllegalArgumentException invalid) {
+        } catch (IllegalArgumentException invalid) {
             return Optional.empty();
         }
     }
