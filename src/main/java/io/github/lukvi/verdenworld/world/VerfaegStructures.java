@@ -18,33 +18,28 @@ public final class VerfaegStructures {
         Location loc = t.byId.get("verfaeg");
         if (loc == null || maxX < loc.x - HALF - 8 || minX > loc.x + HALF + 8
                 || maxZ < loc.z - HALF - 8 || minZ > loc.z + HALF + 8) return;
-        perimeter(loc.x, loc.z, minX, minZ, maxX, maxZ, out);
+        perimeter(t, loc.x, loc.z, minX, minZ, maxX, maxZ, out);
         square(t, loc.x, loc.z, minX, minZ, maxX, maxZ, out);
         sandyField(t, loc.x - 94, loc.z + 88, minX, minZ, maxX, maxZ, out);
         houses(t, loc.x, loc.z, minX, minZ, maxX, maxZ, out);
     }
 
-    private static void perimeter(int cx, int cz, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
+    private static void perimeter(VerdenTerrain t, int cx, int cz, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
         int r = 132;
         for (int x = Math.max(minX, cx-r); x <= Math.min(maxX, cx+r); x++) {
-            put(out, x, 0, cz-r, "minecraft:air", minX, minZ, maxX, maxZ);
-            put(out, x, 0, cz+r, "minecraft:air", minX, minZ, maxX, maxZ);
+            if (Math.abs(x-cx) > 7) fence(t,x,cz+r,minX,minZ,maxX,maxZ,out);
+            fence(t,x,cz-r,minX,minZ,maxX,maxZ,out);
         }
         for (int z = Math.max(minZ, cz-r); z <= Math.min(maxZ, cz+r); z++) {
-            put(out, cx-r, 0, z, "minecraft:air", minX, minZ, maxX, maxZ);
-            put(out, cx+r, 0, z, "minecraft:air", minX, minZ, maxX, maxZ);
+            fence(t,cx-r,z,minX,minZ,maxX,maxZ,out);
+            fence(t,cx+r,z,minX,minZ,maxX,maxZ,out);
         }
-        // Cerca baixa, com acesso principal voltado para a área aberta.
-        for (int x = Math.max(minX, cx-r); x <= Math.min(maxX, cx+r); x++) {
-            if (Math.abs(x-cx) > 7) {
-                put(out, x, 1, cz+r, "minecraft:dark_oak_fence", minX, minZ, maxX, maxZ);
-            }
-            put(out, x, 1, cz-r, "minecraft:dark_oak_fence", minX, minZ, maxX, maxZ);
-        }
-        for (int z = Math.max(minZ, cz-r); z <= Math.min(maxZ, cz+r); z++) {
-            put(out, cx-r, 1, z, "minecraft:dark_oak_fence", minX, minZ, maxX, maxZ);
-            put(out, cx+r, 1, z, "minecraft:dark_oak_fence", minX, minZ, maxX, maxZ);
-        }
+    }
+
+    private static void fence(VerdenTerrain t,int x,int z,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
+        Column c=t.sample(x,z);
+        if(c.sea||c.hasWater()) return;
+        put(out,x,c.surface+1,z,"minecraft:dark_oak_fence",minX,minZ,maxX,maxZ);
     }
 
     private static void square(VerdenTerrain t, int cx, int cz, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
