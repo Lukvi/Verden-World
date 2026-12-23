@@ -76,7 +76,7 @@ public final class NagdaarStructures {
 
     private static void wealthyDistrict(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
         // Vias largas e lotes espaçados distinguem a zona abastada da cidade baixa.
-        for(int gx=-1;gx<=1;gx++) for(int gz=-1;gz<=1;gz++) {
+        for(int gx=-1;gx<=1;gx+=2) for(int gz=-1;gz<=1;gz+=2) {
             int h=mix(gx+29,gz-47);
             int x=cx+gx*18+Math.floorMod(h,3)-1,z=cz+gz*18+Math.floorMod(h>>>6,3)-1;
             mansion(t,x,z,14+Math.floorMod(h>>>12,3),13+Math.floorMod(h>>>17,3),h,minX,minZ,maxX,maxZ,out);
@@ -115,8 +115,8 @@ public final class NagdaarStructures {
     private static void streets(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
         // Vielas estreitas e pouco iluminadas; pequenas mudanças de eixo quebram a malha rígida.
         for(int k=-3;k<=3;k++) {
-            int baseX=cx-95+k*30+15;
-            for(int z=Math.max(minZ,cz-75);z<=Math.min(maxZ,cz+115);z++) {
+            int baseX=cx-86+k*19;
+            for(int z=Math.max(minZ,cz-25);z<=Math.min(maxZ,cz+85);z++) {
                 int segment=Math.floorDiv(z,12);
                 int x=baseX+Math.floorMod(mix(segment,k+71),5)-2;
                 laneTile(t,x,z,minX,minZ,maxX,maxZ,out);
@@ -124,8 +124,8 @@ public final class NagdaarStructures {
         }
         // Travessas curtas conectam os becos longitudinais sem transformar a cidade baixa
         // numa malha perfeitamente ortogonal.
-        for(int k=-3;k<=3;k++) {
-            int baseZ=cz-47+k*17;
+        for(int k=-2;k<=1;k++) {
+            int baseZ=cz+28+k*17;
             for(int x=Math.max(minX,cx-145);x<=Math.min(maxX,cx-45);x++) {
                 int segment=Math.floorDiv(x,14);
                 int z=baseZ+Math.floorMod(mix(segment,k+113),5)-2;
