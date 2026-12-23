@@ -11,6 +11,9 @@ Espécies, densidades, forma das copas e frequência das formações são **adap
 - Brottus, Gron, Verlaaf, Morke e Kartoffel têm densidades e combinações de árvores diferentes.
 - Morke recebe copas mais fechadas e vegetação de sub-bosque; Brottus mistura carvalhos e bétulas; Gron e Verlaaf usam mais bétulas; Kartoffel e as áreas frias usam coníferas.
 - Campos e pradarias recebem mais grama e flores, sem virar uma floresta contínua.
+- As paletas florais variam por bioma: pradarias e Brottus não repetem a mesma composição de Gron e Verlaaf.
+- Sub-bosques úmidos de Morke, Gron, Brottus e pântanos podem receber pequenos agrupamentos de cogumelos, posicionados por células globais para não criar emendas entre chunks.
+- Montanhas recebem afloramentos baixos de pedra; florestas podem ter agrupamentos muito mais raros de rocha coberta de musgo.
 - A vegetação é determinística por coordenada: a mesma área mantém a mesma composição, inclusive nas bordas entre chunks.
 
 ## Pântanos e águas
