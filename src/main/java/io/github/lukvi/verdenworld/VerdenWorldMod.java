@@ -32,6 +32,7 @@ import io.github.lukvi.verdenworld.item.VerdenWeaponFactory;
 import io.github.lukvi.verdenworld.item.VerdenFoodFactory;
 import io.github.lukvi.verdenworld.item.FishingBaitItem;
 import io.github.lukvi.verdenworld.item.HerbalBundleItem;
+import io.github.lukvi.verdenworld.item.RoughClothItem;
 import io.github.lukvi.verdenworld.item.DeployableUtilityItem;
 import io.github.lukvi.verdenworld.network.VerdenPanelPayload;
 import io.github.lukvi.verdenworld.network.VerdenCharacterSheetPayload;
@@ -117,7 +118,7 @@ public class VerdenWorldMod implements ModInitializer {
     public static final Item DRIED_BERRIES = VerdenFoodFactory.create(4, 0.5f);
     public static final Item LINEN_BANDAGE = new io.github.lukvi.verdenworld.item.HealingSupplyItem(new Item.Settings().maxCount(16));
     public static final Item HERBAL_BUNDLE = new HerbalBundleItem(new Item.Settings().maxCount(16));
-    public static final Item ROUGH_CLOTH = new Item(new Item.Settings());
+    public static final Item ROUGH_CLOTH = new RoughClothItem(new Item.Settings().maxCount(32));
     public static final Item LEATHER_POUCH = new Item(new Item.Settings());
     public static final Item CHARCOAL_POUCH = new Item(new Item.Settings());
     public static final Item CAMPFIRE_KIT = new DeployableUtilityItem(Blocks.CAMPFIRE, new Item.Settings().maxCount(16));
