@@ -156,3 +156,8 @@ A progressão cotidiana reconhece várias ações, sem exigir profissão escolhi
 - O primeiro encontro com um aldeão (incluindo os residentes de Verden, que usam a IA de aldeão) registra o contato e concede **Socialização** (+8 XP). Um novo dia de convivência concede +2 XP, enquanto interações repetidas no mesmo dia não repetem a recompensa.
 
 Os valores são adaptações de gameplay. A exploração permanece em serviço separado: a primeira visita a cada célula de 64×64 blocos concede 3 XP e é persistida.
+
+
+## Objetos decorativos e expansão de atividades
+
+O **Caixote de madeira** é um bloco decorativo de gameplay, fabricável com tábuas. Não tem inventário nem representa um móvel ou objeto citado nos livros. O ensopado de viagem ganhou receitas de porco, carneiro, salmão e legumes; são variações de conveniência, não receitas canônicas. O mercado passou a negociar também cenouras, frango assado e couro, com paginação no painel para acessar todas as oito mercadorias.
