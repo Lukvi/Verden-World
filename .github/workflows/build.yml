@@ -13,5 +13,9 @@ jobs:
         run: ./tools/run_checks.sh
       - name: Build do mod
         run: gradle build --no-daemon
+      - name: Gerar prévias arquitetônicas
+        run: ./tools/run_visual_previews.sh
+      - uses: actions/upload-artifact@v4
+        with: { name: verden-world-visual-previews, path: build/visual-previews/*.png }
       - uses: actions/upload-artifact@v4
         with: { name: verden-world-jar, path: build/libs/*.jar }
