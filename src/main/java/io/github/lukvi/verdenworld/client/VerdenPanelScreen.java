@@ -236,7 +236,7 @@ public final class VerdenPanelScreen extends Screen {
         drawAction(context, left + 22, top + 151, 112, 18, "Abrir atlas", mouseX, mouseY);
         context.drawTextWithShadow(textRenderer, Text.literal("Áreas: " + exploredAreas + "  ·  Prestígio local: " + regionalReputation + "/100"),
                 left + 150, top + 156, 0xFFD0C5B1);
-        context.drawTextWithShadow(textRenderer, Text.literal("Mercado regional · comprar e vender 1 unidade"),
+        context.drawTextWithShadow(textRenderer, Text.literal("Mercado regional · negocie junto às bancas"),
                 left + 22, top + 174, 0xFFFFD98E);
         int pageCount = Math.max(1, (marketQuotes.length + 4) / 5);
         marketPage = Math.floorMod(marketPage, pageCount);
