@@ -72,3 +72,13 @@ O mod reporta no log quais complementos opcionais foram detectados no ambiente. 
 - Mods client-side não devem ser exigidos pelo servidor nem declarados como dependência obrigatória do núcleo.
 - Mods de jogabilidade que adicionem blocos/itens precisam estar presentes nos ambientes onde esses conteúdos são usados.
 - O conteúdo externo amplia a experiência; não substitui o cânone, o mapa ou os sistemas próprios de Verden.
+
+## 8. Animação 3D da introdução — obrigatória para o perfil cinematográfico
+
+- [GeckoLib 4.9.6 — Fabric 1.21.1](https://modrinth.com/mod/geckolib/version/4.9.6): biblioteca de modelos e animações 3D por keyframes, com suporte a entidades, eventos de som e partículas. Licença MIT.
+- O Verden-World passa a declarar GeckoLib como dependência obrigatória porque a produção cinematográfica usará modelos animados. A versão está fixada em `gradle.properties`; não atualizar sem validar o build e os arquivos exportados.
+- Ferramenta de autoria: [Blockbench](https://www.blockbench.net/) com o plugin oficial **GeckoLib Models & Animations**. O projeto editável `.bbmodel` deve ser preservado junto aos exports.
+- Blender é recomendado para estudos de composição, blockout de cenários, pintura e referências; não é requisito para executar o mod.
+- A câmera cinematográfica, a direção dos planos, o controle de cena e a sincronização de áudio serão código próprio do Verden-World; GeckoLib não substitui esses sistemas.
+- Não distribuir JARs de bibliotecas dentro do repositório. O manifesto/modpack deve apontar para a página oficial e respeitar a licença.
+- Referências técnicas: [instalação oficial do GeckoLib](https://github.com/bernie-g/geckolib/wiki/Installation-%28Geckolib4%29) e [criação de modelos no Blockbench](https://github.com/bernie-g/geckolib/wiki/Making-Your-Models-%28Blockbench%29).
