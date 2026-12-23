@@ -13,3 +13,32 @@ java -cp "$OUT" io.github.lukvi.verdenworld.core.WorldNewsNetworkChecks
 java -cp "$OUT" io.github.lukvi.verdenworld.core.ExplorationProgressChecks
 java -cp "$OUT" io.github.lukvi.verdenworld.core.RegionalMarketChecks
 java -cp "$OUT" io.github.lukvi.verdenworld.core.CanonStructureChecks src/main/resources/verden_world/maps
+
+# Valida todos os JSONs de recursos e o catálogo de receitas/objetos.
+python3 - <<'PY'
+import json
+from pathlib import Path
+
+resources = Path("src/main/resources")
+json_files = list(resources.rglob("*.json"))
+for path in json_files:
+    with path.open(encoding="utf-8") as stream:
+        json.load(stream)
+
+recipes = resources / "data/verden_world/recipe"
+stew_recipes = sorted(recipes.glob("travel_stew*.json"))
+assert len(stew_recipes) == 8, f"esperadas 8 variações de ensopado, encontradas {len(stew_recipes)}"
+for path in stew_recipes:
+    data = json.loads(path.read_text(encoding="utf-8"))
+    assert data["result"]["id"] == "verden_world:travel_stew", path
+    assert len(data["ingredients"]) >= 4, path
+
+crate_files = [
+    resources / "assets/verden_world/blockstates/wooden_crate.json",
+    resources / "assets/verden_world/models/block/wooden_crate.json",
+    resources / "assets/verden_world/models/item/wooden_crate.json",
+    recipes / "wooden_crate.json",
+]
+assert all(path.is_file() for path in crate_files), "recursos do caixote incompletos"
+print(f"ResourceChecks: {len(json_files)} JSONs válidos; 8 receitas de ensopado; caixote completo.")
+PY
