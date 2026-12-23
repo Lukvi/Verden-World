@@ -51,6 +51,21 @@ public final class LycanthropyService {
         ServerTickEvents.END_WORLD_TICK.register(LycanthropyService::tick);
     }
 
+    private static void maintainTransformationEffects(ServerPlayerEntity player) {
+        refreshEffect(player, StatusEffects.STRENGTH);
+        refreshEffect(player, StatusEffects.SPEED);
+        refreshEffect(player, StatusEffects.RESISTANCE);
+    }
+
+    private static void refreshEffect(ServerPlayerEntity player,
+                                      net.minecraft.registry.entry.RegistryEntry<net.minecraft.entity.effect.StatusEffect> effect) {
+        StatusEffectInstance current = player.getStatusEffect(effect);
+        int remaining = current == null ? 0 : current.getDuration();
+        if (LycanthropyCyclePolicy.shouldRefreshTransformationEffect(true, remaining)) {
+            player.addStatusEffect(new StatusEffectInstance(effect, AWAKENING_DURATION, 0));
+        }
+    }
+
     private static void tick(ServerWorld world) {
         if (world.getTime() % 20L != 0L) return;
         long day = VerdenCalendar.atWorldTicks(world.getTime()).dayOfWorld();
@@ -58,8 +73,10 @@ public final class LycanthropyService {
         for (ServerPlayerEntity player : world.getPlayers()) {
             PlayerProgressState.LycanthropyInfection infection =
                     state.lycanthropyInfection(player.getUuid());
+            boolean transformed = infection != null && infection.transformed();
+            if (transformed) maintainTransformationEffects(player);
             VerdenLycanthropyPayload visualState = new VerdenLycanthropyPayload(
-                    player.getUuid(), infection != null && infection.transformed());
+                    player.getUuid(), transformed);
             ServerPlayNetworking.send(player, visualState);
             for (ServerPlayerEntity viewer : PlayerLookup.tracking(player)) {
                 ServerPlayNetworking.send(viewer, visualState);
