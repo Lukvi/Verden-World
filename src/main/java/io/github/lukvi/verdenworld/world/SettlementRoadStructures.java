@@ -65,9 +65,11 @@ public final class SettlementRoadStructures {
                                         int maxX, int maxZ, int spacing, int halfWidth, Trees.Sink out) {
         Column column = new Column();
         int radius = localRadius(location);
-        for (int gx = (minX - location.x) / spacing - 1; gx <= (maxX - location.x) / spacing + 1; gx++) {
+        for (int gx = firstGridIndex(minX, location.x, spacing) - 1;
+             gx <= firstGridIndex(maxX, location.x, spacing) + 1; gx++) {
             int ix = location.x + gx * spacing;
-            for (int gz = (minZ - location.z) / spacing - 1; gz <= (maxZ - location.z) / spacing + 1; gz++) {
+            for (int gz = firstGridIndex(minZ, location.z, spacing) - 1;
+                 gz <= firstGridIndex(maxZ, location.z, spacing) + 1; gz++) {
                 int iz = location.z + gz * spacing;
                 long hash = (gx * 0x9E3779B97F4A7C15L) ^ (gz * 0xC2B2AE3D27D4EB4FL) ^ location.id.hashCode();
                 int sideX = (hash & 1) == 0 ? 1 : -1;
@@ -86,6 +88,12 @@ public final class SettlementRoadStructures {
                 out.set(x, y + 3, z, "minecraft:lantern");
             }
         }
+    }
+
+    /** Índice da malha para coordenadas negativas, sem truncamento em direção a zero. */
+    public static int firstGridIndex(int coordinate, int center, int spacing) {
+        if (spacing <= 0) throw new IllegalArgumentException("spacing must be positive");
+        return Math.floorDiv(coordinate - center, spacing);
     }
 
     private static int laneDistance(int offset, int spacing) {
