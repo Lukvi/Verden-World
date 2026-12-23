@@ -12,8 +12,7 @@ public final class ExplorationScanPolicyChecks {
         check(ExplorationScanPolicy.shouldScan(40), "deve amostrar no segundo intervalo");
         check(ExplorationScanPolicy.shouldScan(-20), "floorMod mantém cadência em tempos negativos");
         check(!ExplorationScanPolicy.shouldScan(-19), "tempos negativos não criam amostras extras");
-        check(ExplorationScanPolicy.shouldScan(Long.MIN_VALUE
-                        - Math.floorMod(Long.MIN_VALUE, ExplorationScanPolicy.SCAN_INTERVAL_TICKS)),
+        check(ExplorationScanPolicy.shouldScan(Long.MIN_VALUE + 8L),
                 "deve funcionar próximo do limite inferior de long");
         System.out.println("ExplorationScanPolicyChecks: OK");
     }
