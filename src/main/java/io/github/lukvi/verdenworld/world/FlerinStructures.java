@@ -35,12 +35,12 @@ public final class FlerinStructures {
         int west = cx - CITY_HALF_X, east = cx + CITY_HALF_X;
         int north = cz - CITY_HALF_Z, south = cz + CITY_HALF_Z;
         for (int x = Math.max(minX, west); x <= Math.min(maxX, east); x++) {
-            wallColumn(t, x, north, out);
-            wallColumn(t, x, south, out);
+            if (north >= minZ && north <= maxZ) wallColumn(t, x, north, minX, minZ, maxX, maxZ, out);
+            if (south >= minZ && south <= maxZ) wallColumn(t, x, south, minX, minZ, maxX, maxZ, out);
         }
         for (int z = Math.max(minZ, north); z <= Math.min(maxZ, south); z++) {
-            if (Math.abs(z - cz) > 17) wallColumn(t, west, z, out);
-            wallColumn(t, east, z, out);
+            if (west >= minX && west <= maxX && Math.abs(z - cz) > 17) wallColumn(t, west, z, minX, minZ, maxX, maxZ, out);
+            if (east >= minX && east <= maxX) wallColumn(t, east, z, minX, minZ, maxX, maxZ, out);
         }
         // Portão principal voltado para o deserto: arco de adobe e pedra clara.
         if (west >= minX && west <= maxX) {
@@ -58,16 +58,16 @@ public final class FlerinStructures {
         }
     }
 
-    private static void wallColumn(VerdenTerrain t, int x, int z, Trees.Sink out) {
+    private static void wallColumn(VerdenTerrain t, int x, int z, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
         Column c = t.sample(x, z);
         if (c.sea || c.hasWater()) return;
         int base = c.surface + 1;
         for (int y = base; y < base + 12; y++) {
             boolean trim = y == base || y == base + 5 || y == base + 11;
             String block = trim ? "minecraft:cut_sandstone" : "minecraft:mud_bricks";
-            out.set(x, y, z, block);
+            put(out, x, y, z, block, minX, minZ, maxX, maxZ);
         }
-        if (Math.floorMod(x + z, 24) < 2) out.set(x, base + 12, z, "minecraft:chiseled_sandstone");
+        if (Math.floorMod(x + z, 24) < 2) put(out, x, base + 12, z, "minecraft:chiseled_sandstone", minX, minZ, maxX, maxZ);
     }
 
     private static void ziggurat(VerdenTerrain t, int cx, int cz, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
@@ -101,20 +101,21 @@ public final class FlerinStructures {
         // Pequeno recinto ao redor do complexo real.
         int enclosure = 66;
         for (int x = Math.max(minX, cx - enclosure); x <= Math.min(maxX, cx + enclosure); x++) {
-            lowWall(t, x, cz - enclosure, out);
-            lowWall(t, x, cz + enclosure, out);
+            if (cz - enclosure >= minZ && cz - enclosure <= maxZ) lowWall(t, x, cz - enclosure, minX, minZ, maxX, maxZ, out);
+            if (cz + enclosure >= minZ && cz + enclosure <= maxZ) lowWall(t, x, cz + enclosure, minX, minZ, maxX, maxZ, out);
         }
         for (int z = Math.max(minZ, cz - enclosure); z <= Math.min(maxZ, cz + enclosure); z++) {
-            if (Math.abs(z - (cz + enclosure)) > 9) lowWall(t, cx - enclosure, z, out);
-            lowWall(t, cx + enclosure, z, out);
+            if (cx - enclosure >= minX && cx - enclosure <= maxX && Math.abs(z - (cz + enclosure)) > 9)
+                lowWall(t, cx - enclosure, z, minX, minZ, maxX, maxZ, out);
+            if (cx + enclosure >= minX && cx + enclosure <= maxX) lowWall(t, cx + enclosure, z, minX, minZ, maxX, maxZ, out);
         }
     }
 
-    private static void lowWall(VerdenTerrain t, int x, int z, Trees.Sink out) {
+    private static void lowWall(VerdenTerrain t, int x, int z, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
         Column c = t.sample(x, z);
         if (c.sea || c.hasWater()) return;
         for (int y = c.surface + 1; y <= c.surface + 4; y++)
-            out.set(x, y, z, y == c.surface + 4 ? "minecraft:cut_sandstone" : "minecraft:mud_bricks");
+            put(out, x, y, z, y == c.surface + 4 ? "minecraft:cut_sandstone" : "minecraft:mud_bricks", minX, minZ, maxX, maxZ);
     }
 
     private static void sandChamber(VerdenTerrain t, int cx, int cz, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
