@@ -4,6 +4,7 @@ import io.github.lukvi.verdenworld.VerdenWorldMod;
 import io.github.lukvi.verdenworld.core.Location;
 import io.github.lukvi.verdenworld.core.MarketAccessPolicy;
 import io.github.lukvi.verdenworld.core.MarketQuote;
+import io.github.lukvi.verdenworld.core.MarketStockPolicy;
 import io.github.lukvi.verdenworld.core.MarketVendorCatalog;
 import io.github.lukvi.verdenworld.core.RegionalMarket;
 import io.github.lukvi.verdenworld.core.RegionalReputationPolicy;
@@ -96,6 +97,12 @@ public final class RegionalMarketTradeService {
             player.sendMessage(Text.literal("Compra realizada: 1 " + good.item().getName().getString()
                     + " por " + unitPrice + " Mønters.").formatted(Formatting.GREEN), true);
         } else {
+            // Não pagar por uma mercadoria que o estoque regional não pode receber.
+            if (!MarketStockPolicy.canAcceptSale(stock)) {
+                player.sendMessage(Text.translatable("message.verden_world.market_full"), true);
+                VerdenCommands.sendPanel(player, 2);
+                return;
+            }
             if (!removeItems(player, good.item(), 1)) {
                 player.sendMessage(Text.literal("Você não possui esse item para vender."), true);
                 return;
