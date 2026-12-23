@@ -25,8 +25,8 @@ public final class TransportItineraryChecks {
         TransportItinerary.Itinerary sea = TransportItinerary.plan("flerin", TransportCatalog.Kind.MERCHANT_SHIP, positions);
         check(sea != null && sea.firstMode() == RegionalTradeNetwork.Mode.SEA,
                 "navio mercante deve escolher saída marítima");
-        check(sea.destination().equals("okse") || sea.legs().get(0).to().equals("okse"),
-                "navio deve seguir a ligação marítima de Flerin");
+        check(sea.legs().get(0).to().equals("okse") || sea.legs().get(0).to().equals("porto_jord"),
+                "navio deve iniciar por uma ligação marítima direta de Flerin");
 
         TransportItinerary.Itinerary mount = TransportItinerary.plan("flerin", TransportCatalog.Kind.MOUNT, positions);
         check(mount != null && mount.firstMode() == RegionalTradeNetwork.Mode.ROAD,
