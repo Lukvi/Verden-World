@@ -86,6 +86,12 @@ public final class VerdenResidentEntity extends VillagerEntity {
             identityEquipmentAssigned = true;
             return;
         }
+        // A maioria dos moradores comuns permanece desarmada; viajantes e uma
+        // minoria aleatória podem portar equipamento de sua subclasse RPG.
+        if (!"traveler".equals(getProfileId()) && Math.floorMod(getUuid().hashCode(), 5) != 0) {
+            identityEquipmentAssigned = true;
+            return;
+        }
         var characterClass = io.github.lukvi.verdenworld.VerdenWorldMod.rpgCanon()
                 .characterClass(identity.characterClass());
         if (characterClass == null) return;
