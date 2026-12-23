@@ -54,6 +54,12 @@ Este documento acompanha uma única linha de desenvolvimento para transformar os
 - Viajantes, guardas, trabalhadores portuários e comerciantes com papéis reconhecíveis.
 - Diferenciação de rotinas por idade e contexto, sem materializar a população inteira de uma vez.
 
+### Transporte — primeira integração
+- Catálogo separa cavalos, carroças, carruagens, pequenos barcos à vela e navios mercantes conforme referências literárias.
+- Carroceiros, mercadores e comerciantes podem conduzir carroças de carga puxadas por cavalos; mensageiros podem viajar montados.
+- A ativação é local, limitada e não força carregamento de chunks. Os circuitos de deslocamento são adaptações de gameplay.
+- Carruagens de passageiros e embarcações com rotas físicas continuam pendentes. Detalhes em `docs/TRANSPORTES_E_VEICULOS.md`.
+
 ## Pilar 4 — Acontecimentos e exploração
 
 ### Já existente em linhas de desenvolvimento relacionadas
@@ -94,6 +100,8 @@ Um pilar não será marcado como concluído apenas por existir um catálogo ou u
 - [x] Primeira integração da rotina doméstica com camas existentes.
 - [x] Primeira integração das rotinas profissionais com estações de trabalho reais, com fallback e cache limitado.
 - [ ] Consolidação da linha divergente de economia, eventos e mundo.
+- [x] Primeira circulação local de NPCs em montarias e carroças de carga, com limite de proximidade e sem forçar chunks.
+- [ ] Carruagens de passageiros e embarcações físicas com rotas.
 - [ ] Casas físicas, interiores e vida doméstica completa.
 - [ ] Economia de produção, estoque e comércio autônomo.
 - [ ] Sociedade e NPCs com espaços e relações funcionais.

@@ -68,6 +68,7 @@ public final class ResidentRoutineService {
             int radius=ResidentPopulationCatalog.settlementRadius(id)+48;
             Box area=new Box(town.x-radius,world.getBottomY(),town.z-radius,town.x+radius,world.getTopY(),town.z+radius);
             for (VerdenResidentEntity resident:world.getEntitiesByType(VerdenWorldMod.RESIDENT,area,VerdenResidentEntity::isAlive)) {
+                if (resident.hasVehicle()) continue; // Motoristas montados seguem a rota do transporte.
                 Entry entry=ENTRY_BY_ID.get(resident.getProfileId());
                 if (entry==null || !entry.settlementId().equals(id)) continue;
                 WorkActivity activity=ResidentWorkCatalog.activityFor(resident.getResidentProfile().occupation(),phase);
@@ -250,6 +251,7 @@ public final class ResidentRoutineService {
         if(flerin==null) return;
         Box area=new Box(flerin.x-420,world.getBottomY(),flerin.z-360,flerin.x+420,world.getTopY(),flerin.z+360);
         for(VerdenResidentEntity resident:world.getEntitiesByType(VerdenWorldMod.RESIDENT,area,VerdenResidentEntity::isAlive)) {
+            if (resident.hasVehicle()) continue;
             DailyRoutine routine=switch(resident.getProfileId()) { case "amalia"->AMALIA; case "tomas"->TOMAS; case "ivo"->IVO; default->null; };
             if(routine==null) continue;
             String destination=routine.destinationAt(minute);
