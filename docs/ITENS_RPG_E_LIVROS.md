@@ -112,3 +112,8 @@ Os quatro itens são registrados e aparecem no grupo criativo de Verden, mas **n
 - **Adaga de lâmina curva:** arma descrita entre os objetos de Marie. Usa atributos de espada curta como adaptação de combate, sem afirmar origem ou propriedades mágicas.
 
 Os quatro itens ficam disponíveis no grupo criativo, sem receitas ou distribuição automática.
+
+## Conteúdo narrativo adicional
+
+- **Binky:** cavalo nomeado nos livros. O item de invocação é uma ferramenta exclusivamente criativa para teste/encenação; não cria localização canônica nem disponibilidade em sobrevivência.
+- **Coroa drenadora de vitalidade:** artefato ligado ao episódio do elfo. Está registrada como item narrativo, sem atributos, maldição ou drenagem implementados até que os detalhes mecânicos sejam definidos a partir do texto.
