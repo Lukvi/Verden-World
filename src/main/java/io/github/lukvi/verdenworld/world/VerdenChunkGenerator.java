@@ -203,6 +203,13 @@ public class VerdenChunkGenerator extends ChunkGenerator {
             pos.set(x, y, z);
             if (chunk.getBlockState(pos).isAir()) chunk.setBlockState(pos, state(id), false);
         });
+        // Detalhes de ambientação dos assentamentos: vegetação baixa, canteiros e pequenos elementos naturais.
+        // São adaptações visuais genéricas e nunca substituem blocos já ocupados pela arquitetura.
+        io.github.lukvi.verdenworld.core.SettlementDressing.render(t, cp.getStartX(), cp.getStartZ(),
+                cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
+                    pos.set(x, y, z);
+                    if (chunk.getBlockState(pos).isAir()) chunk.setBlockState(pos, state(id), false);
+                });
         if (markers) placeMarkers(t, chunk, cp, new Column(), pos);
         Heightmap.populateHeightmaps(chunk, java.util.EnumSet.of(Heightmap.Type.OCEAN_FLOOR_WG, Heightmap.Type.WORLD_SURFACE_WG));
         return CompletableFuture.completedFuture(chunk);
