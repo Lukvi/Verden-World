@@ -21,12 +21,13 @@ public final class SettlementRoadStructures {
                     : "cidade-montanha".equals(location.kind) ? 190 : 112;
             if (location.x + radius < minX || location.x - radius > maxX
                     || location.z + radius < minZ || location.z - radius > maxZ) continue;
-            int spacing = location.isCapital() ? 72 : 48;
-            int halfWidth = location.isCapital() ? 3 : 2;
+            int spacing = location.isCapital() ? 96
+                    : "cidade-montanha".equals(location.kind) ? 80 : 72;
+            int halfWidth = location.isCapital() ? 2 : 1;
             String road = roadBlock(location);
             int x0 = Math.max(minX, location.x - radius), x1 = Math.min(maxX, location.x + radius);
             int z0 = Math.max(minZ, location.z - radius), z1 = Math.min(maxZ, location.z + radius);
-            int sidewalkWidth = location.isCapital() ? 2 : 1;
+            int sidewalkWidth = 1;
             String sidewalk = location.isCapital() ? "minecraft:stone_bricks"
                     : "cidade-montanha".equals(location.kind) ? "minecraft:stone"
                     : "minecraft:gravel";
@@ -58,8 +59,9 @@ public final class SettlementRoadStructures {
                 int sideZ = (hash & 2) == 0 ? 1 : -1;
                 int x = ix + sideX * (halfWidth + 3), z = iz + sideZ * (halfWidth + 3);
                 if (x < minX || x > maxX || z < minZ || z > maxZ) continue;
-                if (Math.abs(x - location.x) > (location.isCapital() ? 250 : 112)
-                        || Math.abs(z - location.z) > (location.isCapital() ? 250 : 112)) continue;
+                int radius = location.isCapital() ? 250
+                        : "cidade-montanha".equals(location.kind) ? 190 : 112;
+                if (Math.abs(x - location.x) > radius || Math.abs(z - location.z) > radius) continue;
                 terrain.sample(x, z, column);
                 if (column.sea || column.hasWater() || column.river || column.lake || column.beach) continue;
                 int y = column.surface + 1;
