@@ -62,6 +62,11 @@ public final class PlayerProgressState extends PersistentState {
         return overworld.getPersistentStateManager().getOrCreate(TYPE, SAVE_ID);
     }
 
+    /** Relógio único para dados persistidos no Overworld, mesmo quando o jogador está noutra dimensão. */
+    public static long persistentWorldTime(ServerWorld world) {
+        return world.getServer().getOverworld().getTime();
+    }
+
     /** Marca um dia uma única vez para impedir eventos automáticos duplicados após reload. */
     public boolean markAutomaticEventDay(long day) {
         if (day < 1 || day <= lastAutomaticEventDay) return false;
