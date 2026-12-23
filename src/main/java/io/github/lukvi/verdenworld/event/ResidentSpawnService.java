@@ -23,6 +23,7 @@ public final class ResidentSpawnService {
         Box villageArea = new Box(village.x - 72, world.getBottomY(), village.z - 72,
                 village.x + 72, world.getTopY(), village.z + 72);
 
+        boolean allReady = true;
         ResidentProfile[] profiles = ResidentProfile.startingResidents();
         for (int i = 0; i < profiles.length; i++) {
             ResidentProfile profile = profiles[i];
@@ -35,15 +36,20 @@ public final class ResidentSpawnService {
             world.getChunk(x >> 4, z >> 4);
             int y = world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z);
             VerdenResidentEntity resident = VerdenWorldMod.RESIDENT.create(world);
-            if (resident == null) continue;
+            if (resident == null) {
+                allReady = false;
+                continue;
+            }
 
             resident.assignProfile(profile);
             resident.refreshPositionAndAngles(x + 0.5, y, z + 0.5, (i * 120.0F), 0.0F);
             if (world.spawnEntity(resident)) {
                 VerdenWorldMod.LOG.info("Morador {} criado em Flerin ({}, {}, {})",
                         profile.displayName(), x, y, z);
+            } else {
+                allReady = false;
             }
         }
-        saved.markInitialResidentsSpawned();
+        if (allReady) saved.markInitialResidentsSpawned();
     }
 }
