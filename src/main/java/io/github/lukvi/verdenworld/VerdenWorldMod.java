@@ -42,6 +42,7 @@ import io.github.lukvi.verdenworld.network.VerdenCharacterSheetSubmitPayload;
 import io.github.lukvi.verdenworld.network.VerdenCharacterSheetOpenPayload;
 import io.github.lukvi.verdenworld.network.VerdenIntroductionPayload;
 import io.github.lukvi.verdenworld.network.VerdenIntroductionActionPayload;
+import io.github.lukvi.verdenworld.network.VerdenIdentitySubmitPayload;
 import io.github.lukvi.verdenworld.network.VerdenRequestPayload;
 import io.github.lukvi.verdenworld.network.VerdenAbilityPayload;
 import io.github.lukvi.verdenworld.network.VerdenAuraPayload;
@@ -251,6 +252,7 @@ public class VerdenWorldMod implements ModInitializer {
         PayloadTypeRegistry.playC2S().register(VerdenCharacterSheetSubmitPayload.ID, VerdenCharacterSheetSubmitPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(VerdenCharacterSheetOpenPayload.ID, VerdenCharacterSheetOpenPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(VerdenIntroductionActionPayload.ID, VerdenIntroductionActionPayload.CODEC);
+        PayloadTypeRegistry.playC2S().register(VerdenIdentitySubmitPayload.ID, VerdenIdentitySubmitPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(VerdenRequestPayload.ID, VerdenRequestPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(VerdenAbilityPayload.ID, VerdenAbilityPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(WorldEventCreatePayload.ID, WorldEventCreatePayload.CODEC);
