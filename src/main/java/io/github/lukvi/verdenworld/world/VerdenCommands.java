@@ -10,6 +10,7 @@ import io.github.lukvi.verdenworld.core.VerdenCalendar;
 import io.github.lukvi.verdenworld.core.VerdenTerrain;
 import io.github.lukvi.verdenworld.core.WorldEvent;
 import io.github.lukvi.verdenworld.core.RegionalMarket;
+import io.github.lukvi.verdenworld.core.MarketQuote;
 import io.github.lukvi.verdenworld.event.CommunityRequestService;
 import io.github.lukvi.verdenworld.network.VerdenPanelPayload;
 import io.github.lukvi.verdenworld.player.PlayerProgressState;
@@ -96,8 +97,11 @@ public final class VerdenCommands {
         }
         data.append(';').append(date.dayOfWorld()).append(';').append(player.hasPermissionLevel(2));
         var activeLocalEvents = saved.worldEvents().activeOn(date.dayOfWorld(), nearest.region.toLowerCase(java.util.Locale.ROOT));
-        data.append(';').append(RegionalMarket.serialize(
-                RegionalMarket.snapshot(nearest.region, date.dayOfWorld(), activeLocalEvents)));
+        var marketQuotes = RegionalMarket.snapshot(nearest.region, date.dayOfWorld(), activeLocalEvents).stream()
+                .map(quote -> new MarketQuote(quote.itemId(), quote.label(),
+                        saved.marketStock(nearest.region, quote.itemId(), date.dayOfWorld(), quote.stock()),
+                        quote.priceEmeralds())).toList();
+        data.append(';').append(RegionalMarket.serialize(marketQuotes));
         data.append(';').append(CommunityRequestService.panelRegionalRequest(
                 saved, player.getUuid(), nearest.region, date.dayOfWorld()));
         ServerPlayNetworking.send(player, new VerdenPanelPayload(data.toString()));
