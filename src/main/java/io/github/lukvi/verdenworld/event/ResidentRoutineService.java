@@ -38,6 +38,13 @@ public final class ResidentRoutineService {
             segment(960, 1140, DailyRoutine.Activity.SOCIAL, "square"),
             segment(1140, 1440, DailyRoutine.Activity.HOME, "home")
     ));
+    private static final DailyRoutine LINA = new DailyRoutine(List.of(
+            segment(0, 360, DailyRoutine.Activity.REST, "tavern"),
+            segment(360, 720, DailyRoutine.Activity.WORK, "tavern"),
+            segment(720, 900, DailyRoutine.Activity.SOCIAL, "tavern"),
+            segment(900, 1200, DailyRoutine.Activity.WORK, "tavern"),
+            segment(1200, 1440, DailyRoutine.Activity.REST, "tavern")
+    ));
 
     private ResidentRoutineService() { }
 
@@ -104,6 +111,43 @@ public final class ResidentRoutineService {
             double distance = resident.squaredDistanceTo(x + 0.5, y, z + 0.5);
             String destinationKey = destination + ":" + x + ":" + z;
             boolean destinationChanged = resident.updateRoutineDestination(destinationKey);
+            if (distance <= 4.0) {
+                resident.getNavigation().stop();
+                resident.performRoutineActivity(activity);
+            } else if (destinationChanged || resident.getNavigation().isIdle()) {
+                resident.getNavigation().startMovingTo(x + 0.5, y, z + 0.5, 0.65);
+            }
+        }
+        tickVillaes(world, minuteOfDay, worldDay);
+    }
+
+    /** Rotina original de gameplay para a responsável pela taverna de Villaes. */
+    private static void tickVillaes(ServerWorld world, int minuteOfDay, long worldDay) {
+        Location villaes = VerdenWorldMod.terrain().byId.get("villaes");
+        if (villaes == null) return;
+        var localEvents = PlayerProgressState.get(world).worldEvents()
+                .activeOn(worldDay, villaes.region.toLowerCase(java.util.Locale.ROOT));
+        DailyRoutine.Segment segment = LINA.segmentAt(minuteOfDay);
+        if (segment == null) return;
+
+        DailyRoutine.Activity activity = segment.activity();
+        if (!localEvents.isEmpty()) {
+            activity = localEvents.stream().anyMatch(event -> event.category() == WorldEvent.Category.WEATHER)
+                    ? DailyRoutine.Activity.REST : DailyRoutine.Activity.SOCIAL;
+        }
+
+        Box area = new Box(villaes.x - 96, world.getBottomY(), villaes.z - 96,
+                villaes.x + 96, world.getTopY(), villaes.z + 96);
+        int x = villaes.x + 58;
+        int z = villaes.z + 52;
+        if (!world.getChunkManager().isChunkLoaded(x >> 4, z >> 4)) return;
+        int y = world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z);
+        String destinationKey = "tavern:" + x + ":" + z;
+        for (VerdenResidentEntity resident : world.getEntitiesByType(VerdenWorldMod.RESIDENT,
+                area, candidate -> candidate.isAlive()
+                        && "villaes_tavern_host".equals(candidate.getProfileId()))) {
+            boolean destinationChanged = resident.updateRoutineDestination(destinationKey);
+            double distance = resident.squaredDistanceTo(x + 0.5, y, z + 0.5);
             if (distance <= 4.0) {
                 resident.getNavigation().stop();
                 resident.performRoutineActivity(activity);
