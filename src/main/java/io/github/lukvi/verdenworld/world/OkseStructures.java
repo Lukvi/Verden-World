@@ -206,7 +206,7 @@ public final class OkseStructures {
 
     /** Armazéns baixos de madeira para representar a circulação de mercadorias do porto. */
     private static void warehouses(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
-        int[][] sites={{145,142},{-150,145},{150,-145}};
+        int[][] sites={{190,90},{-190,95},{190,-95}};
         for(int i=0;i<sites.length;i++) {
             int x=cx+sites[i][0],z=cz+sites[i][1];
             Column col=t.sample(x,z); if(col.sea||col.hasWater()||col.beach) continue;
