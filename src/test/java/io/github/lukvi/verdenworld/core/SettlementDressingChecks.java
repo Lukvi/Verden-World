@@ -24,9 +24,9 @@ public final class SettlementDressingChecks {
                 (x, y, z, id) -> repeat.put(x + "," + y + "," + z, id));
         if (!whole.equals(repeat)) throw new AssertionError("decoração não determinística");
         Map<String, String> split = new HashMap<>();
-        SettlementDressing.render(terrain, -120_000, -120_000, 0, 120_000,
+        SettlementDressing.render(terrain, -120_000, -120_000, -1, 120_000,
                 (x, y, z, id) -> split.put(x + "," + y + "," + z, id));
-        SettlementDressing.render(terrain, 1, -120_000, 120_000, 120_000,
+        SettlementDressing.render(terrain, 0, -120_000, 120_000, 120_000,
                 (x, y, z, id) -> split.put(x + "," + y + "," + z, id));
         if (!whole.equals(split)) throw new AssertionError("decoração muda entre chunks/janelas");
         System.out.println("SettlementDressingChecks: " + whole.size()
