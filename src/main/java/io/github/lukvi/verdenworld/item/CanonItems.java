@@ -48,6 +48,9 @@ public final class CanonItems {
     public static final Item CALDO_DE_RAIZ_DOCE = food("caldo_de_raiz_doce", 6, 0.7f);
     public static final Item ENSOPADO_DE_CACA = food("ensopado_de_caca", 8, 0.8f);
     public static final Item TORTA_DE_PEIXE = food("torta_de_peixe", 8, 0.8f);
+    public static final Item BANQUETE_DO_CACADOR = food("banquete_do_cacador", 10, 0.9f);
+    public static final Item FESTIM_REAL = food("festim_real", 14, 1.0f);
+    public static final Item BANQUETE_DOS_DEUSES = food("banquete_dos_deuses", 16, 1.2f);
     public static final Item CHA_DE_ERVAS = food("cha_de_ervas", 3, 0.4f);
     public static final Item INFUSAO_DE_COGUMELO = food("infusao_de_cogumelo", 4, 0.5f);
 
@@ -61,6 +64,7 @@ public final class CanonItems {
             entries.add(OKDRE_PIXINIL); entries.add(OKDRE_TURINGUI); entries.add(OKDRE_QUINRONEM); entries.add(PEIXE_WAERALHIQUINTUS);
             entries.add(CARNE_ASSADA); entries.add(PEIXE_GRELHADO); entries.add(SOPA_DE_ERVAS); entries.add(PAO_RUSTICO);
             entries.add(CALDO_DE_RAIZ_DOCE); entries.add(ENSOPADO_DE_CACA); entries.add(TORTA_DE_PEIXE);
+            entries.add(BANQUETE_DO_CACADOR); entries.add(FESTIM_REAL); entries.add(BANQUETE_DOS_DEUSES);
             entries.add(CHA_DE_ERVAS); entries.add(INFUSAO_DE_COGUMELO);
         });
     }
