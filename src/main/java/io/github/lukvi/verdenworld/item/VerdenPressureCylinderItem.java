@@ -39,7 +39,7 @@ public final class VerdenPressureCylinderItem extends Item {
                     user.getZ(), 42, 0.9D, 0.55D, 0.9D, 0.12D);
             serverWorld.spawnParticles(ParticleTypes.POOF, user.getX(), user.getBodyY(0.5D),
                     user.getZ(), 18, 0.65D, 0.35D, 0.65D, 0.08D);
-            world.playSound(null, user.getBlockPos(), SoundEvents.ENTITY_GENERIC_EXPLODE,
+            world.playSound(null, user.getBlockPos(), SoundEvents.ENTITY_GENERIC_EXPLODE.value(),
                     SoundCategory.PLAYERS, 0.8F, 1.45F);
             if (!user.getAbilities().creativeMode) stack.decrement(1);
             user.getItemCooldownManager().set(this, 100);
