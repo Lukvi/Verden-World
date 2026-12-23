@@ -16,9 +16,10 @@ public final class RoutineDestinationResolverChecks {
 
         require(RoutineDestinationResolver.nearest(0, 0, 0, List.of()) == null,
                 "empty candidate list must return null");
-        require(RoutineDestinationResolver.nearest(Integer.MIN_VALUE, 0, 0,
-                List.of(new RoutineDestinationResolver.Position(Integer.MAX_VALUE, 0, 0))) != null,
-                "distance arithmetic must not overflow");
+        var finite = new RoutineDestinationResolver.Position(Integer.MIN_VALUE + 4, 0, 0);
+        var extreme = new RoutineDestinationResolver.Position(Integer.MAX_VALUE, 0, 0);
+        require(finite.equals(RoutineDestinationResolver.nearest(Integer.MIN_VALUE, 0, 0,
+                List.of(extreme, finite))), "extreme coordinates must not overflow nearest selection");
         System.out.println("RoutineDestinationResolverChecks: OK");
     }
 
