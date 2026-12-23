@@ -29,6 +29,16 @@ public final class MarketVendorCatalog {
     public static final int MINUTES_PER_DAY = 24 * 60;
     public static final int OPENING_MINUTE = 6 * 60;
     public static final int CLOSING_MINUTE = 20 * 60;
+    public static final int ATTENTION_INTERVAL_TICKS = 20;
+    public static final int STALL_REFRESH_INTERVAL_TICKS = 100;
+
+    public static boolean shouldUpdateAttention(long worldTime) {
+        return Math.floorMod(worldTime, ATTENTION_INTERVAL_TICKS) == 0L;
+    }
+
+    public static boolean shouldRefreshStalls(long worldTime) {
+        return Math.floorMod(worldTime, STALL_REFRESH_INTERVAL_TICKS) == 0L;
+    }
 
     /** Converte o relógio de 24.000 ticks do Minecraft para minutos do dia. */
     public static int minuteOfDay(long worldTimeOfDay) {
