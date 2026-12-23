@@ -302,6 +302,10 @@ A classificação de localidades para população agora é compartilhada no mode
 A fauna ambiente agora considera a classificação real de assentamentos antes de evitar áreas urbanas: florestas, lagos, torres e outros pontos de interesse não são tratados como vilas para bloquear a vida selvagem. Eventos regionais de clima também suspendem novos grupos na região afetada. O spawn ignora jogadores espectadores, não usa plantações como piso e evita superfícies perigosas como magma, fogueiras e estalagmites.
 
 
+### Aparência de licantropia em jogadores
+
+A condição transformada é persistida no estado do jogador e replicada pelo servidor aos clientes que acompanham a entidade, inclusive fora do Overworld. O cliente acrescenta uma camada cúbica própria sobre a cabeça do jogador (focinho, orelhas e presas), sem substituir a skin nem ocultar o equipamento. A malha completa do corpo bestial ainda é uma etapa futura; esta camada é uma primeira representação visual, não uma transformação corporal completa.
+
 A infecção por licantropia é registrada no primeiro ferimento causado por um licantropo. A transformação de gameplay ocorre na próxima lua cheia, considerada no dia 14 de cada mês de 28 dias; os três dias anteriores podem apresentar sintomas leves. O calendário lunar é uma adaptação de gameplay, enquanto a transmissão por ferimento e a transformação na lua cheia seguem os livros.
 
 ## Equipamentos e feedback de magia
