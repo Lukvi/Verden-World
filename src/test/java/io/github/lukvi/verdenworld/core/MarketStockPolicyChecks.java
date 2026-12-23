@@ -78,6 +78,18 @@ public final class MarketStockPolicyChecks {
                 "history at the cap does not evict records");
         require(MarketStockPolicy.keysToEvict(history, 0).size() == history.size(),
                 "zero cap evicts every record");
+        java.util.List<String> protectedEvictions = MarketStockPolicy.keysToEvictExcept(
+                history, MarketStockPolicy.MAX_ENTRIES, "flerin|minecraft:wheat|0");
+        require(protectedEvictions.size() == 4,
+                "protected-key eviction still removes exactly the excess");
+        require(!protectedEvictions.contains("flerin|minecraft:wheat|0"),
+                "the active stock entry is never evicted by its own update");
+        require(protectedEvictions.get(0).endsWith("|1")
+                        && protectedEvictions.get(3).endsWith("|4"),
+                "the next-oldest entries are evicted when the oldest key is protected");
+        require(MarketStockPolicy.keysToEvictExcept(history, history.size(),
+                        "flerin|minecraft:wheat|0").isEmpty(),
+                "protected-key eviction does nothing below the cap");
         require(MarketStockPolicy.shouldKeepCandidate("flerin|minecraft:wheat|1",
                         null, 0, 2),
                 "a free history slot accepts a valid candidate");
