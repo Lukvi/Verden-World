@@ -51,7 +51,7 @@ public final class RegionalMarketTradeService {
         if (quote == null) return;
 
         int stock = state.marketStock(region.region, good.id(), day, quote.stock());
-        int unitPrice = quote.priceEmeralds();
+        int unitPrice = RegionalMarket.withStock(quote, stock).priceEmeralds();
         if ("buy".equals(payload.action())) {
             if (stock <= 0) {
                 player.sendMessage(Text.literal("O mercado está sem estoque desse produto hoje."), true);
