@@ -19,8 +19,8 @@ public final class LysCinematicEntity extends PathAwareEntity implements GeoEnti
     private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("animation.lys.idle");
     private static final RawAnimation SPEAKING = RawAnimation.begin().thenLoop("animation.lys.speaking");
     private static final RawAnimation WELCOME = RawAnimation.begin().thenPlay("animation.lys.welcome");
-    private static final RawAnimation EXPLAIN = RawAnimation.begin().thenPlay("animation.lys.explain");
-    private static final RawAnimation EMPATHY = RawAnimation.begin().thenPlay("animation.lys.empathy");
+    private static final RawAnimation EXPLAIN = RawAnimation.begin().thenLoop("animation.lys.explain");
+    private static final RawAnimation EMPATHY = RawAnimation.begin().thenLoop("animation.lys.empathy");
     private static final RawAnimation FAREWELL = RawAnimation.begin().thenPlay("animation.lys.farewell");
     private final AnimatableInstanceCache animationCache = GeckoLibUtil.createInstanceCache(this);
 

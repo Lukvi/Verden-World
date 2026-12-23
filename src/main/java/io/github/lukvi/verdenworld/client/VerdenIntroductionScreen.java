@@ -17,6 +17,7 @@ public final class VerdenIntroductionScreen extends Screen {
     private int age;
     private boolean waiting;
     private boolean previousHudHidden;
+    private int previousFov;
     private static boolean fastText;
     private static boolean reducedFlashes;
 
@@ -29,11 +30,16 @@ public final class VerdenIntroductionScreen extends Screen {
     @Override protected void init() {
         super.init();
         previousHudHidden = client.options.hudHidden;
+        previousFov = client.options.getFov().getValue();
         client.options.hudHidden = true;
+        client.options.getFov().setValue(55);
     }
 
     @Override public void removed() {
-        if (client != null) client.options.hudHidden = previousHudHidden;
+        if (client != null) {
+            client.options.hudHidden = previousHudHidden;
+            client.options.getFov().setValue(previousFov);
+        }
         super.removed();
     }
 

@@ -21,8 +21,13 @@ public final class IntroductionService {
             for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
                 if (!(player.getServerWorld().getChunkManager().getChunkGenerator() instanceof VerdenChunkGenerator)) continue;
                 if (IntroductionProgressState.get(player.getServerWorld()).get(player.getUuid()).stage() < 99) {
-                    if (IntroductionProgressState.get(player.getServerWorld()).get(player.getUuid()).stage() == 0)
-                        IntroductionCitySceneBuilder.tick(player);
+                    int sceneStage = IntroductionProgressState.get(player.getServerWorld()).get(player.getUuid()).stage();
+                    if (sceneStage == 0) IntroductionCitySceneBuilder.tick(player);
+                    else if (sceneStage >= 2 && sceneStage <= 6) {
+                        float time = player.getServerWorld().getTime();
+                        player.setYaw(180.0F + (float)Math.sin(time * 0.012) * 1.6F);
+                        player.setPitch(-7.0F + (float)Math.sin(time * 0.018) * 0.7F);
+                    }
                     player.setVelocity(Vec3d.ZERO);
                     player.velocityModified = true;
                     player.setInvulnerable(true);
