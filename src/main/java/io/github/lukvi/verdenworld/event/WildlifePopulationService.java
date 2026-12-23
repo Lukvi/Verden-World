@@ -1,0 +1,126 @@
+package io.github.lukvi.verdenworld.event;
+
+import io.github.lukvi.verdenworld.VerdenWorldMod;
+import io.github.lukvi.verdenworld.core.Location;
+import io.github.lukvi.verdenworld.core.VerdenTerrain;
+import io.github.lukvi.verdenworld.world.VerdenChunkGenerator;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
+import net.minecraft.world.Heightmap;
+
+import java.util.List;
+
+/**
+ * Pequena camada de fauna ambiente para o continente.
+ * Usa espécies vanilla e biomas efetivamente amostrados no terreno de Verden;
+ * não cria espécies ou distribuições como afirmações de cânone.
+ */
+public final class WildlifePopulationService {
+    private static final int PLAYER_RADIUS = 112;
+    private static final int WILDLIFE_RADIUS = 144;
+    private static final int MAX_WILDLIFE_NEAR_PLAYER = 8;
+    private static final int SPAWN_INTERVAL_TICKS = 600;
+    private static final int[][] OFFSETS = {
+            {36, 12}, {-42, 19}, {18, -47}, {-31, -38},
+            {55, -8}, {-12, 57}, {8, -63}, {-58, -24},
+            {64, 31}, {-67, 42}, {43, 61}, {-49, -62}
+    };
+
+    private WildlifePopulationService() { }
+
+    public static void register() {
+        ServerTickEvents.END_WORLD_TICK.register(WildlifePopulationService::tick);
+    }
+
+    private static void tick(ServerWorld world) {
+        if (world.getTime() % SPAWN_INTERVAL_TICKS != 0L) return;
+        if (!(world.getChunkManager().getChunkGenerator() instanceof VerdenChunkGenerator)) return;
+
+        VerdenTerrain terrain = VerdenWorldMod.terrain();
+        for (ServerPlayerEntity player : world.getPlayers()) {
+            if (countNearbyWildlife(world, player) >= MAX_WILDLIFE_NEAR_PLAYER) continue;
+            Location settlement = terrain.nearestLocation(player.getBlockX(), player.getBlockZ());
+            if (settlement != null && squaredDistance(settlement.x, settlement.z,
+                    player.getBlockX(), player.getBlockZ()) < 52.0 * 52.0) continue;
+            spawnOne(world, terrain, player);
+        }
+    }
+
+    private static int countNearbyWildlife(ServerWorld world, ServerPlayerEntity player) {
+        Box area = player.getBoundingBox().expand(WILDLIFE_RADIUS, 64.0, WILDLIFE_RADIUS);
+        return world.getOtherEntities(player, area, WildlifePopulationService::isManagedWildlife).size();
+    }
+
+    private static boolean isManagedWildlife(Entity entity) {
+        EntityType<?> type = entity.getType();
+        return type == EntityType.RABBIT || type == EntityType.FOX
+                || type == EntityType.WOLF || type == EntityType.GOAT
+                || type == EntityType.FROG;
+    }
+
+    private static void spawnOne(ServerWorld world, VerdenTerrain terrain, ServerPlayerEntity player) {
+        int start = world.random.nextInt(OFFSETS.length);
+        for (int attempt = 0; attempt < OFFSETS.length; attempt++) {
+            int[] offset = OFFSETS[(start + attempt) % OFFSETS.length];
+            int x = player.getBlockX() + offset[0];
+            int z = player.getBlockZ() + offset[1];
+            if (!world.getChunkManager().isChunkLoaded(x >> 4, z >> 4)) continue;
+
+            VerdenTerrain.Column column = terrain.sample(x, z);
+            EntityType<? extends MobEntity> species = speciesFor(column.mcBiome, world.random.nextInt(4));
+            if (species == null) continue;
+
+            int y = world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z);
+            BlockPos feet = new BlockPos(x, y, z);
+            BlockPos floor = feet.down();
+            if (!world.getBlockState(floor).isSolidBlock(world, floor)) continue;
+            if (!world.getFluidState(feet).isEmpty()) continue;
+
+            MobEntity animal = species.create(world);
+            if (animal == null) return;
+            animal.refreshPositionAndAngles(x + 0.5, y, z + 0.5, world.random.nextFloat() * 360.0F, 0.0F);
+            if (!world.isSpaceEmpty(animal)) continue;
+            if (world.spawnEntity(animal)) {
+                VerdenWorldMod.LOG.debug("Fauna ambiente criada: {} em ({}, {}, {})",
+                        species.getRegistryEntry().registryKey().getValue(), x, y, z);
+            }
+            return;
+        }
+    }
+
+    private static EntityType<? extends MobEntity> speciesFor(String biome, int variation) {
+        if (biome == null) return null;
+        return switch (biome) {
+            case "minecraft:desert", "minecraft:badlands", "minecraft:eroded_badlands" ->
+                    EntityType.RABBIT;
+            case "minecraft:swamp", "minecraft:mangrove_swamp" ->
+                    EntityType.FROG;
+            case "minecraft:jagged_peaks", "minecraft:frozen_peaks",
+                    "minecraft:stony_peaks", "minecraft:snowy_slopes" ->
+                    variation == 0 ? EntityType.GOAT : EntityType.RABBIT;
+            case "minecraft:taiga", "minecraft:old_growth_pine_taiga",
+                    "minecraft:old_growth_spruce_taiga", "minecraft:snowy_taiga",
+                    "minecraft:snowy_plains", "minecraft:grove" ->
+                    variation == 0 ? EntityType.WOLF : EntityType.FOX;
+            case "minecraft:forest", "minecraft:flower_forest", "minecraft:birch_forest",
+                    "minecraft:old_growth_birch_forest", "minecraft:dark_forest" ->
+                    variation == 0 ? EntityType.FOX : EntityType.RABBIT;
+            case "minecraft:plains", "minecraft:sunflower_plains", "minecraft:meadow",
+                    "minecraft:savanna", "minecraft:savanna_plateau" ->
+                    EntityType.RABBIT;
+            default -> null;
+        };
+    }
+
+    private static double squaredDistance(double x1, double z1, double x2, double z2) {
+        double dx = x1 - x2;
+        double dz = z1 - z2;
+        return dx * dx + dz * dz;
+    }
+}
