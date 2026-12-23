@@ -8,8 +8,8 @@ import net.minecraft.text.Text;
 import org.lwjgl.glfw.GLFW;
 
 /**
- * Cutscene ilustrada com composição cinematográfica, movimento de câmera simulado,
- * iluminação em camadas, partículas, texto progressivo e escolhas acessíveis.
+ * Cutscene 3D com cenários construídos no mundo, câmera individual,
+ * diálogos progressivos e controles de acessibilidade.
  */
 public final class VerdenIntroductionScreen extends Screen {
     private static final int PANEL_HEIGHT = 190;
@@ -51,13 +51,12 @@ public final class VerdenIntroductionScreen extends Screen {
 
     /** Deixa o mundo Minecraft continuar visível atrás do diálogo durante o encontro 3D. */
     @Override public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) {
-        // As cenas da cidade ainda usam a composição 2D; o salão é renderizado pelo mundo 3D real.
+        // A rua e o salão são cenários 3D do mundo; não aplicar um fundo opaco.
     }
 
     @Override public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        float t = age + delta;
-        // A abertura urbana é desenhada antes dos overlays; no salão (stage >= 2)
-        // mantemos o mundo 3D real visível atrás do diálogo e da entidade Lys.
+        // A rua e o salão já existem no mundo 3D; esta tela desenha apenas
+        // legendas, escolhas e controles sem cobrir os cenários.
         if (age < 18) {
             int alpha = Math.max(0, 210 - age * 12);
             int tint = stage <= 1 ? 0x00000000 : 0x00FFFFFF;
