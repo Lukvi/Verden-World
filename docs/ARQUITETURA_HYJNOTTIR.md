@@ -23,6 +23,6 @@ A primeira implementação usa um núcleo pequeno e compacto:
 
 A posição exata das casas, o desenho dos telhados e a distribuição das bancas são adaptações de gameplay. A composição evita muralhas e grandes marcos arquitetônicos porque não há suporte textual para eles.
 
-## Próximos refinamentos
+A quantidade exata de moradias e a planta são adaptações para worldgen, não números estabelecidos pelo livro. O objetivo é representar um vilarejo de porte perceptível, mantendo a praça e o mercado como centro social, em vez de limitar Hyjnottir a cinco casas ao redor de uma banca.\n\n## Próximos refinamentos
 
 A validação visual deve verificar se o conjunto realmente parece um vilarejo de pedra envelhecida, e não uma cidade planejada. Depois disso, interiores, objetos de comércio e habitantes poderão ser adicionados sem transformar a descrição social do livro em decoração genérica.
