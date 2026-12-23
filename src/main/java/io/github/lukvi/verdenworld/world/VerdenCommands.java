@@ -90,7 +90,7 @@ public final class VerdenCommands {
         ServerPlayerEntity player = src.getPlayerOrThrow();
         PlayerProgressState saved = PlayerProgressState.get(src.getWorld());
         PlayerProgress progress = saved.get(player.getUuid());
-        StringBuilder message = new StringBuilder("Habilidades do personagem\\n");
+        StringBuilder message = new StringBuilder("Habilidades do personagem\n");
         for (PlayerProgress.Skill skill : PlayerProgress.Skill.values()) {
             SkillProgress value = progress.skill(skill);
             message.append(skillName(skill)).append(" — nível ").append(value.level());
@@ -100,10 +100,10 @@ public final class VerdenCommands {
                 message.append(" — ").append(value.experienceIntoLevel())
                         .append("/").append(value.experienceToNextLevel()).append(" XP");
             }
-            message.append('\\n');
+            message.append('\n');
         }
-        message.append("\\nÁreas descobertas: ").append(saved.exploration(player.getUuid()).discoveredAreas());
-        message.append("\\nAldeões conhecidos: ").append(saved.knownVillagerCount(player.getUuid()));
+        message.append("\nÁreas descobertas: ").append(saved.exploration(player.getUuid()).discoveredAreas());
+        message.append("\nAldeões conhecidos: ").append(saved.knownVillagerCount(player.getUuid()));
         src.sendFeedback(() -> Text.literal(message.toString()), false);
         return progress.developedSkills();
     }
