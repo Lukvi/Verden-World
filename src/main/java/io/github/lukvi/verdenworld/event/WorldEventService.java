@@ -81,7 +81,7 @@ public final class WorldEventService {
             saved.addWorldNewsDeliveries(WorldNewsNetwork.dispatch(
                     event, VerdenWorldMod.terrain().locations, day));
             VerdenWorldMod.LOG.debug("Acontecimento espontâneo em {} no dia {}: {}",
-                    region, day, title);
+                    region, day, narrative.title());
         }
     }
 
