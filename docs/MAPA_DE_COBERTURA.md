@@ -16,7 +16,7 @@ Atualizado em 2026-12-23. Este documento mede a amplitude do mod, não a qualida
 |---|---|---|---|
 | Geografia e mundo | Terreno determinístico, biomas, rios, lagos e 58 localidades | Base presente; validação pendente | Inspeção visual, transições, escala e correções cartográficas |
 | Habitantes e relações | Moradores nomeados e genéricos, viajantes, conversas, afinidade, ajuda e atenção social | Parcial | Vida autônoma mais ampla, atividades variadas e persistência/simulação distante |
-| Natureza e ecossistemas | Vegetação por bioma e fauna vanilla regional com limite de população | Parcial | Comportamentos animais, cadeias ecológicas e conferência da fauna canônica |
+| Natureza e ecossistemas | Vegetação por bioma, fauna vanilla regional limitada e pequenos grupos ocasionais de espécies passivas | Parcial | Comportamentos animais mais variados, interação com o ambiente e conferência da fauna canônica |
 | Construções e localidades | Composições iniciais de várias cidades e vilas, além de alguns espaços públicos | Parcial; validação pendente | Interiores funcionais, serviços e inspeção visual de cada localidade |
 | Exploração e viagens | Atlas, bússola de localidades, encontros de viajantes e acampamento simples | Parcial | Estradas reconhecíveis, placas direcionais, transporte e circulação física entre regiões |
 | Acontecimentos e missões | Calendário, avisos regionais, notícias em trânsito e pedidos comunitários | Parcial | Eventos espontâneos do mundo, consequências e variedade de atividades |
@@ -46,11 +46,11 @@ Atualizado em 2026-12-23. Este documento mede a amplitude do mod, não a qualida
 
 ### 3. Natureza e ecossistemas — parcial
 
-**Já existe:** vegetação determinística por bioma, cobertura de solo, formações naturais, plantas aquáticas e população limitada de animais vanilla.
+**Já existe:** vegetação determinística por bioma, cobertura de solo, formações naturais, plantas aquáticas e população limitada de animais vanilla. Coelhos, cabras, porcos, galinhas e ovelhas podem surgir ocasionalmente em pares, com verificação de bioma, espaço seguro, chunks carregados e teto local.
 
-**Falta:** comportamentos básicos (pastar, fugir, procurar abrigo, descansar), interação simples com o ambiente e revisão das espécies contra as descrições canônicas disponíveis.
+**Falta:** comportamentos animais mais variados, interação simples com o ambiente e revisão das espécies contra as descrições canônicas disponíveis.
 
-**Próxima entrega pequena:** implementar um comportamento natural simples para uma espécie já presente, testar custo e persistência e só então replicar o padrão onde fizer sentido.
+**Próxima entrega pequena:** em vez de aumentar a quantidade de fauna, alternar para outra área do projeto. O próximo ciclo recomendado é exploração e viagens.
 
 ### 4. Construções e localidades — parcial
 
@@ -134,7 +134,7 @@ A partir desta auditoria, o trabalho deve acontecer em ciclos curtos e alternado
 
 ## Próxima prioridade recomendada
 
-A próxima rodada deve sair de Habitantes e entrar em **Natureza e ecossistemas**, que já possui geração e fauna inicial, mas ainda carece de comportamentos observáveis. Depois, alternar para **Exploração e viagens** (primeiro trecho de estrada e placas), **Moradia e vida cotidiana** (um interior funcional) e **Sociedade e segurança** (patrulha localizada). A ordem pode ser ajustada se a inspeção visual revelar uma falha crítica.
+A primeira melhoria de Natureza foi entregue: pequenos grupos ocasionais para algumas espécies passivas. Agora a próxima rodada deve alternar para **Exploração e viagens** (primeiro trecho de estrada e placas), depois **Moradia e vida cotidiana** (um interior funcional) e **Sociedade e segurança** (patrulha localizada). A ordem pode ser ajustada se a inspeção visual revelar uma falha crítica.
 
 ## Limites desta auditoria
 
