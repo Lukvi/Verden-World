@@ -158,4 +158,4 @@ Este registro contabiliza entregas funcionais, recursos, integrações e verific
 124. Moradores podem ocupar assentos livres do Another Furniture durante descanso, permanência doméstica e convivência social.
 125. A integração usa a entidade de assento e as regras de disponibilidade do mod parceiro, com classes Minecraft resolvidas pelos tipos do runtime Fabric e sem dependência de compilação.
 126. Falhas de versão/API da integração de assentos são tratadas como recurso opcional indisponível, sem impedir o carregamento do Verden-World.
-127. Verificações de regressão cobrem ocupação, espaço livre, carregamento de chunks, remapeamento e liberação do assento quando a rotina muda.
+127. Verificações de regressão cobrem ocupação, espaço livre, carregamento de chunks, compatibilidade de runtime e liberação do assento quando a rotina muda.
