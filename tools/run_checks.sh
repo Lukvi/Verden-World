@@ -28,6 +28,36 @@ import json
 from pathlib import Path
 
 resources = Path("src/main/resources")
+
+def verify_rgba_png(path, expected_size):
+    import binascii
+    import struct
+    import zlib
+    data = path.read_bytes()
+    assert data[:8] == bytes([137, 80, 78, 71, 13, 10, 26, 10]), f"PNG inválido: {path}"
+    offset = 8
+    image_data = bytearray()
+    dimensions = None
+    while offset < len(data):
+        length = struct.unpack(">I", data[offset:offset + 4])[0]
+        kind = data[offset + 4:offset + 8]
+        payload = data[offset + 8:offset + 8 + length]
+        crc = struct.unpack(">I", data[offset + 8 + length:offset + 12 + length])[0]
+        assert (binascii.crc32(kind + payload) & 0xFFFFFFFF) == crc, f"CRC PNG inválido: {path}"
+        if kind == b"IHDR":
+            width, height, depth, color_type, compression, filtering, interlace = struct.unpack(">IIBBBBB", payload)
+            dimensions = (width, height)
+            assert (depth, color_type, compression, filtering, interlace) == (8, 6, 0, 0, 0), f"PNG deve ser RGBA8 sem entrelaçamento: {path}"
+        elif kind == b"IDAT":
+            image_data.extend(payload)
+        elif kind == b"IEND":
+            break
+        offset += 12 + length
+    assert dimensions == expected_size, f"dimensões incorretas em {path}: {dimensions}"
+    decoded = zlib.decompress(image_data)
+    assert len(decoded) == expected_size[1] * (1 + expected_size[0] * 4), f"dados PNG truncados: {path}"
+    assert all(decoded[y * (1 + expected_size[0] * 4)] == 0 for y in range(expected_size[1])), f"filtro PNG inesperado: {path}"
+
 json_files = list(resources.rglob("*.json"))
 for path in json_files:
     with path.open(encoding="utf-8") as stream:
@@ -123,6 +153,7 @@ assert (int.from_bytes(header[16:20], "big"), int.from_bytes(header[20:24], "big
 crate_texture = resources / "assets/verden_world/textures/block/wooden_crate.png"
 crate_model_path = resources / "assets/verden_world/models/block/wooden_crate.json"
 assert crate_texture.is_file(), "textura pixel-art própria do caixote ausente"
+verify_rgba_png(crate_texture, (16, 16))
 crate_header = crate_texture.read_bytes()[:24]
 assert crate_header[:8] == bytes([137, 80, 78, 71, 13, 10, 26, 10]), "textura do caixote não é PNG"
 assert (int.from_bytes(crate_header[16:20], "big"), int.from_bytes(crate_header[20:24], "big")) == (16, 16), "textura do caixote deve ser 16x16"
@@ -134,6 +165,7 @@ assert crate_item["parent"] == "verden_world:block/wooden_crate", "item do caixo
 # Todos os perfis de NPC devem usar skins do mod, inclusive comerciantes e figurantes.
 vendor_skin = resources / "assets/verden_world/textures/entity/residents/market_vendor.png"
 assert vendor_skin.is_file(), "skin pixel-art do mercador ausente"
+verify_rgba_png(vendor_skin, (64, 64))
 vendor_header = vendor_skin.read_bytes()[:24]
 assert vendor_header[:8] == bytes([137, 80, 78, 71, 13, 10, 26, 10]), "skin do mercador não é PNG"
 assert (int.from_bytes(vendor_header[16:20], "big"), int.from_bytes(vendor_header[20:24], "big")) == (64, 64), "skin do mercador deve ser 64x64"
