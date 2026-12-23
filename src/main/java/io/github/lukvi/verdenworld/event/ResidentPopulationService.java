@@ -195,7 +195,7 @@ public final class ResidentPopulationService {
             if (!world.getFluidState(feet).isEmpty() || !world.getFluidState(head).isEmpty()) continue;
 
             VerdenResidentEntity resident = VerdenWorldMod.RESIDENT.create(world);
-            if (resident == null) return;
+            if (resident == null) continue;
             // Um figurante ocasional recebe o arquétipo de viajante; os demais
             // continuam habitantes neutros, sem nome ou história predefinidos.
             boolean traveler = Math.floorMod(location.id.hashCode() * 31 + residents.size() * 17, 6) == 0;
