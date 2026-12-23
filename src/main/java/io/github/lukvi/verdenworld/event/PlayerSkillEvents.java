@@ -143,6 +143,8 @@ public final class PlayerSkillEvents {
             case ANIMAL_CARE -> "Cuidado de animais";
             case EXPLORATION -> "Exploração";
             case SOCIAL -> "Socialização";
+            case COMBAT -> "Combate";
+            case DEFENSE -> "Defesa";
         };
     }
 }
