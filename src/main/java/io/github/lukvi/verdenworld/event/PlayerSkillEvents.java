@@ -38,20 +38,21 @@ public final class PlayerSkillEvents {
                     || player.isCreative() || player.isSpectator()) return ActionResult.PASS;
 
             PlayerProgressState saved = PlayerProgressState.get(serverWorld);
+            long worldTick = PlayerProgressState.persistentWorldTime(serverWorld);
             if (entity instanceof AnimalEntity animal
                     && animal.getBreedingAge() <= 0
                     && !animal.isInLove()
                     && animal.isBreedingItem(player.getStackInHand(hand))) {
                 // Cada animal pode render XP de cuidado uma vez por jogador, por dia de Verden.
                 String careKey = "animal-care:" + animal.getUuid();
-                if (!saved.isAbilityOnCooldown(player.getUuid(), careKey, serverWorld.getTime())) {
+                if (!saved.isAbilityOnCooldown(player.getUuid(), careKey, worldTick)) {
                     award(serverWorld, serverPlayer, PlayerProgress.Skill.ANIMAL_CARE, 3);
                     saved.setAbilityCooldown(player.getUuid(), careKey,
-                            DailyCooldownPolicy.untilNextDay(serverWorld.getTime(),
+                            DailyCooldownPolicy.untilNextDay(worldTick,
                                     VerdenCalendar.TICKS_PER_DAY));
                 }
             } else if (entity instanceof VillagerEntity villager) {
-                long day = VerdenCalendar.atWorldTicks(serverWorld.getTime()).dayOfWorld();
+                long day = VerdenCalendar.atWorldTicks(worldTick).dayOfWorld();
                 PlayerProgressState.VillagerBond previous =
                         saved.villagerBond(player.getUuid(), villager.getUuid());
                 boolean firstMeeting = saved.interactWithVillager(player.getUuid(), villager.getUuid(),
