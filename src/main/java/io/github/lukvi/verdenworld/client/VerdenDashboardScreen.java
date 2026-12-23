@@ -26,13 +26,15 @@ public final class VerdenDashboardScreen extends Screen {
     protected void init() {
         int left = width / 2 - 150;
         addDrawableChild(ButtonWidget.builder(Text.literal("Vida"), button -> tab = 0)
-                .dimensions(left, 48, 72, 20).build());
+                .dimensions(left, 48, 56, 20).build());
         addDrawableChild(ButtonWidget.builder(Text.literal("Mundo"), button -> tab = 1)
-                .dimensions(left + 76, 48, 72, 20).build());
+                .dimensions(left + 60, 48, 56, 20).build());
         addDrawableChild(ButtonWidget.builder(Text.literal("Pessoa"), button -> tab = 2)
-                .dimensions(left + 152, 48, 72, 20).build());
+                .dimensions(left + 120, 48, 56, 20).build());
         addDrawableChild(ButtonWidget.builder(Text.literal("Cozinha"), button -> tab = 3)
-                .dimensions(left + 228, 48, 72, 20).build());
+                .dimensions(left + 180, 48, 56, 20).build());
+        addDrawableChild(ButtonWidget.builder(Text.literal("Ofícios"), button -> tab = 4)
+                .dimensions(left + 240, 48, 60, 20).build());
 
         if (!data.has("hasCharacter") || !data.get("hasCharacter").getAsBoolean()) {
             addDrawableChild(ButtonWidget.builder(Text.literal("Criar personagem"), button -> {
@@ -56,7 +58,8 @@ public final class VerdenDashboardScreen extends Screen {
         if (tab == 0) renderLife(context, x, y, maxWidth);
         else if (tab == 1) renderWorld(context, x, y, maxWidth);
         else if (tab == 2) renderCharacter(context, x, y, maxWidth);
-        else renderKitchen(context, x, y, maxWidth);
+        else if (tab == 3) renderKitchen(context, x, y, maxWidth);
+        else renderProfessions(context, x, y, maxWidth);
     }
 
     private void renderLife(DrawContext context, int x, int y, int maxWidth) {
@@ -105,6 +108,31 @@ public final class VerdenDashboardScreen extends Screen {
             drawWrapped(context, recipe[1], x + 8, line, maxWidth - 8, 0xAEB8AE);
             line += ingredientLines * 11 + 8;
         }
+    }
+
+    private void renderProfessions(DrawContext context, int x, int y, int maxWidth) {
+        context.drawTextWithShadow(textRenderer, Text.literal("Ofícios de Verden"), x, y, 0xE7D9B8);
+        context.drawTextWithShadow(textRenderer, Text.literal("Aprenda trabalhando; ninguém começa com uma profissão."), x, y + 16, 0xAEB8AE);
+        String[][] professions = {
+                {"Lenhador", "Madeira, resina, fibras e materiais de árvores."},
+                {"Caçador", "Rastros, caça e aproveitamento de recursos animais."},
+                {"Herborista", "Ervas, flores e preparados vegetais."},
+                {"Minerador", "Minérios, pedras e recursos subterrâneos."},
+                {"Pescador", "Espécies de Verden e conhecimento das águas."},
+                {"Ferreiro", "Ferramentas, armas e trabalho dos metais."},
+                {"Cozinheiro", "Refeições e preparos culinários."},
+                {"Escriba", "Papel, tintas, mapas e pergaminhos."},
+                {"Joalheiro", "Joias e trabalhos com gemas."},
+                {"Alquimista", "Essências, compostos e poções."}
+        };
+        int line = y + 42;
+        for (String[] profession : professions) {
+            context.drawTextWithShadow(textRenderer, Text.literal(profession[0]), x, line, 0xFFFFFF);
+            line += 12;
+            drawWrapped(context, profession[1], x + 8, line, maxWidth - 8, 0xAEB8AE);
+            line += 24;
+        }
+        drawWrapped(context, "O catálogo apresenta os ofícios existentes no sistema de profissões do VerdenSite. A progressão, os requisitos e as bancadas serão conectados em etapas próprias.", x, line + 4, maxWidth, 0xD5C49C);
     }
 
     private void renderCharacter(DrawContext context, int x, int y, int maxWidth) {
