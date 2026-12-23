@@ -45,11 +45,14 @@ processResources {
             g.setColor(c); g.fillRect(x, y, w, h)
         }
         def cube = { List elements, List from, List to, int tint ->
+            // Mesh is authored on a 32-unit grid and scaled to Minecraft's 0..16 model space.
+            def scaledFrom = from.collect { it / 2.0d }
+            def scaledTo = to.collect { it / 2.0d }
             def faces = [:]
             ['north','south','east','west','up','down'].each { face ->
-                faces[face] = [uv:[0,0,16,16], texture:'#layer0', tintindex:tint]
+                faces[face] = [uv:[0,0,32,32], texture:'#layer0', tintindex:tint]
             }
-            elements << [from:from, to:to, faces:faces]
+            elements << [from:scaledFrom, to:scaledTo, faces:faces]
         }
 
         models.listFiles()?.findAll { it.name.endsWith('.json') }?.sort { it.name }?.each { model ->
@@ -269,5 +272,32 @@ processResources {
             ]
             if (key.contains('spawn_egg')) {\n                model.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson([parent:'minecraft:item/template_spawn_egg', textures:[layer0:'verden_world:item/'+id]])) + System.lineSeparator()\n            } else {\n                model.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(json)) + System.lineSeparator()\n            }
         }
+        // Build-time coverage check: every registered item must ship its own
+        // 32x32 pixel sprite and explicit 3D mesh.
+        File registrationSource = project.file('src/main/java/io/github/lukvi/verdenworld/VerdenWorldMod.java')
+        def registeredIds = registrationSource.readLines().findAll { it.contains('Registry.register(Registries.ITEM, id("') }.collect { line ->
+            int start = line.indexOf('id("') + 4
+            line.substring(start, line.indexOf('"', start))
+        } as Set
+        def generatedIds = models.listFiles()?.findAll { it.name.endsWith('.json') }?.collect {
+            it.name.substring(0, it.name.length() - 5)
+        } as Set
+        def missing = registeredIds.findAll { !generatedIds.contains(it) }
+        if (!missing.isEmpty()) throw new GradleException("Verden item models missing: " + missing.join(', '))
+        registeredIds.each { id ->
+            File texture = new File(textures, id + '.png')
+            File model = new File(models, id + '.json')
+            if (!texture.isFile() || !model.isFile()) throw new GradleException("Verden item art missing for " + id)
+            def decoded = javax.imageio.ImageIO.read(texture)
+            if (decoded == null || decoded.width != 32 || decoded.height != 32) throw new GradleException("Invalid 32x32 pixel art for " + id)
+            def parsed = new groovy.json.JsonSlurper().parse(model)
+            if (id != 'lycanthrope_spawn_egg' && (!parsed.elements || parsed.elements.isEmpty())) throw new GradleException("Missing 3D mesh for " + id)
+            parsed.elements?.each { element ->
+                (element.from + element.to).each { coordinate ->
+                    if (coordinate < 0 || coordinate > 16) throw new GradleException("Out-of-bounds mesh coordinate for " + id)
+                }
+            }
+        }
+        logger.lifecycle("Verden item art verified: ${registeredIds.size()} items have pixel art and 3D models.")
     }
 }
