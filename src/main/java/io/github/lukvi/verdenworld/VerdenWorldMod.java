@@ -16,6 +16,7 @@ import io.github.lukvi.verdenworld.event.RegionalMarketTradeService;
 import io.github.lukvi.verdenworld.entity.VerdenResidentEntity;
 import io.github.lukvi.verdenworld.item.VerdenCalendarItem;
 import io.github.lukvi.verdenworld.item.VerdenMapItem;
+import io.github.lukvi.verdenworld.item.VerdenTravelCompassItem;
 import io.github.lukvi.verdenworld.item.GrimoireItem;
 import io.github.lukvi.verdenworld.entity.VerdenCargoCartEntity;
 import io.github.lukvi.verdenworld.item.CargoCartItem;
@@ -66,6 +67,7 @@ public class VerdenWorldMod implements ModInitializer {
     public static final Logger LOG = LoggerFactory.getLogger(ID);
     public static final Item CALENDAR = new VerdenCalendarItem(new Item.Settings().maxCount(1));
     public static final Item WORLD_MAP = new VerdenMapItem(new Item.Settings().maxCount(1));
+    public static final Item TRAVEL_COMPASS = new VerdenTravelCompassItem(new Item.Settings().maxCount(1));
     public static final Item GRIMOIRE = new GrimoireItem(new Item.Settings().maxCount(1));
     public static final Item CARGO_CART = new CargoCartItem(new Item.Settings().maxCount(1));
     /** Moeda física canônica de Verden; jogadores não recebem saldo inicial. */
@@ -77,6 +79,7 @@ public class VerdenWorldMod implements ModInitializer {
             .icon(() -> new ItemStack(WORLD_MAP))
             .entries((context, entries) -> {
                 entries.add(WORLD_MAP);
+                entries.add(TRAVEL_COMPASS);
                 entries.add(GRIMOIRE);
                 entries.add(CALENDAR);
                 entries.add(CARGO_CART);
@@ -115,6 +118,7 @@ public class VerdenWorldMod implements ModInitializer {
         Registry.register(Registries.BIOME_SOURCE, id("continent"), VerdenBiomeSource.CODEC);
         Registry.register(Registries.ITEM, id("calendar"), CALENDAR);
         Registry.register(Registries.ITEM, id("world_map"), WORLD_MAP);
+        Registry.register(Registries.ITEM, id("travel_compass"), TRAVEL_COMPASS);
         Registry.register(Registries.ITEM, id("grimoire"), GRIMOIRE);
         Registry.register(Registries.ITEM_GROUP, id("verden"), VERDEN_GROUP);
         Registry.register(Registries.ITEM, id("cargo_cart"), CARGO_CART);
