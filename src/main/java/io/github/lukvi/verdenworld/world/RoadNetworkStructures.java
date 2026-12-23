@@ -149,8 +149,8 @@ public final class RoadNetworkStructures {
                 put(out, x + armX * 2, boardY + 1, z + armZ * 2, "minecraft:spruce_slab[type=bottom]", minX, minZ, maxX, maxZ);
                 put(out, x - armX * 2, boardY + 1, z - armZ * 2, "minecraft:spruce_slab[type=bottom]", minX, minZ, maxX, maxZ);
                 // Placas vanilla editáveis pelo jogador ficam na face dos dois painéis.
-                put(out, x + armX * 2, boardY, z + armZ * 2 + 1, "minecraft:oak_sign[rotation=8]", minX, minZ, maxX, maxZ);
-                put(out, x - armX * 2, boardY, z - armZ * 2 - 1, "minecraft:oak_sign[rotation=8]", minX, minZ, maxX, maxZ);
+                put(out, x + armX * 2, boardY, z + armZ * 2, "minecraft:oak_sign[rotation=8]", minX, minZ, maxX, maxZ);
+                put(out, x - armX * 2, boardY, z - armZ * 2, "minecraft:oak_sign[rotation=8]", minX, minZ, maxX, maxZ);
                 // Ponteiras metálicas destacam visualmente os dois sentidos da rota.
                 String arrow = "minecraft:" + (route.width >= 7 ? "gold_block" : "cut_copper");
                 put(out, x + armX * 2, boardY - 1, z + armZ * 2, arrow, minX, minZ, maxX, maxZ);
