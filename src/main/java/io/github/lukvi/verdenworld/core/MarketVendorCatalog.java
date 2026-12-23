@@ -30,6 +30,12 @@ public final class MarketVendorCatalog {
     public static final int OPENING_MINUTE = 6 * 60;
     public static final int CLOSING_MINUTE = 20 * 60;
 
+    /** Converte o relógio de 24.000 ticks do Minecraft para minutos do dia. */
+    public static int minuteOfDay(long worldTimeOfDay) {
+        long dayTime = Math.floorMod(worldTimeOfDay, 24000L);
+        return (int) (dayTime * MINUTES_PER_DAY / 24000L);
+    }
+
     public static boolean isOpenAt(int minuteOfDay) {
         int minute = Math.floorMod(minuteOfDay, MINUTES_PER_DAY);
         return minute >= OPENING_MINUTE && minute < CLOSING_MINUTE;
