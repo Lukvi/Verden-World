@@ -173,3 +173,5 @@ Este registro contabiliza entregas funcionais, recursos, integrações e verific
 
 135. Immersive Furniture: verificações agora cobrem assentos ocupados, criação da entidade oficial, montagem do residente e descarte de assentos órfãos quando a montagem falha.
 136. A compatibilidade de assentos permanece opcional em runtime: falhas de reflexão/API são isoladas e não interrompem as rotinas gerais dos habitantes.
+
+135. Residentes podem sentar em móveis do Immersive Furniture usando a pose SITTING definida pelo próprio móvel e a entidade SittingEntity oficial; offsets, ocupação, chunks carregados e desmontagem por mudança de rotina são tratados pela compatibilidade de runtime.
