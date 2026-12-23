@@ -8,6 +8,7 @@ import io.github.lukvi.verdenworld.network.VerdenCharacterSheetPayload;
 import io.github.lukvi.verdenworld.network.VerdenAbilityPayload;
 import io.github.lukvi.verdenworld.network.VerdenAuraPayload;
 import io.github.lukvi.verdenworld.network.VerdenIntroductionPayload;
+import io.github.lukvi.verdenworld.network.VerdenLycanthropyPayload;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.text.Text;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -19,6 +20,9 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.minecraft.client.render.entity.PlayerEntityRenderer;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.util.TypedActionResult;
@@ -48,12 +52,25 @@ public final class VerdenWorldClient implements ClientModInitializer {
         });
         EntityModelLayerRegistry.registerModelLayer(VerdenResidentModel.LAYER, VerdenResidentModel::getTexturedModelData);
         EntityModelLayerRegistry.registerModelLayer(VerdenLycanthropeModel.LAYER, VerdenLycanthropeModel::getTexturedModelData);
+        EntityModelLayerRegistry.registerModelLayer(LycanthropyPlayerModel.LAYER,
+                LycanthropyPlayerModel::getTexturedModelData);
+        LivingEntityFeatureRendererRegistrationCallback.EVENT.register((entityType, entityRenderer,
+                registrationHelper, context) -> {
+            if (entityRenderer instanceof PlayerEntityRenderer playerRenderer) {
+                registrationHelper.register(new LycanthropyPlayerFeature(playerRenderer,
+                        context.getPart(LycanthropyPlayerModel.LAYER)));
+            }
+        });
         EntityRendererRegistry.register(VerdenWorldMod.RESIDENT, VerdenResidentRenderer::new);
         EntityRendererRegistry.register(VerdenWorldMod.LYCANTHROPE, VerdenLycanthropeRenderer::new);
         ClientPlayNetworking.registerGlobalReceiver(VerdenAuraPayload.ID, (payload, context) -> {
             currentAura = Math.max(0, payload.current());
             maximumAura = Math.max(1, payload.maximum());
         });
+        ClientPlayNetworking.registerGlobalReceiver(VerdenLycanthropyPayload.ID, (payload, context) ->
+                LycanthropyClientState.update(payload.entityId(), payload.transformed()));
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) ->
+                LycanthropyClientState.clear());
         HudRenderCallback.EVENT.register((drawContext, tickCounter) -> {
             MinecraftClient client = MinecraftClient.getInstance();
             if (client.player == null || client.options.hudHidden) return;
