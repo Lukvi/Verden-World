@@ -88,6 +88,15 @@ public final class RoadNetworkStructures {
                         for (int clear = 1; clear <= 5; clear++)
                             if (y + clear < VerdenTerrain.MAX_Y) out.set(x, y + clear, z, "minecraft:air");
                         out.set(x, y, z, material);
+                        if (c.river && c.hasWater()) {
+                            // Guarda-corpos acompanham as duas bordas da ponte.
+                            if (Math.abs(side) == route.width / 2)
+                                out.set(x, y + 1, z, "minecraft:stone_brick_wall");
+                            // Pilares espaçados apoiam o tabuleiro no leito, sem preencher o rio inteiro.
+                            if (side == 0 && i % 6 == 0)
+                                for (int support = y - 1; support > c.surface; support--)
+                                    out.set(x, support, z, "minecraft:stone_bricks");
+                        }
                     }
                 }
             }
