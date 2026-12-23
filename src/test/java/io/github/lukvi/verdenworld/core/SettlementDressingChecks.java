@@ -35,31 +35,38 @@ public final class SettlementDressingChecks {
         SettlementDressing.render(terrain, -120_000, -120_000, 120_000, 120_000,
                 (x, y, z, id) -> repeat.put(x + "," + y + "," + z, id));
         if (!whole.equals(repeat)) throw new AssertionError("decoração não determinística");
-        // Cada janela representa o território que o chunk atual pode escrever.
-        // Nenhum detalhe secundário pode vazar para o chunk vizinho.
-        Map<String, String> leftChunk = new HashMap<>();
-        SettlementDressing.render(terrain, -256, -256, -1, 255,
-                (x, y, z, id) -> {
-                    if (x < -256 || x > -1 || z < -256 || z > 255)
-                        throw new AssertionError("detalhe vegetal vazou do chunk à esquerda: " + x + "," + z);
-                    leftChunk.put(x + "," + y + "," + z, id);
-                });
-        Map<String, String> rightChunk = new HashMap<>();
-        SettlementDressing.render(terrain, 0, -256, 255, 255,
-                (x, y, z, id) -> {
-                    if (x < 0 || x > 255 || z < -256 || z > 255)
-                        throw new AssertionError("detalhe vegetal vazou do chunk à direita: " + x + "," + z);
-                    rightChunk.put(x + "," + y + "," + z, id);
-                });
-        Map<String, String> leftRepeat = new HashMap<>();
-        SettlementDressing.render(terrain, -256, -256, -1, 255,
-                (x, y, z, id) -> leftRepeat.put(x + "," + y + "," + z, id));
-        if (!leftChunk.equals(leftRepeat))
-            throw new AssertionError("decoração de chunk não é determinística");
-        Map<String, String> rightRepeat = new HashMap<>();
-        SettlementDressing.render(terrain, 0, -256, 255, 255,
-                (x, y, z, id) -> rightRepeat.put(x + "," + y + "," + z, id));
-        if (!rightChunk.equals(rightRepeat))
+        // Percorre chunks reais de 16x16 ao redor de Villaes. Cada renderização
+        // precisa escrever somente dentro do próprio chunk, inclusive os detalhes
+        // secundários dos pequenos agrupamentos de plantas.
+        int minChunkX = Math.floorDiv(villaes.x - 80, 16) * 16;
+        int maxChunkX = Math.floorDiv(villaes.x + 80, 16) * 16;
+        int minChunkZ = Math.floorDiv(villaes.z - 80, 16) * 16;
+        int maxChunkZ = Math.floorDiv(villaes.z + 80, 16) * 16;
+        long chunkDetails = 0;
+        Map<String, String> sampleChunk = new HashMap<>();
+        int sampleMinX = minChunkX, sampleMinZ = minChunkZ;
+        for (int chunkX = minChunkX; chunkX <= maxChunkX; chunkX += 16) {
+            for (int chunkZ = minChunkZ; chunkZ <= maxChunkZ; chunkZ += 16) {
+                final int cx = chunkX, cz = chunkZ;
+                Map<String, String> chunk = new HashMap<>();
+                SettlementDressing.render(terrain, cx, cz, cx + 15, cz + 15,
+                        (x, y, z, id) -> {
+                            if (x < cx || x > cx + 15 || z < cz || z > cz + 15)
+                                throw new AssertionError("detalhe vegetal vazou do chunk "
+                                        + cx + "," + cz + ": " + x + "," + z);
+                            chunk.put(x + "," + y + "," + z, id);
+                        });
+                chunkDetails += chunk.size();
+                if (chunkX == minChunkX && chunkZ == minChunkZ) sampleChunk.putAll(chunk);
+            }
+        }
+        if (chunkDetails == 0)
+            throw new AssertionError("a verificação por chunks não encontrou decoração perto de Villaes");
+        Map<String, String> sampleRepeat = new HashMap<>();
+        SettlementDressing.render(terrain, sampleMinX, sampleMinZ,
+                sampleMinX + 15, sampleMinZ + 15,
+                (x, y, z, id) -> sampleRepeat.put(x + "," + y + "," + z, id));
+        if (!sampleChunk.equals(sampleRepeat))
             throw new AssertionError("decoração de chunk não é determinística");
         System.out.println("SettlementDressingChecks: " + whole.size()
                 + " detalhes únicos, " + plants + " elementos vegetais; determinismo e bordas OK.");
