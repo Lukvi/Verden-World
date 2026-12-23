@@ -3,6 +3,8 @@ package io.github.lukvi.verdenworld.event;
 import io.github.lukvi.verdenworld.VerdenWorldMod;
 import io.github.lukvi.verdenworld.core.Column;
 import io.github.lukvi.verdenworld.core.Location;
+import io.github.lukvi.verdenworld.core.VerdenCalendar;
+import io.github.lukvi.verdenworld.player.PlayerProgressState;
 import io.github.lukvi.verdenworld.core.VerdenTerrain;
 import io.github.lukvi.verdenworld.world.VerdenChunkGenerator;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -45,11 +47,18 @@ public final class WildlifePopulationService {
         if (world.isThundering() || (world.isRaining() && world.random.nextBoolean())) return;
 
         VerdenTerrain terrain = VerdenWorldMod.terrain();
+        long day = VerdenCalendar.atWorldTicks(world.getTime()).dayOfWorld();
+        var eventCalendar = PlayerProgressState.get(world).worldEvents();
         for (ServerPlayerEntity player : world.getPlayers()) {
             if (player.isSpectator() || countNearbyWildlife(world, player) >= MAX_WILDLIFE_NEAR_PLAYER) continue;
-            Location settlement = terrain.nearestLocation(player.getBlockX(), player.getBlockZ());
-            if (settlement != null && squaredDistance(settlement.x, settlement.z,
-                    player.getBlockX(), player.getBlockZ()) < 52.0 * 52.0) continue;
+            Location nearest = terrain.nearestLocation(player.getBlockX(), player.getBlockZ());
+            if (nearest != null && nearest.isSettlement()
+                    && squaredDistance(nearest.x, nearest.z, player.getBlockX(), player.getBlockZ())
+                    < 52.0 * 52.0) continue;
+            if (nearest != null && eventCalendar.activeOn(day,
+                    nearest.region.toLowerCase(java.util.Locale.ROOT)).stream()
+                    .anyMatch(event -> event.category() == io.github.lukvi.verdenworld.core.WorldEvent.Category.WEATHER))
+                continue;
             spawnOne(world, terrain, player);
         }
     }
