@@ -51,6 +51,16 @@ public final class MarketStockPolicy {
         return byDay != 0 ? byDay : String.valueOf(left).compareTo(String.valueOf(right));
     }
 
+    /** Decide se uma entrada merece ocupar uma vaga ou substituir o registro mais antigo. */
+    public static boolean shouldKeepCandidate(String candidate, String oldestRetained,
+                                               int retainedCount, int maximumEntries) {
+        if (retainedCount < 0 || maximumEntries < 0)
+            throw new IllegalArgumentException("entry counts must not be negative");
+        if (retainedCount < maximumEntries) return true;
+        return maximumEntries > 0 && oldestRetained != null
+                && compareAge(candidate, oldestRetained) > 0;
+    }
+
     /** Seleciona exatamente o excesso mais antigo, preservando uma ordem estável. */
     public static java.util.List<String> keysToEvict(java.util.Collection<String> keys, int maximumEntries) {
         if (maximumEntries < 0) throw new IllegalArgumentException("maximumEntries must not be negative");
