@@ -70,7 +70,7 @@ public final class VerdenWorldClient implements ClientModInitializer {
                 context.client().setScreen(new CharacterSheetScreen(payload.data())));
         ClientPlayNetworking.registerGlobalReceiver(VerdenPanelPayload.ID, (payload, context) -> {
             int activeTab = context.client().currentScreen instanceof VerdenPanelScreen panel
-                    ? panel.currentTabIndex() : 0;
+                    ? panel.currentTabIndex() : payload.initialTab();
             context.client().setScreen(new VerdenPanelScreen(payload.data(), activeTab));
         });
         UseItemCallback.EVENT.register((player, world, hand) -> {
