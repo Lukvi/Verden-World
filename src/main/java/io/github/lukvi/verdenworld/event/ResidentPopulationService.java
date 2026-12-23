@@ -109,6 +109,7 @@ public final class ResidentPopulationService {
             VerdenResidentEntity resident = VerdenWorldMod.RESIDENT.create(world);
             if (resident == null) return;
             resident.assignProfile(ResidentProfile.VILLAES_TAVERN_HOST);
+            resident.assignIdentity(location.id);
             resident.refreshPositionAndAngles(x + 0.5, y, z + 0.5, 180.0F, 0.0F);
             if (world.spawnEntity(resident)) {
                 VerdenWorldMod.LOG.info("NPC de gameplay {} criado em Villaes ({}, {}, {})",
@@ -148,6 +149,7 @@ public final class ResidentPopulationService {
             boolean traveler = Math.floorMod(location.id.hashCode() * 31 + residents.size() * 17, 6) == 0;
             resident.assignProfile(traveler ? ResidentProfile.TRAVELER
                     : ResidentProfile.ambientLocal(location.id, residents.size()));
+            resident.assignIdentity(location.id);
             resident.setCustomNameVisible(false);
             resident.refreshPositionAndAngles(x + 0.5, y, z + 0.5,
                     (float) Math.floorMod(location.id.hashCode() * 31 + residents.size() * 47, 360), 0.0F);
