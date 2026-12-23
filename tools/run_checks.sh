@@ -737,3 +737,24 @@ spawn = named.index("if (world.spawnEntity(resident))")
 assert collision < spawn, "anfitrião de Villaes deve validar a hitbox antes do spawn"
 assert "if (!isSafeResidentGround(world, floor)) continue;" in named, "a validação de piso seguro deve ser preservada"
 PY
+
+# Residentes iniciais usam pontos próximos seguros e verificam a hitbox antes do spawn.
+python3 - <<'PY'
+from pathlib import Path
+spawn = Path("src/main/java/io/github/lukvi/verdenworld/event/ResidentSpawnService.java").read_text(encoding="utf-8")
+helper_start = spawn.index("private static boolean spawnAtSafePosition")
+helper_end = spawn.index("public static void spawnInitialResidents", helper_start)
+helper = spawn[helper_start:helper_end]
+for required in (
+    "isChunkLoaded(x >> 4, z >> 4)",
+    "world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z)",
+    "ResidentPopulationService.isSafeResidentGround(world, floor)",
+    "world.getFluidState(feet).isEmpty()",
+    "world.getFluidState(head).isEmpty()",
+    "world.isSpaceEmpty(resident)",
+    "world.spawnEntity(resident)"
+):
+    assert required in helper, f"spawn inicial sem validação: {required}"
+assert helper.index("world.isSpaceEmpty(resident)") < helper.index("world.spawnEntity(resident)"), "hitbox deve ser validada antes do spawn"
+assert "world.getChunk(x >> 4, z >> 4);" in spawn, "o chunk do ponto inicial deve continuar preparado"
+PY
