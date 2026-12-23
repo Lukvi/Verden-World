@@ -104,9 +104,9 @@ public class VerdenWorldMod implements ModInitializer {
     public static final Item VIRTUOSA = new SwordItem(ToolMaterials.IRON,
             new Item.Settings().maxCount(1).attributeModifiers(
                     SwordItem.createAttributeModifiers(ToolMaterials.IRON, 3, -2.4f)));
-    /** Representação portátil dos cilindros de vapor/gás pressurizado usados por Dan. */
+    /** Cilindro de Dan; o impulso de pressão em área é uma adaptação de gameplay sem dano a blocos. */
     public static final Item PRESSURE_CYLINDER = new VerdenPressureCylinderItem(new Item.Settings().maxCount(16));
-    /** Dardo explosivo associado ao mecanismo do punho esquerdo de Dan. */
+    /** Dardo de Dan; dano em área pequena e quebra limitada de blocos são adaptações de gameplay. */
     public static final Item EXPLOSIVE_DART = new ExplosiveDartItem(new Item.Settings().maxCount(16));
     /** Poção vermelha de cura leve descrita no encontro inicial de Trinity e Dan. */
     public static final Item HEALING_POTION = new VerdenHealingPotionItem(new Item.Settings().maxCount(16));
