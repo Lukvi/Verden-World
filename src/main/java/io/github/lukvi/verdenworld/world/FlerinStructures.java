@@ -34,7 +34,9 @@ public final class FlerinStructures {
 
         // A malha viária é desenhada antes dos lotes: edifícios e praças prevalecem
         // sobre o piso, impedindo que a pavimentação atravesse interiores.
-        road(terrain, flerin.x - CITY_HALF_X + 1, flerin.z, lorosX, lorosZ, 4, minX, minZ, maxX, maxZ, out);
+        lorosAlleys(terrain, flerin.x - CITY_HALF_X + 1, flerin.z, lorosX, lorosZ,
+                minX, minZ, maxX, maxZ, out);
+        lorosSquare(terrain, lorosX, lorosZ, minX, minZ, maxX, maxZ, out);
         road(terrain, flerin.x, flerin.z - CITY_HALF_Z + 1, djarX, djarZ, 4, minX, minZ, maxX, maxZ, out);
         road(terrain, royalX - 58, royalZ + 70, khemiX, khemiZ, 3, minX, minZ, maxX, maxZ, out);
         road(terrain, khemiX + 65, khemiZ + 35, akhenX, akhenZ, 3, minX, minZ, maxX, maxZ, out);
@@ -46,7 +48,7 @@ public final class FlerinStructures {
         centralSquare(terrain, flerin.x + 8, flerin.z + 12, minX, minZ, maxX, maxZ, out);
 
         // Lóros: casas compactas e vielas próximas ao portão oeste.
-        districtHouses(terrain, lorosX, lorosZ, 112, 150, 22, 0, minX, minZ, maxX, maxZ, out);
+        districtHouses(terrain, lorosX, lorosZ, 112, 150, 15, 0, minX, minZ, maxX, maxZ, out);
         // Khemi: bairro residencial mais espaçoso, com hospedarias e tavernas.
         districtHouses(terrain, khemiX, khemiZ, 104, 74, 34, 1, minX, minZ, maxX, maxZ, out);
         hospitalityBuildings(terrain, khemiX, khemiZ, minX, minZ, maxX, maxZ, out);
@@ -655,17 +657,18 @@ public final class FlerinStructures {
         for (int ix = -nx / 2; ix <= nx / 2; ix++) for (int iz = -nz / 2; iz <= nz / 2; iz++) {
             int hash = mix(ix + style * 97, iz - style * 131);
             if (Math.floorMod(hash, style == 0 ? 7 : 5) == 0) continue;
-            int jitter = style == 0 ? 3 : 7;
+            int jitter = style == 0 ? 1 : 7;
             int hx = cx + ix * spacing + Math.floorMod(hash, jitter * 2 + 1) - jitter;
             int hz = cz + iz * spacing + Math.floorMod(hash >>> 5, jitter * 2 + 1) - jitter;
             // Reservar os grandes espaços públicos para evitar casas atravessando templos e mercados.
+            if (style == 0 && Math.abs(hx - cx) < 19 && Math.abs(hz - cz) < 17) continue;
             if (style == 1 && ((Math.abs(hx - (cx - 48)) < 17 && Math.abs(hz - (cz + 30)) < 15)
                     || (Math.abs(hx - (cx + 48)) < 17 && Math.abs(hz - (cz + 30)) < 15))) continue;
             if (style == 2 && ((Math.abs(hx - (cx - 8)) < 34 && Math.abs(hz - (cz - 8)) < 27)
                     || (Math.abs(hx - (cx + 70)) < 23 && Math.abs(hz - (cz + 15)) < 20))) continue;
             if (style == 3 && Math.abs(hx - cx) < 38 && Math.abs(hz - cz) < 38) continue;
-            int width = style == 0 ? 7 + Math.floorMod(hash >>> 8, 4) : 10 + Math.floorMod(hash >>> 8, 7);
-            int depth = style == 0 ? 7 + Math.floorMod(hash >>> 12, 4) : 9 + Math.floorMod(hash >>> 12, 6);
+            int width = style == 0 ? 10 + Math.floorMod(hash >>> 8, 4) : 10 + Math.floorMod(hash >>> 8, 7);
+            int depth = style == 0 ? 10 + Math.floorMod(hash >>> 12, 4) : 9 + Math.floorMod(hash >>> 12, 6);
             if (maxX < hx - width - 3 || minX > hx + width + 3 || maxZ < hz - depth - 3 || minZ > hz + depth + 3) continue;
             house(t, hx, hz, width, depth, hash, style, minX, minZ, maxX, maxZ, out);
         }
