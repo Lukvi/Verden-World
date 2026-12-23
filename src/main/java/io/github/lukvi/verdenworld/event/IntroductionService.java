@@ -37,7 +37,10 @@ public final class IntroductionService {
                 player.setCustomNameVisible(true);
             }
             IntroductionProgressState.Progress progress = savedState.get(player.getUuid());
-            if (progress.stage() >= 2 && progress.stage() < 99) {
+            if (progress.stage() < 2) {
+                IntroductionCitySceneBuilder.prepare(player, progress.stage());
+            } else if (progress.stage() < 99) {
+                IntroductionCitySceneBuilder.clear(player);
                 IntroductionSceneBuilder.prepare(player, progress.stage());
             }
             if (progress.stage() < 99) {
@@ -59,6 +62,7 @@ public final class IntroductionService {
         if (name.isBlank() || name.length() > 32) return;
         IntroductionProgressState state = IntroductionProgressState.get(player.getServerWorld());
         if (state.get(player.getUuid()).stage() != 7) return;
+        IntroductionCitySceneBuilder.clear(player);
         IntroductionSceneBuilder.finish(player);
         state.setCharacterName(player.getUuid(), name);
         player.setCustomName(Text.literal(name));
@@ -79,6 +83,7 @@ public final class IntroductionService {
         int next = current.stage();
         int choice = -1;
         if (action.stage() == -1) {
+            IntroductionCitySceneBuilder.clear(player);
             IntroductionSceneBuilder.finish(player);
             next = 99; // Pular é uma escolha explícita do jogador.
         } else if (action.stage() == 2 || action.stage() == 4) {
@@ -93,7 +98,12 @@ public final class IntroductionService {
         }
 
         state.set(player.getUuid(), next, choice);
-        if (next >= 2 && next < 99) IntroductionSceneBuilder.prepare(player, next);
+        if (next < 2) {
+            IntroductionCitySceneBuilder.prepare(player, next);
+        } else if (next < 99) {
+            IntroductionCitySceneBuilder.clear(player);
+            IntroductionSceneBuilder.prepare(player, next);
+        }
         if (next >= 99) {
             player.setInvulnerable(player.isCreative() || player.isSpectator());
             ServerPlayNetworking.send(player, new VerdenIntroductionPayload(99, -1));
