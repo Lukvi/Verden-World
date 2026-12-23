@@ -32,23 +32,27 @@ public final class OkseStructures {
     }
 
     private static void streets(VerdenTerrain t, int cx, int cz, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
-        // Ruas principais em paralelepípedos, com pequenas variações e bordas de pedra.
-        for (int k = -2; k <= 2; k++) {
-            int z = cz + k * 34;
-            for (int x = Math.max(minX, cx - 165); x <= Math.min(maxX, cx + 165); x++) {
-                Column c = t.sample(x, z);
-                if (c.sea || c.hasWater() || c.beach) continue;
-                String block = Math.floorMod(x + k * 13, 9) == 0 ? "minecraft:mossy_cobblestone" : "minecraft:cobblestone";
-                put(out, x, c.surface + 1, z, block, minX, minZ, maxX, maxZ);
-            }
-        }
-        for (int k = -2; k <= 2; k++) {
-            int x = cx + k * 36;
-            for (int z = Math.max(minZ, cz - 165); z <= Math.min(maxZ, cz + 165); z++) {
-                Column c = t.sample(x, z);
-                if (c.sea || c.hasWater() || c.beach) continue;
-                put(out, x, c.surface + 1, z, Math.floorMod(z + k * 17, 11) == 0
-                        ? "minecraft:mossy_cobblestone" : "minecraft:cobblestone", minX, minZ, maxX, maxZ);
+        // Duas ruas costeiras sinuosas e becos curtos substituem a grade ortogonal.
+        curvedStreet(t,cx-158,cz-24,cx+158,cz-24,true,13,minX,minZ,maxX,maxZ,out);
+        curvedStreet(t,cx-18,cz-158,cx-18,cz+158,false,11,minX,minZ,maxX,maxZ,out);
+        curvedStreet(t,cx-18,cz-24,cx-112,cz+112,true,8,minX,minZ,maxX,maxZ,out);
+        curvedStreet(t,cx-18,cz-24,cx+118,cz+104,true,9,minX,minZ,maxX,maxZ,out);
+    }
+
+    private static void curvedStreet(VerdenTerrain t,int x0,int z0,int x1,int z1,boolean horizontal,
+                                     double bend,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
+        int steps=Math.max(Math.abs(x1-x0),Math.abs(z1-z0));
+        for(int i=0;i<=steps;i++) {
+            double u=i/(double)Math.max(1,steps);
+            double curve=Math.sin(u*Math.PI*2.0)*bend+Math.sin(u*Math.PI*4.0)*bend*0.16;
+            int x=(int)Math.round(x0+(x1-x0)*u+(horizontal?0:curve));
+            int z=(int)Math.round(z0+(z1-z0)*u+(horizontal?curve:0));
+            for(int w=-1;w<=1;w++) {
+                int px=x+(horizontal?0:w),pz=z+(horizontal?w:0);
+                Column c=t.sample(px,pz);
+                if(c.sea||c.hasWater()||c.beach) continue;
+                String block=Math.floorMod(mix(px,pz),13)==0?"minecraft:mossy_cobblestone":"minecraft:cobblestone";
+                put(out,px,c.surface+1,pz,block,minX,minZ,maxX,maxZ);
             }
         }
     }
