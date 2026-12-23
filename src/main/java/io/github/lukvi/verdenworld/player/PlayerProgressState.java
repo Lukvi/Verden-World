@@ -166,8 +166,7 @@ public final class PlayerProgressState extends PersistentState {
             int excess = marketStocks.size() - MarketStockPolicy.MAX_ENTRIES;
             if (excess > 0) {
                 List<String> oldest = marketStocks.keySet().stream()
-                        .sorted(Comparator.comparingLong(MarketStockPolicy::savedDay)
-                                .thenComparing(String::compareTo))
+                        .sorted(MarketStockPolicy::compareAge)
                         .limit(excess).toList();
                 oldest.forEach(marketStocks::remove);
             }
