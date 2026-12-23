@@ -153,6 +153,6 @@ A progressão cotidiana reconhece várias ações, sem exigir profissão escolhi
 - Blocos marcados como mineráveis por picareta desenvolvem **Mineração** (+2 XP).
 - Folhas e flores coletadas desenvolvem **Coleta** (+1 XP).
 - Alimentar animais com um item válido de reprodução/desenvolvimento, quando não estão em período de reprodução, desenvolve **Cuidado de animais** (+3 XP).
-- O primeiro encontro com um aldeão vanilla registra o contato e concede **Socialização** (+8 XP); reencontros em dias diferentes atualizam o vínculo, sem repetir a recompensa de primeiro contato.
+- O primeiro encontro com um aldeão (incluindo os residentes de Verden, que usam a IA de aldeão) registra o contato e concede **Socialização** (+8 XP). Um novo dia de convivência concede +2 XP, enquanto interações repetidas no mesmo dia não repetem a recompensa.
 
 Os valores são adaptações de gameplay. A exploração permanece em serviço separado: a primeira visita a cada célula de 64×64 blocos concede 3 XP e é persistida.
