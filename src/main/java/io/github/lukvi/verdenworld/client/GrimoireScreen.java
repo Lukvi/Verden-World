@@ -1,0 +1,159 @@
+package io.github.lukvi.verdenworld.client;
+
+import io.github.lukvi.verdenworld.VerdenWorldMod;
+import io.github.lukvi.verdenworld.core.RpgCanon;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.text.Text;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/** Códice portátil de consulta: exibe fielmente habilidades registradas no Tomo. */
+public final class GrimoireScreen extends Screen {
+    private static final int PANEL_W = 390;
+    private static final int PANEL_H = 286;
+    private final RpgCanon canon = VerdenWorldMod.rpgCanon();
+    private final List<RpgCanon.CharacterClass> classes = new ArrayList<>(canon.classes().values());
+    private int classIndex;
+    private int subclassIndex;
+    private int abilityIndex;
+    private int left;
+    private int top;
+
+    public GrimoireScreen() {
+        super(Text.translatable("item.verden_world.grimoire"));
+    }
+
+    @Override
+    protected void init() {
+        left = (width - PANEL_W) / 2;
+        top = (height - PANEL_H) / 2;
+    }
+
+    @Override
+    public void render(DrawContext context, int mouseX, int mouseY, float delta) {
+        context.fill(0, 0, width, height, 0xA8000000);
+        context.fill(left - 3, top - 3, left + PANEL_W + 3, top + PANEL_H + 3, 0xFF17130F);
+        context.fill(left, top, left + PANEL_W, top + PANEL_H, 0xFF30271F);
+        context.fill(left + 2, top + 2, left + PANEL_W - 2, top + 32, 0xFF59432D);
+        context.drawTextWithShadow(textRenderer, Text.literal("GRIMÓRIO DE VERDEN"),
+                left + 14, top + 11, 0xFFFFD88A);
+        context.drawTextWithShadow(textRenderer, Text.literal("Compêndio de consulta · registros do Tomo"),
+                left + 16, top + 43, 0xFFD8C9A8);
+
+        RpgCanon.CharacterClass characterClass = classes.get(Math.floorMod(classIndex, classes.size()));
+        List<RpgCanon.Subclass> subclasses = new ArrayList<>(characterClass.subclasses().values());
+        if (subclasses.isEmpty()) {
+            context.drawTextWithShadow(textRenderer, Text.literal("Nenhuma subclasse registrada."),
+                    left + 18, top + 90, 0xFFE5DDCC);
+            return;
+        }
+        subclassIndex = Math.floorMod(subclassIndex, subclasses.size());
+        RpgCanon.Subclass subclass = subclasses.get(subclassIndex);
+        List<RpgCanon.Ability> abilities = subclass.abilities();
+        abilityIndex = abilities.isEmpty() ? 0 : Math.floorMod(abilityIndex, abilities.size());
+
+        drawSelector(context, "CAMINHO", characterClass.name() + " · CAC " + characterClass.cac(),
+                top + 72);
+        drawSelector(context, "TRILHA", subclass.name(), top + 104);
+
+        drawWrapped(context, characterClass.summary(), left + 18, top + 137, PANEL_W - 36, 2, 10, 0xFFBFB39C);
+        context.fill(left + 14, top + 163, left + PANEL_W - 14, top + 164, 0xFF756044);
+
+        context.drawTextWithShadow(textRenderer,
+                Text.literal("HABILIDADE " + (abilities.isEmpty() ? "0/0" : (abilityIndex + 1) + "/" + abilities.size())),
+                left + 18, top + 176, 0xFFFFD98E);
+        context.drawTextWithShadow(textRenderer, Text.literal("‹"), left + PANEL_W - 78, top + 176, 0xFFFFD98E);
+        context.drawTextWithShadow(textRenderer, Text.literal("›"), left + PANEL_W - 28, top + 176, 0xFFFFD98E);
+
+        if (abilities.isEmpty()) {
+            context.drawTextWithShadow(textRenderer, Text.literal("Nenhuma habilidade listada para esta trilha."),
+                    left + 18, top + 196, 0xFFE5DDCC);
+        } else {
+            RpgCanon.Ability ability = abilities.get(abilityIndex);
+            context.drawTextWithShadow(textRenderer, Text.literal(ability.name()),
+                    left + 18, top + 196, 0xFFF0E5CE);
+            drawWrapped(context, ability.description(), left + 18, top + 211, PANEL_W - 36, 4, 11, 0xFFE5DDCC);
+        }
+
+        context.fill(left + 14, top + 263, left + PANEL_W - 14, top + 264, 0xFF756044);
+        context.drawTextWithShadow(textRenderer, Text.literal("Consulta somente leitura · não concede habilidades."),
+                left + 18, top + 271, 0xFFBFB39C);
+    }
+
+    private void drawSelector(DrawContext context, String label, String value, int y) {
+        context.drawTextWithShadow(textRenderer, Text.literal(label), left + 18, y, 0xFFBFB39C);
+        context.drawTextWithShadow(textRenderer, Text.literal("‹"), left + 111, y, 0xFFFFD98E);
+        context.drawTextWithShadow(textRenderer,
+                Text.literal(textRenderer.trimToWidth(value, PANEL_W - 165)),
+                left + 128, y, 0xFFF0E5CE);
+        context.drawTextWithShadow(textRenderer, Text.literal("›"), left + PANEL_W - 27, y, 0xFFFFD98E);
+    }
+
+    private void drawWrapped(DrawContext context, String value, int x, int y, int maxWidth,
+                             int maxLines, int lineHeight, int color) {
+        if (value == null || value.isBlank()) return;
+        List<String> lines = new ArrayList<>();
+        StringBuilder line = new StringBuilder();
+        for (String word : value.trim().replaceAll("\\s+", " ").split(" ")) {
+            String candidate = line.isEmpty() ? word : line + " " + word;
+            if (textRenderer.getWidth(candidate) <= maxWidth) {
+                line.setLength(0);
+                line.append(candidate);
+                continue;
+            }
+            if (!line.isEmpty()) {
+                lines.add(line.toString());
+                line.setLength(0);
+            }
+            String remaining = word;
+            while (!remaining.isEmpty() && textRenderer.getWidth(remaining) > maxWidth) {
+                String part = textRenderer.trimToWidth(remaining, maxWidth);
+                if (part.isEmpty()) break;
+                lines.add(part);
+                remaining = remaining.substring(part.length());
+                if (lines.size() >= maxLines) break;
+            }
+            if (lines.size() >= maxLines) break;
+            line.append(remaining);
+        }
+        if (lines.size() < maxLines && !line.isEmpty()) lines.add(line.toString());
+        boolean clipped = lines.size() > maxLines;
+        if (clipped) lines = new ArrayList<>(lines.subList(0, maxLines));
+        for (int i = 0; i < lines.size(); i++)
+            context.drawTextWithShadow(textRenderer, Text.literal(lines.get(i)), x, y + i * lineHeight, color);
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (button != 0) return super.mouseClicked(mouseX, mouseY, button);
+        int x = (int) mouseX - left;
+        int y = (int) mouseY - top;
+        if (x < 0 || x > PANEL_W || y < 0 || y > PANEL_H) return super.mouseClicked(mouseX, mouseY, button);
+        if (y >= 64 && y <= 88) {
+            classIndex = Math.floorMod(classIndex + (x < 120 ? -1 : 1), classes.size());
+            subclassIndex = 0;
+            abilityIndex = 0;
+            return true;
+        }
+        if (y >= 96 && y <= 120) {
+            List<RpgCanon.Subclass> subclasses = new ArrayList<>(classes.get(classIndex).subclasses().values());
+            if (!subclasses.isEmpty()) subclassIndex = Math.floorMod(subclassIndex + (x < 120 ? -1 : 1), subclasses.size());
+            abilityIndex = 0;
+            return true;
+        }
+        if (y >= 168 && y <= 190 && x >= PANEL_W - 92) {
+            List<RpgCanon.Subclass> subclasses = new ArrayList<>(classes.get(classIndex).subclasses().values());
+            if (!subclasses.isEmpty()) {
+                int count = subclasses.get(subclassIndex).abilities().size();
+                if (count > 0) abilityIndex = Math.floorMod(abilityIndex + (x < PANEL_W - 52 ? -1 : 1), count);
+            }
+            return true;
+        }
+        return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    @Override
+    public boolean shouldPause() { return false; }
+}
