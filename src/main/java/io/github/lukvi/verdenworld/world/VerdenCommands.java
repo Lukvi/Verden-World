@@ -98,9 +98,8 @@ public final class VerdenCommands {
         data.append(';').append(date.dayOfWorld()).append(';').append(player.hasPermissionLevel(2));
         var activeLocalEvents = saved.worldEvents().activeOn(date.dayOfWorld(), nearest.region.toLowerCase(java.util.Locale.ROOT));
         var marketQuotes = RegionalMarket.snapshot(nearest.region, date.dayOfWorld(), activeLocalEvents).stream()
-                .map(quote -> new MarketQuote(quote.itemId(), quote.label(),
-                        RegionalMarket.withStock(quote,
-                        saved.marketStock(nearest.region, quote.itemId(), date.dayOfWorld(), quote.stock())).priceEmeralds())).toList();
+                .map(quote -> RegionalMarket.withStock(quote,
+                        saved.marketStock(nearest.region, quote.itemId(), date.dayOfWorld(), quote.stock()))).toList();
         data.append(';').append(RegionalMarket.serialize(marketQuotes));
         data.append(';').append(CommunityRequestService.panelRegionalRequest(
                 saved, player.getUuid(), nearest.region, date.dayOfWorld()));
