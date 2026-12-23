@@ -151,7 +151,7 @@ public final class WildlifePopulationService {
     private static boolean isSafeAnimalFloor(ServerWorld world, BlockPos floor) {
         var state = world.getBlockState(floor);
         if (!state.isSolidBlock(world, floor)) return false;
-        return !state.isOf(Blocks.CACTUS) && !state.isOf(Blocks.MAGMA_BLOCK)
+        return !state.isOf(Blocks.FARMLAND) && !state.isOf(Blocks.CACTUS) && !state.isOf(Blocks.MAGMA_BLOCK)
                 && !state.isOf(Blocks.CAMPFIRE) && !state.isOf(Blocks.SOUL_CAMPFIRE)
                 && !state.isOf(Blocks.FIRE) && !state.isOf(Blocks.SOUL_FIRE)
                 && !state.isOf(Blocks.WITHER_ROSE);
