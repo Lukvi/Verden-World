@@ -10,3 +10,5 @@ As rotinas noturnas dos residentes nomeados de Flerin já procuram camas reais p
 - Se não houver cama utilizável por perto, o habitante mantém o comportamento anterior e descansa onde está. Nenhuma cama ou casa é criada automaticamente.
 
 Os horários, os raios de busca e a escolha de cama são adaptações de gameplay, não afirmações sobre costumes ou moradias canônicas dos livros.
+
+- As transições de trabalho, convivência e deslocamento dos figurantes recebem uma variação determinística de até 45 minutos por identidade. A janela de descanso e a resposta a clima/eventos permanecem prioritárias, evitando que grupos inteiros do mesmo perfil mudem de atividade simultaneamente.

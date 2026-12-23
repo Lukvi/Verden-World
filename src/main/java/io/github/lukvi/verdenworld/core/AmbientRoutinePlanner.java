@@ -12,6 +12,17 @@ public final class AmbientRoutinePlanner {
 
     public static Plan plan(String profileId, int minuteOfDay,
                             boolean adverseWeather, boolean communityEvent) {
+        return plan(profileId, minuteOfDay, adverseWeather, communityEvent, 0);
+    }
+
+    /** Deriva variação individual determinística sem alterar a janela de descanso. */
+    public static int scheduleOffsetMinutes(int identityHash) {
+        return Math.floorMod(identityHash, 91) - 45;
+    }
+
+    public static Plan plan(String profileId, int minuteOfDay,
+                            boolean adverseWeather, boolean communityEvent,
+                            int scheduleOffsetMinutes) {
         int minute = Math.floorMod(minuteOfDay, DailyRoutine.MINUTES_PER_DAY);
         // Clima adverso e descanso noturno prevalecem sobre eventos sociais.
         // A agenda comunitária reúne moradores durante o período ativo do dia.
@@ -22,28 +33,28 @@ public final class AmbientRoutinePlanner {
 
         String profile = profileId == null ? "" : profileId;
         if ("traveler".equals(profile)) {
-            int direction = minute < 840 ? 1 : -1;
+            int direction = activeMinute < 840 ? 1 : -1;
             return new Plan(DailyRoutine.Activity.TRAVEL, direction * 48, -28, false, 0.72);
         }
         return switch (profile) {
-            case "local_brief" -> minute < 720
+            case "local_brief" -> activeMinute < 720
                     ? new Plan(DailyRoutine.Activity.WORK, 22, -22, false, 0.60)
-                    : minute < 960
+                    : activeMinute < 960
                     ? new Plan(DailyRoutine.Activity.REST, -14, -24, false, 0.58)
                     : new Plan(DailyRoutine.Activity.SOCIAL, 8, 14, false, 0.60);
-            case "local_curious" -> minute < 540
+            case "local_curious" -> activeMinute < 540
                     ? new Plan(DailyRoutine.Activity.TRAVEL, 36, -32, false, 0.68)
-                    : minute < 840
+                    : activeMinute < 840
                     ? new Plan(DailyRoutine.Activity.SOCIAL, 8, 14, false, 0.64)
                     : new Plan(DailyRoutine.Activity.SHOPPING, -24, 18, false, 0.60);
-            case "local_cautious" -> minute < 720
+            case "local_cautious" -> activeMinute < 720
                     ? new Plan(DailyRoutine.Activity.WORK, -26, -18, false, 0.58)
-                    : minute < 900
+                    : activeMinute < 900
                     ? new Plan(DailyRoutine.Activity.SHOPPING, -24, 18, false, 0.58)
                     : new Plan(DailyRoutine.Activity.SOCIAL, 8, 14, false, 0.58);
-            default -> minute < 660
+            default -> activeMinute < 660
                     ? new Plan(DailyRoutine.Activity.WORK, 26, -18, false, 0.62)
-                    : minute < 900
+                    : activeMinute < 900
                     ? new Plan(DailyRoutine.Activity.SOCIAL, 8, 14, false, 0.62)
                     : new Plan(DailyRoutine.Activity.SHOPPING, -24, 18, false, 0.62);
         };

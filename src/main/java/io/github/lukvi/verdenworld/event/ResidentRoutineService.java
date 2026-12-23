@@ -244,9 +244,12 @@ public final class ResidentRoutineService {
                     area, ResidentRoutineService::usesAmbientRoutine)) {
                 int spreadX = Math.floorMod(resident.getUuid().hashCode(), 17) - 8;
                 int spreadZ = Math.floorMod(resident.getUuid().hashCode() >>> 4, 17) - 8;
+                int scheduleOffset = io.github.lukvi.verdenworld.core.AmbientRoutinePlanner
+                        .scheduleOffsetMinutes(resident.getUuid().hashCode());
                 var plan = io.github.lukvi.verdenworld.core.AmbientRoutinePlanner.plan(
                         resident.getProfileId(), minuteOfDay,
-                        world.isThundering() || world.isRaining() || weatherEvent, communityEvent);
+                        world.isThundering() || world.isRaining() || weatherEvent,
+                        communityEvent, scheduleOffset);
                 DailyRoutine.Activity activity = plan.activity();
 
                 if (plan.remainInPlace()) {
