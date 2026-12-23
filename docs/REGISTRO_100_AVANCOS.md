@@ -175,3 +175,6 @@ Este registro contabiliza entregas funcionais, recursos, integrações e verific
 136. A compatibilidade de assentos permanece opcional em runtime: falhas de reflexão/API são isoladas e não interrompem as rotinas gerais dos habitantes.
 
 135. Residentes podem sentar em móveis do Immersive Furniture usando a pose SITTING definida pelo próprio móvel e a entidade SittingEntity oficial; offsets, ocupação, chunks carregados e desmontagem por mudança de rotina são tratados pela compatibilidade de runtime.
+
+137. Encontros de estrada agora tentam o próximo ponto candidato quando o spawn do viajante falha; a entidade não inserida é descartada, e somente um spawn confirmado encerra a busca.
+138. A suíte de regressão valida a recuperação de falhas no spawn de viajantes e mantém verificações de ciclo de vida de assentos Immersive Furniture em um bloco Python corretamente delimitado.
