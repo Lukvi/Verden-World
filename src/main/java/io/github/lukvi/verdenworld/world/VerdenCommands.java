@@ -10,6 +10,7 @@ import io.github.lukvi.verdenworld.core.VerdenCalendar;
 import io.github.lukvi.verdenworld.core.VerdenTerrain;
 import io.github.lukvi.verdenworld.core.WorldEvent;
 import io.github.lukvi.verdenworld.core.RegionalMarket;
+import io.github.lukvi.verdenworld.core.RegionalReputationPolicy;
 import io.github.lukvi.verdenworld.core.MarketQuote;
 import io.github.lukvi.verdenworld.event.CommunityRequestService;
 import io.github.lukvi.verdenworld.network.VerdenPanelPayload;
@@ -123,12 +124,18 @@ public final class VerdenCommands {
         }
         data.append(';').append(date.dayOfWorld()).append(';').append(player.hasPermissionLevel(2));
         var activeLocalEvents = saved.worldEvents().activeOn(date.dayOfWorld(), nearest.region.toLowerCase(java.util.Locale.ROOT));
+        int regionalReputation = saved.regionalReputation(player.getUuid(), nearest.region);
         var marketQuotes = RegionalMarket.snapshot(nearest.region, date.dayOfWorld(), activeLocalEvents).stream()
-                .map(quote -> RegionalMarket.withStock(quote,
-                        saved.marketStock(nearest.region, quote.itemId(), date.dayOfWorld(), quote.stock()))).toList();
+                .map(quote -> {
+                    MarketQuote stocked = RegionalMarket.withStock(quote,
+                            saved.marketStock(nearest.region, quote.itemId(), date.dayOfWorld(), quote.stock()));
+                    return new MarketQuote(stocked.itemId(), stocked.label(), stocked.stock(),
+                            RegionalReputationPolicy.purchasePrice(stocked.priceMonters(), regionalReputation));
+                }).toList();
         data.append(';').append(RegionalMarket.serialize(marketQuotes));
         data.append(';').append(CommunityRequestService.panelRegionalRequest(
                 saved, player.getUuid(), nearest.region, date.dayOfWorld()));
+        data.append(';').append(regionalReputation);
         ServerPlayNetworking.send(player, new VerdenPanelPayload(data.toString(),
                 Math.max(0, Math.min(6, initialTab))));
     }
