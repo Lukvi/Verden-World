@@ -356,7 +356,11 @@ public final class VerdenResidentEntity extends VillagerEntity {
         lastWorkshopProductionTick = nbt.contains("verden_last_workshop_production")
                 ? nbt.getLong("verden_last_workshop_production") : Long.MIN_VALUE;
         travelerDepartureTick = nbt.contains("verden_traveler_departure")
-                ? nbt.getLong("verden_traveler_departure") : Long.MAX_VALUE;
+                ? nbt.getLong("verden_traveler_departure")
+                : ResidentProfile.TRAVELER.id().equals(getProfileId())
+                        ? TravelerDeparturePolicy.departureTick(getWorld().getTime(),
+                                TravelerDeparturePolicy.DEFAULT_LIFETIME_TICKS)
+                        : Long.MAX_VALUE;
         homeAnchor = nbt.contains("verden_home_x") && nbt.contains("verden_home_y")
                 && nbt.contains("verden_home_z")
                 ? new BlockPos(nbt.getInt("verden_home_x"), nbt.getInt("verden_home_y"),

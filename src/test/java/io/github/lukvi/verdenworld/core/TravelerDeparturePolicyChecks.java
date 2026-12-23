@@ -28,7 +28,4 @@ public final class TravelerDeparturePolicyChecks {
     private static void require(boolean condition, String message) {
         if (!condition) throw new AssertionError(message);
     }
-    private static void require(boolean condition, String message, Object... ignored) {
-        if (!condition) throw new AssertionError(message);
-    }
 }

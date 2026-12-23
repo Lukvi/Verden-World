@@ -5,6 +5,8 @@ package io.github.lukvi.verdenworld.core;
  * Regra de gameplay; não estabelece rotas ou costumes canônicos.
  */
 public final class TravelerDeparturePolicy {
+    public static final long DEFAULT_LIFETIME_TICKS = 48_000L;
+
     private TravelerDeparturePolicy() { }
 
     public static long departureTick(long now, long lifetimeTicks) {
