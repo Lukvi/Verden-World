@@ -133,3 +133,10 @@ A lamparina de pó de fada também recebeu uma receita de fabricação de gamepl
 O **Ensopado de viagem** agora possui três receitas alternativas de bancada: carne bovina cozida, frango cozido ou coelho cozido, sempre combinados com tigela, cenoura e batata. As variações produzem o mesmo item; são opções de conveniência culinária, não pratos ou receitas atribuídos aos livros. O caderno de cozinha do painel /verden apresenta os ingredientes e informa que o ensopado também pode ser negociado no mercado regional.
 
 O painel regional agora exibe as cinco mercadorias cadastradas, incluindo o ensopado, com ações de compra e venda correspondentes. Antes, a quinta cotação existia no serviço, mas ficava fora da lista visível; a interface agora permite acessá-la. Preços, estoque e receitas continuam sendo sistemas de gameplay.
+
+
+## Integração de economia com habilidades
+
+Aprender habilidades já implementadas no sistema de Aura agora custa Mønters, a moeda de Verden. O servidor verifica e remove o item `verden_world:monter`; esmeraldas vanilla não são aceitas como substitutas. Os valores de aprendizagem são adaptações de gameplay e não preços ou regras monetárias descritos nos livros.
+
+Ajudar um morador ferido com alimento também fortalece o vínculo com aquele personagem e concede experiência de Social uma vez por dia por morador. Essa progressão é uma mecânica de convivência, não uma relação canônica estabelecida pelos livros.
