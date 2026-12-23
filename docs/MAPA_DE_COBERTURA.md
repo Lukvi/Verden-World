@@ -281,7 +281,7 @@ Ações comuns agora alimentam as habilidades correspondentes: culturas maduras 
 
 ## Expansão de objetos, cozinha e comércio
 
-O caixote de madeira decorativo foi adicionado como bloco colocável, com receita usando tábuas de qualquer madeira. Ele é decorativo e não possui inventário. O ensopado de viagem recebeu dez variações de receita, incluindo porco, carneiro, bacalhau, salmão, peixe tropical e duas combinações de legumes, ampliando a cozinha sem atribuir essas receitas aos livros. O mercado regional passou de cinco para oito mercadorias e ganhou paginação no painel para manter todas as opções acessíveis sem comprimir a interface.
+O caixote de madeira decorativo foi adicionado como bloco colocável, com receita usando tábuas de qualquer madeira. Ele é decorativo e não possui inventário. O ensopado de viagem recebeu dez variações de receita, incluindo porco, carneiro, bacalhau, salmão, peixe tropical e duas combinações de legumes, ampliando a cozinha sem atribuir essas receitas aos livros. O mercado regional passou de cinco para nove mercadorias e ganhou paginação no painel para manter todas as opções acessíveis sem comprimir a interface.
 
 
 ## Expansão transversal — construção, economia e sociedade
