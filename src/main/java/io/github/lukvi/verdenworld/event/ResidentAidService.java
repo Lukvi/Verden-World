@@ -1,6 +1,9 @@
 package io.github.lukvi.verdenworld.event;
 
 import io.github.lukvi.verdenworld.entity.VerdenResidentEntity;
+import io.github.lukvi.verdenworld.core.PlayerProgress;
+import io.github.lukvi.verdenworld.core.VerdenCalendar;
+import io.github.lukvi.verdenworld.player.PlayerProgressState;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -42,6 +45,17 @@ public final class ResidentAidService {
 
         resident.heal(healing);
         if (!player.getAbilities().creativeMode) offered.decrement(1);
+
+        // Ajudar também é uma interação social: fortalece o vínculo uma vez por dia
+        // e concede XP social sem permitir farm repetido alimentando o mesmo NPC.
+        PlayerProgressState progress = PlayerProgressState.get(player.getServerWorld());
+        long day = VerdenCalendar.atWorldTicks(player.getServerWorld().getTime()).dayOfWorld();
+        PlayerProgressState.VillagerBond previous =
+                progress.villagerBond(player.getUuid(), resident.getUuid());
+        boolean dailySocialReward = previous == null || day > previous.lastInteractionDay();
+        progress.interactWithVillager(player.getUuid(), resident.getUuid(),
+                resident.getResidentProfile().displayName(), day);
+        if (dailySocialReward) progress.earn(player.getUuid(), PlayerProgress.Skill.SOCIAL, 2);
 
         player.sendMessage(Text.literal(resident.getResidentProfile().displayName()
                 + ": Obrigado por compartilhar sua comida. Isso ajudou bastante.")
