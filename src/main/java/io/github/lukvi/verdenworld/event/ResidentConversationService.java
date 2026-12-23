@@ -31,6 +31,12 @@ public final class ResidentConversationService {
         int affinity = bond == null ? 0 : bond.affinity();
         String line = affinity >= 3 ? profile.familiarGreeting() : profile.firstGreeting();
         player.sendMessage(Text.literal(profile.displayName() + ": " + line), false);
+        String observation = localObservation(player.getServerWorld().isThundering(),
+                player.getServerWorld().isRaining(),
+                player.getServerWorld().getTimeOfDay());
+        if (!observation.isEmpty()) {
+            player.sendMessage(Text.literal(profile.displayName() + ": " + observation), false);
+        }
         if (resident.getMaxHealth() - resident.getHealth() >= 4.0F) {
             player.sendMessage(Text.literal(profile.displayName()
                     + ": Levei um ferimento. Se tiver um pouco de pão, ajudaria a recuperar minhas forças."), false);
@@ -45,5 +51,22 @@ public final class ResidentConversationService {
                     : "Chegou notícia por " + news.carrier() + ": " + news.event().title() + ".";
             player.sendMessage(Text.literal(profile.displayName() + ": " + rumor), false);
         }
+
+    /**
+     * Comentários contextuais são variações de gameplay: não afirmam clima,
+     * costumes ou acontecimentos fixos do cânone.
+     */
+    private static String localObservation(boolean thunder, boolean rain, long timeOfDay) {
+        if (thunder) return "Esse temporal está forte. Melhor procurar abrigo.";
+        if (rain) return "A chuva chegou. Espero que não atrapalhe seus planos.";
+        long hour = Math.floorMod(timeOfDay, 24000L);
+        if (hour >= 13000L && hour < 23000L) {
+            return "A noite está tranquila por aqui. Tenha cuidado ao seguir viagem.";
+        }
+        if (hour >= 6000L && hour < 12000L) {
+            return "O dia está bonito. É uma boa hora para cuidar das tarefas.";
+        }
+        return "";
+    }
     }
 }
