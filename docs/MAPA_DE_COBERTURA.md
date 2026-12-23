@@ -234,3 +234,8 @@ As cinco bancas do mercado de Jord agora têm conjuntos distintos de mobiliário
 Nagdaar agora pode receber dois patrulheiros genéricos junto ao portão, com equipamento visual simples e uma ronda curta entre pontos próximos da entrada. A existência de patrulhas na cidade tem base textual; o número de figurantes, a aparência do equipamento, os pontos e o ritmo da ronda são adaptações de gameplay. Eles não são personagens nomeados e não estabelecem patente, uniforme oficial, lei ou organização militar além do que as fontes descrevem.
 
 Como as demais entidades e estruturas, os patrulheiros surgem gradualmente quando a área está próxima e carregada; construções e conteúdo gerado não aparecem retroativamente em chunks antigos.
+
+
+## Conteúdo específico dos livros — primeira leva de itens
+
+Foram registrados no inventário quatro objetos nomeados/identificados nas referências narrativas: Lumina, A Virtuosa, cilindro de pressão de Dan e dardo explosivo de Dan. Lumina e A Virtuosa são itens de espada utilizáveis, com atributos vanilla adaptados apenas para o combate básico; as técnicas Vindheed e Runa da Fúria continuam separadas e não são ativadas automaticamente. Os dois dispositivos de Dan são itens de inventário sem efeito funcional nesta etapa. Todos ficam sem receita e sem distribuição inicial, preservando seu caráter associado a personagens específicos. Os modelos usam texturas vanilla provisórias.
