@@ -43,6 +43,9 @@ public final class StructurePreview {
         return 0x9a8c79;
     }
     private static void structures(VerdenTerrain t,int minX,int minZ,int maxX,int maxZ,Trees.Sink sink) {
+        RoadNetworkStructures.render(t,minX,minZ,maxX,maxZ,sink);
+        NorthernLandmarksStructures.render(t,minX,minZ,maxX,maxZ,sink);
+        IntersectionStructures.render(t,minX,minZ,maxX,maxZ,sink);
         MontainezzStructures.render(t,minX,minZ,maxX,maxZ,sink);
         VerooghStructures.render(t,minX,minZ,maxX,maxZ,sink);
         FlerinStructures.render(t,minX,minZ,maxX,maxZ,sink);
@@ -54,14 +57,12 @@ public final class StructurePreview {
         HyjnottirStructures.render(t,minX,minZ,maxX,maxZ,sink);
         HjamStructures.render(t,minX,minZ,maxX,maxZ,sink);
         HejuryStructures.render(t,minX,minZ,maxX,maxZ,sink);
-        NorthernLandmarksStructures.render(t,minX,minZ,maxX,maxZ,sink);
-        IntersectionStructures.render(t,minX,minZ,maxX,maxZ,sink);
-        RoadNetworkStructures.render(t,minX,minZ,maxX,maxZ,sink);
     }
     private static long voxelKey(int x,int y,int z) {
         return (((long)x & 0x3ffffffL) << 38) | (((long)y & 0xfffL) << 26) | ((long)z & 0x3ffffffL);
     }
     private static void addVoxel(Map<Long,Cell> tops,Set<Long> occupied,int x,int y,int z,String block) {
+        if ("minecraft:air".equals(block)) return;
         long key=voxelKey(x,y,z);
         if(!occupied.add(key)) return; // replica a regra de não sobrescrever blocos já gerados
         long column=(((long)x)<<32)^(z&0xffffffffL);
