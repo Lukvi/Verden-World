@@ -740,7 +740,13 @@ PY
 
 
 # Immersive Furniture fornece poses de assento configuradas nos próprios móveis.
-python3 - <<'PY'
+python3 - <<'# A montagem deve respeitar ocupação e limpar a entidade se o residente não conseguir montar.
+assert 'sittingEntityClass.isInstance(entity) && entity.hasPassengers()' in compat, "assentos ocupados devem ser ignorados"
+assert 'if (!world.spawnEntity(seat)) continue;' in compat, "entidade de assento precisa ser criada antes da montagem"
+assert 'if (resident.startRiding(seat, true)) return true;' in compat, "residente deve montar na entidade oficial"
+assert 'seat.discard();' in compat, "assento órfão deve ser removido se a montagem falhar"
+assert 'catch (ReflectiveOperationException | RuntimeException | LinkageError exception)' in compat, "falha de API parceira não pode derrubar o ciclo"
+PY'
 from pathlib import Path
 compat = Path("src/main/java/io/github/lukvi/verdenworld/compat/ImmersiveFurnitureSeatCompat.java").read_text(encoding="utf-8")
 resident = Path("src/main/java/io/github/lukvi/verdenworld/entity/VerdenResidentEntity.java").read_text(encoding="utf-8")
