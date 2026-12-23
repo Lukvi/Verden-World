@@ -13,7 +13,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.block.BlockState;
+import net.minecraft.command.argument.BlockArgumentParser;
 import net.minecraft.block.Blocks;
 import net.minecraft.registry.Registries;
 import net.minecraft.util.Identifier;
@@ -58,7 +60,17 @@ public class VerdenChunkGenerator extends ChunkGenerator {
 
     private BlockState state(String id) {
         return states.computeIfAbsent(id, k -> {
-            BlockState block = Registries.BLOCK.get(Identifier.of(k)).getDefaultState();
+            BlockState block;
+            if (k.indexOf('[') >= 0) {
+                // Estruturas podem declarar propriedades (orientação, lanternas suspensas etc.).
+                try {
+                    block = BlockArgumentParser.block(Registries.BLOCK.getReadOnlyWrapper(), k, false).blockState();
+                } catch (CommandSyntaxException e) {
+                    throw new IllegalStateException("Bloco inválido no worldgen: " + k, e);
+                }
+            } else {
+                block = Registries.BLOCK.get(Identifier.of(k)).getDefaultState();
+            }
             // Folhagens de estruturas e jardins também precisam ser persistentes no worldgen.
             return block.contains(net.minecraft.block.LeavesBlock.PERSISTENT)
                     ? block.with(net.minecraft.block.LeavesBlock.PERSISTENT, true) : block;
