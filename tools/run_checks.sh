@@ -78,7 +78,7 @@ for animation in animation_data.values():
     for bone_name in animation.get("bones", {}):
         assert bone_name in bone_names, f"animação referencia osso inexistente: {bone_name}"
 png_header = texture_path.read_bytes()[:24]
-assert png_header[:8] == b"\\x89PNG\\r\\n\\x1a\\n", "textura de Lys não é PNG"
+assert png_header[:8] == bytes([137, 80, 78, 71, 13, 10, 26, 10]), "textura de Lys não é PNG"
 texture_width = int.from_bytes(png_header[16:20], "big")
 texture_height = int.from_bytes(png_header[20:24], "big")
 assert (texture_width, texture_height) == (128, 128), "atlas de Lys deve permanecer em 128x128"
