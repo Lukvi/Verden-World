@@ -116,6 +116,7 @@ public final class VerdenDashboardScreen extends Screen {
     private void renderProfessions(DrawContext context, int x, int y, int maxWidth) {
         context.drawTextWithShadow(textRenderer, Text.literal("Ofícios de Verden"), x, y, 0xE7D9B8);
         context.drawTextWithShadow(textRenderer, Text.literal("Aprenda trabalhando; ninguém começa com profissão."), x, y + 16, 0xAEB8AE);
+        JsonArray progress = data.has("professions") && data.get("professions").isJsonArray() ? data.getAsJsonArray("professions") : new JsonArray();
         String[][] professions = {
                 {"Lenhador", "Madeira, resina e fibras."},
                 {"Caçador", "Rastros e recursos animais."},
@@ -134,10 +135,15 @@ public final class VerdenDashboardScreen extends Screen {
             int row = i % 5;
             int px = x + column * (columnWidth + 16);
             int py = y + 48 + row * 48;
-            context.drawTextWithShadow(textRenderer, Text.literal(professions[i][0]), px, py, 0xFFFFFF);
+            JsonObject entry = i < progress.size() ? progress.get(i).getAsJsonObject() : new JsonObject();
+            int level = entry.has("level") ? entry.get("level").getAsInt() : 0;
+            long xp = entry.has("xp") ? entry.get("xp").getAsLong() : 0;
+            long next = entry.has("next") ? entry.get("next").getAsLong() : 20;
+            context.drawTextWithShadow(textRenderer, Text.literal(professions[i][0] + " · Nv. " + level), px, py, 0xFFFFFF);
             drawWrapped(context, professions[i][1], px, py + 13, columnWidth, 0xAEB8AE);
+            context.drawTextWithShadow(textRenderer, Text.literal(xp + " XP · próximo: " + next), px, py + 27, 0xD5C49C);
         }
-        drawWrapped(context, "Catálogo de ofícios do VerdenSite. Requisitos, receitas e bancadas serão conectados nas próximas etapas.", x, y + 300, maxWidth, 0xD5C49C);
+        drawWrapped(context, "Progresso atual: cortar madeira desenvolve Lenhador; minerar minérios desenvolve Minerador. Os demais ofícios aguardam suas atividades próprias.", x, y + 300, maxWidth, 0xD5C49C);
     }
 
     private void renderCharacter(DrawContext context, int x, int y, int maxWidth) {
