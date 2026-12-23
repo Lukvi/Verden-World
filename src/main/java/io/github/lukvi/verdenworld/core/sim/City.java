@@ -121,18 +121,61 @@ public final class City {
         out.set(mx + 1, y + 2, z2 + 1, "lantern[hanging=true]");
         out.set(x2 - 1, y + 3, z1 + 1, "lantern[hanging=true]");
     }
+    /** Praça de Akhen: piso em mosaico, fonte baixa e quatro tendas de comércio. */
     private void square(int x1, int z1, int x2, int z2, int y, Sink out) {
-        String[] cloth = {"red", "yellow", "blue", "orange"};
+        String[] tiles = {"smooth_sandstone", "orange_terracotta", "yellow_terracotta", "cyan_terracotta"};
+        int cx = (x1 + x2) / 2, cz = (z1 + z2) / 2;
         for (int x = x1; x <= x2; x++) for (int z = z1; z <= z2; z++) {
-            out.set(x, y, z, "smooth_sandstone");
-            for (int h = 1; h <= 4; h++) out.set(x, y + h, z, "air");
-            int sx = Math.floorMod(x - x1, 6), sz = Math.floorMod(z - z1, 6);
-            if (sx > 0 && sx < 5 && sz > 0 && sz < 4) {
-                out.set(x, y + 3, z, cloth[Math.floorMod((x - x1) / 6 + (z - z1) / 6, 4)] + "_wool");
-                if ((sx == 1 || sx == 4) && (sz == 1 || sz == 3)) { out.set(x, y + 1, z, "acacia_fence"); out.set(x, y + 2, z, "acacia_fence"); }
-                else if (sz == 2) out.set(x, y + 1, z, "barrel[facing=up]");
-            }
+            out.set(x, y, z, tiles[Math.floorMod((x - x1) / 3 + (z - z1) / 3, tiles.length)]);
+            for (int h = 1; h <= 5; h++) out.set(x, y + h, z, "air");
         }
+        for (int x = cx - 1; x <= cx + 1; x++) for (int z = cz - 1; z <= cz + 1; z++) {
+            out.set(x, y + 1, z, x == cx && z == cz ? "water" : "cut_sandstone");
+            if (x == cx || z == cz) out.set(x, y + 2, z, "smooth_sandstone_slab[type=top]");
+        }
+        String[] cloth = {"orange", "yellow", "red", "cyan"};
+        int[][] stalls = {{x1 + 1, z1 + 1}, {x2 - 3, z1 + 1}, {x1 + 1, z2 - 3}, {x2 - 3, z2 - 3}};
+        for (int i = 0; i < stalls.length; i++) {
+            int sx = stalls[i][0], sz = stalls[i][1];
+            for (int dx : new int[]{0, 3}) for (int dz : new int[]{0, 3}) {
+                out.set(sx + dx, y + 1, sz + dz, "acacia_fence");
+                out.set(sx + dx, y + 2, sz + dz, "acacia_fence");
+            }
+            for (int dx = 0; dx <= 3; dx++) for (int dz = 0; dz <= 3; dz++) out.set(sx + dx, y + 3, sz + dz, cloth[i] + "_wool");
+            out.set(sx + 1, y + 1, sz + 2, "barrel[facing=up]");
+            out.set(sx + 2, y + 1, sz + 2, "composter");
+            out.set(sx + 1, y + 4, sz + 1, "lantern[hanging=true]");
+        }
+    }
+
+    /** Lojas de Akhen: fachadas abertas, balcões, toldos e depósitos no piso superior. */
+    private void bazaar(int x1, int z1, int x2, int z2, int y, long seed, Sink out) {
+        int mid = (x1 + x2) / 2, top = y + 8;
+        for (int x = x1; x <= x2; x++) for (int z = z1; z <= z2; z++) {
+            for (int yy = y - 2; yy <= y; yy++) out.set(x, yy, z, "sandstone");
+            for (int yy = y + 1; yy <= top; yy++) {
+                boolean edge = x == x1 || x == x2 || z == z1 || z == z2;
+                boolean opening = z == z2 && yy <= y + 3 && ((x > x1 + 1 && x < mid - 1) || (x > mid + 1 && x < x2 - 1));
+                out.set(x, yy, z, edge && !opening ? (yy <= y + 3 ? "cut_sandstone" : "mud_bricks") : "air");
+            }
+            out.set(x, top + 1, z, "mud_bricks");
+        }
+        for (int x : new int[]{x1, mid, x2}) for (int yy = y + 1; yy <= y + 4; yy++) out.set(x, yy, z2, "cut_sandstone");
+        String[] awning = seed % 2 == 0 ? new String[]{"orange_wool", "yellow_wool"} : new String[]{"red_wool", "white_wool"};
+        for (int x = x1 + 1; x < x2; x++) for (int z = z2 + 1; z <= z2 + 3; z++) out.set(x, y + 4, z, awning[Math.floorMod(x - x1, awning.length)]);
+        for (int x : new int[]{x1 + 1, x2 - 1}) {
+            for (int yy = y + 1; yy <= y + 3; yy++) out.set(x, yy, z2 + 2, "acacia_fence");
+            out.set(x, y + 5, z2 + 2, "lantern[hanging=true]");
+            out.set(x, y + 1, z2 - 1, "barrel[facing=up]");
+            out.set(x, y + 1, z2 - 2, "composter");
+        }
+        for (int x : new int[]{x1 + 2, mid - 1, mid + 1, x2 - 2}) {
+            out.set(x, y + 6, z1, "orange_stained_glass_pane[east=true,west=true]");
+            out.set(x, y + 6, z1 - 1, "cyan_terracotta");
+        }
+        out.set(mid, y + 1, z2, "acacia_door[facing=north,half=lower]");
+        out.set(mid, y + 2, z2, "acacia_door[facing=north,half=upper]");
+        out.set(x1 + 1, top + 2, z1 + 1, "lantern[hanging=true]");
     }
     /** Muralha de 6 blocos de espessura em volta da cidade; portões ao norte, oeste e leste. */
     private void wall(int x, int z, Sink out) {
