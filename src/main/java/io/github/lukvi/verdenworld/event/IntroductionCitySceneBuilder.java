@@ -2,7 +2,6 @@ package io.github.lukvi.verdenworld.event;
 
 import io.github.lukvi.verdenworld.player.IntroductionProgressState;
 import net.minecraft.block.Block;
-import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -31,14 +30,14 @@ final class IntroductionCitySceneBuilder {
         player.velocityModified = true;
     }
     static void clear(ServerPlayerEntity player) { clear(player.getServerWorld(), base(player)); }
-    private static void put(ServerWorld w, BlockPos b, int x, int y, int z, BlockState s) {
-        w.setBlockState(b.add(x,y,z), s, Block.NOTIFY_ALL);
+    private static void put(ServerWorld w, BlockPos b, int x, int y, int z, Block s) {
+        w.setBlock(b.add(x,y,z), s, Block.NOTIFY_ALL);
     }
-    private static void fill(ServerWorld w, BlockPos b, int x1, int x2, int y, int z1, int z2, BlockState s) {
+    private static void fill(ServerWorld w, BlockPos b, int x1, int x2, int y, int z1, int z2, Block s) {
         for (int x=x1;x<=x2;x++) for (int z=z1;z<=z2;z++) put(w,b,x,y,z,s);
     }
     private static void building(ServerWorld w, BlockPos b, int x1, int x2, int z1, int z2,
-                                 int h, BlockState facade, BlockState glass) {
+                                 int h, Block facade, Block glass) {
         for (int y=1;y<=h;y++) {
             for(int x=x1;x<=x2;x++){ put(w,b,x,y,z1,facade); put(w,b,x,y,z2,facade); }
             for(int z=z1;z<=z2;z++){ put(w,b,x1,y,z,facade); put(w,b,x2,y,z,facade); }
@@ -101,6 +100,6 @@ final class IntroductionCitySceneBuilder {
     }
     private static void clear(ServerWorld w, BlockPos b) {
         for(int x=-27;x<=27;x++) for(int z=-26;z<=26;z++) for(int y=0;y<=22;y++)
-            w.setBlockState(b.add(x,y,z),Blocks.AIR.getDefaultState(),Block.NOTIFY_ALL);
+            w.setBlock(b.add(x,y,z),Blocks.AIR.getDefaultState(),Block.NOTIFY_ALL);
     }
 }
