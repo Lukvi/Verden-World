@@ -237,6 +237,19 @@ public final class Town {
             box(x, y + 1, z, x, y + 6, z, "cut_sandstone");
             set(x, y + 7, z, "gold_block");
         }
+        // Palmeiras ornamentais em torno da água: detalhe de paisagismo, não uma espécie canônica.
+        for (int px : new int[]{oasis.x1 + 2, oasis.x2 - 2}) for (int pz : new int[]{oasis.z1 + 2, oasis.z2 - 2}) {
+            for (int h = 1; h <= 4; h++) set(px, y + h, pz, "acacia_log[axis=y]");
+            for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++)
+                if (Math.abs(dx) + Math.abs(dz) <= 3) set(px + dx, y + 4, pz + dz, "acacia_leaves[persistent=true]");
+            for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++)
+                if (Math.abs(dx) + Math.abs(dz) <= 2) set(px + dx, y + 5, pz + dz, "acacia_leaves[persistent=true]");
+        }
+        // Bancos baixos de pedra voltados para a fonte.
+        for (int x = oasis.x1 + 5; x <= oasis.x2 - 5; x += 2) {
+            set(x, y + 1, oasis.z1 + 1, "smooth_sandstone_slab[type=bottom]");
+            set(x, y + 1, oasis.z2 - 1, "smooth_sandstone_slab[type=bottom]");
+        }
     }
     /** Templo de Hórus-Rei: escadaria ao sul e torre alta, referência para chegar a Khemi. */
     private void temple(Lot l) {
