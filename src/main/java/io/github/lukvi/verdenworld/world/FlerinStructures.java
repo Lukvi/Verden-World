@@ -207,7 +207,9 @@ public final class FlerinStructures {
                 double q = (z - cz) / (double) halfZ;
                 int rise = (int) Math.round(4.0 * Math.sqrt(Math.max(0, 1.0 - q * q)));
                 int roof = base + 10 + rise;
-                put(out, x, roof - 1, z, "minecraft:smooth_sandstone", minX, minZ, maxX, maxZ);
+                boolean beamLine = z == cz - 12 || z == cz || z == cz + 12;
+                put(out, x, roof - 1, z, beamLine ? "minecraft:dark_oak_planks" : "minecraft:smooth_sandstone",
+                        minX, minZ, maxX, maxZ);
                 put(out, x, roof, z, "minecraft:cut_sandstone", minX, minZ, maxX, maxZ);
             }
         // Vigas de madeira e lustres suspensos sob a abóbada.
@@ -331,8 +333,10 @@ public final class FlerinStructures {
             }
         // Telhado de pedra e pequeno campanário, sem impor iconografia religiosa específica.
         for (int x = Math.max(minX, cx - hx); x <= Math.min(maxX, cx + hx); x++)
-            for (int z = Math.max(minZ, cz - hz); z <= Math.min(maxZ, cz + hz); z++)
-                put(out, x, base + 9, z, "minecraft:stone_brick_slab", minX, minZ, maxX, maxZ);
+            for (int z = Math.max(minZ, cz - hz); z <= Math.min(maxZ, cz + hz); z++) {
+                boolean towerBase = Math.abs(x - cx) <= 1 && Math.abs(z - (cz - 7)) <= 1;
+                if (!towerBase) put(out, x, base + 9, z, "minecraft:stone_brick_slab", minX, minZ, maxX, maxZ);
+            }
         for (int y = base + 9; y <= base + 18; y++)
             put(out, cx, y, cz - 7, "minecraft:stone_bricks", minX, minZ, maxX, maxZ);
         put(out, cx, base + 19, cz - 7, "minecraft:stone_brick_wall", minX, minZ, maxX, maxZ);
@@ -521,7 +525,8 @@ public final class FlerinStructures {
             put(out, cx + width / 2, base + 1, cz + depth / 2 + 1, "minecraft:barrel", minX, minZ, maxX, maxZ);
             put(out, cx + width / 2 - 1, base + 1, cz + depth / 2 + 1, "minecraft:crafting_table", minX, minZ, maxX, maxZ);
         }
-        put(out, cx + width / 2 - 2, base + wallHeight, cz - depth / 2 + 2, "minecraft:water_cauldron", minX, minZ, maxX, maxZ);
+        int cisternY = base + wallHeight + ((style == 0 && (hash & 1) == 0) ? 6 : 0);
+        put(out, cx + width / 2 - 2, cisternY, cz - depth / 2 + 2, "minecraft:water_cauldron", minX, minZ, maxX, maxZ);
         // Pátio seco com vegetação adaptada ao deserto.
         int yardX = cx + width / 2 + 2, yardZ = cz + depth / 2;
         Column yard = t.sample(yardX, yardZ);
