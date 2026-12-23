@@ -36,6 +36,15 @@ public class SimChecks {
         check(life.add(LifeSkill.FARMING, -10).farmingXp() == life.farmingXp(), "XP negativo não reduz progresso");
         check(LifeProgress.EMPTY.add(LifeSkill.FARMING, Long.MAX_VALUE).add(LifeSkill.FARMING, 1).farmingXp() == Long.MAX_VALUE,
                 "XP não sofre overflow");
+        ProfessionProgress professions = ProfessionProgress.empty();
+        check(professions.level(Profession.LUMBERJACK) == 0 && professions.toNextLevel(Profession.MINER) == 20,
+                "ofícios começam no nível zero");
+        professions = professions.add(Profession.LUMBERJACK, 20).add(Profession.MINER, 35);
+        check(professions.level(Profession.LUMBERJACK) == 1 && professions.level(Profession.MINER) == 1,
+                "progressão de ofícios independente");
+        check(professions.experience(Profession.COOK) == 0, "XP de um ofício não afeta os demais");
+        check(ProfessionProgress.empty().add(Profession.ALCHEMIST, Long.MAX_VALUE).add(Profession.ALCHEMIST, 1)
+                .experience(Profession.ALCHEMIST) == Long.MAX_VALUE, "XP de ofício não sofre overflow");
         for (String bad : new String[]{"", "A", "x\ty", "§cAna", "a".repeat(25)}) check(!CharacterProfile.validName(bad), "nome recusado: " + bad);
         try { CharacterProfile.create("Ana", new int[]{9, 0, 0, 0, 0, 0, 0, 0}); check(false, "opção fora da lista"); }
         catch (IllegalArgumentException ok) { }
