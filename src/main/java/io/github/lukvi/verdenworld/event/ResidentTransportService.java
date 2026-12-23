@@ -67,6 +67,7 @@ public final class ResidentTransportService {
                 || !(world.getChunkManager().getChunkGenerator() instanceof VerdenChunkGenerator)) return;
         tickLoadedCaravans(world);
         tickLoadedWatercraft(world);
+        tickPhysicalManifests(world);
 
         for (ServerPlayerEntity player : world.getPlayers()) {
             Box activeArea = player.getBoundingBox().expand(128.0, 40.0, 128.0);
@@ -133,6 +134,7 @@ public final class ResidentTransportService {
             if (vehicle != null) {
                 vehicle.addCommandTag("verden_cargo_cart");
                 vehicle.addCommandTag(CART_TAG);
+                vehicle.addCommandTag("verden_route_" + entry.settlementId());
                 vehicle.setCustomName(Text.literal("Carroça de carga"));
             }
         } else if (kind == TransportCatalog.Kind.CARRIAGE) {
@@ -241,9 +243,44 @@ public final class ResidentTransportService {
             vehicle.setStack(slot++, new ItemStack(item, count));
             economy.apply(entry.settlementId(), itemId, -count);
         }
-        vehicle.addCommandTag("verden_manifest_loaded");
-        vehicle.addCommandTag("verden_manifest_from_" + entry.settlementId());
-        vehicle.markDirty();
+        if (slot > 0) {
+            vehicle.addCommandTag("verden_manifest_loaded");
+            vehicle.addCommandTag("verden_manifest_from_" + entry.settlementId());
+            vehicle.markDirty();
+        }
+    }
+
+    /** Revisa veículos ativos e carrega seus porões quando a economia local acumula mercadorias. */
+    private static void tickPhysicalManifests(ServerWorld world) {
+        for (ServerPlayerEntity player : world.getPlayers()) {
+            Box area = player.getBoundingBox().expand(160.0, 48.0, 160.0);
+            for (VerdenCargoCartEntity cart : world.getEntitiesByClass(
+                    VerdenCargoCartEntity.class, area, entity -> entity.isAlive()))
+                tryLoadManifest(world, cart, TransportCatalog.Kind.CARGO_CART);
+            for (VerdenPassengerCarriageEntity carriage : world.getEntitiesByClass(
+                    VerdenPassengerCarriageEntity.class, area, entity -> entity.isAlive()))
+                tryLoadManifest(world, carriage, TransportCatalog.Kind.CARRIAGE);
+            for (VerdenSailingBoatEntity boat : world.getEntitiesByClass(
+                    VerdenSailingBoatEntity.class, area, entity -> entity.isAlive()))
+                tryLoadManifest(world, boat, TransportCatalog.Kind.SMALL_SAILBOAT);
+            for (VerdenMerchantShipEntity ship : world.getEntitiesByClass(
+                    VerdenMerchantShipEntity.class, area, entity -> entity.isAlive()))
+                tryLoadManifest(world, ship, TransportCatalog.Kind.MERCHANT_SHIP);
+        }
+    }
+
+    private static void tryLoadManifest(ServerWorld world, ChestBoatEntity vehicle, TransportCatalog.Kind kind) {
+        if (vehicle.getCommandTags().contains("verden_manifest_loaded")) return;
+        String settlementId = null;
+        for (String tag : vehicle.getCommandTags()) {
+            if (tag.startsWith("verden_route_")) {
+                settlementId = tag.substring("verden_route_".length());
+                break;
+            }
+        }
+        if (settlementId == null) return;
+        Entry source = ResidentPopulationCatalog.inSettlement(settlementId).stream().findFirst().orElse(null);
+        if (source != null) loadPhysicalCargo(world, vehicle, source, kind);
     }
 
     private static void attachNearbyPassenger(ServerWorld world, VerdenResidentEntity captain,
