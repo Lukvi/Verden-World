@@ -8,6 +8,36 @@ public class CoreChecks {
     static void check(boolean ok, String msg) { if (!ok) { fails++; System.out.println("FALHOU: " + msg); } }
 
     public static void main(String[] a) throws Exception {
+        // Direção de câmera da introdução: poses finitas, movimento suave e enquadramentos seguros.
+        for (int stage = 0; stage <= 6; stage++) {
+            CinematicCameraPath.Pose previous = null;
+            for (int tick = 0; tick <= 100; tick += 5) {
+                CinematicCameraPath.Pose pose = CinematicCameraPath.sample(stage, tick);
+                check(Double.isFinite(pose.x()) && Double.isFinite(pose.y()) && Double.isFinite(pose.z())
+                        && Float.isFinite(pose.yaw()) && Float.isFinite(pose.pitch()),
+                        "câmera cinematográfica produz pose finita no estágio " + stage);
+                check(pose.yaw() >= -180.0F && pose.yaw() <= 180.0F
+                        && pose.pitch() >= -90.0F && pose.pitch() <= 90.0F,
+                        "rotação da câmera permanece dentro dos limites no estágio " + stage);
+                if (stage >= 2) {
+                    double radius = Math.hypot(pose.x(), pose.z());
+                    check(radius >= 2.8 && radius <= 4.5,
+                            "órbita da câmera mantém distância segura de Lys no estágio " + stage);
+                }
+                if (previous != null) {
+                    double movement = Math.sqrt(Math.pow(pose.x() - previous.x(), 2)
+                            + Math.pow(pose.y() - previous.y(), 2)
+                            + Math.pow(pose.z() - previous.z(), 2));
+                    check(movement < 0.35,
+                            "trajetória da câmera não apresenta salto entre quadros no estágio " + stage);
+                }
+                previous = pose;
+            }
+        }
+        check(Math.abs(CinematicCameraPath.sample(0, 0).z() - 19.5) < 0.001,
+                "câmera inicia na posição de observação da rua");
+        check(Math.abs(CinematicCameraPath.sample(1, 100).yaw() - 180.0F) < 0.001,
+                "tremor do impacto termina sem rotação residual");
         Location village = new Location("test_village", "Vila teste", "vila", "Teste",
                 0, 0, 0, 0, "CANON", false);
         Location mine = new Location("test_mine", "Mina teste", "minas", "Teste",
