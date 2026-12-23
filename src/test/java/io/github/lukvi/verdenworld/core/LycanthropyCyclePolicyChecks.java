@@ -48,6 +48,12 @@ public final class LycanthropyCyclePolicyChecks {
                 "transformação só é liberada quando chega a próxima lua cheia");
         require(LycanthropyCyclePolicy.nextFullMoonDay(Long.MAX_VALUE) == Long.MAX_VALUE,
                 "calendário extremo não sofre overflow");
+        require(LycanthropyCyclePolicy.shouldRefreshTransformationEffect(true, 0)
+                        && LycanthropyCyclePolicy.shouldRefreshTransformationEffect(true, 100),
+                "bônus da forma persistente são renovados perto do fim");
+        require(!LycanthropyCyclePolicy.shouldRefreshTransformationEffect(true, 101)
+                        && !LycanthropyCyclePolicy.shouldRefreshTransformationEffect(false, 0),
+                "bônus não são renovados antes do limite nem após cura");
 
         System.out.println("LycanthropyCyclePolicyChecks: ciclo lunar validado.");
     }
