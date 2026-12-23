@@ -20,6 +20,7 @@ public final class NagdaarStructures {
         if(loc==null||maxX<loc.x-HALF_X-8||minX>loc.x+HALF_X+8||maxZ<loc.z-HALF_Z-8||minZ>loc.z+HALF_Z+8) return;
         lowerCity(t,loc.x-95,loc.z+20,minX,minZ,maxX,maxZ,out);
         wealthyDistrict(t,loc.x+160,loc.z-30,minX,minZ,maxX,maxZ,out);
+        citadel(t,loc.x+25,loc.z-28,minX,minZ,maxX,maxZ,out);
         streets(t,loc.x,loc.z,minX,minZ,maxX,maxZ,out);
         outerWall(t,loc.x,loc.z,minX,minZ,maxX,maxZ,out);
     }
@@ -301,6 +302,96 @@ public final class NagdaarStructures {
         }
         wallTower(t,cx-13,cz,minX,minZ,maxX,maxZ,out);
         wallTower(t,cx+13,cz,minX,minZ,maxX,maxZ,out);
+    }
+
+
+    /**
+     * Fortaleza central de Nagdaar: adaptação visual de gameplay à linguagem medieval
+     * já usada pela muralha. Pátio, torreões, salão principal e cômodos interiores.
+     */
+    private static void citadel(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
+        Column c=t.sample(cx,cz); if(c.sea||c.hasWater()) return;
+        int base=c.surface+1;
+        // Pátio pavimentado, com juntas e uma praça central aberta.
+        for(int dx=-43;dx<=43;dx++) for(int dz=-37;dz<=37;dz++) {
+            String floor=Math.floorMod(dx*3+dz*5,13)==0?"minecraft:polished_andesite":"minecraft:stone_bricks";
+            put(out,cx+dx,base,cz+dz,floor,minX,minZ,maxX,maxZ);
+        }
+        // Muralha interna da fortaleza, com passagens e ameias espaçadas.
+        for(int dx=-43;dx<=43;dx++) for(int dz=-37;dz<=37;dz++) {
+            if(Math.abs(dx)!=43&&Math.abs(dz)!=37) continue;
+            boolean gate=dz==37&&Math.abs(dx)<=4;
+            if(gate) continue;
+            for(int y=1;y<=10;y++) {
+                String block=(y==1||y==10)?"minecraft:chiseled_stone_bricks":"minecraft:stone_bricks";
+                put(out,cx+dx,base+y,cz+dz,block,minX,minZ,maxX,maxZ);
+            }
+            if((dx+dz)%3!=0) put(out,cx+dx,base+11,cz+dz,"minecraft:stone_brick_wall",minX,minZ,maxX,maxZ);
+        }
+        // Quatro torreões ocos, com janelas, parapeito e cobertura escalonada.
+        for(int sx:new int[]{-34,34}) for(int sz:new int[]{-28,28}) {
+            for(int dx=-6;dx<=6;dx++) for(int dz=-6;dz<=6;dz++) {
+                int edge=Math.max(Math.abs(dx),Math.abs(dz));
+                if(edge<5) continue;
+                for(int y=1;y<=22;y++) {
+                    boolean slit=edge==6&&y>=8&&y<=14&&((dx==0)||(dz==0));
+                    if(!slit) put(out,cx+sx+dx,base+y,cz+sz+dz,
+                            y==22?"minecraft:chiseled_stone_bricks":"minecraft:stone_bricks",minX,minZ,maxX,maxZ);
+                }
+                if(edge==6) {
+                    put(out,cx+sx+dx,base+23,cz+sz+dz,"minecraft:stone_brick_slab",minX,minZ,maxX,maxZ);
+                    if((dx+dz)%2==0) put(out,cx+sx+dx,base+24,cz+sz+dz,"minecraft:stone_brick_wall",minX,minZ,maxX,maxZ);
+                }
+            }
+            put(out,cx+sx,base+20,cz+sz,"minecraft:lantern",minX,minZ,maxX,maxZ);
+        }
+        // Torre de menagem: volume alto, contrafortes, janelas e coroamento.
+        for(int dx=-16;dx<=16;dx++) for(int dz=-14;dz<=14;dz++) {
+            boolean edge=Math.abs(dx)==16||Math.abs(dz)==14;
+            if(edge) for(int y=1;y<=27;y++) {
+                boolean window=y>=10&&y<=16&&((Math.abs(dx)==16&&dz==0)||(Math.abs(dz)==14&&dx==0));
+                if(!window) put(out,cx+dx,base+y,cz+dz,
+                        y==27?"minecraft:chiseled_stone_bricks":"minecraft:stone_bricks",minX,minZ,maxX,maxZ);
+            }
+            if((Math.abs(dx)==16||Math.abs(dz)==14)&&Math.max(Math.abs(dx),Math.abs(dz))>12)
+                put(out,cx+dx,base+28,cz+dz,"minecraft:stone_brick_slab",minX,minZ,maxX,maxZ);
+        }
+        for(int dx=-18;dx<=18;dx+=6) for(int dz=-16;dz<=16;dz+=8)
+            put(out,cx+dx,base+1,cz+dz,"minecraft:stone_brick_stairs[facing=north]",minX,minZ,maxX,maxZ);
+        // Salão térreo: piso de madeira, corredor central e divisórias internas.
+        for(int dx=-14;dx<=14;dx++) for(int dz=-12;dz<=12;dz++) {
+            String floor=Math.abs(dx)<=2?"minecraft:dark_oak_planks":"minecraft:spruce_planks";
+            put(out,cx+dx,base+1,cz+dz,floor,minX,minZ,maxX,maxZ);
+        }
+        for(int dx=-13;dx<=13;dx++) {
+            put(out,cx+dx,base+2,cz-10,"minecraft:stone_bricks",minX,minZ,maxX,maxZ);
+            put(out,cx+dx,base+2,cz+10,"minecraft:stone_bricks",minX,minZ,maxX,maxZ);
+        }
+        for(int dz=-9;dz<=9;dz+=18) for(int dx=-13;dx<=13;dx+=26)
+            put(out,cx+dx,base+2,cz+dz,"minecraft:lantern",minX,minZ,maxX,maxZ);
+        // Estrado e assento na extremidade norte do salão.
+        for(int dx=-4;dx<=4;dx++) for(int dz=-3;dz<=1;dz++)
+            put(out,cx+dx,base+2,cz-8+dz,"minecraft:polished_deepslate",minX,minZ,maxX,maxZ);
+        put(out,cx,base+3,cz-9,"minecraft:dark_oak_stairs[facing=south]",minX,minZ,maxX,maxZ);
+        put(out,cx,base+4,cz-11,"minecraft:dark_oak_stairs[facing=south]",minX,minZ,maxX,maxZ);
+        // Ala de conselho, biblioteca e arsenal; interiores com funções reconhecíveis.
+        for(int dz=-5;dz<=5;dz++) {
+            put(out,cx-7,base+2,cz+dz,"minecraft:bookshelf",minX,minZ,maxX,maxZ);
+            put(out,cx+7,base+2,cz+dz,"minecraft:barrel",minX,minZ,maxX,maxZ);
+        }
+        put(out,cx-10,base+2,cz+5,"minecraft:lectern",minX,minZ,maxX,maxZ);
+        put(out,cx+10,base+2,cz+5,"minecraft:armor_stand",minX,minZ,maxX,maxZ);
+        put(out,cx-10,base+2,cz-5,"minecraft:chest",minX,minZ,maxX,maxZ);
+        put(out,cx+10,base+2,cz-5,"minecraft:crafting_table",minX,minZ,maxX,maxZ);
+        // Fonte baixa no pátio e luminárias junto à entrada.
+        for(int dx=-3;dx<=3;dx++) for(int dz=-3;dz<=3;dz++)
+            if(Math.max(Math.abs(dx),Math.abs(dz))==3)
+                put(out,cx+dx,base+1,cz+18+dz,"minecraft:stone_bricks",minX,minZ,maxX,maxZ);
+        put(out,cx,base+1,cz+18,"minecraft:water",minX,minZ,maxX,maxZ);
+        for(int x:new int[]{-7,7}) {
+            put(out,cx+x,base+1,cz+37,"minecraft:stone_brick_wall",minX,minZ,maxX,maxZ);
+            put(out,cx+x,base+2,cz+37,"minecraft:lantern",minX,minZ,maxX,maxZ);
+        }
     }
 
     private static int mix(int x,int z) { int h=x*0x45d9f3b+z*0x119de1f3; h=(h^(h>>>16))*0x45d9f3b; return h^(h>>>16); }
