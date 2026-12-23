@@ -192,6 +192,9 @@ public class VerdenChunkGenerator extends ChunkGenerator {
                 cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
                     placeStructureBlock(t, chunk, pos, x, y, z, id, false);
                 });
+        // Ruas locais entram por último: conectam bairros sem substituir casas, mobiliário ou cais.
+        SettlementRoadStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(),
+                (x, y, z, id) -> placeStructureBlock(t, chunk, pos, x, y, z, id, false));
         if (markers) placeMarkers(t, chunk, cp, new Column(), pos);
         Heightmap.populateHeightmaps(chunk, java.util.EnumSet.of(Heightmap.Type.OCEAN_FLOOR_WG, Heightmap.Type.WORLD_SURFACE_WG));
         return CompletableFuture.completedFuture(chunk);
