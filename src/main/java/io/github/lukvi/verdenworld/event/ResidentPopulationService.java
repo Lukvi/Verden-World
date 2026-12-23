@@ -16,17 +16,19 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * População ambiente genérica. Os habitantes são figurantes de gameplay,
+ * População ambiente genérica. Até dez habitantes por localidade próxima, distribuídos por dezesseis pontos candidatos. Os habitantes são figurantes de gameplay,
  * não personagens, profissões ou costumes atribuídos pelo cânone.
  * Só tenta povoar localidades próximas de jogadores e chunks já carregados.
  */
 public final class ResidentPopulationService {
     private static final int PLAYER_RADIUS = 112;
     private static final int POPULATION_RADIUS = 96;
-    private static final int MAX_RESIDENTS_PER_LOCALITY = 6;
+    private static final int MAX_RESIDENTS_PER_LOCALITY = 10;
     private static final int[][] SPAWN_OFFSETS = {
             {-34, -18}, {-18, 31}, {27, -29}, {38, 16},
-            {-48, 8}, {9, 48}, {51, -4}, {-8, -49}
+            {-48, 8}, {9, 48}, {51, -4}, {-8, -49},
+            {-66, -32}, {-59, 42}, {63, 38}, {72, -18},
+            {-27, 72}, {31, 69}, {-76, 5}, {5, -75}
     };
 
     private ResidentPopulationService() { }
