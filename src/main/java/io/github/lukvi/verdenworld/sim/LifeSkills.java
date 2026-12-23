@@ -1,6 +1,8 @@
 package io.github.lukvi.verdenworld.sim;
 
 import io.github.lukvi.verdenworld.core.sim.LifeSkill;
+import io.github.lukvi.verdenworld.core.sim.Profession;
+import net.minecraft.block.OreBlock;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.minecraft.block.CropBlock;
 import net.minecraft.block.SweetBerryBushBlock;
@@ -18,6 +20,14 @@ public final class LifeSkills {
             if (!(world instanceof ServerWorld) || !(player instanceof ServerPlayerEntity serverPlayer)) return;
             if (serverPlayer.isCreative() || !Characters.isVerden(serverPlayer.getServer())) return;
             if (SimState.of(serverPlayer.getServer()).character(serverPlayer.getUuid()) == null) return;
+
+            // Ofícios recebem progresso por trabalho efetivo, sem conceder XP no Criativo.
+            if (state.isIn(BlockTags.LOGS)) {
+                ProfessionProgressState.of(serverPlayer.getServer()).award(serverPlayer.getUuid(), Profession.LUMBERJACK, 3);
+            }
+            if (state.getBlock() instanceof OreBlock) {
+                ProfessionProgressState.of(serverPlayer.getServer()).award(serverPlayer.getUuid(), Profession.MINER, 3);
+            }
 
             // Colher uma planta realmente madura ensina agricultura; quebrar mudas não concede XP.
             if (state.getBlock() instanceof CropBlock crop && crop.isMature(state)) {
