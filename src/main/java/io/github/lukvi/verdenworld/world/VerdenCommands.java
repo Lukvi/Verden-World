@@ -8,6 +8,7 @@ import io.github.lukvi.verdenworld.core.Location;
 import io.github.lukvi.verdenworld.core.PlayerProgress;
 import io.github.lukvi.verdenworld.core.VerdenCalendar;
 import io.github.lukvi.verdenworld.core.VerdenTerrain;
+import io.github.lukvi.verdenworld.event.CommunityRequestService;
 import io.github.lukvi.verdenworld.network.VerdenPanelPayload;
 import io.github.lukvi.verdenworld.player.PlayerProgressState;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -34,38 +35,43 @@ public final class VerdenCommands {
 
     private static int openPanel(ServerCommandSource source) {
         try {
-            ServerPlayerEntity player = source.getPlayerOrThrow();
-            PlayerProgressState saved = PlayerProgressState.get(player.getServerWorld());
-            PlayerProgress progress = saved.get(player.getUuid());
-            VerdenCalendar.Date date = VerdenCalendar.atWorldTicks(player.getServerWorld().getTime());
-            VerdenCalendar.ClockTime clock = VerdenCalendar.atDayTicks(player.getServerWorld().getTimeOfDay());
-            VerdenTerrain terrain = VerdenWorldMod.terrain();
-            int x = player.getBlockX();
-            int z = player.getBlockZ();
-            Location nearest = terrain.nearestLocation(x, z);
-            double distance = Math.hypot(nearest.x - x, nearest.z - z) / 1000.0;
-
-            StringBuilder data = new StringBuilder();
-            data.append(player.getName().getString()).append(';')
-                    .append(date.monthNumber()).append(';')
-                    .append(date.dayOfMonth()).append(';')
-                    .append(clock.formatted()).append(';')
-                    .append(saved.exploration(player.getUuid()).discoveredAreas()).append(';')
-                    .append(saved.knownVillagerCount(player.getUuid())).append(';')
-                    .append(nearest.name.replace(';', ',')).append(';')
-                    .append(nearest.region.replace(';', ',')).append(';')
-                    .append(String.format(java.util.Locale.ROOT, "%.1f", distance)).append(';')
-                    .append(x).append(';').append(z).append(';');
-            for (int i = 0; i < PlayerProgress.Skill.values().length; i++) {
-                if (i > 0) data.append(',');
-                data.append(progress.skill(PlayerProgress.Skill.values()[i]).experience());
-            }
-            ServerPlayNetworking.send(player, new VerdenPanelPayload(data.toString()));
+            sendPanel(source.getPlayerOrThrow());
             return 1;
         } catch (Exception exception) {
             source.sendError(Text.literal("O painel de Verden só pode ser aberto por um jogador."));
             return 0;
         }
+    }
+
+    /** Reenvia o snapshot depois de uma ação executada no painel. */
+    public static void sendPanel(ServerPlayerEntity player) {
+        PlayerProgressState saved = PlayerProgressState.get(player.getServerWorld());
+        PlayerProgress progress = saved.get(player.getUuid());
+        VerdenCalendar.Date date = VerdenCalendar.atWorldTicks(player.getServerWorld().getTime());
+        VerdenCalendar.ClockTime clock = VerdenCalendar.atDayTicks(player.getServerWorld().getTimeOfDay());
+        VerdenTerrain terrain = VerdenWorldMod.terrain();
+        int x = player.getBlockX();
+        int z = player.getBlockZ();
+        Location nearest = terrain.nearestLocation(x, z);
+        double distance = Math.hypot(nearest.x - x, nearest.z - z) / 1000.0;
+
+        StringBuilder data = new StringBuilder();
+        data.append(player.getName().getString().replace(';', ',')).append(';')
+                .append(date.monthNumber()).append(';')
+                .append(date.dayOfMonth()).append(';')
+                .append(clock.formatted()).append(';')
+                .append(saved.exploration(player.getUuid()).discoveredAreas()).append(';')
+                .append(saved.knownVillagerCount(player.getUuid())).append(';')
+                .append(nearest.name.replace(';', ',')).append(';')
+                .append(nearest.region.replace(';', ',')).append(';')
+                .append(String.format(java.util.Locale.ROOT, "%.1f", distance)).append(';')
+                .append(x).append(';').append(z).append(';');
+        for (int i = 0; i < PlayerProgress.Skill.values().length; i++) {
+            if (i > 0) data.append(',');
+            data.append(progress.skill(PlayerProgress.Skill.values()[i]).experience());
+        }
+        data.append(';').append(CommunityRequestService.completedMask(saved, player.getUuid()));
+        ServerPlayNetworking.send(player, new VerdenPanelPayload(data.toString()));
     }
 
     private static int teleport(ServerCommandSource source, String id) {
