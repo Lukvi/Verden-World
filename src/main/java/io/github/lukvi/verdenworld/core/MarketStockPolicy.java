@@ -25,6 +25,11 @@ public final class MarketStockPolicy {
         return clamp((long) current + delta);
     }
 
+    /** Impede vendas que seriam pagas sem poder entrar no estoque regional. */
+    public static boolean canAcceptSale(int currentStock) {
+        return currentStock >= 0 && currentStock < MAX_STOCK;
+    }
+
     /** Rejeita chaves malformadas e valores que não pertencem ao formato persistido. */
     public static boolean isValidSavedEntry(String key, int stock) {
         if (key == null || key.isBlank() || key.length() > 192 || stock < 0 || stock > MAX_STOCK)
