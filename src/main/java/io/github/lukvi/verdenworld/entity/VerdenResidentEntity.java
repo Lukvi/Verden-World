@@ -132,6 +132,12 @@ public final class VerdenResidentEntity extends VillagerEntity {
         if (nbt.contains("verden_resident_profile")) {
             dataTracker.set(PROFILE_ID, nbt.getString("verden_resident_profile"));
         }
-        routineDestination = nbt.getString("verden_routine_destination");\n        if (nbt.contains("verden_race") && nbt.contains("verden_class") && nbt.contains("verden_subclass")) {\n            identity = new ResidentIdentity(nbt.getString("verden_race"),\n                    nbt.getString("verden_class"), nbt.getString("verden_subclass"));\n        } else {\n            identity = ResidentIdentity.generate(getUuid());\n        }
+        routineDestination = nbt.getString("verden_routine_destination");
+        if (nbt.contains("verden_race") && nbt.contains("verden_class") && nbt.contains("verden_subclass")) {
+            identity = new ResidentIdentity(nbt.getString("verden_race"),
+                    nbt.getString("verden_class"), nbt.getString("verden_subclass"));
+        } else {
+            identity = ResidentIdentity.generate(getUuid());
+        }
     }
 }
