@@ -42,7 +42,7 @@ Atualizado em 2026-12-23. Este documento mede a amplitude do mod, não a qualida
 
 **Já foi acrescentado:** ao chegar ao destino previsto na agenda, um morador em atividade de trabalho pode executar um gesto de mão; em período social, pode voltar a atenção para outro habitante próximo. Isso comunica visualmente a atividade sem conceder itens, inventário, profissão nova ou conhecimento. Eventos de clima levam os moradores para casa; eventos comunitários/comerciais direcionam a rotina à praça. Horários, pontos e gestos continuam sendo adaptações de gameplay, não cânone dos livros.
 
-**Já foi acrescentado:** comerciantes físicos genéricos em três bancas de mercado em Flerin, Veroogh e Jord. Eles surgem apenas perto de jogadores, não forçam carregamento de chunks e abrem a aba Mundo do painel central para usar o estoque e as transações regionais existentes. São papéis de gameplay, sem biografias ou costumes canônicos.
+**Já foi acrescentado:** comerciantes físicos genéricos em três bancas de mercado em Flerin, Veroogh e Jord. Eles surgem apenas perto de jogadores, não forçam carregamento de chunks e abrem a aba Mundo do painel central para usar o estoque e as transações regionais existentes. São papéis de gameplay, sem biografias ou costumes canônicos. Cada comerciante possui skin pixel art própria e o renderer de residentes agora respeita a textura definida pelo perfil, em vez de reutilizar o fallback vanilla.
 
 **Falta:** mais perfis nomeados originais em outras localidades (sem confundi-los com personagens dos livros), aparências realmente variadas para os figurantes, mais interações reais com objetos/estabelecimentos, aparência individual para Lina, variedade maior de ações e simulação simplificada fora de alcance.
 
