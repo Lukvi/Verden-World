@@ -139,7 +139,7 @@ public final class ResidentRoutineService {
         Box area = new Box(villaes.x - 96, world.getBottomY(), villaes.z - 96,
                 villaes.x + 96, world.getTopY(), villaes.z + 96);
         int x = villaes.x + 58;
-        int z = villaes.z + 52;
+        int z = villaes.z + 60;
         if (!world.getChunkManager().isChunkLoaded(x >> 4, z >> 4)) return;
         int y = world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z);
         String destinationKey = "tavern:" + x + ":" + z;
