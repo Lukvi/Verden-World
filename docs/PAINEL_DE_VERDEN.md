@@ -26,6 +26,6 @@ Os pedidos são uma primeira base de tarefas da comunidade, não um sistema de p
 
 ## Relações com moradores
 
-Ao interagir com um aldeão, o jogador registra o primeiro encontro e recebe a experiência social inicial. Voltar a conversar com o mesmo morador em dias diferentes do mundo aumenta a afinidade em um ponto por dia; interações repetidas no mesmo dia não acumulam pontos. Os vínculos são individuais por jogador e persistem no mundo, incluindo o nome do aldeão, a afinidade e o último dia de interação.
+Ao interagir com um aldeão, o jogador registra o primeiro encontro e recebe a experiência social inicial. Voltar a conversar com o mesmo morador em dias diferentes do mundo aumenta a afinidade em um ponto por dia; interações repetidas no mesmo dia não acumulam pontos. Os vínculos são individuais por jogador e persistem no mundo, incluindo o nome personalizado do aldeão (ou sua posição como identificação, quando ele não tem nome), a afinidade e o último dia de interação.
 
 Faixas exibidas no painel: Conhecido (1–2), Amigo (3–6), Próximo (7–13) e Confidente (14+). A aba Pessoa mostra os quatro moradores com maior afinidade. Presentes, missões pessoais e diálogos ainda não fazem parte desta primeira versão.
