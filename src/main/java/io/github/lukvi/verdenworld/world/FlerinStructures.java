@@ -51,12 +51,13 @@ public final class FlerinStructures {
                 int z = cz + side;
                 if (z < minZ || z > maxZ) continue;
                 Column c = t.sample(west, z);
-                for (int y = c.surface + 1; y <= c.surface + 15; y++) put(out, west, y, z, "minecraft:cut_sandstone", minX, minZ, maxX, maxZ);
-                for (int dx = 0; dx >= -7; dx--) put(out, west + dx, c.surface + 15, z, "minecraft:chiseled_sandstone", minX, minZ, maxX, maxZ);
+                for (int y = c.surface + 1; y <= c.surface + 15; y++)
+                    put(out, west, y, z, "minecraft:cut_sandstone", minX, minZ, maxX, maxZ);
             }
-            for (int z = Math.max(minZ, cz - 17); z <= Math.min(maxZ, cz + 17); z++) {
+            // Verga superior conecta os dois pilares do portão.
+            for (int z = Math.max(minZ, cz - 18); z <= Math.min(maxZ, cz + 18); z++) {
                 Column c = t.sample(west, z);
-                put(out, west, c.surface + 1, z, "minecraft:smooth_sandstone", minX, minZ, maxX, maxZ);
+                put(out, west, c.surface + 15, z, "minecraft:chiseled_sandstone", minX, minZ, maxX, maxZ);
             }
         }
     }
