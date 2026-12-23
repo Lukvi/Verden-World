@@ -6,7 +6,7 @@ Toda a abertura 3D deve parecer parte do Minecraft. Modelos feitos com geometria
 
 ## Estado implementado
 
-- A abertura da cidade e o acidente continuam em composição 2D ilustrada.
+- A cidade moderna e o acidente já são cenários 3D temporários construídos com blocos nativos; o carro e a figura anônima são composições cúbicas de blocos.
 - O encontro no salão já usa cenário tridimensional construído com blocos nativos do Minecraft.
 - Lys é uma entidade 3D GeckoLib, com textura branca/prateada e animações de boas-vindas, fala, explicação, empatia e despedida.
 - A interface de diálogo fica sobre o mundo renderizado, em vez de substituir o salão por uma imagem.
@@ -16,11 +16,11 @@ Toda a abertura 3D deve parecer parte do Minecraft. Modelos feitos com geometria
 
 ## Limites atuais
 
-A integração do salão é a primeira prova funcional de cena 3D, não a cutscene final. A câmera ainda usa a perspectiva do jogador, sem planos com keyframes; a cidade e o acidente ainda são 2D; não há áudio, voz, lip-sync ou atuação facial avançada. A aparência de Lys continua sendo uma proposta visual desta adaptação até inspeção e aprovação no jogo.
+A integração do salão é a primeira prova funcional de cena 3D, não a cutscene final. A câmera ainda usa a perspectiva do jogador, sem planos com keyframes; o carro e a figura do acidente ainda são montagens estáticas de blocos; não há áudio, voz, lip-sync ou atuação facial avançada. A aparência de Lys continua sendo uma proposta visual desta adaptação até inspeção e aprovação no jogo.
 
 ## Próximas entregas
 
-1. Converter a cidade moderna e o acidente para cenário e personagens 3D Minecraft.
+1. Substituir o carro e a figura montados com blocos por entidades 3D articuladas, mantendo a estética Minecraft.
 2. Criar câmera cinematográfica com planos, curvas de movimento e restauração segura da visão do jogador.
 3. Refinar o modelo Minecraft de Lys: rosto, mãos, mangas, cabelo e expressões.
 4. Adicionar legendas temporizadas, efeitos sonoros e trilha original; a voz será decidida depois.
