@@ -24,6 +24,8 @@ import io.github.lukvi.verdenworld.item.LycanthropyAntidoteItem;
 import io.github.lukvi.verdenworld.item.VerdenMapItem;
 import io.github.lukvi.verdenworld.item.VerdenTravelCompassItem;
 import io.github.lukvi.verdenworld.item.GrimoireItem;
+import net.minecraft.item.SwordItem;
+import net.minecraft.item.ToolMaterials;
 import io.github.lukvi.verdenworld.entity.VerdenCargoCartEntity;
 import io.github.lukvi.verdenworld.item.CargoCartItem;
 import io.github.lukvi.verdenworld.network.VerdenPanelPayload;
@@ -86,6 +88,18 @@ public class VerdenWorldMod implements ModInitializer {
             new Item.Settings().food(new net.minecraft.component.type.FoodComponent.Builder()
                     .nutrition(7).saturationModifier(0.8f).build()).maxCount(1));
     public static final Item LYCANTHROPY_ANTIDOTE = new LycanthropyAntidoteItem(new Item.Settings().maxCount(16));
+    /** Arma nomeada de Trinity; item narrativo, sem receita ou distribuição inicial. */
+    public static final Item LUMINA = new SwordItem(ToolMaterials.DIAMOND,
+            new Item.Settings().maxCount(1).attributeModifiers(
+                    SwordItem.createAttributeModifiers(ToolMaterials.DIAMOND, 3, -2.4f)));
+    /** A Virtuosa, espada rúnica de Hethephéres; não concede a Runa da Fúria automaticamente. */
+    public static final Item VIRTUOSA = new SwordItem(ToolMaterials.IRON,
+            new Item.Settings().maxCount(1).attributeModifiers(
+                    SwordItem.createAttributeModifiers(ToolMaterials.IRON, 3, -2.4f)));
+    /** Representação portátil dos cilindros de vapor/gás pressurizado usados por Dan. */
+    public static final Item PRESSURE_CYLINDER = new Item(new Item.Settings().maxCount(16));
+    /** Dardo explosivo associado ao mecanismo do punho esquerdo de Dan. */
+    public static final Item EXPLOSIVE_DART = new Item(new Item.Settings().maxCount(16));
     public static final Block NOTICE_BOARD = new VerdenNoticeBoardBlock(Block.Settings.copy(Blocks.SPRUCE_PLANKS).strength(2.0f));
     public static final Item NOTICE_BOARD_ITEM = new BlockItem(NOTICE_BOARD, new Item.Settings());
     public static final ItemGroup VERDEN_GROUP = FabricItemGroup.builder()
@@ -101,6 +115,10 @@ public class VerdenWorldMod implements ModInitializer {
                 entries.add(MONTER);
                 entries.add(TRAVEL_STEW);
                 entries.add(LYCANTHROPY_ANTIDOTE);
+                entries.add(LUMINA);
+                entries.add(VIRTUOSA);
+                entries.add(PRESSURE_CYLINDER);
+                entries.add(EXPLOSIVE_DART);
                 entries.add(NOTICE_BOARD_ITEM);
             }).build();
     public static final EntityType<VerdenCargoCartEntity> CARGO_CART_ENTITY = EntityType.Builder
@@ -147,6 +165,10 @@ public class VerdenWorldMod implements ModInitializer {
         Registry.register(Registries.ITEM, id("monter"), MONTER);
         Registry.register(Registries.ITEM, id("travel_stew"), TRAVEL_STEW);
         Registry.register(Registries.ITEM, id("lycanthropy_antidote"), LYCANTHROPY_ANTIDOTE);
+        Registry.register(Registries.ITEM, id("lumina"), LUMINA);
+        Registry.register(Registries.ITEM, id("virtuosa"), VIRTUOSA);
+        Registry.register(Registries.ITEM, id("pressure_cylinder"), PRESSURE_CYLINDER);
+        Registry.register(Registries.ITEM, id("explosive_dart"), EXPLOSIVE_DART);
         Registry.register(Registries.BLOCK, id("notice_board"), NOTICE_BOARD);
         Registry.register(Registries.ITEM, id("notice_board"), NOTICE_BOARD_ITEM);
         Registry.register(Registries.ENTITY_TYPE, id("cargo_cart"), CARGO_CART_ENTITY);
