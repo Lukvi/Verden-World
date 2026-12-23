@@ -102,7 +102,7 @@ public final class NagdaarStructures {
             boolean edge=x==x0||x==x1||z==z0||z==z1;
             if(edge) for(int y=1;y<=6;y++) {
                 boolean door=z==z1&&Math.abs(x-cx)<=2&&y<=4;
-                if(!door) put(out,x,base+y,z,y==10?"minecraft:chiseled_stone_bricks":"minecraft:stone_bricks",minX,minZ,maxX,maxZ);
+                if(!door) put(out,x,base+y,z,y==6?"minecraft:chiseled_stone_bricks":"minecraft:stone_bricks",minX,minZ,maxX,maxZ);
             }
             int dist=Math.min(Math.min(x-x0,x1-x),Math.min(z-z0,z1-z));
             put(out,x,base+7,z,"minecraft:deepslate_tiles",minX,minZ,maxX,maxZ);
@@ -110,6 +110,11 @@ public final class NagdaarStructures {
         for(int dx:new int[]{-w/2+3,w/2-3}) for(int dz:new int[]{-d/2+3,d/2-3}) {
             put(out,cx+dx,base+1,cz+dz,"minecraft:lantern",minX,minZ,maxX,maxZ);
         }
+        // Interiores das residências ricas: armazenamento, leitura e trabalho doméstico.
+        put(out,cx-2,base+1,cz-2,"minecraft:bookshelf",minX,minZ,maxX,maxZ);
+        put(out,cx+2,base+1,cz-2,"minecraft:chest",minX,minZ,maxX,maxZ);
+        put(out,cx-2,base+1,cz+2,"minecraft:barrel",minX,minZ,maxX,maxZ);
+        put(out,cx+2,base+1,cz+2,"minecraft:crafting_table",minX,minZ,maxX,maxZ);
     }
 
     private static void streets(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
