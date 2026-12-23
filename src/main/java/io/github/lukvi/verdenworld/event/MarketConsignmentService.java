@@ -64,39 +64,43 @@ public final class MarketConsignmentService {
             int z = location.z + stall.zOffset();
             if (!world.getChunkManager().isChunkLoaded(x >> 4, z >> 4)) continue;
 
-            StorageAt storage = findStorage(world, new BlockPos(x, world.getTopY(
-                    net.minecraft.world.Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z), z));
-            if (storage == null || !processedStorage.add(storage.position())) continue;
+            BlockPos stallPosition = new BlockPos(x, world.getTopY(
+                    net.minecraft.world.Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z), z);
+            List<StorageAt> storages = findStorages(world, stallPosition).stream()
+                    .filter(storage -> processedStorage.add(storage.position())).toList();
+            if (storages.isEmpty()) continue;
 
             String region = location.region;
             List<MarketQuote> quotes = RegionalMarket.snapshot(region, day,
                     state.worldEvents().activeOn(day, region.toLowerCase(java.util.Locale.ROOT)));
-            boolean changed = false;
             for (Product product : PRODUCTS) {
                 MarketQuote quote = quotes.stream()
                         .filter(candidate -> candidate.itemId().equals(product.itemId()))
                         .findFirst().orElse(null);
                 if (quote == null) continue;
 
-                int available = count(storage.inventory(), product.item());
-                int current = state.marketStock(region, product.itemId(), day, quote.stock());
-                int transfer = MarketConsignmentPolicy.transferCount(
-                        available, current, MarketStockPolicy.MAX_STOCK);
-                if (transfer <= 0) continue;
+                int remainingQuota = MarketConsignmentPolicy.MAX_UNITS_PER_ITEM_PER_CYCLE;
+                for (StorageAt storage : storages) {
+                    if (remainingQuota <= 0) break;
+                    int available = count(storage.inventory(), product.item());
+                    int current = state.marketStock(region, product.itemId(), day, quote.stock());
+                    int transfer = MarketConsignmentPolicy.transferCount(
+                            Math.min(available, remainingQuota), current, MarketStockPolicy.MAX_STOCK);
+                    if (transfer <= 0) continue;
 
-                // A execução ocorre no tick do servidor: removemos os itens antes
-                // de creditar o mesmo número ao estoque, sem manter cópia física.
-                remove(storage.inventory(), product.item(), transfer);
-                state.adjustMarketStock(region, product.itemId(), day, quote.stock(), transfer);
-                changed = true;
+                    // A execução ocorre no tick do servidor: removemos os itens antes
+                    // de creditar o mesmo número ao estoque, sem manter cópia física.
+                    remove(storage.inventory(), product.item(), transfer);
+                    storage.inventory().markDirty();
+                    state.adjustMarketStock(region, product.itemId(), day, quote.stock(), transfer);
+                    remainingQuota -= transfer;
+                }
             }
-            if (changed) storage.inventory().markDirty();
         }
     }
 
-    private static StorageAt findStorage(ServerWorld world, BlockPos stall) {
-        StorageAt best = null;
-        double bestDistance = Double.MAX_VALUE;
+    private static List<StorageAt> findStorages(ServerWorld world, BlockPos stall) {
+        List<StorageAt> found = new java.util.ArrayList<>();
         Mutable cursor = new Mutable();
         for (int dx = -4; dx <= 4; dx++) for (int dy = -2; dy <= 2; dy++)
             for (int dz = -4; dz <= 4; dz++) {
@@ -106,13 +110,11 @@ public final class MarketConsignmentService {
                 if (!block.isOf(Blocks.CHEST) && !block.isOf(Blocks.BARREL)) continue;
                 BlockEntity entity = world.getBlockEntity(cursor);
                 if (!(entity instanceof Inventory inventory) || !containsConsignableProduct(inventory)) continue;
-                double distance = cursor.getSquaredDistance(stall);
-                if (distance < bestDistance) {
-                    bestDistance = distance;
-                    best = new StorageAt(cursor.toImmutable(), inventory);
-                }
+                found.add(new StorageAt(cursor.toImmutable(), inventory));
             }
-        return best;
+        found.sort(java.util.Comparator.comparingDouble(storage ->
+                storage.position().getSquaredDistance(stall)));
+        return found;
     }
 
     private static boolean containsConsignableProduct(Inventory inventory) {
