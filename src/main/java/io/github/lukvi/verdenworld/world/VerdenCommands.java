@@ -80,14 +80,18 @@ public final class VerdenCommands {
             data.append(safeName).append('~').append(bond.affinity());
         }
         data.append(';');
-        var localEvents = saved.worldEvents().upcomingFrom(date.dayOfWorld(), nearest.region.toLowerCase(java.util.Locale.ROOT), 3);
+        var localEvents = saved.regionalNews(nearest.region, date.dayOfWorld(), 3);
         for (int i = 0; i < localEvents.size(); i++) {
             if (i > 0) data.append('|');
-            WorldEvent event = localEvents.get(i);
+            var news = localEvents.get(i);
+            WorldEvent event = news.event();
             String safeTitle = event.title().replace(';', ' ').replace('|', ' ').replace('~', ' ');
+            String safeCarrier = "moradores locais".equals(news.carrier()) ? ""
+                    : news.carrier().replace(';', ' ').replace('|', ' ').replace('~', ' ');
             data.append(safeTitle).append('~').append(event.startDay()).append('~')
                     .append(event.durationDays()).append('~')
-                    .append(event.phaseOn(date.dayOfWorld()) == WorldEvent.Phase.ACTIVE ? 'A' : 'F');
+                    .append(event.phaseOn(date.dayOfWorld()) == WorldEvent.Phase.ACTIVE ? 'A' : 'F')
+                    .append('~').append(safeCarrier);
         }
         data.append(';').append(date.dayOfWorld()).append(';').append(player.hasPermissionLevel(2));
         ServerPlayNetworking.send(player, new VerdenPanelPayload(data.toString()));
