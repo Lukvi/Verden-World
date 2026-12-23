@@ -26,6 +26,14 @@ public final class AbilityEffectPolicyChecks {
                 "criaturas aliadas não devem ser alvos ofensivos");
         require(!AbilityEffectPolicy.canSelectCombatTarget(false, true, true),
                 "jogadores da mesma equipe não devem ser alvos ofensivos");
+        require(AbilityEffectPolicy.isObstructed(3.0, 5.0),
+                "parede antes do alvo deve bloquear o feitiço");
+        require(!AbilityEffectPolicy.isObstructed(5.0, 5.0),
+                "obstáculo no fim do segmento não deve contar como parede intermediária");
+        require(!AbilityEffectPolicy.isObstructed(6.0, 5.0),
+                "obstáculo além do alvo não deve bloquear");
+        require(AbilityEffectPolicy.isObstructed(Double.NaN, 5.0),
+                "distância inválida deve falhar em segurança");
         System.out.println("AbilityEffectPolicyChecks: OK");
     }
 
