@@ -143,9 +143,15 @@ public final class FlerinStructures {
                     for (int dy = 0; dy < 5; dy++) {
                         // A escadaria encontra uma entrada central em cada terraço.
                         boolean entrance = z == cz + r && Math.abs(x - cx) <= 3 && dy < 4;
-                        if (!entrance) put(out, x, y + dy, z,
-                                dy == 0 || dy == 4 ? "minecraft:cut_sandstone" : "minecraft:mud_bricks",
-                                minX, minZ, maxX, maxZ);
+                        if (!entrance) {
+                            boolean corner = (x == cx - r || x == cx + r) && (z == cz - r || z == cz + r);
+                            boolean relief = dy == 2 && ((x == cx - r || x == cx + r)
+                                    ? Math.floorMod(z - cz, 14) == 0 : Math.floorMod(x - cx, 14) == 0);
+                            String wall = dy == 0 || dy == 4 ? "minecraft:cut_sandstone" : "minecraft:mud_bricks";
+                            if (dy == 2 && corner) wall = "minecraft:gold_block";
+                            else if (relief) wall = "minecraft:chiseled_sandstone";
+                            put(out, x, y + dy, z, wall, minX, minZ, maxX, maxZ);
+                        }
                     }
                 }
                 // Cada terraço recebe um piso contínuo, sustentando o nível superior.
