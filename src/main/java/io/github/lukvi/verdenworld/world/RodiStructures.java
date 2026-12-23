@@ -55,10 +55,10 @@ public final class RodiStructures {
                 put(out,x+dx,c.surface+1,z,"minecraft:stone_bricks",minX,minZ,maxX,maxZ);
             }
             int z=cz+k*58;
-            for(int x=Math.max(minX,cx-170);x<=Math.min(maxX,cx+170);x++) for(int dz=-5;dz<=5;dz++) {
+            for(int xx=Math.max(minX,cx-170);xx<=Math.min(maxX,cx+170);xx++) for(int dz=-5;dz<=5;dz++) {
                 if(Math.abs(k)==1&&Math.abs(dz)<=2) continue;
-                Column c=t.sample(x,z+dz); if(c.sea||c.hasWater()) continue;
-                put(out,x,c.surface+1,z+dz,"minecraft:stone_bricks",minX,minZ,maxX,maxZ);
+                Column c=t.sample(xx,z+dz); if(c.sea||c.hasWater()) continue;
+                put(out,xx,c.surface+1,z+dz,"minecraft:stone_bricks",minX,minZ,maxX,maxZ);
             }
         }
     }
