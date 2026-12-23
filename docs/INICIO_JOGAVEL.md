@@ -22,6 +22,10 @@ Os mods de terceiros devem ser baixados de suas páginas oficiais; o repositóri
 7. Ao terminar, escolha o nome do personagem. A aparência usa a skin que você já selecionou no Minecraft.
 8. O jogador retorna ao ponto inicial de Flerin e pode explorar livremente. Não recebe dinheiro, casa, propriedade, profissão, classe ou passado definidos pelo mod.
 
+## Recuperação de introdução
+
+Se uma sessão ficar presa numa etapa da abertura, um administrador pode executar `/verden intro reset`. O comando limpa os cenários temporários, retorna ao ponto salvo antes da introdução e reinicia a primeira cena. Ele preserva o nome escolhido anteriormente.
+
 ## Controles da introdução
 
 - Clique nas opções de diálogo para escolher uma pergunta.
