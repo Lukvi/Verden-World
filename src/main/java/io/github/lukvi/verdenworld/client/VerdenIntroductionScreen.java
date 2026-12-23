@@ -56,6 +56,9 @@ public final class VerdenIntroductionScreen extends Screen {
 
     @Override public void render(DrawContext context, int mouseX, int mouseY, float delta) {
         float t = age + delta;
+        // A abertura urbana é desenhada antes dos overlays; no salão (stage >= 2)
+        // mantemos o mundo 3D real visível atrás do diálogo e da entidade Lys.
+        if (stage <= 1) renderCity(context, t);
         if (age < 18) {
             int alpha = Math.max(0, 210 - age * 12);
             int tint = stage <= 1 ? 0x00000000 : 0x00FFFFFF;
