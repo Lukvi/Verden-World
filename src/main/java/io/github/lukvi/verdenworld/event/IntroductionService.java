@@ -6,15 +6,27 @@ import io.github.lukvi.verdenworld.network.VerdenIdentitySubmitPayload;
 import io.github.lukvi.verdenworld.player.IntroductionProgressState;
 import io.github.lukvi.verdenworld.world.VerdenChunkGenerator;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
+import net.minecraft.util.math.Vec3d;
 
 /** Controla a introdução individual de cada jogador em mundos gerados por Verden. */
 public final class IntroductionService {
     private IntroductionService() { }
 
     public static void register() {
+        ServerTickEvents.END_SERVER_TICK.register(server -> {
+            for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
+                if (!(player.getServerWorld().getChunkManager().getChunkGenerator() instanceof VerdenChunkGenerator)) continue;
+                if (IntroductionProgressState.get(player.getServerWorld()).get(player.getUuid()).stage() < 99) {
+                    player.setVelocity(Vec3d.ZERO);
+                    player.velocityModified = true;
+                    player.setInvulnerable(true);
+                }
+            }
+        });
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> server.execute(() -> {
             ServerPlayerEntity player = handler.player;
             if (!(player.getServerWorld().getChunkManager().getChunkGenerator() instanceof VerdenChunkGenerator)) return;
@@ -41,6 +53,7 @@ public final class IntroductionService {
         if (state.get(player.getUuid()).stage() != 7) return;
         state.setCharacterName(player.getUuid(), name);
         state.set(player.getUuid(), 99, -1);
+        player.setInvulnerable(player.isCreative() || player.isSpectator());
         ServerPlayNetworking.send(player, new VerdenIntroductionPayload(99, -1));
         player.sendMessage(Text.literal("Identidade salva. Bem-vindo a Verden, " + name + "!"), false);
     }
@@ -69,6 +82,7 @@ public final class IntroductionService {
 
         state.set(player.getUuid(), next, choice);
         if (next >= 99) {
+            player.setInvulnerable(player.isCreative() || player.isSpectator());
             ServerPlayNetworking.send(player, new VerdenIntroductionPayload(99, -1));
             player.sendMessage(Text.literal("Sua jornada em Verden começa agora."), false);
         } else {
