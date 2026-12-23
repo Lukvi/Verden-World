@@ -310,6 +310,12 @@ public final class AbilityService {
                         player.getZ(), 30, 1.5, 0.8, 1.5, 0.03);
             }
             case "invisibility" -> {
+                if (ability.name().equals("Camuflagem das Sombras")
+                        && (world.getTimeOfDay() % 24000L < 13000L
+                        || world.getTimeOfDay() % 24000L > 23000L)) {
+                    player.sendMessage(Text.literal("A camuflagem das sombras só funciona durante a noite."), true);
+                    return false;
+                }
                 player.addStatusEffect(new StatusEffectInstance(StatusEffects.INVISIBILITY, 4800, 0, false, true));
                 world.spawnParticles(ParticleTypes.SMOKE, player.getX(), player.getBodyY(0.5), player.getZ(),
                         18, 0.45, 0.7, 0.45, 0.015);
@@ -503,7 +509,6 @@ public final class AbilityService {
                              "Caçador|Caçador de Feras|Camuflagem Natural",
                              "Druida|Druida Feral|Camuflagem Natural" -> { effect = "invisibility"; aura = 18; cooldown = 1200; }
                         case "Caçador|Caçador Ágil|Visão de Águia",
-                             "Caçador|Caçador de Feras|Velocidade Extrema",
                              "Druida|Druida Feral|Visão Noturna" -> { effect = "keen_senses"; aura = 14; cooldown = 900; }
                         case "Assassino|Assassino Salafrário|Parkour Exímio",
                              "Assassino|Assassino Venenoso|Parkour Exímio",
@@ -516,7 +521,8 @@ public final class AbilityService {
                         case "Assassino|Assassino das Sombras|Velocidade Alta",
                              "Monge|Monge Espiritual|Agilidade Espiritual",
                              "Pirata|Pirata Pistoleiro|Reflexos Rápidos",
-                             "Pirata|Pirata Caçador de Tesouros|Movimentos Rápidos" -> { effect = "speed_burst"; aura = 14; cooldown = 600; }
+                             "Pirata|Pirata Caçador de Tesouros|Movimentos Rápidos",
+                             "Caçador|Caçador de Feras|Velocidade Extrema" -> { effect = "speed_burst"; aura = 14; cooldown = 600; }
                         case "Bardo|Bardo Banjista|Check de Proteção",
                              "Mago|Mago Vulcânico|Escudo de Fogo",
                              "Paladino|Paladino Divino|Aura Protetora",
