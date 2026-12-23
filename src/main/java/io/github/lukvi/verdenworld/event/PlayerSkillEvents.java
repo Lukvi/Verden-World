@@ -90,11 +90,21 @@ public final class PlayerSkillEvents {
                               PlayerProgress.Skill skill, int amount) {
         if (player == null || amount <= 0) return;
         PlayerProgressState saved = PlayerProgressState.get(world);
-        int previousLevel = saved.get(player.getUuid()).skill(skill).level();
-        SkillProgress updated = saved.earn(player.getUuid(), skill, amount);
-        if (updated.level() > previousLevel) {
-            player.sendMessage(Text.literal(displayName(skill)
-                    + " evoluiu para o nível " + updated.level() + "!").formatted(Formatting.GREEN), true);
+        SkillProgress previous = saved.get(player.getUuid()).skill(skill);
+        int previousLevel = previous.level();
+        int previousMastery = previous.masteryBonus();
+        SkillProgress updated = saved.earn(player.getUuid(), skill, amount + previousMastery);
+        if (updated.level() > previousLevel || updated.masteryBonus() > previousMastery) {
+            StringBuilder notice = new StringBuilder(displayName(skill));
+            if (updated.level() > previousLevel) {
+                notice.append(" evoluiu para o nível ").append(updated.level());
+            }
+            if (updated.masteryBonus() > previousMastery) {
+                notice.append(" · Maestria ").append(updated.masteryBonus())
+                        .append(" (+").append(updated.masteryBonus()).append(" XP por atividade)");
+            }
+            notice.append('!');
+            player.sendMessage(Text.literal(notice.toString()).formatted(Formatting.GREEN), true);
         }
     }
 
