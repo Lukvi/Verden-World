@@ -157,6 +157,18 @@ assert 'CommandManager.literal("reset")' in commands_source
 assert "IntroductionCitySceneBuilder.clear(player)" in intro_service
 assert "IntroductionSceneBuilder.finish(player)" in intro_service
 
+# A aba Pessoa deve refletir a ficha RPG persistida, sem deslocar os campos
+# anteriores do protocolo de snapshot do painel.
+panel_source = Path("src/main/java/io/github/lukvi/verdenworld/client/VerdenPanelScreen.java").read_text(encoding="utf-8")
+assert "data.append(';').append(raceName.replace(';', ' '))" in commands_source
+assert "characterRace = field(fields, 24" in panel_source
+assert "characterClass = field(fields, 25" in panel_source
+assert "characterSubclass = field(fields, 26" in panel_source
+assert "characterSkills = field(fields, 27" in panel_source
+assert "characterBaseHealth = (int) number(fields, 28" in panel_source
+assert "Ficha RPG ainda não criada." in panel_source
+assert "Perícias profissionais: nenhuma selecionada." in panel_source
+
 # A limpeza do carro da introdução deve devolver todo o volume temporário ao ar.
 city_scene = Path("src/main/java/io/github/lukvi/verdenworld/event/IntroductionCitySceneBuilder.java").read_text(encoding="utf-8")
 car_cleanup_start = city_scene.index("private static void clearCar(")
