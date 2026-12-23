@@ -211,10 +211,8 @@ public final class FlerinStructures {
             if (c.sea || c.hasWater()) continue;
             int x = cx + p[0], z = cz + p[1], base = c.surface + 1;
             for (int y = 0; y < 9; y++) {
-                int taper = y < 6 ? 1 : (y < 8 ? 0 : 0);
                 put(out, x, base + y, z, y == 8 ? "minecraft:chiseled_sandstone" : "minecraft:cut_sandstone",
                         minX, minZ, maxX, maxZ);
-                if (taper == 1 && y == 0) put(out, x, base + y, z + 1, "minecraft:cut_sandstone", minX, minZ, maxX, maxZ);
             }
         }
     }
@@ -362,7 +360,7 @@ public final class FlerinStructures {
             if (style == 1 && ((Math.abs(hx - (cx - 48)) < 17 && Math.abs(hz - (cz + 30)) < 15)
                     || (Math.abs(hx - (cx + 48)) < 17 && Math.abs(hz - (cz + 30)) < 15))) continue;
             if (style == 2 && ((Math.abs(hx - (cx - 8)) < 34 && Math.abs(hz - (cz - 8)) < 27)
-                    || (Math.abs(hx - (cx + 78)) < 23 && Math.abs(hz - (cz + 7)) < 20))) continue;
+                    || (Math.abs(hx - (cx + 70)) < 23 && Math.abs(hz - (cz + 15)) < 20))) continue;
             if (style == 3 && Math.abs(hx - cx) < 38 && Math.abs(hz - cz) < 38) continue;
             int width = style == 0 ? 7 + Math.floorMod(hash >>> 8, 4) : 10 + Math.floorMod(hash >>> 8, 7);
             int depth = style == 0 ? 7 + Math.floorMod(hash >>> 12, 4) : 9 + Math.floorMod(hash >>> 12, 6);
@@ -451,6 +449,27 @@ public final class FlerinStructures {
                 if (style == 0 && (x == x0 || x == x1) && z == cz && wallHeight > 6)
                     put(out, x, base + wallHeight + 1, z, "minecraft:packed_mud", minX, minZ, maxX, maxZ);
             }
+        }
+        // Em Lóros, algumas casas se empilham em dois pavimentos, formando a silhueta apertada do bairro.
+        if (style == 0 && (hash & 1) == 0) {
+            for (int x = Math.max(minX, x0); x <= Math.min(maxX, x1); x++)
+                for (int z = Math.max(minZ, z0); z <= Math.min(maxZ, z1); z++) {
+                    boolean edge = x == x0 || x == x1 || z == z0 || z == z1;
+                    if (!edge) put(out, x, base + wallHeight, z, "minecraft:smooth_sandstone", minX, minZ, maxX, maxZ);
+                    else for (int dy = wallHeight + 1; dy <= wallHeight + 4; dy++) {
+                        boolean window = dy == wallHeight + 2 && ((z == z0 || z == z1) && Math.abs(x - cx) <= 1
+                                || (x == x0 || x == x1) && Math.abs(z - cz) <= 1);
+                        put(out, x, base + dy, z, window ? mosaic : (dy == wallHeight + 4 ? "minecraft:cut_sandstone" : adobe),
+                                minX, minZ, maxX, maxZ);
+                    }
+                    if (dyRoofEdge(x, z, x0, x1, z0, z1))
+                        put(out, x, base + wallHeight + 5, z, "minecraft:cut_sandstone", minX, minZ, maxX, maxZ);
+                }
+        }
+        // Lojas pequenas e depósitos são mais frequentes nos setores comerciais.
+        if (style == 3 && (hash & 3) == 0) {
+            put(out, cx + width / 2, base + 1, cz + depth / 2 + 1, "minecraft:barrel", minX, minZ, maxX, maxZ);
+            put(out, cx + width / 2 - 1, base + 1, cz + depth / 2 + 1, "minecraft:crafting_table", minX, minZ, maxX, maxZ);
         }
         put(out, cx + width / 2 - 2, base + wallHeight, cz - depth / 2 + 2, "minecraft:water_cauldron", minX, minZ, maxX, maxZ);
         // Pátio seco com vegetação adaptada ao deserto.
