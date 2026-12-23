@@ -213,13 +213,13 @@ public final class VerdenPanelScreen extends Screen {
         context.drawTextWithShadow(textRenderer, Text.literal("Áreas descobertas: " + exploredAreas),
                 left + 150, top + 176, 0xFFD0C5B1);
         context.drawTextWithShadow(textRenderer, Text.literal("Mercado regional · estoque / preço"),
-                left + 22, top + 199, 0xFFFFD98E);
-        for (int i = 0; i < Math.min(3, marketQuotes.length); i++) {
+                left + 22, top + 188, 0xFFFFD98E);
+        for (int i = 0; i < Math.min(4, marketQuotes.length); i++) {
             String[] quote = marketQuotes[i].split("~", -1);
             if (quote.length < 3) continue;
             String line = quote[0] + "  ·  " + quote[1] + " un.  ·  " + quote[2] + " esmeraldas";
             context.drawTextWithShadow(textRenderer, Text.literal(textRenderer.trimToWidth(line, PANEL_W - 48)),
-                    left + 22, top + 211 + i * 11, 0xFFD0C5B1);
+                    left + 22, top + 200 + i * 10, 0xFFD0C5B1);
         }
     }
 
