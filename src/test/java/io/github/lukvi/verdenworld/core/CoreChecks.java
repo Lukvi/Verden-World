@@ -12,6 +12,40 @@ public class CoreChecks {
         VerdenTerrain t2 = VerdenTerrain.loadFromDir(Path.of(a[0]));
         Column c = new Column(), d = new Column();
 
+        // 0c. progressão RPG: habilidades sobem por uso, sem classe obrigatória.
+        SkillProgress emptySkill = SkillProgress.empty();
+        check(emptySkill.level() == 0 && emptySkill.experience() == 0L, "habilidade começa no nível zero");
+        check(emptySkill.progressToNextLevel() == 0.0, "progresso inicial da habilidade");
+        SkillProgress almostFirst = emptySkill.addingExperience(99);
+        check(almostFirst.level() == 0 && almostFirst.experienceIntoLevel() == 99L,
+                "XP parcial não antecipa o nível");
+        SkillProgress firstLevel = almostFirst.addingExperience(1);
+        check(firstLevel.level() == 1 && firstLevel.experienceIntoLevel() == 0L,
+                "primeiro nível no limiar exato");
+        check(firstLevel.experienceToNextLevel() == 200L, "XP necessário entre níveis");
+        check(firstLevel.addingExperience(199).level() == 1, "segundo nível não antecipa");
+        check(firstLevel.addingExperience(200).level() == 2, "segundo nível no limiar exato");
+        SkillProgress maxSkill = emptySkill.addingExperience(Long.MAX_VALUE);
+        check(maxSkill.level() == SkillProgress.MAX_LEVEL
+                && maxSkill.experience() == SkillProgress.thresholdForLevel(SkillProgress.MAX_LEVEL)
+                && maxSkill.isMaxLevel(), "XP limitado ao nível máximo");
+        check(maxSkill.addingExperience(100) == maxSkill, "habilidade máxima não acumula XP excedente");
+        boolean rejectedNegativeXp = false;
+        try { emptySkill.addingExperience(-1); } catch (IllegalArgumentException expected) { rejectedNegativeXp = true; }
+        check(rejectedNegativeXp, "ganho de XP rejeita valor negativo");
+
+        PlayerProgress playerProgress = PlayerProgress.empty();
+        PlayerProgress afterForaging = playerProgress.earning(PlayerProgress.Skill.FORAGING, 125);
+        PlayerProgress afterFarming = afterForaging.earning(PlayerProgress.Skill.FARMING, 300);
+        check(playerProgress.developedSkills() == 0, "progresso anterior permanece imutável");
+        check(afterFarming.skill(PlayerProgress.Skill.FORAGING).level() == 1
+                && afterFarming.skill(PlayerProgress.Skill.FARMING).level() == 2,
+                "habilidades evoluem independentemente");
+        check(afterFarming.developedSkills() == 2 && afterFarming.totalLevels() == 3,
+                "resumo das habilidades desenvolvidas");
+        check(afterFarming.skills().size() == PlayerProgress.Skill.values().length,
+                "catálogo completo de habilidades");
+
         // 0. calendário: meses de 28 dias, limites exatos, relógio e tempo negativo defensivo.
         check(VerdenCalendar.atWorldTicks(0).dayOfWorld() == 1
                 && VerdenCalendar.atWorldTicks(0).monthNumber() == 1
