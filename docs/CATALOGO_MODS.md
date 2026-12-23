@@ -1,71 +1,74 @@
 # Catálogo de mods — Verden-World 1.21.1 / Fabric
 
-Este catálogo separa dependências obrigatórias, recomendações e experimentos. Compatibilidade declarada na página do mod não substitui testes com o gerador de mundo, os NPCs e os demais mods do pacote.
+O catálogo distingue dependências obrigatórias, complementos recomendados e experiências que ainda precisam de teste. A compatibilidade declarada pelo autor não substitui teste conjunto com o gerador de Verden, as entidades residentes e os demais mods.
 
-## Obrigatórios
+## 1. Móveis — obrigatórios
 
-Os três mods de móveis já estão declarados em `depends` no `fabric.mod.json`. Sem eles, o Fabric Loader deve impedir a inicialização:
+Os três projetos estão em `depends` no `fabric.mod.json`; a ausência de qualquer um bloqueia a inicialização:
 
-- [Handcrafted](https://modrinth.com/mod/handcrafted) — móveis e decoração.
-- [Another Furniture](https://modrinth.com/mod/another-furniture) — móveis de estilo vanilla; seus assentos merecem teste com os habitantes.
-- [Immersive Furniture](https://modrinth.com/mod/immersive-furniture) — móveis configuráveis e interativos.
+- [Handcrafted 4.0.3 — Fabric 1.21.1](https://modrinth.com/mod/handcrafted/version/f0pKpUWd): móveis, decoração e interações.
+- [Another Furniture 4.0.2 — Fabric 1.21.1](https://modrinth.com/mod/another-furniture/version/4.0.2): móveis de estilo vanilla; a versão registra que LivingEntities podem ser sentadas nos SeatBlocks.
+- [Immersive Furniture 0.5.0 — Fabric 1.21.1](https://www.curseforge.com/minecraft/mc-mods/immersive-furniture/files/9777710): móveis criáveis e biblioteca de móveis.
 
-Versões de referência e instruções: [MODS_OBRIGATORIOS.md](MODS_OBRIGATORIOS.md).
+Instruções: [MODS_OBRIGATORIOS.md](MODS_OBRIGATORIOS.md).
 
-## Recomendações — desempenho
+**Limite atual:** os mods adicionam os móveis ao jogo, mas o Verden ainda não instrui autonomamente cada residente a escolher uma cadeira e sentar. Não vamos afirmar que isso está integrado antes de implementar e testar a interação com as APIs/SeatBlocks de cada mod.
 
-| Mod | Onde instalar | O que melhora | Decisão |
+## 2. Vida cotidiana e jogabilidade
+
+| Mod e versão para 1.21.1 | Instalação | Uso pretendido | Estado |
 |---|---|---|---|
-| [Lithium](https://modrinth.com/mod/lithium) | Cliente e servidor | Otimiza a lógica do jogo e operações de entidades/blocos. | Recomendado para teste inicial. |
-| [FerriteCore](https://modrinth.com/mod/ferrite-core) | Cliente e servidor | Reduz uso de memória. | Recomendado para teste inicial. |
-| [ModernFix](https://modrinth.com/mod/modernfix) | Cliente e servidor | Memória, inicialização e correções. | Recomendado; validar junto dos outros. |
-| [Sodium](https://modrinth.com/mod/sodium) | Cliente | Renderização e FPS. | Recomendado. |
-| [ImmediatelyFast](https://modrinth.com/mod/immediatelyfast) | Cliente | Acelera renderização de elementos em modo imediato. | Recomendado. |
-| [Entity Culling](https://modrinth.com/mod/entityculling) | Cliente | Evita renderizar entidades e blocos ocultos. | Recomendado; verificar nomes/entidades importantes. |
-| [Iridium](https://modrinth.com/mod/iridiummod) | Cliente e/ou servidor, conforme recursos usados | Otimizações adicionais de entidades, partículas e lógica. | Experimental: sobrepõe funções de Sodium, Entity Culling, ImmediatelyFast e Dynamic FPS; usar somente após comparar configurações. |
+| [SitOnEverything 1.2.0](https://www.curseforge.com/minecraft/mc-mods/sitoneverything/files/9298304) | Servidor/singleplayer; cliente opcional. Requer Fabric API e Architectury API. | Permitir que jogadores se sentem em blocos e entidades; testar com residentes e móveis. | Recomendado para teste. A mecânica padrão é interação do jogador, não agenda autônoma de NPC. |
+| [Farm & Charm 1.1.29](https://modrinth.com/project/HJetCzWo/version/dBeMI34d) | Cliente e servidor. | Ampliar cultivo, grãos, frutas, mincer e cooking pot. | Recomendado; não substituirá automaticamente a agricultura própria de Verden. |
+| [Comforts 9.0.4+1.21.1](https://modrinth.com/mod/comforts/version/lsjaY4WO) | Cliente e servidor. | Sacos de dormir e redes para viagens sem alterar o ponto de renascimento. | Recomendado para descanso do jogador em viagens. |
+| [AmbientSounds 6.1.7](https://modrinth.com/mod/ambientsounds/version/OSWXxFCz) | Apenas cliente. Requer CreativeCore compatível. | Camada de áudio ambiental para biomas e espaços. | Recomendado; ajustar volume para não competir com áudio próprio. |
 
-**Não empilhar cegamente otimizadores.** Iridium detecta alguns mods sobrepostos e desativa recursos duplicados, mas a configuração precisa ser testada. O ganho de FPS depende do hardware e da cena. Faça backup dos mundos antes de testar otimizações que alterem processamento.
+Farm & Charm usa licença personalizada; consulte as condições do projeto antes de redistribuir. SitOnEverything declara ARR e permite uso em modpacks. Comforts usa LGPL; AmbientSounds usa LGPL.
 
-### Não incluir ainda no pacote-base
+## 3. Otimização
 
-- **C2ME:** pode acelerar geração/carregamento de chunks por paralelismo. Como Verden usa gerador próprio e terreno determinístico, precisa de testes específicos de consistência, salvamento e geração antes de recomendação geral.
-- Mods que alterem despawn, random ticks, IA de aldeões ou simulação de entidades: podem alterar a população e as rotinas de Verden. Avaliar um por vez.
-
-## Recomendações — vida cotidiana e jogabilidade
-
-| Mod | Onde instalar | Uso em Verden | Decisão |
+| Mod e versão para 1.21.1 | Instalação | Benefício | Estado |
 |---|---|---|---|
-| [SitOnEverything](https://modrinth.com/mod/sitoneverything) | Servidor ou singleplayer; cliente opcional | Permite sentar em blocos e entidades, inclusive conteúdo modificado. Pode ajudar a dar uso real a cadeiras e NPCs. | Prioridade alta para teste com `verden_world:resident`; requer Fabric API e Architectury API. |
-| [Farm & Charm](https://modrinth.com/mod/HJetCzWo) | Cliente e servidor | Agricultura mais profunda, fertilizantes, irrigação, espantalhos, cochos, novas culturas e panelas de cozinha. | Prioridade alta; tratar como sistema de agricultura/cozinha complementar. |
-| [Comforts](https://modrinth.com/mod/comforts) | Cliente e servidor | Sacos de dormir e redes sem alterar o ponto de renascimento. | Recomendado para viagens e acampamentos. |
-| [AmbientSounds](https://modrinth.com/project/ambientsounds) | Cliente | Paisagens sonoras ambientais; depende de CreativeCore. | Recomendado como camada de atmosfera, sujeito a ajuste de volume e sobreposição sonora. |
-| [Soundscape](https://modrinth.com/mod/soundscape) | Cliente e servidor | Discos ambientais e jukebox/boombox. | Opcional; verificar a política de conteúdo de áudio e evitar depender de streaming externo. |
-| [Take a Seat!](https://modrinth.com/mod/Gg7qMzxE) | Cliente | Animações de sentar para o jogador. | Opcional; é cosmético e não substitui a mecânica de assento de NPCs. |
+| [Lithium 0.15.4 Fabric](https://modrinth.com/mod/lithium/versions?g=1.21.1) | Cliente e servidor | Otimiza lógica, ticks e operações do mundo. | Primeiro grupo de testes. |
+| [FerriteCore 7.0.3 Fabric](https://modrinth.com/mod/ferrite-core/version/7.0.3-fabric) | Cliente e servidor | Reduz uso de memória. | Primeiro grupo de testes. |
+| [ModernFix 5.20.2+mc1.21.1](https://modrinth.com/mod/modernfix/version/5.20.2%2Bmc1.21.1) | Cliente e servidor | Otimizações gerais, memória e correções. | Primeiro grupo de testes. |
+| [Sodium 0.6.9 Fabric](https://modrinth.com/mod/sodium/version/26nVNc41) | Apenas cliente | Renderização e FPS. | Segundo grupo de testes. |
+| [ImmediatelyFast 1.6.15+1.21.1 Fabric](https://modrinth.com/mod/immediatelyfast/version/aLnBqxFW) | Apenas cliente | Acelera renderização imediata. | Segundo grupo de testes. |
+| [Entity Culling 1.9.4](https://modrinth.com/mod/entityculling/version/mJOIGEOM) | Apenas cliente | Evita renderizar entidades/blocos ocultos. | Segundo grupo de testes; verificar renderização de entidades importantes. |
 
-### Mods que exigem decisão antes de entrar
+Não empilhar otimizadores sem comparar. Sodium, ImmediatelyFast e Entity Culling são principalmente otimizações de cliente; Lithium, FerriteCore e ModernFix também podem ajudar o servidor. O ganho varia conforme hardware, mundo e cena.
 
-- **Farmer's Delight Refabricated:** ótima alternativa para cozinha e preparo de alimentos. Comparar com Farm & Charm antes de instalar ambos, para evitar duas progressões de cozinha concorrentes.
-- **Seasons:** pode acrescentar calendário agrícola, mas o mundo de Verden já possui calendário próprio. Só adotar após planejar integração; não queremos duas datas/estações independentes.
-- **Novos mods de geração de mundo:** não instalar no pacote-base. Verden tem seu próprio continente, biomas e localidades; mods que substituem ou ampliam worldgen podem descaracterizar o mapa.
+## 4. Bibliotecas necessárias aos complementos
 
-## Ordem de integração proposta
+- [Architectury API 13.0.11+ Fabric](https://modrinth.com/mod/architectury-api/version/13.0.11%2Bfabric): dependência de SitOnEverything na plataforma Fabric.
+- [CreativeCore 2.13.54 Fabric](https://modrinth.com/mod/creativecore/version/Ise84NW9): dependência de AmbientSounds para 1.21.1.
 
-1. Testar o pacote obrigatório de móveis em mundo de desenvolvimento.
-2. Instalar SitOnEverything e confirmar se moradores podem sentar, levantar, navegar e retomar rotinas sem ficarem presos.
-3. Adicionar Farm & Charm e revisar receitas/itens para evitar duplicação desnecessária com o conteúdo de Verden.
-4. Adicionar Comforts e testar descanso em viagem.
-5. Adicionar otimizações em grupos pequenos: primeiro Lithium + FerriteCore + ModernFix; depois Sodium + ImmediatelyFast + Entity Culling.
-6. Comparar tempos de inicialização, uso de memória, FPS, MSPT/TPS, geração de chunks e comportamento dos NPCs antes/depois.
+As bibliotecas são sugestões opcionais no Verden-World porque só são necessárias se o usuário instalar o complemento correspondente.
 
-## Regras de compatibilidade e distribuição
+## 5. Não incluir no pacote-base ainda
 
-- O catálogo não significa que todos os mods estão integrados ao código do Verden-World.
-- Mods client-side não devem ser exigidos pelo servidor nem declarados como dependência obrigatória do mod principal.
-- Mods de servidor/mecânica precisam estar presentes onde a jogabilidade depende deles.
-- Não copiar JARs, texturas, modelos ou código de terceiros para este repositório sem autorização/licença compatível.
-- Para um modpack distribuível, usar manifest com downloads das plataformas oficiais e respeitar as condições de cada projeto.
-- O Verden-World continua responsável por seu mapa, dados canônicos, habitantes e sistemas próprios; os mods externos ampliam a experiência, não substituem o cânone.
+- **C2ME:** paraleliza geração/carregamento de chunks. O gerador próprio e determinístico de Verden exige testes específicos de consistência, salvamento e geração antes de recomendar.
+- **Mods de estações:** Verden já tem calendário próprio. Não criar um segundo relógio/calendário independente.
+- **Mods de worldgen:** podem alterar o continente, biomas e localidades.
+- **Mods que alterem despawn, random ticks, IA de aldeões ou simulação de entidades:** podem interferir diretamente na população e nas rotinas.
 
-## Fontes consultadas
+## 6. Plano de integração e validação
 
-As páginas oficiais de cada projeto acima descrevem versões compatíveis com Minecraft 1.21.1 e seus recursos. A seleção é uma triagem inicial; versões exatas devem ser fixadas no manifesto do modpack depois do teste de integração.
+1. Inicializar um perfil limpo com os três mods obrigatórios; verificar tela inicial, carregamento de mundo, colocação/quebra de móveis, inventários e salvamento.
+2. Adicionar SitOnEverything + Architectury API. Testar jogadores sentando em blocos, entidades e conteúdo modificado. Depois investigar integração de NPCs com os SeatBlocks de Another Furniture; não presumir que o recurso de sentar do jogador controla a IA.
+3. Adicionar Farm & Charm + dependências próprias. Verificar cultivo, receitas, tags de alimentos, processamento e compatibilidade com itens/receitas de Verden.
+4. Adicionar Comforts. Testar saco de dormir e rede em viagem, multiplayer e preservação do ponto de renascimento. O mod atende descanso do jogador; não substitui rotina de sono de residentes.
+5. Medir baseline e depois instalar Lithium + FerriteCore + ModernFix. Em seguida, no cliente, Sodium + ImmediatelyFast + Entity Culling. Comparar FPS, memória, MSPT/TPS, inicialização e geração de chunks.
+6. Expandir vida cotidiana e ambiente em ciclos: gestos sociais e pausas de residentes; atividades agrícolas; animais e ecologia; sons ambientais no cliente; animações. Cada adição precisa de teste e não pode contradizer os livros.
+
+## 7. Instrumentação do Verden-World
+
+O mod reporta no log quais complementos opcionais foram detectados no ambiente. Essa detecção é informativa: não carrega classes externas, não cria dependência de compilação e não significa que uma integração funcional esteja pronta.
+
+## Licenças e distribuição
+
+- Não copiar JARs, texturas, modelos ou código de terceiros para o repositório sem licença/autorização compatível.
+- Para um modpack, gerar um manifesto que aponte para os downloads oficiais e respeite as condições de cada projeto.
+- Mods client-side não devem ser exigidos pelo servidor nem declarados como dependência obrigatória do núcleo.
+- Mods de jogabilidade que adicionem blocos/itens precisam estar presentes nos ambientes onde esses conteúdos são usados.
+- O conteúdo externo amplia a experiência; não substitui o cânone, o mapa ou os sistemas próprios de Verden.
