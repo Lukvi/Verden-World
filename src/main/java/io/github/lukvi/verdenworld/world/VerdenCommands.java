@@ -14,6 +14,7 @@ import io.github.lukvi.verdenworld.core.MarketQuote;
 import io.github.lukvi.verdenworld.event.CommunityRequestService;
 import io.github.lukvi.verdenworld.network.VerdenPanelPayload;
 import io.github.lukvi.verdenworld.player.PlayerProgressState;
+import io.github.lukvi.verdenworld.player.IntroductionProgressState;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.command.CommandSource;
 import net.minecraft.server.command.CommandManager;
@@ -59,7 +60,9 @@ public final class VerdenCommands {
         double distance = Math.hypot(nearest.x - x, nearest.z - z) / 1000.0;
 
         StringBuilder data = new StringBuilder();
-        data.append(player.getName().getString().replace(';', ',')).append(';')
+        String characterName = IntroductionProgressState.get(player.getServerWorld()).characterName(player.getUuid());
+        if (characterName.isBlank()) characterName = player.getName().getString();
+        data.append(characterName.replace(';', ',')).append(';')
                 .append(date.monthNumber()).append(';')
                 .append(date.dayOfMonth()).append(';')
                 .append(clock.formatted()).append(';')
