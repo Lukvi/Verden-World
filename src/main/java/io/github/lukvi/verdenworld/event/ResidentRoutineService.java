@@ -67,7 +67,7 @@ public final class ResidentRoutineService {
         var localEvents = PlayerProgressState.get(world).worldEvents()
                 .activeOn(worldDay, flerin.region.toLowerCase(java.util.Locale.ROOT));
         String eventDestination = world.isThundering() || world.isRaining() ? "home" : null;
-        for (WorldEvent event : localEvents) {
+        if (eventDestination == null) for (WorldEvent event : localEvents) {
             if (event.category() == WorldEvent.Category.WEATHER) {
                 eventDestination = "home";
                 break;
