@@ -26,7 +26,7 @@ Atualizado em 2026-12-23. Esta auditoria compara o texto de *Verden Af — Prel�
 
 **Antes:** a localidade existia nos dados cartográficos, mas o gerador não chamava uma estrutura urbana própria para Veroogh.
 
-**Agora:** `VerooghStructures` gera muralhas claras, portões de cobre encerado como aproximação visual do bronze, ruas largas de pedra clara, quarteirões de edifícios altos, janelas, balcões, mercado, fonte, estandartes púrpura e um conjunto palaciano com torres.
+**Agora:** `VerooghStructures` gera muralhas claras, portões de cobre encerado como aproximação visual do bronze, ruas largas de pedra clara, quarteirões de edifícios altos, janelas, balcões, mercado, fonte, estandartes púrpura e um conjunto palaciano com torres. A malha residencial foi adensada para reduzir os grandes vazios entre edifícios e dar continuidade ao tecido urbano.
 
 **Adaptação:** planta dos quarteirões, dimensões, posição do palácio, fonte e muralhas. Os portões são uma representação em blocos metálicos, não uma reprodução literal dos relevos de Sne e Natur; esses relevos ainda precisam de arte/escultura própria.
 
@@ -36,7 +36,7 @@ Atualizado em 2026-12-23. Esta auditoria compara o texto de *Verden Af — Prel�
 
 **Antes:** havia composição para o Porto de Jord, mas não uma composição própria para a capital de Jord.
 
-**Agora:** `JordStructures` gera ruas sinuosas de pedra, edifícios compactos e altos, telhados inclinados, detalhes de gárgulas, lamparinas, mercado, forjas com chaminés fumegantes, quartel e Castelo do Crepúsculo em pedra negra.
+**Agora:** `JordStructures` gera ruas sinuosas de pedra, edifícios compactos e altos, telhados inclinados, detalhes de gárgulas, lamparinas, mercado, forjas com chaminés fumegantes, quartel e Castelo do Crepúsculo em pedra negra. A quantidade de edifícios foi aumentada e os telhados receberam maior elevação para formar silhuetas mais pontiagudas.
 
 **Adaptação:** planta dos bairros, posição do castelo, mercado, quartel e forjas. A heráldica exata de Jord e a escultura individual das gárgulas ainda precisam de assets próprios.
 
