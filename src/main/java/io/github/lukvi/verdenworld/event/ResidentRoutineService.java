@@ -179,15 +179,17 @@ public final class ResidentRoutineService {
                 // Não carrega chunks à força e não envia moradores para água, paredes,
                 // tetos baixos ou bordas sem piso.
                 BlockPos safeTarget = findWalkablePosition(world, x, z, 4);
-                if (safeTarget == null) continue;
 
-                // A rotina doméstica procura uma cama construída pelo jogador ou
-                // presente na cidade. O endereço fica ancorado no primeiro ponto
-                // residencial conhecido e nunca carrega chunks à força.
+                // Uma cama real tem prioridade sobre o ponto genérico da agenda.
+                // Não descarte a busca da cama só porque o pátio residencial
+                // sugerido não tem um bloco caminhável naquele instante.
                 if (activity == DailyRoutine.Activity.HOME || activity == DailyRoutine.Activity.REST) {
                     BlockPos bedApproach = findNearestBedApproach(world, resident);
                     if (bedApproach != null) safeTarget = bedApproach;
-                } else if (activity == DailyRoutine.Activity.WORK) {
+                }
+                if (safeTarget == null) continue;
+
+                if (activity == DailyRoutine.Activity.WORK) {
                     BlockPos workstationApproach = findNearestWorkstationApproach(world, resident,
                             safeTarget.getX(), safeTarget.getY(), safeTarget.getZ());
                     if (workstationApproach != null) safeTarget = workstationApproach;
