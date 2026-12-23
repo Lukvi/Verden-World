@@ -293,3 +293,6 @@ O caixote de madeira decorativo foi adicionado como bloco colocável, com receit
 - Figurantes genéricos recebem rotinas simples em localidades próximas; eventos comunitários influenciam seus destinos e eventos de clima pausam deslocamentos. A lógica não atribui profissões, residências ou histórias canônicas.
 - Destinos de rotina verificam chunk carregado, espaço livre, piso sólido e ausência de fluido antes de iniciar navegação.
 - O script de validação agora percorre os JSONs de recursos, valida as oito receitas do ensopado e verifica o conjunto de assets do caixote.
+
+
+A classificação de localidades para população agora é compartilhada no modelo `Location`: capitais, cidades, vilas, portos-vila, vilas militares, ilhas-vila, ilhas-cidade e minas podem receber população; florestas, torres, acidentes geográficos e outros pontos de interesse não recebem habitantes civis automaticamente. Isso mantém trabalhadores nas minas sem transformar cada marco do mapa em uma vila improvisada. Quadros comunitários foram ampliados para dezesseis localidades e corrigidos para ficar apoiados no solo; cada quadro recebe um caixote decorativo de suprimentos.
