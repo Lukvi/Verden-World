@@ -39,8 +39,8 @@ public final class CanonStructureChecks {
                 "Veroogh precisa de balcões e mercadorias nas bancas");
         check(veroogh.getOrDefault("minecraft:amethyst_block", 0) > 0,
                 "Veroogh precisa representar o comércio de curiosidades mágicas");
-        check(veroogh.getOrDefault("minecraft:oak_door[facing=south,half=lower,hinge=left,open=false,powered=false]", 0) > 0,
-                "As casas de Veroogh precisam de entradas funcionais");
+        check(veroogh.getOrDefault("minecraft:oak_door[facing=south,half=lower,hinge=left,open=false,powered=false]", 0) >= 70,
+                "Veroogh precisa de um tecido urbano denso, não apenas do palácio e de poucas casas");
         check(veroogh.getOrDefault("minecraft:oak_stairs[facing=east]", 0) > 0,
                 "As casas de Veroogh precisam de assentos internos");
         check(veroogh.getOrDefault("minecraft:lantern[hanging=true]", 0) > 0,
