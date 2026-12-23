@@ -7,6 +7,7 @@ import io.github.lukvi.verdenworld.core.Column;
 import io.github.lukvi.verdenworld.core.Location;
 import io.github.lukvi.verdenworld.core.Trees;
 import io.github.lukvi.verdenworld.core.VerdenTerrain;
+import io.github.lukvi.verdenworld.core.SurfaceDetails;
 import io.github.lukvi.verdenworld.core.WaterCover;
 import java.util.HashMap;
 import java.util.List;
@@ -93,6 +94,10 @@ public class VerdenChunkGenerator extends ChunkGenerator {
             if (chunk.getBlockState(pos).isAir()) chunk.setBlockState(pos, treeState(id), false);
         });
         io.github.lukvi.verdenworld.core.GroundCover.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), sampledColumns, (x, y, z, id) -> {
+            pos.set(x, y, z);
+            if (chunk.getBlockState(pos).isAir()) chunk.setBlockState(pos, state(id), false);
+        });
+        SurfaceDetails.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
             pos.set(x, y, z);
             if (chunk.getBlockState(pos).isAir()) chunk.setBlockState(pos, state(id), false);
         });
