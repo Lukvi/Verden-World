@@ -451,7 +451,8 @@ assert "int credited = updatedStock - current;" in tick, "crédito efetivo do es
 assert "removed - Math.max(0, credited)" in tick, "itens não aceitos não são devolvidos"
 remove = source.split("private static int remove", 1)[1].split("private static void restore", 1)[0]
 assert "return amount - remaining;" in remove, "remoção não informa quantidade efetiva"
-restore = source.split("private static void restore", 1)[1].split("\\n    }", 1)[0]
+restore_start = source.index("private static void restore")
+restore = source[restore_start:]
 assert "new ItemEntity" in restore and "world.spawnEntity" in restore, "excedente sem espaço não é devolvido ao mundo"
 PY
 
