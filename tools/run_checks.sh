@@ -112,6 +112,7 @@ for locale in ("pt_br", "en_us"):
 # Alertas de patrulha precisam de mensagens próprias nos dois idiomas.
     assert "message.verden_world.guard_alert" in language, f"alerta de patrulha sem tradução: {locale}"
     assert "message.verden_world.guard_alert_lycanthrope" in language, f"alerta de licantropo sem tradução: {locale}"
+    assert "message.verden_world.market_closed" in language, f"mercado fechado sem tradução: {locale}"
 
 mod = json.loads((resources / "fabric.mod.json").read_text(encoding="utf-8"))
 mixins = json.loads((resources / "verden_world.mixins.json").read_text(encoding="utf-8"))
