@@ -85,7 +85,7 @@ public final class MarketConsignmentService {
                     int available = count(storage.inventory(), product.item());
                     int current = state.marketStock(region, product.itemId(), day, quote.stock());
                     int transfer = MarketConsignmentPolicy.transferCount(
-                            Math.min(available, remainingQuota), current, MarketStockPolicy.MAX_STOCK);
+                            available, current, MarketStockPolicy.MAX_STOCK, remainingQuota);
                     if (transfer <= 0) continue;
 
                     // A execução ocorre no tick do servidor: removemos os itens antes
