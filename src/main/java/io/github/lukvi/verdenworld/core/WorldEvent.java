@@ -3,7 +3,7 @@ package io.github.lukvi.verdenworld.core;
 import java.util.Locale;
 import java.util.Objects;
 
-/** Ocorrência datada; não cria conteúdo canônico nem gera eventos automaticamente. */
+/** Ocorrência datada; eventos automáticos são adaptações de gameplay, nunca fatos canônicos implícitos. */
 public record WorldEvent(String id, String title, String description, String regionId,
         Category category, Origin origin, String sourceReference, long startDay, int durationDays) {
     public enum Category { COMMUNITY, TRADE, TRAVEL, DISCOVERY, WORLD_NOTICE, WEATHER }
