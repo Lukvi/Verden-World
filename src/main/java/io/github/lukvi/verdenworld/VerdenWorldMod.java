@@ -12,6 +12,7 @@ import io.github.lukvi.verdenworld.event.ShieldParryService;
 import io.github.lukvi.verdenworld.event.EnemyCombatService;
 import io.github.lukvi.verdenworld.event.ResidentSpawnService;
 import io.github.lukvi.verdenworld.event.ResidentRoutineService;
+import io.github.lukvi.verdenworld.event.ResidentPopulationService;
 import io.github.lukvi.verdenworld.entity.VerdenResidentEntity;
 import io.github.lukvi.verdenworld.entity.VerdenMagicProjectileEntity;
 import io.github.lukvi.verdenworld.entity.VerdenLycanthropeEntity;
@@ -470,6 +471,7 @@ public class VerdenWorldMod implements ModInitializer {
         ShieldParryService.register();
         EnemyCombatService.register();
         ResidentRoutineService.register();
+        ResidentPopulationService.register();
 
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> VerdenCommands.register(dispatcher));
 

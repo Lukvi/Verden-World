@@ -41,6 +41,7 @@ public final class PlayerProgressState extends PersistentState {
     private final Map<UUID, List<String>> equippedAbilities = new HashMap<>();
     private final Map<UUID, Map<String, Long>> abilityCooldowns = new HashMap<>();
     private boolean initialResidentsSpawned;
+    private final Set<String> spawnedPopulationSettlements = new HashSet<>();
 
     public static PlayerProgressState get(ServerWorld world) {
         ServerWorld overworld = world.getServer().getOverworld();
@@ -56,6 +57,14 @@ public final class PlayerProgressState extends PersistentState {
             initialResidentsSpawned = true;
             markDirty();
         }
+    }
+
+    public boolean populationSettlementSpawned(String settlementId) {
+        return spawnedPopulationSettlements.contains(settlementId);
+    }
+
+    public void markPopulationSettlementSpawned(String settlementId) {
+        if (spawnedPopulationSettlements.add(settlementId)) markDirty();
     }
 
     public PlayerProgress get(UUID playerId) {
@@ -252,6 +261,10 @@ public final class PlayerProgressState extends PersistentState {
     private static PlayerProgressState fromNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
         PlayerProgressState state = new PlayerProgressState();
         state.initialResidentsSpawned = nbt.getBoolean("initial_residents_spawned");
+        NbtCompound savedPopulation = nbt.getCompound("spawned_population_settlements");
+        for (String settlementId : savedPopulation.getKeys()) {
+            if (savedPopulation.getBoolean(settlementId)) state.spawnedPopulationSettlements.add(settlementId);
+        }
         NbtCompound savedPlayers = nbt.getCompound("players");
         for (String playerKey : savedPlayers.getKeys()) {
             try {
@@ -395,6 +408,9 @@ public final class PlayerProgressState extends PersistentState {
     @Override
     public NbtCompound writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
         nbt.putBoolean("initial_residents_spawned", initialResidentsSpawned);
+        NbtCompound savedPopulation = new NbtCompound();
+        spawnedPopulationSettlements.forEach(id -> savedPopulation.putBoolean(id, true));
+        nbt.put("spawned_population_settlements", savedPopulation);
         NbtCompound savedPlayers = new NbtCompound();
         players.forEach((playerId, progress) -> {
             NbtCompound savedSkills = new NbtCompound();

@@ -46,7 +46,8 @@ public record ResidentProfile(
         for (ResidentProfile profile : STARTING_RESIDENTS) {
             if (profile.id().equals(id)) return profile;
         }
-        return AMALIA;
+        ResidentProfile generated = ResidentPopulationCatalog.find(id);
+        return generated == null ? AMALIA : generated;
     }
 
     public static ResidentProfile[] startingResidents() {
