@@ -1,0 +1,42 @@
+package io.github.lukvi.verdenworld.core;
+
+import java.nio.file.Path;
+import java.util.HashMap;
+import java.util.Map;
+
+/** Verifica destinos físicos usando apenas as localidades e ligações oficiais. */
+public final class TransportItineraryChecks {
+    public static void main(String[] args) throws Exception {
+        VerdenTerrain terrain = VerdenTerrain.loadFromDir(Path.of("src/main/resources/verden_world/maps"));
+        Map<String, SettlementRoutePlanner.Position> positions = new HashMap<>();
+        for (Location location : terrain.locations) {
+            positions.put(location.id, new SettlementRoutePlanner.Position(location.x, location.z));
+        }
+
+        TransportItinerary road = TransportItinerary.plan("flerin", TransportCatalog.Kind.CARGO_CART, positions);
+        check(road != null && road.firstMode() == RegionalTradeNetwork.Mode.ROAD,
+                "carroça deve escolher uma saída terrestre");
+        check(road.origin().equals("flerin") && !road.destination().equals("flerin"),
+                "destino terrestre distinto da origem");
+        check(road.nextStop().equals(road.legs().get(0).to()),
+                "próxima parada deve ser o primeiro trecho da rota");
+        check(road.travelDays() >= 1, "viagem deve ter duração positiva");
+
+        TransportItinerary sea = TransportItinerary.plan("flerin", TransportCatalog.Kind.MERCHANT_SHIP, positions);
+        check(sea != null && sea.firstMode() == RegionalTradeNetwork.Mode.SEA,
+                "navio mercante deve escolher saída marítima");
+        check(sea.destination().equals("okse") || sea.legs().get(0).to().equals("okse"),
+                "navio deve seguir a ligação marítima de Flerin");
+
+        TransportItinerary mount = TransportItinerary.plan("flerin", TransportCatalog.Kind.MOUNT, positions);
+        check(mount != null && mount.firstMode() == RegionalTradeNetwork.Mode.ROAD,
+                "montaria deve escolher estrada");
+        check(TransportItinerary.plan("localidade_inexistente", TransportCatalog.Kind.MOUNT, positions) == null,
+                "origem ausente deve ser recusada antes da rota");
+        System.out.println("TransportItineraryChecks: OK");
+    }
+
+    private static void check(boolean condition, String message) {
+        if (!condition) throw new AssertionError(message);
+    }
+}
