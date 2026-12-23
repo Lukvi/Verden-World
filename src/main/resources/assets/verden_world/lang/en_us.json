@@ -12,5 +12,8 @@
   "key.verden_world.ability_2": "Use ability slot 2",
   "key.verden_world.ability_3": "Use ability slot 3",
   "key.verden_world.ability_4": "Use ability slot 4",
-  "item.verden_world.lycanthropy_antidote": "Franklin’s experimental antidote"
+  "item.verden_world.lycanthropy_antidote": "Franklin’s experimental antidote",
+  "item.verden_world.travel_compass": "Settlement Compass",
+  "item.verden_world.road_sign": "Road Direction Sign",
+  "item.verden_world.travel_stew": "Travel Stew"
 }
