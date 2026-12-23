@@ -11,7 +11,7 @@ import io.github.lukvi.verdenworld.core.VerdenTerrain;
  */
 public final class HjamStructures {
     private HjamStructures() { }
-    private static final int HALF = 245;
+    private static final int HALF = 155;
 
     public static void render(VerdenTerrain t,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
         Location loc=t.byId.get("hjam");
@@ -19,12 +19,11 @@ public final class HjamStructures {
         lanes(t,loc.x,loc.z,minX,minZ,maxX,maxZ,out);
         square(t,loc.x,loc.z,minX,minZ,maxX,maxZ,out);
         int[][] homes={
-            {-72,-82},{-18,-105},{52,-82},{108,-34},{-112,-18},
-            {-78,62},{-12,86},{72,78},{138,105},{-145,112},
-            {-176,38},{-165,-96},{-95,-166},{-12,-190},{86,-165},
-            {178,-118},{198,8},{188,155},{38,190},{-88,190}
+            {-78,-62},{-24,-82},{42,-72},{82,-20},
+            {-82,8},{-55,70},{18,88},{78,62},
+            {-112,82},{-115,-55},{112,-90},{125,105}
         };
-        for(int i=0;i<homes.length;i++) house(t,loc.x+homes[i][0],loc.z+homes[i][1],15+(i%3)*2,13+(i%2)*2,i,minX,minZ,maxX,maxZ,out);
+        for(int i=0;i<homes.length;i++) house(t,loc.x+homes[i][0],loc.z+homes[i][1],11+(i%3)*2,10+(i%2)*2,i,minX,minZ,maxX,maxZ,out);
         // Lojas junto ao largo, diferenciadas pelos balcões e mercadorias visíveis.
         shop(t,loc.x-43,loc.z-5,0,minX,minZ,maxX,maxZ,out);
         shop(t,loc.x+43,loc.z-5,1,minX,minZ,maxX,maxZ,out);
@@ -32,8 +31,8 @@ public final class HjamStructures {
         service(t,loc.x+44,loc.z+48,minX,minZ,maxX,maxZ,out);
         well(t,loc.x,loc.z+2,minX,minZ,maxX,maxZ,out);
         // Pequenos pátios, depósitos e áreas de trabalho fora do núcleo.
-        shed(t,loc.x-185,loc.z+170,minX,minZ,maxX,maxZ,out);
-        shed(t,loc.x+170,loc.z-150,minX,minZ,maxX,maxZ,out);
+        shed(t,loc.x-125,loc.z+115,minX,minZ,maxX,maxZ,out);
+        shed(t,loc.x+120,loc.z-110,minX,minZ,maxX,maxZ,out);
     }
 
     private static void lanes(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
