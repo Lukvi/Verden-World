@@ -117,3 +117,9 @@ Os quatro itens ficam disponíveis no grupo criativo, sem receitas ou distribui�
 
 - **Binky:** cavalo nomeado nos livros. O item de invocação é uma ferramenta exclusivamente criativa para teste/encenação; não cria localização canônica nem disponibilidade em sobrevivência.
 - **Coroa drenadora de vitalidade:** artefato ligado ao episódio do elfo. Está registrada como item narrativo, sem atributos, maldição ou drenagem implementados até que os detalhes mecânicos sejam definidos a partir do texto.
+
+
+## Blocos inspirados nos cenários
+
+- **Lamparina de pó de fada:** bloco luminoso colocável inspirado na lamparina da oficina secreta de Dan. É uma adaptação de construção; não consome pó de fada nem presume uma receita descrita no livro.
+- **Cristal luminoso de âmbar:** bloco decorativo com luz própria para representar os cristais/veios luminosos da mina subterrânea. Disponível para construção, sem geração automática em uma mina ainda não posicionada no mapa.
