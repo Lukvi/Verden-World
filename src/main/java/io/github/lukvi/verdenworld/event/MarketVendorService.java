@@ -52,6 +52,9 @@ public final class MarketVendorService {
         if (world.getRegistryKey() != World.OVERWORLD || world.getTime() % 100L != 0L
                 || !(world.getChunkManager().getChunkGenerator() instanceof VerdenChunkGenerator)) return;
         if (world.getPlayers().isEmpty()) return;
+        int minuteOfDay = (int) (Math.floorMod(world.getTimeOfDay(), 24000L)
+                * DailyRoutine.MINUTES_PER_DAY / 24000L);
+        boolean marketOpen = MarketVendorCatalog.isOpenAt(minuteOfDay);
 
         for (MarketVendorCatalog.Stall stall : MarketVendorCatalog.stalls()) {
             Location location = VerdenWorldMod.terrain().byId.get(stall.locationId());
@@ -71,10 +74,23 @@ public final class MarketVendorService {
                         resident -> resident.isAlive() && resident.getCommandTags().contains(stallTag))
                         .stream().findFirst().orElse(null);
                 if (existing != null) {
-                    if (world.getTime() % 200L == 0L) existing.swingHand(Hand.MAIN_HAND);
+                    if (!marketOpen) {
+                        existing.discard();
+                        continue;
+                    }
+                    if (world.getTime() % 20L == 0L) {
+                        var customer = world.getPlayers().stream()
+                                .filter(player -> existing.squaredDistanceTo(player) <= 64.0D)
+                                .min(java.util.Comparator.comparingDouble(existing::squaredDistanceTo))
+                                .orElse(null);
+                        if (customer != null) existing.getLookControl().lookAt(customer, 30.0F, 30.0F);
+                    }
+                    if (world.getTime() % 100L == 0L) existing.swingHand(Hand.MAIN_HAND);
                     continue;
                 }
 
+                // Bancas fechadas não mantêm comerciantes parados durante a noite.
+                if (!marketOpen) continue;
                 if (!world.getChunkManager().isChunkLoaded(x >> 4, z >> 4)) continue;
                 int y = world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z);
                 BlockPos feet = new BlockPos(x, y, z);
