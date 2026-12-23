@@ -62,9 +62,10 @@ public final class ExplosiveDartItem extends Item {
                 target.addVelocity(look.x * 0.55D, 0.22D, look.z * 0.55D);
                 for (Entity nearby : world.getOtherEntities(user, target.getBoundingBox().expand(2.1D),
                         entity -> entity instanceof LivingEntity living && living.isAlive() && entity != target)) {
-                    nearby.damage(user.getDamageSources().playerAttack(user), 2.0F);
-                    Vec3d push = nearby.getPos().subtract(target.getPos()).normalize();
-                    nearby.addVelocity(push.x * 0.35D, 0.12D, push.z * 0.35D);
+                    if (!(nearby instanceof LivingEntity splashTarget)) continue;
+                    splashTarget.damage(user.getDamageSources().playerAttack(user), 2.0F);
+                    Vec3d push = splashTarget.getPos().subtract(target.getPos()).normalize();
+                    splashTarget.addVelocity(push.x * 0.35D, 0.12D, push.z * 0.35D);
                 }
             } else if (blockHit.getType() == HitResult.Type.BLOCK) {
                 impact = blockHit.getPos();
