@@ -164,6 +164,27 @@ public class CoreChecks {
             long varied = whole.values().stream().filter(v -> !v.equals("minecraft:grass_block")).count();
             check(varied > 0, "nenhuma mancha de solo florestal foi gerada em Morke");
         }
+        // 9c. pétalas em clareiras: presença, superfície válida e continuidade entre janelas.
+        {
+            Location gron = t.byId.get("floresta_gron");
+            int x0 = gron.x - 64, z0 = gron.z - 64;
+            java.util.Map<String, String> whole = new java.util.TreeMap<>(), split = new java.util.TreeMap<>();
+            GroundCover.render(t, x0, z0, x0 + 127, z0 + 127,
+                    (x, y, z, id) -> whole.put(x + "," + y + "," + z, id));
+            GroundCover.render(t, x0, z0, x0 + 63, z0 + 127,
+                    (x, y, z, id) -> split.put(x + "," + y + "," + z, id));
+            GroundCover.render(t, x0 + 64, z0, x0 + 127, z0 + 127,
+                    (x, y, z, id) -> split.put(x + "," + y + "," + z, id));
+            check(whole.equals(split), "pétalas/cobertura de Gron diferem entre janelas");
+            long petals = whole.values().stream().filter(v -> "minecraft:pink_petals".equals(v)).count();
+            check(petals > 0, "nenhuma mancha de pétalas apareceu nas clareiras de Gron");
+            for (java.util.Map.Entry<String, String> e : whole.entrySet()) if ("minecraft:pink_petals".equals(e.getValue())) {
+                String[] q = e.getKey().split(",");
+                t.sample(Integer.parseInt(q[0]), Integer.parseInt(q[2]), c);
+                check(!c.sea && !c.hasWater() && c.biomeClass == VerdenTerrain.FOREST_GRON
+                        && c.surface + 1 == Integer.parseInt(q[1]), "pétala fora da superfície seca de Gron");
+            }
+        }
         // 7. desempenho: 16 chunks inteiros
         long t0 = System.nanoTime(); for (int cx = 0; cx < 4; cx++) for (int cz = 0; cz < 4; cz++) for (int x = 0; x < 16; x++) for (int z = 0; z < 16; z++) t.sample(cx * 16 + x, cz * 16 + z, c);
         double ms = (System.nanoTime() - t0) / 1e6 / 16; System.out.printf("~%.2f ms por chunk (amostragem de 256 colunas)%n", ms);
