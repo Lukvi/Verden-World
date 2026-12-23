@@ -7,7 +7,6 @@ package io.github.lukvi.verdenworld.core;
  */
 public final class SettlementDressing {
     private static final int CELL = 13;
-    private static final int RADIUS = 120;
     private SettlementDressing() { }
 
     public static void render(VerdenTerrain terrain, int minX, int minZ,
@@ -15,22 +14,23 @@ public final class SettlementDressing {
         Column column = new Column();
         for (Location location : terrain.locations) {
             if (!location.isSettlement() || location.pending) continue;
-            if (location.x + RADIUS < minX || location.x - RADIUS > maxX
-                    || location.z + RADIUS < minZ || location.z - RADIUS > maxZ) continue;
-            int gx0 = Math.max(Math.floorDiv(location.x - RADIUS - CELL, CELL),
+            int radius = localRadius(location);
+            if (location.x + radius < minX || location.x - radius > maxX
+                    || location.z + radius < minZ || location.z - radius > maxZ) continue;
+            int gx0 = Math.max(Math.floorDiv(location.x - radius - CELL, CELL),
                     Math.floorDiv(minX - CELL, CELL));
-            int gx1 = Math.min(Math.floorDiv(location.x + RADIUS + CELL, CELL),
+            int gx1 = Math.min(Math.floorDiv(location.x + radius + CELL, CELL),
                     Math.floorDiv(maxX + CELL, CELL));
-            int gz0 = Math.max(Math.floorDiv(location.z - RADIUS - CELL, CELL),
+            int gz0 = Math.max(Math.floorDiv(location.z - radius - CELL, CELL),
                     Math.floorDiv(minZ - CELL, CELL));
-            int gz1 = Math.min(Math.floorDiv(location.z + RADIUS + CELL, CELL),
+            int gz1 = Math.min(Math.floorDiv(location.z + radius + CELL, CELL),
                     Math.floorDiv(maxZ + CELL, CELL));
             for (int gx = gx0; gx <= gx1; gx++) for (int gz = gz0; gz <= gz1; gz++) {
                 long hash = Trees.mix(gx, gz, location.id.hashCode() * 31L + 0x51A7L);
                 if (((hash >>> 20) & 0xFFFF) >= 10_500) continue; // ~16% das células
                 int x = gx * CELL + 2 + Math.floorMod((int) (hash >>> 8), CELL - 4);
                 int z = gz * CELL + 2 + Math.floorMod((int) (hash >>> 14), CELL - 4);
-                if (Math.abs(x - location.x) > RADIUS || Math.abs(z - location.z) > RADIUS
+                if (Math.abs(x - location.x) > radius || Math.abs(z - location.z) > radius
                         || x < minX || x > maxX || z < minZ || z > maxZ) continue;
                 terrain.sample(x, z, column);
                 if (column.sea || column.hasWater() || column.river || column.lake
@@ -59,6 +59,13 @@ public final class SettlementDressing {
                 }
             }
         }
+    }
+
+    /** A ambientação acompanha o porte do núcleo, em vez de criar um anel vegetal uniforme. */
+    private static int localRadius(Location location) {
+        if (location.isCapital()) return 190;
+        if (\"cidade-montanha\".equals(location.kind)) return 135;
+        return 68;
     }
 
     private static void plantPatch(int x, int z, int y, long hash, Trees.Sink out) {
