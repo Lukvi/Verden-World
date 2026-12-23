@@ -52,3 +52,7 @@ A versão 2D permanece como fallback até que a sequência 3D esteja integrada e
 - A aparência da Lys terá um conceito original para esta adaptação. O conceito não estabelece nem altera o cânone de *Prelúdio* e *Agouro*.
 
 O plano técnico e a lista de arquivos estão em [Produção cinematográfica 3D](PRODUCAO_CINEMATOGRAFICA_3D.md) e [Assets cinematográficos](ASSETS_CINEMATICOS.md).
+
+## Primeiro asset 3D integrado
+
+A primeira versão de modelo de Lys já existe como asset GeckoLib no projeto, com textura, rig e seis animações iniciais. Também foi registrada uma entidade de teste e seu renderer. Ela ainda não aparece na cutscene: a integração com o controlador de cena e a câmera será a próxima etapa. A introdução 2D continua como fallback até a sequência 3D estar pronta.
