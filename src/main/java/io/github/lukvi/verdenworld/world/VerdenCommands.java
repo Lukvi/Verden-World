@@ -48,12 +48,12 @@ public final class VerdenCommands {
 
     private static int list(ServerCommandSource src) {
         VerdenTerrain t = VerdenWorldMod.terrain();
-        StringBuilder sb = new StringBuilder("Localidades de Verden (").append(t.locations.size()).append("):\\n");
+        StringBuilder sb = new StringBuilder("Localidades de Verden (").append(t.locations.size()).append("):\n");
         for (Location l : t.locations) {
             if (l.isCapital()) sb.append("★ ");
             sb.append(l.name).append(" [").append(l.id).append("] — ").append(l.region);
             if (l.pending) sb.append(" (posição pendente)");
-            sb.append('\\n');
+            sb.append('\n');
         }
         src.sendFeedback(() -> Text.literal(sb.toString()), false);
         return t.locations.size();
@@ -69,10 +69,10 @@ public final class VerdenCommands {
         Column c = t.sample(l.x, l.z);
         String type = l.isCapital() ? "Capital" : l.kind;
         String status = l.pending ? "Posição pendente de confirmação" : l.status;
-        String message = l.name + " [" + l.id + "]\\n"
-                + "Tipo: " + type + " | Região: " + l.region + "\\n"
-                + "Coordenadas: X=" + l.x + " Z=" + l.z + " | Superfície: Y=" + c.surface + "\\n"
-                + "Bioma: " + c.mcBiome + " | " + status + "\\n"
+        String message = l.name + " [" + l.id + "]\n"
+                + "Tipo: " + type + " | Região: " + l.region + "\n"
+                + "Coordenadas: X=" + l.x + " Z=" + l.z + " | Superfície: Y=" + c.surface + "\n"
+                + "Bioma: " + c.mcBiome + " | " + status + "\n"
                 + "Use /verden tp " + l.id + " para viajar até lá.";
         src.sendFeedback(() -> Text.literal(message), false);
         return 1;
