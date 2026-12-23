@@ -5,7 +5,7 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.util.ActionResult;
+import net.minecraft.util.TypedActionResult;
 
 /** Registros exclusivamente visuais do cliente. */
 public final class VerdenWorldClient implements ClientModInitializer {
@@ -14,9 +14,9 @@ public final class VerdenWorldClient implements ClientModInitializer {
         EntityRendererRegistry.register(VerdenWorldMod.CARGO_CART_ENTITY, CargoCartRenderer::new);
         UseItemCallback.EVENT.register((player, world, hand) -> {
             if (!world.isClient || !player.getStackInHand(hand).isOf(VerdenWorldMod.WORLD_MAP))
-                return ActionResult.PASS;
+                return TypedActionResult.pass(player.getStackInHand(hand));
             MinecraftClient.getInstance().setScreen(new VerdenMapScreen());
-            return ActionResult.SUCCESS;
+            return TypedActionResult.success(player.getStackInHand(hand));
         });
     }
 }
