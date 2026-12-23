@@ -23,7 +23,7 @@ Atualizado em 2026-12-23. Este documento mede a amplitude do mod, não a qualida
 | Sociedade e segurança | Relações individuais, alguns espaços de guarda e contexto regional | Inicial | Patrulhas, leis, facções, reputação e conflitos sistêmicos |
 | Magia e conhecimento | Referências de RPG no painel e algumas criaturas/efeitos especiais | Inicial | Sistema mágico jogável, aprendizado, fontes, custos e conteúdo fiel às obras |
 | Itens e equipamentos | Mønter, calendário, bússola com região, quadro, antídoto, placa editável e ensopado consumível/comercializável com duas receitas | Parcial | Catálogo canônico, texturas próprias e variedade de equipamentos |
-| Moradia e vida cotidiana | Casas geradas, rotinas iniciais, habilidades cozy e pedidos | Inicial | Comprar/alugar/construir moradia, mobiliar, cozinhar e atividades cotidianas |
+| Moradia e vida cotidiana | Casas geradas, rotinas iniciais, ajuda alimentar aos habitantes, habilidades cozy e pedidos | Inicial | Comprar/alugar/construir moradia, mobiliar, cozinhar e atividades cotidianas |
 | Interface e progressão | Painel central `/verden`, abas de vida, mundo, pessoa, pedidos, cozinha e RPG | Parcial | Completar telas pendentes, feedback e integração de sistemas |
 
 ## Diagnóstico por área
@@ -38,7 +38,7 @@ Atualizado em 2026-12-23. Este documento mede a amplitude do mod, não a qualida
 
 ### 2. Habitantes e relações — parcial
 
-**Já existe:** Amália, Tomás e Ivo como perfis nomeados iniciais de gameplay em Flerin; Lina como NPC original de gameplay junto à taverna de Villaes; população genérica gradual em outras localidades; conversas contextuais; afinidade; marcos de diálogo; ajuda com pão; atenção social entre habitantes; viajantes genéricos; rotinas iniciais em Flerin. Os figurantes genéricos não são apenas esses três: surgem quando o jogador se aproxima de uma localidade, com limite atual de dez habitantes por localidade. Os figurantes agora recebem quatro estilos de conversa (acolhedor, discreto, curioso e cauteloso), escolhidos de forma estável por localidade e ordem de surgimento. Esses estilos não criam nomes, profissões ou histórias.
+**Já existe:** Amália, Tomás e Ivo como perfis nomeados iniciais de gameplay em Flerin; Lina como NPC original de gameplay junto à taverna de Villaes; população genérica gradual em outras localidades; conversas contextuais; afinidade; marcos de diálogo; ajuda com alimentos variados; atenção social entre habitantes; viajantes genéricos; rotinas iniciais em Flerin. Os figurantes genéricos não são apenas esses três: surgem quando o jogador se aproxima de uma localidade, com limite atual de dez habitantes por localidade. Os figurantes agora recebem quatro estilos de conversa (acolhedor, discreto, curioso e cauteloso), escolhidos de forma estável por localidade e ordem de surgimento. Esses estilos não criam nomes, profissões ou histórias.
 
 **Já foi acrescentado:** ao chegar ao destino previsto na agenda, um morador em atividade de trabalho pode executar um gesto de mão; em período social, pode voltar a atenção para outro habitante próximo. Isso comunica visualmente a atividade sem conceder itens, inventário, profissão nova ou conhecimento. Eventos de clima levam os moradores para casa; eventos comunitários/comerciais direcionam a rotina à praça. Horários, pontos e gestos continuam sendo adaptações de gameplay, não cânone dos livros.
 
@@ -64,7 +64,7 @@ Atualizado em 2026-12-23. Este documento mede a amplitude do mod, não a qualida
 
 ### 5. Exploração e viagens — parcial
 
-**Já existe:** Atlas, bússola que aponta para localidades mapeadas, viajantes ocasionais, acampamentos de estrada com orientação, paletas variadas e barril de suprimentos, e item de placa direcional fabricável/editável pelo editor nativo do Minecraft.
+**Já existe:** Atlas, bússola que aponta para localidades mapeadas, viajantes ocasionais, acampamentos de estrada com orientação, paletas variadas e barril abastecido com provisões, e item de placa direcional fabricável/editável pelo editor nativo do Minecraft.
 
 **Falta:** estradas legíveis e conectadas, distribuição automática de placas direcionais, transporte terrestre dedicado e viajantes/caravanas/navios que se desloquem fisicamente. A notícia em trânsito ainda é uma simulação temporal, não uma caravana visível. A bússola agora permite, com uso agachado, apontar para a próxima localidade mapeada quando o jogador já está dentro de um assentamento.
 
@@ -198,3 +198,10 @@ O ensopado de viagem recebeu uma segunda receita com bacalhau cozido, mantendo a
 A geração de acontecimentos espontâneos passou a sortear entre regiões distintas, em vez de sortear diretamente entre localidades. Isso evita favorecer regiões apenas porque possuem mais localidades cadastradas. Os IDs também recebem uma alternativa segura quando a região não produz caracteres ASCII válidos.
 
 A validação de terreno para surgimento de habitantes e viajantes agora evita superfícies perigosas como cactus, magma e fogo; a mesma regra é aplicada aos pontos de apoio de acampamentos. São proteções técnicas de gameplay, não características canônicas de povos ou fauna.
+
+
+## Entrega recente — partilha de alimentos e acampamentos úteis
+
+A ajuda a habitantes feridos não depende mais apenas de pão: pão, carnes cozidas, peixes cozidos, batata assada, maçã e cenoura podem ser compartilhados. Cada alimento recupera uma quantidade diferente de vida; o item é consumido somente quando a ajuda é efetivamente prestada. Trata-se de uma adaptação opcional de gameplay.
+
+Os acampamentos improvisados de viajantes agora abastecem seu barril com pequenas provisões: pão, tochas e uma porção extra de peixe cozido ou maçãs. O conteúdo é gerado uma vez junto com o acampamento e fica armazenado no bloco, tornando o encontro útil sem criar uma recompensa garantida de alto valor. O acampamento e seus suprimentos são conteúdo original de gameplay, não uma descrição de rotas ou costumes canônicos.
