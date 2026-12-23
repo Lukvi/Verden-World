@@ -259,7 +259,7 @@ public final class VerdenTerrain {
         c.mcBiome = mcBiome[cls]; c.topBlock = topBlock[cls]; c.fillerBlock = fillerBlock[cls]; c.fillerDepth = 4;
         if (cls == MOUNTAIN) {
             c.mcBiome = s >= 230 ? "minecraft:jagged_peaks" : s >= 185 ? "minecraft:frozen_peaks" : s >= 140 ? "minecraft:snowy_slopes" : "minecraft:stony_peaks";
-            boolean snow = s >= 205 || (s >= 160 && nz.noise(tx / 17.0, tz / 17.0) > 0.0);
+            boolean snow = s >= 205 || (s >= 160 && nz.noise(x / 17.0, z / 17.0) > 0.0);
             c.topBlock = snow ? "minecraft:snow_block" : STONE; c.fillerBlock = snow ? "minecraft:snow_block" : STONE; c.fillerDepth = 2;
         }
         boolean wet = c.lake || c.water != Column.NO_WATER;
