@@ -211,6 +211,41 @@ processResources {
                 rect(g, shadow, 11,23,10,2)
                 rect(g, outline, 13+variant, 9,3,3)
             }
+            // Individually authored heraldry, runes and material details for signature Verden items.
+            switch (key) {
+                case 'longsword':
+                    rect(g, gold, 14, 5, 4, 2); rect(g, hi, 15, 7, 1, 13); rect(g, color(146, 46, 39), 14, 25, 4, 3); break
+                case 'black_steel_dagger':
+                    rect(g, color(112, 76, 180), 15, 8, 2, 8); rect(g, color(194, 151, 231), 15, 10, 1, 4); rect(g, color(78, 51, 110), 13, 24, 5, 2); break
+                case 'ash_spear':
+                    rect(g, color(112, 139, 83), 12, 4, 7, 3); rect(g, color(180, 195, 128), 14, 2, 3, 4); rect(g, gold, 14, 11, 4, 2); break
+                case 'woodcutter_axe':
+                    rect(g, color(102, 59, 34), 15, 13, 2, 13); rect(g, color(194, 139, 78), 7, 7, 8, 2); rect(g, color(219, 183, 119), 8, 9, 5, 1); break
+                case 'war_hammer':
+                    rect(g, color(204, 211, 218), 8, 6, 5, 2); rect(g, color(79, 91, 105), 22, 6, 3, 5); rect(g, gold, 14, 17, 4, 2); break
+                case 'watchman_shield':
+                    rect(g, color(45, 112, 77), 12, 8, 8, 11); rect(g, color(216, 194, 119), 15, 6, 2, 15); rect(g, color(216, 194, 119), 10, 13, 12, 2); break
+                case 'knight_helm':
+                    rect(g, color(36, 42, 48), 10, 16, 12, 2); rect(g, hi, 12, 17, 1, 3); rect(g, hi, 16, 17, 1, 3); rect(g, gold, 14, 4, 4, 4); break
+                case 'traveler_hood':
+                    rect(g, color(92, 61, 42), 8, 18, 16, 3); rect(g, color(174, 129, 81), 10, 21, 12, 2); rect(g, gold, 15, 22, 2, 3); break
+                case 'grimoire':
+                    rect(g, color(46, 72, 124), 12, 9, 9, 11); rect(g, color(191, 174, 232), 15, 7, 3, 15); rect(g, gold, 11, 13, 11, 2); break
+                case 'konge_sealed_letter':
+                    rect(g, color(139, 39, 36), 13, 18, 7, 6); rect(g, color(210, 170, 117), 15, 19, 3, 4); rect(g, color(74, 36, 31), 16, 20, 1, 2); break
+                case 'knowledge_page_fireball':
+                    rect(g, color(232, 95, 31), 12, 10, 8, 8); rect(g, color(255, 204, 83), 14, 12, 4, 4); rect(g, color(255, 238, 171), 15, 13, 2, 2); break
+                case 'knowledge_page_light_ray':
+                    rect(g, color(244, 220, 131), 15, 7, 2, 16); rect(g, color(244, 220, 131), 9, 14, 14, 2); rect(g, color(255, 249, 211), 14, 11, 4, 7); break
+                case 'berry_juice':
+                    rect(g, color(90, 39, 94), 11, 15, 10, 8); rect(g, color(176, 91, 157), 12, 16, 3, 5); rect(g, color(219, 185, 226), 13, 10, 2, 4); break
+                case 'apple_preserves':
+                    rect(g, color(171, 91, 43), 11, 13, 10, 10); rect(g, color(114, 151, 69), 15, 9, 5, 4); rect(g, color(219, 172, 84), 12, 15, 2, 5); break
+                case 'silver_heart_pendant':
+                    rect(g, color(193, 57, 66), 12, 12, 8, 7); rect(g, color(193, 57, 66), 14, 10, 4, 3); rect(g, color(245, 166, 164), 13, 12, 2, 2); rect(g, hi, 15, 19, 2, 4); break
+                case 'casthiel_tablet_first':
+                    rect(g, color(111, 91, 68), 10, 8, 12, 16); rect(g, gold, 14, 10, 4, 2); rect(g, gold, 12, 14, 2, 7); rect(g, gold, 18, 14, 2, 7); rect(g, color(44, 38, 32), 14, 17, 4, 3); break
+            }
             g.dispose()
             javax.imageio.ImageIO.write(image, 'png', new File(textures, id + '.png'))
 
@@ -257,6 +292,25 @@ processResources {
             } else {
                 cube(elements,[4,3,5],[12,13,11],0)
                 cube(elements,[5,4,4],[11,12,12],0)
+            }
+            // Signature meshes receive their own raised details instead of relying only on a family silhouette.
+            switch (key) {
+                case 'longsword': cube(elements,[14,10,5],[18,13,7],0); cube(elements,[15,2,6],[17,4,8],0); break
+                case 'black_steel_dagger': cube(elements,[14,15,5],[18,17,7],0); cube(elements,[15,4,6],[17,6,8],0); break
+                case 'ash_spear': cube(elements,[5,25,5],[11,29,11],0); cube(elements,[6,27,4],[10,30,12],0); break
+                case 'woodcutter_axe': cube(elements,[3,21,5],[6,28,11],0); cube(elements,[12,23,5],[15,27,11],0); break
+                case 'war_hammer': cube(elements,[2,21,5],[14,29,11],0); cube(elements,[4,23,4],[12,27,12],0); break
+                case 'watchman_shield': cube(elements,[7,7,4],[9,11,12],0); cube(elements,[5,9,5],[11,10,11],0); break
+                case 'knight_helm': cube(elements,[6,16,4],[10,18,12],0); cube(elements,[7,18,5],[9,22,11],0); break
+                case 'traveler_hood': cube(elements,[5,8,4],[11,12,12],0); cube(elements,[7,5,4],[9,8,12],0); break
+                case 'grimoire': cube(elements,[6,6,4],[10,10,12],0); cube(elements,[7,7,3],[9,9,13],0); break
+                case 'konge_sealed_letter': cube(elements,[12,8,4],[20,12,12],0); break
+                case 'knowledge_page_fireball': cube(elements,[10,8,4],[14,12,12],0); break
+                case 'knowledge_page_light_ray': cube(elements,[14,7,4],[18,13,12],0); break
+                case 'berry_juice': cube(elements,[7,7,4],[9,11,12],0); break
+                case 'apple_preserves': cube(elements,[6,8,4],[10,11,12],0); break
+                case 'silver_heart_pendant': cube(elements,[9,8,4],[13,12,12],0); break
+                case 'casthiel_tablet_first': cube(elements,[10,8,4],[12,12,12],0); cube(elements,[20,8,4],[22,12,12],0); break
             }
             def json = [
                 textures:[layer0:'verden_world:item/'+id],
