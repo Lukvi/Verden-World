@@ -34,6 +34,7 @@ Cada produto tem limite compartilhado de oito unidades por região a cada ciclo,
 - A seleção considera em conjunto estação e armazenamento: um baú sem insumos ou sem espaço não faz uma oficina inutilizável bloquear outra combinação válida próxima.
 - A capacidade do armazenamento é validada por uma política isolada e testável: insumos suficientes e espaço para toda a saída são requisitos simultâneos.
 - O serviço não cria itens: entradas reais são retiradas do armazenamento.
+- A chave região/produto/dia é validada antes de qualquer remoção física; entradas com separadores ambíguos, campos vazios ou dias negativos não são persistidas nem consumidas.
 
 O estoque regional persistente é limitado a 100.000 unidades por mercadoria e região/dia. Atualizações usam aritmética de 64 bits antes do limite, evitando overflow e valores negativos mesmo diante de entradas inválidas. Essa proteção é uma regra técnica de segurança do estado, não uma regra canônica de Verden.
 O carregamento do estado também valida chaves e valores persistidos e limita a 4.096 registros. Registros antigos são removidos fora da janela de três dias quando a limpeza é necessária; se ainda houver excesso, os registros mais antigos são descartados em ordem determinística até respeitar o limite rígido. A leitura seleciona os registros mais recentes sem depender da ordem interna do NBT e mantém a memória limitada ao teto. Dados malformados não interrompem o carregamento do mundo.
