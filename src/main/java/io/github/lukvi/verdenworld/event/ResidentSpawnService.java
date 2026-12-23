@@ -4,6 +4,7 @@ import io.github.lukvi.verdenworld.VerdenWorldMod;
 import io.github.lukvi.verdenworld.core.Location;
 import io.github.lukvi.verdenworld.entity.ResidentProfile;
 import io.github.lukvi.verdenworld.entity.VerdenResidentEntity;
+import io.github.lukvi.verdenworld.player.PlayerProgressState;
 import net.minecraft.entity.EntityType;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.BlockPos;
@@ -17,7 +18,8 @@ public final class ResidentSpawnService {
     private ResidentSpawnService() { }
 
     public static void spawnInitialResidents(ServerWorld world, Location village) {
-        if (world.getTime() > 20L) return;
+        PlayerProgressState saved = PlayerProgressState.get(world);
+        if (saved.initialResidentsSpawned()) return;
         Box villageArea = new Box(village.x - 72, world.getBottomY(), village.z - 72,
                 village.x + 72, world.getTopY(), village.z + 72);
 
@@ -37,9 +39,11 @@ public final class ResidentSpawnService {
 
             resident.assignProfile(profile);
             resident.refreshPositionAndAngles(x + 0.5, y, z + 0.5, (i * 120.0F), 0.0F);
-            world.spawnEntity(resident);
-            VerdenWorldMod.LOG.info("Morador {} criado em Flerin ({}, {}, {})",
-                    profile.displayName(), x, y, z);
+            if (world.spawnEntity(resident)) {
+                VerdenWorldMod.LOG.info("Morador {} criado em Flerin ({}, {}, {})",
+                        profile.displayName(), x, y, z);
+            }
         }
+        saved.markInitialResidentsSpawned();
     }
 }
