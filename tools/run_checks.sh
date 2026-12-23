@@ -538,6 +538,8 @@ assert 'getConstructor(World.class, BlockPos.class)' in compat, "construtor do a
 assert 'isChunkLoaded(cursor.getX() >> 4, cursor.getZ() >> 4)' in compat, "busca não pode carregar chunks"
 assert compat.index('isChunkLoaded(cursor.getX() >> 4, cursor.getZ() >> 4)') < compat.index('world.getBlockState(seatPos)'), "chunk deve ser validado antes de ler o bloco"
 assert 'seatBlockClass.isInstance(state.getBlock())' in compat, "somente assentos reais do mod parceiro são elegíveis"
+assert 'getMethod("isSittable", BlockState.class)' in compat, "assentos indisponíveis devem respeitar a validação do mod parceiro"
+assert 'getMethod("isSeatBlocked", World.class, BlockPos.class)' in compat, "espaço livre deve respeitar a regra do mod parceiro"
 assert 'entity.hasPassengers()' in compat, "assentos ocupados devem ser ignorados"
 assert 'resident.startRiding(seat, true)' in compat, "morador deve usar a entidade de assento do mod"
 assert 'catch (ReflectiveOperationException | RuntimeException | LinkageError exception)' in compat, "incompatibilidade opcional não pode derrubar o jogo"
