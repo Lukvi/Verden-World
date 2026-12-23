@@ -54,11 +54,11 @@ Atualizado em 2026-12-23. Este documento mede a amplitude do mod, não a qualida
 
 ### 4. Construções e localidades — parcial
 
-**Já existe:** composições iniciais de Flerin, Veroogh, Jord, Nagdaar, Montainezz, Rodi, Hjam, Hyjnottir, Villaes e outras localidades com diferentes níveis de detalhe; alguns quadros de avisos e espaços públicos.
+**Já existe:** composições iniciais de Flerin, Veroogh, Jord, Nagdaar, Montainezz, Rodi, Hjam, Hyjnottir, Villaes e outras localidades com diferentes níveis de detalhe; alguns quadros de avisos e espaços públicos. As cabanas de Villaes agora recebem interiores mobiliados com camas utilizáveis, baús, iluminação e variações de mobiliário/estações de trabalho.
 
-**Falta:** interiores acessíveis e úteis, serviços que funcionem, identidade visual própria para localidades ainda pendentes e inspeção visual real. Suttbahr continua sem arquitetura específica por falta de fonte suficiente.
+**Falta:** ampliar interiores funcionais para outras localidades, serviços que funcionem, identidade visual própria para localidades ainda pendentes e inspeção visual real. Suttbahr continua sem arquitetura específica por falta de fonte suficiente.
 
-**Próxima entrega pequena:** escolher um único edifício já documentado e torná-lo utilizável por dentro, sem inventar instituições ou serviços para preencher espaço.
+**Próxima entrega pequena:** validar visualmente Villaes no cliente e só então escolher outro edifício já documentado, sem inventar instituições ou serviços para preencher espaço.
 
 ### 5. Exploração e viagens — parcial
 
@@ -100,13 +100,13 @@ Atualizado em 2026-12-23. Este documento mede a amplitude do mod, não a qualida
 
 **Próxima entrega pequena:** produzir a arte própria do Mønter com o “M” dourado, sem abrir uma nova leva de itens antes de organizar o catálogo canônico.
 
-### 10. Moradia e vida cotidiana — inicial
+### 10. Moradia e vida cotidiana — parcial
 
-**Já existe:** casas geradas, algumas rotinas de moradores, habilidades de atividade e pedidos comunitários; o jogador continua livre e sem propriedade/profissão inicial.
+**Já existe:** casas geradas; cabanas de Villaes com camas, baús, iluminação e mobiliário/estações de trabalho utilizáveis; algumas rotinas de moradores, habilidades de atividade e pedidos comunitários. O jogador continua livre e sem propriedade/profissão inicial.
 
-**Falta:** sistema de moradia do jogador, decoração colocável com função, cozinha utilizável, necessidades leves e atividades cotidianas que deem propósito aos interiores.
+**Falta:** sistema de moradia do jogador, decoração colocável com função em maior variedade, cozinha integrada ao painel, necessidades leves e atividades cotidianas que deem propósito aos interiores.
 
-**Próxima entrega pequena:** tornar um espaço doméstico simples funcional como protótipo, sem impor residência inicial ao jogador. O ensopado de viagem é apenas uma primeira peça culinária portátil, não substitui cozinha ou interiores funcionais.
+**Próxima entrega pequena:** validar as cabanas dentro do Minecraft e depois levar o padrão funcional a outro edifício documentado, sem impor residência inicial ao jogador. O ensopado de viagem é apenas uma primeira peça culinária portátil, não substitui cozinha ou interiores funcionais.
 
 ### 11. Interface e progressão — parcial
 
