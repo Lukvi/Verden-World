@@ -72,6 +72,12 @@ Amália, Tomás e Ivo são perfis originais criados para dar vida à primeira vi
 
 **Vínculos sociais:** a interação direta com um morador agora é registrada no estado persistente do jogador. O primeiro contato cria o vínculo e interações em dias diferentes aumentam a afinidade; repetir a conversa no mesmo dia não concede progresso adicional. Isso corrige a ligação que faltava entre o diálogo e o sistema de relações já existente. Uma interação válida por morador e por dia também concede 1 XP de Socialização. Os níveis de afinidade, o XP e o ritmo de progressão são mecânicas de gameplay, não relações canônicas dos livros.
 
+### 7. Conversas contextuais — clima e período do dia
+
+**Adaptação de gameplay:** as conversas com habitantes agora podem incluir uma observação curta sobre o ambiente imediato. Tempestades e chuva recebem comentários próprios; em tempo seco, o diálogo pode variar entre manhã e noite. A observação é complementar à saudação, aos vínculos sociais, aos ferimentos e aos rumores regionais.
+
+**Limite de fidelidade:** essas falas são ambientação dinâmica criada para o mod. Não estabelecem costumes, crenças, horários de trabalho ou fatos meteorológicos específicos do cânone. Não alteram o clima nem concedem vantagens mecânicas.
+
 ### 6. Instrumento de exploração — Bússola de localidades
 
 **Adaptação de gameplay:** foi criado o item `verden_world:travel_compass`, fabricável com uma bússola vanilla e quatro papéis. Ao ser usado, consulta as localidades não pendentes do atlas e informa ao jogador o destino mapeado mais próximo, a distância aproximada e a direção em oito pontos cardeais. Não teleporta, não altera o mapa e não revela localidades marcadas como pendentes. O item é uma ferramenta de navegação criada para o mod, não um objeto citado nos livros.
