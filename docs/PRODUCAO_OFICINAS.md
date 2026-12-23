@@ -17,6 +17,8 @@ A produção ocorre no servidor, consome os insumos do inventário e deposita os
 | Tomás — agricultor | Composteira | 4 sementes de trigo | 1 farinha de osso |
 | Ivo — carpinteiro | Bancada de trabalho | 1 tronco de carvalho | 4 tábuas de carvalho |
 
+Os produtos **farinha de osso** e **tábuas de carvalho** também estão cadastrados no mercado regional e podem ser comprados ou vendidos pela aba Mundo do painel. A negociação exige proximidade física de uma banca atendida em Flerin, Veroogh ou Jord. A interface continua sendo o painel `/verden`, sem uma segunda tela de loja.
+
 ## Limites e segurança
 
 - Enquanto o intervalo de produção estiver ativo, a rotina não procura estações nem baús a cada ciclo; o menor cooldown do perfil é verificado antes das buscas físicas.
