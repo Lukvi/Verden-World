@@ -55,6 +55,25 @@ public final class IntroductionService {
                 context.server().execute(() -> saveIdentity(context.player(), payload.characterName())));
     }
 
+    /**
+     * Recuperação administrativa: limpa qualquer cenário temporário, devolve o jogador
+     * ao ponto original salvo e reinicia a introdução sem apagar a identidade escolhida.
+     */
+    public static boolean resetIntroduction(ServerPlayerEntity player) {
+        if (!(player.getServerWorld().getChunkManager().getChunkGenerator() instanceof VerdenChunkGenerator)) {
+            return false;
+        }
+        IntroductionProgressState state = IntroductionProgressState.get(player.getServerWorld());
+        IntroductionCitySceneBuilder.clear(player);
+        IntroductionSceneBuilder.finish(player);
+        state.setReturnPoint(player.getUuid(), null);
+        state.set(player.getUuid(), 0, -1);
+        IntroductionCitySceneBuilder.prepare(player, 0);
+        player.setInvulnerable(true);
+        ServerPlayNetworking.send(player, new VerdenIntroductionPayload(0, -1));
+        return true;
+    }
+
     private static void saveIdentity(ServerPlayerEntity player, String rawName) {
         if (!(player.getServerWorld().getChunkManager().getChunkGenerator() instanceof VerdenChunkGenerator)) return;
         if (rawName == null || rawName.isBlank() || rawName.length() > 32) return;
