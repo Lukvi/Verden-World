@@ -116,6 +116,15 @@ public class SimChecks {
             });
             check(n[0] > 0, "cidade vazia em " + q[0] + "," + q[1]);
         }
+        // Varre chunks vizinhos ao centro dos distritos para não depender do alinhamento da origem com a grade.
+        for (int[] center : new int[][]{{4000, 0}, {0, -1400}}) {
+            int baseX = (f.x + center[0]) >> 4, baseZ = (f.z + center[1]) >> 4;
+            for (int cx = baseX - 2; cx <= baseX + 2; cx++) for (int cz = baseZ - 2; cz <= baseZ + 2; cz++)
+                city.chunk(cx, cz, (x, y, z, state) -> {
+                    if (center[0] == 4000 && (state.contains("orange_wool") || state.contains("yellow_wool") || state.contains("red_wool"))) bazaar[0]++;
+                    if (center[0] == 0 && state.contains("blue_stained_glass_pane")) sacredWindows[0]++;
+                });
+        }
         check(bazaar[0] > 0, "Akhen recebe toldos coloridos de comércio");
         check(sacredWindows[0] > 0, "Djar recebe janelas azuis emolduradas");
         if (a.length > 1) {   // prévia vista de cima: x z bloco (o mais alto de cada coluna)
