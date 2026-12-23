@@ -298,3 +298,8 @@ O caixote de madeira decorativo foi adicionado como bloco colocável, com receit
 A classificação de localidades para população agora é compartilhada no modelo `Location`: capitais, cidades, vilas, portos-vila, vilas militares, ilhas-vila, ilhas-cidade e minas podem receber população; florestas, torres, acidentes geográficos e outros pontos de interesse não recebem habitantes civis automaticamente. Isso mantém trabalhadores nas minas sem transformar cada marco do mapa em uma vila improvisada. Quadros comunitários foram ampliados para dezesseis localidades e corrigidos para ficar apoiados no solo; cada quadro recebe um caixote decorativo de suprimentos.
 
 A fauna ambiente agora considera a classificação real de assentamentos antes de evitar áreas urbanas: florestas, lagos, torres e outros pontos de interesse não são tratados como vilas para bloquear a vida selvagem. Eventos regionais de clima também suspendem novos grupos na região afetada. O spawn ignora jogadores espectadores, não usa plantações como piso e evita superfícies perigosas como magma, fogueiras e estalagmites.
+
+
+## Equipamentos e feedback de magia
+
+Os cilindros de pressão de Dan agora podem ser usados como consumíveis: criam uma rajada que empurra entidades próximas, sem causar dano ou destruir terreno. Os dardos explosivos são ataques de curto alcance que atingem entidades vivas, empurram alvos deslocáveis e podem quebrar apenas blocos frágeis, sem entidade de bloco e com permissão de construção. Ambos têm receitas, consumo e recarga. As habilidades de raio, fogo e cura receberam feedback sonoro próprio além dos efeitos de partículas. Os comportamentos e valores são adaptações de gameplay.
