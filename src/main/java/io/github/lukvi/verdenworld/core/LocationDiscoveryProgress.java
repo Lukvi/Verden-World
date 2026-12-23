@@ -22,7 +22,7 @@ public final class LocationDiscoveryProgress {
     public static LocationDiscoveryProgress fromLocationIds(String[] ids) {
         if (ids == null || ids.length == 0) return EMPTY;
         String[] ordered = ids.clone();
-        Arrays.sort(ordered);
+        Arrays.sort(ordered, java.util.Comparator.nullsFirst(java.util.Comparator.naturalOrder()));
         Set<String> restored = new TreeSet<>();
         for (String id : ordered) {
             if (!LocationDiscoveryPolicy.isValidLocationId(id)) continue;
