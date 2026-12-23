@@ -14,6 +14,7 @@ import io.github.lukvi.verdenworld.event.ResidentSpawnService;
 import io.github.lukvi.verdenworld.event.ResidentRoutineService;
 import io.github.lukvi.verdenworld.event.ResidentPopulationService;
 import io.github.lukvi.verdenworld.event.ResidentTransportService;
+import io.github.lukvi.verdenworld.event.RegionalEconomyService;
 import io.github.lukvi.verdenworld.entity.VerdenResidentEntity;
 import io.github.lukvi.verdenworld.entity.VerdenMagicProjectileEntity;
 import io.github.lukvi.verdenworld.entity.VerdenLycanthropeEntity;
@@ -474,6 +475,7 @@ public class VerdenWorldMod implements ModInitializer {
         ResidentRoutineService.register();
         ResidentPopulationService.register();
         ResidentTransportService.register();
+        RegionalEconomyService.register();
 
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> VerdenCommands.register(dispatcher));
 

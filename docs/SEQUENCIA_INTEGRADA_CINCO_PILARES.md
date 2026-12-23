@@ -29,6 +29,7 @@ Este documento acompanha uma única linha de desenvolvimento para transformar os
 - Proteção explícita contra substituição de construções do jogador e contra geração em terreno inadequado.
 
 ## Pilar 2 — Economia e comércio
+- Primeira camada de produção e consumo diário baseada nos perfis virtuais de cada assentamento; estoque persistente por mercadoria/localidade. Taxas classificadas como adaptação de gameplay. Detalhes em `docs/ECONOMIA_REGIONAL_VIVA.md`.
 
 ### Já existente em linhas de desenvolvimento relacionadas
 - Modelo de moeda Mønter, cotações e estoque regional.
