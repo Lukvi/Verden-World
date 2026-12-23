@@ -438,7 +438,26 @@ processResources {
             }
             g.dispose()
             javax.imageio.ImageIO.write(image, 'png', new File(textures, id + '.png'))
+        }
 
+        // Geometry is generated in a second pass so the Groovy build script
+        // stays below the JVM's per-method bytecode limit.
+        models.listFiles()?.findAll { it.name.endsWith('.json') }?.sort { it.name }?.each { model ->
+            String id = model.name.substring(0, model.name.length() - 5)
+            String key = id.toLowerCase(java.util.Locale.ROOT)
+            boolean weapon = key.matches('.*(sword|dagger|knife|axe|spear|pike|halberd|mace|hammer|flail|rapier|sabre|staff).*')
+            boolean sword = key.contains('sword') || key.contains('rapier') || key.contains('sabre')
+            boolean dagger = key.contains('dagger') || key.contains('knife')
+            boolean axe = key.contains('axe')
+            boolean polearm = key.contains('spear') || key.contains('pike') || key.contains('halberd')
+            boolean hammer = key.contains('hammer') || key.contains('mace') || key.contains('flail')
+            boolean shield = key.contains('shield') || key.contains('buckler')
+            boolean armor = key.matches('.*(helm|coif|hood|tunic|trousers|boots|greaves|cuirass|sabatons|hauberk|chausses).*')
+            boolean book = key.matches('.*(book|grimoire|notebook|journal).*')
+            boolean paper = key.matches('.*(page|parchment|letter|manuscript|record|tablet|map|calendar|scroll).*')
+            boolean bottle = key.matches('.*(potion|juice|oil|tea|balm|vial|elixir).*')
+            boolean food = key.matches('.*(stew|bread|tart|pie|fish|berries|berry|cookies|toast|carrot|soup|ration|preserve|porridge|root|cheese|apple).*')
+            boolean gem = key.matches('.*(gem|crystal|shard|rune|essence).*')
             // All items receive explicit geometry. Weapons are elongated meshes,
             // books/relics are thick slabs, shields are curved-step plates, and
             // consumables/tools use compact multi-part low-poly meshes.
