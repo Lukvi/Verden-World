@@ -64,6 +64,8 @@ Amália, Tomás e Ivo são perfis originais criados para dar vida à primeira vi
 
 **Rotinas e desempenho:** os três perfis têm agendas diárias de gameplay e podem reagir a eventos locais, como clima ruim ou dias de comércio. As agendas, horários, destinos e ocupações são provisórios e não canônicos. A rotina agora evita forçar o carregamento de chunks apenas para consultar um destino; quando a área não está carregada, a tentativa fica para a próxima atualização. Cada habitante também persiste o último destino e só recalcula o caminho quando ele muda ou quando a navegação termina. Isso reduz interrupções e trabalho repetido, sem teletransportar os NPCs.
 
+**População ambiente:** localidades não pendentes recebem habitantes genéricos de forma gradual quando um jogador está por perto. O sistema respeita chunks já carregados, verifica espaço seguro para surgir e limita a população local a seis entidades residentes, incluindo os moradores nomeados de Flerin. Esses figurantes não recebem nome próprio, profissão, origem, história ou costumes específicos; são uma camada de presença cotidiana e não acrescentam cânone. A geração é feita durante o jogo e não altera retroativamente chunks antigos.
+
 ## Divergências e lacunas que continuam abertas
 
 ### Flerin
