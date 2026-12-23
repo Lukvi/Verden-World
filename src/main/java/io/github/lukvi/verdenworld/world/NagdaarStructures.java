@@ -103,14 +103,33 @@ public final class NagdaarStructures {
     }
 
     private static void streets(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
-        // Becos estreitos na cidade baixa; pavimento irregular e pouco iluminado.
+        // Vielas estreitas e pouco iluminadas; pequenas mudanças de eixo quebram a malha rígida.
         for(int k=-3;k<=3;k++) {
-            int x=cx-95+k*47;
+            int baseX=cx-95+k*47;
             for(int z=Math.max(minZ,cz-180);z<=Math.min(maxZ,cz+180);z++) {
-                Column c=t.sample(x,z); if(c.sea||c.hasWater()) continue;
-                put(out,x,c.surface+1,z,Math.floorMod(x+z,7)==0?"minecraft:mossy_cobblestone":"minecraft:cobblestone",minX,minZ,maxX,maxZ);
+                int segment=Math.floorDiv(z,12);
+                int x=baseX+Math.floorMod(mix(segment,k+71),5)-2;
+                laneTile(t,x,z,minX,minZ,maxX,maxZ,out);
             }
         }
+        // Travessas curtas conectam os becos longitudinais sem transformar a cidade baixa
+        // numa malha perfeitamente ortogonal.
+        for(int k=-3;k<=3;k++) {
+            int baseZ=cz-129+k*43;
+            for(int x=Math.max(minX,cx-245);x<=Math.min(maxX,cx+95);x++) {
+                int segment=Math.floorDiv(x,14);
+                int z=baseZ+Math.floorMod(mix(segment,k+113),5)-2;
+                laneTile(t,x,z,minX,minZ,maxX,maxZ,out);
+            }
+        }
+    }
+
+    private static void laneTile(VerdenTerrain t,int x,int z,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
+        Column c=t.sample(x,z); if(c.sea||c.hasWater()) return;
+        int h=mix(x,z);
+        String paving=Math.floorMod(h,11)==0?"minecraft:mossy_cobblestone"
+                :Math.floorMod(h,17)==0?"minecraft:gravel":"minecraft:cobblestone";
+        put(out,x,c.surface+1,z,paving,minX,minZ,maxX,maxZ);
     }
 
     /** Muralha medieval monumental de pedra e ameias; traçado e portão são adaptações de gameplay. */
