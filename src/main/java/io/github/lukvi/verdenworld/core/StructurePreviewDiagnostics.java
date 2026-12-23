@@ -16,6 +16,8 @@ import io.github.lukvi.verdenworld.world.RegionalRoadStructures;
 import io.github.lukvi.verdenworld.world.SettlementRoadStructures;
 import io.github.lukvi.verdenworld.world.VerooghStructures;
 import io.github.lukvi.verdenworld.world.VillaesStructures;
+import java.awt.image.BufferedImage;
+import javax.imageio.ImageIO;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -62,7 +64,7 @@ public final class StructurePreviewDiagnostics {
             Location location = terrain.byId.get(preview.id);
             if (location == null) continue;
             Map<Long, Cell> cells = capture(terrain, location, preview);
-            Path image = output.resolve("cidade-" + preview.id + ".svg");
+            Path image = output.resolve("cidade-" + preview.id + ".png");
             Stats stats = writePreview(terrain, image, preview, location, cells);
             index.append("## ").append(preview.name).append("\n\n")
                     .append("- Células ocupadas: ").append(stats.occupied).append(".\n")
@@ -114,20 +116,17 @@ public final class StructurePreviewDiagnostics {
     private record Stats(int occupied, int buildings, int roads, int parks, int roadComponents, String quadrants) { }
 
     private static Stats writePreview(VerdenTerrain terrain, Path file, Preview preview, Location location, Map<Long, Cell> cells) throws Exception {
-        final int scale = 2;
+        final int scale = 2, upscale = 2;
         int width = preview.radiusX * 2 / scale + 1, height = preview.radiusZ * 2 / scale + 1;
-        StringBuilder svg = new StringBuilder(Math.max(32_000, cells.size() * 90));
-        svg.append("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"").append(width * 2)
-                .append("\" height=\"").append(height * 2).append("\" viewBox=\"0 0 ")
-                .append(width).append(' ').append(height).append("\">");
-        svg.append("<rect width=\"100%\" height=\"100%\" fill=\"#202b32\"/>");
+        BufferedImage image = new BufferedImage(width * upscale, height * upscale, BufferedImage.TYPE_INT_RGB);
+        int[][] priority = new int[width][height];
+        int[][] pixelColors = new int[width][height];
         Column ground = new Column();
         for (int px = 0; px < width; px++) for (int pz = 0; pz < height; pz++) {
             int wx = location.x - preview.radiusX + px * scale;
             int wz = location.z - preview.radiusZ + pz * scale;
             terrain.sample(wx, wz, ground);
-            svg.append("<rect x=\"").append(px).append("\" y=\"").append(pz)
-                    .append("\" width=\"1\" height=\"1\" fill=\"").append(terrainColor(ground)).append("\"/>");
+            pixelColors[px][pz] = rgb(terrainColor(ground));
         }
         int buildings = 0, roads = 0, parks = 0;
         boolean[][] roadGrid = new boolean[width][height];
@@ -138,23 +137,29 @@ public final class StructurePreviewDiagnostics {
             int pz = Math.floorDiv(z - (location.z - preview.radiusZ), scale);
             if (px < 0 || px >= width || pz < 0 || pz >= height) continue;
             String block = entry.getValue().block;
-            String color;
-            if (isRoad(block)) { color = "#d2b77b"; roads++; roadGrid[px][pz] = true; }
-            else if (isPark(block)) { color = "#75a66a"; parks++; }
-            else { color = buildingColor(block); buildings++; }
-            svg.append("<rect x=\"").append(px).append("\" y=\"").append(pz)
-                    .append("\" width=\"1\" height=\"1\" fill=\"").append(color).append("\"/>");
+            int level, color;
+            if (isRoad(block)) { level = 2; color = rgb("#d2b77b"); roads++; roadGrid[px][pz] = true; }
+            else if (isPark(block)) { level = 1; color = rgb("#75a66a"); parks++; }
+            else { level = 3; color = rgb(buildingColor(block)); buildings++; }
+            if (level >= priority[px][pz]) {
+                priority[px][pz] = level;
+                pixelColors[px][pz] = color;
+            }
             int q = (px < width / 2 ? 0 : 1) + (pz < height / 2 ? 0 : 2);
             quadrants[q]++;
         }
+        for (int px = 0; px < width; px++) for (int pz = 0; pz < height; pz++) {
+            int color = pixelColors[px][pz];
+            for (int ox = 0; ox < upscale; ox++) for (int oz = 0; oz < upscale; oz++)
+                image.setRGB(px * upscale + ox, pz * upscale + oz, color);
+        }
+        ImageIO.write(image, "png", file.toFile());
         int components = roadComponents(roadGrid);
-        svg.append("<text x=\"5\" y=\"10\" font-family=\"sans-serif\" font-size=\"6\" fill=\"#fff\">")
-                .append(xml(preview.name)).append(" — planta superior / 1 célula ≈ 2 blocos</text>");
-        svg.append("</svg>");
-        Files.writeString(file, svg, StandardCharsets.UTF_8);
         return new Stats(cells.size(), buildings, roads, parks, components,
                 quadrants[0] + "/" + quadrants[1] + "/" + quadrants[2] + "/" + quadrants[3]);
     }
+
+    private static int rgb(String hex) { return Integer.parseInt(hex.substring(1), 16); }
 
     private static int roadComponents(boolean[][] grid) {
         int width = grid.length, height = grid[0].length, count = 0;
