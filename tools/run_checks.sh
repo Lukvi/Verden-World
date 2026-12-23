@@ -61,6 +61,10 @@ texture_path = resources / "assets/verden_world/textures/cinematic/lys/lys_base.
 geometry = json.loads(geo_path.read_text(encoding="utf-8"))["minecraft:geometry"][0]
 bones = geometry["bones"]
 bone_names = {bone["name"] for bone in bones}
+root_bones = [bone for bone in bones if bone["name"] == "root"]
+assert len(root_bones) == 1, "o rig deve ter exatamente um osso raiz"
+assert "parent" not in root_bones[0], "o osso raiz não pode apontar para si mesmo"
+assert geometry["description"]["identifier"] == "geometry.verden_world.lys"
 assert len(bone_names) >= 8, "rig cinematográfico de Lys incompleto"
 assert all(bone.get("parent") in bone_names for bone in bones if bone["name"] != "root"), "osso com parent inexistente"
 cube_count = 0
