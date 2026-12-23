@@ -39,6 +39,10 @@ public final class HejuryStructures {
         cart(t,loc.x-178,loc.z+148,minX,minZ,maxX,maxZ,out);
         well(t,loc.x+8,loc.z+9,minX,minZ,maxX,maxZ,out);
         well(t,loc.x-146,loc.z+136,minX,minZ,maxX,maxZ,out);
+        villageGreen(t,loc.x,loc.z,minX,minZ,maxX,maxZ,out);
+        serviceBuilding(t,loc.x+38,loc.z-18,0,minX,minZ,maxX,maxZ,out); // hospedaria
+        serviceBuilding(t,loc.x-38,loc.z-18,1,minX,minZ,maxX,maxZ,out); // armazém/loja
+        serviceBuilding(t,loc.x+5,loc.z+48,2,minX,minZ,maxX,maxZ,out); // oficina
         // Pequenos anexos de trabalho espalhados junto às moradias.
         shed(t,loc.x+112,loc.z+116,minX,minZ,maxX,maxZ,out);
         shed(t,loc.x-184,loc.z-102,minX,minZ,maxX,maxZ,out);
@@ -92,6 +96,60 @@ public final class HejuryStructures {
         put(out,chimneyX,base+8,chimneyZ,"minecraft:campfire",minX,minZ,maxX,maxZ);
         put(out,cx-w/2-1,base+1,cz+2,"minecraft:composter",minX,minZ,maxX,maxZ);
         put(out,cx+w/2+1,base+1,cz+2,"minecraft:barrel",minX,minZ,maxX,maxZ);
+    }
+
+    private static void villageGreen(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
+        // Largo simples de terra batida, não uma praça monumental.
+        for(int x=Math.max(minX,cx-18);x<=Math.min(maxX,cx+18);x++)
+            for(int z=Math.max(minZ,cz-15);z<=Math.min(maxZ,cz+15);z++) {
+                if(Math.abs(x-cx)+Math.abs(z-cz)<27) {
+                    Column c=t.sample(x,z);
+                    if(!c.sea&&!c.hasWater()) put(out,x,c.surface+1,z,"minecraft:coarse_dirt",minX,minZ,maxX,maxZ);
+                }
+            }
+        for(int dx : new int[]{-12,12}) {
+            Column c=t.sample(cx+dx,cz+9);
+            if(!c.sea&&!c.hasWater()) put(out,cx+dx,c.surface+1,cz+9,"minecraft:oak_slab",minX,minZ,maxX,maxZ);
+        }
+        put(out,cx-12,t.sample(cx-12,cz+8).surface+2,cz+9,"minecraft:oak_fence",minX,minZ,maxX,maxZ);
+        put(out,cx+12,t.sample(cx+12,cz+8).surface+2,cz+9,"minecraft:oak_fence",minX,minZ,maxX,maxZ);
+    }
+
+    /** Serviços comunitários são uma interpretação de gameplay, não edifícios nomeados no livro. */
+    private static void serviceBuilding(VerdenTerrain t,int cx,int cz,int role,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
+        Column c=t.sample(cx,cz); if(c.sea||c.hasWater()) return;
+        int base=c.surface+1, w=role==2?13:15, d=11, x0=cx-w/2, x1=x0+w-1, z0=cz-d/2, z1=z0+d-1;
+        String wall=role==1?"minecraft:oak_planks":(role==2?"minecraft:stone_bricks":"minecraft:spruce_planks");
+        String roof=role==1?"minecraft:oak_planks":"minecraft:spruce_planks";
+        for(int x=Math.max(minX,x0);x<=Math.min(maxX,x1);x++) for(int z=Math.max(minZ,z0);z<=Math.min(maxZ,z1);z++) {
+            put(out,x,base,z,wall,minX,minZ,maxX,maxZ);
+            boolean edge=x==x0||x==x1||z==z0||z==z1;
+            if(edge) for(int yy=1;yy<=4;yy++) {
+                boolean door=z==z1&&Math.abs(x-cx)<=1&&yy<=2;
+                boolean window=yy==3&&((z==z0||z==z1)&&Math.abs(x-cx)<=1);
+                if(!door) put(out,x,base+yy,z,window?"minecraft:glass_pane":wall,minX,minZ,maxX,maxZ);
+            }
+            int edgeDist=Math.min(Math.min(x-x0,x1-x),Math.min(z-z0,z1-z));
+            if(edgeDist==0) put(out,x,base+5,z,"minecraft:spruce_stairs",minX,minZ,maxX,maxZ);
+            else if(edgeDist<=2) put(out,x,base+6,z,roof,minX,minZ,maxX,maxZ);
+            else put(out,x,base+6,z,"minecraft:spruce_slab",minX,minZ,maxX,maxZ);
+        }
+        if(role==0) {
+            put(out,cx-3,base+1,cz,"minecraft:campfire",minX,minZ,maxX,maxZ);
+            put(out,cx+2,base+1,cz-1,"minecraft:oak_fence",minX,minZ,maxX,maxZ);
+            put(out,cx+2,base+2,cz-1,"minecraft:oak_slab",minX,minZ,maxX,maxZ);
+            put(out,cx-2,base+1,cz+2,"minecraft:barrel",minX,minZ,maxX,maxZ);
+        } else if(role==1) {
+            for(int dx=-3;dx<=3;dx+=2) put(out,cx+dx,base+1,cz-1,"minecraft:barrel",minX,minZ,maxX,maxZ);
+            put(out,cx,base+1,cz+2,"minecraft:chest",minX,minZ,maxX,maxZ);
+        } else {
+            put(out,cx,base+1,cz,"minecraft:crafting_table",minX,minZ,maxX,maxZ);
+            put(out,cx+2,base+1,cz,"minecraft:anvil",minX,minZ,maxX,maxZ);
+            put(out,cx-2,base+1,cz,"minecraft:stonecutter",minX,minZ,maxX,maxZ);
+        }
+        int chimneyX=cx+w/2-2, chimneyZ=cz-d/2+2;
+        for(int yy=1;yy<=6;yy++) put(out,chimneyX,base+yy,chimneyZ,"minecraft:bricks",minX,minZ,maxX,maxZ);
+        put(out,chimneyX,base+7,chimneyZ,"minecraft:campfire",minX,minZ,maxX,maxZ);
     }
 
     private static void shed(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
