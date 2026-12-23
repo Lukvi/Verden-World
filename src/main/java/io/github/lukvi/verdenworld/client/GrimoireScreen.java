@@ -93,34 +93,57 @@ public final class GrimoireScreen extends Screen {
 
     private void drawWrapped(DrawContext context, String value, int x, int y, int maxWidth,
                              int maxLines, int lineHeight, int color) {
-        if (value == null || value.isBlank()) return;
+        if (value == null || value.isBlank() || maxLines <= 0) return;
+        String[] words = value.trim().replaceAll("\\s+", " ").split(" ");
         List<String> lines = new ArrayList<>();
         StringBuilder line = new StringBuilder();
-        for (String word : value.trim().replaceAll("\\s+", " ").split(" ")) {
-            String candidate = line.isEmpty() ? word : line + " " + word;
+        boolean truncated = false;
+
+        for (int wordIndex = 0; wordIndex < words.length && !truncated; wordIndex++) {
+            String remaining = words[wordIndex];
+            String candidate = line.isEmpty() ? remaining : line + " " + remaining;
             if (textRenderer.getWidth(candidate) <= maxWidth) {
                 line.setLength(0);
                 line.append(candidate);
                 continue;
             }
+
             if (!line.isEmpty()) {
                 lines.add(line.toString());
                 line.setLength(0);
+                if (lines.size() >= maxLines) {
+                    truncated = true;
+                    break;
+                }
             }
-            String remaining = word;
+
             while (!remaining.isEmpty() && textRenderer.getWidth(remaining) > maxWidth) {
                 String part = textRenderer.trimToWidth(remaining, maxWidth);
-                if (part.isEmpty()) break;
+                if (part.isEmpty()) {
+                    truncated = true;
+                    break;
+                }
                 lines.add(part);
                 remaining = remaining.substring(part.length());
-                if (lines.size() >= maxLines) break;
+                if (lines.size() >= maxLines) {
+                    truncated = !remaining.isEmpty() || wordIndex < words.length - 1;
+                    break;
+                }
             }
-            if (lines.size() >= maxLines) break;
-            line.append(remaining);
+            if (!truncated) line.append(remaining);
         }
-        if (lines.size() < maxLines && !line.isEmpty()) lines.add(line.toString());
-        boolean clipped = lines.size() > maxLines;
-        if (clipped) lines = new ArrayList<>(lines.subList(0, maxLines));
+
+        if (!truncated && !line.isEmpty()) {
+            if (lines.size() < maxLines) lines.add(line.toString());
+            else truncated = true;
+        }
+        if (truncated && !lines.isEmpty()) {
+            int last = lines.size() - 1;
+            String visible = lines.get(last);
+            while (!visible.isEmpty() && textRenderer.getWidth(visible + "…") > maxWidth)
+                visible = visible.substring(0, visible.length() - 1);
+            lines.set(last, visible + "…");
+        }
         for (int i = 0; i < lines.size(); i++)
             context.drawTextWithShadow(textRenderer, Text.literal(lines.get(i)), x, y + i * lineHeight, color);
     }
