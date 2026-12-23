@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "source": {
+    "repository": "Lukvi/VerdenSite",
+    "file": "dados.js",
+    "commit": "cee4fd8ddbe661c76d5c245089f2db9f0361c843",
+    "sections": ["CLASSES"]
+  },
+  "policy": "Este catálogo registra famílias de equipamento explicitamente citadas nas restrições de armas/proteção das subclasses. Uma família não implica que todo exemplar tenha magia ou propriedades especiais.",
+  "equipment_families": [
+    {"id":"dagger","name":"Adaga","category":"weapon","source":"class_restriction","notes":"Arma citada para Assassinos, Ladinos, Xamãs e outras subclasses."},
+    {"id":"one_handed_axe","name":"Machado de uma mão","category":"weapon","source":"class_restriction","notes":"Restrições de subclasses especificam machados de uma mão ou pequenos."},
+    {"id":"short_sword","name":"Espada curta","category":"weapon","source":"class_restriction","notes":"Família citada em restrições de subclasses."},
+    {"id":"long_sword","name":"Espada longa","category":"weapon","source":"class_restriction","notes":"Algumas subclasses especificam espada longa de uma mão."},
+    {"id":"sword","name":"Espada","category":"weapon","source":"class_restriction","notes":"Família ampla citada em várias classes."},
+    {"id":"bow","name":"Arco e flechas","category":"weapon","source":"class_restriction","notes":"Equipamento de Caçadores e outras subclasses."},
+    {"id":"crossbow","name":"Besta","category":"weapon","source":"class_restriction","notes":"Equipamento de Caçadores e outras subclasses."},
+    {"id":"spear","name":"Lança","category":"weapon","source":"class_restriction","notes":"Arma citada em subclasses específicas."},
+    {"id":"staff","name":"Cajado","category":"weapon_or_focus","source":"class_restriction","notes":"Família recorrente em classes arcanas e religiosas; não concede magia por si só."},
+    {"id":"wand","name":"Varinha","category":"weapon_or_focus","source":"class_restriction","notes":"Família recorrente em classes arcanas; não concede magia por si só."},
+    {"id":"hammer","name":"Martelo","category":"weapon","source":"class_restriction","notes":"Arma citada para subclasses de combate."},
+    {"id":"shield","name":"Escudo","category":"defense","source":"class_restriction","notes":"Citado junto a armas de Guerreiro e outras subclasses."},
+    {"id":"firearm","name":"Arma de fogo","category":"weapon","source":"class_restriction","notes":"Citada para subclasses de Pirata; adaptação deve respeitar a tecnologia de Verden."},
+    {"id":"gunpowder","name":"Pólvora","category":"ammunition_material","source":"class_restriction","notes":"Citada junto às armas de fogo."},
+    {"id":"magic_banjo","name":"Banjo mágico","category":"instrument_focus","source":"class_restriction","notes":"Instrumento obrigatório do Bardo Banjista."},
+    {"id":"magic_flute","name":"Flauta mágica","category":"instrument_focus","source":"class_restriction","notes":"Instrumento obrigatório do Bardo Flautista."},
+    {"id":"magic_drum","name":"Tambor mágico","category":"instrument_focus","source":"class_restriction","notes":"Instrumento obrigatório do Bardo Tamborista."},
+    {"id":"playing_cards","name":"Cartas de baralho","category":"weapon_focus","source":"class_restriction","notes":"Equipamento de Cartomantes; efeitos dependem da habilidade da subclasse."},
+    {"id":"magic_book","name":"Livro de magia","category":"focus","source":"class_restriction","notes":"Citado para Forfatter; não equivale a grimório universal."},
+    {"id":"papyrus","name":"Papiro","category":"focus_material","source":"class_restriction","notes":"Citado para Forfatter."},
+    {"id":"quill","name":"Pena de escritura","category":"tool","source":"class_restriction","notes":"A restrição da classe informa que a tinta vem do próprio sangue mágico."},
+    {"id":"leather_clothing","name":"Veste de couro","category":"armor","source":"class_restriction","notes":"Uma das proteções leves citadas."},
+    {"id":"light_armor","name":"Armadura leve","category":"armor","source":"class_restriction","notes":"Família recorrente nas restrições de proteção."},
+    {"id":"heavy_armor","name":"Armadura pesada","category":"armor","source":"class_restriction","notes":"Família citada em subclasses específicas."},
+    {"id":"robes","name":"Vestes","category":"armor","source":"class_restriction","notes":"Variações leves, esfarrapadas ou sujas aparecem nas restrições."}
+  ],
+  "named_lore_objects": [
+    {"id":"lumina","name":"Lumina","category":"named_weapon","status":"book_reference_character_specific","notes":"Espada associada a Vindheed; não disponibilizar como arma inicial genérica."},
+    {"id":"runic_sword","name":"Espada rúnica","category":"named_weapon_family","status":"book_reference_character_specific","notes":"Associada a personagem/uso específico; não presumir que qualquer jogador possa reproduzir suas runas."},
+    {"id":"casthiel_tablets","name":"Tabuletas de Casthiel","category":"artifact","status":"world_lore_artifact","notes":"Relíquias de pedra com relevos e inscrições antigas; conteúdo de exploração, não equipamento comum."}
+  ],
+  "implementation_rules": [
+    "Itens de equipamento derivados de restrições de classe devem manter a família e a restrição da subclasse de origem.",
+    "Instrumentos mágicos obrigatórios são focos de habilidades próprias, não versões cosméticas de instrumentos vanilla.",
+    "Habilidades e efeitos continuam definidos pelo catálogo canônico de classes; o item não deve inventar efeitos adicionais.",
+    "Objetos de personagens e artefatos narrativos permanecem identificados como específicos ou de lore até existir confirmação de disponibilidade geral.",
+    "Não criar barra universal de mana: custos e usos devem vir da habilidade correspondente."
+  ]
+}
