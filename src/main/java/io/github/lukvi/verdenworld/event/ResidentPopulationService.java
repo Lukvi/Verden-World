@@ -107,7 +107,7 @@ public final class ResidentPopulationService {
             if (!world.getFluidState(feet).isEmpty() || !world.getFluidState(head).isEmpty()) continue;
 
             VerdenResidentEntity resident = VerdenWorldMod.RESIDENT.create(world);
-            if (resident == null) return;
+            if (resident == null) continue;
             resident.assignProfile(ResidentProfile.VILLAES_TAVERN_HOST);
             resident.assignIdentity(location.id);
             resident.refreshPositionAndAngles(x + 0.5, y, z + 0.5, 180.0F, 0.0F);
@@ -119,6 +119,7 @@ public final class ResidentPopulationService {
                         ResidentProfile.VILLAES_TAVERN_HOST.displayName(), x, y, z);
                 return;
             }
+            resident.discard();
         }
     }
 
@@ -157,7 +158,7 @@ public final class ResidentPopulationService {
             if (!world.getFluidState(feet).isEmpty() || !world.getFluidState(head).isEmpty()) continue;
 
             VerdenResidentEntity guard = VerdenWorldMod.RESIDENT.create(world);
-            if (guard == null) return;
+            if (guard == null) continue;
             guard.assignProfile(ResidentProfile.NAGDAAR_PATROL);
             guard.assignIdentity(location.id);
             guard.setCustomNameVisible(false);
@@ -165,6 +166,7 @@ public final class ResidentPopulationService {
                     offset[0] < 0 ? 90.0F : -90.0F, 0.0F);
             if (!world.isSpaceEmpty(guard)) continue;
             if (world.spawnEntity(guard)) return;
+            guard.discard();
         }
     }
 
@@ -209,6 +211,7 @@ public final class ResidentPopulationService {
                         location.name, x, y, z);
                 return;
             }
+            resident.discard();
         }
     }
 }
