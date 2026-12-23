@@ -275,6 +275,13 @@ public final class VerdenIntroductionScreen extends Screen {
             drawButton(g, width - 194, 12, 82, 18, fastText ? "Texto rápido" : "Texto normal", mouseX, mouseY);
             drawButton(g, width - 106, 12, 94, 18, reducedFlashes ? "Flash reduzido" : "Flash normal", mouseX, mouseY);
         }
+        String keyboardHint = stage == 2 || stage == 4
+                ? "1–4: escolher  ·  S: pular"
+                : stage <= 1
+                ? "Enter: avançar  ·  F: texto rápido  ·  R: menos flashes  ·  S: pular"
+                : "Enter/Espaço: avançar  ·  S: pular";
+        g.drawCenteredTextWithShadow(textRenderer, Text.literal(keyboardHint),
+                width / 2, height - 20, 0xFFD5CCB8);
         if (waiting) g.drawCenteredTextWithShadow(textRenderer, Text.literal("…"), width / 2, height - 14, 0xFFFFFFFF);
     }
 
