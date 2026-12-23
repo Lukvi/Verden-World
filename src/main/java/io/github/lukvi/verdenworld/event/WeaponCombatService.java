@@ -52,7 +52,8 @@ public final class WeaponCombatService {
                     || !player.getStackInHand(hand).isOf(VerdenWorldMod.TRAVELER_DAGGER)
                     && !player.getStackInHand(hand).isOf(VerdenWorldMod.ASH_SPEAR)
                     && !player.getStackInHand(hand).isOf(VerdenWorldMod.SMITH_HAMMER)
-                    && !player.getStackInHand(hand).isOf(VerdenWorldMod.RUNE_STAFF)) {
+                    && !player.getStackInHand(hand).isOf(VerdenWorldMod.RUNE_STAFF)
+                    && !player.getStackInHand(hand).isOf(VerdenWorldMod.VERDEN_GUARD_SWORD)) {
                 return ActionResult.PASS;
             }
 
