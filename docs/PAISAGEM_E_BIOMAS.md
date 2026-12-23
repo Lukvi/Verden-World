@@ -10,7 +10,7 @@ Espécies, densidades, forma das copas e frequência das formações são **adap
 
 - Brottus, Gron, Verlaaf, Morke e Kartoffel têm densidades e combinações de árvores diferentes.
 - Morke recebe copas mais fechadas e vegetação de sub-bosque; Brottus mistura carvalhos e bétulas; Gron e Verlaaf usam mais bétulas; Kartoffel e as áreas frias usam coníferas.
-- Campos e pradarias recebem mais grama e flores, sem virar uma floresta contínua.
+- Campos e pradarias recebem mais grama e flores, sem virar uma floresta contínua. Pradarias e alguns trechos de Gron/Verlaaf também recebem manchas floridas irregulares, com paletas locais e distribuição determinística para evitar padrões repetidos ou emendas entre chunks.
 - Taigas recebem pequenas manchas esparsas de arbustos de frutas vermelhas, dando variedade ao chão da floresta sem transformar o sub-bosque em uma plantação.
 - As paletas florais variam por bioma: pradarias e Brottus não repetem a mesma composição de Gron e Verlaaf.
 - Sub-bosques úmidos de Morke, Gron, Brottus e pântanos podem receber pequenos agrupamentos de cogumelos, posicionados por células globais para não criar emendas entre chunks.
@@ -52,6 +52,7 @@ Espécies, densidades, forma das copas e frequência das formações são **adap
 3. Plantas aquáticas só podem substituir água ou ocupar a superfície da água.
 4. Árvores e formações naturais não devem invadir platôs de cidades.
 5. O relevo cartográfico e a posição das localidades não podem ser alterados por esta camada decorativa.
+6. Manchas floridas precisam permanecer determinísticas e limitadas a terreno seco com cobertura de grama.
 6. A inspeção visual dentro do Minecraft continua obrigatória: a compilação não substitui a avaliação de escala, densidade, silhueta e beleza.
 
 ## Estado
