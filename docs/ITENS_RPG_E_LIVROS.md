@@ -144,3 +144,7 @@ Ajudar um morador ferido com alimento também fortalece o vínculo com aquele pe
 ## Exploração e progressão cotidiana
 
 A primeira visita a cada célula de 64×64 blocos no mundo de Verden concede 3 XP de Exploração e é salva no progresso individual. O painel usa esse registro para exibir quantas áreas o jogador já descobriu. O tamanho da área e a recompensa são parâmetros de gameplay, não medidas ou recompensas estabelecidas pelo cânone.
+
+## Habilidades ligadas às atividades do mundo
+
+A progressão cotidiana reconhece três ações: troncos quebrados desenvolvem Silvicultura; blocos marcados como mineráveis por picareta desenvolvem Mineração; culturas maduras colhidas desenvolvem Agricultura. O servidor concede XP após a quebra válida, sem depender de comandos ou de uma profissão escolhida. Os ganhos de 1 XP por tronco/bloco e 2 XP por cultura são adaptações de gameplay.
