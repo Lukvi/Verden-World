@@ -59,7 +59,7 @@ A fundação geográfica inclui terreno determinístico, relevo, água, biomas e
 - Evitar preencher o continente com cidades genéricas só para ocupar espaço.
 
 ### 6. Acontecimentos e informação
-- Eventos do mundo e acontecimentos canônicos tratados como estados ou ocorrências do mundo, não como uma sequência obrigatória de missões.
+- Eventos do mundo e acontecimentos canônicos tratados como estados ou ocorrências do mundo, não como uma sequência obrigatória de missões. A primeira camada autônoma gera eventos genéricos raros por região, identificados como adaptações de gameplay; ainda faltam consequências ambientais e participação autônoma de NPCs.
 - Notícias, avisos, rumores e informações que circulem entre habitantes e localidades.
 - O jogador pode descobrir, ignorar ou participar dos acontecimentos sem ser necessário para que eles existam.
 
