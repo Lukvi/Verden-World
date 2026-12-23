@@ -239,3 +239,9 @@ Como as demais entidades e estruturas, os patrulheiros surgem gradualmente quand
 ## Conteúdo específico dos livros — primeira leva de itens
 
 Foram registrados no inventário quatro objetos nomeados/identificados nas referências narrativas: Lumina, A Virtuosa, cilindro de pressão de Dan e dardo explosivo de Dan. Lumina e A Virtuosa são itens de espada utilizáveis, com atributos vanilla adaptados apenas para o combate básico; as técnicas Vindheed e Runa da Fúria continuam separadas e não são ativadas automaticamente. Os dois dispositivos de Dan são itens de inventário sem efeito funcional nesta etapa. Todos ficam sem receita e sem distribuição inicial, preservando seu caráter associado a personagens específicos. Os modelos usam texturas vanilla provisórias.
+
+## Conteúdo narrativo adicional: expedição e licantropos
+
+A primeira cena de Prelúdio já fornece objetos concretos além das armas nomeadas: a poção vermelha que Trinity usa para tratar ferimentos leves e a ração militar carregada por Caesar na expedição. Ambos agora existem como itens; a poção recupera dois corações (conversão técnica) e a ração é alimento simples (nutrição adaptada). Nenhum deles tem receita ou é entregue no início.
+
+O encontro descrito nos Campos Malditos confirma que o licantropo é uma criatura de grande porte, musculosa, com olhos negros, garras e presas, pele muito resistente e capacidade de regeneração. O mob existente continua usando modelo de lobo provisório, mas sua regeneração agora é mais intensa à noite. Os encontros ambientais passam a considerar tanto o Pântano Palusfor quanto os Campos Malditos, com biomas compatíveis de pântano, planície, floresta e prado. Frequência, raio, biomas elegíveis e parâmetros de combate continuam adaptações; não são taxas ou regras fixadas pelo livro.
