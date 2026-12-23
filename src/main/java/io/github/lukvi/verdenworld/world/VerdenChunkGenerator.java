@@ -87,6 +87,7 @@ public class VerdenChunkGenerator extends ChunkGenerator {
             int top = Math.max(sampled.surface, sampled.hasWater() ? sampled.water : sampled.surface);
             for (int y = VerdenTerrain.MIN_Y; y <= top; y++) {
                 String id = t.blockAt(sampled, x, y, z);
+                if (y == sampled.surface) id = io.github.lukvi.verdenworld.core.ForestFloor.surfaceBlock(sampled, x, z, id);
                 if ("minecraft:air".equals(id)) continue;
                 chunk.setBlockState(pos.set(x, y, z), state(id), false);
             }
