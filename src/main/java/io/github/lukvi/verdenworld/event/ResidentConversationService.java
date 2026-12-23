@@ -1,5 +1,8 @@
 package io.github.lukvi.verdenworld.event;
 
+import io.github.lukvi.verdenworld.VerdenWorldMod;
+import io.github.lukvi.verdenworld.core.Location;
+import io.github.lukvi.verdenworld.core.VerdenCalendar;
 import io.github.lukvi.verdenworld.entity.ResidentProfile;
 import io.github.lukvi.verdenworld.entity.VerdenResidentEntity;
 import io.github.lukvi.verdenworld.player.PlayerProgressState;
@@ -17,5 +20,16 @@ public final class ResidentConversationService {
         int affinity = bond == null ? 0 : bond.affinity();
         String line = affinity >= 3 ? profile.familiarGreeting() : profile.firstGreeting();
         player.sendMessage(Text.literal(profile.displayName() + ": " + line), false);
+
+        Location nearest = VerdenWorldMod.terrain().nearestLocation(player.getBlockX(), player.getBlockZ());
+        long day = VerdenCalendar.atWorldTicks(player.getServerWorld().getTime()).dayOfWorld();
+        var regionalNews = state.regionalNews(nearest.region, day, 1);
+        if (!regionalNews.isEmpty()) {
+            PlayerProgressState.RegionalNews news = regionalNews.get(0);
+            String rumor = "moradores locais".equals(news.carrier())
+                    ? "Também ouvi falar de " + news.event().title() + "."
+                    : "Chegou notícia por " + news.carrier() + ": " + news.event().title() + ".";
+            player.sendMessage(Text.literal(profile.displayName() + ": " + rumor), false);
+        }
     }
 }
