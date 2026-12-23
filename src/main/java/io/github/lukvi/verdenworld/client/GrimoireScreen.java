@@ -11,12 +11,28 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
 
 import java.util.ArrayList;
-import java.util.List;\nimport java.util.Set;\nimport java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.HashSet;
 
 /** Códice portátil de consulta: exibe fielmente habilidades registradas no Tomo. */
 public final class GrimoireScreen extends Screen {
     private static final int PANEL_W = 390;
-    private static final int PANEL_H = 286;\n    private static Set<String> learnedAbilities = Set.of();\n    private static List<String> equippedAbilities = List.of();\n\n    public static void updateAbilityState(String data) {\n        String[] parts = data == null ? new String[0] : data.split("\\\\n", -1);\n        Set<String> learned = new HashSet<>();\n        if (parts.length > 0 && !parts[0].isBlank())\n            learned.addAll(List.of(parts[0].split(",")));\n        List<String> equipped = new ArrayList<>();\n        if (parts.length > 1) equipped.addAll(List.of(parts[1].split(",", -1)));\n        while (equipped.size() < 4) equipped.add("");\n        learnedAbilities = Set.copyOf(learned);\n        equippedAbilities = List.copyOf(equipped.subList(0, 4));\n    }
+    private static final int PANEL_H = 286;
+    private static Set<String> learnedAbilities = Set.of();
+    private static List<String> equippedAbilities = List.of();
+
+    public static void updateAbilityState(String data) {
+        String[] parts = data == null ? new String[0] : data.split("\\n", -1);
+        Set<String> learned = new HashSet<>();
+        if (parts.length > 0 && !parts[0].isBlank())
+            learned.addAll(List.of(parts[0].split(",")));
+        List<String> equipped = new ArrayList<>();
+        if (parts.length > 1) equipped.addAll(List.of(parts[1].split(",", -1)));
+        while (equipped.size() < 4) equipped.add("");
+        learnedAbilities = Set.copyOf(learned);
+        equippedAbilities = List.copyOf(equipped.subList(0, 4));
+    }
     private final RpgCanon canon = VerdenWorldMod.rpgCanon();
     private final List<RpgCanon.CharacterClass> classes = new ArrayList<>(canon.classes().values());
     private int classIndex;
@@ -90,10 +106,16 @@ public final class GrimoireScreen extends Screen {
                 case "Cura" -> 6;
                 default -> -1;
             };
+            boolean learned = learnedAbilities.contains(selectedId);
             drawButton(context, left + 16, top + 238, 142, 20,
-                    learnPrice < 0 ? "EM ADAPTAÇÃO" : "APRENDER · " + learnPrice + " esmeraldas");
-            for (int slot = 0; slot < 4; slot++)
-                drawButton(context, left + 164 + slot * 51, top + 238, 47, 20, "SLOT " + (slot + 1));
+                    learnPrice < 0 ? "EM ADAPTAÇÃO"
+                            : learned ? "APRENDIDA" : "APRENDER · " + learnPrice + " esmeraldas");
+            for (int slot = 0; slot < 4; slot++) {
+                boolean equipped = slot < equippedAbilities.size()
+                        && selectedId.equals(equippedAbilities.get(slot));
+                drawButton(context, left + 164 + slot * 51, top + 238, 47, 20,
+                        "S" + (slot + 1) + (equipped ? " ✓" : ""));
+            }
             context.drawTextWithShadow(textRenderer, Text.literal("Z / X / C / V: usar habilidades equipadas"),
                     left + 18, top + 263, 0xFFBFB39C);
         } else {
@@ -214,10 +236,18 @@ public final class GrimoireScreen extends Screen {
             RpgCanon.Ability ability = subclasses.get(subclassIndex).abilities().get(abilityIndex);
             String key = abilityId(classes.get(classIndex).name(), subclasses.get(subclassIndex).name(), ability.name());
             if (x >= 16 && x <= 158) {
+                int price = switch (ability.name()) {
+                    case "Raio de Luz" -> 5;
+                    case "Bola de Fogo" -> 7;
+                    case "Cura" -> 6;
+                    default -> -1;
+                };
+                if (price < 0 || learnedAbilities.contains(key)) return true;
                 ClientPlayNetworking.send(new VerdenAbilityPayload("learn", key, -1));
                 return true;
             }
             if (x >= 164 && x < 368) {
+                if (!learnedAbilities.contains(key)) return true;
                 int slot = Math.min(3, (x - 164) / 51);
                 ClientPlayNetworking.send(new VerdenAbilityPayload("equip", key, slot));
                 return true;
