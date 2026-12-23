@@ -1,6 +1,8 @@
 package io.github.lukvi.verdenworld.entity;
 
 import net.minecraft.entity.EntityType;
+import net.minecraft.block.Blocks;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -154,6 +156,41 @@ public final class VerdenResidentEntity extends VillagerEntity {
                 // personalidade canônica para figurantes de gameplay.
                 if (random.nextInt(4) == 0) swingHand(Hand.MAIN_HAND);
             }
+            return;
+        }
+        if (activity == DailyRoutine.Activity.SHOPPING) {
+            BlockPos nearestStorage = null;
+            double bestDistance = 36.0D;
+            BlockPos origin = getBlockPos();
+            for (int dx = -5; dx <= 5; dx++) for (int dz = -5; dz <= 5; dz++) {
+                BlockPos candidate = origin.add(dx, 0, dz);
+                var state = getWorld().getBlockState(candidate);
+                if (!(state.isOf(Blocks.BARREL) || state.isOf(Blocks.CHEST)
+                        || state.isOf(Blocks.SMOKER) || state.isOf(Blocks.COMPOSTER)
+                        || state.isOf(Blocks.CARTOGRAPHY_TABLE) || state.isOf(Blocks.LOOM))) continue;
+                double distance = squaredDistanceTo(candidate.getX() + 0.5,
+                        candidate.getY() + 0.5, candidate.getZ() + 0.5);
+                if (distance < bestDistance) {
+                    bestDistance = distance;
+                    nearestStorage = candidate.toImmutable();
+                }
+            }
+            if (nearestStorage != null) {
+                getLookControl().lookAt(nearestStorage.getX() + 0.5,
+                        nearestStorage.getY() + 0.5, nearestStorage.getZ() + 0.5);
+                if (random.nextInt(4) == 0) swingHand(Hand.MAIN_HAND);
+            } else {
+                getLookControl().lookAt(getX() + 2.0D, getEyeY(), getZ() + 2.0D);
+            }
+            return;
+        }
+        if (activity == DailyRoutine.Activity.TRAVEL) {
+            getLookControl().lookAt(
+                    getX() + random.nextDouble() * 6.0D - 3.0D,
+                    getEyeY(),
+                    getZ() + random.nextDouble() * 6.0D - 3.0D
+            );
+            if (random.nextInt(5) == 0) swingHand(Hand.MAIN_HAND);
             return;
         }
         if (activity == DailyRoutine.Activity.REST || activity == DailyRoutine.Activity.HOME) {
