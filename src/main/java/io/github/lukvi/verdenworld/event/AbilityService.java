@@ -1,6 +1,7 @@
 package io.github.lukvi.verdenworld.event;
 
 import io.github.lukvi.verdenworld.VerdenWorldMod;
+import io.github.lukvi.verdenworld.entity.VerdenMagicProjectileEntity;
 import io.github.lukvi.verdenworld.core.RpgCanon;
 import io.github.lukvi.verdenworld.network.VerdenAbilityPayload;
 import io.github.lukvi.verdenworld.network.VerdenAuraPayload;
