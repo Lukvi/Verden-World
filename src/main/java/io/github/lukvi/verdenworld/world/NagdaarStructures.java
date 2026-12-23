@@ -21,6 +21,7 @@ public final class NagdaarStructures {
         lowerCity(t,loc.x-95,loc.z+20,minX,minZ,maxX,maxZ,out);
         wealthyDistrict(t,loc.x+160,loc.z-30,minX,minZ,maxX,maxZ,out);
         streets(t,loc.x,loc.z,minX,minZ,maxX,maxZ,out);
+        outerWall(t,loc.x,loc.z,minX,minZ,maxX,maxZ,out);
     }
 
     private static void lowerCity(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
@@ -110,6 +111,92 @@ public final class NagdaarStructures {
                 put(out,x,c.surface+1,z,Math.floorMod(x+z,7)==0?"minecraft:mossy_cobblestone":"minecraft:cobblestone",minX,minZ,maxX,maxZ);
             }
         }
+    }
+
+    /** Muralha medieval monumental de pedra e ameias; traçado e portão são adaptações de gameplay. */
+    private static void outerWall(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
+        int west=cx-282,east=cx+282,north=cz-218,south=cz+218;
+        int gateX=cx-95;
+        for(int x=west;x<=east;x++) {
+            wallSection(t,x,north,true,minX,minZ,maxX,maxZ,out);
+            if(Math.abs(x-gateX)>5) wallSection(t,x,south,false,minX,minZ,maxX,maxZ,out);
+        }
+        for(int z=north;z<=south;z++) {
+            wallSection(t,west,z,true,minX,minZ,maxX,maxZ,out);
+            wallSection(t,east,z,false,minX,minZ,maxX,maxZ,out);
+        }
+        for(int x=west+48;x<east;x+=64) {
+            wallTower(t,x,north,minX,minZ,maxX,maxZ,out);
+            if(Math.abs(x-gateX)>24) wallTower(t,x,south,minX,minZ,maxX,maxZ,out);
+        }
+        for(int z=north+48;z<south;z+=64) {
+            wallTower(t,west,z,minX,minZ,maxX,maxZ,out);
+            wallTower(t,east,z,minX,minZ,maxX,maxZ,out);
+        }
+        wallTower(t,west,north,minX,minZ,maxX,maxZ,out);
+        wallTower(t,east,north,minX,minZ,maxX,maxZ,out);
+        wallTower(t,west,south,minX,minZ,maxX,maxZ,out);
+        wallTower(t,east,south,minX,minZ,maxX,maxZ,out);
+        gatehouse(t,gateX,south,minX,minZ,maxX,maxZ,out);
+    }
+
+    private static void wallSection(VerdenTerrain t,int x,int z,boolean alongX,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
+        Column c=t.sample(x,z); if(c.sea||c.hasWater()) return;
+        int base=c.surface+1;
+        for(int a=-2;a<=2;a++) for(int y=0;y<=13;y++) {
+            int px=alongX?x:x+a, pz=alongX?z+a:z;
+            String block=(y==0||y==13)?"minecraft:stone_bricks"
+                    :(Math.floorMod(x+z+a+y,11)==0?"minecraft:cracked_stone_bricks":"minecraft:stone_bricks");
+            put(out,px,base+y,pz,block,minX,minZ,maxX,maxZ);
+        }
+        for(int a=-2;a<=2;a++) {
+            int px=alongX?x:x+a, pz=alongX?z+a:z;
+            put(out,px,base+14,pz,"minecraft:stone_brick_slab",minX,minZ,maxX,maxZ);
+            if(Math.floorMod((alongX?x:z)+a,2)==0)
+                for(int y=14;y<=16;y++) put(out,px,base+y,pz,"minecraft:stone_bricks",minX,minZ,maxX,maxZ);
+        }
+    }
+
+    private static void wallTower(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
+        Column c=t.sample(cx,cz); if(c.sea||c.hasWater()) return;
+        int base=c.surface+1;
+        for(int dx=-7;dx<=7;dx++) for(int dz=-7;dz<=7;dz++) {
+            if(Math.max(Math.abs(dx),Math.abs(dz))>=5) {
+                for(int y=0;y<=19;y++) {
+                    boolean slit=(Math.abs(dx)==7||Math.abs(dz)==7)&&y>=8&&y<=12
+                            &&((Math.abs(dx)==7&&dz==0)||(Math.abs(dz)==7&&dx==0));
+                    if(!slit) put(out,cx+dx,base+y,cz+dz,y==19?"minecraft:chiseled_stone_bricks":"minecraft:stone_bricks",minX,minZ,maxX,maxZ);
+                }
+            }
+        }
+        for(int dx=-7;dx<=7;dx++) for(int dz=-7;dz<=7;dz++) {
+            if(Math.max(Math.abs(dx),Math.abs(dz))>=5) {
+                put(out,cx+dx,base+20,cz+dz,"minecraft:stone_brick_slab",minX,minZ,maxX,maxZ);
+                if((dx+dz)%2==0) for(int y=20;y<=22;y++)
+                    put(out,cx+dx,base+y,cz+dz,"minecraft:stone_bricks",minX,minZ,maxX,maxZ);
+            }
+        }
+        put(out,cx,base+18,cz,"minecraft:lantern",minX,minZ,maxX,maxZ);
+    }
+
+    private static void gatehouse(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
+        Column c=t.sample(cx,cz); if(c.sea||c.hasWater()) return;
+        int base=c.surface+1;
+        for(int dx=-9;dx<=9;dx++) for(int dz=-7;dz<=7;dz++) {
+            if(Math.abs(dx)<=5&&Math.abs(dz)<=2) {
+                if(Math.abs(dz)==2) for(int y=1;y<=10;y++)
+                    put(out,cx+dx,base+y,cz+dz,"minecraft:iron_bars",minX,minZ,maxX,maxZ);
+                continue;
+            }
+            if(Math.abs(dx)>=7||Math.abs(dz)>=6)
+                for(int y=1;y<=12;y++) put(out,cx+dx,base+y,cz+dz,"minecraft:stone_bricks",minX,minZ,maxX,maxZ);
+        }
+        for(int dx=-9;dx<=9;dx++) for(int dz=-7;dz<=7;dz++) {
+            put(out,cx+dx,base+13,cz+dz,"minecraft:stone_bricks",minX,minZ,maxX,maxZ);
+            if(dx%2==0) put(out,cx+dx,base+14,cz+dz,"minecraft:stone_bricks",minX,minZ,maxX,maxZ);
+        }
+        wallTower(t,cx-13,cz,minX,minZ,maxX,maxZ,out);
+        wallTower(t,cx+13,cz,minX,minZ,maxX,maxZ,out);
     }
 
     private static int mix(int x,int z) { int h=x*0x45d9f3b+z*0x119de1f3; h=(h^(h>>>16))*0x45d9f3b; return h^(h>>>16); }
