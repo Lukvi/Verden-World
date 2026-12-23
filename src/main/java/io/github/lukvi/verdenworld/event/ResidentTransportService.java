@@ -2,6 +2,7 @@ package io.github.lukvi.verdenworld.event;
 
 import io.github.lukvi.verdenworld.VerdenWorldMod;
 import io.github.lukvi.verdenworld.core.TransportCatalog;
+import io.github.lukvi.verdenworld.core.CargoSlotPlanner;
 import io.github.lukvi.verdenworld.core.RegionalProduction;
 import io.github.lukvi.verdenworld.entity.ResidentPopulationCatalog;
 import io.github.lukvi.verdenworld.entity.ResidentPopulationCatalog.Entry;
@@ -143,6 +144,7 @@ public final class ResidentTransportService {
             if (vehicle != null) {
                 vehicle.addCommandTag("verden_passenger_carriage");
                 vehicle.addCommandTag(CART_TAG);
+                vehicle.addCommandTag("verden_route_" + entry.settlementId());
                 vehicle.setCustomName(Text.literal("Carruagem de passageiros"));
             }
         }
@@ -230,20 +232,26 @@ public final class ResidentTransportService {
             case MERCHANT_SHIP -> RegionalProduction.TRADE_GOODS;
             default -> List.of();
         };
-        int slot = 0;
-        for (String itemId : preferred) {
-            if (slot >= vehicle.size()) break;
-            int available = economy.stock(entry.settlementId(), itemId);
-            if (available <= 0) continue;
-            Identifier identifier = Identifier.tryParse(itemId);
+        boolean[] occupied = new boolean[vehicle.size()];
+        Map<String, Integer> stock = new HashMap<>();
+        for (int slot = 0; slot < vehicle.size(); slot++) {
+            occupied[slot] = !vehicle.getStack(slot).isEmpty();
+        }
+        for (String itemId : preferred) stock.put(itemId, economy.stock(entry.settlementId(), itemId));
+
+        int loaded = 0;
+        for (CargoSlotPlanner.Allocation allocation
+                : CargoSlotPlanner.plan(preferred, stock, occupied, 16)) {
+            Identifier identifier = Identifier.tryParse(allocation.itemId());
             if (identifier == null) continue;
             Item item = Registries.ITEM.get(identifier);
             if (item == net.minecraft.item.Items.AIR) continue;
-            int count = Math.min(16, available);
-            vehicle.setStack(slot++, new ItemStack(item, count));
-            economy.apply(entry.settlementId(), itemId, -count);
+            if (!vehicle.getStack(allocation.slot()).isEmpty()) continue;
+            vehicle.setStack(allocation.slot(), new ItemStack(item, allocation.quantity()));
+            economy.apply(entry.settlementId(), allocation.itemId(), -allocation.quantity());
+            loaded++;
         }
-        if (slot > 0) {
+        if (loaded > 0) {
             vehicle.addCommandTag("verden_manifest_loaded");
             vehicle.addCommandTag("verden_manifest_from_" + entry.settlementId());
             vehicle.markDirty();

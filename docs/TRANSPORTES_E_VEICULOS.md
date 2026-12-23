@@ -28,3 +28,8 @@ O catálogo `100_NOVIDADES_TRANSPORTE_COMERCIO_VIAGEM.md` adiciona dez grupos: c
 Os livros confirmam os tipos de transporte e alguns detalhes específicos descritos acima. Capacidades numéricas, inventários, frequência de aparecimento, comportamento autônomo, geometria exata, cores de todas as embarcações e rotas automáticas são decisões de gameplay, não fatos canônicos.
 
 As remessas regionais continuam simuladas por localidade; além delas, os veículos materializados recebem manifestos físicos retirados do estoque local. A entrega automática do manifesto a outra localidade ainda não está ligada a uma rota física de longa distância. Os modelos atuais são montados com blocos vanilla como primeira versão. Ainda precisam de teste visual/funcional dentro do cliente Minecraft e, posteriormente, modelos, animações, sons e interação de embarque/desembarque mais refinados.
+
+
+## Segurança do manifesto físico
+
+O carregamento agora planeja os espaços livres antes de inserir mercadorias. Slots já ocupados pelo jogador nunca são sobrescritos; itens sem estoque, IDs inválidos e entradas repetidas são ignorados. A carruagem também recebe a identificação de sua localidade de origem, permitindo que a rotina de tentativa posterior encontre o estoque correto quando o veículo nasce antes de haver mercadorias disponíveis. Essas regras têm verificações automatizadas em `CargoSlotPlannerChecks`.
