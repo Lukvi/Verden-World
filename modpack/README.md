@@ -11,7 +11,7 @@ A configuração:
 - bloqueia sentar em entidades por padrão, evitando que moradores, animais e montarias virem assentos acidentais;
 - mantém desativado o gesto sneak + clique direito, para não conflitar com portas, baús e outros blocos interativos.
 
-O mod permite sentar o jogador; isso não faz os habitantes decidirem autonomamente sentar. O uso de cadeiras por NPCs continua como experimento de integração separado.
+O Verden-World registra seus residentes no tag `another_furniture:can_sit_in_seats` e permite conduzi-los com guia. Segure uma guia, interaja com o residente e depois com uma cadeira compatível do Another Furniture para acomodá-lo. É uma ação manual do jogador; a IA ainda não escolhe cadeiras sozinha. SitOnEverything é para sentar o jogador, não para controlar a rotina dos NPCs.
 
 ## Pacote
 
