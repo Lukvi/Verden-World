@@ -5,6 +5,9 @@ import io.github.lukvi.verdenworld.client.VerdenResidentRenderer;
 import io.github.lukvi.verdenworld.network.VerdenPanelPayload;
 import io.github.lukvi.verdenworld.network.VerdenCharacterSheetPayload;
 import io.github.lukvi.verdenworld.network.VerdenAbilityPayload;
+import io.github.lukvi.verdenworld.network.VerdenAuraPayload;
+import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.minecraft.text.Text;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.minecraft.client.option.KeyBinding;
@@ -20,6 +23,8 @@ import net.minecraft.util.TypedActionResult;
 /** Registros exclusivamente visuais do cliente. */
 public final class VerdenWorldClient implements ClientModInitializer {
     private static final KeyBinding[] ABILITY_KEYS = new KeyBinding[4];
+    private static volatile int currentAura = 100;
+    private static volatile int maximumAura = 100;
     @Override
     public void onInitializeClient() {
         EntityRendererRegistry.register(VerdenWorldMod.CARGO_CART_ENTITY, CargoCartRenderer::new);
@@ -37,7 +42,22 @@ public final class VerdenWorldClient implements ClientModInitializer {
             }
         });
         EntityRendererRegistry.register(VerdenWorldMod.RESIDENT, VerdenResidentRenderer::new);
-        ClientPlayNetworking.registerGlobalReceiver(VerdenCharacterSheetPayload.ID, (payload, context) ->
+        ClientPlayNetworking.registerGlobalReceiver(VerdenAuraPayload.ID, (payload, context) -> {
+            currentAura = Math.max(0, payload.current());
+            maximumAura = Math.max(1, payload.maximum());
+        });
+        HudRenderCallback.EVENT.register((drawContext, tickCounter) -> {
+            MinecraftClient client = MinecraftClient.getInstance();
+            if (client.player == null || client.options.hudHidden) return;
+            int x = client.getWindow().getScaledWidth() / 2 - 50;
+            int y = client.getWindow().getScaledHeight() - 58;
+            drawContext.fill(x, y, x + 100, y + 5, 0xCC211B25);
+            int fill = Math.max(0, Math.min(100, currentAura * 100 / maximumAura));
+            drawContext.fill(x, y, x + fill, y + 5, 0xFF9B68C9);
+            drawContext.drawTextWithShadow(client.textRenderer,
+                    Text.literal("Aura " + currentAura + "/" + maximumAura), x + 22, y - 11, 0xFFE6D7F5);
+        });
+        ClientPlayNetworking.registerGlobalReceiver(VerdenCharacterSheetPayload.ID, (payload, context) =>
                 context.client().setScreen(new CharacterSheetScreen(payload.data())));
         ClientPlayNetworking.registerGlobalReceiver(VerdenPanelPayload.ID, (payload, context) -> {
             int activeTab = context.client().currentScreen instanceof VerdenPanelScreen panel
