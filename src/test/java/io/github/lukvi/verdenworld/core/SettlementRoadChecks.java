@@ -24,13 +24,20 @@ public final class SettlementRoadChecks {
         if (paths < 100) throw new AssertionError("Villaes precisa de ruas locais conectadas, blocos encontrados: " + paths);
         long sidewalks = roads.values().stream().filter(id -> id.equals("minecraft:gravel")).count();
         if (sidewalks < 50) throw new AssertionError("as ruas locais precisam de calçadas, blocos encontrados: " + sidewalks);
+        long easternStreet = roads.keySet().stream()
+                .filter(key -> Integer.parseInt(key.substring(0, key.indexOf(','))) == villaes.x + 48).count();
+        long westernStreet = roads.keySet().stream()
+                .filter(key -> Integer.parseInt(key.substring(0, key.indexOf(','))) == villaes.x - 48).count();
+        if (easternStreet < 50 || westernStreet < 50)
+            throw new AssertionError("Villaes precisa de ruas transversais que formem quarteirões, leste="
+                    + easternStreet + ", oeste=" + westernStreet);
         for (String key : roads.keySet()) {
             String[] coordinates = key.split(",");
             int x = Integer.parseInt(coordinates[0]), z = Integer.parseInt(coordinates[2]);
             if (Math.abs(x - villaes.x) > 76 || Math.abs(z - villaes.z) > 76)
                 throw new AssertionError("a malha de uma vila pequena não pode ultrapassar seu raio compacto: " + key);
         }
-        if (roads.size() > 4_000)
+        if (roads.size() > 5_000)
             throw new AssertionError("a malha de Villaes está excessivamente densa: " + roads.size() + " blocos");
         long lamps = roads.values().stream().filter(id -> id.equals("minecraft:lantern")).count();
         if (lamps < 1) throw new AssertionError("os cruzamentos precisam receber iluminação pública");
