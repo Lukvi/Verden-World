@@ -210,7 +210,7 @@ public final class AbilityService {
         }
         boolean broken = player.getWorld().breakBlock(pos, true, player);
         if (broken) {
-            player.getWorld().spawnParticles(ParticleTypes.POOF,
+            player.getServerWorld().spawnParticles(ParticleTypes.POOF,
                     hit.getPos().x, hit.getPos().y, hit.getPos().z,
                     8, 0.18, 0.18, 0.18, 0.025);
             player.sendMessage(Text.literal("O impacto quebrou " + state.getBlock().getName().getString() + "."), true);
