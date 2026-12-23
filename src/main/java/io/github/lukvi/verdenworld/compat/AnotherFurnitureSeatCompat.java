@@ -9,9 +9,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
-import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.BlockPos.Mutable;
-import net.minecraft.registry.Registries;
 import net.minecraft.world.World;
 
 import java.lang.reflect.Constructor;
@@ -44,7 +42,8 @@ public final class AnotherFurnitureSeatCompat {
     /** Mantém o residente sentado enquanto sua agenda ainda é doméstica/social. */
     public static boolean isSeated(VerdenResidentEntity resident) {
         Entity vehicle = resident.getVehicle();
-        return vehicle != null && seatEntityType().isInstance(vehicle);
+        resolveSeatApi();
+        return vehicle != null && seatEntityClass != null && seatEntityClass.isInstance(vehicle);
     }
 
     /**
@@ -104,14 +103,10 @@ public final class AnotherFurnitureSeatCompat {
     /** Libera o assento quando o residente muda para trabalho, compras ou viagem. */
     public static void standUp(VerdenResidentEntity resident) {
         Entity seat = resident.getVehicle();
-        if (seat == null || !seatEntityType().isInstance(seat)) return;
+        resolveSeatApi();
+        if (seat == null || seatEntityClass == null || !seatEntityClass.isInstance(seat)) return;
         resident.stopRiding();
         if (!seat.hasPassengers() && !seat.isRemoved()) seat.discard();
-    }
-
-    private static Class<?> seatEntityType() {
-        resolveSeatApi();
-        return seatEntityClass == null ? Entity.class : seatEntityClass;
     }
 
     private static void resolveSeatApi() {
