@@ -2,6 +2,7 @@ package io.github.lukvi.verdenworld.event;
 
 import io.github.lukvi.verdenworld.VerdenWorldMod;
 import io.github.lukvi.verdenworld.core.RegionalProduction;
+import io.github.lukvi.verdenworld.core.RegionalTradeNetwork;
 import io.github.lukvi.verdenworld.entity.ResidentPopulationCatalog;
 import io.github.lukvi.verdenworld.entity.ResidentPopulationCatalog.Entry;
 import io.github.lukvi.verdenworld.player.RegionalEconomyState;
@@ -15,8 +16,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Simula a economia dos assentamentos a partir da população virtual, sem exigir
- * que milhares de entidades estejam carregadas. A produção é persistida por região.
+ * Simula produção, consumo e comércio diário dos assentamentos a partir da população virtual.
+ * Não exige que milhares de entidades estejam carregadas.
  */
 public final class RegionalEconomyService {
     private RegionalEconomyService() { }
@@ -45,7 +46,13 @@ public final class RegionalEconomyService {
             RegionalProduction.dailyNet(population, occupations)
                     .forEach((item, delta) -> state.apply(settlement, item, delta));
         }
-        VerdenWorldMod.LOG.debug("Economia regional simulada para {} assentamentos no dia {}",
-                ResidentPopulationCatalog.activeSettlementIds().size(), day);
+
+        int shipments = 0;
+        for (RegionalTradeNetwork.Shipment shipment
+                : RegionalTradeNetwork.planDailyShipments(state.snapshotAll())) {
+            shipments += state.transfer(shipment.from(), shipment.to(), shipment.itemId(), shipment.amount());
+        }
+        VerdenWorldMod.LOG.debug("Economia regional: {} assentamentos, {} unidades transportadas no dia {}",
+                ResidentPopulationCatalog.activeSettlementIds().size(), shipments, day);
     }
 }

@@ -8,7 +8,7 @@ import net.minecraft.world.PersistentState;
 import java.util.HashMap;
 import java.util.Map;
 
-/** Estoques persistentes produzidos e consumidos pela população virtual de cada assentamento. */
+/** Estoques persistentes produzidos, consumidos e transportados entre assentamentos. */
 public final class RegionalEconomyState extends PersistentState {
     private static final String SAVE_ID = "verden_regional_economy";
     private static final Type<RegionalEconomyState> TYPE =
@@ -42,8 +42,26 @@ public final class RegionalEconomyState extends PersistentState {
         markDirty();
     }
 
+    /** Transfere estoque sem criar ou destruir mercadoria, respeitando o limite de armazenamento. */
+    public int transfer(String from, String to, String itemId, int requested) {
+        if (from == null || to == null || from.equals(to) || itemId == null || requested <= 0) return 0;
+        int available = stock(from, itemId);
+        int capacity = 100000 - stock(to, itemId);
+        int moved = Math.min(requested, Math.min(available, capacity));
+        if (moved <= 0) return 0;
+        apply(from, itemId, -moved);
+        apply(to, itemId, moved);
+        return moved;
+    }
+
     public Map<String, Integer> snapshot(String settlementId) {
         return Map.copyOf(stocks.getOrDefault(settlementId, Map.of()));
+    }
+
+    public Map<String, Map<String, Integer>> snapshotAll() {
+        Map<String, Map<String, Integer>> copy = new HashMap<>();
+        stocks.forEach((settlement, goods) -> copy.put(settlement, Map.copyOf(goods)));
+        return Map.copyOf(copy);
     }
 
     private static RegionalEconomyState fromNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {

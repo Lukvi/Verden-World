@@ -1,6 +1,7 @@
 package io.github.lukvi.verdenworld.core;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
@@ -17,6 +18,8 @@ public final class RegionalProduction {
     public static final String LEATHER = "minecraft:leather";
     public static final String COOKED_CHICKEN = "minecraft:cooked_chicken";
     public static final String TRAVEL_STEW = "verden_world:travel_stew";
+    public static final List<String> TRADE_GOODS = List.of(
+            WHEAT, BREAD, OAK_LOG, COD, CARROT, LEATHER, COOKED_CHICKEN, TRAVEL_STEW);
 
     private RegionalProduction() { }
 

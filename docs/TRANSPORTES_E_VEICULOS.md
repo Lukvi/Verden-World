@@ -16,10 +16,10 @@ A implementação foi conferida em `verden.txt` e `Prelúdio e Agouro.txt`:
 - **Navio mercante:** entidade de embarcação com inventário persistente, modelo maior com convés, dois mastros, velas e carga cenográfica; capitães mercantes aparecem com um tripulante.
 - **Carroça de carga e cavalos:** continuam integrados às rotinas anteriores.
 - Veículos são ativados perto dos jogadores, limitados por área e não forçam carregamento de chunks. Barcos só surgem em água já carregada.
-- Circuitos terrestres e marítimos curtos são demonstrações de gameplay, não rotas canônicas. A navegação marítima avançada, portos com atracação real, viagens entre regiões e transferência de mercadorias entre estoques ainda precisam de integração.
+- A economia também possui remessas simuladas por dia: excedentes seguem por ligações terrestres, fluviais e marítimas entre os estoques persistentes dos assentamentos. Essas ligações representam a rede de carroças, pequenos veleiros e navios mercantes em escala regional.
 
 ## Limites e fidelidade
 
 Os livros confirmam os tipos de transporte e alguns detalhes específicos descritos acima. Capacidades numéricas, inventários, frequência de aparecimento, comportamento autônomo, geometria exata, cores de todas as embarcações e rotas automáticas são decisões de gameplay, não fatos canônicos.
 
-Os modelos atuais são montados com blocos vanilla como primeira versão. Ainda precisam de teste visual/funcional dentro do cliente Minecraft e, posteriormente, modelos, animações, sons e interação de embarque/desembarque mais refinados.
+As remessas atuais são simuladas nos estoques regionais; ainda não são manifestos físicos carregados por cada entidade de navio/carruagem. Os modelos atuais são montados com blocos vanilla como primeira versão. Ainda precisam de teste visual/funcional dentro do cliente Minecraft e, posteriormente, modelos, animações, sons e interação de embarque/desembarque mais refinados.

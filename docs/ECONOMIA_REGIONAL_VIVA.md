@@ -1,8 +1,8 @@
-# Economia regional viva — primeira camada
+# Economia regional viva — produção e comércio conectado
 
-## O que é simulado
+## Simulação diária
 
-O mod agora calcula a produção e o consumo diários a partir dos perfis virtuais de moradores cadastrados em cada assentamento. Não é necessário materializar milhares de entidades para que a economia continue avançando.
+A economia calcula produção e consumo a partir dos perfis virtuais de moradores. Milhares de habitantes não precisam virar entidades carregadas para que suas localidades continuem funcionando.
 
 - Agricultores: trigo e cenouras.
 - Padeiros: pão.
@@ -12,15 +12,23 @@ O mod agora calcula a produção e o consumo diários a partir dos perfis virtua
 - Cozinheiros/estalajadeiros e criadores: refeições.
 - Comerciantes e viajantes aumentam a procura por provisões.
 
-Os estoques são persistidos no mundo, separados por assentamento e mercadoria. O relógio avança uma vez por dia de Verden e impede duplicação após recarregar o mundo.
+Os estoques são persistidos por assentamento e mercadoria. O relógio avança uma vez por dia de Verden e impede duplicação após recarregar o mundo.
 
-## Limites e fidelidade
+## Rede de transporte de mercadorias
 
-As profissões e os ofícios fazem parte da adaptação de população do Minecraft. As taxas de produção, consumo, quantidades e produtos associados são **adaptações de gameplay**, não valores econômicos afirmados pelos livros. A simulação usa os assentamentos cadastrados; não inventa novos locais, rotas ou fatos históricos.
+A economia agora planeja remessas diárias entre assentamentos conectados:
 
-## Próxima integração
+- **Estradas:** ligam centros urbanos, vilas, fortalezas, oficinas e entrepostos; representam o tráfego de carroças e carruagens.
+- **Rotas fluviais:** conectam entrepostos ribeirinhos e portos.
+- **Rotas marítimas:** ligam Flerin, Okse, Juttok, Oerr, Ost Sirener, Maariz e Porto de Jord; representam pequenos veleiros e navios mercantes.
+- Uma localidade exporta somente quando tem excedente acima da reserva mínima; o destino recebe apenas quando seu estoque está baixo.
+- O planejamento usa os estoques do início do dia, limita o volume por remessa e impede que uma mercadoria recém-importada atravesse várias regiões no mesmo dia.
+- Transferências são contabilizadas de forma conservativa: a quantidade retirada da origem é a mesma adicionada ao destino. Os estoques continuam persistentes e independentes do carregamento de chunks.
 
-- Expor os estoques no painel de comércio.
-- Permitir que balcões e comerciantes comprem/vendam a partir do mesmo estoque persistente.
-- Conectar viagens de carroças e navios a transferências entre regiões, pedidos e notícias.
-- Criar produção física opcional em oficinas/depósitos carregados, sem exigir que os chunks distantes permaneçam ativos.
+A rede inclui todos os assentamentos cadastrados, inclusive Flerin. As conexões e os volumes são **adaptações de gameplay**; não afirmam que os livros estabelecem cada estrada, porto intermediário, calendário de viagem ou quantidade comercial.
+
+## Limites desta etapa
+
+As remessas são uma simulação econômica diária, não ainda uma carga física visível dentro de cada carruagem ou navio. As entidades de transporte continuam tendo modelos e movimento demonstrativo local. O próximo passo é sincronizar manifestos e porões dos veículos com as remessas, criar atracação/partida em portos e expor preços/estoques nos balcões do painel.
+
+As taxas de produção, consumo, reservas, capacidade e volume são adaptações de gameplay, não valores econômicos afirmados pelos livros.
