@@ -43,11 +43,11 @@ As primeiras rotinas diárias também estão implementadas: Amália alterna entr
 
 ## Ficha de personagem e equipamento
 
-A primeira abertura do Atlas deverá encaminhar o jogador à criação da ficha antes de mostrar o mapa. A ficha será individual e persistente, com nome, raça, classe, subclasse e até três perícias profissionais, validadas pelo servidor. O cálculo de HP seguirá a fórmula documentada no Tomo quando os dados necessários existirem; raças sem CVR definido não receberão um valor inventado.
+A ficha de personagem já pode ser aberta pela aba Pessoa do painel e é individual/persistente, com nome, raça, classe, subclasse e até três perícias profissionais validadas pelo servidor. O cálculo de HP segue a fórmula documentada no Tomo quando os dados necessários existem; raças sem CVR definido não recebem um valor inventado.
 
 **Equipamento é livre no Minecraft.** Raça, classe e subclasse não restringem armas, proteções, ferramentas ou instrumentos. As listas de equipamento do catálogo de RPG servem apenas como referência temática para a criação de itens. A ficha define identidade e habilidades, não permissões de inventário.
 
-A implementação da tela de criação e do salvamento da ficha ainda está pendente; esta seção registra o comportamento esperado, não uma funcionalidade já disponível.
+A tela de criação/edição e o salvamento da ficha estão implementados. A integração automática do Atlas com um fluxo de primeira abertura ainda pode ser refinada.
 
 
 ## Agenda local
