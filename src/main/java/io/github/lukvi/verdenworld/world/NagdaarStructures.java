@@ -13,7 +13,7 @@ import io.github.lukvi.verdenworld.core.VerdenTerrain;
  */
 public final class NagdaarStructures {
     private NagdaarStructures() { }
-    private static final int HALF_X = 300, HALF_Z = 235;
+    private static final int HALF_X = 300, HALF_Z = 235; // a muralha canônica permanece monumental
 
     public static void render(VerdenTerrain t,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
         Location loc=t.byId.get("nagdaar");
@@ -25,12 +25,12 @@ public final class NagdaarStructures {
     }
 
     private static void lowerCity(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
-        for(int gx=-3;gx<=3;gx++) for(int gz=-3;gz<=3;gz++) {
+        for(int gx=-2;gx<=2;gx++) for(int gz=-2;gz<=2;gz++) {
             int h=mix(gx,gz);
             if(Math.floorMod(h,8)==0) continue;
-            int x=cx+gx*30+Math.floorMod(h>>>4,7)-3;
-            int z=cz+gz*27+Math.floorMod(h>>>9,7)-3;
-            int w=9+Math.floorMod(h>>>13,5),d=8+Math.floorMod(h>>>18,5);
+            int x=cx+gx*19+Math.floorMod(h>>>4,5)-2;
+            int z=cz+gz*17+Math.floorMod(h>>>9,5)-2;
+            int w=7+Math.floorMod(h>>>13,3),d=7+Math.floorMod(h>>>18,3);
             poorHouse(t,x,z,w,d,h,minX,minZ,maxX,maxZ,out);
         }
     }
@@ -55,6 +55,8 @@ public final class NagdaarStructures {
         put(out,insideX,base+1,insideZ,"minecraft:crafting_table",minX,minZ,maxX,maxZ);
         put(out,insideX+1,base+1,insideZ,"minecraft:barrel",minX,minZ,maxX,maxZ);
         put(out,insideX-1,base+1,insideZ,"minecraft:furnace",minX,minZ,maxX,maxZ);
+        put(out,insideX,base+1,insideZ+2,"minecraft:chest",minX,minZ,maxX,maxZ);
+        put(out,insideX,base+1,insideZ-2,"minecraft:loom",minX,minZ,maxX,maxZ);
         // Musgo e fuligem ficam sobre a cobertura, em manchas descontínuas,
         // sem transformar todos os telhados numa camada uniforme.
         for(int dx=-w/2+2;dx<=w/2-2;dx++) {
@@ -76,17 +78,17 @@ public final class NagdaarStructures {
         // Vias largas e lotes espaçados distinguem a zona abastada da cidade baixa.
         for(int gx=-1;gx<=1;gx++) for(int gz=-1;gz<=1;gz++) {
             int h=mix(gx+29,gz-47);
-            int x=cx+gx*43+Math.floorMod(h,9)-4,z=cz+gz*40+Math.floorMod(h>>>6,9)-4;
-            mansion(t,x,z,18+Math.floorMod(h>>>12,7),16+Math.floorMod(h>>>17,7),h,minX,minZ,maxX,maxZ,out);
+            int x=cx+gx*18+Math.floorMod(h,3)-1,z=cz+gz*18+Math.floorMod(h>>>6,3)-1;
+            mansion(t,x,z,14+Math.floorMod(h>>>12,3),13+Math.floorMod(h>>>17,3),h,minX,minZ,maxX,maxZ,out);
         }
         // Duas ruas delimitam os lotes; não atravessam o interior das mansões.
-        for(int roadX : new int[]{cx-21,cx+21}) {
-            for(int z=Math.max(minZ,cz-70);z<=Math.min(maxZ,cz+70);z++) {
+        for(int roadX : new int[]{cx}) {
+            for(int z=Math.max(minZ,cz-40);z<=Math.min(maxZ,cz+40);z++) {
                 Column c=t.sample(roadX,z); if(!c.sea&&!c.hasWater()) put(out,roadX,c.surface,z,"minecraft:stone_bricks",minX,minZ,maxX,maxZ);
             }
         }
-        for(int roadZ : new int[]{cz-20,cz+20}) {
-            for(int x=Math.max(minX,cx-70);x<=Math.min(maxX,cx+70);x++) {
+        for(int roadZ : new int[]{cz}) {
+            for(int x=Math.max(minX,cx-40);x<=Math.min(maxX,cx+40);x++) {
                 Column c=t.sample(x,roadZ); if(!c.sea&&!c.hasWater()) put(out,x,c.surface,roadZ,"minecraft:stone_bricks",minX,minZ,maxX,maxZ);
             }
         }
@@ -123,8 +125,8 @@ public final class NagdaarStructures {
         // Travessas curtas conectam os becos longitudinais sem transformar a cidade baixa
         // numa malha perfeitamente ortogonal.
         for(int k=-3;k<=3;k++) {
-            int baseZ=cz-109+k*27+14;
-            for(int x=Math.max(minX,cx-210);x<=Math.min(maxX,cx+20);x++) {
+            int baseZ=cz-47+k*17;
+            for(int x=Math.max(minX,cx-145);x<=Math.min(maxX,cx-45);x++) {
                 int segment=Math.floorDiv(x,14);
                 int z=baseZ+Math.floorMod(mix(segment,k+113),5)-2;
                 laneTile(t,x,z,minX,minZ,maxX,maxZ,out);
