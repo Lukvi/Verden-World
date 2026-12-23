@@ -14,8 +14,6 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.Heightmap;
 
-import java.util.List;
-
 /**
  * Pequena camada de fauna ambiente para o continente.
  * Usa espécies vanilla e biomas efetivamente amostrados no terreno de Verden;
@@ -88,7 +86,7 @@ public final class WildlifePopulationService {
             if (!world.isSpaceEmpty(animal)) continue;
             if (world.spawnEntity(animal)) {
                 VerdenWorldMod.LOG.debug("Fauna ambiente criada: {} em ({}, {}, {})",
-                        species.getRegistryEntry().registryKey().getValue(), x, y, z);
+                        species, x, y, z);
             }
             return;
         }
