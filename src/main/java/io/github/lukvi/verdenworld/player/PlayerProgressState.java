@@ -2,6 +2,7 @@ package io.github.lukvi.verdenworld.player;
 
 import io.github.lukvi.verdenworld.core.PlayerProgress;
 import io.github.lukvi.verdenworld.core.ExplorationProgress;
+import io.github.lukvi.verdenworld.core.LocationDiscoveryProgress;
 import io.github.lukvi.verdenworld.core.RegionalReputationPolicy;
 import io.github.lukvi.verdenworld.core.MarketStockPolicy;
 import io.github.lukvi.verdenworld.core.SkillProgress;
@@ -35,6 +36,7 @@ public final class PlayerProgressState extends PersistentState {
 
     private final Map<UUID, PlayerProgress> players = new HashMap<>();
     private final Map<UUID, ExplorationProgress> exploration = new HashMap<>();
+    private final Map<UUID, LocationDiscoveryProgress> discoveredLocations = new HashMap<>();
     private final Map<UUID, Set<UUID>> knownVillagers = new HashMap<>();
     private final Map<UUID, Map<UUID, VillagerBond>> villagerBonds = new HashMap<>();
     private final Map<UUID, LycanthropyInfection> lycanthropyInfections = new HashMap<>();
@@ -336,6 +338,27 @@ public final class PlayerProgressState extends PersistentState {
         return true;
     }
 
+    /** Registra uma localidade nomeada uma única vez por jogador. */
+    public boolean discoverLocation(UUID playerId, String locationId) {
+        LocationDiscoveryProgress before = discoveredLocations.getOrDefault(
+                playerId, LocationDiscoveryProgress.empty());
+        LocationDiscoveryProgress after = before.discovering(locationId);
+        if (after == before) return false;
+        discoveredLocations.put(playerId, after);
+        markDirty();
+        return true;
+    }
+
+    public int discoveredLocationCount(UUID playerId) {
+        return discoveredLocations.getOrDefault(playerId, LocationDiscoveryProgress.empty())
+                .discoveredCount();
+    }
+
+    public boolean hasDiscoveredLocation(UUID playerId, String locationId) {
+        return discoveredLocations.getOrDefault(playerId, LocationDiscoveryProgress.empty())
+                .hasDiscovered(locationId);
+    }
+
     /** Registra uma conversa/interação por dia. A primeira apresentação também é guardada. */
     public boolean interactWithVillager(UUID playerId, UUID villagerId, String name, long worldDay) {
         Set<UUID> contacts = knownVillagers.computeIfAbsent(playerId, ignored -> new HashSet<>());
@@ -497,6 +520,19 @@ public final class PlayerProgressState extends PersistentState {
                         ExplorationProgress.fromVisitedCells(savedExploration.getLongArray(playerKey)));
             } catch (IllegalArgumentException ignored) {
                 // Ignora apenas o registro inválido e mantém os demais dados.
+            }
+        }
+
+        NbtCompound savedDiscoveredLocations = nbt.getCompound("discovered_locations");
+        for (String playerKey : savedDiscoveredLocations.getKeys()) {
+            try {
+                UUID playerId = UUID.fromString(playerKey);
+                String[] ids = savedDiscoveredLocations.getCompound(playerKey).getKeys()
+                        .toArray(String[]::new);
+                LocationDiscoveryProgress progress = LocationDiscoveryProgress.fromLocationIds(ids);
+                if (progress.discoveredCount() > 0) state.discoveredLocations.put(playerId, progress);
+            } catch (IllegalArgumentException ignored) {
+                // UUID inválido ou entrada malformada não impede carregar o restante do mundo.
             }
         }
 
@@ -673,6 +709,14 @@ public final class PlayerProgressState extends PersistentState {
         exploration.forEach((playerId, progress) ->
                 savedExploration.putLongArray(playerId.toString(), progress.toLongArray()));
         nbt.put("exploration", savedExploration);
+
+        NbtCompound savedDiscoveredLocations = new NbtCompound();
+        discoveredLocations.forEach((playerId, progress) -> {
+            NbtCompound locations = new NbtCompound();
+            for (String locationId : progress.toArray()) locations.putBoolean(locationId, true);
+            savedDiscoveredLocations.put(playerId.toString(), locations);
+        });
+        nbt.put("discovered_locations", savedDiscoveredLocations);
 
         NbtCompound savedContacts = new NbtCompound();
         knownVillagers.forEach((playerId, contacts) -> {
