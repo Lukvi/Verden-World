@@ -194,7 +194,7 @@ public final class VerdenPanelScreen extends Screen {
     }
 
     private void renderLife(DrawContext context) {
-        heading(context, "Vida e habilidades", "Colha, corte madeira, minere, colete e cuide de animais; conhecer moradores também conta.");
+        heading(context, "Vida e habilidades", "Atividades diárias e convivência desenvolvem habilidades.");
         PlayerProgress.Skill[] skills = PlayerProgress.Skill.values();
         for (int i = 0; i < skills.length; i++) {
             SkillProgress progress = new SkillProgress(experience[i]);
