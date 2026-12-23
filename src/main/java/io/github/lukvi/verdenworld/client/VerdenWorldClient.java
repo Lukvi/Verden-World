@@ -25,6 +25,10 @@ public final class VerdenWorldClient implements ClientModInitializer {
             context.client().setScreen(new VerdenPanelScreen(payload.data(), activeTab));
         });
         UseItemCallback.EVENT.register((player, world, hand) -> {
+            if (world.isClient && player.getStackInHand(hand).isOf(VerdenWorldMod.GRIMOIRE)) {
+                MinecraftClient.getInstance().setScreen(new GrimoireScreen());
+                return TypedActionResult.success(player.getStackInHand(hand));
+            }
             if (!world.isClient || !player.getStackInHand(hand).isOf(VerdenWorldMod.WORLD_MAP))
                 return TypedActionResult.pass(player.getStackInHand(hand));
             MinecraftClient.getInstance().setScreen(new VerdenMapScreen());
