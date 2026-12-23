@@ -83,6 +83,22 @@ public final class MarketStockPolicy {
         return keys.stream().sorted(MarketStockPolicy::compareAge).limit(excess).toList();
     }
 
+    /**
+     * Aplica o limite sem expulsar a chave que acabou de ser atualizada.
+     * Evita que uma negociação bem-sucedida perca imediatamente seu próprio estoque
+     * quando muitos produtos/regiões compartilham o mesmo dia de retenção.
+     */
+    public static java.util.List<String> keysToEvictExcept(java.util.Collection<String> keys,
+                                                            int maximumEntries, String protectedKey) {
+        if (maximumEntries < 0) throw new IllegalArgumentException("maximumEntries must not be negative");
+        if (maximumEntries == 0 || protectedKey == null || !keys.contains(protectedKey))
+            return keysToEvict(keys, maximumEntries);
+        int excess = keys.size() - maximumEntries;
+        if (excess <= 0) return java.util.List.of();
+        return keys.stream().filter(key -> !key.equals(protectedKey))
+                .sorted(MarketStockPolicy::compareAge).limit(excess).toList();
+    }
+
     /** Remove somente entradas cuja data seja anterior à janela de retenção. */
     public static boolean shouldPruneEntry(String key, long currentDay, int retainedDays) {
         if (key == null || retainedDays < 0) return true;
