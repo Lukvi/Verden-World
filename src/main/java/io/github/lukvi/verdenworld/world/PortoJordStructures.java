@@ -150,7 +150,7 @@ public final class PortoJordStructures {
         int[][] stacks = {{-9,-6},{-3,-6},{5,-6},{10,5},{-8,6},{2,6}};
         for (int i = 0; i < stacks.length; i++) {
             int x = cx + stacks[i][0], z = cz + stacks[i][1];
-            String block = i % 2 == 0 ? "minecraft:barrel" : "minecraft:chest";
+            String block = i % 3 == 0 ? "verden_world:wooden_crate" : i % 2 == 0 ? "minecraft:barrel" : "minecraft:chest";
             put(out, x, base + 1, z, block, minX, minZ, maxX, maxZ);
             put(out, x + 1, base + 1, z, "minecraft:barrel", minX, minZ, maxX, maxZ);
             if (i % 3 == 0) put(out, x, base + 2, z, "minecraft:barrel", minX, minZ, maxX, maxZ);
