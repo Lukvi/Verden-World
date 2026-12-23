@@ -44,7 +44,7 @@ As coordenadas são uma adaptação de gameplay, não fatos canônicos. A planta
 - **Khemi:** casas maiores e duas construções de hospedagem/taverna como marcos do bairro.
 - **Djar:** Templo de Hórus-Rei, torre alta, praça pavimentada, escadaria cerimonial e uma igreja decaísta.
 - **Akhen:** núcleo comercial com lojas e barracas em torno de uma praça de mercado. As bancas agora têm piso, cobertura de tecido listrado, esteios, balcões, armazenamento, água e iluminação, em vez de toldos suspensos sem sustentação.
-- **Distrito Real:** zigurate escalonado, Câmara de assembleia e quatro jardins com palmeiras estilizadas, espelhos d'água, bancos e obeliscos.
+- **Distrito Real:** zigurate escalonado com inlays dourados e relevos de arenito nas faces dos terraços, Câmara de assembleia e quatro jardins com palmeiras estilizadas, espelhos d'água, bancos e obeliscos.
 - Ruas de arenito conectando os setores, casas de adobe reinterpretadas, mosaicos, reservatórios e pátios.
 - Os cinco distritos têm zonas próprias. A planta, as distâncias internas e a arquitetura detalhada continuam sendo uma primeira interpretação de gameplay.
 
