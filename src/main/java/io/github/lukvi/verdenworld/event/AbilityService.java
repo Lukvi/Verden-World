@@ -141,6 +141,8 @@ public final class AbilityService {
                 target.damage(player.getDamageSources().magic(), 6.0F);
                 world.spawnParticles(ParticleTypes.END_ROD, target.getX(), target.getBodyY(0.55),
                         target.getZ(), 18, 0.25, 0.35, 0.25, 0.035);
+                world.playSound(null, target.getBlockPos(), net.minecraft.sound.SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME,
+                        net.minecraft.sound.SoundCategory.PLAYERS, 0.75F, 1.35F);
             }
             case "fireball" -> {
                 LivingEntity target = findTarget(player, 18.0);
@@ -155,11 +157,15 @@ public final class AbilityService {
                         target.getZ(), 28, 0.45, 0.4, 0.45, 0.06);
                 world.spawnParticles(ParticleTypes.LAVA, target.getX(), target.getBodyY(0.5),
                         target.getZ(), 5, 0.25, 0.25, 0.25, 0.02);
+                world.playSound(null, target.getBlockPos(), net.minecraft.sound.SoundEvents.ENTITY_BLAZE_SHOOT,
+                        net.minecraft.sound.SoundCategory.PLAYERS, 0.85F, 0.8F);
             }
             case "healing" -> {
                 player.heal(6.0F);
                 world.spawnParticles(ParticleTypes.HEART, player.getX(), player.getBodyY(0.7),
                         player.getZ(), 8, 0.45, 0.5, 0.45, 0.02);
+                world.playSound(null, player.getBlockPos(), net.minecraft.sound.SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME,
+                        net.minecraft.sound.SoundCategory.PLAYERS, 0.8F, 1.0F);
             }
             default -> {
                 player.sendMessage(Text.literal("Essa habilidade ainda não recebeu uma adaptação jogável."), true);
