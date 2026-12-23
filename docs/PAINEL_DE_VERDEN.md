@@ -4,7 +4,7 @@ O comando de jogador `/verden` abre uma interface única, sem espalhar subcomand
 
 ## Abas
 
-- **Início:** resumo da jornada, calendário e localidade mais próxima.
+- **Início:** resumo da jornada, calendário, localidade mais próxima e até dois anúncios ativos/futuros da região.
 - **Vida:** níveis, barras de progresso e bônus de maestria das dez habilidades de atividade do mod (camada cozy, separada das regras de classe do RPG de mesa). Cada habilidade recebe +1 XP por recompensa nos níveis 3, 6 e 9 (até +3 XP).
 - **Mundo:** região mais próxima, distância, áreas descobertas e atalho para o Atlas.
 - **Pessoa:** nome, coordenadas, moradores conhecidos e os quatro vínculos mais próximos, com nível de afinidade.
@@ -47,3 +47,8 @@ A primeira abertura do Atlas deverá encaminhar o jogador à criação da ficha 
 **Equipamento é livre no Minecraft.** Raça, classe e subclasse não restringem armas, proteções, ferramentas ou instrumentos. As listas de equipamento do catálogo de RPG servem apenas como referência temática para a criação de itens. A ficha define identidade e habilidades, não permissões de inventário.
 
 A implementação da tela de criação e do salvamento da ficha ainda está pendente; esta seção registra o comportamento esperado, não uma funcionalidade já disponível.
+
+
+## Agenda local
+
+A tela Início consulta os acontecimentos persistentes do mundo e exibe apenas os que pertencem à região da localidade mais próxima. Ocorrências ativas são destacadas; futuras mostram o dia de início. A ausência de anúncios é mostrada explicitamente. A consulta usa o payload existente do painel, sem criar comandos ou uma segunda interface. Consulte [Sistema de acontecimentos](SISTEMA_DE_EVENTOS.md).
