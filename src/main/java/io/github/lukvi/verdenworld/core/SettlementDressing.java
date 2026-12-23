@@ -34,7 +34,7 @@ public final class SettlementDressing {
                         || x < minX || x > maxX || z < minZ || z > maxZ) continue;
                 terrain.sample(x, z, column);
                 if (column.sea || column.hasWater() || column.river || column.lake
-                        || column.beach || column.flat > 0.98 || column.surface + 2 >= VerdenTerrain.MAX_Y) continue;
+                        || column.beach || column.surface + 2 >= VerdenTerrain.MAX_Y) continue;
                 String top = column.topBlock == null ? "" : column.topBlock;
                 if (top.equals("minecraft:grass_block") || top.equals("minecraft:podzol")
                         || top.equals("minecraft:coarse_dirt") || top.equals("minecraft:moss_block")) {
