@@ -46,6 +46,26 @@ public class CoreChecks {
         check(afterFarming.skills().size() == PlayerProgress.Skill.values().length,
                 "catálogo completo de habilidades");
 
+        // 0d. exploração: descoberta em células de 64x64, inclusive coordenadas negativas.
+        ExplorationProgress explored = ExplorationProgress.empty();
+        ExplorationProgress firstArea = explored.discovering(0, 0);
+        check(firstArea.discoveredAreas() == 1 && firstArea.hasVisited(63, 63),
+                "primeira área de exploração registrada");
+        check(firstArea.discovering(20, 20) == firstArea,
+                "andar dentro da mesma área não concede nova descoberta");
+        ExplorationProgress nextArea = firstArea.discovering(64, 0);
+        check(nextArea.discoveredAreas() == 2 && nextArea.hasVisited(64, 0),
+                "cruzar limite de 64 blocos descobre nova área");
+        check(firstArea.discoveredAreas() == 1,
+                "registro anterior de exploração permanece imutável");
+        ExplorationProgress negativeArea = nextArea.discovering(-1, -1);
+        check(negativeArea.hasVisited(-64, -64) && !negativeArea.hasVisited(0, 0),
+                "células negativas usam divisão de piso correta");
+        ExplorationProgress restored = ExplorationProgress.fromVisitedCells(negativeArea.toLongArray());
+        check(restored.discoveredAreas() == negativeArea.discoveredAreas()
+                && restored.hasVisited(-1, -1) && restored.hasVisited(64, 0),
+                "áreas descobertas podem ser serializadas e restauradas");
+
         // 0. calendário: meses de 28 dias, limites exatos, relógio e tempo negativo defensivo.
         check(VerdenCalendar.atWorldTicks(0).dayOfWorld() == 1
                 && VerdenCalendar.atWorldTicks(0).monthNumber() == 1
