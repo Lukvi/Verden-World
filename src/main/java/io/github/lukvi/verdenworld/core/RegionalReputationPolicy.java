@@ -39,6 +39,16 @@ public final class RegionalReputationPolicy {
         return Math.min(purchaseCeiling, vendorOffer);
     }
 
+    /**
+     * Limita a revenda de um item comprado ao custo efetivamente pago por ele.
+     * O custo viaja no componente do ItemStack, evitando arbitragem quando o
+     * preço regional muda após a compra. Itens sem custo registrado usam a oferta normal.
+     */
+    public static int salePrice(int currentPrice, int reputation, int acquisitionPrice) {
+        int offer = salePrice(currentPrice, reputation);
+        return acquisitionPrice > 0 ? Math.min(offer, acquisitionPrice) : offer;
+    }
+
     private static int clamp(int reputation) {
         return Math.max(0, Math.min(MAX_REPUTATION, reputation));
     }

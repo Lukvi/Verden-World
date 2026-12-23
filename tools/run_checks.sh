@@ -121,6 +121,10 @@ for locale in ("pt_br", "en_us"):
 trade_source = Path("src/main/java/io/github/lukvi/verdenworld/event/RegionalMarketTradeService.java").read_text(encoding="utf-8")
 assert 'Text.translatable("message.verden_world.market_closed")' in trade_source
 assert 'Text.translatable("message.verden_world.market_full")' in trade_source
+assert "DataComponentTypes.CUSTOM_DATA" in trade_source
+assert "removeOneForSale" in trade_source
+assert "sold.acquisitionPrice()" in trade_source
+
 
 mod = json.loads((resources / "fabric.mod.json").read_text(encoding="utf-8"))
 mixins = json.loads((resources / "verden_world.mixins.json").read_text(encoding="utf-8"))

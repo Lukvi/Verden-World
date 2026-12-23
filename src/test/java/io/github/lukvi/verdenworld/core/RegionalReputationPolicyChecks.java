@@ -22,6 +22,15 @@ public final class RegionalReputationPolicyChecks {
         check(RegionalReputationPolicy.salePrice(5, 100) == 1, "venda nunca supera o preço de compra com reputação máxima");
         check(RegionalReputationPolicy.salePrice(1, 0) == 1, "venda nunca paga valor negativo ou zero");
         check(RegionalReputationPolicy.salePrice(5, -50) == 2, "reputação inválida não aumenta pagamento");
+        check(RegionalReputationPolicy.salePrice(3, 25, 1) == 1,
+                "revenda não supera o custo de aquisição após alta do estoque");
+        check(RegionalReputationPolicy.salePrice(3, 25, 2) == 2,
+                "revenda respeita o custo efetivamente pago com desconto");
+        check(RegionalReputationPolicy.salePrice(1, 25, 2) == 1,
+                "queda do preço de mercado também reduz a oferta de revenda");
+        check(RegionalReputationPolicy.salePrice(3, 25, 0) == 2,
+                "itens sem custo de aquisição usam a oferta normal");
+
         for (int reputation = -100; reputation <= 200; reputation++) {
             int buy = RegionalReputationPolicy.purchasePrice(12, reputation);
             int sell = RegionalReputationPolicy.salePrice(12, reputation);

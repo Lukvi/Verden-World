@@ -13,9 +13,12 @@ import io.github.lukvi.verdenworld.network.MarketTradePayload;
 import io.github.lukvi.verdenworld.player.PlayerProgressState;
 import io.github.lukvi.verdenworld.world.VerdenCommands;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.NbtComponent;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
@@ -24,7 +27,9 @@ import java.util.List;
 
 /** Executa transações unitárias com validação integral no servidor e estoque persistente por região/dia. */
 public final class RegionalMarketTradeService {
+    private static final String MARKET_PURCHASE_PRICE = "verden_market_purchase_price";
     private record Good(String id, Item item) { }
+    private record SaleItem(boolean removed, int acquisitionPrice) { }
     private static final List<Good> GOODS = List.of(
             new Good("minecraft:wheat", Items.WHEAT),
             new Good("minecraft:bread", Items.BREAD),
@@ -91,7 +96,11 @@ public final class RegionalMarketTradeService {
                 player.sendMessage(Text.literal("Você não tem Mønters suficientes."), true);
                 return;
             }
-            player.getInventory().offerOrDrop(new ItemStack(good.item(), 1));
+            ItemStack purchased = new ItemStack(good.item(), 1);
+            NbtCompound purchaseData = new NbtCompound();
+            purchaseData.putInt(MARKET_PURCHASE_PRICE, unitPrice);
+            purchased.set(DataComponentTypes.CUSTOM_DATA, NbtComponent.of(purchaseData));
+            player.getInventory().offerOrDrop(purchased);
             state.adjustMarketStock(region.region, good.id(), day, quote.stock(), -1);
             player.sendMessage(Text.literal("Compra realizada: 1 " + good.item().getName().getString()
                     + " por " + unitPrice + " Mønters.").formatted(Formatting.GREEN), true);
@@ -102,17 +111,46 @@ public final class RegionalMarketTradeService {
                 VerdenCommands.sendPanel(player, 2);
                 return;
             }
-            if (!removeItems(player, good.item(), 1)) {
+            SaleItem sold = removeOneForSale(player, good.item());
+            if (!sold.removed()) {
                 player.sendMessage(Text.literal("Você não possui esse item para vender."), true);
                 return;
             }
-            int payout = RegionalReputationPolicy.salePrice(listedPrice, reputation);
+            int payout = RegionalReputationPolicy.salePrice(listedPrice, reputation, sold.acquisitionPrice());
             player.getInventory().offerOrDrop(new ItemStack(VerdenWorldMod.MONTER, payout));
             state.adjustMarketStock(region.region, good.id(), day, quote.stock(), 1);
             player.sendMessage(Text.literal("Venda realizada: 1 " + good.item().getName().getString()
                     + " por " + payout + " Mønters.").formatted(Formatting.GREEN), true);
         }
         VerdenCommands.sendPanel(player);
+    }
+
+    /**
+     * Remove uma unidade e recupera o custo de compra gravado no próprio item.
+     * O componente mantém lotes comprados separados de itens obtidos por crafting,
+     * exploração ou outras fontes.
+     */
+    private static SaleItem removeOneForSale(ServerPlayerEntity player, Item item) {
+        for (int slot = 0; slot < player.getInventory().size(); slot++) {
+            ItemStack stack = player.getInventory().getStack(slot);
+            if (!stack.isOf(item) || stack.isEmpty()) continue;
+
+            int acquisitionPrice = -1;
+            NbtComponent component = stack.get(DataComponentTypes.CUSTOM_DATA);
+            if (component != null) {
+                NbtCompound data = component.copyNbt();
+                if (data.contains(MARKET_PURCHASE_PRICE)) {
+                    int savedPrice = data.getInt(MARKET_PURCHASE_PRICE);
+                    if (savedPrice > 0) acquisitionPrice = savedPrice;
+                }
+            }
+
+            stack.decrement(1);
+            if (stack.isEmpty()) player.getInventory().setStack(slot, ItemStack.EMPTY);
+            player.getInventory().markDirty();
+            return new SaleItem(true, acquisitionPrice);
+        }
+        return new SaleItem(false, -1);
     }
 
     private static boolean removeItems(ServerPlayerEntity player, Item item, int amount) {
