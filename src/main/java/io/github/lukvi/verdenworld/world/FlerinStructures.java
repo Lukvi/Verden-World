@@ -62,27 +62,56 @@ public final class FlerinStructures {
         int west = cx - CITY_HALF_X, east = cx + CITY_HALF_X;
         int north = cz - CITY_HALF_Z, south = cz + CITY_HALF_Z;
         for (int x = Math.max(minX, west); x <= Math.min(maxX, east); x++) {
-            if (north >= minZ && north <= maxZ && Math.abs(x - cx) > 18) wallColumn(t, x, north, minX, minZ, maxX, maxZ, out);
+            if (north >= minZ && north <= maxZ && Math.abs(x - cx) > 8) wallColumn(t, x, north, minX, minZ, maxX, maxZ, out);
             if (south >= minZ && south <= maxZ) wallColumn(t, x, south, minX, minZ, maxX, maxZ, out);
         }
         for (int z = Math.max(minZ, north); z <= Math.min(maxZ, south); z++) {
-            if (west >= minX && west <= maxX && Math.abs(z - cz) > 17) wallColumn(t, west, z, minX, minZ, maxX, maxZ, out);
+            if (west >= minX && west <= maxX && Math.abs(z - cz) > 8) wallColumn(t, west, z, minX, minZ, maxX, maxZ, out);
             if (east >= minX && east <= maxX) wallColumn(t, east, z, minX, minZ, maxX, maxZ, out);
         }
-        // Portão oeste para Yettus e portão norte associado ao acesso de Djar.
+        // Portão norte (acesso a Djar), com duas torres e folha de madeira reforçada.
+        if (north >= minZ && north <= maxZ) {
+            gateTower(t, cx - 11, north + 2, minX, minZ, maxX, maxZ, out);
+            gateTower(t, cx + 11, north + 2, minX, minZ, maxX, maxZ, out);
+            for (int x = Math.max(minX, cx - 8); x <= Math.min(maxX, cx + 8); x++) {
+                Column c = t.sample(x, north);
+                if (c.sea || c.hasWater()) continue;
+                int base = c.surface + 1;
+                put(out, x, base + 1, north, "minecraft:dark_oak_fence_gate[facing=north,in_wall=false,open=false,powered=false]", minX, minZ, maxX, maxZ);
+                put(out, x, base + 2, north, "minecraft:iron_bars", minX, minZ, maxX, maxZ);
+                put(out, x, base + 15, north, "minecraft:chiseled_sandstone", minX, minZ, maxX, maxZ);
+            }
+        }
+        // Portão oeste para Yettus: mesma linguagem construtiva, girada para a rua.
         if (west >= minX && west <= maxX) {
-            for (int side : new int[]{-18, 18}) {
-                int z = cz + side;
-                if (z < minZ || z > maxZ) continue;
+            gateTower(t, west + 2, cz - 11, minX, minZ, maxX, maxZ, out);
+            gateTower(t, west + 2, cz + 11, minX, minZ, maxX, maxZ, out);
+            for (int z = Math.max(minZ, cz - 8); z <= Math.min(maxZ, cz + 8); z++) {
                 Column c = t.sample(west, z);
-                for (int y = c.surface + 1; y <= c.surface + 15; y++)
-                    put(out, west, y, z, "minecraft:cut_sandstone", minX, minZ, maxX, maxZ);
+                if (c.sea || c.hasWater()) continue;
+                int base = c.surface + 1;
+                put(out, west, base + 1, z, "minecraft:dark_oak_fence_gate[facing=east,in_wall=false,open=false,powered=false]", minX, minZ, maxX, maxZ);
+                put(out, west, base + 2, z, "minecraft:iron_bars", minX, minZ, maxX, maxZ);
+                put(out, west, base + 15, z, "minecraft:chiseled_sandstone", minX, minZ, maxX, maxZ);
             }
-            // Verga superior conecta os dois pilares do portão.
-            for (int z = Math.max(minZ, cz - 18); z <= Math.min(maxZ, cz + 18); z++) {
-                Column c = t.sample(west, z);
-                put(out, west, c.surface + 15, z, "minecraft:chiseled_sandstone", minX, minZ, maxX, maxZ);
+        }
+    }
+
+    /** Torres de vigia compactas que enquadram os dois portões principais. */
+    private static void gateTower(VerdenTerrain t, int cx, int cz, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
+        for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) {
+            int x = cx + dx, z = cz + dz;
+            Column c = t.sample(x, z);
+            if (c.sea || c.hasWater()) continue;
+            int base = c.surface + 1;
+            boolean edge = Math.abs(dx) == 2 || Math.abs(dz) == 2;
+            if (edge) for (int dy = 1; dy <= 15; dy++) {
+                String block = dy % 5 == 0 ? "minecraft:chiseled_sandstone" : "minecraft:cut_sandstone";
+                if ((Math.abs(dx) == 2 && dx == 0) || (Math.abs(dz) == 2 && dz == 0)) block = "minecraft:iron_bars";
+                put(out, x, base + dy, z, block, minX, minZ, maxX, maxZ);
             }
+            if (edge) put(out, x, base + 16, z, "minecraft:cut_sandstone_slab", minX, minZ, maxX, maxZ);
+            if (Math.abs(dx) == 2 && Math.abs(dz) == 2) put(out, x, base + 17, z, "minecraft:chiseled_sandstone", minX, minZ, maxX, maxZ);
         }
     }
 
@@ -377,8 +406,8 @@ public final class FlerinStructures {
 
     private static void marketStalls(VerdenTerrain t, int cx, int cz, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
         int[][] offsets = {{-22, -22}, {22, -22}, {-22, 22}, {22, 22}, {0, -25}, {0, 25}};
-        String[] awnings = {"minecraft:red_terracotta", "minecraft:yellow_terracotta", "minecraft:orange_terracotta",
-                "minecraft:light_blue_terracotta", "minecraft:white_terracotta", "minecraft:blue_terracotta"};
+        String[] awnings = {"minecraft:red_wool", "minecraft:yellow_wool", "minecraft:orange_wool",
+                "minecraft:light_blue_wool", "minecraft:white_wool", "minecraft:blue_wool"};
         for (int i = 0; i < offsets.length; i++) {
             int x0 = cx + offsets[i][0], z0 = cz + offsets[i][1];
             Column c = t.sample(x0, z0);
@@ -386,15 +415,20 @@ public final class FlerinStructures {
             int y = c.surface + 1;
             for (int dx = -4; dx <= 4; dx++) for (int dz = -4; dz <= 4; dz++) {
                 int x = x0 + dx, z = z0 + dz;
-                if (Math.abs(dx) == 4 || Math.abs(dz) == 4) {
-                    if (Math.abs(dx) == 4 && Math.abs(dz) == 4) put(out, x, y + 4, z, "minecraft:oak_fence", minX, minZ, maxX, maxZ);
-                    else put(out, x, y + 4, z, awnings[i], minX, minZ, maxX, maxZ);
-                }
+                boolean edge = Math.abs(dx) == 4 || Math.abs(dz) == 4;
+                put(out, x, y, z, edge ? "minecraft:cut_sandstone" : "minecraft:smooth_sandstone", minX, minZ, maxX, maxZ);
+                for (int dy = 1; dy <= 3; dy++) put(out, x, y + dy, z, "minecraft:air", minX, minZ, maxX, maxZ);
+                String canopy = Math.floorMod(dx + 4, 4) == 0 ? "minecraft:white_wool" : awnings[i];
+                put(out, x, y + 4, z, canopy, minX, minZ, maxX, maxZ);
             }
-            for (int dx : new int[]{-3, 3}) for (int dz : new int[]{-3, 3})
-                put(out, x0 + dx, y, z0 + dz, "minecraft:oak_fence", minX, minZ, maxX, maxZ);
-            for (int dx = -2; dx <= 2; dx++) put(out, x0 + dx, y + 1, z0, "minecraft:barrel", minX, minZ, maxX, maxZ);
-            put(out, x0, y + 1, z0 + 2, "minecraft:water_cauldron", minX, minZ, maxX, maxZ);
+            // Quatro esteios contínuos sustentam a cobertura, em vez de toldos flutuantes.
+            for (int dx : new int[]{-4, 4}) for (int dz : new int[]{-4, 4})
+                for (int dy = 1; dy <= 3; dy++) put(out, x0 + dx, y + dy, z0 + dz, "minecraft:oak_fence", minX, minZ, maxX, maxZ);
+            // Balcão, armazenamento e água para os comerciantes.
+            for (int dx = -2; dx <= 2; dx++) put(out, x0 + dx, y + 1, z0 + 2, "minecraft:barrel", minX, minZ, maxX, maxZ);
+            put(out, x0, y + 1, z0 - 2, "minecraft:water_cauldron", minX, minZ, maxX, maxZ);
+            put(out, x0 + 2, y + 1, z0 - 2, "minecraft:composter", minX, minZ, maxX, maxZ);
+            put(out, x0, y + 3, z0, "minecraft:lantern[hanging=true]", minX, minZ, maxX, maxZ);
         }
     }
 
