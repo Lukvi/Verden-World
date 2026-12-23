@@ -308,3 +308,11 @@ assert "server.getPlayerManager().getPlayerList()" in source, "Aura não percorr
 assert "ServerWorld overworld = server.getOverworld();" in source, "relógio global do Overworld não definido"
 assert "ServerTickEvents.END_WORLD_TICK.register" not in source, "tick por dimensão antigo ainda registrado"
 PY
+
+# Cooldowns de habilidades compartilham o relógio persistente do Overworld.
+python3 - <<'PY'
+from pathlib import Path
+source = Path("src/main/java/io/github/lukvi/verdenworld/event/AbilityService.java").read_text(encoding="utf-8")
+assert "player.getServerWorld().getServer().getOverworld().getTime()" in source, "cooldown não usa relógio global persistente"
+assert "long now = player.getWorld().getTime();" not in source, "cooldown ainda depende do relógio local da dimensão"
+PY
