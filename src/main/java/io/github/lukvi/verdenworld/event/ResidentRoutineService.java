@@ -66,7 +66,7 @@ public final class ResidentRoutineService {
         long worldDay = VerdenCalendar.atWorldTicks(world.getTime()).dayOfWorld();
         var localEvents = PlayerProgressState.get(world).worldEvents()
                 .activeOn(worldDay, flerin.region.toLowerCase(java.util.Locale.ROOT));
-        String eventDestination = null;
+        String eventDestination = world.isThundering() || world.isRaining() ? "home" : null;
         for (WorldEvent event : localEvents) {
             if (event.category() == WorldEvent.Category.WEATHER) {
                 eventDestination = "home";
@@ -131,9 +131,11 @@ public final class ResidentRoutineService {
         if (segment == null) return;
 
         DailyRoutine.Activity activity = segment.activity();
-        if (!localEvents.isEmpty()) {
-            activity = localEvents.stream().anyMatch(event -> event.category() == WorldEvent.Category.WEATHER)
-                    ? DailyRoutine.Activity.REST : DailyRoutine.Activity.SOCIAL;
+        if (world.isThundering() || world.isRaining()
+                || localEvents.stream().anyMatch(event -> event.category() == WorldEvent.Category.WEATHER)) {
+            activity = DailyRoutine.Activity.REST;
+        } else if (!localEvents.isEmpty()) {
+            activity = DailyRoutine.Activity.SOCIAL;
         }
 
         Box area = new Box(villaes.x - 96, world.getBottomY(), villaes.z - 96,
