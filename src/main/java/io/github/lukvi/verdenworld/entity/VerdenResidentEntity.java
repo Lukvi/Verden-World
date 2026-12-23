@@ -76,6 +76,14 @@ public final class VerdenResidentEntity extends VillagerEntity {
         if (identity == null) return;
         equipStack(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
         setEquipmentDropChance(EquipmentSlot.MAINHAND, 0.0F);
+        if (ResidentProfile.NAGDAAR_PATROL.id().equals(getProfileId())) {
+            // Equipamento simples de gameplay para tornar a patrulha legível;
+            // não estabelece armadura ou padrão militar canônico.
+            equipStack(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
+            setEquipmentDropChance(EquipmentSlot.MAINHAND, 0.0F);
+            identityEquipmentAssigned = true;
+            return;
+        }
         var characterClass = io.github.lukvi.verdenworld.VerdenWorldMod.rpgCanon()
                 .characterClass(identity.characterClass());
         if (characterClass == null) return;
