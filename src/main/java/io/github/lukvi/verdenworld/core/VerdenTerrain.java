@@ -150,13 +150,13 @@ public final class VerdenTerrain {
         if (t > -2) for (River rv : rivers) {
             if (rv.pending && !includePending) continue;
             if (x < rv.minX || x > rv.maxX || z < rv.minZ || z > rv.maxZ) continue;
-            rv.nearest(x, z);
+            RiverHit hit = rv.nearest(x, z);
             double wm = 1 + 0.25 * nz.noise(x / 500.0, z / 500.0);
             double w2 = 0.5 * rv.width * wm, bank = Math.max(70, rv.width * 1.1);
-            if (rv.qd < w2 + bank) {
-                double score = rv.qd / (w2 + bank);
-                if (score < bestScore) { bestScore = score; br = rv; bs = rv.qs; bd = rv.qd; bw2 = w2; bbank = bank;
-                    bhRef = baseHeight(ox + rv.qx / bpp, oy + rv.qz / bpp); }
+            if (hit.distance < w2 + bank) {
+                double score = hit.distance / (w2 + bank);
+                if (score < bestScore) { bestScore = score; br = rv; bs = hit.progress; bd = hit.distance; bw2 = w2; bbank = bank;
+                    bhRef = baseHeight(ox + hit.x / bpp, oy + hit.z / bpp); }
             }
         }
         if (br != null) {
@@ -279,11 +279,17 @@ public final class VerdenTerrain {
     public double pixelY(int z) { return oy + z / bpp; }
 
     // ------------------------------------------------------------------ rios e lagos
+    private static final class RiverHit {
+        final double distance, progress, x, z;
+        RiverHit(double distance, double progress, double x, double z) {
+            this.distance = distance; this.progress = progress; this.x = x; this.z = z;
+        }
+    }
+
     private static final class River {
         final String id, name, status; final double width; final boolean pending;
         final double[] xs, zs, cum; final double total; double minX = 1e18, maxX = -1e18, minZ = 1e18, maxZ = -1e18;
         double wl0, wl1;
-        double qd, qs, qx, qz;   // resultado de nearest()
         River(String[] p) {
             id = p[0]; name = p[1]; status = p[2]; width = Double.parseDouble(p[3]); pending = status.equals("PENDENTE");
             String[] pts = p[4].split(";"); xs = new double[pts.length]; zs = new double[pts.length]; cum = new double[pts.length];
@@ -298,15 +304,20 @@ public final class VerdenTerrain {
             double he = t.baseHeight(t.ox + xs[xs.length - 1] / t.bpp, t.oy + zs[zs.length - 1] / t.bpp);
             wl1 = Math.max(SEA, he - 1.5); wl0 = Math.max(wl1, hs - 2.0);
         }
-        void nearest(double x, double z) {
-            qd = 1e18;
+        RiverHit nearest(double x, double z) {
+            double distance = Double.POSITIVE_INFINITY, progress = 0, nearestX = 0, nearestZ = 0;
             for (int i = 0; i + 1 < xs.length; i++) {
                 double ax = xs[i], az = zs[i], bx = xs[i + 1] - ax, bz = zs[i + 1] - az;
-                double L2 = bx * bx + bz * bz, u = L2 == 0 ? 0 : ((x - ax) * bx + (z - az) * bz) / L2;
+                double lengthSquared = bx * bx + bz * bz;
+                double u = lengthSquared == 0 ? 0 : ((x - ax) * bx + (z - az) * bz) / lengthSquared;
                 u = u < 0 ? 0 : (u > 1 ? 1 : u);
                 double cx = ax + u * bx, cz = az + u * bz, d = Math.hypot(x - cx, z - cz);
-                if (d < qd) { qd = d; qx = cx; qz = cz; qs = (cum[i] + u * Math.sqrt(L2)) / total; }
+                if (d < distance) {
+                    distance = d; nearestX = cx; nearestZ = cz;
+                    progress = (cum[i] + u * Math.sqrt(lengthSquared)) / total;
+                }
             }
+            return new RiverHit(distance, progress, nearestX, nearestZ);
         }
     }
     private static final class Lake {
