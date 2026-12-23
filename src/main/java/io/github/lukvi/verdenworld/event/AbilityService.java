@@ -470,13 +470,10 @@ public final class AbilityService {
                              "Mago|Mago Arcano|Dimensão Alternativa",
                              "Caçador|Caçador Rastreador|Camuflagem Natural",
                              "Caçador|Caçador de Feras|Camuflagem Natural",
-                             "Druida|Druida Feral|Camuflagem Natural",
-                             "Monge|Monge da Névoa|Passo da Névoa" -> { effect = "invisibility"; aura = 18; cooldown = 1200; }
+                             "Druida|Druida Feral|Camuflagem Natural" -> { effect = "invisibility"; aura = 18; cooldown = 1200; }
                         case "Caçador|Caçador Ágil|Visão de Águia",
-                             "Caçador|Caçador Rastreador|Rastreador Instintivo",
                              "Caçador|Caçador de Feras|Velocidade Extrema",
-                             "Druida|Druida Feral|Visão Noturna",
-                             "Monge|Monge Espiritual|Jejum de Corpo e Alma" -> { effect = "keen_senses"; aura = 14; cooldown = 900; }
+                             "Druida|Druida Feral|Visão Noturna" -> { effect = "keen_senses"; aura = 14; cooldown = 900; }
                         case "Assassino|Assassino Salafrário|Parkour Exímio",
                              "Assassino|Assassino Venenoso|Parkour Exímio",
                              "Assassino|Assassino das Sombras|Parkour Exímio",
