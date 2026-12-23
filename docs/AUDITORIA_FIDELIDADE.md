@@ -212,3 +212,10 @@ Algumas espécies passivas selecionadas (coelhos, cabras, porcos, galinhas e ove
 Foi adicionado o item fabricável `verden_world:road_sign`, uma placa de madeira escura que usa o editor nativo de placas do Minecraft. O jogador pode colocá-la e escrever/alterar livremente o destino, a direção, distâncias ou avisos nas linhas disponíveis. A placa é incluída no grupo criativo de Verden e pode ser fabricada com tábuas de carvalho escuro e gravetos.
 
 **Limite de fidelidade e escopo:** o item fornece sinalização personalizável, mas não cria uma rede automática de estradas nem posiciona placas no mundo por conta própria. O atlas atual fornece localidades, não um traçado de caminhos confirmado entre elas; gerar rotas e placas automáticas agora poderia inventar conexões geográficas. A distribuição automática será retomada quando os caminhos puderem ser derivados de dados cartográficos verificados ou explicitamente aprovados pelo autor. O uso do modelo de placa vanilla escura é uma primeira identidade visual, ainda sujeita a uma textura própria e inspeção no Minecraft.
+
+
+### Ensopado de viagem — adaptação de gameplay
+
+Foi adicionado o item consumível `verden_world:travel_stew`, fabricado com tigela, carne bovina cozida, cenoura e batata. Recupera 7 pontos de fome, usa saturação 0,8 e devolve a tigela após o consumo. A receita é uma composição prática de ingredientes vanilla para dar ao jogador uma refeição preparada e portátil.
+
+**Limite de fidelidade:** os ingredientes, valores nutricionais, nome e receita são adaptações de gameplay; não afirmam que exista essa receita, prato ou costume nos livros de Verden. O item não concede efeitos especiais nem altera a liberdade de criação do personagem. A textura atual reaproveita o ícone vanilla de ensopado de cogumelos e ainda não é arte final própria.
