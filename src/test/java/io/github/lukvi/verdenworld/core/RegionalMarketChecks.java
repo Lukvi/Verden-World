@@ -13,6 +13,13 @@ public final class RegionalMarketChecks {
         check(weather.get(0).stock() == Math.max(0, normal.get(0).stock() - 8), "mau tempo reduz estoque de trigo");
         check(weather.get(0).priceMonters() > normal.get(0).priceMonters(), "mau tempo aumenta preço");
         check(normal.equals(RegionalMarket.snapshot("Flerin", 12, List.of())), "cotação é determinística no mesmo dia");
+        var stew = normal.stream().filter(q -> q.itemId().equals("verden_world:travel_stew")).findFirst().orElseThrow();
+        var travel = RegionalMarket.snapshot("Flerin", 12, List.of(event(WorldEvent.Category.TRAVEL)));
+        var travelStew = travel.stream().filter(q -> q.itemId().equals("verden_world:travel_stew")).findFirst().orElseThrow();
+        check(travelStew.stock() == stew.stock() + 3, "movimento de viajantes aumenta estoque de ensopado");
+        var tradeStew = RegionalMarket.snapshot("Flerin", 12, List.of(event(WorldEvent.Category.TRADE)))
+                .stream().filter(q -> q.itemId().equals("verden_world:travel_stew")).findFirst().orElseThrow();
+        check(tradeStew.stock() == stew.stock() + 8, "movimento comercial aumenta oferta de ensopado");
         var initial = normal.get(0);
         check(RegionalMarket.withStock(initial, initial.stock() - 5).priceMonters()
                 == initial.priceMonters() + 1, "escassez causada por compras aumenta preço");
