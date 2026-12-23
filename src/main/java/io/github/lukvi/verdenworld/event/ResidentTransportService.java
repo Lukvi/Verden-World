@@ -154,7 +154,7 @@ public final class ResidentTransportService {
                 vehicle.addCommandTag("verden_passenger_carriage");
                 vehicle.addCommandTag(CART_TAG);
                 vehicle.addCommandTag("verden_route_" + entry.settlementId());
-                addItineraryTags(world, vehicle, entry, kind);
+                itinerary = addItineraryTags(world, vehicle, entry, kind);
                 vehicle.setCustomName(Text.literal("Carruagem de passageiros"));
             }
         }
@@ -363,6 +363,8 @@ public final class ResidentTransportService {
                         && (!passengerShouldRideHorse || entity instanceof HorseEntity))
                 .stream().findFirst().orElse(null);
         if (existingVehicle != null) {
+            if (passengerShouldRideHorse && existingVehicle instanceof HorseEntity horse
+                    && !ensureLandTrailer(world, journey, horse)) return false;
             return ensureJourneyPassenger(world, journey, existingVehicle, existingVehicle.getBlockPos());
         }
 
@@ -436,6 +438,38 @@ public final class ResidentTransportService {
         }
         cart.attachLeash(horse, true);
         return ensureJourneyPassenger(world, journey, horse, spawn);
+    }
+
+    private static boolean ensureLandTrailer(ServerWorld world, TransportJourneyState.Journey journey,
+                                             HorseEntity horse) {
+        Box area = horse.getBoundingBox().expand(12.0, 8.0, 12.0);
+        ChestBoatEntity existing = world.getEntitiesByClass(ChestBoatEntity.class, area,
+                entity -> entity.isAlive()
+                        && entity.getCommandTags().contains("verden_journey_id_" + journey.id())
+                        && entity.getCommandTags().contains("verden_journey_materialized_vehicle"))
+                .stream().findFirst().orElse(null);
+        if (existing != null) {
+            existing.attachLeash(horse, true);
+            return true;
+        }
+        TransportCatalog.Kind kind;
+        try { kind = TransportCatalog.Kind.valueOf(journey.kind()); }
+        catch (IllegalArgumentException invalid) { return false; }
+        if (kind != TransportCatalog.Kind.CARGO_CART && kind != TransportCatalog.Kind.CARRIAGE) return true;
+        ChestBoatEntity cart = kind == TransportCatalog.Kind.CARGO_CART
+                ? VerdenWorldMod.CARGO_CART_ENTITY.create(world)
+                : VerdenWorldMod.PASSENGER_CARRIAGE_ENTITY.create(world);
+        if (cart == null) return false;
+        cart.setPosition(horse.getX(), horse.getY(), horse.getZ() + 2.2);
+        cart.addCommandTag(CART_TAG);
+        cart.addCommandTag("verden_journey_materialized_vehicle");
+        addMaterializedJourneyTags(cart, journey);
+        cart.setCustomName(Text.literal(kind == TransportCatalog.Kind.CARGO_CART
+                ? "Carroça de carga em chegada" : "Carruagem em chegada"));
+        restoreCargo(cart, journey.cargo());
+        if (!world.isSpaceEmpty(cart) || !world.spawnEntity(cart)) return false;
+        cart.attachLeash(horse, true);
+        return true;
     }
 
     private static void addMaterializedJourneyTags(Entity entity, TransportJourneyState.Journey journey) {
