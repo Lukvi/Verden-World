@@ -88,6 +88,14 @@ public final class StructurePreviewDiagnostics {
                 .append("\" height=\"").append(height * 2).append("\" viewBox=\"0 0 ")
                 .append(width).append(' ').append(height).append("\">");
         svg.append("<rect width=\"100%\" height=\"100%\" fill=\"#202b32\"/>");
+        Column ground = new Column();
+        for (int px = 0; px < width; px++) for (int pz = 0; pz < height; pz++) {
+            int wx = location.x - preview.radiusX + px * scale;
+            int wz = location.z - preview.radiusZ + pz * scale;
+            terrain.sample(wx, wz, ground);
+            svg.append("<rect x=\"").append(px).append("\" y=\"").append(pz)
+                    .append("\" width=\"1\" height=\"1\" fill=\"").append(terrainColor(ground)).append("\"/>");
+        }
         int buildings = 0, roads = 0, parks = 0;
         boolean[][] roadGrid = new boolean[width][height];
         int[] quadrants = new int[4];
