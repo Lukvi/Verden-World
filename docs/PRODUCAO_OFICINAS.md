@@ -36,7 +36,7 @@ Cada produto tem limite de oito unidades por ciclo e respeita o teto regional de
 - O serviço não cria itens: entradas reais são retiradas do armazenamento.
 
 O estoque regional persistente é limitado a 100.000 unidades por mercadoria e região/dia. Atualizações usam aritmética de 64 bits antes do limite, evitando overflow e valores negativos mesmo diante de entradas inválidas. Essa proteção é uma regra técnica de segurança do estado, não uma regra canônica de Verden.
-O carregamento do estado também valida chaves e valores persistidos e limita a 4.096 registros. Registros antigos são removidos fora da janela de três dias quando a limpeza é necessária; se ainda houver excesso, os registros mais antigos são descartados em ordem determinística até respeitar o limite rígido. Dados malformados não interrompem o carregamento do mundo.
+O carregamento do estado também valida chaves e valores persistidos e limita a 4.096 registros. Registros antigos são removidos fora da janela de três dias quando a limpeza é necessária; se ainda houver excesso, os registros mais antigos são descartados em ordem determinística até respeitar o limite rígido. A leitura seleciona os registros mais recentes sem depender da ordem interna do NBT e mantém a memória limitada ao teto. Dados malformados não interrompem o carregamento do mundo.
 - Se não houver insumos ou espaço para o resultado, nada é consumido e o intervalo não é iniciado.
 - A estação precisa corresponder ao ofício; um morador não usa a oficina de outro.
 - O serviço não altera inventários de jogadores diretamente nem substitui as receitas normais de fabricação.
