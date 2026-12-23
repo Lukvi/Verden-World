@@ -434,4 +434,18 @@ consumption = source[start:end]
 assert "if (stack.isEmpty()) player.getInventory().setStack(slot, ItemStack.EMPTY);" in consumption, "slots vazios da entrega não são normalizados"
 assert "if (remaining != 0) return;" in consumption, "entrega parcial não é interrompida"
 assert "player.getInventory().markDirty();" in consumption, "inventário não é marcado como alterado após a entrega"
+PY\n
+# Consignação credita apenas itens realmente removidos e devolve excedentes não aceitos.
+python3 - <<'PY'
+from pathlib import Path
+source = Path("src/main/java/io/github/lukvi/verdenworld/event/MarketConsignmentService.java").read_text(encoding="utf-8")
+tick = source.split("private static void tick", 1)[1].split("private static List<StorageAt> findStorages", 1)[0]
+assert "int removed = remove(storage.inventory(), product.item(), transfer);" in tick, "consignação não mede remoção efetiva"
+assert "state.adjustMarketStock(" in tick and "quote.stock(), removed" in tick, "estoque não é creditado pela quantidade removida"
+assert "int credited = updatedStock - current;" in tick, "crédito efetivo do estoque não é conferido"
+assert "removed - Math.max(0, credited)" in tick, "itens não aceitos não são devolvidos"
+remove = source.split("private static int remove", 1)[1].split("private static void restore", 1)[0]
+assert "return amount - remaining;" in remove, "remoção não informa quantidade efetiva"
+restore = source.split("private static void restore", 1)[1].split("\\n    }", 1)[0]
+assert "new ItemEntity" in restore and "world.spawnEntity" in restore, "excedente sem espaço não é devolvido ao mundo"
 PY
