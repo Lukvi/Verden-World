@@ -212,7 +212,7 @@ public final class FlerinStructures {
         }
         for (int z : new int[]{cz - 16, cz + 16}) {
             for (int x = Math.max(minX, cx - 25); x <= Math.min(maxX, cx + 25); x++)
-                if (Math.floorMod(x - cx + 25, 12) == 0) ionicColumn(x, z, base, minX, minZ, maxX, maxZ, out);
+                if (Math.floorMod(x - cx + 25, 12) == 0) carvedColumn(x, z, base, minX, minZ, maxX, maxZ, out);
         }
         // Tribuna e fileiras de assentos no interior da Câmara.
         for (int x = Math.max(minX, cx - 9); x <= Math.min(maxX, cx + 9); x++) {
@@ -271,7 +271,7 @@ public final class FlerinStructures {
         }
     }
 
-    private static void ionicColumn(int x, int z, int base, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
+    private static void carvedColumn(int x, int z, int base, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
         for (int dx = 0; dx <= 1; dx++) for (int dz = 0; dz <= 1; dz++) {
             put(out, x + dx, base + 1, z + dz, "minecraft:cut_sandstone", minX, minZ, maxX, maxZ);
             for (int y = base + 2; y <= base + 8; y++)
@@ -682,7 +682,7 @@ public final class FlerinStructures {
 
         // Pórtico frontal: quatro colunas, lintel e degraus largos para a praça.
         for (int x : new int[]{cx - 17, cx - 9, cx + 8, cx + 16})
-            ionicColumn(x, cz + 13, base, minX, minZ, maxX, maxZ, out);
+            carvedColumn(x, cz + 13, base, minX, minZ, maxX, maxZ, out);
         for (int x = cx - 8; x <= cx + 8; x++) {
             put(out, x, base + 9, cz + hz, "minecraft:cut_sandstone", minX, minZ, maxX, maxZ);
             put(out, x, base + 10, cz + hz, "minecraft:chiseled_sandstone", minX, minZ, maxX, maxZ);
@@ -690,7 +690,7 @@ public final class FlerinStructures {
         // Colunata interior que conduz o olhar até o santuário.
         for (int x : new int[]{cx - 15, cx + 15})
             for (int z : new int[]{cz - 9, cz, cz + 8})
-                ionicColumn(x, z, base, minX, minZ, maxX, maxZ, out);
+                carvedColumn(x, z, base, minX, minZ, maxX, maxZ, out);
 
         // Altar elevado ao fundo, com moldura dourada discreta.
         for (int x = cx - 5; x <= cx + 5; x++)
