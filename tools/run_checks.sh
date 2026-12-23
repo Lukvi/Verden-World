@@ -108,18 +108,19 @@ for recipe_name in ("pressure_cylinder.json", "explosive_dart.json"):
 for locale in ("pt_br", "en_us"):
     language = json.loads((resources / f"assets/verden_world/lang/{locale}.json").read_text(encoding="utf-8"))
     assert "block.verden_world.wooden_crate" in language, f"tradução ausente: {locale}"
-# O serviço de transações deve usar as chaves localizadas, não mensagens fixas em português.
-trade_source = Path("src/main/java/io/github/lukvi/verdenworld/event/RegionalMarketTradeService.java").read_text(encoding="utf-8")
-assert 'Text.translatable("message.verden_world.market_closed")' in trade_source
-assert 'Text.translatable("message.verden_world.market_full")' in trade_source
     assert "item.verden_world.pressure_cylinder" in language, f"cilindro sem tradução: {locale}"
     assert "item.verden_world.explosive_dart" in language, f"dardo sem tradução: {locale}"
 
-# Alertas de patrulha precisam de mensagens próprias nos dois idiomas.
+    # Alertas e mensagens do mercado precisam existir nos dois idiomas.
     assert "message.verden_world.guard_alert" in language, f"alerta de patrulha sem tradução: {locale}"
     assert "message.verden_world.guard_alert_lycanthrope" in language, f"alerta de licantropo sem tradução: {locale}"
     assert "message.verden_world.market_closed" in language, f"mercado fechado sem tradução: {locale}"
     assert "message.verden_world.market_full" in language, f"mercado cheio sem tradução: {locale}"
+
+# O serviço de transações deve usar as chaves localizadas, não mensagens fixas em português.
+trade_source = Path("src/main/java/io/github/lukvi/verdenworld/event/RegionalMarketTradeService.java").read_text(encoding="utf-8")
+assert 'Text.translatable("message.verden_world.market_closed")' in trade_source
+assert 'Text.translatable("message.verden_world.market_full")' in trade_source
 
 mod = json.loads((resources / "fabric.mod.json").read_text(encoding="utf-8"))
 mixins = json.loads((resources / "verden_world.mixins.json").read_text(encoding="utf-8"))
