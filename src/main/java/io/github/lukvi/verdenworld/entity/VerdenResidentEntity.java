@@ -138,6 +138,7 @@ public final class VerdenResidentEntity extends VillagerEntity {
                 || age % 100 != 0 || random.nextInt(3) != 0) return;
 
         if (activity == DailyRoutine.Activity.WORK) {
+            // Gesto simples de trabalho: não inventa profissão nem ferramenta.
             swingHand(Hand.MAIN_HAND);
             return;
         }
@@ -147,7 +148,22 @@ public final class VerdenResidentEntity extends VillagerEntity {
                     getBoundingBox().expand(7.0D),
                     candidate -> candidate != this && candidate.isAlive() && !candidate.isRemoved()
             ).stream().min((a, b) -> Double.compare(squaredDistanceTo(a), squaredDistanceTo(b))).orElse(null);
-            if (neighbor != null) getLookControl().lookAt(neighbor, 25.0F, 25.0F);
+            if (neighbor != null) {
+                getLookControl().lookAt(neighbor, 25.0F, 25.0F);
+                // Um gesto ocasional dá variedade visual sem criar diálogo ou
+                // personalidade canônica para figurantes de gameplay.
+                if (random.nextInt(4) == 0) swingHand(Hand.MAIN_HAND);
+            }
+            return;
+        }
+        if (activity == DailyRoutine.Activity.REST || activity == DailyRoutine.Activity.HOME) {
+            // Pausa ambiental: o morador descansa no destino da rotina, observa
+            // o entorno e não recebe itens, cama ou profissão fictícios.
+            getLookControl().lookAt(
+                    getX() + random.nextDouble() * 4.0D - 2.0D,
+                    getEyeY(),
+                    getZ() + random.nextDouble() * 4.0D - 2.0D
+            );
         }
     }
 
