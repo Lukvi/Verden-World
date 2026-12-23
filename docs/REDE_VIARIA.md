@@ -58,9 +58,13 @@ Nas quatro estradas principais, o gerador tenta posicionar dois pequenos abrigos
 8. As prévias arquitetônicas agora incluem as estradas, abrigos, a Interseção dos Rios, Muzaloth e o entorno do Templo Casthiel.
 9. A rede deve ser revisada visualmente no jogo: a compilação verifica o código, mas não comprova que cada curva evita todos os acidentes geográficos.
 
+## Paisagem rural junto às estradas
+
+Nas quatro rotas principais, o gerador tenta posicionar pequenas parcelas agrícolas em campos planos, afastadas dos núcleos urbanos e de água. Cada parcela tem canteiros de trigo e cenoura, faixa de circulação, cercas, composteira, barril e iluminação discreta. A colocação depende da classe de terreno e da estabilidade local; em encostas, florestas densas, áreas alagadas ou perto de localidades, a parcela é omitida. São composições rurais de gameplay, não fazendas nomeadas ou propriedades estabelecidas no cânone.
+
 ## Próximas melhorias possíveis
 
 - Pontes especiais para rios muito largos e vales profundos, com vãos e pilares adaptados à largura real.
-- Marcos de distância numerados e pequenos postos de descanso em rotas longas.
-- Ramais para pontos de interesse e fazendas, quando houver evidência cartográfica ou confirmação do cânone.
-- Revisão de trechos que se aproximem demais de edifícios, encostas íngremes ou áreas alagadas.
+- Marcos de distância com números e nomes derivados de distâncias verificadas.
+- Pequenos pontos de comércio e viajantes com rotinas persistentes.
+- Revisão visual no jogo de trechos que se aproximem demais de edifícios, encostas íngremes ou áreas alagadas.
