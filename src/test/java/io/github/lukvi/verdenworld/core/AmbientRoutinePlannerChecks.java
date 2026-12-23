@@ -39,8 +39,10 @@ public final class AmbientRoutinePlannerChecks {
             }
             for (int minute = 0; minute < DailyRoutine.MINUTES_PER_DAY; minute += 17) {
                 var eventPlan = AmbientRoutinePlanner.plan(profile, minute, false, true);
-                check(eventPlan.activity() == DailyRoutine.Activity.SOCIAL,
-                        "evento comunitário deve reunir moradores");
+                DailyRoutine.Activity expectedEventActivity = minute < 360 || minute >= 1200
+                        ? DailyRoutine.Activity.REST : DailyRoutine.Activity.SOCIAL;
+                check(eventPlan.activity() == expectedEventActivity,
+                        "evento comunitário deve reunir moradores durante o período ativo e respeitar o descanso noturno");
                 var weatherPlan = AmbientRoutinePlanner.plan(profile, minute, true, true);
                 check(weatherPlan.activity() == DailyRoutine.Activity.REST
                                 && weatherPlan.remainInPlace(),
