@@ -57,6 +57,10 @@ public final class VillaesChecks {
         check(tavernTables >= 3, "a taverna recebe uma mesa comunitária");
         check(tavernSeats >= 2, "a taverna recebe assentos");
         check(tavernSmokers >= 2, "há preparo de alimentos nas cabanas e na taverna");
+        long roofTiles = whole.values().stream().filter(v ->
+                v.startsWith("minecraft:spruce_stairs[facing=north") || v.startsWith("minecraft:spruce_stairs[facing=south")
+                        || v.equals("minecraft:spruce_planks")).count();
+        check(roofTiles >= 500, "as seis cabanas precisam de telhados completos em duas águas");
         long plaza = whole.values().stream().filter(v -> v.equals("minecraft:cobblestone") || v.equals("minecraft:gravel")).count();
         check(plaza >= 100, "Villaes precisa de uma praça central organizada");
 
