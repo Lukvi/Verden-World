@@ -162,8 +162,9 @@ public final class VerdenResidentEntity extends VillagerEntity {
             BlockPos nearestStorage = null;
             double bestDistance = 36.0D;
             BlockPos origin = getBlockPos();
-            for (int dx = -5; dx <= 5; dx++) for (int dz = -5; dz <= 5; dz++) {
-                BlockPos candidate = origin.add(dx, 0, dz);
+            for (int dx = -5; dx <= 5; dx++) for (int dy = -1; dy <= 2; dy++)
+                for (int dz = -5; dz <= 5; dz++) {
+                BlockPos candidate = origin.add(dx, dy, dz);
                 var state = getWorld().getBlockState(candidate);
                 if (!(state.isOf(Blocks.BARREL) || state.isOf(Blocks.CHEST)
                         || state.isOf(Blocks.SMOKER) || state.isOf(Blocks.COMPOSTER)
