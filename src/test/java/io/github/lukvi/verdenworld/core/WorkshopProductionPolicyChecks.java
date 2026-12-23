@@ -18,6 +18,18 @@ public final class WorkshopProductionPolicyChecks {
                 "unknown profession must not produce");
         require(WorkshopProductionPolicy.recipe("ivo", "minecraft:furnace") == null,
                 "wrong workstation must not produce");
+        require(WorkshopProductionPolicy.recipe("amalia", "minecraft:blast_furnace") == null,
+                "a blast furnace is not a food workstation");
+        require(WorkshopProductionPolicy.recipe("ivo", "minecraft:stonecutter") == null,
+                "a stonecutter must not turn wood into planks");
+        require(WorkshopProductionPolicy.recipe("ivo", "minecraft:loom") == null,
+                "a loom must not turn wood into planks");
+        var recipes = WorkshopProductionPolicy.recipes();
+        require(recipes.size() == 3, "only three explicit profession recipes are supported");
+        for (var recipe : recipes) {
+            require(recipe.inputCount() > 0 && recipe.outputCount() > 0
+                    && recipe.cooldownTicks() > 0, "recipe quantities and cooldown must be positive");
+        }
         require(WorkshopProductionPolicy.recipe(null, "minecraft:furnace") == null,
                 "null profile must be safe");
         System.out.println("WorkshopProductionPolicyChecks: OK");
