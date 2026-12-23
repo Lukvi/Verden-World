@@ -340,6 +340,14 @@ public final class ResidentTransportService {
         TransportCatalog.Kind kind;
         try { kind = TransportCatalog.Kind.valueOf(journey.kind()); }
         catch (IllegalArgumentException invalid) { return false; }
+        String journeyTag = "verden_journey_id_" + journey.id();
+        Box destinationArea = new Box(destination.x - 48, -64, destination.z - 48,
+                destination.x + 48, 320, destination.z + 48);
+        boolean alreadyMaterialized = !world.getOtherEntities(null, destinationArea,
+                entity -> entity.getCommandTags().contains(journeyTag)
+                        && entity.getCommandTags().contains("verden_journey_materialized_vehicle")).isEmpty();
+        if (alreadyMaterialized) return true;
+
         boolean watercraft = kind == TransportCatalog.Kind.SMALL_SAILBOAT
                 || kind == TransportCatalog.Kind.MERCHANT_SHIP;
         BlockPos spawn = watercraft
