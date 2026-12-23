@@ -5,6 +5,7 @@ import io.github.lukvi.verdenworld.core.Location;
 import io.github.lukvi.verdenworld.core.MarketQuote;
 import io.github.lukvi.verdenworld.core.MarketVendorCatalog;
 import io.github.lukvi.verdenworld.core.RegionalMarket;
+import io.github.lukvi.verdenworld.core.RegionalReputationPolicy;
 import io.github.lukvi.verdenworld.core.VerdenCalendar;
 import io.github.lukvi.verdenworld.network.MarketTradePayload;
 import io.github.lukvi.verdenworld.player.PlayerProgressState;
@@ -67,7 +68,9 @@ public final class RegionalMarketTradeService {
         if (quote == null) return;
 
         int stock = state.marketStock(region.region, good.id(), day, quote.stock());
-        int unitPrice = RegionalMarket.withStock(quote, stock).priceMonters();
+        int listedPrice = RegionalMarket.withStock(quote, stock).priceMonters();
+        int reputation = state.regionalReputation(player.getUuid(), region.region);
+        int unitPrice = RegionalReputationPolicy.purchasePrice(listedPrice, reputation);
         if ("buy".equals(payload.action())) {
             if (stock <= 0) {
                 player.sendMessage(Text.literal("O mercado está sem estoque desse produto hoje."), true);
@@ -87,7 +90,7 @@ public final class RegionalMarketTradeService {
                 player.sendMessage(Text.literal("Você não possui esse item para vender."), true);
                 return;
             }
-            int payout = Math.max(1, unitPrice - 1);
+            int payout = Math.max(1, listedPrice - 1);
             player.getInventory().offerOrDrop(new ItemStack(VerdenWorldMod.MONTER, payout));
             state.adjustMarketStock(region.region, good.id(), day, quote.stock(), 1);
             player.sendMessage(Text.literal("Venda realizada: 1 " + good.item().getName().getString()
