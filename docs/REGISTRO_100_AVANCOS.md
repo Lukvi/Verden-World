@@ -151,3 +151,11 @@ Este registro contabiliza entregas funcionais, recursos, integrações e verific
 120. Patrulhas também reconhecem licantropos de Verden como ameaças; a detecção não depende exclusivamente da classe vanilla `HostileEntity`.
 
 121. Alertas de patrulha distinguem licantropos de outras criaturas hostis, com mensagens localizadas em português e inglês e testes para a seleção da mensagem.
+
+
+122. Entregas do quadro comunitário guardam cópia dos slots do jogador e restauram o inventário se a retirada de itens ou a confirmação do pedido falhar.
+123. Produção de oficinas confirma a quantidade real de insumos removidos e produtos inseridos; qualquer divergência restaura integralmente o depósito.
+124. Moradores podem ocupar assentos livres do Another Furniture durante descanso, permanência doméstica e convivência social.
+125. A integração usa a entidade de assento e as regras de disponibilidade do mod parceiro, respeitando remapeamento Fabric e sem dependência de compilação.
+126. Falhas de versão/API da integração de assentos são tratadas como recurso opcional indisponível, sem impedir o carregamento do Verden-World.
+127. Verificações de regressão cobrem ocupação, espaço livre, carregamento de chunks, remapeamento e liberação do assento quando a rotina muda.
