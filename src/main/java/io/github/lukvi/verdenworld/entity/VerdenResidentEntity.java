@@ -18,6 +18,7 @@ import net.minecraft.util.Hand;
 import io.github.lukvi.verdenworld.event.ResidentConversationService;
 import io.github.lukvi.verdenworld.event.ResidentAidService;
 import io.github.lukvi.verdenworld.core.DailyRoutine;
+import io.github.lukvi.verdenworld.core.TravelerDeparturePolicy;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.World;
 
@@ -31,6 +32,7 @@ public final class VerdenResidentEntity extends VillagerEntity {
     private String routineDestination = "";
     private BlockPos homeAnchor;
     private long lastWorkshopProductionTick = Long.MIN_VALUE;
+    private long travelerDepartureTick = Long.MAX_VALUE;
     private ResidentIdentity identity;
     private boolean identityEquipmentAssigned;
     private BlockPos routineStorageCache;
@@ -160,6 +162,11 @@ public final class VerdenResidentEntity extends VillagerEntity {
         homeAnchor = null;
     }
 
+    /** Agenda a partida de um viajante de encontro, sem afetar moradores permanentes. */
+    public void scheduleTravelerDeparture(long worldTick, long lifetimeTicks) {
+        travelerDepartureTick = TravelerDeparturePolicy.departureTick(worldTick, lifetimeTicks);
+    }
+
     public boolean canProduceWorkshopAt(long worldTick, long cooldownTicks) {
         return io.github.lukvi.verdenworld.core.WorkshopCooldownPolicy.canProduce(
                 worldTick, lastWorkshopProductionTick, cooldownTicks);
@@ -278,7 +285,17 @@ public final class VerdenResidentEntity extends VillagerEntity {
     @Override
     public void tick() {
         super.tick();
-        if (getWorld().isClient || !isAlive() || age % 80 != 0 || random.nextInt(3) != 0) return;
+        if (getWorld().isClient || !isAlive()) return;
+        if (ResidentProfile.TRAVELER.id().equals(getProfileId()) && age % 100 == 0) {
+            boolean playerNearby = getWorld().getPlayers().stream()
+                    .anyMatch(player -> squaredDistanceTo(player) <= 48.0D * 48.0D);
+            if (TravelerDeparturePolicy.shouldDepart(getWorld().getTime(), travelerDepartureTick,
+                    playerNearby, isLeashed(), hasPassengers())) {
+                discard();
+                return;
+            }
+        }
+        if (age % 80 != 0 || random.nextInt(3) != 0) return;
 
         VerdenResidentEntity neighbor = getWorld().getEntitiesByClass(
                 VerdenResidentEntity.class,
@@ -316,6 +333,7 @@ public final class VerdenResidentEntity extends VillagerEntity {
         nbt.putString("verden_resident_profile", getProfileId());
         nbt.putString("verden_routine_destination", routineDestination);
         nbt.putLong("verden_last_workshop_production", lastWorkshopProductionTick);
+        nbt.putLong("verden_traveler_departure", travelerDepartureTick);
         if (homeAnchor != null) {
             nbt.putInt("verden_home_x", homeAnchor.getX());
             nbt.putInt("verden_home_y", homeAnchor.getY());
@@ -337,6 +355,8 @@ public final class VerdenResidentEntity extends VillagerEntity {
         routineDestination = nbt.getString("verden_routine_destination");
         lastWorkshopProductionTick = nbt.contains("verden_last_workshop_production")
                 ? nbt.getLong("verden_last_workshop_production") : Long.MIN_VALUE;
+        travelerDepartureTick = nbt.contains("verden_traveler_departure")
+                ? nbt.getLong("verden_traveler_departure") : Long.MAX_VALUE;
         homeAnchor = nbt.contains("verden_home_x") && nbt.contains("verden_home_y")
                 && nbt.contains("verden_home_z")
                 ? new BlockPos(nbt.getInt("verden_home_x"), nbt.getInt("verden_home_y"),

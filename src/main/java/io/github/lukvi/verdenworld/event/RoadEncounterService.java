@@ -30,6 +30,7 @@ public final class RoadEncounterService {
     private static final int CHECK_INTERVAL_TICKS = 1200;
     private static final int SETTLEMENT_CLEARANCE = 72;
     private static final int ENCOUNTER_RADIUS = 112;
+    private static final long TRAVELER_LIFETIME_TICKS = 48_000L;
     private static final int[][] OFFSETS = {
             {28, 8}, {-31, 12}, {14, -34}, {-22, -29},
             {39, -18}, {-8, 42}, {45, 27}, {-43, -35}
@@ -106,6 +107,7 @@ public final class RoadEncounterService {
             VerdenResidentEntity traveler = VerdenWorldMod.RESIDENT.create(world);
             if (traveler == null) return;
             traveler.assignProfile(ResidentProfile.TRAVELER);
+            traveler.scheduleTravelerDeparture(world.getTime(), TRAVELER_LIFETIME_TICKS);
             traveler.setCustomNameVisible(false);
             traveler.refreshPositionAndAngles(x + 0.5, y, z + 0.5,
                     world.random.nextFloat() * 360.0F, 0.0F);
