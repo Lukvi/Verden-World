@@ -26,6 +26,7 @@ java -cp "$OUT" io.github.lukvi.verdenworld.core.MarketVendorCatalogChecks
 java -cp "$OUT" io.github.lukvi.verdenworld.core.DailyRoutineChecks
 java -cp "$OUT" io.github.lukvi.verdenworld.core.WalkableTargetResolverChecks
 java -cp "$OUT" io.github.lukvi.verdenworld.core.RoutineDestinationResolverChecks
+java -cp "$OUT" io.github.lukvi.verdenworld.core.WorkshopProductionPolicyChecks
 java -cp "$OUT" io.github.lukvi.verdenworld.core.AmbientRoutinePlannerChecks
 java -cp "$OUT" io.github.lukvi.verdenworld.core.RelationshipMilestonePolicyChecks
 java -cp "$OUT" io.github.lukvi.verdenworld.core.CommunitySupportPolicyChecks
