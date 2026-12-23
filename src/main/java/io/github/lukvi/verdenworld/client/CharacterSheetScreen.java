@@ -22,6 +22,7 @@ public final class CharacterSheetScreen extends Screen {
     private int raceIndex, classIndex, subclassIndex;
     private int left, top;
     private boolean editing;
+    private boolean confirmRecreate;
 
     public CharacterSheetScreen(String data) {
         super(Text.literal("Ficha de personagem"));
@@ -73,6 +74,13 @@ public final class CharacterSheetScreen extends Screen {
             context.drawTextWithShadow(textRenderer, Text.literal((chosen ? "✓ " : "□ ") + skills.get(i)),
                     x, y, chosen ? 0xFFFFD98E : 0xFFE5DDCC);
         }
+        if (editing) {
+            context.fill(left + 16, top + HEIGHT - 30, left + 150, top + HEIGHT - 9,
+                    confirmRecreate ? 0xFF8A3D32 : 0xFF514536);
+            context.drawCenteredTextWithShadow(textRenderer,
+                    Text.literal(confirmRecreate ? "Confirmar do zero" : "Recriar do zero"),
+                    left + 83, top + HEIGHT - 23, 0xFFFFE4AD);
+        }
         context.fill(left + WIDTH - 126, top + HEIGHT - 30, left + WIDTH - 16, top + HEIGHT - 9, 0xFF80633D);
         context.drawCenteredTextWithShadow(textRenderer, Text.literal("Salvar ficha"),
                 left + WIDTH - 71, top + HEIGHT - 23, 0xFFFFE4AD);
@@ -113,6 +121,19 @@ public final class CharacterSheetScreen extends Screen {
                 String skill = skills.get(index);
                 if (selectedSkills.contains(skill)) selectedSkills.remove(skill);
                 else if (selectedSkills.size() < 3) selectedSkills.add(skill);
+            }
+            return true;
+        }
+        if (editing && y >= HEIGHT - 31 && y <= HEIGHT - 8 && x >= 16 && x <= 150) {
+            if (!confirmRecreate) {
+                confirmRecreate = true;
+            } else {
+                raceIndex = 0;
+                classIndex = 0;
+                subclassIndex = 0;
+                selectedSkills.clear();
+                editing = false;
+                confirmRecreate = false;
             }
             return true;
         }
