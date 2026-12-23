@@ -10,6 +10,8 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -187,60 +189,121 @@ public final class AbilityService {
 
     private static boolean execute(ServerPlayerEntity player, AbilityInfo ability) {
         ServerWorld world = player.getServerWorld();
+        LivingEntity target;
+        int damage;
         switch (ability.effect()) {
-            case "light_ray" -> {
-                LivingEntity target = findTarget(player, 18.0);
+            case "light_ray", "fireball", "dark_fire", "elemental_lightning",
+                    "wind_punch", "nature_roots", "earth_control", "lifesteal",
+                    "life_drain", "soul_steal", "priest_attack", "offensive_notes" -> {
+                target = findTarget(player, 18.0);
                 if (target == null) {
                     player.sendMessage(Text.literal("Não há alvo à sua frente."), true);
                     return false;
                 }
+                int sides = switch (ability.effect()) {
+                    case "offensive_notes" -> 10;
+                    case "earth_control", "priest_attack" -> 12;
+                    default -> 16;
+                };
+                damage = rollDamage(world, sides);
                 Vec3d start = player.getEyePos();
-                Vec3d end = target.getEyePos();
-                spawnBeam(world, start, end);
-                target.damage(player.getDamageSources().magic(), 6.0F);
-                world.spawnParticles(ParticleTypes.FLASH, target.getX(), target.getBodyY(0.55),
-                        target.getZ(), 1, 0.0, 0.0, 0.0, 0.0);
-                world.spawnParticles(ParticleTypes.END_ROD, target.getX(), target.getBodyY(0.55),
-                        target.getZ(), 18, 0.25, 0.35, 0.25, 0.035);
-                world.playSound(null, player.getX(), player.getY(), player.getZ(),
-                        SoundEvents.BLOCK_BEACON_POWER_SELECT, SoundCategory.PLAYERS, 0.75F, 1.65F);
-                world.playSound(null, target.getX(), target.getY(), target.getZ(),
-                        SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.PLAYERS, 0.9F, 1.8F);
-            }
-            case "fireball" -> {
-                LivingEntity target = findTarget(player, 18.0);
-                if (target == null) {
-                    player.sendMessage(Text.literal("Não há alvo à sua frente."), true);
-                    return false;
+                Vec3d finish = target.getEyePos();
+                switch (ability.effect()) {
+                    case "light_ray" -> {
+                        spawnBeam(world, start, finish);
+                        world.spawnParticles(ParticleTypes.FLASH, target.getX(), target.getBodyY(0.55),
+                                target.getZ(), 1, 0, 0, 0, 0);
+                        world.playSound(null, player.getX(), player.getY(), player.getZ(),
+                                SoundEvents.BLOCK_BEACON_POWER_SELECT, SoundCategory.PLAYERS, 0.75F, 1.65F);
+                    }
+                    case "fireball", "dark_fire" -> {
+                        spawnFireTrail(world, start, finish);
+                        if (ability.effect().equals("dark_fire"))
+                            world.spawnParticles(ParticleTypes.SOUL_FIRE_FLAME, target.getX(), target.getBodyY(0.5),
+                                    target.getZ(), 28, 0.4, 0.35, 0.4, 0.025);
+                        else
+                            world.spawnParticles(ParticleTypes.FLAME, target.getX(), target.getBodyY(0.5),
+                                    target.getZ(), 28, 0.4, 0.35, 0.4, 0.04);
+                        target.setOnFireFor(ability.effect().equals("dark_fire") ? 3 : 4);
+                        world.spawnParticles(ParticleTypes.EXPLOSION, target.getX(), target.getBodyY(0.5),
+                                target.getZ(), 1, 0, 0, 0, 0);
+                        world.playSound(null, player.getX(), player.getY(), player.getZ(),
+                                SoundEvents.ENTITY_BLAZE_SHOOT, SoundCategory.PLAYERS, 0.9F,
+                                ability.effect().equals("dark_fire") ? 0.65F : 0.8F);
+                    }
+                    case "elemental_lightning" -> {
+                        spawnBeam(world, start, finish);
+                        world.spawnParticles(ParticleTypes.ELECTRIC_SPARK, target.getX(), target.getBodyY(0.5),
+                                target.getZ(), 32, 0.45, 0.5, 0.45, 0.08);
+                        world.playSound(null, target.getX(), target.getY(), target.getZ(),
+                                SoundEvents.ENTITY_LIGHTNING_BOLT_THUNDER, SoundCategory.PLAYERS, 0.55F, 1.5F);
+                    }
+                    case "wind_punch" -> {
+                        spawnBeam(world, start, finish);
+                        world.spawnParticles(ParticleTypes.CLOUD, target.getX(), target.getBodyY(0.5),
+                                target.getZ(), 24, 0.4, 0.35, 0.4, 0.08);
+                        Vec3d push = player.getRotationVec(1.0F).normalize().multiply(1.15);
+                        target.addVelocity(push.x, 0.28, push.z);
+                        target.velocityModified = true;
+                    }
+                    case "nature_roots" -> {
+                        world.spawnParticles(ParticleTypes.HAPPY_VILLAGER, target.getX(), target.getY(),
+                                target.getZ(), 24, 0.5, 0.1, 0.5, 0.02);
+                        target.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 80, 3));
+                    }
+                    case "earth_control" -> {
+                        world.spawnParticles(ParticleTypes.BLOCK, target.getX(), target.getY(),
+                                target.getZ(), 28, 0.5, 0.3, 0.5,
+                                net.minecraft.block.Blocks.DIRT.getDefaultState());
+                    }
+                    case "lifesteal", "life_drain", "soul_steal" -> {
+                        world.spawnParticles(ParticleTypes.SOUL, target.getX(), target.getBodyY(0.5),
+                                target.getZ(), 20, 0.3, 0.4, 0.3, 0.025);
+                    }
+                    case "priest_attack" -> {
+                        spawnBeam(world, start, finish);
+                        world.spawnParticles(ParticleTypes.END_ROD, target.getX(), target.getBodyY(0.5),
+                                target.getZ(), 18, 0.3, 0.4, 0.3, 0.025);
+                    }
+                    case "offensive_notes" -> {
+                        world.spawnParticles(ParticleTypes.NOTE, target.getX(), target.getBodyY(0.5),
+                                target.getZ(), 18, 0.4, 0.4, 0.4, 1.0);
+                        world.playSound(null, player.getX(), player.getY(), player.getZ(),
+                                SoundEvents.BLOCK_NOTE_BLOCK_CHIME, SoundCategory.PLAYERS, 1.0F, 1.2F);
+                    }
+                    default -> { }
                 }
-                Vec3d start = player.getEyePos();
-                Vec3d end = target.getEyePos();
-                spawnFireTrail(world, start, end);
-                target.damage(player.getDamageSources().magic(), 8.0F);
-                target.setOnFireFor(4);
-                world.spawnParticles(ParticleTypes.EXPLOSION, target.getX(), target.getBodyY(0.5),
-                        target.getZ(), 1, 0.0, 0.0, 0.0, 0.0);
-                world.spawnParticles(ParticleTypes.FLAME, target.getX(), target.getBodyY(0.5),
-                        target.getZ(), 32, 0.45, 0.4, 0.45, 0.07);
-                world.spawnParticles(ParticleTypes.LAVA, target.getX(), target.getBodyY(0.5),
-                        target.getZ(), 6, 0.25, 0.25, 0.25, 0.02);
-                world.playSound(null, player.getX(), player.getY(), player.getZ(),
-                        SoundEvents.ENTITY_BLAZE_SHOOT, SoundCategory.PLAYERS, 0.9F, 0.8F);
-                world.playSound(null, target.getX(), target.getY(), target.getZ(),
-                        SoundEvents.ENTITY_GENERIC_EXPLODE, SoundCategory.PLAYERS, 0.65F, 1.35F);
+                target.damage(player.getDamageSources().magic(), damage);
+                if (ability.effect().equals("lifesteal") || ability.effect().equals("life_drain")
+                        || ability.effect().equals("soul_steal"))
+                    player.heal(damage);
+                world.spawnParticles(ParticleTypes.CRIT, target.getX(), target.getBodyY(0.55),
+                        target.getZ(), 10, 0.25, 0.3, 0.25, 0.12);
+                player.sendMessage(Text.literal(ability.name() + " · " + damage + " de dano (1d" + sides + ")"),
+                        true);
             }
             case "healing" -> {
-                player.heal(6.0F);
-                world.spawnParticles(ParticleTypes.HEART, player.getX(), player.getBodyY(0.7),
-                        player.getZ(), 8, 0.45, 0.5, 0.45, 0.02);
-                world.spawnParticles(ParticleTypes.HAPPY_VILLAGER, player.getX(), player.getBodyY(0.55),
-                        player.getZ(), 22, 0.55, 0.7, 0.55, 0.025);
-                world.spawnParticles(ParticleTypes.END_ROD, player.getX(), player.getBodyY(0.5),
-                        player.getZ(), 12, 0.35, 0.65, 0.35, 0.015);
-                world.playSound(null, player.getX(), player.getY(), player.getZ(),
+                ServerPlayerEntity ally = world.getPlayers().stream()
+                        .filter(candidate -> candidate.isAlive() && candidate.squaredDistanceTo(player) <= 64.0)
+                        .min(Comparator.comparingDouble(player::squaredDistanceTo)).orElse(player);
+                ally.heal(2.0F);
+                world.spawnParticles(ParticleTypes.HEART, ally.getX(), ally.getBodyY(0.7), ally.getZ(),
+                        8, 0.45, 0.5, 0.45, 0.02);
+                world.spawnParticles(ParticleTypes.END_ROD, ally.getX(), ally.getBodyY(0.5), ally.getZ(),
+                        12, 0.35, 0.65, 0.35, 0.015);
+                world.playSound(null, ally.getX(), ally.getY(), ally.getZ(),
                         SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.PLAYERS, 0.85F, 1.15F);
-                world.playSound(null, player.getX(), player.getY(), player.getZ(),
-                        SoundEvents.ENTITY_PLAYER_LEVELUP, SoundCategory.PLAYERS, 0.35F, 1.8F);
+            }
+            case "green_heal" -> {
+                for (ServerPlayerEntity ally : world.getPlayers()) {
+                    if (ally.isAlive() && ally.squaredDistanceTo(player) <= 144.0) {
+                        ally.heal(3.0F);
+                        world.spawnParticles(ParticleTypes.HEART, ally.getX(), ally.getBodyY(0.7), ally.getZ(),
+                                6, 0.4, 0.45, 0.4, 0.02);
+                    }
+                }
+                world.spawnParticles(ParticleTypes.HAPPY_VILLAGER, player.getX(), player.getBodyY(0.55),
+                        player.getZ(), 30, 1.5, 0.8, 1.5, 0.03);
             }
             default -> {
                 player.sendMessage(Text.literal("Essa habilidade ainda não recebeu uma adaptação jogável."), true);
@@ -248,6 +311,10 @@ public final class AbilityService {
             }
         }
         return true;
+    }
+
+    private static int rollDamage(ServerWorld world, int sides) {
+        return world.random.nextInt(sides) + 1;
     }
 
     private static void spawnBeam(ServerWorld world, Vec3d start, Vec3d end) {
@@ -320,16 +387,33 @@ public final class AbilityService {
                 for (RpgCanon.Ability ability : subclass.abilities()) {
                     String key = id(characterClass.name(), subclass.name(), ability.name());
                     if (!key.equals(id)) continue;
-                    return switch (ability.name()) {
-                        case "Raio de Luz" -> new AbilityInfo(key, characterClass.name(), subclass.name(),
-                                ability.name(), 3, 15, 40, "light_ray");
-                        case "Bola de Fogo" -> new AbilityInfo(key, characterClass.name(), subclass.name(),
-                                ability.name(), 4, 22, 80, "fireball");
-                        case "Cura" -> new AbilityInfo(key, characterClass.name(), subclass.name(),
-                                ability.name(), 3, 18, 100, "healing");
-                        default -> new AbilityInfo(key, characterClass.name(), subclass.name(),
-                                ability.name(), 3, 15, 60, "unimplemented");
-                    };
+                    String effect = "unimplemented";
+                    int aura = 15;
+                    int cooldown = 60;
+                    switch (characterClass.name() + "|" + subclass.name() + "|" + ability.name()) {
+                        case "Feiticeiro|Feiticeiro Evocador|Raio de Luz",
+                             "Mago|Mago Arcano|Raio de Luz" -> { effect = "light_ray"; aura = 15; cooldown = 40; }
+                        case "Mago|Mago Vulcânico|Bola de Fogo" -> { effect = "fireball"; aura = 22; cooldown = 80; }
+                        case "Bruxo|Bruxo Controlador|Chamas Negras" -> { effect = "dark_fire"; aura = 22; cooldown = 80; }
+                        case "Xamã|Xamã Elemental|Magia Elemental" -> { effect = "elemental_lightning"; aura = 18; cooldown = 80; }
+                        case "Monge|Monge Espiritual|Punho Ventoso" -> { effect = "wind_punch"; aura = 14; cooldown = 50; }
+                        case "Druida|Druida Verdeal|Natureza Ofensiva" -> { effect = "nature_roots"; aura = 18; cooldown = 70; }
+                        case "Druida|Druida Verdeal|Controle da Terra" -> { effect = "earth_control"; aura = 16; cooldown = 70; }
+                        case "Feiticeiro|Feiticeiro Rúnico|Assalto Vital",
+                             "Bruxo|Bruxo Necromante|Dreno Vital",
+                             "Bruxo|Bruxo Ceifador|Roubo de Alma",
+                             "Sacerdote|Sacerdote Sombrio|Magia" -> { effect = "lifesteal"; aura = 20; cooldown = 90; }
+                        case "Sacerdote|Sacerdote Sombrio|Cura" -> { effect = "healing"; aura = 12; cooldown = 100; }
+                        case "Druida|Druida Verdeal|Cura Verdeal" -> { effect = "green_heal"; aura = 20; cooldown = 200; }
+                        case "Bardo|Bardo Banjista|Notas Ofensivas",
+                             "Bardo|Bardo Flautista|Notas Ofensivas" -> { effect = "offensive_notes"; aura = 12; cooldown = 50; }
+                        case "Bardo|Bardo Tamborista|Tambores Tempestuosos" -> { effect = "elemental_lightning"; aura = 18; cooldown = 80; }
+                        case "Sacerdote|Sacerdote da Luz|Ataques",
+                             "Sacerdote|Sacerdote Purificante|Ataques" -> { effect = "priest_attack"; aura = 14; cooldown = 60; }
+                        default -> { }
+                    }
+                    return new AbilityInfo(key, characterClass.name(), subclass.name(),
+                            ability.name(), 3, aura, cooldown, effect);
                 }
             }
         }
