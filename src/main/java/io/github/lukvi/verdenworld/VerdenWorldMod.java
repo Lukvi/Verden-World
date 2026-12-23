@@ -106,15 +106,15 @@ public class VerdenWorldMod implements ModInitializer {
 
         ServerWorldEvents.LOAD.register((server, world) -> {
             if (world.getRegistryKey() != World.OVERWORLD || !(world.getChunkManager().getChunkGenerator() instanceof VerdenChunkGenerator)) return;
-            if (world.getTime() > 20) return;
             Location flerin = terrain().byId.get("flerin");
             if (flerin == null) {
                 LOG.error("Localidade inicial 'flerin' não foi encontrada nos dados do mundo.");
                 return;
             }
+            ResidentSpawnService.spawnInitialResidents(world, flerin);
+            if (world.getTime() > 20) return;
             int y = terrain().sample(flerin.x, flerin.z).surface + 2;
             world.setSpawnPos(new BlockPos(flerin.x, y, flerin.z), 0.0f);
-            ResidentSpawnService.spawnInitialResidents(world, flerin);
             LOG.info("Spawn de Verden definido em Flerin ({}, {}, {})", flerin.x, y, flerin.z);
         });
         LOG.info("Verden-World carregado: {} localidades, escala 1:1", terrain().locations.size());
