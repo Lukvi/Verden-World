@@ -21,7 +21,7 @@ Os produtos **farinha de osso** e **tábuas de carvalho** também estão cadastr
 
 ## Consignação física para o mercado
 
-Baús ou barris colocados a até quatro blocos de uma banca podem funcionar como ponto de consignação. A cada 200 ticks, o servidor consulta somente bancas cujos chunks já estão carregados e transfere pão, farinha de osso e tábuas de carvalho para o estoque persistente da região. São as saídas correspondentes às três receitas de oficina.
+Baús ou barris renomeados para **Consignação** (ou **Consignação de Verden**) e colocados a até quatro blocos de uma banca funcionam como ponto de consignação. Recipientes sem esse nome explícito são ignorados, para evitar que o sistema retire itens de baús comuns do jogador. A cada 200 ticks, o servidor consulta somente bancas cujos chunks já estão carregados e transfere pão, farinha de osso e tábuas de carvalho para o estoque persistente da região. São as saídas correspondentes às três receitas de oficina.
 
 Cada produto tem limite compartilhado de oito unidades por região a cada ciclo, independentemente do número de bancas, e respeita o teto regional de 100.000 unidades. Os itens são removidos do inventário físico antes de creditar o estoque comercial; assim, a mesma unidade não permanece no baú e na banca. Todos os baús/barris elegíveis próximos são considerados em ordem de distância; um mesmo armazenamento só é processado uma vez por ciclo, mesmo se estiver ao alcance de mais de uma banca. O sistema não cria transporte automático: o jogador ou os moradores ainda precisam levar os produtos até o ponto de consignação. Essa logística é uma adaptação de gameplay, não um fato canônico.
 
