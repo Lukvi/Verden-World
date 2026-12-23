@@ -23,6 +23,7 @@ public final class CharacterSheetScreen extends Screen {
     private int left, top;
     private boolean editing;
     private boolean confirmRecreate;
+    private boolean raceDetails;
 
     public CharacterSheetScreen(String data) {
         super(Text.literal("Ficha de personagem"));
@@ -63,28 +64,41 @@ public final class CharacterSheetScreen extends Screen {
         var subclass = subclasses.get(subclassIndex);
 
         row(context, "Raça", race.name(), 76);
+        context.drawTextWithShadow(textRenderer, Text.literal("[i]"), left + WIDTH - 55, top + 76,
+                raceDetails ? 0xFFFFD98E : 0xFFBFB39C);
         row(context, "Classe", characterClass.name() + "  ·  CAC " + characterClass.cac(), 108);
         row(context, "Subclasse", subclass.name(), 140);
 
-        String description = subclass.description().isBlank()
-                ? "Esta subclasse não possui descrição adicional no Tomo." : subclass.description();
-        drawWrapped(context, description, left + 18, top + 164, WIDTH - 36, 2, 11, 0xFFBFB39C);
-
-        List<RpgCanon.Ability> abilities = subclass.abilities();
-        int pageCount = Math.max(1, abilities.size());
-        abilityPage = Math.floorMod(abilityPage, pageCount);
-        context.drawTextWithShadow(textRenderer, Text.literal("HABILIDADE " + (abilityPage + 1) + "/" + pageCount),
-                left + 18, top + 190, 0xFFFFD98E);
-        context.drawTextWithShadow(textRenderer, Text.literal("‹"), left + WIDTH - 76, top + 190, 0xFFFFD98E);
-        context.drawTextWithShadow(textRenderer, Text.literal("›"), left + WIDTH - 25, top + 190, 0xFFFFD98E);
-        if (abilities.isEmpty()) {
-            context.drawTextWithShadow(textRenderer, Text.literal("Nenhuma habilidade listada no Tomo."),
-                    left + 18, top + 205, 0xFFE5DDCC);
+        if (raceDetails) {
+            context.drawTextWithShadow(textRenderer, Text.literal("DETALHES DA RAÇA · DADOS DO TOMO"),
+                    left + 18, top + 164, 0xFFFFD98E);
+            drawWrapped(context, "Características: " + fallback(race.description(), "Não descritas no Tomo."),
+                    left + 18, top + 177, WIDTH - 36, 2, 10, 0xFFE5DDCC);
+            drawWrapped(context, "Traço racial: " + fallback(race.racialTrait(), "Não definido no Tomo."),
+                    left + 18, top + 199, WIDTH - 36, 1, 10, 0xFFE5DDCC);
+            drawWrapped(context, "Desvantagens: " + fallback(race.disadvantages(), "Não descritas no Tomo."),
+                    left + 18, top + 212, WIDTH - 36, 2, 10, 0xFFBFB39C);
         } else {
-            RpgCanon.Ability ability = abilities.get(abilityPage);
-            context.drawTextWithShadow(textRenderer, Text.literal(ability.name()),
-                    left + 18, top + 205, 0xFFF0E5CE);
-            drawWrapped(context, ability.description(), left + 18, top + 218, WIDTH - 36, 2, 11, 0xFFE5DDCC);
+            String description = subclass.description().isBlank()
+                    ? "Esta subclasse não possui descrição adicional no Tomo." : subclass.description();
+            drawWrapped(context, description, left + 18, top + 164, WIDTH - 36, 2, 11, 0xFFBFB39C);
+
+            List<RpgCanon.Ability> abilities = subclass.abilities();
+            int pageCount = Math.max(1, abilities.size());
+            abilityPage = Math.floorMod(abilityPage, pageCount);
+            context.drawTextWithShadow(textRenderer, Text.literal("HABILIDADE " + (abilityPage + 1) + "/" + pageCount),
+                    left + 18, top + 190, 0xFFFFD98E);
+            context.drawTextWithShadow(textRenderer, Text.literal("‹"), left + WIDTH - 76, top + 190, 0xFFFFD98E);
+            context.drawTextWithShadow(textRenderer, Text.literal("›"), left + WIDTH - 25, top + 190, 0xFFFFD98E);
+            if (abilities.isEmpty()) {
+                context.drawTextWithShadow(textRenderer, Text.literal("Nenhuma habilidade listada no Tomo."),
+                        left + 18, top + 205, 0xFFE5DDCC);
+            } else {
+                RpgCanon.Ability ability = abilities.get(abilityPage);
+                context.drawTextWithShadow(textRenderer, Text.literal(ability.name()),
+                        left + 18, top + 205, 0xFFF0E5CE);
+                drawWrapped(context, ability.description(), left + 18, top + 218, WIDTH - 36, 2, 11, 0xFFE5DDCC);
+            }
         }
 
         String vitality = race.cvr() == null ? "CVR não definido no Tomo · HP ainda não calculável"
@@ -178,6 +192,10 @@ public final class CharacterSheetScreen extends Screen {
             context.drawTextWithShadow(textRenderer, Text.literal(lines.get(i)), x, y + i * lineHeight, color);
     }
 
+    private String fallback(String value, String alternative) {
+        return value == null || value.isBlank() ? alternative : value;
+    }
+
     private void row(DrawContext context, String label, String value, int y) {
         context.drawTextWithShadow(textRenderer, Text.literal(label), left + 18, top + y, 0xFFBFB39C);
         context.drawTextWithShadow(textRenderer, Text.literal("‹"), left + 116, top + y, 0xFFFFD98E);
@@ -192,7 +210,8 @@ public final class CharacterSheetScreen extends Screen {
         int x = (int) mouseX - left;
         if (x < 0 || x > WIDTH || y < 0 || y > HEIGHT) return super.mouseClicked(mouseX, mouseY, button);
         if (y >= 68 && y <= 91) {
-            raceIndex = Math.floorMod(raceIndex + (x < 128 ? -1 : 1), races.size());
+            if (x >= WIDTH - 82) raceDetails = !raceDetails;
+            else raceIndex = Math.floorMod(raceIndex + (x < 128 ? -1 : 1), races.size());
             return true;
         }
         if (y >= 100 && y <= 123) {
