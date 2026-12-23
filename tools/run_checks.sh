@@ -119,6 +119,18 @@ assert atlas.is_file(), "atlas de ícones próprios ausente"
 header = atlas.read_bytes()[:24]
 assert header[:8] == bytes([137, 80, 78, 71, 13, 10, 26, 10]), "atlas de itens não é PNG"
 assert (int.from_bytes(header[16:20], "big"), int.from_bytes(header[20:24], "big")) == (224, 96), "atlas de itens fora da dimensão 224x96"
+# O caixote do mod precisa de uma textura própria; não pode herdar o barril vanilla.
+crate_texture = resources / "assets/verden_world/textures/block/wooden_crate.png"
+crate_model_path = resources / "assets/verden_world/models/block/wooden_crate.json"
+assert crate_texture.is_file(), "textura pixel-art própria do caixote ausente"
+crate_header = crate_texture.read_bytes()[:24]
+assert crate_header[:8] == bytes([137, 80, 78, 71, 13, 10, 26, 10]), "textura do caixote não é PNG"
+assert (int.from_bytes(crate_header[16:20], "big"), int.from_bytes(crate_header[20:24], "big")) == (16, 16), "textura do caixote deve ser 16x16"
+crate_model = json.loads(crate_model_path.read_text(encoding="utf-8"))
+assert crate_model["textures"]["all"] == "verden_world:block/wooden_crate", "caixote ainda usa textura externa"
+assert crate_model["textures"]["particle"] == "verden_world:block/wooden_crate", "partícula do caixote não usa textura própria"
+crate_item = json.loads((resources / "assets/verden_world/models/item/wooden_crate.json").read_text(encoding="utf-8"))
+assert crate_item["parent"] == "verden_world:block/wooden_crate", "item do caixote não reutiliza o modelo próprio"
 for item_id in item_ids:
     model = json.loads((resources / f"assets/verden_world/models/item/{item_id}.json").read_text(encoding="utf-8"))
     assert model["textures"]["layer0"] == "verden_world:item/verden_items", f"ícone próprio ausente: {item_id}"
