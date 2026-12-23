@@ -730,7 +730,7 @@ python3 - <<'PY'
 from pathlib import Path
 population = Path("src/main/java/io/github/lukvi/verdenworld/event/ResidentPopulationService.java").read_text(encoding="utf-8")
 start = population.index("private static void spawnNamedResidents")
-end = population.index("static boolean isSafeResidentGround", start)
+end = population.index("private static void spawnNagdaarPatrol", start)
 named = population[start:end]
 collision = named.index("if (!world.isSpaceEmpty(resident)) continue;")
 spawn = named.index("if (world.spawnEntity(resident))")
