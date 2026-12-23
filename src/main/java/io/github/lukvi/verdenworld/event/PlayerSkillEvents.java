@@ -1,6 +1,7 @@
 package io.github.lukvi.verdenworld.event;
 
 import io.github.lukvi.verdenworld.core.PlayerProgress;
+import io.github.lukvi.verdenworld.core.DailyCooldownPolicy;
 import io.github.lukvi.verdenworld.core.SkillProgress;
 import io.github.lukvi.verdenworld.core.VerdenCalendar;
 import io.github.lukvi.verdenworld.player.PlayerProgressState;
@@ -45,9 +46,9 @@ public final class PlayerSkillEvents {
                 String careKey = "animal-care:" + animal.getUuid();
                 if (!saved.isAbilityOnCooldown(player.getUuid(), careKey, serverWorld.getTime())) {
                     award(serverWorld, serverPlayer, PlayerProgress.Skill.ANIMAL_CARE, 3);
-                    long day = VerdenCalendar.atWorldTicks(serverWorld.getTime()).dayOfWorld();
                     saved.setAbilityCooldown(player.getUuid(), careKey,
-                            day * VerdenCalendar.TICKS_PER_DAY);
+                            DailyCooldownPolicy.untilNextDay(serverWorld.getTime(),
+                                    VerdenCalendar.TICKS_PER_DAY));
                 }
             } else if (entity instanceof VillagerEntity villager) {
                 long day = VerdenCalendar.atWorldTicks(serverWorld.getTime()).dayOfWorld();
