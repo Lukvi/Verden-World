@@ -46,7 +46,7 @@ public final class WildlifePopulationService {
 
         VerdenTerrain terrain = VerdenWorldMod.terrain();
         for (ServerPlayerEntity player : world.getPlayers()) {
-            if (countNearbyWildlife(world, player) >= MAX_WILDLIFE_NEAR_PLAYER) continue;
+            if (player.isSpectator() || countNearbyWildlife(world, player) >= MAX_WILDLIFE_NEAR_PLAYER) continue;
             Location settlement = terrain.nearestLocation(player.getBlockX(), player.getBlockZ());
             if (settlement != null && squaredDistance(settlement.x, settlement.z,
                     player.getBlockX(), player.getBlockZ()) < 52.0 * 52.0) continue;
