@@ -19,4 +19,4 @@ O núcleo não gera eventos automaticamente. Não foram adicionados festivais, c
 `COMMUNITY`, `TRADE`, `TRAVEL`, `DISCOVERY`, `WORLD_NOTICE` e `WEATHER` são categorias técnicas, não afirmações de que cada localidade pratica determinado costume.
 
 ## Limites desta entrega
-O calendário já é persistente e a página inicial do painel mostra os anúncios regionais. Ainda faltam a interface administrativa para criar anúncios, quadros físicos no mundo, propagação de rumores por viajantes e efeitos econômicos. Essas funções deverão ser integradas ao mesmo painel e aos serviços existentes, sem multiplicar comandos.
+O calendário já é persistente e a página inicial do painel mostra os anúncios regionais. Operadores já podem publicar avisos pela própria tela Início do painel; o servidor valida permissão, região, título, dia e duração. Ainda faltam quadros físicos no mundo, propagação de rumores por viajantes e efeitos econômicos. Essas funções deverão ser integradas ao mesmo painel e aos serviços existentes, sem multiplicar comandos.
