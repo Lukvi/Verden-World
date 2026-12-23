@@ -52,6 +52,11 @@ public final class VerdenResidentEntity extends VillagerEntity {
         return ResidentProfile.byId(getProfileId());
     }
 
+    public ResidentIdentity getIdentity() {
+        if (identity == null) identity = ResidentIdentity.generate(getUuid());
+        return identity;
+    }
+
     /**
      * Atualiza o destino da rotina sem interromper a navegação a cada consulta.
      * Retorna true somente quando o destino realmente mudou.
@@ -123,7 +128,11 @@ public final class VerdenResidentEntity extends VillagerEntity {
     public void writeCustomDataToNbt(NbtCompound nbt) {
         super.writeCustomDataToNbt(nbt);
         nbt.putString("verden_resident_profile", getProfileId());
-        nbt.putString("verden_routine_destination", routineDestination);\n        ResidentIdentity savedIdentity = getIdentity();\n        nbt.putString("verden_race", savedIdentity.race());\n        nbt.putString("verden_class", savedIdentity.characterClass());\n        nbt.putString("verden_subclass", savedIdentity.subclass());
+        nbt.putString("verden_routine_destination", routineDestination);
+        ResidentIdentity savedIdentity = getIdentity();
+        nbt.putString("verden_race", savedIdentity.race());
+        nbt.putString("verden_class", savedIdentity.characterClass());
+        nbt.putString("verden_subclass", savedIdentity.subclass());
     }
 
     @Override
