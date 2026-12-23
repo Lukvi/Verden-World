@@ -38,6 +38,7 @@ public final class VillaesChecks {
 
         long beds = whole.values().stream().filter(v -> v.matches("minecraft:(light_blue|yellow|brown)_bed\\[facing=south,part=foot,occupied=false\\]")).count();
         long chests = whole.values().stream().filter(v -> v.startsWith("minecraft:chest[")).count();
+        long cabinDoors = whole.values().stream().filter(v -> v.startsWith("minecraft:oak_door[")).count();
         long lanterns = whole.values().stream().filter("minecraft:lantern[hanging=true]"::equals).count();
         long smokers = whole.values().stream().filter(v -> v.startsWith("minecraft:smoker[")).count();
         long tables = whole.values().stream().filter("minecraft:crafting_table"::equals).count();
@@ -49,6 +50,7 @@ public final class VillaesChecks {
 
         check(beds >= 4, "as cabanas habitáveis recebem camas utilizáveis");
         check(chests >= 4, "as cabanas recebem espaço para pertences");
+        check(cabinDoors >= 12, "as seis cabanas recebem portas funcionais de dois blocos");
         check(lanterns >= 4, "os interiores recebem iluminação");
         check(smokers >= 1, "ao menos uma cabana possui área de preparo de alimentos");
         check(tables >= 2, "há bancadas de trabalho em diferentes cabanas");
