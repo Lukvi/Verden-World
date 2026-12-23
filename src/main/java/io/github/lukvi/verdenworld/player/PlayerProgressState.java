@@ -77,6 +77,10 @@ public final class PlayerProgressState extends PersistentState {
         return firstMeeting;
     }
 
+    public VillagerBond villagerBond(UUID playerId, UUID villagerId) {
+        return villagerBonds.getOrDefault(playerId, Map.of()).get(villagerId);
+    }
+
     public List<VillagerBond> closestVillagers(UUID playerId, int limit) {
         return villagerBonds.getOrDefault(playerId, Map.of()).values().stream()
                 .sorted(Comparator.comparingInt(VillagerBond::affinity).reversed()
