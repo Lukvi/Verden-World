@@ -1,6 +1,7 @@
 package io.github.lukvi.verdenworld;
 
 import io.github.lukvi.verdenworld.block.VerdenNoticeBoardBlock;
+import io.github.lukvi.verdenworld.compat.CompanionModService;
 import io.github.lukvi.verdenworld.core.Location;
 import io.github.lukvi.verdenworld.core.RpgCanon;
 import io.github.lukvi.verdenworld.core.VerdenTerrain;
@@ -279,6 +280,7 @@ public class VerdenWorldMod implements ModInitializer {
             world.setSpawnPos(new BlockPos(flerin.x, y, flerin.z), 0.0f);
             LOG.info("Spawn de Verden definido em Flerin ({}, {}, {})", flerin.x, y, flerin.z);
         });
+        CompanionModService.reportEnvironment();
         RpgCanon canon = rpgCanon();
         LOG.info("Tomo RPG carregado: {} raças, {} classes, {} subclasses (fonte {})",
                 canon.races().size(), canon.classes().size(), canon.subclassCount(), canon.sourceCommit());
