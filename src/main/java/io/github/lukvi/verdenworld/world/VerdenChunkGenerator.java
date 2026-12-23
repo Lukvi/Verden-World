@@ -41,6 +41,12 @@ public class VerdenChunkGenerator extends ChunkGenerator {
 
     private final Map<String, BlockState> states = new java.util.concurrent.ConcurrentHashMap<>();
     private final boolean markers = !"false".equals(System.getProperty("verden.markers", "true"));
+    // Scratch por thread: evita alocar 256 objetos Column a cada chunk e continua seguro em geração paralela.
+    private final ThreadLocal<Column[]> columnScratch = ThreadLocal.withInitial(() -> {
+        Column[] columns = new Column[16 * 16];
+        for (int i = 0; i < columns.length; i++) columns[i] = new Column();
+        return columns;
+    });
 
     public VerdenChunkGenerator(BiomeSource biomeSource) { super(biomeSource); }
 
@@ -62,12 +68,11 @@ public class VerdenChunkGenerator extends ChunkGenerator {
     public CompletableFuture<Chunk> populateNoise(Blender blender, NoiseConfig noiseConfig, StructureAccessor structureAccessor, Chunk chunk) {
         VerdenTerrain t = VerdenWorldMod.terrain();
         ChunkPos cp = chunk.getPos();
-        Column[] sampledColumns = new Column[16 * 16];
-        Column col = new Column();
+        Column[] sampledColumns = columnScratch.get();
         BlockPos.Mutable pos = new BlockPos.Mutable();
         for (int lx = 0; lx < 16; lx++) for (int lz = 0; lz < 16; lz++) {
             int x = cp.getStartX() + lx, z = cp.getStartZ() + lz;
-            Column sampled = new Column();
+            Column sampled = sampledColumns[lx * 16 + lz];
             t.sample(x, z, sampled);
             sampledColumns[lx * 16 + lz] = sampled;
             int top = Math.max(sampled.surface, sampled.hasWater() ? sampled.water : sampled.surface);
