@@ -50,15 +50,15 @@ public final class FlerinStructures {
         // Lóros: casas compactas e vielas próximas ao portão oeste.
         districtHouses(terrain, lorosX, lorosZ, 112, 150, 15, 0, minX, minZ, maxX, maxZ, out);
         // Khemi: bairro residencial mais espaçoso, com hospedarias e tavernas.
-        districtHouses(terrain, khemiX, khemiZ, 104, 74, 34, 1, minX, minZ, maxX, maxZ, out);
+        districtHouses(terrain, khemiX, khemiZ, 104, 74, 28, 1, minX, minZ, maxX, maxZ, out);
         hospitalityBuildings(terrain, khemiX, khemiZ, minX, minZ, maxX, maxZ, out);
         // Djar: núcleo religioso ao norte, com templo e torre reconhecível no horizonte.
-        districtHouses(terrain, djarX, djarZ, 112, 82, 38, 2, minX, minZ, maxX, maxZ, out);
+        districtHouses(terrain, djarX, djarZ, 112, 82, 30, 2, minX, minZ, maxX, maxZ, out);
         djarTemple(terrain, djarX - 8, djarZ - 8, minX, minZ, maxX, maxZ, out);
         djarSquare(terrain, djarX - 8, djarZ - 8, minX, minZ, maxX, maxZ, out);
         decaistChurch(terrain, djarX + 70, djarZ + 15, minX, minZ, maxX, maxZ, out);
         // Akhen: setor comercial a leste, mais aberto e preenchido por bancas e lojas.
-        districtHouses(terrain, akhenX, akhenZ, 112, 98, 30, 3, minX, minZ, maxX, maxZ, out);
+        districtHouses(terrain, akhenX, akhenZ, 112, 98, 26, 3, minX, minZ, maxX, maxZ, out);
         marketStalls(terrain, akhenX, akhenZ, minX, minZ, maxX, maxZ, out);
 
 
