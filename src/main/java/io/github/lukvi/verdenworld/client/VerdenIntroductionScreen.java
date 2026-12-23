@@ -30,10 +30,14 @@ public final class VerdenIntroductionScreen extends Screen {
         age++;
     }
 
+    /** Deixa o mundo Minecraft continuar visível atrás do diálogo durante o encontro 3D. */
+    @Override public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) {
+        // As cenas da cidade ainda usam a composição 2D; o salão é renderizado pelo mundo 3D real.
+    }
+
     @Override public void render(DrawContext context, int mouseX, int mouseY, float delta) {
         float t = age + delta;
         if (stage <= 1) renderCity(context, t);
-        else renderHall(context, t);
         if (age < 18) {
             int alpha = Math.max(0, 210 - age * 12);
             int tint = stage <= 1 ? 0x00000000 : 0x00FFFFFF;
