@@ -8,6 +8,7 @@ import io.github.lukvi.verdenworld.core.Location;
 import io.github.lukvi.verdenworld.core.PlayerProgress;
 import io.github.lukvi.verdenworld.core.VerdenCalendar;
 import io.github.lukvi.verdenworld.core.VerdenTerrain;
+import io.github.lukvi.verdenworld.core.WorldEvent;
 import io.github.lukvi.verdenworld.event.CommunityRequestService;
 import io.github.lukvi.verdenworld.network.VerdenPanelPayload;
 import io.github.lukvi.verdenworld.player.PlayerProgressState;
@@ -77,6 +78,16 @@ public final class VerdenCommands {
             var bond = bonds.get(i);
             String safeName = bond.name().replace(';', ' ').replace('|', ' ').replace('~', ' ');
             data.append(safeName).append('~').append(bond.affinity());
+        }
+        data.append(';');
+        var localEvents = saved.worldEvents().upcomingFrom(date.dayOfWorld(), nearest.region, 3);
+        for (int i = 0; i < localEvents.size(); i++) {
+            if (i > 0) data.append('|');
+            WorldEvent event = localEvents.get(i);
+            String safeTitle = event.title().replace(';', ' ').replace('|', ' ').replace('~', ' ');
+            data.append(safeTitle).append('~').append(event.startDay()).append('~')
+                    .append(event.durationDays()).append('~')
+                    .append(event.phaseOn(date.dayOfWorld()) == WorldEvent.Phase.ACTIVE ? 'A' : 'F');
         }
         ServerPlayNetworking.send(player, new VerdenPanelPayload(data.toString()));
     }
