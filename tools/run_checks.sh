@@ -219,6 +219,13 @@ assert "DefaultSkinHelper" not in renderer_source and "PlayerEntityModel" not in
 resident_model_source = Path("src/main/java/io/github/lukvi/verdenworld/client/VerdenResidentModel.java").read_text(encoding="utf-8")
 assert "extends EntityModel<VerdenResidentEntity>" in resident_model_source and "ModelPartBuilder" in resident_model_source, "modelo cúbico próprio de residentes ausente"
 
+# O endereço residencial de cada morador precisa permanecer vinculado à dimensão onde foi descoberto.
+resident_entity_source = Path("src/main/java/io/github/lukvi/verdenworld/entity/VerdenResidentEntity.java").read_text(encoding="utf-8")
+assert 'nbt.putString("verden_home_dimension", homeAnchorDimension)' in resident_entity_source, "dimensão do endereço residencial não é persistida"
+assert 'nbt.contains("verden_home_dimension")' in resident_entity_source, "leitura da dimensão residencial ausente"
+assert "getHomeAnchor();" in resident_entity_source, "validação dimensional do endereço residencial ausente"
+assert "homeAnchorDimension = getWorld().getRegistryKey().getValue().toString()" in resident_entity_source, "novo endereço não registra sua dimensão"
+
 # O licantropo usa geometria e textura próprias, não o lobo vanilla como aparência final.
 lycan_skin = resources / "assets/verden_world/textures/entity/lycanthrope.png"
 assert lycan_skin.is_file(), "textura pixel-art do licantropo ausente"
