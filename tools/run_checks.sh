@@ -710,6 +710,22 @@ assert position < collision < spawn, "a hitbox completa do viajante deve ser val
 assert "if (!world.getBlockState(feet).isAir() || !world.getBlockState(head).isAir()) continue;" in road, "a validação de espaço vertical deve ser preservada"
 PY
 
+# Falha ao inserir um viajante deve liberar a próxima posição candidata.
+python3 - <<'PY'
+from pathlib import Path
+road = Path("src/main/java/io/github/lukvi/verdenworld/event/RoadEncounterService.java").read_text(encoding="utf-8")
+start = road.index("private static void spawnTraveler")
+end = road.index("private static boolean allChunksLoaded", start)
+spawn = road[start:end]
+failed = spawn.index("if (!world.spawnEntity(traveler))")
+discard = spawn.index("traveler.discard();", failed)
+retry = spawn.index("continue;", discard)
+success = spawn.index("boolean campBuilt = buildSmallRoadsideCamp", retry)
+finish = spawn.index("return;", success)
+assert failed < discard < retry < success < finish, "falha de spawn deve descartar a entidade e tentar outro ponto"
+assert "return;\n        }" not in spawn, "não pode haver retorno incondicional após falha de spawn"
+PY
+
 # Acampamentos de estrada não podem forçar o carregamento de chunks vizinhos.
 python3 - <<'PY'
 from pathlib import Path
@@ -740,13 +756,7 @@ PY
 
 
 # Immersive Furniture fornece poses de assento configuradas nos próprios móveis.
-python3 - <<'# A montagem deve respeitar ocupação e limpar a entidade se o residente não conseguir montar.
-assert 'sittingEntityClass.isInstance(entity) && entity.hasPassengers()' in compat, "assentos ocupados devem ser ignorados"
-assert 'if (!world.spawnEntity(seat)) continue;' in compat, "entidade de assento precisa ser criada antes da montagem"
-assert 'if (resident.startRiding(seat, true)) return true;' in compat, "residente deve montar na entidade oficial"
-assert 'seat.discard();' in compat, "assento órfão deve ser removido se a montagem falhar"
-assert 'catch (ReflectiveOperationException | RuntimeException | LinkageError exception)' in compat, "falha de API parceira não pode derrubar o ciclo"
-PY'
+python3 - <<'PY'
 from pathlib import Path
 compat = Path("src/main/java/io/github/lukvi/verdenworld/compat/ImmersiveFurnitureSeatCompat.java").read_text(encoding="utf-8")
 resident = Path("src/main/java/io/github/lukvi/verdenworld/entity/VerdenResidentEntity.java").read_text(encoding="utf-8")
@@ -762,10 +772,15 @@ for required in (
     'resident.startRiding(seat, true)',
     'resident.stopRiding()'
 ):
-    assert required in compat, f"integração Immersive Furniture incompleta: {required}"
+    assert required in compat, f"integration Immersive Furniture incompleta: {required}"
 assert 'ImmersiveFurnitureSeatCompat.trySit(this)' in resident, "rotinas não tentam usar móveis Immersive Furniture"
 assert resident.count('ImmersiveFurnitureSeatCompat.standUp(this)') >= 2, "residentes precisam liberar o assento ao trocar de destino e atividade"
 assert 'ImmersiveFurnitureSeatCompat.isSeated(this)' in resident, "rotinas não reconhecem residentes sentados no Immersive Furniture"
+assert 'sittingEntityClass.isInstance(entity) && entity.hasPassengers()' in compat, "assentos ocupados devem ser ignorados"
+assert 'if (!world.spawnEntity(seat)) continue;' in compat, "entidade de assento precisa ser criada antes da montagem"
+assert 'if (resident.startRiding(seat, true)) return true;' in compat, "residente deve montar na entidade oficial"
+assert 'seat.discard();' in compat, "assento órfão deve ser removido se a montagem falhar"
+assert 'catch (ReflectiveOperationException | RuntimeException | LinkageError exception)' in compat, "falha de API parceira não pode derrubar o ciclo"
 PY
 
 # Patrulhas e habitantes ambientais também validam a hitbox completa.
