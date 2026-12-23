@@ -6,6 +6,8 @@ package io.github.lukvi.verdenworld.core;
  */
 public final class LocationDiscoveryPolicy {
     public static final int MIN_DISCOVERY_RADIUS = 96;
+    public static final int EXPERIENCE_PER_AREA = 3;
+    public static final int EXPERIENCE_PER_LOCATION = 10;
     private static final int MAX_ID_LENGTH = 64;
 
     private LocationDiscoveryPolicy() { }
@@ -27,6 +29,12 @@ public final class LocationDiscoveryPolicy {
         if (!isDiscoverable(location)) return 0;
         return Math.max(MIN_DISCOVERY_RADIUS,
                 location.flatRadius + Math.max(24, location.flatBlend / 4));
+    }
+
+    /** Soma a recompensa da área e das localidades descobertas no mesmo ciclo. */
+    public static int totalExperience(boolean newArea, int newLocations) {
+        if (newLocations < 0) throw new IllegalArgumentException("newLocations must not be negative");
+        return (newArea ? EXPERIENCE_PER_AREA : 0) + newLocations * EXPERIENCE_PER_LOCATION;
     }
 
     public static boolean isWithinDiscoveryRange(Location location, int blockX, int blockZ) {
