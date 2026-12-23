@@ -14,7 +14,7 @@ public final class VerdenNoticeBoardBlock extends Block {
     public VerdenNoticeBoardBlock(Settings settings) { super(settings); }
 
     @Override
-    protected ActionResult onUse(BlockState state, World world, net.minecraft.util.math.BlockPos pos,
+    public ActionResult onUse(BlockState state, World world, net.minecraft.util.math.BlockPos pos,
                                  PlayerEntity player, BlockHitResult hit) {
         if (world.isClient) return ActionResult.SUCCESS;
         if (player instanceof ServerPlayerEntity serverPlayer) {
