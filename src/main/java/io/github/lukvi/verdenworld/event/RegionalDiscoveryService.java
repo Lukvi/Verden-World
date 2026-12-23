@@ -3,6 +3,7 @@ package io.github.lukvi.verdenworld.event;
 import io.github.lukvi.verdenworld.VerdenWorldMod;
 import io.github.lukvi.verdenworld.core.Location;
 import io.github.lukvi.verdenworld.player.PlayerProgressState;
+import io.github.lukvi.verdenworld.world.VerdenChunkGenerator;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -81,7 +82,8 @@ public final class RegionalDiscoveryService {
     private RegionalDiscoveryService() { }
 
     public static void discoverNearby(ServerWorld world, ServerPlayerEntity player) {
-        if (player == null || player.isCreative() || player.isSpectator() || !player.isAlive()) return;
+        if (player == null || player.isCreative() || player.isSpectator() || !player.isAlive()
+                || !(world.getChunkManager().getChunkGenerator() instanceof VerdenChunkGenerator)) return;
         PlayerProgressState progress = PlayerProgressState.get(world);
         for (Site site : SITES) {
             Location location = VerdenWorldMod.terrain().byId.get(site.id());
