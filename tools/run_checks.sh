@@ -560,8 +560,9 @@ compat = Path("src/main/java/io/github/lukvi/verdenworld/compat/AnotherFurniture
 resident = Path("src/main/java/io/github/lukvi/verdenworld/entity/VerdenResidentEntity.java").read_text(encoding="utf-8")
 build = Path("build.gradle").read_text(encoding="utf-8")
 assert 'isModLoaded(MOD_ID)' in compat, "integração deve ser opcional"
-assert 'mapClassName("named", SEAT_ENTITY_NAME)' in compat, "classe do mod parceiro deve respeitar remapeamento Fabric"
-assert 'mapClassName("named", SEAT_BLOCK_NAME)' in compat, "bloco do mod parceiro deve respeitar remapeamento Fabric"
+assert 'Class.forName(SEAT_ENTITY_NAME)' in compat, "entidade pública do mod parceiro deve ser resolvida sem namespace Minecraft inventado"
+assert 'Class.forName(SEAT_BLOCK_NAME)' in compat, "bloco público do mod parceiro deve ser resolvido sem namespace Minecraft inventado"
+assert 'getConstructor(World.class, BlockPos.class)' in compat, "parâmetros Minecraft devem usar os tipos do runtime Fabric"
 assert 'getConstructor(World.class, BlockPos.class)' in compat, "construtor do assento deve corresponder à API 1.21.1"
 assert 'isChunkLoaded(cursor.getX() >> 4, cursor.getZ() >> 4)' in compat, "busca não pode carregar chunks"
 assert compat.index('isChunkLoaded(cursor.getX() >> 4, cursor.getZ() >> 4)') < compat.index('world.getBlockState(seatPos)'), "chunk deve ser validado antes de ler o bloco"
