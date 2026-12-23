@@ -1,0 +1,146 @@
+package io.github.lukvi.verdenworld.event;
+
+import io.github.lukvi.verdenworld.VerdenWorldMod;
+import io.github.lukvi.verdenworld.core.Location;
+import io.github.lukvi.verdenworld.core.MarketConsignmentPolicy;
+import io.github.lukvi.verdenworld.core.MarketQuote;
+import io.github.lukvi.verdenworld.core.MarketVendorCatalog;
+import io.github.lukvi.verdenworld.core.RegionalMarket;
+import io.github.lukvi.verdenworld.core.VerdenCalendar;
+import io.github.lukvi.verdenworld.player.PlayerProgressState;
+import io.github.lukvi.verdenworld.world.VerdenChunkGenerator;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.inventory.Inventory;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.BlockPos.Mutable;
+import net.minecraft.world.World;
+
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+/**
+ * Consignação física de produtos fabricados: itens depositados em baús/barris
+ * junto às bancas são removidos do inventário e convertidos em estoque regional.
+ * É uma adaptação de gameplay, não uma afirmação de logística canônica.
+ */
+public final class MarketConsignmentService {
+    private record Product(String itemId, Item item) { }
+    private record StorageAt(BlockPos position, Inventory inventory) { }
+
+    // Saídas correspondentes às oficinas de Amália, Tomás e Ivo.
+    private static final List<Product> PRODUCTS = List.of(
+            new Product("minecraft:bread", Items.BREAD),
+            new Product("minecraft:bone_meal", Items.BONE_MEAL),
+            new Product("minecraft:oak_planks", Items.OAK_PLANKS)
+    );
+
+    private MarketConsignmentService() { }
+
+    public static void register() {
+        ServerTickEvents.END_WORLD_TICK.register(MarketConsignmentService::tick);
+    }
+
+    private static void tick(ServerWorld world) {
+        if (world.getRegistryKey() != World.OVERWORLD
+                || Math.floorMod(world.getTime(), 200L) != 0L
+                || !(world.getChunkManager().getChunkGenerator() instanceof VerdenChunkGenerator)) return;
+
+        long day = VerdenCalendar.atWorldTicks(world.getTime()).dayOfWorld();
+        PlayerProgressState state = PlayerProgressState.get(world);
+        Set<BlockPos> processedStorage = new HashSet<>();
+
+        for (MarketVendorCatalog.Stall stall : MarketVendorCatalog.stalls()) {
+            Location location = VerdenWorldMod.terrain().byId.get(stall.locationId());
+            if (location == null || location.pending) continue;
+            int x = location.x + stall.xOffset();
+            int z = location.z + stall.zOffset();
+            if (!world.getChunkManager().isChunkLoaded(x >> 4, z >> 4)) continue;
+
+            StorageAt storage = findStorage(world, new BlockPos(x, world.getTopY(
+                    net.minecraft.world.Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z), z));
+            if (storage == null || !processedStorage.add(storage.position())) continue;
+
+            String region = location.region;
+            List<MarketQuote> quotes = RegionalMarket.snapshot(region, day,
+                    state.worldEvents().activeOn(day, region.toLowerCase(java.util.Locale.ROOT)));
+            boolean changed = false;
+            for (Product product : PRODUCTS) {
+                MarketQuote quote = quotes.stream()
+                        .filter(candidate -> candidate.itemId().equals(product.itemId()))
+                        .findFirst().orElse(null);
+                if (quote == null) continue;
+
+                int available = count(storage.inventory(), product.item());
+                int current = state.marketStock(region, product.itemId(), day, quote.stock());
+                int transfer = MarketConsignmentPolicy.transferCount(
+                        available, current, MarketStockPolicyLimit.MAX_STOCK);
+                if (transfer <= 0) continue;
+
+                // A execução ocorre no tick do servidor: removemos os itens antes
+                // de creditar o mesmo número ao estoque, sem manter cópia física.
+                remove(storage.inventory(), product.item(), transfer);
+                state.adjustMarketStock(region, product.itemId(), day, quote.stock(), transfer);
+                changed = true;
+            }
+            if (changed) storage.inventory().markDirty();
+        }
+    }
+
+    private static StorageAt findStorage(ServerWorld world, BlockPos stall) {
+        StorageAt best = null;
+        double bestDistance = Double.MAX_VALUE;
+        Mutable cursor = new Mutable();
+        for (int dx = -4; dx <= 4; dx++) for (int dy = -2; dy <= 2; dy++)
+            for (int dz = -4; dz <= 4; dz++) {
+                cursor.set(stall.getX() + dx, stall.getY() + dy, stall.getZ() + dz);
+                if (!world.getChunkManager().isChunkLoaded(cursor.getX() >> 4, cursor.getZ() >> 4)) continue;
+                var block = world.getBlockState(cursor);
+                if (!block.isOf(Blocks.CHEST) && !block.isOf(Blocks.BARREL)) continue;
+                BlockEntity entity = world.getBlockEntity(cursor);
+                if (!(entity instanceof Inventory inventory) || !containsConsignableProduct(inventory)) continue;
+                double distance = cursor.getSquaredDistance(stall);
+                if (distance < bestDistance) {
+                    bestDistance = distance;
+                    best = new StorageAt(cursor.toImmutable(), inventory);
+                }
+            }
+        return best;
+    }
+
+    private static boolean containsConsignableProduct(Inventory inventory) {
+        for (Product product : PRODUCTS) if (count(inventory, product.item()) > 0) return true;
+        return false;
+    }
+
+    private static int count(Inventory inventory, Item item) {
+        int total = 0;
+        for (int slot = 0; slot < inventory.size(); slot++) {
+            ItemStack stack = inventory.getStack(slot);
+            if (stack.isOf(item)) total += stack.getCount();
+        }
+        return total;
+    }
+
+    private static void remove(Inventory inventory, Item item, int amount) {
+        int remaining = amount;
+        for (int slot = 0; slot < inventory.size() && remaining > 0; slot++) {
+            ItemStack stack = inventory.getStack(slot);
+            if (!stack.isOf(item)) continue;
+            int removed = Math.min(remaining, stack.getCount());
+            stack.decrement(removed);
+            if (stack.isEmpty()) inventory.setStack(slot, ItemStack.EMPTY);
+            remaining -= removed;
+        }
+    }
+
+    private static final class MarketStockPolicyLimit {
+        private static final int MAX_STOCK = 100_000;
+    }
+}
