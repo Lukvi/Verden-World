@@ -35,7 +35,8 @@ O item **Grimório de Verden** já pode ser fabricado com livro, fragmento de am
 - As habilidades ainda precisam ser equipadas em um dos quatro espaços para serem usadas.
 - A receita é uma adaptação de crafting do Minecraft, não uma receita canônica dos livros.
 - O estudo por páginas consumíveis já existe para Raio de Luz e Bola de Fogo. Cada página tem ícone próprio e só é consumida após a validação no servidor. A distribuição em baús, estruturas e recompensas ainda será configurada.
-- O Grimório possui um **Caderno de Descobertas** persistente: registra as habilidades assimiladas e identifica se vieram de uma página ou do estudo convencional. O registro acompanha o jogador entre sessões.
+- O Grimório possui um **Caderno de Descobertas** persistente: registra habilidades assimiladas e identifica se vieram de uma página ou do estudo convencional. Também cataloga relíquias lidas, separando descobertas históricas do aprendizado mágico. Os registros acompanham o jogador entre sessões.
+- As duas tabuletas de Casthiel já possuem itens de relíquia que podem ser lidos para catalogação. A primeira representa o registro inicial da caminhada de Casthiel pelo mundo; a segunda é a continuação dessa narrativa, com povos de terras antigas. Os itens estão no grupo criativo para teste; locais de descoberta e texto interpretativo adicional ainda não foram definidos.
 - Categorias de domínio e economia de Mønters continuam como próximas etapas.
 
 ## Criação de personagem e ficha

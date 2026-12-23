@@ -13,6 +13,7 @@ import io.github.lukvi.verdenworld.item.VerdenCalendarItem;
 import io.github.lukvi.verdenworld.item.VerdenMapItem;
 import io.github.lukvi.verdenworld.item.GrimoireItem;
 import io.github.lukvi.verdenworld.item.KnowledgePageItem;
+import io.github.lukvi.verdenworld.item.LoreRecordItem;
 import io.github.lukvi.verdenworld.entity.VerdenCargoCartEntity;
 import io.github.lukvi.verdenworld.item.CargoCartItem;
 import io.github.lukvi.verdenworld.network.VerdenPanelPayload;
@@ -63,6 +64,10 @@ public class VerdenWorldMod implements ModInitializer {
             "feiticeiro.feiticeiro_evocador.raio_de_luz", new Item.Settings().maxCount(16));
     public static final Item PAGE_FIREBALL = new KnowledgePageItem(
             "mago.mago_vulcanico.bola_de_fogo", new Item.Settings().maxCount(16));
+    public static final Item CASHTIEL_TABLET_FIRST = new LoreRecordItem(
+            "casthiel_tablet_first", new Item.Settings().maxCount(1));
+    public static final Item CASHTIEL_TABLET_SECOND = new LoreRecordItem(
+            "casthiel_tablet_second", new Item.Settings().maxCount(1));
     public static final Item CARGO_CART = new CargoCartItem(new Item.Settings().maxCount(1));
     public static final ItemGroup VERDEN_GROUP = FabricItemGroup.builder()
             .displayName(Text.translatable("itemGroup.verden_world.verden"))
@@ -72,6 +77,8 @@ public class VerdenWorldMod implements ModInitializer {
                 entries.add(GRIMOIRE);
                 entries.add(PAGE_LIGHT_RAY);
                 entries.add(PAGE_FIREBALL);
+                entries.add(CASHTIEL_TABLET_FIRST);
+                entries.add(CASHTIEL_TABLET_SECOND);
                 entries.add(CALENDAR);
                 entries.add(CARGO_CART);
             }).build();
@@ -110,6 +117,8 @@ public class VerdenWorldMod implements ModInitializer {
         Registry.register(Registries.ITEM, id("grimoire"), GRIMOIRE);
         Registry.register(Registries.ITEM, id("knowledge_page_light_ray"), PAGE_LIGHT_RAY);
         Registry.register(Registries.ITEM, id("knowledge_page_fireball"), PAGE_FIREBALL);
+        Registry.register(Registries.ITEM, id("casthiel_tablet_first"), CASHTIEL_TABLET_FIRST);
+        Registry.register(Registries.ITEM, id("casthiel_tablet_second"), CASHTIEL_TABLET_SECOND);
         Registry.register(Registries.ITEM_GROUP, id("verden"), VERDEN_GROUP);
         Registry.register(Registries.ITEM, id("cargo_cart"), CARGO_CART);
         Registry.register(Registries.ENTITY_TYPE, id("cargo_cart"), CARGO_CART_ENTITY);
