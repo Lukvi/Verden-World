@@ -656,15 +656,24 @@ assert 'HandcraftedSeatCompat.standUp(this)' in resident, "mudança de destino n
 assert 'handcrafted' not in build, "integração não pode exigir API de compilação do Handcrafted"
 PY
 
-# A abertura precisa renderizar a cidade moderna antes do diálogo; o salão mantém o mundo 3D.
+# A introdução deve expor os cenários 3D construídos no mundo, sem cobri-los com arte 2D.
 python3 - <<'PY'
 from pathlib import Path
 screen = Path("src/main/java/io/github/lukvi/verdenworld/client/VerdenIntroductionScreen.java").read_text(encoding="utf-8")
 render_start = screen.index("@Override public void render(DrawContext context")
 render_end = screen.index("private void drawCinematicBars", render_start)
 render = screen[render_start:render_end]
-assert "if (stage <= 1) renderCity(context, t);" in render, "cena urbana da introdução não está sendo renderizada"
-assert render.index("renderCity(context, t);") < render.index("renderDialogue(context"), "cidade deve aparecer atrás do diálogo"
+assert "renderCity(context, t)" not in render, "composição 2D ainda cobre o cenário urbano 3D"
+assert "private void renderCity(" not in screen, "renderer 2D obsoleto da cidade deve ser removido"
+assert "private void renderHall(" not in screen, "renderer 2D obsoleto do salão deve ser removido"
+assert "if (stage <= 1) drawCinematicBars(context);" in render, "moldura cinematográfica da rua foi removida"
+assert "renderDialogue(context, mouseX, mouseY);" in render, "diálogo deve permanecer sobre o mundo 3D"
+
+city = Path("src/main/java/io/github/lukvi/verdenworld/event/IntroductionCitySceneBuilder.java").read_text(encoding="utf-8")
+assert "buildStreet(world, base, stage);" in city, "o cenário 3D urbano não é preparado no servidor"
+assert "buildCar(w,b,stage == 0 ? -12 : 16);" in city, "o veículo 3D não acompanha os estágios da rua"
+camera = Path("src/main/java/io/github/lukvi/verdenworld/event/IntroductionCameraDirector.java").read_text(encoding="utf-8")
+assert "IntroductionCitySceneBuilder.base(player)" in camera, "a câmera não está ancorada no cenário urbano 3D"
 
 resident = Path("src/main/java/io/github/lukvi/verdenworld/entity/VerdenResidentEntity.java").read_text(encoding="utf-8")
 start = resident.index("public void performRoutineActivity")
