@@ -12,23 +12,25 @@ public final class Trees {
     public interface Sink { void set(int x, int y, int z, String blockId); }
 
     private static final int CELL = 4, REACH = 3;
-    private enum Kind { OAK, BIRCH, DARK_OAK, SPRUCE, JUNGLE }
+    private enum Kind { OAK, BIRCH, DARK_OAK, SPRUCE, JUNGLE, MANGROVE }
 
-    private static double density(int biomeClass) {
+    private static double density(int biomeClass, int surface) {
         switch (biomeClass) {
-            case VerdenTerrain.FOREST_BROTTUS: return 0.30;
-            case VerdenTerrain.FOREST_MORKE: return 0.55;
-            case VerdenTerrain.FOREST_GRON: return 0.40;
-            case VerdenTerrain.FOREST_KARTOFFEL: return 0.32;
-            case VerdenTerrain.FOREST_VERLAAF: return 0.28;
-            case VerdenTerrain.SWAMP: return 0.07;
-            case VerdenTerrain.JUNGLE: return 0.50;
-            case VerdenTerrain.SPARSE_JUNGLE: return 0.14;
-            case VerdenTerrain.TAIGA: return 0.22;
-            case VerdenTerrain.SNOW_TAIGA: return 0.20;
-            case VerdenTerrain.PLAINS: return 0.004;
-            case VerdenTerrain.MEADOW: return 0.006;
-            case VerdenTerrain.SNOW_PLAINS: return 0.003;
+            case VerdenTerrain.FOREST_BROTTUS: return 0.44;
+            case VerdenTerrain.FOREST_MORKE: return 0.68;
+            case VerdenTerrain.FOREST_GRON: return 0.52;
+            case VerdenTerrain.FOREST_KARTOFFEL: return 0.42;
+            case VerdenTerrain.FOREST_VERLAAF: return 0.42;
+            case VerdenTerrain.SWAMP: return 0.20;
+            case VerdenTerrain.MANGROVE: return 0.42;
+            case VerdenTerrain.JUNGLE: return 0.64;
+            case VerdenTerrain.SPARSE_JUNGLE: return 0.24;
+            case VerdenTerrain.TAIGA: return 0.32;
+            case VerdenTerrain.SNOW_TAIGA: return 0.30;
+            case VerdenTerrain.PLAINS: return 0.008;
+            case VerdenTerrain.MEADOW: return 0.012;
+            case VerdenTerrain.SNOW_PLAINS: return 0.008;
+            case VerdenTerrain.MOUNTAIN: return surface < 150 ? 0.12 : surface < 185 ? 0.035 : 0;
             default: return 0;
         }
     }
@@ -37,6 +39,7 @@ public final class Trees {
         switch (biomeClass) {
             case VerdenTerrain.FOREST_MORKE: return Kind.DARK_OAK;
             case VerdenTerrain.FOREST_GRON: case VerdenTerrain.FOREST_VERLAAF: return Kind.BIRCH;
+            case VerdenTerrain.MANGROVE: return Kind.MANGROVE;
             case VerdenTerrain.FOREST_KARTOFFEL: case VerdenTerrain.TAIGA: case VerdenTerrain.SNOW_TAIGA: case VerdenTerrain.SNOW_PLAINS: return Kind.SPRUCE;
             case VerdenTerrain.JUNGLE: case VerdenTerrain.SPARSE_JUNGLE: return Kind.JUNGLE;
             default: return Kind.OAK;
@@ -59,7 +62,7 @@ public final class Trees {
             int x = cx * CELL + (int) ((h >>> 8) & 3), z = cz * CELL + (int) ((h >>> 12) & 3);
             if (x < minX - REACH || x > maxX + REACH || z < minZ - REACH || z > maxZ + REACH) continue;
             t.sample(x, z, c);
-            double d = density(c.biomeClass);
+            double d = density(c.biomeClass, c.surface);
             if (d <= 0 || ((h >>> 20) & 0xFFFF) / 65536.0 >= d) continue;
             if (c.sea || c.river || c.lake || c.beach || c.hasWater() || c.flat > 0.02 || !"minecraft:grass_block".equals(c.topBlock)) continue;
             grow(kind(c.biomeClass), x, c.surface + 1, z, mix(cx, cz, 2), minX, minZ, maxX, maxZ, out);
@@ -79,6 +82,7 @@ public final class Trees {
             case DARK_OAK: log = "minecraft:dark_oak_log"; leaf = "minecraft:dark_oak_leaves"; h = 5 + rv % 3; break;
             case SPRUCE: log = "minecraft:spruce_log"; leaf = "minecraft:spruce_leaves"; h = 7 + rv % 5; break;
             case JUNGLE: log = "minecraft:jungle_log"; leaf = "minecraft:jungle_leaves"; h = 8 + rv % 7; break;
+            case MANGROVE: log = "minecraft:mangrove_log"; leaf = "minecraft:mangrove_leaves"; h = 6 + rv % 4; break;
             default: log = "minecraft:oak_log"; leaf = "minecraft:oak_leaves"; h = 4 + rv % 3; break;
         }
         for (int dy = 0; dy < h; dy++) put(o, x, y + dy, z, log, minX, minZ, maxX, maxZ);
@@ -95,6 +99,15 @@ public final class Trees {
             disc(o, x, y + h - 2, z, 3, true, leaf, minX, minZ, maxX, maxZ);
             disc(o, x, y + h - 1, z, 2, false, leaf, minX, minZ, maxX, maxZ);
             disc(o, x, y + h, z, 1, true, leaf, minX, minZ, maxX, maxZ);
+        } else if (k == Kind.MANGROVE) {
+            disc(o, x, y + h - 2, z, 3, true, leaf, minX, minZ, maxX, maxZ);
+            disc(o, x, y + h - 1, z, 3, true, leaf, minX, minZ, maxX, maxZ);
+            disc(o, x, y + h, z, 2, false, leaf, minX, minZ, maxX, maxZ);
+            // Raízes aéreas características do manguezal.
+            for (int side = -1; side <= 1; side += 2) for (int drop = 1; drop <= 3; drop++) {
+                put(o, x + side * 2, y + Math.max(0, 3 - drop), z, "minecraft:mangrove_roots", minX, minZ, maxX, maxZ);
+                put(o, x, y + Math.max(0, 3 - drop), z + side * 2, "minecraft:mangrove_roots", minX, minZ, maxX, maxZ);
+            }
         } else if (k == Kind.JUNGLE) {
             disc(o, x, y + h - 2, z, 3, true, leaf, minX, minZ, maxX, maxZ);
             disc(o, x, y + h - 1, z, 3, true, leaf, minX, minZ, maxX, maxZ);
