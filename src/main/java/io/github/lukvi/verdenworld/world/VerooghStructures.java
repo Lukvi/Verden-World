@@ -229,14 +229,42 @@ public final class VerooghStructures {
             int sx = cx + i * 12;
             for (int dx = -5; dx <= 5; dx++) for (int dz = -4; dz <= 4; dz++) {
                 put(out, sx + dx, base + 1, cz + dz, "minecraft:oak_planks", minX, minZ, maxX, maxZ);
-                put(out, sx + dx, base + 5, cz + dz,
-                        i % 2 == 0 ? "minecraft:purple_wool" : "minecraft:white_wool",
-                        minX, minZ, maxX, maxZ);
+                String canopy = Math.floorMod(dx + i, 2) == 0 ? "minecraft:purple_wool" : "minecraft:white_wool";
+                put(out, sx + dx, base + 5, cz + dz, canopy, minX, minZ, maxX, maxZ);
             }
             for (int x : new int[]{sx - 5, sx + 5})
                 for (int z : new int[]{cz - 4, cz + 4})
                     for (int y = 1; y <= 4; y++)
                         put(out, x, base + y, z, "minecraft:spruce_fence", minX, minZ, maxX, maxZ);
+
+            // Balcão frontal e mercadorias distintas: comida, provisões, livros
+            // e curiosidades mágicas, sem fixar um catálogo canônico de cada banca.
+            for (int dx = -4; dx <= 4; dx++)
+                put(out, sx + dx, base + 2, cz + 3, "minecraft:barrel", minX, minZ, maxX, maxZ);
+            switch (Math.floorMod(i, 5)) {
+                case 0 -> {
+                    put(out, sx - 2, base + 2, cz + 1, "minecraft:hay_block", minX, minZ, maxX, maxZ);
+                    put(out, sx + 2, base + 2, cz + 1, "minecraft:composter", minX, minZ, maxX, maxZ);
+                }
+                case 1 -> {
+                    put(out, sx - 2, base + 2, cz + 1, "minecraft:bookshelf", minX, minZ, maxX, maxZ);
+                    put(out, sx + 2, base + 2, cz + 1, "minecraft:lectern", minX, minZ, maxX, maxZ);
+                }
+                case 2 -> {
+                    put(out, sx - 2, base + 2, cz + 1, "minecraft:amethyst_block", minX, minZ, maxX, maxZ);
+                    put(out, sx + 2, base + 2, cz + 1, "minecraft:enchanting_table", minX, minZ, maxX, maxZ);
+                }
+                case 3 -> {
+                    put(out, sx - 2, base + 2, cz + 1, "minecraft:smoker", minX, minZ, maxX, maxZ);
+                    put(out, sx + 2, base + 2, cz + 1, "minecraft:barrel", minX, minZ, maxX, maxZ);
+                }
+                default -> {
+                    put(out, sx - 2, base + 2, cz + 1, "minecraft:flower_pot", minX, minZ, maxX, maxZ);
+                    put(out, sx + 2, base + 2, cz + 1, "minecraft:cartography_table", minX, minZ, maxX, maxZ);
+                }
+            }
+            put(out, sx, base + 4, cz, "minecraft:chain", minX, minZ, maxX, maxZ);
+            put(out, sx, base + 3, cz, "minecraft:lantern[hanging=true]", minX, minZ, maxX, maxZ);
         }
     }
 
