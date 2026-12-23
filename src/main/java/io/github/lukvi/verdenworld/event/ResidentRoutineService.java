@@ -13,6 +13,8 @@ import net.minecraft.util.math.Box;
 import net.minecraft.world.Heightmap;
 
 import java.util.List;
+import java.util.HashSet;
+import java.util.Set;
 
 /**
  * Primeira camada de rotina dos moradores iniciais.
@@ -118,8 +120,104 @@ public final class ResidentRoutineService {
                 resident.getNavigation().startMovingTo(x + 0.5, y, z + 0.5, 0.65);
             }
         }
+        tickAmbientResidents(world, minuteOfDay);
         tickVillaes(world, minuteOfDay, worldDay);
         tickNagdaarPatrols(world);
+    }
+
+
+    /**
+     * Agenda genérica para figurantes das demais localidades próximas.
+     * Horários e pontos são adaptações de gameplay; nenhum perfil recebe
+     * profissão, residência ou rotina canônica por este mecanismo.
+     */
+    private static void tickAmbientResidents(ServerWorld world, int minuteOfDay) {
+        var terrain = VerdenWorldMod.terrain();
+        Set<String> activeLocalities = new HashSet<>();
+        for (var player : world.getPlayers()) {
+            for (Location location : terrain.locations) {
+                if (location.pending || !isRoutineSettlement(location)) continue;
+                double dx = location.x - player.getX();
+                double dz = location.z - player.getZ();
+                if (dx * dx + dz * dz <= 220.0 * 220.0) activeLocalities.add(location.id);
+            }
+        }
+
+        for (String localityId : activeLocalities) {
+            Location location = terrain.byId.get(localityId);
+            if (location == null || !world.getChunkManager().isChunkLoaded(location.x >> 4, location.z >> 4)) continue;
+            Box area = new Box(location.x - 112, world.getBottomY(), location.z - 112,
+                    location.x + 112, world.getTopY(), location.z + 112);
+            for (VerdenResidentEntity resident : world.getEntitiesByType(VerdenWorldMod.RESIDENT,
+                    area, ResidentRoutineService::usesAmbientRoutine)) {
+                int spreadX = Math.floorMod(resident.getUuid().hashCode(), 17) - 8;
+                int spreadZ = Math.floorMod(resident.getUuid().hashCode() >>> 4, 17) - 8;
+                boolean traveler = "traveler".equals(resident.getProfileId());
+                DailyRoutine.Activity activity;
+                int targetX;
+                int targetZ;
+
+                if (minuteOfDay < 360 || minuteOfDay >= 1200) {
+                    activity = DailyRoutine.Activity.REST;
+                    targetX = resident.getBlockX();
+                    targetZ = resident.getBlockZ();
+                } else if (traveler) {
+                    activity = DailyRoutine.Activity.TRAVEL;
+                    int direction = minuteOfDay < 840 ? 1 : -1;
+                    targetX = location.x + direction * 48 + spreadX;
+                    targetZ = location.z - 28 + spreadZ;
+                } else if (minuteOfDay < 660) {
+                    activity = DailyRoutine.Activity.WORK;
+                    targetX = location.x + 26 + spreadX;
+                    targetZ = location.z - 18 + spreadZ;
+                } else if (minuteOfDay < 900) {
+                    activity = DailyRoutine.Activity.SOCIAL;
+                    targetX = location.x + 8 + spreadX;
+                    targetZ = location.z + 14 + spreadZ;
+                } else {
+                    activity = DailyRoutine.Activity.SOCIAL;
+                    targetX = location.x - 24 + spreadX;
+                    targetZ = location.z + 18 + spreadZ;
+                }
+
+                if (activity == DailyRoutine.Activity.REST) {
+                    String restKey = "ambient_rest:" + resident.getBlockX() + ":" + resident.getBlockZ();
+                    resident.updateRoutineDestination(restKey);
+                    resident.getNavigation().stop();
+                    resident.performRoutineActivity(activity);
+                    continue;
+                }
+
+                if (!world.getChunkManager().isChunkLoaded(targetX >> 4, targetZ >> 4)) continue;
+                int y = world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, targetX, targetZ);
+                String destination = "ambient:" + activity.name() + ":" + targetX + ":" + targetZ;
+                boolean changed = resident.updateRoutineDestination(destination);
+                if (resident.squaredDistanceTo(targetX + 0.5, y, targetZ + 0.5) <= 4.0) {
+                    resident.getNavigation().stop();
+                    resident.performRoutineActivity(activity == DailyRoutine.Activity.TRAVEL
+                            ? DailyRoutine.Activity.SOCIAL : activity);
+                } else if (changed || resident.getNavigation().isIdle()) {
+                    resident.getNavigation().startMovingTo(targetX + 0.5, y, targetZ + 0.5,
+                            traveler ? 0.72 : 0.62);
+                }
+            }
+        }
+    }
+
+    private static boolean usesAmbientRoutine(VerdenResidentEntity resident) {
+        String id = resident.getProfileId();
+        return resident.isAlive() && (id.startsWith("local_") || "local".equals(id)
+                || "traveler".equals(id));
+    }
+
+    private static boolean isRoutineSettlement(Location location) {
+        String kind = location.kind == null ? "" : location.kind.toLowerCase(java.util.Locale.ROOT);
+        return !switch (kind) {
+            case "floresta", "campos", "pântano", "caverna", "lago",
+                    "lago/confluência", "deserto", "tundra-geleira",
+                    "reservas", "cordilheira", "acidente-marítimo" -> true;
+            default -> false;
+        };
     }
 
     /** Rotina original de gameplay para a responsável pela taverna de Villaes. */
