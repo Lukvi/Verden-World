@@ -13,7 +13,7 @@ import io.github.lukvi.verdenworld.core.VerdenTerrain;
  */
 public final class HejuryStructures {
     private HejuryStructures() { }
-    private static final int HALF = 275;
+    private static final int HALF = 185;
 
     public static void render(VerdenTerrain t, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
         Location loc = t.byId.get("hejury");
@@ -23,29 +23,26 @@ public final class HejuryStructures {
         // Núcleo e bairros rurais periféricos: a vila ocupa uma área de algumas centenas de metros.
         // Os lotes são irregulares para evitar uma malha urbana artificial.
         int[][] lots = {
-            {-75,-72},{-10,-91},{68,-63},{-91,28},{-18,64},{72,55},{26,112},
-            {-165,-150},{-105,-176},{-20,-198},{76,-166},{154,-128},
-            {-205,-55},{-145,-5},{-88,125},{-155,170},{-62,202},
-            {38,184},{125,145},{198,82},{175,8},{135,-62},
-            {-228,82},{-210,150},{-8,250},{92,236},{225,174}
+            {-70,-60},{-15,-82},{55,-62},{-88,15},{-35,75},{42,72},{92,10},
+            {-130,-105},{-45,-140},{65,-132},{132,-70},{-130,110},{-50,140},{100,128}
         };
         for (int i=0;i<lots.length;i++) {
             int x=loc.x+lots[i][0], z=loc.z+lots[i][1];
-            house(t,x,z,15+(i%3)*2,13+(i%2)*2,i,minX,minZ,maxX,maxZ,out);
+            house(t,x,z,11+(i%3)*2,10+(i%2)*2,i,minX,minZ,maxX,maxZ,out);
         }
         cart(t,loc.x+43,loc.z+10,minX,minZ,maxX,maxZ,out);
         cart(t,loc.x-48,loc.z+92,minX,minZ,maxX,maxZ,out);
-        cart(t,loc.x+165,loc.z-118,minX,minZ,maxX,maxZ,out);
-        cart(t,loc.x-178,loc.z+148,minX,minZ,maxX,maxZ,out);
+        cart(t,loc.x+120,loc.z-88,minX,minZ,maxX,maxZ,out);
+        cart(t,loc.x-125,loc.z+110,minX,minZ,maxX,maxZ,out);
         well(t,loc.x+8,loc.z+9,minX,minZ,maxX,maxZ,out);
-        well(t,loc.x-146,loc.z+136,minX,minZ,maxX,maxZ,out);
+        well(t,loc.x-95,loc.z+92,minX,minZ,maxX,maxZ,out);
         villageGreen(t,loc.x,loc.z,minX,minZ,maxX,maxZ,out);
         serviceBuilding(t,loc.x+38,loc.z-18,0,minX,minZ,maxX,maxZ,out); // hospedaria
         serviceBuilding(t,loc.x-38,loc.z-18,1,minX,minZ,maxX,maxZ,out); // armazém/loja
         serviceBuilding(t,loc.x+5,loc.z+48,2,minX,minZ,maxX,maxZ,out); // oficina
         // Pequenos anexos de trabalho espalhados junto às moradias.
-        shed(t,loc.x+112,loc.z+116,minX,minZ,maxX,maxZ,out);
-        shed(t,loc.x-184,loc.z-102,minX,minZ,maxX,maxZ,out);
+        shed(t,loc.x+85,loc.z+88,minX,minZ,maxX,maxZ,out);
+        shed(t,loc.x-130,loc.z-78,minX,minZ,maxX,maxZ,out);
     }
 
     private static void paths(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
@@ -90,6 +87,11 @@ public final class HejuryStructures {
             else if(edgeDist<=2) put(out,x,base+6,z,"minecraft:spruce_planks",minX,minZ,maxX,maxZ);
             else put(out,x,base+6,z,"minecraft:spruce_slab",minX,minZ,maxX,maxZ);
         }
+        // Interior simples, funcional e proporcional à moradia rural.
+        put(out,cx,base+1,cz,"minecraft:barrel",minX,minZ,maxX,maxZ);
+        put(out,cx+2,base+1,cz,"minecraft:furnace",minX,minZ,maxX,maxZ);
+        put(out,cx-2,base+1,cz,"minecraft:crafting_table",minX,minZ,maxX,maxZ);
+        put(out,cx,base+1,cz+2,"minecraft:chest",minX,minZ,maxX,maxZ);
         // Chaminé baixa e discreta, com fumaça sugerida pelo fogo da lareira.
         int chimneyX=cx+w/2-2, chimneyZ=cz-d/2+2;
         for(int y=1;y<=7;y++) put(out,chimneyX,base+y,chimneyZ,"minecraft:bricks",minX,minZ,maxX,maxZ);
