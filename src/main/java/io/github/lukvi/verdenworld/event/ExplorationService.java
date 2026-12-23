@@ -1,5 +1,8 @@
 package io.github.lukvi.verdenworld.event;
 
+import io.github.lukvi.verdenworld.VerdenWorldMod;
+import io.github.lukvi.verdenworld.core.Location;
+import io.github.lukvi.verdenworld.core.LocationDiscoveryPolicy;
 import io.github.lukvi.verdenworld.core.PlayerProgress;
 import io.github.lukvi.verdenworld.core.ExplorationScanPolicy;
 import io.github.lukvi.verdenworld.player.PlayerProgressState;
@@ -11,12 +14,16 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.world.World;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
- * Registra a primeira visita do jogador a cada célula de exploração.
- * A célula mede 64x64 blocos; a recompensa é uma adaptação de gameplay.
+ * Registra células de exploração e a primeira chegada a localidades nomeadas.
+ * Recompensas e raios são adaptações de gameplay, não fatos canônicos.
  */
 public final class ExplorationService {
     private static final int EXPERIENCE_PER_AREA = 3;
+    private static final int EXPERIENCE_PER_LOCATION = 10;
 
     private ExplorationService() { }
 
@@ -30,13 +37,33 @@ public final class ExplorationService {
                 || !(world.getChunkManager().getChunkGenerator() instanceof VerdenChunkGenerator)) return;
 
         PlayerProgressState state = PlayerProgressState.get(world);
+        List<Location> locations = VerdenWorldMod.terrain().locations;
         for (ServerPlayerEntity player : world.getPlayers()) {
             if (player.isSpectator()) continue;
-            if (!state.discoverArea(player.getUuid(), player.getBlockX(), player.getBlockZ())) continue;
 
-            PlayerSkillEvents.award(world, player, PlayerProgress.Skill.EXPLORATION, EXPERIENCE_PER_AREA);
-            player.sendMessage(Text.literal("Nova área explorada  ·  +" + EXPERIENCE_PER_AREA
-                    + " XP Exploração").formatted(Formatting.GOLD), true);
+            boolean newArea = state.discoverArea(player.getUuid(), player.getBlockX(), player.getBlockZ());
+            if (newArea) PlayerSkillEvents.award(
+                    world, player, PlayerProgress.Skill.EXPLORATION, EXPERIENCE_PER_AREA);
+
+            List<String> newLocations = new ArrayList<>();
+            for (Location location : locations) {
+                if (!LocationDiscoveryPolicy.isWithinDiscoveryRange(
+                        location, player.getBlockX(), player.getBlockZ())) continue;
+                if (!state.discoverLocation(player.getUuid(), location.id)) continue;
+                PlayerSkillEvents.award(world, player,
+                        PlayerProgress.Skill.EXPLORATION, EXPERIENCE_PER_LOCATION);
+                newLocations.add(location.name);
+            }
+
+            if (!newLocations.isEmpty()) {
+                String names = String.join(", ", newLocations);
+                player.sendMessage(Text.literal("Novo local descoberto: " + names
+                        + "  ·  +" + (newLocations.size() * EXPERIENCE_PER_LOCATION)
+                        + " XP Exploração").formatted(Formatting.GOLD), true);
+            } else if (newArea) {
+                player.sendMessage(Text.literal("Nova área explorada  ·  +" + EXPERIENCE_PER_AREA
+                        + " XP Exploração").formatted(Formatting.GOLD), true);
+            }
         }
     }
 }
