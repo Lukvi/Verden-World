@@ -23,11 +23,7 @@ public final class IntroductionService {
                 if (IntroductionProgressState.get(player.getServerWorld()).get(player.getUuid()).stage() < 99) {
                     int sceneStage = IntroductionProgressState.get(player.getServerWorld()).get(player.getUuid()).stage();
                     if (sceneStage == 0) IntroductionCitySceneBuilder.tick(player);
-                    else if (sceneStage >= 2 && sceneStage <= 6) {
-                        float time = player.getServerWorld().getTime();
-                        player.setYaw(180.0F + (float)Math.sin(time * 0.012) * 1.6F);
-                        player.setPitch(-7.0F + (float)Math.sin(time * 0.018) * 0.7F);
-                    }
+                    if (sceneStage <= 6) IntroductionCameraDirector.apply(player, sceneStage);
                     player.setVelocity(Vec3d.ZERO);
                     player.velocityModified = true;
                     player.setInvulnerable(true);
@@ -56,6 +52,9 @@ public final class IntroductionService {
             }
         }));
 
+        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) ->
+                IntroductionCameraDirector.clear(handler.player));
+
         ServerPlayNetworking.registerGlobalReceiver(VerdenIntroductionActionPayload.ID, (payload, context) ->
                 context.server().execute(() -> advance(context.player(), payload)));
         ServerPlayNetworking.registerGlobalReceiver(VerdenIdentitySubmitPayload.ID, (payload, context) ->
@@ -71,6 +70,7 @@ public final class IntroductionService {
             return false;
         }
         IntroductionProgressState state = IntroductionProgressState.get(player.getServerWorld());
+        IntroductionCameraDirector.clear(player);
         IntroductionCitySceneBuilder.clear(player);
         IntroductionSceneBuilder.finish(player);
         state.setReturnPoint(player.getUuid(), null);
@@ -88,6 +88,7 @@ public final class IntroductionService {
         if (name.isBlank() || name.length() > 32) return;
         IntroductionProgressState state = IntroductionProgressState.get(player.getServerWorld());
         if (state.get(player.getUuid()).stage() != 7) return;
+        IntroductionCameraDirector.clear(player);
         IntroductionCitySceneBuilder.clear(player);
         IntroductionSceneBuilder.finish(player);
         state.setCharacterName(player.getUuid(), name);
@@ -131,6 +132,7 @@ public final class IntroductionService {
             IntroductionSceneBuilder.prepare(player, next);
         }
         if (next >= 99) {
+            IntroductionCameraDirector.clear(player);
             player.setInvulnerable(player.isCreative() || player.isSpectator());
             ServerPlayNetworking.send(player, new VerdenIntroductionPayload(99, -1));
             player.sendMessage(Text.literal("Sua jornada em Verden começa agora."), false);
