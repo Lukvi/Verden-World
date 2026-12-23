@@ -39,6 +39,15 @@ public final class CanonStructureChecks {
                 "Veroogh precisa de balcões e mercadorias nas bancas");
         check(veroogh.getOrDefault("minecraft:amethyst_block", 0) > 0,
                 "Veroogh precisa representar o comércio de curiosidades mágicas");
+        check(veroogh.getOrDefault("minecraft:oak_door[facing=south,half=lower,hinge=left,open=false,powered=false]", 0) > 0,
+                "As casas de Veroogh precisam de entradas funcionais");
+        check(veroogh.getOrDefault("minecraft:oak_stairs[facing=east]", 0) > 0,
+                "As casas de Veroogh precisam de assentos internos");
+        check(veroogh.getOrDefault("minecraft:lantern[hanging=true]", 0) > 0,
+                "As casas de Veroogh precisam de iluminação interna");
+        check(veroogh.getOrDefault("minecraft:chest", 0) > 0
+                        && veroogh.getOrDefault("minecraft:bookshelf", 0) > 0,
+                "As casas de Veroogh precisam de armazenamento e mobiliário interno");
 
         Map<String, Integer> jord = new HashMap<>();
         Location jordCapital = terrain.byId.get("jord");
