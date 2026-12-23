@@ -8,4 +8,9 @@ public final class AbilityEffectPolicy {
         return Float.isFinite(currentHealth) && Float.isFinite(maxHealth)
                 && maxHealth > 0.0F && currentHealth < maxHealth;
     }
+
+    /** A cura descrita como destinada a aliados exige vínculo de equipe e vida faltante. */
+    public static boolean canApplyAllyHealing(boolean allied, float currentHealth, float maxHealth) {
+        return allied && canApplyHealing(currentHealth, maxHealth);
+    }
 }
