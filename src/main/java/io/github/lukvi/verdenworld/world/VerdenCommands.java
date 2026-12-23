@@ -70,7 +70,14 @@ public final class VerdenCommands {
             if (i > 0) data.append(',');
             data.append(progress.skill(PlayerProgress.Skill.values()[i]).experience());
         }
-        data.append(';').append(CommunityRequestService.completedMask(saved, player.getUuid()));
+        data.append(';').append(CommunityRequestService.completedMask(saved, player.getUuid())).append(';');
+        var bonds = saved.closestVillagers(player.getUuid(), 4);
+        for (int i = 0; i < bonds.size(); i++) {
+            if (i > 0) data.append('|');
+            var bond = bonds.get(i);
+            String safeName = bond.name().replace(';', ' ').replace('|', ' ').replace('~', ' ');
+            data.append(safeName).append('~').append(bond.affinity());
+        }
         ServerPlayNetworking.send(player, new VerdenPanelPayload(data.toString()));
     }
 
