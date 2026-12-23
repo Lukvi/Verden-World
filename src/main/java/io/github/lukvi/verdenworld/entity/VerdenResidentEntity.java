@@ -21,6 +21,7 @@ import io.github.lukvi.verdenworld.core.DailyRoutine;
 import io.github.lukvi.verdenworld.core.TravelerDeparturePolicy;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.World;
+import net.minecraft.server.world.ServerWorld;
 
 /**
  * Habitante de Verden: mantém a IA social, agenda e navegação base de um aldeão,
@@ -256,7 +257,8 @@ public final class VerdenResidentEntity extends VillagerEntity {
         long now = getWorld().getTime();
         if (routineStorageScanCached && now < routineStorageCacheUntil) {
             if (routineStorageCache == null) return null;
-            if (isRoutineStorage(getWorld().getBlockState(routineStorageCache))
+            if (isRoutineStorageChunkLoaded(routineStorageCache)
+                    && isRoutineStorage(getWorld().getBlockState(routineStorageCache))
                     && squaredDistanceTo(routineStorageCache.getX() + 0.5,
                             routineStorageCache.getY() + 0.5, routineStorageCache.getZ() + 0.5) <= 36.0D) {
                 return routineStorageCache;
@@ -271,6 +273,7 @@ public final class VerdenResidentEntity extends VillagerEntity {
         for (int dx = -5; dx <= 5; dx++) for (int dy = -1; dy <= 2; dy++)
             for (int dz = -5; dz <= 5; dz++) {
                 BlockPos candidate = origin.add(dx, dy, dz);
+                if (!isRoutineStorageChunkLoaded(candidate)) continue;
                 if (!isRoutineStorage(getWorld().getBlockState(candidate))) continue;
                 double distance = squaredDistanceTo(candidate.getX() + 0.5,
                         candidate.getY() + 0.5, candidate.getZ() + 0.5);
@@ -280,6 +283,11 @@ public final class VerdenResidentEntity extends VillagerEntity {
                 }
             }
         return routineStorageCache;
+    }
+
+    private boolean isRoutineStorageChunkLoaded(BlockPos pos) {
+        return getWorld() instanceof ServerWorld serverWorld
+                && serverWorld.getChunkManager().isChunkLoaded(pos.getX() >> 4, pos.getZ() >> 4);
     }
 
     private static boolean isRoutineStorage(net.minecraft.block.BlockState state) {
