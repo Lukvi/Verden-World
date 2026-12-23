@@ -9,6 +9,9 @@ public final class AbilityEffectPolicyChecks {
         require(!AbilityEffectPolicy.canApplyHealing(Float.NaN, 20.0F), "vida inválida deve rejeitar a cura");
         require(!AbilityEffectPolicy.canApplyHealing(5.0F, Float.NaN), "máximo inválido deve rejeitar a cura");
         require(!AbilityEffectPolicy.canApplyHealing(0.0F, 0.0F), "máximo não positivo deve rejeitar a cura");
+        require(AbilityEffectPolicy.canApplyAllyHealing(true, 10.0F, 20.0F), "aliado ferido deve poder receber cura");
+        require(!AbilityEffectPolicy.canApplyAllyHealing(false, 10.0F, 20.0F), "não aliado não deve receber cura de aliado");
+        require(!AbilityEffectPolicy.canApplyAllyHealing(true, 20.0F, 20.0F), "aliado com vida cheia não deve consumir cura");
         System.out.println("AbilityEffectPolicyChecks: OK");
     }
     private static void require(boolean condition, String message) {
