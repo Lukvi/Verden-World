@@ -2,11 +2,14 @@ package io.github.lukvi.verdenworld.event;
 
 import io.github.lukvi.verdenworld.VerdenWorldMod;
 import io.github.lukvi.verdenworld.core.WorldEvent;
+import io.github.lukvi.verdenworld.core.Location;
 import io.github.lukvi.verdenworld.core.VerdenCalendar;
 import io.github.lukvi.verdenworld.network.WorldEventCreatePayload;
 import io.github.lukvi.verdenworld.player.PlayerProgressState;
 import io.github.lukvi.verdenworld.world.VerdenCommands;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
 
@@ -18,8 +21,76 @@ public final class WorldEventService {
     private WorldEventService() { }
 
     public static void register() {
+        ServerTickEvents.END_WORLD_TICK.register(WorldEventService::tickAutomaticEvents);
         ServerPlayNetworking.registerGlobalReceiver(WorldEventCreatePayload.ID, (payload, context) ->
                 context.server().execute(() -> create(context.player(), payload)));
+    }
+
+
+    /**
+     * Acontecimentos leves e raros surgem sem depender de um administrador.
+     * São adaptações de gameplay: não criam fatos históricos nem alteram o clima.
+     * A publicação é global/persistente e as notícias seguem a rede de viagem.
+     */
+    private static void tickAutomaticEvents(ServerWorld world) {
+        if (world.getTime() % 24000L != 0L
+                || !(world.getChunkManager().getChunkGenerator()
+                instanceof io.github.lukvi.verdenworld.world.VerdenChunkGenerator)) return;
+
+        long day = VerdenCalendar.atWorldTicks(world.getTime()).dayOfWorld();
+        PlayerProgressState saved = PlayerProgressState.get(world);
+        if (!saved.markAutomaticEventDay(day)) return;
+        saved.pruneExpiredWorldEvents(day);
+
+        // Em média, um acontecimento a cada cinco dias; alguns dias permanecem tranquilos.
+        if (world.random.nextInt(5) != 0) return;
+        List<Location> locations = VerdenWorldMod.terrain().locations.stream()
+                .filter(location -> !location.pending && location.region != null
+                        && !location.region.isBlank())
+                .toList();
+        if (locations.isEmpty()) return;
+
+        Location location = locations.get(world.random.nextInt(locations.size()));
+        String region = location.region.trim().toLowerCase(Locale.ROOT);
+        String regionKey = region.replaceAll("[^a-z0-9]+", "_")
+                .replaceAll("^_+|_+$", "");
+        WorldEvent.Category category = switch (world.random.nextInt(4)) {
+            case 0 -> WorldEvent.Category.COMMUNITY;
+            case 1 -> WorldEvent.Category.TRADE;
+            case 2 -> WorldEvent.Category.TRAVEL;
+            default -> WorldEvent.Category.DISCOVERY;
+        };
+        String title;
+        String description;
+        switch (category) {
+            case COMMUNITY -> {
+                title = "Atividade comunitária";
+                description = "Moradores estão organizando uma tarefa coletiva na região.";
+            }
+            case TRADE -> {
+                title = "Movimento de mercadorias";
+                description = "Comerciantes estão reorganizando cargas e estoques na região.";
+            }
+            case TRAVEL -> {
+                title = "Movimento de viajantes";
+                description = "Viajantes passam pela região e procuram provisões para continuar.";
+            }
+            default -> {
+                title = "Relato de descoberta";
+                description = "Circulam relatos locais sobre um ponto de interesse a explorar.";
+            }
+        }
+
+        String id = "world_day_" + day + "_" + regionKey;
+        WorldEvent event = new WorldEvent(id, title, description, region, category,
+                WorldEvent.Origin.GAMEPLAY_ADAPTATION,
+                "Acontecimento espontâneo de gameplay", day, 2);
+        if (saved.addWorldEvent(event)) {
+            saved.addWorldNewsDeliveries(WorldNewsNetwork.dispatch(
+                    event, VerdenWorldMod.terrain().locations, day));
+            VerdenWorldMod.LOG.debug("Acontecimento espontâneo em {} no dia {}: {}",
+                    region, day, title);
+        }
     }
 
     private static void create(ServerPlayerEntity player, WorldEventCreatePayload payload) {
