@@ -153,25 +153,44 @@ public final class SurfaceDetails {
         }
     }
 
-    /** Canaviais e canas-de-açúcar surgem apenas em margens com água realmente adjacente. */
+    /** Canaviais surgem em pequenos grupos nas margens, não como hastes isoladas distribuídas ao acaso. */
     private static void renderReeds(VerdenTerrain t, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
+        int cell = 13, reach = 4;
+        int gx0 = Math.floorDiv(minX - reach, cell), gx1 = Math.floorDiv(maxX + reach, cell);
+        int gz0 = Math.floorDiv(minZ - reach, cell), gz1 = Math.floorDiv(maxZ + reach, cell);
         Column c = new Column(), n = new Column();
-        for (int x = minX; x <= maxX; x++) for (int z = minZ; z <= maxZ; z++) {
-            long h = Trees.mix(x, z, 177);
-            if (((h >>> 16) & 0xFFFF) / 65536.0 > 0.018) continue;
-            t.sample(x, z, c);
-            if (c.sea || c.hasWater() || c.flat > 0.2
-                    || (c.biomeClass != VerdenTerrain.SWAMP && c.biomeClass != VerdenTerrain.MANGROVE
-                    && c.biomeClass != VerdenTerrain.PLAINS && c.biomeClass != VerdenTerrain.MEADOW)) continue;
-            boolean wet = false;
-            int[][] dirs = {{1,0},{-1,0},{0,1},{0,-1}};
-            for (int[] d : dirs) {
-                t.sample(x + d[0], z + d[1], n);
-                if (!n.sea && n.hasWater() && n.water > c.surface) { wet = true; break; }
+        for (int gx = gx0; gx <= gx1; gx++) for (int gz = gz0; gz <= gz1; gz++) {
+            long h = Trees.mix(gx, gz, 177);
+            if (((h >>> 20) & 0xFFFF) / 65536.0 > 0.24) continue;
+            int ax = gx * cell + 3 + Math.floorMod((int) (h >>> 8), cell - 6);
+            int az = gz * cell + 3 + Math.floorMod((int) (h >>> 14), cell - 6);
+            t.sample(ax, az, c);
+            if (!validReedGround(c) || !hasAdjacentWater(t, ax, az, c, n)) continue;
+            int count = 2 + (int) ((h >>> 38) & 3);
+            for (int i = 0; i < count; i++) {
+                int x = ax + (int) ((h >>> (i * 7 % 48)) & 3) - 1;
+                int z = az + (int) ((h >>> ((i * 9 + 11) % 48)) & 3) - 1;
+                if (x < minX || x > maxX || z < minZ || z > maxZ) continue;
+                t.sample(x, z, c);
+                if (!validReedGround(c) || !hasAdjacentWater(t, x, z, c, n)) continue;
+                int height = 1 + (int) ((Trees.mix(x, z, h) >>> 40) & 1);
+                for (int dy = 1; dy <= height; dy++) out.set(x, c.surface + dy, z, "minecraft:sugar_cane");
             }
-            if (!wet) continue;
-            int height = 1 + (int) ((h >>> 40) & 1);
-            for (int dy = 1; dy <= height; dy++) out.set(x, c.surface + dy, z, "minecraft:sugar_cane");
         }
+    }
+
+    private static boolean validReedGround(Column c) {
+        return !c.sea && !c.hasWater() && c.flat <= 0.2
+                && (c.biomeClass == VerdenTerrain.SWAMP || c.biomeClass == VerdenTerrain.MANGROVE
+                || c.biomeClass == VerdenTerrain.PLAINS || c.biomeClass == VerdenTerrain.MEADOW);
+    }
+
+    private static boolean hasAdjacentWater(VerdenTerrain t, int x, int z, Column ground, Column neighbor) {
+        int[][] dirs = {{1,0},{-1,0},{0,1},{0,-1}};
+        for (int[] d : dirs) {
+            t.sample(x + d[0], z + d[1], neighbor);
+            if (!neighbor.sea && neighbor.hasWater() && neighbor.water > ground.surface) return true;
+        }
+        return false;
     }
 }
