@@ -1,0 +1,132 @@
+package io.github.lukvi.verdenworld.world;
+
+import io.github.lukvi.verdenworld.core.Column;
+import io.github.lukvi.verdenworld.core.Location;
+import io.github.lukvi.verdenworld.core.Trees;
+import io.github.lukvi.verdenworld.core.VerdenTerrain;
+
+/**
+ * Rodi: assentamento sobre canais, fachadas coloridas, janelas antigas,
+ * lamparinas em varais de ferro, gôndolas nos cais e uma pequena taverna.
+ * A malha exata dos canais e dos lotes é adaptação de gameplay.
+ */
+public final class RodiStructures {
+    private RodiStructures() { }
+    private static final int HALF = 190;
+
+    public static void render(VerdenTerrain t, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
+        Location loc = t.byId.get("rodi");
+        if (loc == null || maxX < loc.x - HALF - 8 || minX > loc.x + HALF + 8
+                || maxZ < loc.z - HALF - 8 || minZ > loc.z + HALF + 8) return;
+        canals(t, loc.x, loc.z, minX, minZ, maxX, maxZ, out);
+        streets(t, loc.x, loc.z, minX, minZ, maxX, maxZ, out);
+        buildings(t, loc.x, loc.z, minX, minZ, maxX, maxZ, out);
+        bridges(t, loc.x, loc.z, minX, minZ, maxX, maxZ, out);
+        moorings(t, loc.x, loc.z, minX, minZ, maxX, maxZ, out);
+    }
+
+    private static void canals(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
+        // Dois canais longitudinais e dois transversais, estreitos e navegáveis por pequenas embarcações.
+        for (int k : new int[]{-1,1}) {
+            canal(t,cx+k*58,cz-165,cx+k*58,cz+165,minX,minZ,maxX,maxZ,out);
+            canal(t,cx-165,cz+k*58,cx+165,cz+k*58,minX,minZ,maxX,maxZ,out);
+        }
+    }
+    private static void canal(VerdenTerrain t,int x0,int z0,int x1,int z1,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
+        boolean vertical=x0==x1;
+        for(int i=0;i<=330;i++) for(int w=-2;w<=2;w++) {
+            int x=x0+(vertical?0:i*(x1>x0?1:-1))+(vertical?w:0);
+            int z=z0+(vertical?i*(z1>z0?1:-1):0)+(vertical?0:w);
+            if(x<minX||x>maxX||z<minZ||z>maxZ) continue;
+            Column c=t.sample(x,z); if(c.sea) continue;
+            int bed=c.surface-2, water=c.surface;
+            put(out,x,bed,z,"minecraft:mud_bricks",minX,minZ,maxX,maxZ);
+            put(out,x,bed+1,z,"minecraft:water",minX,minZ,maxX,maxZ);
+            put(out,x,bed+2,z,"minecraft:water",minX,minZ,maxX,maxZ);
+            if(Math.abs(w)==2) put(out,x,bed+1,z,"minecraft:mossy_stone_bricks",minX,minZ,maxX,maxZ);
+        }
+    }
+    private static void streets(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
+        for(int k=-2;k<=2;k++) {
+            int x=cx+k*58,z0=cz-170,z1=cz+170;
+            for(int z=Math.max(minZ,z0);z<=Math.min(maxZ,z1);z++) for(int dx=-5;dx<=5;dx++) {
+                if(Math.abs(k)==1&&Math.abs(dx)<=2) continue;
+                Column c=t.sample(x+dx,z); if(c.sea||c.hasWater()) continue;
+                put(out,x+dx,c.surface+1,z,"minecraft:stone_bricks",minX,minZ,maxX,maxZ);
+            }
+            int z=cz+k*58;
+            for(int x=Math.max(minX,cx-170);x<=Math.min(maxX,cx+170);x++) for(int dz=-5;dz<=5;dz++) {
+                if(Math.abs(k)==1&&Math.abs(dz)<=2) continue;
+                Column c=t.sample(x,z+dz); if(c.sea||c.hasWater()) continue;
+                put(out,x,c.surface+1,z+dz,"minecraft:stone_bricks",minX,minZ,maxX,maxZ);
+            }
+        }
+    }
+    private static void buildings(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
+        String[] colors={"minecraft:terracotta","minecraft:orange_terracotta","minecraft:yellow_terracotta","minecraft:light_blue_terracotta","minecraft:lime_terracotta"};
+        int index=0;
+        for(int gx=-2;gx<=2;gx++) for(int gz=-2;gz<=2;gz++) {
+            if(Math.abs(gx)==1||Math.abs(gz)==1) continue;
+            int x=cx+gx*58+Math.floorMod(gx*17+gz*29,11)-5;
+            int z=cz+gz*58+Math.floorMod(gz*13-gx*7,11)-5;
+            house(t,x,z,colors[Math.floorMod(index++,colors.length)],minX,minZ,maxX,maxZ,out);
+        }
+        // Taverna junto ao canal oriental, pequena e baixa, com luz acesa no alvorecer.
+        house(t,cx+82,cz+18,"minecraft:dark_oak_planks",minX,minZ,maxX,maxZ,out);
+        Column c=t.sample(cx+82,cz+18);
+        if(!c.sea&&!c.hasWater()) {
+            int y=c.surface+6;
+            put(out,cx+82,y,cz+18,"minecraft:lantern",minX,minZ,maxX,maxZ);
+            put(out,cx+80,c.surface+1,cz+24,"minecraft:barrel",minX,minZ,maxX,maxZ);
+        }
+    }
+    private static void house(VerdenTerrain t,int cx,int cz,String wall,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
+        Column c=t.sample(cx,cz); if(c.sea||c.hasWater()) return;
+        int base=c.surface+1;
+        for(int dx=-7;dx<=7;dx++) for(int dz=-6;dz<=6;dz++) {
+            boolean edge=Math.abs(dx)==7||Math.abs(dz)==6;
+            put(out,cx+dx,base,cz+dz,"minecraft:oak_planks",minX,minZ,maxX,maxZ);
+            if(edge) for(int dy=1;dy<=6;dy++) {
+                boolean window=dy==3&&((Math.abs(dx)==7&&Math.abs(dz)==2)||(Math.abs(dz)==6&&Math.abs(dx)==3));
+                boolean door=dz==6&&Math.abs(dx)<=1&&dy<=2;
+                if(!door) put(out,cx+dx,base+dy,cz+dz,window?"minecraft:dark_oak_trapdoor[open=false]":wall,minX,minZ,maxX,maxZ);
+            }
+            int edgeDist=Math.min(Math.abs(dx),Math.abs(dz));
+            if(edgeDist==0) put(out,cx+dx,base+7,cz+dz,"minecraft:dark_oak_stairs",minX,minZ,maxX,maxZ);
+            else if(edgeDist==1) put(out,cx+dx,base+8,cz+dz,"minecraft:dark_oak_planks",minX,minZ,maxX,maxZ);
+        }
+        for(int dx:new int[]{-4,4}) put(out,cx+dx,base+1,cz+8,"minecraft:lantern",minX,minZ,maxX,maxZ);
+    }
+    private static void bridges(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
+        for(int k=-1;k<=1;k++) {
+            bridge(t,cx+k*58,cz-58,cx+k*58,cz+58,minX,minZ,maxX,maxZ,out);
+            bridge(t,cx-58,cz+k*58,cx+58,cz+k*58,minX,minZ,maxX,maxZ,out);
+        }
+    }
+    private static void bridge(VerdenTerrain t,int x0,int z0,int x1,int z1,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
+        boolean vertical=x0==x1;
+        for(int i=-4;i<=4;i++) for(int w=-1;w<=1;w++) {
+            int x=x0+(vertical?w:i),z=z0+(vertical?i:w);
+            if(x<minX||x>maxX||z<minZ||z>maxZ) continue;
+            Column c=t.sample(x,z); int y=c.surface+1;
+            put(out,x,y,z,"minecraft:oak_planks",minX,minZ,maxX,maxZ);
+            if(Math.abs(w)==1) put(out,x,y+1,z,"minecraft:oak_fence",minX,minZ,maxX,maxZ);
+        }
+    }
+    private static void moorings(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
+        for(int[] p:new int[][]{{-58,-58},{58,-58},{-58,58},{58,58}}) {
+            int x=cx+p[0],z=cz+p[1]; Column c=t.sample(x,z); int y=c.surface+1;
+            // Gôndola representada por casco estreito e bancos; não é entidade navegável ainda.
+            for(int i=-4;i<=4;i++) {
+                put(out,x+i,y,z,"minecraft:dark_oak_slab",minX,minZ,maxX,maxZ);
+                if(Math.abs(i)==4) put(out,x+i,y+1,z,"minecraft:dark_oak_fence",minX,minZ,maxX,maxZ);
+            }
+            put(out,x,y+1,z,"minecraft:dark_oak_stairs[facing=north]",minX,minZ,maxX,maxZ);
+            for(int dy=1;dy<=3;dy++) put(out,x-7,y+dy,z,"minecraft:iron_bars",minX,minZ,maxX,maxZ);
+            put(out,x-7,y+4,z,"minecraft:lantern[hanging=true]",minX,minZ,maxX,maxZ);
+        }
+    }
+    private static void put(Trees.Sink out,int x,int y,int z,String id,int minX,int minZ,int maxX,int maxZ) {
+        if(x>=minX&&x<=maxX&&z>=minZ&&z<=maxZ&&y>=VerdenTerrain.MIN_Y&&y<=VerdenTerrain.MAX_Y) out.set(x,y,z,id);
+    }
+}
