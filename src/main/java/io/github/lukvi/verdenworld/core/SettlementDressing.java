@@ -38,7 +38,7 @@ public final class SettlementDressing {
                 String top = column.topBlock == null ? "" : column.topBlock;
                 if (top.equals("minecraft:grass_block") || top.equals("minecraft:podzol")
                         || top.equals("minecraft:coarse_dirt") || top.equals("minecraft:moss_block")) {
-                    plantPatch(x, z, column.surface + 1, hash, out);
+                    plantPatch(x, z, column.surface + 1, hash, minX, minZ, maxX, maxZ, out);
                     // Mobiliário ambiental raro: postes baixos de luz e pequenos pontos de descanso.
                     // São adereços genéricos de gameplay, sem estabelecer costumes de qualquer povo.
                     int roll = (int) ((hash >>> 36) & 63);
@@ -68,7 +68,7 @@ public final class SettlementDressing {
         return 68;
     }
 
-    private static void plantPatch(int x, int z, int y, long hash, Trees.Sink out) {
+    private static void plantPatch(int x, int z, int y, long hash,\n                                   int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
         int variant = (int) ((hash >>> 40) & 7);
         String plant = switch (variant) {
             case 0 -> "minecraft:short_grass";
@@ -81,10 +81,14 @@ public final class SettlementDressing {
             default -> "minecraft:allium";
         };
         out.set(x, y, z, plant);
+        // O ponto principal pertence a esta janela; os detalhes adicionais também
+        // precisam respeitar seus limites para não escrever no chunk vizinho.
         if (((hash >>> 48) & 3) == 0) {
-            out.set(x + 1, y, z, "minecraft:short_grass");
-            out.set(x, y, z + 1, variant % 2 == 0 ? "minecraft:fern" : "minecraft:short_grass");
-        } else if (((hash >>> 50) & 7) == 0) {
+            if (x + 1 <= maxX)
+                out.set(x + 1, y, z, "minecraft:short_grass");
+            if (z + 1 <= maxZ)
+                out.set(x, y, z + 1, variant % 2 == 0 ? "minecraft:fern" : "minecraft:short_grass");
+        } else if (((hash >>> 50) & 7) == 0 && z + 1 <= maxZ) {
             out.set(x, y, z + 1, "minecraft:pink_petals");
         }
     }
