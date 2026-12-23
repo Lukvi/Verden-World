@@ -52,6 +52,7 @@ import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRe
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import io.github.lukvi.verdenworld.block.FairyLampBlock;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemGroup;
@@ -122,7 +123,7 @@ public class VerdenWorldMod implements ModInitializer {
             new net.minecraft.component.type.FoodComponent.Builder().nutrition(6)
                     .saturationModifier(0.6f).build()).maxCount(16));
     /** Lamparina inspirada na cena em que Dan ilumina a oficina secreta com pó de fada. */
-    public static final Block FAIRY_LAMP = new Block(Block.Settings.copy(Blocks.LANTERN).luminance(state -> 15).strength(1.0F));
+    public static final Block FAIRY_LAMP = new FairyLampBlock(Block.Settings.copy(Blocks.LANTERN).luminance(state -> 15).strength(1.0F));
     /** Cristal luminoso inspirado nos veios de âmbar que iluminam a mina dos anões. */
     public static final Block AMBER_CRYSTAL = new Block(Block.Settings.copy(Blocks.OCHRE_FROGLIGHT).luminance(state -> 12).strength(1.5F));
     public static final Item FAIRY_LAMP_ITEM = new BlockItem(FAIRY_LAMP, new Item.Settings());
