@@ -120,7 +120,7 @@ public final class MarketConsignmentService {
                 BlockEntity entity = world.getBlockEntity(cursor);
                 if (!(entity instanceof Inventory inventory)
                         || !MarketConsignmentPolicy.isConsignmentContainer(
-                                entity.getCustomName() == null ? null : entity.getCustomName().getString())
+                                entity.getDisplayName().getString())
                         || !containsConsignableProduct(inventory)) continue;
                 found.add(new StorageAt(cursor.toImmutable(), inventory));
             }
