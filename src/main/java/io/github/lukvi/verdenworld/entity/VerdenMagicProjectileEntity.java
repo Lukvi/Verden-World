@@ -7,6 +7,7 @@ import net.minecraft.entity.projectile.thrown.ThrownItemEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.particle.ParticleTypes;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.EntityHitResult;
@@ -32,6 +33,24 @@ public final class VerdenMagicProjectileEntity extends ThrownItemEntity {
     }
 
     @Override
+    protected void writeCustomDataToNbt(NbtCompound nbt) {
+        super.writeCustomDataToNbt(nbt);
+        nbt.putString("VerdenElement", element);
+        nbt.putInt("VerdenDamage", damage);
+    }
+
+    @Override
+    protected void readCustomDataFromNbt(NbtCompound nbt) {
+        super.readCustomDataFromNbt(nbt);
+        String savedElement = nbt.getString("VerdenElement");
+        this.element = switch (savedElement) {
+            case "fireball", "dark_fire", "elemental_lightning" -> savedElement;
+            default -> "light_ray";
+        };
+        this.damage = Math.max(1, Math.min(64, nbt.getInt("VerdenDamage")));
+    }
+
+    @Override
     protected Item getDefaultItem() {
         return VerdenWorldMod.ARCANE_SHARD;
     }
@@ -41,7 +60,8 @@ public final class VerdenMagicProjectileEntity extends ThrownItemEntity {
         super.onEntityHit(hit);
         if (!(getWorld() instanceof ServerWorld world)) return;
         if (hit.getEntity() instanceof LivingEntity target && target != getOwner() && target.isAlive()) {
-            target.damage(world.getDamageSources().thrown(this, getOwner()), damage);
+            boolean damaged = target.damage(world.getDamageSources().thrown(this, getOwner()), damage);
+            if (!damaged) { discard(); return; }
             switch (element) {
                 case "fireball" -> {
                     target.setOnFireFor(4);
@@ -85,6 +105,7 @@ public final class VerdenMagicProjectileEntity extends ThrownItemEntity {
                         12, 0.2, 0.2, 0.2, 0.02);
             }
         }
+        discard();
     }
 
     @Override
