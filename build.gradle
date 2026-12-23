@@ -32,8 +32,9 @@ java {
     withSourcesJar()
 }
 
-// Every Verden item receives its own locally generated pixel-art icon.
-// No minecraft:item texture is used as a fallback or as a borrowed placeholder.
+// Every Verden item receives an original, locally generated pixel-art icon.
+// The silhouettes and palettes are selected by the item's identity; no vanilla item
+// texture is used as a fallback or as a borrowed placeholder.
 processResources {
     doLast {
         File root = destinationDir
@@ -41,55 +42,138 @@ processResources {
         File textures = new File(root, 'assets/verden_world/textures/item')
         textures.mkdirs()
         if (models.exists()) {
-            models.listFiles()?.findAll { it.name.endsWith('.json') }?.each { model ->
+            models.listFiles()?.findAll { it.name.endsWith('.json') }?.sort { it.name }?.each { model ->
                 String id = model.name.substring(0, model.name.length() - 5)
+                String lower = id.toLowerCase(java.util.Locale.ROOT)
                 int hash = id.hashCode()
-                java.awt.Color dark = new java.awt.Color(35 + Math.floorMod(hash, 35), 25 + Math.floorMod(hash >> 5, 30), 35 + Math.floorMod(hash >> 10, 35))
-                java.awt.Color main = new java.awt.Color(75 + Math.floorMod(hash >> 2, 130), 65 + Math.floorMod(hash >> 9, 120), 55 + Math.floorMod(hash >> 15, 130))
-                java.awt.Color light = new java.awt.Color(Math.min(255, main.red + 65), Math.min(255, main.green + 65), Math.min(255, main.blue + 65))
                 java.awt.image.BufferedImage image = new java.awt.image.BufferedImage(32, 32, java.awt.image.BufferedImage.TYPE_INT_ARGB)
                 java.awt.Graphics2D g = image.createGraphics()
                 g.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING, java.awt.RenderingHints.VALUE_ANTIALIAS_OFF)
-                g.setColor(new java.awt.Color(0, 0, 0, 0)); g.fillRect(0, 0, 32, 32)
-                // Hand-pixelled shadow and bevelled silhouette.
-                g.setColor(new Color(12, 10, 14, 170)); g.fillRect(7, 8, 19, 19)
-                String lower = id.toLowerCase(java.util.Locale.ROOT)
-                boolean weapon = lower.matches('.*(sword|dagger|knife|axe|spear|pike|halberd|mace|hammer|flail|rapier|sabre|staff).*')
-                boolean round = lower.matches('.*(potion|juice|oil|tea|balm|shard|heart|pendant).*')
-                boolean paper = lower.matches('.*(page|parchment|letter|manuscript|record|tablet|map|calendar|notebook|grimoire).*')
-                boolean food = lower.matches('.*(stew|bread|tart|pie|fish|berries|berry|cookies|toast|carrots|soup|rations|preserves|porridge|roots).*')
-                boolean armor = lower.matches('.*(helm|hood|tunic|trousers|boots|greaves|cuirass|sabatons|hauberk|coif|chausses|shield|buckler).*')
+                g.setColor(new java.awt.Color(0, 0, 0, 0))
+                g.fillRect(0, 0, 32, 32)
+
+                // Semantic palettes: materials read as metal, leather, wood, paper,
+                // glass, food or arcane objects instead of random hash colours.
+                int[] rgb = [112, 82, 58]
+                if (lower.matches('.*(sword|dagger|knife|axe|spear|pike|halberd|mace|hammer|flail|rapier|sabre|staff).*')) rgb = [142, 151, 164]
+                if (lower.matches('.*(hood|tunic|trousers|boots|greaves|cuirass|sabatons|hauberk|coif|chausses|cloak|robe|armor).*')) rgb = [104, 73, 57]
+                if (lower.matches('.*(potion|juice|oil|tea|balm|vial|elixir).*')) rgb = [91, 139, 171]
+                if (lower.matches('.*(book|page|parchment|letter|manuscript|record|tablet|map|calendar|notebook|grimoire|scroll).*')) rgb = [176, 145, 91]
+                if (lower.matches('.*(stew|bread|tart|pie|fish|berries|berry|cookies|toast|carrot|soup|ration|preserve|porridge|root|cheese|meat|apple).*')) rgb = [181, 119, 57]
+                if (lower.matches('.*(gem|crystal|shard|rune|arcane|aura|magic|essence).*')) rgb = [111, 91, 171]
+                if (lower.matches('.*(iron|steel|ingot|ore|nail|chain|lock|key).*')) rgb = [137, 145, 151]
+                if (lower.matches('.*(wood|branch|rope|bow|arrow|cart|wheel|tool|hammer|chisel|pick|hoe|spade|compass).*')) rgb = [139, 99, 61]
+                java.awt.Color dark = new java.awt.Color(Math.max(12, rgb[0] - 65), Math.max(10, rgb[1] - 65), Math.max(12, rgb[2] - 65))
+                java.awt.Color main = new java.awt.Color(Math.min(245, rgb[0] + Math.floorMod(hash, 29)), Math.min(245, rgb[1] + Math.floorMod(hash >> 5, 25)), Math.min(245, rgb[2] + Math.floorMod(hash >> 10, 27)))
+                java.awt.Color light = new java.awt.Color(Math.min(255, main.getRed() + 65), Math.min(255, main.getGreen() + 65), Math.min(255, main.getBlue() + 65))
+                java.awt.Color accent = new java.awt.Color(190 + Math.floorMod(hash >> 3, 55), 125 + Math.floorMod(hash >> 9, 90), 45 + Math.floorMod(hash >> 15, 75))
+
+                boolean sword = lower.contains('sword') || lower.contains('rapier') || lower.contains('sabre')
+                boolean dagger = lower.contains('dagger') || lower.contains('knife')
+                boolean axe = lower.contains('axe')
+                boolean spear = lower.contains('spear') || lower.contains('pike') || lower.contains('halberd')
+                boolean hammer = lower.contains('hammer') || lower.contains('mace') || lower.contains('flail')
+                boolean staff = lower.contains('staff') || lower.contains('wand')
+                boolean shield = lower.contains('shield') || lower.contains('buckler')
+                boolean helmet = lower.contains('helm') || lower.contains('coif')
+                boolean boots = lower.contains('boots') || lower.contains('sabatons')
+                boolean clothing = lower.matches('.*(hood|tunic|trousers|cloak|robe|hauberk|cuirass|greaves|armor).*')
+                boolean book = lower.matches('.*(book|grimoire|notebook|journal).*')
+                boolean paper = lower.matches('.*(page|parchment|letter|manuscript|record|tablet|map|calendar|scroll).*')
+                boolean bottle = lower.matches('.*(potion|juice|oil|tea|balm|vial|elixir).*')
+                boolean food = lower.matches('.*(stew|bread|tart|pie|fish|berries|berry|cookies|toast|carrot|soup|ration|preserve|porridge|root|cheese|meat|apple).*')
+                boolean gem = lower.matches('.*(gem|crystal|shard|rune|essence).*')
+                boolean tool = lower.matches('.*(pick|hoe|spade|chisel|compass|key|lantern|rope|bow|arrow|needle|tongs|saw).*')
+
+                // Ground shadow and one-pixel outline make every sprite legible.
+                g.setColor(new java.awt.Color(10, 8, 12, 150))
+                g.fillRect(5, 27, 22, 3)
                 g.setColor(dark)
-                if (weapon) {
-                    g.fillRect(14, 3, 4, 21); g.fillRect(10, 7, 12, 3); g.fillRect(12, 23, 8, 4); g.fillRect(14, 27, 4, 3)
-                    g.setColor(main); g.fillRect(15, 4, 2, 17); g.fillRect(11, 8, 10, 1)
-                    g.setColor(light); g.fillRect(15, 5, 1, 14); g.fillRect(13, 24, 6, 1)
+                if (sword || dagger || axe || spear || hammer || staff) {
+                    if (sword) {
+                        g.fillRect(14, 3, 5, 22); g.fillRect(9, 20, 15, 3); g.fillRect(13, 23, 7, 5); g.fillRect(15, 27, 3, 3)
+                        g.setColor(main); g.fillRect(15, 4, 2, 16); g.setColor(light); g.fillRect(15, 5, 1, 13)
+                        g.setColor(accent); g.fillRect(11, 21, 11, 1)
+                    } else if (dagger) {
+                        g.fillRect(14, 7, 4, 16); g.fillRect(10, 5, 12, 4); g.fillRect(12, 22, 8, 4)
+                        g.setColor(main); g.fillRect(15, 8, 2, 12); g.setColor(light); g.fillRect(15, 9, 1, 9)
+                        g.setColor(accent); g.fillRect(13, 23, 5, 2)
+                    } else if (axe) {
+                        g.fillRect(14, 10, 4, 19); g.fillRect(7, 4, 12, 11); g.fillRect(5, 7, 5, 7)
+                        g.setColor(main); g.fillRect(8, 5, 10, 8); g.setColor(light); g.fillRect(8, 6, 2, 5)
+                        g.setColor(accent); g.fillRect(15, 16, 2, 9)
+                    } else if (spear) {
+                        g.fillRect(14, 7, 4, 23); g.fillRect(11, 7, 10, 7); g.fillRect(13, 3, 6, 6)
+                        g.setColor(main); g.fillRect(15, 4, 2, 21); g.setColor(light); g.fillRect(15, 5, 1, 5)
+                        g.setColor(accent); g.fillRect(15, 18, 2, 3)
+                    } else if (hammer) {
+                        g.fillRect(14, 11, 4, 18); g.fillRect(7, 5, 18, 9)
+                        g.setColor(main); g.fillRect(8, 6, 16, 6); g.setColor(light); g.fillRect(9, 6, 5, 2)
+                        g.setColor(accent); g.fillRect(15, 15, 2, 10)
+                    } else {
+                        g.fillRect(14, 12, 4, 17); g.fillRect(10, 3, 12, 11); g.fillRect(12, 1, 8, 3)
+                        g.setColor(main); g.fillRect(11, 4, 10, 8); g.setColor(light); g.fillRect(12, 5, 3, 4)
+                        g.setColor(accent); g.fillRect(15, 6, 3, 4)
+                    }
+                } else if (shield) {
+                    g.fillRect(6, 4, 20, 21); g.fillRect(10, 24, 12, 4)
+                    g.setColor(main); g.fillRect(8, 6, 16, 16); g.fillRect(11, 22, 10, 3)
+                    g.setColor(light); g.fillRect(10, 8, 3, 11); g.setColor(accent); g.fillRect(14, 10, 5, 8)
+                    g.setColor(dark); g.fillRect(15, 11, 3, 6)
+                } else if (helmet) {
+                    g.fillRect(7, 9, 18, 13); g.fillRect(9, 5, 14, 7); g.fillRect(11, 21, 10, 4)
+                    g.setColor(main); g.fillRect(9, 8, 14, 11); g.setColor(light); g.fillRect(11, 8, 4, 7)
+                    g.setColor(dark); g.fillRect(12, 16, 10, 3); g.setColor(accent); g.fillRect(15, 6, 3, 4)
+                } else if (boots) {
+                    g.fillRect(6, 7, 9, 17); g.fillRect(6, 20, 12, 7); g.fillRect(18, 12, 8, 12); g.fillRect(17, 21, 10, 6)
+                    g.setColor(main); g.fillRect(8, 9, 5, 11); g.fillRect(19, 14, 5, 7)
+                    g.setColor(light); g.fillRect(9, 10, 2, 6); g.setColor(accent); g.fillRect(8, 22, 7, 2)
+                } else if (clothing) {
+                    g.fillRect(11, 4, 10, 5); g.fillRect(6, 9, 20, 13); g.fillRect(9, 21, 6, 7); g.fillRect(17, 21, 6, 7)
+                    g.setColor(main); g.fillRect(9, 10, 14, 10); g.setColor(light); g.fillRect(10, 10, 3, 8)
+                    g.setColor(accent); g.fillRect(15, 11, 3, 8); g.setColor(dark); g.fillRect(14, 20, 4, 2)
+                } else if (book) {
+                    g.fillRect(5, 5, 22, 22); g.fillRect(8, 3, 18, 22)
+                    g.setColor(main); g.fillRect(8, 5, 16, 18); g.setColor(light); g.fillRect(9, 6, 2, 15)
+                    g.setColor(accent); g.fillRect(15, 8, 3, 3); g.fillRect(13, 14, 9, 1); g.fillRect(13, 18, 8, 1)
+                    g.setColor(dark); g.fillRect(7, 5, 2, 19)
                 } else if (paper) {
-                    g.fillRect(6, 4, 20, 25); g.setColor(main); g.fillRect(8, 3, 17, 24); g.setColor(light); g.fillRect(9, 4, 13, 2)
-                    g.setColor(dark); g.fillRect(11, 11, 11, 2); g.fillRect(11, 16, 9, 2); g.fillRect(11, 21, 11, 2)
-                    g.setColor(light); g.fillRect(22, 23, 3, 3)
-                } else if (round) {
-                    g.fillRect(12, 3, 8, 4); g.fillRect(10, 7, 12, 19); g.fillRect(12, 26, 8, 3)
-                    g.setColor(main); g.fillRect(13, 8, 6, 16); g.setColor(light); g.fillRect(13, 9, 2, 9); g.fillRect(16, 19, 4, 4)
+                    g.fillRect(7, 3, 19, 26); g.setColor(main); g.fillRect(9, 4, 15, 22)
+                    g.setColor(light); g.fillRect(10, 5, 11, 2); g.setColor(dark)
+                    g.fillRect(11, 11, 10, 1); g.fillRect(11, 15, 9, 1); g.fillRect(11, 19, 10, 1)
+                    g.setColor(accent); g.fillRect(20, 22, 3, 3)
+                } else if (bottle) {
+                    g.fillRect(12, 2, 8, 5); g.fillRect(10, 7, 12, 18); g.fillRect(12, 25, 8, 3)
+                    g.setColor(main); g.fillRect(12, 10, 8, 13); g.setColor(light); g.fillRect(13, 10, 2, 8)
+                    g.setColor(accent); g.fillRect(16, 16, 4, 5); g.setColor(dark); g.fillRect(12, 8, 8, 2)
                 } else if (food) {
-                    g.fillRect(5, 13, 22, 12); g.fillRect(8, 25, 16, 3); g.setColor(main); g.fillRect(7, 12, 18, 10)
-                    g.setColor(light); g.fillRect(9, 13, 12, 3); g.setColor(dark); g.fillRect(10, 18, 3, 3); g.fillRect(17, 16, 4, 3)
-                } else if (armor) {
-                    g.fillRect(9, 4, 14, 4); g.fillRect(6, 8, 20, 13); g.fillRect(9, 21, 5, 7); g.fillRect(18, 21, 5, 7)
-                    g.setColor(main); g.fillRect(9, 8, 14, 12); g.setColor(light); g.fillRect(11, 9, 4, 8); g.setColor(dark); g.fillRect(16, 11, 4, 6)
+                    g.fillRect(5, 15, 22, 9); g.fillRect(8, 24, 16, 3)
+                    g.setColor(main); g.fillRect(7, 11, 18, 11); g.setColor(light); g.fillRect(9, 12, 11, 3)
+                    g.setColor(accent); g.fillRect(12, 9, 3, 3); g.fillRect(19, 13, 3, 3)
+                    g.setColor(dark); g.fillRect(10, 18, 3, 2); g.fillRect(18, 17, 4, 2)
+                } else if (gem) {
+                    g.fillRect(11, 4, 10, 4); g.fillRect(7, 8, 18, 12); g.fillRect(11, 20, 10, 6)
+                    g.setColor(main); g.fillRect(10, 8, 12, 12); g.setColor(light); g.fillRect(11, 9, 4, 7)
+                    g.setColor(accent); g.fillRect(16, 13, 4, 5); g.setColor(dark); g.fillRect(12, 20, 8, 3)
+                } else if (tool) {
+                    g.fillRect(14, 8, 4, 20); g.fillRect(8, 5, 16, 7)
+                    g.setColor(main); g.fillRect(9, 6, 14, 4); g.setColor(light); g.fillRect(10, 6, 4, 2)
+                    g.setColor(accent); g.fillRect(15, 14, 2, 8)
                 } else {
-                    // Distinctive crafted object silhouette with an item-specific inset sigil.
-                    g.fillRect(7, 7, 18, 18); g.setColor(main); g.fillRect(9, 5, 14, 20); g.fillRect(6, 10, 20, 10)
-                    g.setColor(light); g.fillRect(10, 6, 4, 4); g.fillRect(11, 11, 10, 2)
-                    g.setColor(dark); g.fillRect(13 + Math.floorMod(hash, 5), 15, 5, 6)
+                    // Individual relic/material silhouette, with a framed central mark.
+                    g.fillRect(7, 6, 18, 20); g.setColor(main); g.fillRect(9, 4, 14, 20)
+                    g.setColor(light); g.fillRect(10, 6, 4, 4); g.setColor(accent)
+                    g.fillRect(14 + Math.floorMod(hash, 3), 12, 5, 5)
+                    g.setColor(dark); g.fillRect(11, 22, 10, 2)
                 }
-                // Unique identifying pixels make same-category items visually distinguishable.
-                g.setColor(light)
-                g.fillRect(4 + Math.floorMod(hash, 24), 3 + Math.floorMod(hash >> 4, 5), 2, 2)
-                g.fillRect(4 + Math.floorMod(hash >> 8, 24), 26 + Math.floorMod(hash >> 12, 4), 2, 2)
+
+                // A small item-specific maker's mark differentiates siblings in a family.
+                g.setColor(accent)
+                g.fillRect(3 + Math.floorMod(hash, 25), 3 + Math.floorMod(hash >> 4, 4), 2, 2)
+                g.fillRect(4 + Math.floorMod(hash >> 8, 24), 27, 2, 2)
                 g.dispose()
                 javax.imageio.ImageIO.write(image, 'png', new File(textures, id + '.png'))
-                String parent = weapon ? 'minecraft:item/handheld' : 'minecraft:item/generated'
+                String parent = (sword || dagger || axe || spear || hammer || staff || tool) ? 'minecraft:item/handheld' : 'minecraft:item/generated'
                 model.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson([parent: parent, textures: [layer0: 'verden_world:item/' + id]])) + System.lineSeparator()
             }
         }
