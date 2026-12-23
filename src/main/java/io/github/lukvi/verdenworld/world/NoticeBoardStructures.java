@@ -39,7 +39,7 @@ public final class NoticeBoardStructures {
         if (x < minX || x > maxX || z < minZ || z > maxZ) return;
         Column column = terrain.sample(x, z);
         if (column.sea || column.hasWater()) return;
-        int base = column.surface + (("flerin".equals(id) || "porto_jord".equals(id)) ? 1 : 2);
+        int base = column.surface + 1;
         out.set(x, base, z, "verden_world:notice_board");
         out.set(x + 2, base, z, "verden_world:wooden_crate");
         // Um ponto de luz discreto identifica o quadro à noite sem criar um marco monumental.
