@@ -19,6 +19,8 @@ A produção ocorre no servidor, consome os insumos do inventário e deposita os
 
 ## Limites e segurança
 
+- Enquanto o intervalo de produção estiver ativo, a rotina não procura estações nem baús a cada ciclo; o menor cooldown do perfil é verificado antes das buscas físicas.
+
 - A busca só consulta chunks já carregados.
 - O morador precisa estar próximo à estação; não há produção remota.
 - O serviço não cria itens: entradas reais são retiradas do armazenamento.
