@@ -2,6 +2,7 @@ package io.github.lukvi.verdenworld.event;
 
 import io.github.lukvi.verdenworld.VerdenWorldMod;
 import io.github.lukvi.verdenworld.core.Location;
+import io.github.lukvi.verdenworld.core.RelationshipMilestonePolicy;
 import io.github.lukvi.verdenworld.core.VerdenCalendar;
 import io.github.lukvi.verdenworld.entity.ResidentProfile;
 import io.github.lukvi.verdenworld.entity.VerdenResidentEntity;
@@ -31,7 +32,8 @@ public final class ResidentConversationService {
         player.sendMessage(Text.literal("Raça: " + identity.race() + "  ·  Classe: "
                 + identity.characterClass() + "  ·  Subclasse: " + identity.subclass())
                 .formatted(net.minecraft.util.Formatting.GRAY), false);
-        if (affinity == 5 || affinity == 10) {
+        int previousAffinity = previousBond == null ? 0 : previousBond.affinity();
+        if (RelationshipMilestonePolicy.shouldAnnounce(previousAffinity, affinity)) {
             String milestone = relationshipMilestone(profile.id(), affinity);
             if (!milestone.isEmpty()) {
                 player.sendMessage(Text.literal(profile.displayName() + ": " + milestone), false);
