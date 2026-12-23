@@ -57,6 +57,14 @@ public final class VillaesChecks {
         check(tavernTables >= 3, "a taverna recebe uma mesa comunitária");
         check(tavernSeats >= 2, "a taverna recebe assentos");
         check(tavernSmokers >= 2, "há preparo de alimentos nas cabanas e na taverna");
+        long plaza = whole.values().stream().filter(v -> v.equals("minecraft:cobblestone") || v.equals("minecraft:gravel")).count();
+        check(plaza >= 100, "Villaes precisa de uma praça central organizada");
+
+        Map<String, String> coastalApproach = render(terrain, villaes.x - 8100, villaes.z - 8100,
+                villaes.x + 8100, villaes.z + 8100);
+        long beachRoad = coastalApproach.values().stream()
+                .filter(v -> v.equals("minecraft:coarse_dirt") || v.equals("minecraft:sandstone")).count();
+        check(beachRoad > 0, "Villaes precisa de um caminho contínuo de acesso à praia");
 
         System.out.println(failures == 0 ? "OK: interiores domésticos de Villaes"
                 : failures + " falha(s) nos interiores de Villaes");
