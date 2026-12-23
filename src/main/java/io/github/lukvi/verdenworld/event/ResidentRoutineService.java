@@ -119,6 +119,7 @@ public final class ResidentRoutineService {
             }
         }
         tickVillaes(world, minuteOfDay, worldDay);
+        tickNagdaarPatrols(world);
     }
 
     /** Rotina original de gameplay para a responsável pela taverna de Villaes. */
@@ -155,6 +156,39 @@ public final class ResidentRoutineService {
                 resident.performRoutineActivity(activity);
             } else if (destinationChanged || resident.getNavigation().isIdle()) {
                 resident.getNavigation().startMovingTo(x + 0.5, y, z + 0.5, 0.65);
+            }
+        }
+    }
+
+    /**
+     * Patrulha visual de gameplay baseada na existência de patrulhas em Nagdaar.
+     * Os pontos e o ritmo de ronda são adaptações; não definem a planta canônica.
+     */
+    private static void tickNagdaarPatrols(ServerWorld world) {
+        Location nagdaar = VerdenWorldMod.terrain().byId.get("nagdaar");
+        if (nagdaar == null) return;
+        Box area = new Box(nagdaar.x - 310, world.getBottomY(), nagdaar.z - 245,
+                nagdaar.x + 310, world.getTopY(), nagdaar.z + 245);
+        int gateX = nagdaar.x - 95;
+        int gateSouth = nagdaar.z + 218;
+        int[][] route = {{-9, -24}, {9, -24}, {9, -55}, {-9, -55}};
+
+        for (VerdenResidentEntity guard : world.getEntitiesByType(VerdenWorldMod.RESIDENT, area,
+                candidate -> candidate.isAlive()
+                        && "nagdaar_patrol".equals(candidate.getProfileId()))) {
+            int waypoint = world.isThundering() || world.isRaining() ? 0
+                    : Math.floorMod((int) (world.getTime() / 600L)
+                            + Math.floorMod(guard.getUuid().hashCode(), route.length), route.length);
+            int x = gateX + route[waypoint][0];
+            int z = gateSouth + route[waypoint][1];
+            if (!world.getChunkManager().isChunkLoaded(x >> 4, z >> 4)) continue;
+            int y = world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z);
+            String destination = "gate_patrol:" + waypoint + ":" + x + ":" + z;
+            boolean changed = guard.updateRoutineDestination(destination);
+            if (guard.squaredDistanceTo(x + 0.5, y, z + 0.5) <= 4.0) {
+                guard.getNavigation().stop();
+            } else if (changed || guard.getNavigation().isIdle()) {
+                guard.getNavigation().startMovingTo(x + 0.5, y, z + 0.5, 0.72);
             }
         }
     }
