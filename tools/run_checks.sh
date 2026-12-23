@@ -787,7 +787,7 @@ def method(name, next_name):
     end = source.index(next_name, start)
     return source[start:end]
 named = method("private static void spawnNamedResidents", "static boolean isSafeResidentGround")
-ambient = method("private static void populateOne", "\\n}")
+ambient = method("private static void populateOne", "\n}")
 for label, body, log in (
     ("anfitriã de Villaes", named, "NPC de gameplay {} criado em Villaes"),
     ("habitante ambiental", ambient, "Habitante ambiente criado perto de {}"),
