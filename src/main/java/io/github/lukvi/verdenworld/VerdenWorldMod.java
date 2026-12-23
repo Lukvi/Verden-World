@@ -30,6 +30,7 @@ import io.github.lukvi.verdenworld.entity.VerdenMerchantShipEntity;
 import io.github.lukvi.verdenworld.item.CargoCartItem;
 import io.github.lukvi.verdenworld.item.VerdenWeaponFactory;
 import io.github.lukvi.verdenworld.item.VerdenFoodFactory;
+import io.github.lukvi.verdenworld.item.FishingBaitItem;
 import io.github.lukvi.verdenworld.network.VerdenPanelPayload;
 import io.github.lukvi.verdenworld.network.VerdenCharacterSheetPayload;
 import io.github.lukvi.verdenworld.network.VerdenCharacterSheetSubmitPayload;
@@ -116,7 +117,7 @@ public class VerdenWorldMod implements ModInitializer {
     public static final Item LEATHER_POUCH = new Item(new Item.Settings());
     public static final Item CHARCOAL_POUCH = new Item(new Item.Settings());
     public static final Item CAMPFIRE_KIT = new BlockItem(Blocks.CAMPFIRE, new Item.Settings());
-    public static final Item FISHING_BAIT = new Item(new Item.Settings());
+    public static final Item FISHING_BAIT = new FishingBaitItem(new Item.Settings().maxCount(32), 1200, 0);
     public static final Item REPAIR_KIT = new io.github.lukvi.verdenworld.item.RepairKitItem(new Item.Settings().maxCount(16));
     public static final Item BLANK_PARCHMENT = new Item(new Item.Settings());
     public static final Item LAMP_OIL = new Item(new Item.Settings());
@@ -133,7 +134,7 @@ public class VerdenWorldMod implements ModInitializer {
             new Item.Settings().maxCount(16), 8.0F);
     public static final Item FIELD_REPAIR_KIT = new io.github.lukvi.verdenworld.item.RepairKitItem(
             new Item.Settings().maxCount(16), 160);
-    public static final Item BAIT_BOX = new Item(new Item.Settings().maxCount(16));
+    public static final Item BAIT_BOX = new FishingBaitItem(new Item.Settings().maxCount(16), 3600, 1);
     public static final Item FIELD_RATIONS = VerdenFoodFactory.create(8, 0.8f);
     public static final Item ROOT_VEGETABLE_PIE = VerdenFoodFactory.create(8, 0.8f);
     public static final Item TRAVELERS_TEA = VerdenFoodFactory.create(5, 0.6f);
