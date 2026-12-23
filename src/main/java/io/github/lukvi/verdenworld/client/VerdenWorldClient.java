@@ -62,7 +62,7 @@ public final class VerdenWorldClient implements ClientModInitializer {
                     Text.literal("Aura " + currentAura + "/" + maximumAura), x + 22, y - 11, 0xFFE6D7F5);
         });
         ClientPlayNetworking.registerGlobalReceiver(VerdenIntroductionPayload.ID, (payload, context) -> {
-            if (payload.stage() >= 99) context.client().setScreen(null);
+            if (payload.stage() >= 99) context.client().setScreen(new VerdenArrivalScreen());
             else if (payload.stage() == 7) context.client().setScreen(new CharacterIdentityScreen(""));
             else context.client().setScreen(new VerdenIntroductionScreen(payload.stage(), payload.choice()));
         });
