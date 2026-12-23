@@ -619,7 +619,7 @@ public final class ResidentRoutineService {
         BlockPos floor = feet.down();
         return world.getBlockState(feet).isAir() && world.getBlockState(head).isAir()
                 && world.getFluidState(feet).isEmpty() && world.getFluidState(head).isEmpty()
-                && world.getBlockState(floor).isSolidBlock(world, floor) ? feet : null;
+                && ResidentPopulationService.isSafeResidentGround(world, floor) ? feet : null;
     }
 
     /**
@@ -636,7 +636,7 @@ public final class ResidentRoutineService {
                     BlockPos floor = feet.down();
                     return world.getBlockState(feet).isAir() && world.getBlockState(head).isAir()
                             && world.getFluidState(feet).isEmpty() && world.getFluidState(head).isEmpty()
-                            && world.getBlockState(floor).isSolidBlock(world, floor);
+                            && ResidentPopulationService.isSafeResidentGround(world, floor);
                 });
         if (offset == null) return null;
         int y = world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, offset.x(), offset.z());
