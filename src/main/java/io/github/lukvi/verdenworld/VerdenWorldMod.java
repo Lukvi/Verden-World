@@ -24,7 +24,7 @@ import io.github.lukvi.verdenworld.item.LycanthropyAntidoteItem;
 import io.github.lukvi.verdenworld.item.VerdenMapItem;
 import io.github.lukvi.verdenworld.item.VerdenTravelCompassItem;
 import io.github.lukvi.verdenworld.item.GrimoireItem;
-import io.github.lukvi.verdenworld.item.VerdenHealingPotionItem;
+import io.github.lukvi.verdenworld.item.VerdenHealingPotionItem;\nimport io.github.lukvi.verdenworld.item.FerticiliosPotionItem;
 import net.minecraft.item.SwordItem;
 import net.minecraft.item.ToolMaterials;
 import io.github.lukvi.verdenworld.entity.VerdenCargoCartEntity;
@@ -104,6 +104,15 @@ public class VerdenWorldMod implements ModInitializer {
     /** Poção vermelha de cura leve descrita no encontro inicial de Trinity e Dan. */
     public static final Item HEALING_POTION = new VerdenHealingPotionItem(new Item.Settings().maxCount(16));
     /** Ração militar carregada por Caesar durante a expedição. */
+    public static final Item FERTICILIOS_POTION = new FerticiliosPotionItem(new Item.Settings().maxCount(16));
+    /** Pó luminoso usado para iluminar a oficina secreta de Dan; item narrativo. */
+    public static final Item FAIRY_DUST = new Item(new Item.Settings().maxCount(16));
+    /** Caderno de capa negra encontrado por Dan; artefato narrativo ainda sem interação. */
+    public static final Item BLACK_LEATHER_NOTEBOOK = new Item(new Item.Settings().maxCount(1));
+    /** Adaga curva observada entre os pertences de Marie. */
+    public static final Item CURVED_DAGGER = new SwordItem(ToolMaterials.IRON,
+            new Item.Settings().maxCount(1).attributeModifiers(
+                    SwordItem.createAttributeModifiers(ToolMaterials.IRON, 1, -1.6f)));
     public static final Item MILITARY_RATION = new Item(new Item.Settings().food(
             new net.minecraft.component.type.FoodComponent.Builder().nutrition(6)
                     .saturationModifier(0.6f).build()).maxCount(16));
@@ -127,7 +136,7 @@ public class VerdenWorldMod implements ModInitializer {
                 entries.add(PRESSURE_CYLINDER);
                 entries.add(EXPLOSIVE_DART);
                 entries.add(HEALING_POTION);
-                entries.add(MILITARY_RATION);
+                entries.add(MILITARY_RATION);\n                entries.add(FERTICILIOS_POTION);\n                entries.add(FAIRY_DUST);\n                entries.add(BLACK_LEATHER_NOTEBOOK);\n                entries.add(CURVED_DAGGER);
                 entries.add(NOTICE_BOARD_ITEM);
             }).build();
     public static final EntityType<VerdenCargoCartEntity> CARGO_CART_ENTITY = EntityType.Builder
@@ -179,7 +188,7 @@ public class VerdenWorldMod implements ModInitializer {
         Registry.register(Registries.ITEM, id("pressure_cylinder"), PRESSURE_CYLINDER);
         Registry.register(Registries.ITEM, id("explosive_dart"), EXPLOSIVE_DART);
         Registry.register(Registries.ITEM, id("healing_potion"), HEALING_POTION);
-        Registry.register(Registries.ITEM, id("military_ration"), MILITARY_RATION);
+        Registry.register(Registries.ITEM, id("military_ration"), MILITARY_RATION);\n        Registry.register(Registries.ITEM, id("ferticilios_potion"), FERTICILIOS_POTION);\n        Registry.register(Registries.ITEM, id("fairy_dust"), FAIRY_DUST);\n        Registry.register(Registries.ITEM, id("black_leather_notebook"), BLACK_LEATHER_NOTEBOOK);\n        Registry.register(Registries.ITEM, id("curved_dagger"), CURVED_DAGGER);
         Registry.register(Registries.BLOCK, id("notice_board"), NOTICE_BOARD);
         Registry.register(Registries.ITEM, id("notice_board"), NOTICE_BOARD_ITEM);
         Registry.register(Registries.ENTITY_TYPE, id("cargo_cart"), CARGO_CART_ENTITY);
