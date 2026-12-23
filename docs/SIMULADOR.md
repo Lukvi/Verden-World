@@ -21,3 +21,8 @@
 - `core/sim/Town.java`: ruas (os próprios trajetos dos habitantes), 12 casas em Khemi, 30 em Lóros (algumas sobrepostas), Cervo de Bronze, feira, Câmara de Arenito, zigurate com praça-oásis e portão do deserto.
 - Materiais e aparência seguem a descrição enviada; a planta, os tamanhos e os interiores são provisórios.
 - Só aparece em áreas ainda não geradas (use um mundo novo).
+
+## Flerin 20 × 20 km (v0.4)
+- `core/sim/City.java`: cinco distritos, ruas, casas, muralhas (portões norte, oeste, leste), estrada até a costa e porto. Gerado por chunk.
+- Decisões: o mapa não muda de escala, então o reino não terá os 235.956 km²; capital do tamanho do Plano Piloto; posições e planta provisórias; Akhen a leste.
+- Só os distritos centrais e Lóros têm habitantes; a maioria das casas está vazia.

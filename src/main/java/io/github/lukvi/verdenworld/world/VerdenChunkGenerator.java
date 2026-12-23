@@ -8,6 +8,7 @@ import io.github.lukvi.verdenworld.core.Column;
 import io.github.lukvi.verdenworld.core.Location;
 import io.github.lukvi.verdenworld.core.Trees;
 import io.github.lukvi.verdenworld.core.VerdenTerrain;
+import io.github.lukvi.verdenworld.core.sim.City;
 import io.github.lukvi.verdenworld.core.sim.Town;
 import io.github.lukvi.verdenworld.sim.SimData;
 import java.util.HashMap;
@@ -62,6 +63,7 @@ public class VerdenChunkGenerator extends ChunkGenerator {
     }
 
     private Town flerin;
+    private City city;
 
     /** A cidade é calculada uma vez, na primeira região gerada. */
     private synchronized Town flerin() {
@@ -69,6 +71,9 @@ public class VerdenChunkGenerator extends ChunkGenerator {
             VerdenTerrain t = VerdenWorldMod.terrain();
             Location f = t.byId.get("flerin");
             flerin = new Town("flerin", f.x, f.z, SimData.registry(), (x, z) -> t.sample(x, z).surface);
+            int coast = City.HALF;
+            while (coast < 120_000 && !t.sample(f.x + coast, f.z).sea) coast += 16;
+            city = new City(f.x, f.z, coast, (x, z) -> t.sample(x, z).surface, (x, z) -> t.sample(x, z).hasWater(), flerin);
         }
         return flerin;
     }
@@ -78,7 +83,9 @@ public class VerdenChunkGenerator extends ChunkGenerator {
     public void generateFeatures(StructureWorldAccess world, Chunk chunk, StructureAccessor structureAccessor) {
         super.generateFeatures(world, chunk, structureAccessor);
         BlockPos.Mutable pos = new BlockPos.Mutable();
-        for (Town.Block b : flerin().chunk(chunk.getPos().x, chunk.getPos().z))
+        Town town = flerin();
+        city.chunk(chunk.getPos().x, chunk.getPos().z, (x, y, z, s) -> world.setBlockState(pos.set(x, y, z), parsed(s), 2));
+        for (Town.Block b : town.chunk(chunk.getPos().x, chunk.getPos().z))
             world.setBlockState(pos.set(b.x(), b.y(), b.z()), parsed(b.state()), 2);
     }
 
@@ -130,7 +137,7 @@ public class VerdenChunkGenerator extends ChunkGenerator {
     /** Marcadores de topografia (provisórios, v0.1): um obelisco de pedra em cada localidade para validar a posição. Desligue com -Dverden.markers=false. */
     private void placeMarkers(VerdenTerrain t, Chunk chunk, ChunkPos cp, Column col, BlockPos.Mutable pos) {
         for (Location l : t.locations) {
-            if (!isSettlement(l) || l.x < cp.getStartX() || l.x > cp.getEndX() || l.z < cp.getStartZ() || l.z > cp.getEndZ()) continue;
+            if (!isSettlement(l) || l.id.equals("flerin") || l.x < cp.getStartX() || l.x > cp.getEndX() || l.z < cp.getStartZ() || l.z > cp.getEndZ()) continue;
             t.sample(l.x, l.z, col);
             if (col.sea || col.hasWater()) continue;
             int h = l.isCapital() ? 48 : 24;

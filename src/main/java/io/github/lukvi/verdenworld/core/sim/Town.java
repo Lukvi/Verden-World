@@ -67,7 +67,7 @@ public final class Town {
     private void pave(int x, int z) {
         if (road.put(key(x, z), true) != null) return;
         int y = surface.applyAsInt(x, z);
-        set(x, y, z, x - ox < -700 ? "cobblestone" : "smooth_sandstone");
+        set(x, y, z, x - ox < -6000 ? "cobblestone" : "smooth_sandstone");
         for (int h = 1; h <= 4; h++) set(x, y + h, z, "air");
     }
 
@@ -157,7 +157,7 @@ public final class Town {
             case "feira_khemi" -> { for (int i = 0; i < 6; i++) stall(find(p.name(), x + (i % 3) * 8 - 8, z + (i / 3) * 16 - 8, 5, 4), i); }
             case "camara_de_arenito" -> chamber(find(p.name(), x, z - 20, 21, 15));
             case "zigurate_mubarak" -> ziggurat(find(p.name(), x, z - 45, 45, 45));
-            case "portao_deserto" -> gate(x, z);
+            case "templo_horus" -> temple(find(p.name(), x, z - 20, 21, 17));
             default -> { }
         }
     }
@@ -210,17 +210,22 @@ public final class Town {
         set(x - 1, y + 2, l.z2, "dark_oak_door[facing=north,half=upper,hinge=right]");
         for (int lx = l.x1 + 3; lx < l.x2; lx += 5) set(lx, y + 7, l.z1 + 7, "lantern[hanging=true]");
     }
+    /** Terraços em espiral, paredes douradas, praça-oásis à frente. */
     private void ziggurat(Lot l) {
         if (l == null) return;
-        int y = surface.applyAsInt((l.x1 + l.x2) / 2, (l.z1 + l.z2) / 2);
-        for (int t = 0; t < 5; t++) {
-            int in = t * 4, base = y + 1 + t * 5;
-            box(l.x1 + in, base, l.z1 + in, l.x2 - in, base + 4, l.z2 - in, "cut_sandstone");
-            for (int x = l.x1 + in; x <= l.x2 - in; x++) { set(x, base + 4, l.z1 + in, "gold_block"); set(x, base + 4, l.z2 - in, "gold_block"); }
-            for (int z = l.z1 + in; z <= l.z2 - in; z++) { set(l.x1 + in, base + 4, z, "gold_block"); set(l.x2 - in, base + 4, z, "gold_block"); }
-            for (int x = l.x1 + in + 2; x <= l.x2 - in - 2; x += 4) set(x, base + 2, l.z2 - in, "chiseled_sandstone");
+        int cx = (l.x1 + l.x2) / 2, cz = (l.z1 + l.z2) / 2, radius = (l.x2 - l.x1) / 2;
+        int y = surface.applyAsInt(cx, cz);
+        for (int x = l.x1; x <= l.x2; x++) for (int z = l.z1; z <= l.z2; z++) {
+            double r = Math.hypot(x - cx, z - cz), turn = (Math.atan2(z - cz, x - cx) + Math.PI) / (2 * Math.PI);
+            if (r > radius) continue;
+            int level = (int) Math.floor((radius - r) / 6 + turn);
+            int top = y + 1 + level * 6 + (int) (turn * 0);
+            top = y + 5 + level * 6;
+            box(x, y - 2, z, x, y, z, "smooth_sandstone");
+            box(x, y + 1, z, x, top - 1, z, "cut_sandstone");
+            set(x, top, z, ((radius - r) / 6 + turn) - level < 0.18 ? "gold_block" : "smooth_sandstone");
         }
-        Lot oasis = find("Praça-oásis", (l.x1 + l.x2) / 2 + 18, l.z2 + 10, 15, 11);
+        Lot oasis = find("Praça-oásis", cx + 10, l.z2 + 10, 15, 11);
         if (oasis == null) return;
         box(oasis.x1, y - 2, oasis.z1, oasis.x2, y, oasis.z2, "smooth_sandstone");
         box(oasis.x1 + 5, y, oasis.z1 + 3, oasis.x2 - 5, y, oasis.z2 - 3, "water");
@@ -229,13 +234,23 @@ public final class Town {
             set(x, y + 7, z, "gold_block");
         }
     }
-    /** Trecho de muralha com vão sobre a rua. */
-    private void gate(int x, int z) {
-        for (int dz = -24; dz <= 24; dz++) for (int dx = -7; dx <= -6; dx++) {
-            int y = surface.applyAsInt(x + dx, z + dz), from = Math.abs(dz) <= 4 ? 6 : 1;
-            box(x + dx, y + from, z + dz, x + dx, y + (Math.abs(dz) <= 6 ? 11 : 8), z + dz, "cut_sandstone");
-            if (Math.abs(dz) <= 4) { set(x + dx, y, z + dz, "cobblestone"); box(x + dx, y + 1, z + dz, x + dx, y + 5, z + dz, "air"); }
-        }
-        lots.add(new Lot("Portão do deserto", x - 7, z - 24, x - 6, z + 24));
+    /** Templo de Hórus-Rei: escadaria ao sul e torre alta, referência para chegar a Khemi. */
+    private void temple(Lot l) {
+        if (l == null) return;
+        int y = surface.applyAsInt((l.x1 + l.x2) / 2, (l.z1 + l.z2) / 2), mx = (l.x1 + l.x2) / 2;
+        for (int step = 0; step < 4; step++)
+            box(l.x1, y + 1 + step, l.z1, l.x2, y + 1 + step, l.z2 - step, "smooth_sandstone");
+        box(l.x1 + 2, y + 5, l.z1 + 1, l.x2 - 2, y + 12, l.z2 - 6, "cut_sandstone");
+        box(l.x1 + 3, y + 5, l.z1 + 2, l.x2 - 3, y + 11, l.z2 - 7, "air");
+        box(mx - 1, y + 5, l.z2 - 6, mx + 1, y + 8, l.z2 - 6, "air");
+        box(l.x1, y + 5, l.z1, l.x1 + 5, y + 42, l.z1 + 5, "cut_sandstone");
+        box(l.x1 + 1, y + 43, l.z1 + 1, l.x1 + 4, y + 45, l.z1 + 4, "gold_block");
+    }
+
+    /** Coluna já usada por rua ou construção desta camada. */
+    public boolean occupied(int x, int z) {
+        if (road.containsKey(key(x, z))) return true;
+        for (Lot l : lots) if (x >= l.x1 - 1 && x <= l.x2 + 1 && z >= l.z1 - 1 && z <= l.z2 + 1) return true;
+        return false;
     }
 }

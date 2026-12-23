@@ -1,13 +1,17 @@
 # id|nome|tipo|localidade|distrito|dx|dz|CANON/PROVISORIO|FIXA/PROVISORIA|nota
 # Origem (0,0) = centro de Flerin. Oeste = dx negativo. TODAS as posições são provisórias.
-khemi|Distrito de Khemi|DISTRITO|flerin|Khemi|150|40|CANON|PROVISORIA|Comércio movimentado; barracas de especiarias, tecidos e artesanato
-loros|Distrito de Lóros|DISTRITO|flerin|Lóros|-900|0|CANON|PROVISORIA|Extremo oeste; ruas estreitas e moradias pobres sobrepostas
-real|Distrito Real|DISTRITO|flerin|Real|100|-600|CANON|PROVISORIA|Edifícios da nobreza
-portao_deserto|Portão do deserto|ACESSO|flerin|Lóros|-1000|0|CANON|PROVISORIA|Junto a Lóros
+khemi|Distrito de Khemi|DISTRITO|flerin|Khemi|0|0|CANON|PROVISORIA|Comércio movimentado; barracas de especiarias, tecidos e artesanato
+loros|Distrito de Lóros|DISTRITO|flerin|Lóros|-9800|0|CANON|PROVISORIA|Extremo oeste; ruas estreitas e moradias pobres sobrepostas
+real|Distrito Real|DISTRITO|flerin|Real|0|1200|CANON|PROVISORIA|Edifícios da nobreza
+portao_deserto|Portão do deserto|ACESSO|flerin|Lóros|-9996|0|CANON|PROVISORIA|Junto a Lóros
 feira_khemi|Feira de Khemi|COMERCIO|flerin|Khemi|170|60|CANON|PROVISORIA|
-cervo_de_bronze|Cervo de Bronze|ESTABELECIMENTO|flerin|Khemi|120|20|CANON|PROVISORIA|Taverna de arenito talhado; distrito a confirmar
-zigurate_mubarak|Zigurate da Família Mubarak|PONTO_DE_INTERESSE|flerin|Real|110|-640|CANON|PROVISORIA|Praça-oásis com obeliscos e fonte à frente
-camara_de_arenito|Câmara de Arenito|PONTO_DE_INTERESSE|flerin|Real|40|-590|CANON|PROVISORIA|Colunas jônicas
-praca_de_djar|Praça de Djar|PONTO_DE_INTERESSE|flerin||0|-40|CANON|PROVISORIA|Distrito a confirmar
+cervo_de_bronze|Cervo de Bronze|ESTABELECIMENTO|flerin|Khemi|120|20|CANON|PROVISORIA|Taverna de arenito talhado
+zigurate_mubarak|Zigurate da Família Mubarak|PONTO_DE_INTERESSE|flerin|Real|110|1300|CANON|PROVISORIA|Praça-oásis com obeliscos e fonte à frente
+camara_de_arenito|Câmara de Arenito|PONTO_DE_INTERESSE|flerin|Real|40|900|CANON|PROVISORIA|Colunas jônicas
+praca_de_djar|Praça de Djar|PONTO_DE_INTERESSE|flerin|Djar|0|-750|CANON|PROVISORIA|
 casas_khemi|Moradias de Khemi|RESIDENCIA|flerin|Khemi|210|20|PROVISORIO|PROVISORIA|Construções baixas de arenito
-casas_loros|Moradias de Lóros|RESIDENCIA|flerin|Lóros|-860|30|PROVISORIO|PROVISORIA|
+casas_loros|Moradias de Lóros|RESIDENCIA|flerin|Lóros|-9860|30|PROVISORIO|PROVISORIA|
+djar|Distrito de Djar|DISTRITO|flerin|Djar|0|-1400|CANON|PROVISORIA|Centro religioso
+akhen|Distrito de Akhen|DISTRITO|flerin|Akhen|4000|0|CANON|PROVISORIA|Principal centro comercial
+templo_horus|Templo de Hórus-Rei|PONTO_DE_INTERESSE|flerin|Djar|80|-820|CANON|PROVISORIA|Torre visível; Khemi começa à esquerda das escadarias
+feira_loros|Feira de Lóros|COMERCIO|flerin|Lóros|-9750|60|CANON|PROVISORIA|

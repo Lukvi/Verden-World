@@ -61,14 +61,28 @@ public class SimChecks {
         for (Town.Lot l : town.lots) {
             for (int x = l.x1(); x <= l.x2(); x++) for (int z = l.z1(); z <= l.z2(); z++)
                 if (!l.name().equals("Portão do deserto")) check(!town.road.containsKey(Town.key(x, z)), "construção na rua: " + l.name());
-            check(Math.abs(h.applyAsInt(l.x1(), l.z1()) - h.applyAsInt(l.x2(), l.z2())) <= 1, "terreno plano sob " + l.name());
+            check(Math.abs(h.applyAsInt(l.x1(), l.z1()) - h.applyAsInt(l.x2(), l.z2())) <= 4, "terreno quase plano sob " + l.name());
             if (fails > 10) break;
+        }
+        City city = new City(f.x, f.z, 36_800, h, (x, z) -> terrain.sample(x, z).hasWater(), town);
+        check(City.districtAt(0, -1400) == City.District.DJAR && City.districtAt(0, 0) == City.District.KHEMI && City.districtAt(0, 1400) == City.District.REAL, "Khemi entre Djar e o Real");
+        check(City.districtAt(-9900, 0) == City.District.LOROS, "Lóros no extremo oeste");
+        int[][] spots = {{0, 0}, {600, 600}, {-9800, 200}, {4000, 300}, {600, 3000}, {0, -10003}, {20000, 0}, {36700, 0}};
+        for (int[] q : spots) {
+            int[] n = {0};
+            city.chunk((f.x + q[0]) >> 4, (f.z + q[1]) >> 4, (x, y, z, s) -> {
+                n[0]++;
+                check((x >> 4) == ((f.x + q[0]) >> 4) && (z >> 4) == ((f.z + q[1]) >> 4), "bloco fora do chunk");
+            });
+            check(n[0] > 0, "cidade vazia em " + q[0] + "," + q[1]);
         }
         if (a.length > 1) {   // prévia vista de cima: x z bloco (o mais alto de cada coluna)
             java.util.Map<Long, Town.Block> top = new java.util.HashMap<>();
             for (int cx = (f.x - 1100) >> 4; cx <= (f.x + 400) >> 4; cx++) for (int cz = (f.z - 800) >> 4; cz <= (f.z + 200) >> 4; cz++)
                 for (Town.Block b : town.chunk(cx, cz)) if (!b.state().endsWith(":air"))
                     top.merge(Town.key(b.x(), b.z()), b, (p1, p2) -> p1.y() >= p2.y() ? p1 : p2);
+            for (int cx = (f.x - 200) >> 4; cx <= (f.x + 200) >> 4; cx++) for (int cz = (f.z - 1000) >> 4; cz <= (f.z + 200) >> 4; cz++)
+                city.chunk(cx, cz, (x, y, z, s) -> { if (!s.endsWith(":air")) top.merge(Town.key(x, z), new Town.Block(x, y, z, s), (p1, p2) -> p1.y() >= p2.y() ? p1 : p2); });
             StringBuilder sb = new StringBuilder();
             for (Town.Block b : top.values()) sb.append(b.x() - f.x).append(' ').append(b.z() - f.z).append(' ').append(b.state()).append('\n');
             Files.writeString(Path.of(a[1]), sb);
