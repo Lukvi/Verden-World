@@ -97,9 +97,9 @@ Amália, Tomás e Ivo são perfis originais criados para dar vida à primeira vi
 
 **Cânone observado:** Rodi é construída sobre canais; as fachadas são coloridas, as janelas antigas, as construções iluminadas por lamparinas penduradas em varais de ferro. Há gôndolas amarradas aos cais, pequenas pontes de madeira e uma taverna junto à água.
 
-**Agora:** `RodiStructures` gera uma malha compacta de canais estreitos, fachadas em terracota colorida, pontes de madeira, pontos de amarração e uma representação de gôndolas. A taverna aparece junto ao canal.
+**Agora:** `RodiStructures` gera uma malha de canais estreitos e quarteirões com quatro casas menores cada, deixando vielas e espaços livres no miolo. As pontes agora cruzam os canais perpendicularmente, alternando madeira e pedra; as fachadas recebem sacadas com floreiras, há pontos de amarração e gôndolas decorativas, e a taverna fica junto à água. A composição também considera a descrição de barqueiros, feirantes, redes entre janelas, passagens estreitas, cais e construções baixas na saída para campos úmidos e salgueiros.
 
-**Adaptação:** a quantidade e o traçado dos canais, a posição da taverna, a paleta exata das fachadas e a forma dos barcos. As gôndolas são blocos decorativos, não embarcações com navegação autônoma. O texto descreve uma cidade construída sobre canais, mas não fornece planta ou coordenadas de cada canal.
+**Adaptação:** a quantidade e o traçado dos canais, a posição da taverna, a paleta exata das fachadas, a distribuição dos quarteirões e a forma dos barcos. As gôndolas são blocos decorativos, não embarcações com navegação autônoma. O texto descreve os elementos urbanos e a vida cotidiana, mas não fornece planta ou coordenadas de cada canal.
 
 ### Villaes — povoado costeiro
 
