@@ -1,6 +1,7 @@
 package io.github.lukvi.verdenworld;
 
 import io.github.lukvi.verdenworld.core.Location;
+import io.github.lukvi.verdenworld.core.RpgCanon;
 import io.github.lukvi.verdenworld.core.VerdenTerrain;
 import io.github.lukvi.verdenworld.event.CommunityRequestService;
 import io.github.lukvi.verdenworld.event.ResidentSpawnService;
@@ -65,6 +66,7 @@ public class VerdenWorldMod implements ModInitializer {
             .dimensions(0.6F, 1.95F).maxTrackingRange(48).trackingTickInterval(2)
             .build("verden_world:resident");
     private static VerdenTerrain terrain;
+    private static RpgCanon rpgCanon;
 
     public static synchronized VerdenTerrain terrain() {
         if (terrain == null) {
@@ -72,6 +74,11 @@ public class VerdenWorldMod implements ModInitializer {
             catch (Exception e) { throw new IllegalStateException("Falha ao carregar os mapas do Verden", e); }
         }
         return terrain;
+    }
+
+    public static synchronized RpgCanon rpgCanon() {
+        if (rpgCanon == null) rpgCanon = RpgCanon.load();
+        return rpgCanon;
     }
 
     public static Identifier id(String path) { return Identifier.of(ID, path); }
@@ -119,6 +126,9 @@ public class VerdenWorldMod implements ModInitializer {
             world.setSpawnPos(new BlockPos(flerin.x, y, flerin.z), 0.0f);
             LOG.info("Spawn de Verden definido em Flerin ({}, {}, {})", flerin.x, y, flerin.z);
         });
+        RpgCanon canon = rpgCanon();
+        LOG.info("Tomo RPG carregado: {} raças, {} classes, {} subclasses (fonte {})",
+                canon.races().size(), canon.classes().size(), canon.subclassCount(), canon.sourceCommit());
         LOG.info("Verden-World carregado: {} localidades, escala 1:1", terrain().locations.size());
     }
 }
