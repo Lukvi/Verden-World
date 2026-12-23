@@ -2,6 +2,7 @@ package io.github.lukvi.verdenworld.event;
 
 import io.github.lukvi.verdenworld.VerdenWorldMod;
 import io.github.lukvi.verdenworld.core.RpgCanon;
+import io.github.lukvi.verdenworld.core.DiceRollPolicy;
 import io.github.lukvi.verdenworld.network.VerdenAbilityPayload;
 import io.github.lukvi.verdenworld.network.VerdenAuraPayload;
 import io.github.lukvi.verdenworld.player.PlayerProgressState;
@@ -145,7 +146,9 @@ public final class AbilityService {
                     player.sendMessage(Text.literal("Não há alvo à sua frente."), true);
                     return false;
                 }
-                target.damage(player.getDamageSources().magic(), 6.0F);
+                float damage = rollCanonicalDamage(ability, player);
+                if (damage <= 0.0F) return false;
+                target.damage(player.getDamageSources().magic(), damage);
                 world.spawnParticles(ParticleTypes.END_ROD, target.getX(), target.getBodyY(0.55),
                         target.getZ(), 18, 0.25, 0.35, 0.25, 0.035);
                 world.playSound(null, target.getBlockPos(), net.minecraft.sound.SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME,
@@ -158,7 +161,9 @@ public final class AbilityService {
                     player.sendMessage(Text.literal("Não há alvo à sua frente."), true);
                     return false;
                 }
-                target.damage(player.getDamageSources().magic(), 8.0F);
+                float damage = rollCanonicalDamage(ability, player);
+                if (damage <= 0.0F) return false;
+                target.damage(player.getDamageSources().magic(), damage);
                 target.setOnFireFor(4);
                 world.spawnParticles(ParticleTypes.FLAME, target.getX(), target.getBodyY(0.5),
                         target.getZ(), 28, 0.45, 0.4, 0.45, 0.06);
@@ -180,6 +185,15 @@ public final class AbilityService {
             }
         }
         return true;
+    }
+
+    private static float rollCanonicalDamage(AbilityInfo ability, ServerPlayerEntity player) {
+        var expression = DiceRollPolicy.parseFirst(ability.description());
+        if (expression.isEmpty()) {
+            player.sendMessage(Text.literal("A descrição canônica desta habilidade não contém uma rolagem de dano reconhecida."), true);
+            return 0.0F;
+        }
+        return DiceRollPolicy.roll(expression.get(), sides -> player.getRandom().nextInt(sides) + 1);
     }
 
     private static LivingEntity findTarget(ServerPlayerEntity player, double range) {
@@ -232,7 +246,7 @@ public final class AbilityService {
     }
 
     private record AbilityInfo(String id, String characterClass, String subclass, String name,
-                               int price, int auraCost, int cooldownTicks, String effect) { }
+                               String description, int price, int auraCost, int cooldownTicks, String effect) { }
 
     private static AbilityInfo find(String id) {
         RpgCanon canon = VerdenWorldMod.rpgCanon();
@@ -243,13 +257,13 @@ public final class AbilityService {
                     if (!key.equals(id)) continue;
                     return switch (ability.name()) {
                         case "Raio de Luz" -> new AbilityInfo(key, characterClass.name(), subclass.name(),
-                                ability.name(), 5, 15, 40, "light_ray");
+                                ability.name(), ability.description(), 5, 15, 40, "light_ray");
                         case "Bola de Fogo" -> new AbilityInfo(key, characterClass.name(), subclass.name(),
-                                ability.name(), 7, 22, 80, "fireball");
+                                ability.name(), ability.description(), 7, 22, 80, "fireball");
                         case "Cura" -> new AbilityInfo(key, characterClass.name(), subclass.name(),
-                                ability.name(), 6, 18, 100, "healing");
+                                ability.name(), ability.description(), 6, 18, 100, "healing");
                         default -> new AbilityInfo(key, characterClass.name(), subclass.name(),
-                                ability.name(), 5, 15, 60, "unimplemented");
+                                ability.name(), ability.description(), 5, 15, 60, "unimplemented");
                     };
                 }
             }
