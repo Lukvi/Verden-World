@@ -12,7 +12,7 @@ Os três projetos estão em `depends` no `fabric.mod.json`; a ausência de qualq
 
 Instruções: [MODS_OBRIGATORIOS.md](MODS_OBRIGATORIOS.md).
 
-**Limite atual:** os mods adicionam os móveis ao jogo, mas o Verden ainda não instrui autonomamente cada residente a escolher uma cadeira e sentar. Não vamos afirmar que isso está integrado antes de implementar e testar a interação com as APIs/SeatBlocks de cada mod.
+**Integração inicial implementada:** residentes podem receber uma guia e ser conduzidos pelo jogador até um assento do Another Furniture. O Verden adiciona o tipo de entidade ao tag `another_furniture:can_sit_in_seats` e habilita a guia na entidade residente. Para usar: segure uma guia e interaja com o residente; depois interaja com a cadeira. O mod cria o assento e o residente passa a ser passageiro. Isso é acomodação manual, não uma decisão autônoma da IA. A interação ainda precisa de teste visual dentro do cliente Minecraft.
 
 ## 2. Vida cotidiana e jogabilidade
 
@@ -55,7 +55,7 @@ As bibliotecas são sugestões opcionais no Verden-World porque só são necess�
 ## 6. Plano de integração e validação
 
 1. Inicializar um perfil limpo com os três mods obrigatórios; verificar tela inicial, carregamento de mundo, colocação/quebra de móveis, inventários e salvamento.
-2. Adicionar SitOnEverything + Architectury API. Testar jogadores sentando em blocos, entidades e conteúdo modificado. Depois investigar integração de NPCs com os SeatBlocks de Another Furniture; não presumir que o recurso de sentar do jogador controla a IA.
+2. Adicionar SitOnEverything + Architectury API. Testar jogadores sentando em blocos, entidades e conteúdo modificado. Testar a integração de residentes guiados com os SeatBlocks de Another Furniture; a acomodação manual já foi conectada por tag de entidade. A IA ainda não escolhe assentos por conta própria.
 3. Adicionar Farm & Charm + dependências próprias. Verificar cultivo, receitas, tags de alimentos, processamento e compatibilidade com itens/receitas de Verden.
 4. Adicionar Comforts. Testar saco de dormir e rede em viagem, multiplayer e preservação do ponto de renascimento. O mod atende descanso do jogador; não substitui rotina de sono de residentes.
 5. Medir baseline e depois instalar Lithium + FerriteCore + ModernFix. Em seguida, no cliente, Sodium + ImmediatelyFast + Entity Culling. Comparar FPS, memória, MSPT/TPS, inicialização e geração de chunks.
