@@ -11,6 +11,7 @@ import io.github.lukvi.verdenworld.VerdenWorldMod;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.Heightmap;
 
 import java.util.List;
@@ -205,12 +206,13 @@ public final class ResidentRoutineService {
                     continue;
                 }
 
-                if (!world.getChunkManager().isChunkLoaded(targetX >> 4, targetZ >> 4)) continue;
-                int y = world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, targetX, targetZ);
-                var feet = new net.minecraft.util.math.BlockPos(targetX, y, targetZ);
-                if (!world.getBlockState(feet).isAir() || !world.getBlockState(feet.up()).isAir()
-                        || !world.getBlockState(feet.down()).isSolidBlock(world, feet.down())
-                        || !world.getFluidState(feet).isEmpty()) continue;
+                // Usa a mesma validação segura das rotinas nomeadas: também procura
+                // alternativas próximas se o ponto exato estiver bloqueado ou descarregado.
+                BlockPos safeTarget = findWalkablePosition(world, targetX, targetZ, 4);
+                if (safeTarget == null) continue;
+                targetX = safeTarget.getX();
+                targetZ = safeTarget.getZ();
+                int y = safeTarget.getY();
                 String destination = "ambient:" + activity.name() + ":" + targetX + ":" + targetZ;
                 boolean changed = resident.updateRoutineDestination(destination);
                 if (resident.squaredDistanceTo(targetX + 0.5, y, targetZ + 0.5) <= 4.0) {
