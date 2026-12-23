@@ -2,6 +2,7 @@ package io.github.lukvi.verdenworld.client;
 
 import io.github.lukvi.verdenworld.VerdenWorldMod;
 import io.github.lukvi.verdenworld.client.VerdenResidentRenderer;
+import io.github.lukvi.verdenworld.client.VerdenLycanthropeRenderer;
 import io.github.lukvi.verdenworld.network.VerdenPanelPayload;
 import io.github.lukvi.verdenworld.network.VerdenCharacterSheetPayload;
 import io.github.lukvi.verdenworld.network.VerdenAbilityPayload;
@@ -54,6 +55,7 @@ public final class VerdenWorldClient implements ClientModInitializer {
             }
         });
         EntityRendererRegistry.register(VerdenWorldMod.RESIDENT, VerdenResidentRenderer::new);
+        EntityRendererRegistry.register(VerdenWorldMod.LYCANTHROPE, VerdenLycanthropeRenderer::new);
         ClientPlayNetworking.registerGlobalReceiver(VerdenAbilityStatePayload.ID, (payload, context) ->
                 GrimoireScreen.updateAbilityState(payload.data()));
         ClientPlayNetworking.registerGlobalReceiver(VerdenAuraPayload.ID, (payload, context) -> {

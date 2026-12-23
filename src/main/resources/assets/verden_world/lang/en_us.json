@@ -9,5 +9,7 @@
   "key.verden_world.ability_1": "Use ability slot 1",
   "key.verden_world.ability_2": "Use ability slot 2",
   "key.verden_world.ability_3": "Use ability slot 3",
-  "key.verden_world.ability_4": "Use ability slot 4"
+  "key.verden_world.ability_4": "Use ability slot 4",
+  "item.verden_world.lycanthrope_spawn_egg": "Lycanthrope Spawn Egg",
+  "entity.verden_world.lycanthrope": "Lycanthrope"
 }

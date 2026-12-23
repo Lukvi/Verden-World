@@ -14,6 +14,7 @@ import io.github.lukvi.verdenworld.event.ResidentSpawnService;
 import io.github.lukvi.verdenworld.event.ResidentRoutineService;
 import io.github.lukvi.verdenworld.entity.VerdenResidentEntity;
 import io.github.lukvi.verdenworld.entity.VerdenMagicProjectileEntity;
+import io.github.lukvi.verdenworld.entity.VerdenLycanthropeEntity;
 import io.github.lukvi.verdenworld.item.VerdenCalendarItem;
 import io.github.lukvi.verdenworld.item.VerdenMapItem;
 import io.github.lukvi.verdenworld.item.GrimoireItem;
@@ -80,6 +81,8 @@ public class VerdenWorldMod implements ModInitializer {
     public static final Item ARCANE_SHARD = new Item(new Item.Settings());
     public static final Item WATCHMAN_SHIELD = new ShieldItem(new Item.Settings().maxDamage(420));
     public static final Item ASHEN_BUCKLER = new ShieldItem(new Item.Settings().maxDamage(260));
+    public static final Item LYCANTHROPE_SPAWN_EGG = new net.minecraft.item.SpawnEggItem(
+            LYCANTHROPE, 0x3B302D, 0xB49A82, new Item.Settings());
     public static final Item VERDEN_GUARD_SWORD = VerdenWeaponFactory.create("verden_guard_sword", 5, -2.4, 420);
     public static final Item TRAVELER_DAGGER = VerdenWeaponFactory.create("traveler_dagger", 3, -1.6, 260);
     public static final Item ASH_SPEAR = VerdenWeaponFactory.create("ash_spear", 4, -2.8, 360);
@@ -100,6 +103,7 @@ public class VerdenWorldMod implements ModInitializer {
                 entries.add(ARCANE_SHARD);
                 entries.add(WATCHMAN_SHIELD);
                 entries.add(ASHEN_BUCKLER);
+                entries.add(LYCANTHROPE_SPAWN_EGG);
                 entries.add(VERDEN_GUARD_SWORD);
                 entries.add(TRAVELER_DAGGER);
                 entries.add(ASH_SPEAR);
@@ -118,6 +122,10 @@ public class VerdenWorldMod implements ModInitializer {
             .create(VerdenResidentEntity::new, SpawnGroup.CREATURE)
             .dimensions(0.6F, 1.95F).maxTrackingRange(48).trackingTickInterval(2)
             .build("verden_world:resident");
+    public static final EntityType<VerdenLycanthropeEntity> LYCANTHROPE = EntityType.Builder
+            .create(VerdenLycanthropeEntity::new, SpawnGroup.MONSTER)
+            .dimensions(0.85F, 2.25F).maxTrackingRange(10).trackingTickInterval(2)
+            .build("verden_world:lycanthrope");
     private static VerdenTerrain terrain;
     private static RpgCanon rpgCanon;
 
@@ -152,6 +160,7 @@ public class VerdenWorldMod implements ModInitializer {
         Registry.register(Registries.ITEM, id("arcane_shard"), ARCANE_SHARD);
         Registry.register(Registries.ITEM, id("watchman_shield"), WATCHMAN_SHIELD);
         Registry.register(Registries.ITEM, id("ashen_buckler"), ASHEN_BUCKLER);
+        Registry.register(Registries.ITEM, id("lycanthrope_spawn_egg"), LYCANTHROPE_SPAWN_EGG);
         Registry.register(Registries.ITEM, id("verden_guard_sword"), VERDEN_GUARD_SWORD);
         Registry.register(Registries.ITEM, id("traveler_dagger"), TRAVELER_DAGGER);
         Registry.register(Registries.ITEM, id("ash_spear"), ASH_SPEAR);
@@ -160,7 +169,9 @@ public class VerdenWorldMod implements ModInitializer {
         Registry.register(Registries.ENTITY_TYPE, id("cargo_cart"), CARGO_CART_ENTITY);
         Registry.register(Registries.ENTITY_TYPE, id("resident"), RESIDENT);
         Registry.register(Registries.ENTITY_TYPE, id("magic_projectile"), MAGIC_PROJECTILE);
+        Registry.register(Registries.ENTITY_TYPE, id("lycanthrope"), LYCANTHROPE);
         FabricDefaultAttributeRegistry.register(RESIDENT, MobEntity.createMobAttributes());
+        FabricDefaultAttributeRegistry.register(LYCANTHROPE, VerdenLycanthropeEntity.createAttributes());
         PayloadTypeRegistry.playS2C().register(VerdenPanelPayload.ID, VerdenPanelPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(VerdenCharacterSheetPayload.ID, VerdenCharacterSheetPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(VerdenAuraPayload.ID, VerdenAuraPayload.CODEC);

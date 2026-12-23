@@ -23,5 +23,7 @@
   "item.verden_world.smith_hammer": "Martelo de Ferreiro",
   "item.verden_world.arcane_shard": "Fragmento Arcano",
   "item.verden_world.watchman_shield": "Escudo do Vigia",
-  "item.verden_world.ashen_buckler": "Broquel de Freixo"
+  "item.verden_world.ashen_buckler": "Broquel de Freixo",
+  "item.verden_world.lycanthrope_spawn_egg": "Ovo de Invocação de Licantropo",
+  "entity.verden_world.lycanthrope": "Licantropo"
 }
