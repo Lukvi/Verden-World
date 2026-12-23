@@ -22,6 +22,31 @@ public final class AmbientRoutinePlannerChecks {
                 "viajante deve inverter o sentido de deslocamento após o meio do dia");
         check(AmbientRoutinePlanner.plan(null, -1, false, false).activity() == DailyRoutine.Activity.REST,
                 "horários negativos devem normalizar para o fim do dia");
+        String[] profiles = {"local", "local_warm", "local_brief", "local_curious",
+                "local_cautious", "traveler", "unknown"};
+        for (String profile : profiles) {
+            for (int minute = 0; minute < DailyRoutine.MINUTES_PER_DAY; minute++) {
+                var plan = AmbientRoutinePlanner.plan(profile, minute, false, false);
+                check(plan.activity() != null, "atividade nula para " + profile + " em " + minute);
+                check(Double.isFinite(plan.movementSpeed())
+                                && plan.movementSpeed() >= 0.0 && plan.movementSpeed() <= 1.0,
+                        "velocidade inválida para " + profile + " em " + minute);
+                check(Math.abs(plan.offsetX()) <= 48 && Math.abs(plan.offsetZ()) <= 32,
+                        "destino fora do raio de rotina para " + profile + " em " + minute);
+                if (plan.remainInPlace())
+                    check(plan.activity() == DailyRoutine.Activity.REST,
+                            "apenas descanso pode manter o habitante parado");
+            }
+            for (int minute = 0; minute < DailyRoutine.MINUTES_PER_DAY; minute += 17) {
+                var eventPlan = AmbientRoutinePlanner.plan(profile, minute, false, true);
+                check(eventPlan.activity() == DailyRoutine.Activity.SOCIAL,
+                        "evento comunitário deve reunir moradores");
+                var weatherPlan = AmbientRoutinePlanner.plan(profile, minute, true, true);
+                check(weatherPlan.activity() == DailyRoutine.Activity.REST
+                                && weatherPlan.remainInPlace(),
+                        "clima adverso deve ter precedência sobre evento");
+            }
+        }
         System.out.println("AmbientRoutinePlannerChecks: perfis, horários e clima OK.");
     }
 
