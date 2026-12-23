@@ -2,11 +2,14 @@ package io.github.lukvi.verdenworld.event;
 
 import io.github.lukvi.verdenworld.VerdenWorldMod;
 import io.github.lukvi.verdenworld.core.Location;
+import io.github.lukvi.verdenworld.core.CommunitySupportPolicy;
 import io.github.lukvi.verdenworld.core.PlayerProgress;
 import io.github.lukvi.verdenworld.core.VerdenCalendar;
 import io.github.lukvi.verdenworld.core.WorldEvent;
 import io.github.lukvi.verdenworld.network.VerdenRequestPayload;
 import io.github.lukvi.verdenworld.player.PlayerProgressState;
+import io.github.lukvi.verdenworld.entity.VerdenResidentEntity;
+import net.minecraft.util.math.Box;
 import io.github.lukvi.verdenworld.world.VerdenCommands;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.item.Item;
@@ -191,6 +194,39 @@ public final class CommunityRequestService {
         PlayerSkillEvents.award(player.getServerWorld(), player, request.skill(), request.experience());
         player.sendMessage(Text.literal("Pedido concluído: " + request.title()
                 + "  ·  +" + request.monters() + " Mønters").formatted(net.minecraft.util.Formatting.GREEN), true);
+        recognizeNearbyResidents(player, saved, VerdenCalendar.atWorldTicks(
+                player.getServerWorld().getTime()).dayOfWorld());
         VerdenCommands.sendPanel(player);
+    }
+
+    /**
+     * Habitantes próximos percebem a contribuição comunitária. O vínculo só
+     * avança uma vez por dia, pela mesma regra das conversas; é gameplay,
+     * não uma afirmação sobre relações canônicas dos livros.
+     */
+    private static void recognizeNearbyResidents(ServerPlayerEntity player,
+                                                 PlayerProgressState state, long day) {
+        Box witnesses = player.getBoundingBox().expand(24.0, 8.0, 24.0);
+        var residents = player.getServerWorld().getEntitiesByType(
+                VerdenWorldMod.RESIDENT, witnesses, VerdenResidentEntity::isAlive);
+        int recognized = 0;
+        for (VerdenResidentEntity resident : residents) {
+            PlayerProgressState.VillagerBond previous =
+                    state.villagerBond(player.getUuid(), resident.getUuid());
+            if (!CommunitySupportPolicy.shouldRecognize(
+                    player.squaredDistanceTo(resident), day, previous != null,
+                    previous == null ? 0L : previous.lastInteractionDay())) {
+                continue;
+            }
+            state.interactWithVillager(player.getUuid(), resident.getUuid(),
+                    resident.getResidentProfile().displayName(), day);
+            recognized++;
+        }
+        if (recognized > 0) {
+            player.sendMessage(Text.literal(recognized == 1
+                    ? "Um morador próximo percebeu sua ajuda. Seu vínculo se fortaleceu."
+                    : recognized + " moradores próximos perceberam sua ajuda. Seus vínculos se fortaleceram.")
+                    .formatted(net.minecraft.util.Formatting.AQUA), false);
+        }
     }
 }
