@@ -28,11 +28,13 @@ public final class PlayerProgressState extends PersistentState {
             new Type<>(PlayerProgressState::new, PlayerProgressState::fromNbt, null);
 
     public record VillagerBond(UUID id, String name, int affinity, long lastInteractionDay) { }
+    public record LycanthropyInfection(UUID entityId, long infectedDay, boolean transformed) { }
 
     private final Map<UUID, PlayerProgress> players = new HashMap<>();
     private final Map<UUID, ExplorationProgress> exploration = new HashMap<>();
     private final Map<UUID, Set<UUID>> knownVillagers = new HashMap<>();
     private final Map<UUID, Map<UUID, VillagerBond>> villagerBonds = new HashMap<>();
+    private final Map<UUID, LycanthropyInfection> lycanthropyInfections = new HashMap<>();
     private final Map<UUID, Set<String>> completedRequests = new HashMap<>();
     private final Map<UUID, NbtCompound> characterSheets = new HashMap<>();
     private static final int MAX_AURA = 100;
@@ -146,6 +148,44 @@ public final class PlayerProgressState extends PersistentState {
     private static String marketStockKey(String region, String itemId, long day) {
         String safeRegion = region == null ? "" : region.trim().toLowerCase(java.util.Locale.ROOT);
         return safeRegion + "|" + itemId + "|" + day;
+    }
+
+    /** A mordida transmite a infecção; a transformação é resolvida apenas na lua cheia. */
+    public boolean infectWithLycanthropy(UUID entityId, long day) {
+        if (lycanthropyInfections.containsKey(entityId)) return false;
+        lycanthropyInfections.put(entityId, new LycanthropyInfection(entityId, Math.max(1L, day), false));
+        markDirty();
+        return true;
+    }
+
+    public LycanthropyInfection lycanthropyInfection(UUID entityId) {
+        return lycanthropyInfections.get(entityId);
+    }
+
+    public List<LycanthropyInfection> lycanthropyInfections() {
+        return List.copyOf(lycanthropyInfections.values());
+    }
+
+    /** O antídoto só interrompe a infecção antes da transformação. */
+    public boolean cureLycanthropy(UUID entityId) {
+        LycanthropyInfection infection = lycanthropyInfections.get(entityId);
+        if (infection == null || infection.transformed()) return false;
+        lycanthropyInfections.remove(entityId);
+        markDirty();
+        return true;
+    }
+
+    public boolean markLycanthropyTransformed(UUID entityId) {
+        LycanthropyInfection infection = lycanthropyInfections.get(entityId);
+        if (infection == null || infection.transformed()) return false;
+        lycanthropyInfections.put(entityId,
+                new LycanthropyInfection(entityId, infection.infectedDay(), true));
+        markDirty();
+        return true;
+    }
+
+    public void clearLycanthropy(UUID entityId) {
+        if (lycanthropyInfections.remove(entityId) != null) markDirty();
     }
 
     public PlayerProgress get(UUID playerId) {
@@ -404,6 +444,18 @@ public final class PlayerProgressState extends PersistentState {
             }
         }
 
+        NbtCompound savedInfections = nbt.getCompound("lycanthropy_infections");
+        for (String entityKey : savedInfections.getKeys()) {
+            try {
+                UUID entityId = UUID.fromString(entityKey);
+                NbtCompound saved = savedInfections.getCompound(entityKey);
+                state.lycanthropyInfections.put(entityId, new LycanthropyInfection(entityId,
+                        Math.max(1L, saved.getLong("infected_day")), saved.getBoolean("transformed")));
+            } catch (IllegalArgumentException ignored) {
+                // Um registro inválido não impede carregar os demais.
+            }
+        }
+
         NbtCompound savedBonds = nbt.getCompound("villager_bonds");
         for (String playerKey : savedBonds.getKeys()) {
             try {
@@ -552,6 +604,15 @@ public final class PlayerProgressState extends PersistentState {
             savedBonds.put(playerId.toString(), villagers);
         });
         nbt.put("villager_bonds", savedBonds);
+
+        NbtCompound savedInfections = new NbtCompound();
+        lycanthropyInfections.forEach((entityId, infection) -> {
+            NbtCompound saved = new NbtCompound();
+            saved.putLong("infected_day", infection.infectedDay());
+            saved.putBoolean("transformed", infection.transformed());
+            savedInfections.put(entityId.toString(), saved);
+        });
+        nbt.put("lycanthropy_infections", savedInfections);
 
         NbtCompound savedSheets = new NbtCompound();
         characterSheets.forEach((playerId, sheet) -> savedSheets.put(playerId.toString(), sheet.copy()));
