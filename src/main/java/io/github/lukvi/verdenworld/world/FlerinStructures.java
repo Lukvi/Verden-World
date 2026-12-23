@@ -344,7 +344,7 @@ public final class FlerinStructures {
         for (int x = Math.max(minX, cx - 42); x <= Math.min(maxX, cx + 42); x++)
             for (int z = Math.max(minZ, cz - 34); z <= Math.min(maxZ, cz + 34); z++) {
                 Column c = t.sample(x, z);
-                if (!c.sea && !c.hasWater()) put(out, x, c.surface + 1, z,
+                if (!c.sea && !c.hasWater()) put(out, x, c.surface, z,
                         Math.floorMod(x + z, 11) == 0 ? "minecraft:cut_sandstone" : "minecraft:smooth_sandstone",
                         minX, minZ, maxX, maxZ);
             }
@@ -466,7 +466,7 @@ public final class FlerinStructures {
         for (int x = Math.max(minX, cx - 32); x <= Math.min(maxX, cx + 32); x++)
             for (int z = Math.max(minZ, cz - 32); z <= Math.min(maxZ, cz + 32); z++) {
                 Column c = t.sample(x, z);
-                if (!c.sea && !c.hasWater()) put(out, x, c.surface + 1, z,
+                if (!c.sea && !c.hasWater()) put(out, x, c.surface, z,
                         (Math.floorMod(x + z, 9) == 0 ? "minecraft:cut_sandstone" : "minecraft:smooth_sandstone"),
                         minX, minZ, maxX, maxZ);
             }
@@ -492,7 +492,7 @@ public final class FlerinStructures {
                 if (c.sea || c.hasWater()) continue;
                 String paving = Math.abs(side) == halfWidth ? "minecraft:cut_sandstone"
                         : (Math.abs(side) == halfWidth - 1 ? "minecraft:sandstone" : "minecraft:smooth_sandstone");
-                put(out, rx, c.surface + 1, rz, paving, minX, minZ, maxX, maxZ);
+                put(out, rx, c.surface, rz, paving, minX, minZ, maxX, maxZ);
             }
 
             // Lanternas marcam as avenidas sem transformar cada viela em corredor iluminado.
