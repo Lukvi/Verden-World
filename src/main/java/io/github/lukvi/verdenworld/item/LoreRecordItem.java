@@ -30,6 +30,14 @@ public final class LoreRecordItem extends Item {
             String title = switch (recordId) {
                 case "casthiel_tablet_first" -> "Tabuleta de Casthiel: primeiro registro";
                 case "casthiel_tablet_second" -> "Tabuleta de Casthiel: continuação";
+                case "enchanted_notebook" -> "Caderno Enfeitiçado";
+                case "rishnuu_grimoire" -> "Grimório de Rishnuu";
+                case "casthiel_relic_heart" -> "Vestígio de Casthiel — Registro";
+                case "silver_heart_pendant" -> "Pingente do Coração Prateado";
+                case "virtuosa_record" -> "Registro de A Virtuosa";
+                case "lumina_record" -> "Registro de Lumina";
+                case "vindheed_manuscript" -> "Manuscrito: Vindheed, Corte da Ventania";
+                case "konge_sealed_letter" -> "Carta Selada de Konge";
                 default -> "Relíquia desconhecida";
             };
             if (firstDiscovery) {
