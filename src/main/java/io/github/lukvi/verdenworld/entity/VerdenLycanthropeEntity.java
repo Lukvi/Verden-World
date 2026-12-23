@@ -8,9 +8,11 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.world.World;
 
 /**
- * Licantropo baseado nas descrições de Prelúdio e Agouro.
- * O modelo de lobo é provisório. A infecção é tratada por LycanthropyService:
- * ferimentos transmitem a condição e a transformação aguarda a lua cheia.
+ * Licantropo inspirado nas descrições de Prelúdio e Agouro.
+ * WolfEntity é usado somente como base técnica de comportamento quadrúpede;
+ * a aparência final é fornecida pelo modelo e textura próprios do mod.
+ * A infecção é tratada por LycanthropyService: ferimentos transmitem a condição
+ * e a transformação aguarda a lua cheia.
  */
 public final class VerdenLycanthropeEntity extends WolfEntity {
     public VerdenLycanthropeEntity(EntityType<? extends WolfEntity> type, World world) {
