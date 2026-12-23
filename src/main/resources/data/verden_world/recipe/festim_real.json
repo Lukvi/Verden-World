@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "food",
+  "ingredients": [
+    {
+      "item": "verden_world:ensopado_de_caca"
+    },
+    {
+      "item": "verden_world:torta_de_peixe"
+    },
+    {
+      "item": "verden_world:pao_rustico"
+    }
+  ],
+  "result": {
+    "id": "verden_world:festim_real",
+    "count": 1
+  }
+}
