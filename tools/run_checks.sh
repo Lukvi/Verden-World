@@ -327,3 +327,14 @@ source = Path("src/main/java/io/github/lukvi/verdenworld/event/AbilityService.ja
 assert "player.getServerWorld().getServer().getOverworld().getTime()" in source, "cooldown não usa relógio global persistente"
 assert "long now = player.getWorld().getTime();" not in source, "cooldown ainda depende do relógio local da dimensão"
 PY
+
+# Cura não deve consumir Aura nem cooldown quando a vida já está cheia.
+java -cp "$OUT" io.github.lukvi.verdenworld.core.AbilityEffectPolicyChecks
+python3 - <<'PY'
+from pathlib import Path
+source = Path("src/main/java/io/github/lukvi/verdenworld/event/AbilityService.java").read_text(encoding="utf-8")
+healing = source.split('case "healing" -> {', 1)[1].split('default -> {', 1)[0]
+assert "AbilityEffectPolicy.canApplyHealing" in healing, "cura não valida vida antes de aplicar efeito"
+assert healing.index("canApplyHealing") < healing.index("player.heal(6.0F)"), "validação deve ocorrer antes da cura"
+assert 'Sua vida já está completa.' in healing, "feedback de vida cheia ausente"
+PY
