@@ -78,6 +78,19 @@ public class SimChecks {
         Town town = new Town("flerin", f.x, f.z, base, h);
         check(town.size() > 1000 && town.size() == new Town("flerin", f.x, f.z, base, h).size(), "cidade determinística");
         check(count(town, "Moradias de Khemi") == 12 && count(town, "Moradias de Lóros") == 30, "todas as casas couberam");
+        int[] townMud = {0}, townConcrete = {0}, townMosaic = {0};
+        java.util.Set<Long> checkedChunks = new java.util.HashSet<>();
+        for (Town.Lot lot : town.lots) {
+            for (int cx = Math.floorDiv(lot.x1(), 16); cx <= Math.floorDiv(lot.x2(), 16); cx++)
+                for (int cz = Math.floorDiv(lot.z1(), 16); cz <= Math.floorDiv(lot.z2(), 16); cz++)
+                    if (checkedChunks.add(Town.key(cx, cz))) for (Town.Block b : town.chunk(cx, cz)) {
+                        if (b.state().endsWith(":packed_mud") || b.state().endsWith(":mud_bricks")) townMud[0]++;
+                        if (b.state().endsWith(":light_gray_concrete")) townConcrete[0]++;
+                        if (b.state().endsWith(":orange_stained_glass_pane")) townMosaic[0]++;
+                    }
+        }
+        check(townMud[0] > 0 && townMosaic[0] > 0, "moradias usam adobe/barro e janelas coloridas");
+        check(townConcrete[0] == 0, "moradias de Flerin não usam concreto moderno");
         for (String n : new String[]{"Cervo de Bronze", "Câmara de Arenito", "Zigurate da Família Mubarak", "Praça-oásis"})
             check(count(town, n) == 1, "construído: " + n);
         for (Town.Lot l : town.lots) {
