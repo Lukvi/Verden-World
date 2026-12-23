@@ -54,7 +54,7 @@ Atualizado em 2026-12-23. Este documento mede a amplitude do mod, não a qualida
 
 ### 4. Construções e localidades — parcial
 
-**Já existe:** composições iniciais de Flerin, Veroogh, Jord, Nagdaar, Montainezz, Rodi, Hjam, Hyjnottir, Villaes e outras localidades com diferentes níveis de detalhe; alguns quadros de avisos e espaços públicos. As cabanas de Villaes agora recebem interiores mobiliados com camas utilizáveis, baús, iluminação e variações de mobiliário/estações de trabalho.
+**Já existe:** composições iniciais de Flerin, Veroogh, Jord, Nagdaar, Montainezz, Rodi, Hjam, Hyjnottir, Villaes e outras localidades com diferentes níveis de detalhe; alguns quadros de avisos e espaços públicos. As cabanas de Villaes agora recebem interiores mobiliados com camas utilizáveis, baús, iluminação e variações de mobiliário/estações de trabalho; a taverna também tem mesa comunitária, assentos, armazenamento, iluminação e defumador utilizável.
 
 **Falta:** ampliar interiores funcionais para outras localidades, serviços que funcionem, identidade visual própria para localidades ainda pendentes e inspeção visual real. Suttbahr continua sem arquitetura específica por falta de fonte suficiente.
 
@@ -102,7 +102,7 @@ Atualizado em 2026-12-23. Este documento mede a amplitude do mod, não a qualida
 
 ### 10. Moradia e vida cotidiana — parcial
 
-**Já existe:** casas geradas; cabanas de Villaes com camas, baús, iluminação e mobiliário/estações de trabalho utilizáveis; algumas rotinas de moradores, habilidades de atividade e pedidos comunitários. O jogador continua livre e sem propriedade/profissão inicial.
+**Já existe:** casas geradas; cabanas e taverna de Villaes com camas, baús, iluminação, mesa comunitária, assentos e defumador utilizável; algumas rotinas de moradores, habilidades de atividade e pedidos comunitários. O jogador continua livre e sem propriedade/profissão inicial.
 
 **Falta:** sistema de moradia do jogador, decoração colocável com função em maior variedade, cozinha integrada ao painel, necessidades leves e atividades cotidianas que deem propósito aos interiores.
 
