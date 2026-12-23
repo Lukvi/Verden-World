@@ -515,7 +515,6 @@ public final class AbilityService {
                              "Assassino|Assassino das Sombras|Parkour Exímio",
                              "Caçador|Caçador Ágil|Velocidade Altíssima",
                              "Caçador|Caçador Rastreador|Parkour Exímio",
-                             "Caçador|Caçador de Feras|Velocidade Extrema",
                              "Pirata|Pirata Pistoleiro|Parkour Avançado",
                              "Pirata|Pirata Caçador de Tesouros|Perito em Parkour" -> { effect = "parkour"; aura = 16; cooldown = 900; }
                         case "Assassino|Assassino das Sombras|Velocidade Alta",
