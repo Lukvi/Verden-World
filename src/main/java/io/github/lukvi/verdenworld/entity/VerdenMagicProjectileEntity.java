@@ -41,7 +41,7 @@ public final class VerdenMagicProjectileEntity extends ThrownItemEntity {
         super.onEntityHit(hit);
         if (!(getWorld() instanceof ServerWorld world)) return;
         if (hit.getEntity() instanceof LivingEntity target && target != getOwner() && target.isAlive()) {
-            target.damage(world.getDamageSources().magic(), damage);
+            target.damage(world.getDamageSources().thrown(this, getOwner()), damage);
             switch (element) {
                 case "fireball" -> {
                     target.setOnFireFor(4);

@@ -37,6 +37,7 @@ import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.minecraft.item.Item;
+import net.minecraft.item.ShieldItem;
 import net.minecraft.item.ItemGroup;
 import net.minecraft.item.ItemStack;
 import net.minecraft.text.Text;
@@ -72,6 +73,8 @@ public class VerdenWorldMod implements ModInitializer {
             "casthiel_tablet_second", new Item.Settings().maxCount(1));
     public static final Item CARGO_CART = new CargoCartItem(new Item.Settings().maxCount(1));
     public static final Item ARCANE_SHARD = new Item(new Item.Settings());
+    public static final Item WATCHMAN_SHIELD = new ShieldItem(new Item.Settings().maxDamage(420));
+    public static final Item ASHEN_BUCKLER = new ShieldItem(new Item.Settings().maxDamage(260));
     public static final Item VERDEN_GUARD_SWORD = VerdenWeaponFactory.create("verden_guard_sword", 5, -2.4, 420);
     public static final Item TRAVELER_DAGGER = VerdenWeaponFactory.create("traveler_dagger", 3, -1.6, 260);
     public static final Item ASH_SPEAR = VerdenWeaponFactory.create("ash_spear", 4, -2.8, 360);
@@ -90,6 +93,8 @@ public class VerdenWorldMod implements ModInitializer {
                 entries.add(CALENDAR);
                 entries.add(CARGO_CART);
                 entries.add(ARCANE_SHARD);
+                entries.add(WATCHMAN_SHIELD);
+                entries.add(ASHEN_BUCKLER);
                 entries.add(VERDEN_GUARD_SWORD);
                 entries.add(TRAVELER_DAGGER);
                 entries.add(ASH_SPEAR);
@@ -140,6 +145,8 @@ public class VerdenWorldMod implements ModInitializer {
         Registry.register(Registries.ITEM_GROUP, id("verden"), VERDEN_GROUP);
         Registry.register(Registries.ITEM, id("cargo_cart"), CARGO_CART);
         Registry.register(Registries.ITEM, id("arcane_shard"), ARCANE_SHARD);
+        Registry.register(Registries.ITEM, id("watchman_shield"), WATCHMAN_SHIELD);
+        Registry.register(Registries.ITEM, id("ashen_buckler"), ASHEN_BUCKLER);
         Registry.register(Registries.ITEM, id("verden_guard_sword"), VERDEN_GUARD_SWORD);
         Registry.register(Registries.ITEM, id("traveler_dagger"), TRAVELER_DAGGER);
         Registry.register(Registries.ITEM, id("ash_spear"), ASH_SPEAR);
