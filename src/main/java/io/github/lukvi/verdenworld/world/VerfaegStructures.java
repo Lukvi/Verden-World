@@ -48,7 +48,7 @@ public final class VerfaegStructures {
                 Column c = t.sample(x,z);
                 if (c.sea || c.hasWater()) continue;
                 String block = Math.floorMod(x+z,9)==0 ? "minecraft:polished_blackstone" : "minecraft:deepslate_bricks";
-                put(out,x,c.surface+1,z,block,minX,minZ,maxX,maxZ);
+                put(out,x,c.surface,z,block,minX,minZ,maxX,maxZ);
             }
         // Pequenos postes de iluminação nas entradas da praça.
         for (int[] p : new int[][]{{-17,-17},{17,-17},{-17,17},{17,17}}) {
@@ -63,7 +63,7 @@ public final class VerfaegStructures {
         for(int x=Math.max(minX,cx-25);x<=Math.min(maxX,cx+25);x++)
             for(int z=Math.max(minZ,cz-20);z<=Math.min(maxZ,cz+20);z++) {
                 Column c=t.sample(x,z);
-                if(!c.sea&&!c.hasWater()) put(out,x,c.surface+1,z,"minecraft:sand",minX,minZ,maxX,maxZ);
+                if(!c.sea&&!c.hasWater()) put(out,x,c.surface,z,"minecraft:sand",minX,minZ,maxX,maxZ);
             }
     }
 
