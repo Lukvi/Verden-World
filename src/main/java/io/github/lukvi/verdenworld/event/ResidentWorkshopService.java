@@ -200,10 +200,17 @@ public final class ResidentWorkshopService {
 
     private static int freeCapacity(Inventory inventory, Item item) {
         int capacity = 0;
+        ItemStack probe = new ItemStack(item);
+        int inventoryLimit = inventory.getMaxCountPerStack();
+        if (!inventory.isValid(0, probe) && inventory.size() == 1) return 0;
         for (int slot = 0; slot < inventory.size(); slot++) {
             ItemStack stack = inventory.getStack(slot);
-            if (stack.isEmpty()) capacity += item.getMaxCount();
-            else if (stack.isOf(item)) capacity += stack.getMaxCount() - stack.getCount();
+            if (!inventory.isValid(slot, probe)) continue;
+            if (stack.isEmpty()) capacity += Math.min(item.getMaxCount(), inventoryLimit);
+            else if (stack.isOf(item)) {
+                int slotLimit = Math.min(stack.getMaxCount(), inventoryLimit);
+                capacity += Math.max(0, slotLimit - stack.getCount());
+            }
         }
         return capacity;
     }
@@ -222,14 +229,20 @@ public final class ResidentWorkshopService {
 
     private static void insertItems(Inventory inventory, Item item, int amount) {
         int remaining = amount;
+        int inventoryLimit = inventory.getMaxCountPerStack();
         for (int slot = 0; slot < inventory.size() && remaining > 0; slot++) {
             ItemStack stack = inventory.getStack(slot);
+            ItemStack probe = new ItemStack(item);
+            if (!inventory.isValid(slot, probe)) continue;
             if (stack.isEmpty()) {
-                int inserted = Math.min(remaining, item.getMaxCount());
+                int inserted = Math.min(remaining, Math.min(item.getMaxCount(), inventoryLimit));
+                if (inserted <= 0) continue;
                 inventory.setStack(slot, new ItemStack(item, inserted));
                 remaining -= inserted;
-            } else if (stack.isOf(item) && stack.getCount() < stack.getMaxCount()) {
-                int inserted = Math.min(remaining, stack.getMaxCount() - stack.getCount());
+            } else if (stack.isOf(item)) {
+                int slotLimit = Math.min(stack.getMaxCount(), inventoryLimit);
+                int inserted = Math.min(remaining, Math.max(0, slotLimit - stack.getCount()));
+                if (inserted <= 0) continue;
                 stack.increment(inserted);
                 remaining -= inserted;
             }
