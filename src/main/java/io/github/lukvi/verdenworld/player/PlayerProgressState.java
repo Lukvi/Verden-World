@@ -152,11 +152,15 @@ public final class PlayerProgressState extends PersistentState {
 
     /** Estoque real do mercado por região e dia; cada virada de dia inicia uma nova cotação. */
     public int marketStock(String region, String itemId, long day, int initialStock) {
+        if (!MarketStockPolicy.isValidMarketKey(region, itemId, day))
+            return MarketStockPolicy.initial(initialStock);
         return marketStocks.getOrDefault(marketStockKey(region, itemId, day),
                 MarketStockPolicy.initial(initialStock));
     }
 
     public int adjustMarketStock(String region, String itemId, long day, int initialStock, int delta) {
+        if (!MarketStockPolicy.isValidMarketKey(region, itemId, day))
+            return MarketStockPolicy.initial(initialStock);
         String key = marketStockKey(region, itemId, day);
         int updated = MarketStockPolicy.adjust(
                 marketStocks.getOrDefault(key, MarketStockPolicy.initial(initialStock)), delta);
