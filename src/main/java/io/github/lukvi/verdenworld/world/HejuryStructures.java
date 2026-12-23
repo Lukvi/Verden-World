@@ -23,8 +23,8 @@ public final class HejuryStructures {
         // Núcleo e bairros rurais periféricos: a vila ocupa uma área de algumas centenas de metros.
         // Os lotes são irregulares para evitar uma malha urbana artificial.
         int[][] lots = {
-            {-70,-60},{-15,-82},{55,-62},{-88,15},{-35,75},{42,72},{92,10},
-            {-130,-105},{-45,-140},{65,-132},{132,-70},{-130,110},{-50,140},{100,128}
+            {-76,-54},{-42,-78},{8,-76},{52,-58},{82,-18},{-78,2},{-42,28},
+            {8,38},{58,42},{-62,76},{-8,86},{38,82},{-108,-42},{104,62}
         };
         for (int i=0;i<lots.length;i++) {
             int x=loc.x+lots[i][0], z=loc.z+lots[i][1];
@@ -46,27 +46,34 @@ public final class HejuryStructures {
     }
 
     private static void paths(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
-        for(int x=Math.max(minX,cx-HALF);x<=Math.min(maxX,cx+HALF);x++) {
-            Column c=t.sample(x,cz);
-            if(!c.sea&&!c.hasWater()) put(out,x,c.surface + 1,cz,"minecraft:dirt_path",minX,minZ,maxX,maxZ);
-        }
-        for(int z=Math.max(minZ,cz-HALF);z<=Math.min(maxZ,cz+HALF);z++) {
-            Column c=t.sample(cx,z);
-            if(!c.sea&&!c.hasWater()) put(out,cx,c.surface + 1,z,"minecraft:dirt_path",minX,minZ,maxX,maxZ);
-        }
-        // Ramificações para ligar os lotes mais afastados ao caminho central.
-        branch(t,cx,cz,cx-175,cz-120,minX,minZ,maxX,maxZ,out);
-        branch(t,cx,cz,cx+175,cz-105,minX,minZ,maxX,maxZ,out);
-        branch(t,cx,cz,cx-165,cz+155,minX,minZ,maxX,maxZ,out);
-        branch(t,cx,cz,cx+190,cz+135,minX,minZ,maxX,maxZ,out);
+        // Caminho de aldeia em circuito aberto: acompanha os quintais e conecta
+        // os grupos de casas sem produzir cinco raios convergentes no centro.
+        branch(t,cx-88,cz-62,cx-48,cz-104,minX,minZ,maxX,maxZ,out);
+        branch(t,cx-48,cz-104,cx+38,cz-98,minX,minZ,maxX,maxZ,out);
+        branch(t,cx+38,cz-98,cx+96,cz-48,minX,minZ,maxX,maxZ,out);
+        branch(t,cx+96,cz-48,cx+104,cz+42,minX,minZ,maxX,maxZ,out);
+        branch(t,cx+104,cz+42,cx+48,cz+104,minX,minZ,maxX,maxZ,out);
+        branch(t,cx+48,cz+104,cx-48,cz+112,minX,minZ,maxX,maxZ,out);
+        branch(t,cx-48,cz+112,cx-104,cz+52,minX,minZ,maxX,maxZ,out);
+        branch(t,cx-104,cz+52,cx-88,cz-62,minX,minZ,maxX,maxZ,out);
+        branch(t,cx-8,cz+8,cx-42,cz-42,minX,minZ,maxX,maxZ,out);
+        branch(t,cx+8,cz+12,cx+48,cz+62,minX,minZ,maxX,maxZ,out);
     }
 
     private static void branch(VerdenTerrain t,int x0,int z0,int x1,int z1,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
         int steps=Math.max(Math.abs(x1-x0),Math.abs(z1-z0));
+        double dx=x1-x0,dz=z1-z0,length=Math.hypot(dx,dz);
+        double px=-dz/Math.max(1,length),pz=dx/Math.max(1,length);
+        double bend=Math.min(12.0,length*0.10)*(((x0+z0+x1+z1)&1)==0?1:-1);
         for(int i=0;i<=steps;i++) {
-            int x=x0+(x1-x0)*i/steps, z=z0+(z1-z0)*i/steps;
-            Column c=t.sample(x,z);
-            if(!c.sea&&!c.hasWater()) put(out,x,c.surface + 1,z,"minecraft:dirt_path",minX,minZ,maxX,maxZ);
+            double u=i/(double)Math.max(1,steps);
+            double drift=Math.sin(Math.PI*u)*bend;
+            int x=(int)Math.round(x0+dx*u+px*drift),z=(int)Math.round(z0+dz*u+pz*drift);
+            for(int w=-1;w<=1;w++) {
+                int rx=x+(int)Math.round(px*w),rz=z+(int)Math.round(pz*w);
+                Column c=t.sample(rx,rz);
+                if(!c.sea&&!c.hasWater()) put(out,rx,c.surface+1,rz,"minecraft:dirt_path",minX,minZ,maxX,maxZ);
+            }
         }
     }
 

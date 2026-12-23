@@ -31,11 +31,33 @@ public final class GeerdStructures {
     }
 
     private static void road(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
-        path(t,cx-HALF,cz,cx+HALF,cz,"minecraft:stone_bricks",minX,minZ,maxX,maxZ,out);
-        path(t,cx,cz-HALF,cx,cz+HALF,"minecraft:stone_bricks",minX,minZ,maxX,maxZ,out);
-        path(t,cx-170,cz-125,cx+145,cz+145,"minecraft:gravel",minX,minZ,maxX,maxZ,out);
-        path(t,cx-195,cz+120,cx+180,cz-150,"minecraft:gravel",minX,minZ,maxX,maxZ,out);
-        path(t,cx-100,cz-185,cx+175,cz+95,"minecraft:gravel",minX,minZ,maxX,maxZ,out);
+        // Circuito de ruas em torno do largo: os caminhos passam pelos serviços e
+        // pelas fachadas residenciais, sem criar dois eixos que cortam toda a vila.
+        curvedRoad(t,cx-112,cz-76,cx+22,cz-92,true,10,"minecraft:stone_bricks",minX,minZ,maxX,maxZ,out);
+        curvedRoad(t,cx+22,cz-92,cx+112,cz-34,false,9,"minecraft:stone_bricks",minX,minZ,maxX,maxZ,out);
+        curvedRoad(t,cx+112,cz-34,cx+96,cz+82,true,9,"minecraft:stone_bricks",minX,minZ,maxX,maxZ,out);
+        curvedRoad(t,cx+96,cz+82,cx-38,cz+104,true,8,"minecraft:stone_bricks",minX,minZ,maxX,maxZ,out);
+        curvedRoad(t,cx-38,cz+104,cx-118,cz+42,false,9,"minecraft:stone_bricks",minX,minZ,maxX,maxZ,out);
+        curvedRoad(t,cx-118,cz+42,cx-112,cz-76,false,8,"minecraft:stone_bricks",minX,minZ,maxX,maxZ,out);
+        // Ramais curtos conectam a estalagem, o comércio e a estrebaria.
+        curvedRoad(t,cx-78,cz-50,cx-40,cz-35,true,4,"minecraft:coarse_dirt",minX,minZ,maxX,maxZ,out);
+        curvedRoad(t,cx+54,cz+55,cx+120,cz+90,true,5,"minecraft:coarse_dirt",minX,minZ,maxX,maxZ,out);
+    }
+
+    private static void curvedRoad(VerdenTerrain t,int x0,int z0,int x1,int z1,boolean horizontal,
+                                   double bend,String block,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
+        int steps=Math.max(Math.abs(x1-x0),Math.abs(z1-z0));
+        for(int i=0;i<=steps;i++) {
+            double u=i/(double)Math.max(1,steps);
+            double curve=Math.sin(u*Math.PI*2.0)*bend+Math.sin(u*Math.PI*4.0)*bend*0.18;
+            int x=(int)Math.round(x0+(x1-x0)*u+(horizontal?0:curve));
+            int z=(int)Math.round(z0+(z1-z0)*u+(horizontal?curve:0));
+            for(int w=-1;w<=1;w++) {
+                int px=x+(horizontal?0:w),pz=z+(horizontal?w:0);
+                Column c=t.sample(px,pz);
+                if(!c.sea&&!c.hasWater()) put(out,px,c.surface+1,pz,block,minX,minZ,maxX,maxZ);
+            }
+        }
     }
 
     /** Praça central pavimentada e irregular, ponto de encontro do comércio. */
@@ -139,10 +161,10 @@ public final class GeerdStructures {
 
     private static void houses(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
         int[][] lots={
-            {-150,-145},{-75,-160},{28,-165},{142,-135},{205,-60},
-            {-190,-28},{-112,-15},{-15,-105},{105,-80},{180,28},
-            {-175,85},{-88,120},{18,112},{112,145},{205,175},
-            {-205,190},{-5,205},{80,-210}
+            {-116,-82},{-72,-108},{-18,-112},{48,-102},{100,-66},
+            {-126,-22},{-82,-12},{-22,-72},{42,-58},{112,8},
+            {-112,52},{-62,88},{-8,112},{54,104},{112,78},
+            {-102,108},{18,68},{78,-118}
         };
         for(int i=0;i<lots.length;i++) house(t,cx+lots[i][0]*3/4,cz+lots[i][1]*3/4,13+(i%2)*3,12+(i%3)*2,i,minX,minZ,maxX,maxZ,out);
     }

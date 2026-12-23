@@ -32,38 +32,49 @@ public final class OkseStructures {
     }
 
     private static void streets(VerdenTerrain t, int cx, int cz, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
-        // Ruas principais em paralelepípedos, com pequenas variações e bordas de pedra.
-        for (int k = -2; k <= 2; k++) {
-            int z = cz + k * 34;
-            for (int x = Math.max(minX, cx - 165); x <= Math.min(maxX, cx + 165); x++) {
-                Column c = t.sample(x, z);
-                if (c.sea || c.hasWater() || c.beach) continue;
-                String block = Math.floorMod(x + k * 13, 9) == 0 ? "minecraft:mossy_cobblestone" : "minecraft:cobblestone";
-                put(out, x, c.surface + 1, z, block, minX, minZ, maxX, maxZ);
-            }
-        }
-        for (int k = -2; k <= 2; k++) {
-            int x = cx + k * 36;
-            for (int z = Math.max(minZ, cz - 165); z <= Math.min(maxZ, cz + 165); z++) {
-                Column c = t.sample(x, z);
-                if (c.sea || c.hasWater() || c.beach) continue;
-                put(out, x, c.surface + 1, z, Math.floorMod(z + k * 17, 11) == 0
-                        ? "minecraft:mossy_cobblestone" : "minecraft:cobblestone", minX, minZ, maxX, maxZ);
+        // Duas ruas costeiras sinuosas e becos curtos substituem a grade ortogonal.
+        curvedStreet(t,cx-158,cz-24,cx+158,cz-24,true,22,minX,minZ,maxX,maxZ,out);
+        // A malha acompanha os agrupamentos residenciais e converge para o largo,
+        // sem o antigo cruzamento em quatro braços que cortava a vila ao meio.
+        curvedStreet(t,cx-158,cz+74,cx-18,cz-24,false,18,minX,minZ,maxX,maxZ,out);
+        curvedStreet(t,cx-18,cz-24,cx+118,cz+104,true,17,minX,minZ,maxX,maxZ,out);
+        curvedStreet(t,cx+54,cz-24,cx+142,cz+82,false,12,minX,minZ,maxX,maxZ,out);
+    }
+
+    private static void curvedStreet(VerdenTerrain t,int x0,int z0,int x1,int z1,boolean horizontal,
+                                     double bend,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
+        int steps=Math.max(Math.abs(x1-x0),Math.abs(z1-z0));
+        for(int i=0;i<=steps;i++) {
+            double u=i/(double)Math.max(1,steps);
+            double curve=Math.sin(u*Math.PI*2.0)*bend+Math.sin(u*Math.PI*4.0)*bend*0.16;
+            int x=(int)Math.round(x0+(x1-x0)*u+(horizontal?0:curve));
+            int z=(int)Math.round(z0+(z1-z0)*u+(horizontal?curve:0));
+            for(int w=-1;w<=1;w++) {
+                int px=x+(horizontal?0:w),pz=z+(horizontal?w:0);
+                Column c=t.sample(px,pz);
+                if(c.sea||c.hasWater()||c.beach) continue;
+                String block=Math.floorMod(mix(px,pz),13)==0?"minecraft:mossy_cobblestone":"minecraft:cobblestone";
+                put(out,px,c.surface+1,pz,block,minX,minZ,maxX,maxZ);
             }
         }
     }
 
     private static void houses(VerdenTerrain t, int cx, int cz, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
-        int index = 0;
-        for (int gx = -2; gx <= 2; gx++) for (int gz = -2; gz <= 2; gz++) {
-            int h = mix(gx, gz);
-            if (Math.floorMod(h, 5) == 0) continue; // espaços abertos entre as casas
-            int x = cx + gx * 58 + Math.floorMod(h, 13) - 6;
-            int z = cz + gz * 58 + Math.floorMod(h >>> 5, 13) - 6;
-            int w = 9 + Math.floorMod(h >>> 9, 5);
-            int d = 8 + Math.floorMod(h >>> 13, 5);
-            house(t, x, z, w, d, h, minX, minZ, maxX, maxZ, out);
-            index++;
+        // Lotes agrupados em pequenas vizinhanças, com quintais e intervalos irregulares.
+        // A distribuição evita a leitura de tabuleiro sem inventar um traçado costeiro.
+        int[][] lots={
+            {-132,-62},{-94,-104},{-42,-116},{18,-102},{76,-112},{128,-72},
+            {-146,-8},{-104,-22},{-58,-48},{42,-46},{96,-16},{144,18},
+            {-126,58},{-82,96},{-22,78},{34,104},{88,82},{132,112},
+            {-28,22},{54,24},{-166,92}
+        };
+        for(int i=0;i<lots.length;i++) {
+            int h=mix(lots[i][0]+31,lots[i][1]-17);
+            int x=cx+lots[i][0]+Math.floorMod(h,11)-5;
+            int z=cz+lots[i][1]+Math.floorMod(h>>>7,11)-5;
+            int w=9+Math.floorMod(h>>>9,6);
+            int d=8+Math.floorMod(h>>>13,6);
+            house(t,x,z,w,d,h,minX,minZ,maxX,maxZ,out);
         }
     }
 

@@ -126,7 +126,24 @@ public class VerdenChunkGenerator extends ChunkGenerator {
                 chunk.setBlockState(pos, state(id), false);
             }
         });
+        // Rede viária: vias principais entre capitais e ramais para cidades e vilas.
+        // Diferente das estruturas, as estradas substituem apenas o bloco superficial para ficarem niveladas ao terreno.
+        RoadNetworkStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
+            pos.set(x, y, z);
+            chunk.setBlockState(pos, state(id), false);
+        });
+        // Pequenas parcelas rurais em campos planos junto às rotas, longe dos núcleos urbanos.
+        RuralRoadsideStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
+            pos.set(x, y, z);
+            if (chunk.getBlockState(pos).isAir()) chunk.setBlockState(pos, state(id), false);
+        });
+        // Marcos do norte: torre-fortaleza de Muzaloth e cemitério junto ao Templo Casthiel.
+        NorthernLandmarksStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> { pos.set(x,y,z); if(chunk.getBlockState(pos).isAir())chunk.setBlockState(pos,state(id),false); });
+        // Interseção dos Rios: ponte, margem de pesca e pequenos pontos de comércio fluvial.
+        IntersectionStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> { pos.set(x,y,z); if(chunk.getBlockState(pos).isAir())chunk.setBlockState(pos,state(id),false); });
         // Arquitetura canônica de Flerin: renderizada por chunk, com coordenadas determinísticas.
+        MontainezzStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> { pos.set(x,y,z); if(chunk.getBlockState(pos).isAir())chunk.setBlockState(pos,state(id),false); });
+        VerooghStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> { pos.set(x,y,z); if(chunk.getBlockState(pos).isAir())chunk.setBlockState(pos,state(id),false); });
         FlerinStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
             pos.set(x, y, z);
             // A primeira estrutura que ocupa o espaço prevalece: ruas não cortam casas e jardins não apagam edifícios.

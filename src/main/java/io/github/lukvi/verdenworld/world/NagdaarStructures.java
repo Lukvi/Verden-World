@@ -25,13 +25,21 @@ public final class NagdaarStructures {
     }
 
     private static void lowerCity(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
-        for(int gx=-2;gx<=2;gx++) for(int gz=-2;gz<=2;gz++) {
-            int h=mix(gx,gz);
-            if(Math.floorMod(h,8)==0) continue;
-            int x=cx+gx*19+Math.floorMod(h>>>4,5)-2;
-            int z=cz+gz*17+Math.floorMod(h>>>9,5)-2;
-            int w=7+Math.floorMod(h>>>13,3),d=7+Math.floorMod(h>>>18,3);
-            poorHouse(t,x,z,w,d,h,minX,minZ,maxX,maxZ,out);
+        // A cidade baixa ocupa o setor ocidental interno da muralha, não um pequeno quarteirão isolado.
+        // Lotes irregulares formam pequenos grupos de casas e deixam becos estreitos entre eles.
+        // Quatro agrupamentos compactos criam quarteirões pobres separados por becos.
+        // A malha deixa de repetir uma única matriz de lotes em toda a cidade baixa.
+        int[][] districts={{-58,-54},{54,-54},{-58,54},{54,54}};
+        for(int district=0;district<districts.length;district++) {
+            int[] center=districts[district];
+            for(int gx=-2;gx<=2;gx++) for(int gz=-2;gz<=2;gz++) {
+                int h=mix(gx*7+district*31+17,gz*11-district*19-29);
+                if(Math.floorMod(h,5)==0) continue;
+                int x=cx+center[0]+gx*15+Math.floorMod(h>>>4,11)-5;
+                int z=cz+center[1]+gz*15+Math.floorMod(h>>>9,11)-5;
+                int w=7+Math.floorMod(h>>>13,4),d=7+Math.floorMod(h>>>18,4);
+                poorHouse(t,x,z,w,d,h,minX,minZ,maxX,maxZ,out);
+            }
         }
     }
 
@@ -118,22 +126,24 @@ public final class NagdaarStructures {
     }
 
     private static void streets(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
-        // Vielas estreitas e pouco iluminadas; pequenas mudanças de eixo quebram a malha rígida.
-        for(int k=-3;k<=3;k++) {
-            int baseX=cx-86+k*19;
-            for(int z=Math.max(minZ,cz-25);z<=Math.min(maxZ,cz+85);z++) {
-                int segment=Math.floorDiv(z,12);
-                int x=baseX+Math.floorMod(mix(segment,k+71),5)-2;
+        // Becos sinuosos acompanham os agrupamentos de casas; as travessas são curtas e desencontradas.
+        for(int k=-6;k<=4;k++) {
+            int baseX=cx-118+k*22;
+            for(int z=Math.max(minZ,cz-112);z<=Math.min(maxZ,cz+112);z++) {
+                double f=(z-(cz-112))/224.0;
+                int segment=Math.floorDiv(z,17);
+                int x=baseX+(int)Math.round(Math.sin(f*Math.PI*2.0+k*0.43)*5.0)
+                        +Math.floorMod(mix(segment,k+71),3)-1;
                 laneTile(t,x,z,minX,minZ,maxX,maxZ,out);
             }
         }
-        // Travessas curtas conectam os becos longitudinais sem transformar a cidade baixa
-        // numa malha perfeitamente ortogonal.
-        for(int k=-2;k<=1;k++) {
-            int baseZ=cz+28+k*17;
-            for(int x=Math.max(minX,cx-145);x<=Math.min(maxX,cx-45);x++) {
-                int segment=Math.floorDiv(x,14);
-                int z=baseZ+Math.floorMod(mix(segment,k+113),5)-2;
+        for(int k=-4;k<=4;k++) {
+            int baseZ=cz-78+k*38;
+            for(int x=Math.max(minX,cx-145);x<=Math.min(maxX,cx+30);x++) {
+                double f=(x-(cx-145))/175.0;
+                int segment=Math.floorDiv(x,16);
+                int z=baseZ+(int)Math.round(Math.sin(f*Math.PI*2.0+k*0.31)*4.0)
+                        +Math.floorMod(mix(segment,k+113),3)-1;
                 laneTile(t,x,z,minX,minZ,maxX,maxZ,out);
             }
         }

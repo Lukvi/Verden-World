@@ -21,10 +21,12 @@ public final class HyjnottirStructures {
                 || maxZ < loc.z - HALF - 8 || minZ > loc.z + HALF + 8) return;
 
         market(t, loc.x + 8, loc.z + 4, minX, minZ, maxX, maxZ, out);
+        // Moradias agrupadas em pequenos núcleos irregulares, próximas ao mercado.
+        // A distribuição é uma adaptação visual, não uma afirmação de cânone.
         int[][] homes = {
-            {-80,-70},{0,-95},{80,-70},{-120,-15},{120,-15},
-            {-80,70},{0,100},{80,75},{-150,-115},{0,-155},
-            {150,-115},{-155,120},{150,130},{0,160}
+            {-96,-52},{-58,-88},{-8,-92},{48,-82},{92,-42},
+            {-104,4},{-58,38},{-8,48},{48,52},{94,18},
+            {-88,82},{-34,96},{34,92},{86,82}
         };
         for (int i=0;i<homes.length;i++) {
             int x=loc.x+homes[i][0], z=loc.z+homes[i][1];
@@ -34,28 +36,40 @@ public final class HyjnottirStructures {
         // adaptações de gameplay, não estabelecimentos nomeados no texto.
         serviceBuilding(t,loc.x+47,loc.z+2,0,minX,minZ,maxX,maxZ,out); // casa de refeições/hospedaria
         serviceBuilding(t,loc.x-45,loc.z+2,1,minX,minZ,maxX,maxZ,out); // loja de mantimentos
-        outbuilding(t,loc.x-176,loc.z-120,minX,minZ,maxX,maxZ,out);
-        outbuilding(t,loc.x+176,loc.z+142,minX,minZ,maxX,maxZ,out);
+        outbuilding(t,loc.x-126,loc.z-92,minX,minZ,maxX,maxZ,out);
+        outbuilding(t,loc.x+128,loc.z+112,minX,minZ,maxX,maxZ,out);
         lane(t, loc.x, loc.z, minX, minZ, maxX, maxZ, out);
     }
 
     private static void lane(VerdenTerrain t, int cx, int cz, int minX, int minZ,
                              int maxX, int maxZ, Trees.Sink out) {
-        // Duas vias principais cruzam o mercado e conectam os bairros residenciais.
-        for (int x = Math.max(minX, cx - 165); x <= Math.min(maxX, cx + 165); x++)
-            for (int w = -1; w <= 1; w++) {
-                Column c = t.sample(x, cz + w);
-                if (!c.sea && !c.hasWater()) put(out, x, c.surface + 1, cz + w, "minecraft:gravel", minX, minZ, maxX, maxZ);
+        // Pequeno circuito em torno do mercado, com ruas secundárias curtas.
+        windingLane(t,cx-112,cz-62,cx-54,cz-112,true,9,minX,minZ,maxX,maxZ,out);
+        windingLane(t,cx-54,cz-112,cx+58,cz-108,true,8,minX,minZ,maxX,maxZ,out);
+        windingLane(t,cx+58,cz-108,cx+116,cz-48,false,8,minX,minZ,maxX,maxZ,out);
+        windingLane(t,cx+116,cz-48,cx+108,cz+62,false,9,minX,minZ,maxX,maxZ,out);
+        windingLane(t,cx+108,cz+62,cx+42,cz+112,true,8,minX,minZ,maxX,maxZ,out);
+        windingLane(t,cx+42,cz+112,cx-72,cz+108,true,8,minX,minZ,maxX,maxZ,out);
+        windingLane(t,cx-72,cz+108,cx-120,cz+38,false,8,minX,minZ,maxX,maxZ,out);
+        windingLane(t,cx-120,cz+38,cx-112,cz-62,false,8,minX,minZ,maxX,maxZ,out);
+        windingLane(t,cx-28,cz-8,cx-76,cz-56,true,5,minX,minZ,maxX,maxZ,out);
+        windingLane(t,cx+28,cz+14,cx+72,cz+66,true,5,minX,minZ,maxX,maxZ,out);
+    }
+
+    private static void windingLane(VerdenTerrain t,int x0,int z0,int x1,int z1,boolean horizontal,
+                                    double bend,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
+        int steps=Math.max(Math.abs(x1-x0),Math.abs(z1-z0));
+        for(int i=0;i<=steps;i++) {
+            double u=i/(double)Math.max(1,steps);
+            double curve=Math.sin(u*Math.PI*2.0)*bend+Math.sin(u*Math.PI*4.0)*bend*0.22;
+            int x=(int)Math.round(x0+(x1-x0)*u+(horizontal?0:curve));
+            int z=(int)Math.round(z0+(z1-z0)*u+(horizontal?curve:0));
+            for(int w=-1;w<=1;w++) {
+                int px=x+(horizontal?0:w),pz=z+(horizontal?w:0);
+                Column c=t.sample(px,pz);
+                if(!c.sea&&!c.hasWater()) put(out,px,c.surface+1,pz,"minecraft:gravel",minX,minZ,maxX,maxZ);
             }
-        for (int z = Math.max(minZ, cz - 165); z <= Math.min(maxZ, cz + 165); z++)
-            for (int w = -1; w <= 1; w++) {
-                Column c = t.sample(cx + w, z);
-                if (!c.sea && !c.hasWater()) put(out, cx + w, c.surface + 1, z, "minecraft:gravel", minX, minZ, maxX, maxZ);
-            }
-        branch(t,cx,cz,cx-190,cz-125,minX,minZ,maxX,maxZ,out);
-        branch(t,cx,cz,cx+190,cz-120,minX,minZ,maxX,maxZ,out);
-        branch(t,cx,cz,cx-195,cz+145,minX,minZ,maxX,maxZ,out);
-        branch(t,cx,cz,cx+205,cz+150,minX,minZ,maxX,maxZ,out);
+        }
     }
 
     private static void branch(VerdenTerrain t,int x0,int z0,int x1,int z1,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
