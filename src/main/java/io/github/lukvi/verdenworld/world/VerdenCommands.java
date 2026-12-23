@@ -56,7 +56,7 @@ public final class VerdenCommands {
             PlayerProgressState saved = PlayerProgressState.get(player.getServerWorld());
             VerdenCalendar.Date date = VerdenCalendar.atWorldTicks(player.getServerWorld().getTime());
             Location nearest = VerdenWorldMod.terrain().nearestLocation(player.getBlockX(), player.getBlockZ());
-            String region = nearest.region;
+            String region = nearest.region.toLowerCase(java.util.Locale.ROOT);
             var events = saved.worldEvents().upcomingFrom(date.dayOfWorld(), region, 8);
             source.sendFeedback(() -> Text.literal("Acontecimentos em " + nearest.name + " (" + region + "):"), false);
             if (events.isEmpty()) {
