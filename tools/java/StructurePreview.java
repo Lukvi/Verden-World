@@ -1,0 +1,89 @@
+import io.github.lukvi.verdenworld.core.*;
+import io.github.lukvi.verdenworld.world.*;
+import java.awt.*;
+import java.awt.image.BufferedImage;
+import java.nio.file.*;
+import java.util.*;
+import javax.imageio.ImageIO;
+
+/**
+ * Gera vistas superiores dos volumes arquitetônicos realmente emitidos pelas classes de worldgen.
+ * Não substitui screenshots do Minecraft: serve para auditar implantação, densidade, escala e continuidade.
+ */
+public final class StructurePreview {
+    private record Cell(int y, String block) {}
+    private static final Map<String,Integer> COLORS = new HashMap<>();
+    static {
+        put("stone",0x77736e); put("stone_bricks",0x77736e); put("cobblestone",0x77736e);
+        put("mossy_cobblestone",0x63765a); put("deepslate_tiles",0x45464b); put("polished_deepslate",0x55545b);
+        put("oak_planks",0xb58a52); put("spruce_planks",0x805b3a); put("dark_oak_planks",0x59402d);
+        put("birch_planks",0xd0bd82); put("sandstone",0xd8c18b); put("cut_sandstone",0xe2cb94);
+        put("bricks",0xa65e4b); put("terracotta",0xb86d50); put("cobweb",0xd8d8d8);
+        put("gravel",0x918b80); put("coarse_dirt",0x806044); put("dirt_path",0xa68a5e);
+        put("moss_block",0x587d43); put("moss_carpet",0x6d8a4b); put("gray_carpet",0x66615e);
+        put("deepslate_bricks",0x48484c); put("polished_andesite",0x999a98);
+        put("dark_prismarine",0x315e59); put("oak_log",0x8a6339); put("spruce_log",0x705033);
+    }
+    private static void put(String id,int rgb){COLORS.put("minecraft:"+id,rgb);}
+    private static int blockColor(String id) {
+        Integer c=COLORS.get(id); if(c!=null)return c;
+        if(id.contains("leaves")||id.contains("flower")||id.contains("sapling"))return 0x477b3c;
+        if(id.contains("water"))return 0x397fae;
+        if(id.contains("fence")||id.contains("wall")||id.contains("slab"))return 0x8b8173;
+        if(id.contains("glass"))return 0x9bc9d0;
+        if(id.contains("lantern")||id.contains("torch"))return 0xe5b85b;
+        return 0x9a8c79;
+    }
+    private static void structures(VerdenTerrain t,int minX,int minZ,int maxX,int maxZ,Trees.Sink sink) {
+        FlerinStructures.render(t,minX,minZ,maxX,maxZ,sink);
+        OkseStructures.render(t,minX,minZ,maxX,maxZ,sink);
+        PortoJordStructures.render(t,minX,minZ,maxX,maxZ,sink);
+        VerfaegStructures.render(t,minX,minZ,maxX,maxZ,sink);
+        NagdaarStructures.render(t,minX,minZ,maxX,maxZ,sink);
+        GeerdStructures.render(t,minX,minZ,maxX,maxZ,sink);
+        HyjnottirStructures.render(t,minX,minZ,maxX,maxZ,sink);
+        HjamStructures.render(t,minX,minZ,maxX,maxZ,sink);
+        HejuryStructures.render(t,minX,minZ,maxX,maxZ,sink);
+    }
+    private static void render(VerdenTerrain t,String id,int radius,Path out)throws Exception {
+        Location l=t.byId.get(id); if(l==null)return;
+        int size=radius*2+1, minX=l.x-radius,minZ=l.z-radius,maxX=l.x+radius,maxZ=l.z+radius;
+        Map<Long,Cell> voxels=new HashMap<>();
+        structures(t,minX,minZ,maxX,maxZ,(x,y,z,b)->{
+            long key=(((long)x)<<32)^(z&0xffffffffL);
+            Cell old=voxels.get(key); if(old==null||y>=old.y)voxels.put(key,new Cell(y,b));
+        });
+        BufferedImage img=new BufferedImage(size,size,BufferedImage.TYPE_INT_RGB);
+        Column c=new Column();
+        for(int pz=0;pz<size;pz++)for(int px=0;px<size;px++){
+            int x=minX+px,z=minZ+pz;t.sample(x,z,c);
+            int rgb=c.hasWater()?0x397fae:(c.sea?0x28577c:terrainColor(c.mcBiome));
+            Cell cell=voxels.get((((long)x)<<32)^(z&0xffffffffL));
+            if(cell!=null)rgb=blockColor(cell.block);
+            img.setRGB(px,pz,rgb);
+        }
+        Graphics2D g=img.createGraphics();
+        g.setColor(new Color(0,0,0,180));g.fillRect(8,8,Math.min(size-16,220),30);
+        g.setColor(Color.WHITE);g.setFont(new Font("SansSerif",Font.BOLD,16));
+        g.drawString(l.name+" | "+voxels.size()+" colunas construídas",16,29);g.dispose();
+        ImageIO.write(img,"png",out.resolve(id+".png").toFile());
+        System.out.println(id+": "+voxels.size()+" colunas arquitetônicas; "+size+"x"+size);
+    }
+    private static int terrainColor(String biome){
+        if(biome.contains("desert"))return 0xd9bd70;
+        if(biome.contains("snow")||biome.contains("frozen"))return 0xdce5e8;
+        if(biome.contains("ocean")||biome.contains("river"))return 0x397fae;
+        if(biome.contains("forest")||biome.contains("jungle"))return 0x477b43;
+        if(biome.contains("mountain")||biome.contains("peaks"))return 0x8d8c87;
+        if(biome.contains("swamp"))return 0x536b4b;
+        return 0x8bad62;
+    }
+    public static void main(String[] args)throws Exception{
+        VerdenTerrain t=VerdenTerrain.loadFromDir(Path.of(args[0]));
+        Path out=Path.of(args[1]);Files.createDirectories(out);
+        String[][] targets={{"nagdaar","340"},{"jord","250"},{"flerin","340"},{"veroogh","300"},
+            {"montainezz","260"},{"geerd","220"},{"hyjnottir","220"},{"hejury","220"},{"okse","250"},
+            {"verfaeg","220"},{"hjam","220"}};
+        for(String[] target:targets)render(t,target[0],Integer.parseInt(target[1]),out);
+    }
+}
