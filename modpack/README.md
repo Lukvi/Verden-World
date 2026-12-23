@@ -18,3 +18,5 @@ O Verden-World registra seus residentes no tag `another_furniture:can_sit_in_sea
 As versões de referência, dependências e links oficiais estão em [docs/CATALOGO_MODS.md](../docs/CATALOGO_MODS.md) e [docs/MODS_OBRIGATORIOS.md](../docs/MODS_OBRIGATORIOS.md).
 
 Baixe os arquivos JAR diretamente das páginas dos autores. Este repositório não redistribui arquivos de terceiros.
+
+- O caixote decorativo de Verden também está liberado como assento no SitOnEverything; isso é uma conveniência de gameplay, não transforma o bloco em móvel com inventário.
