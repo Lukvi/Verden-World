@@ -40,8 +40,7 @@ public final class MarketVendorService {
             if (player instanceof ServerPlayerEntity serverPlayer) {
                 int minuteOfDay = MarketVendorCatalog.minuteOfDay(world.getTimeOfDay());
                 if (!MarketVendorCatalog.isOpenAt(minuteOfDay)) {
-                    serverPlayer.sendMessage(Text.literal(
-                            "A banca está fechada. O mercado retorna às 06:00."), true);
+                    serverPlayer.sendMessage(Text.translatable("message.verden_world.market_closed"), true);
                     return ActionResult.SUCCESS;
                 }
                 serverPlayer.sendMessage(Text.literal(
