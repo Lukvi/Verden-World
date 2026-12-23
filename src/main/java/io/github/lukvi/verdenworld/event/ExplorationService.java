@@ -34,7 +34,7 @@ public final class ExplorationService {
             if (player.isSpectator()) continue;
             if (!state.discoverArea(player.getUuid(), player.getBlockX(), player.getBlockZ())) continue;
 
-            state.earn(player.getUuid(), PlayerProgress.Skill.EXPLORATION, EXPERIENCE_PER_AREA);
+            PlayerSkillEvents.award(world, player, PlayerProgress.Skill.EXPLORATION, EXPERIENCE_PER_AREA);
             player.sendMessage(Text.literal("Nova área explorada  ·  +" + EXPERIENCE_PER_AREA
                     + " XP Exploração").formatted(Formatting.GOLD), true);
         }
