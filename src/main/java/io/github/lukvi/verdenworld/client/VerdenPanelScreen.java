@@ -1,6 +1,7 @@
 package io.github.lukvi.verdenworld.client;
 
 import io.github.lukvi.verdenworld.core.PlayerProgress;
+import io.github.lukvi.verdenworld.core.RpgCanon;
 import io.github.lukvi.verdenworld.core.SkillProgress;
 import io.github.lukvi.verdenworld.network.VerdenRequestPayload;
 import java.util.Locale;
@@ -10,11 +11,13 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
 
 public final class VerdenPanelScreen extends Screen {
-    private enum Tab { HOME, LIFE, WORLD, PERSON, REQUESTS, KITCHEN }
+    private enum Tab { HOME, LIFE, WORLD, PERSON, REQUESTS, KITCHEN, RPG }
 
     private static final int PANEL_W = 428;
     private static final int PANEL_H = 250;
-    private static final String[] TAB_NAMES = {"Início", "Vida", "Mundo", "Pessoa", "Pedidos", "Cozinha"};
+    private static final String[] TAB_NAMES = {"Início", "Vida", "Mundo", "Pessoa", "Pedidos", "Cozinha", "RPG"};
+    private static final int TAB_W = 58;
+    private static final int TAB_STEP = 60;
     private static final String[] REQUEST_IDS = {"bakery_bread", "flerin_harvest", "village_firewood"};
     private static final String[] REQUEST_TITLES = {"Pães para a estalagem", "Colheita para Flerin", "Lenha para as casas"};
     private static final String[] REQUEST_DETAILS = {
@@ -36,6 +39,9 @@ public final class VerdenPanelScreen extends Screen {
     private final long[] experience = new long[PlayerProgress.Skill.values().length];
     private int completedRequests;
     private final String[] relationships;
+    private final RpgCanon rpgCanon = RpgCanon.load();
+    private int selectedRpgClass;
+    private String selectedRpgSubclass;
     private Tab activeTab = Tab.HOME;
     private int left;
     private int top;
@@ -101,12 +107,12 @@ public final class VerdenPanelScreen extends Screen {
         context.drawTextWithShadow(textRenderer, Text.literal("×"), left + PANEL_W - 16, top + 7, 0xFFFFE8C2);
 
         for (int i = 0; i < TAB_NAMES.length; i++) {
-            int x = left + 8 + i * 69;
+            int x = left + 6 + i * TAB_STEP;
             int y = top + 35;
             boolean selected = activeTab.ordinal() == i;
-            context.fill(x, y, x + 66, y + 19, selected ? 0xFF80633D : 0xFF39352D);
+            context.fill(x, y, x + TAB_W, y + 19, selected ? 0xFF80633D : 0xFF39352D);
             context.drawCenteredTextWithShadow(textRenderer, Text.literal(TAB_NAMES[i]),
-                    x + 33, y + 6, selected ? 0xFFFFE4AD : 0xFFD2C9B8);
+                    x + TAB_W / 2, y + 6, selected ? 0xFFFFE4AD : 0xFFD2C9B8);
         }
         context.fill(left + 9, top + 59, left + PANEL_W - 9, top + PANEL_H - 10, 0xFF25231E);
 
@@ -117,6 +123,7 @@ public final class VerdenPanelScreen extends Screen {
             case PERSON -> renderPerson(context);
             case REQUESTS -> renderRequests(context, mouseX, mouseY);
             case KITCHEN -> renderKitchen(context);
+            case RPG -> renderRpg(context, mouseX, mouseY);
         }
         context.drawCenteredTextWithShadow(textRenderer,
                 Text.literal("ESC  ·  Fechar painel"), width / 2, top + PANEL_H - 7, 0xFFB6AA94);
@@ -221,6 +228,86 @@ public final class VerdenPanelScreen extends Screen {
         }
     }
 
+
+    private void renderRpg(DrawContext context, int mouseX, int mouseY) {
+        var classes = new java.util.ArrayList<>(rpgCanon.classes().values());
+        if (classes.isEmpty()) {
+            heading(context, "Códice de Verden", "O catálogo de classes está vazio.");
+            return;
+        }
+        selectedRpgClass = Math.floorMod(selectedRpgClass, classes.size());
+        var characterClass = classes.get(selectedRpgClass);
+        heading(context, "Códice de classes", rpgCanon.classes().size() + " classes · "
+                + rpgCanon.subclassCount() + " subclasses · Tomo de Verden");
+        if (selectedRpgSubclass != null) {
+            var subclass = characterClass.subclasses().get(selectedRpgSubclass);
+            if (subclass == null) {
+                selectedRpgSubclass = null;
+            } else {
+                drawAction(context, left + 18, top + 101, 58, 18, "Voltar", mouseX, mouseY);
+                context.drawTextWithShadow(textRenderer, Text.literal(subclass.name()),
+                        left + 84, top + 105, 0xFFFFE4AD);
+                context.drawTextWithShadow(textRenderer,
+                        Text.literal(textRenderer.trimToWidth("Classe: " + characterClass.name()
+                                + " · CAC " + characterClass.cac(), PANEL_W - 42)),
+                        left + 20, top + 126, 0xFFD0C5B1);
+                context.drawTextWithShadow(textRenderer,
+                        Text.literal(textRenderer.trimToWidth("Armas: " + subclass.weapons(), PANEL_W - 42)),
+                        left + 20, top + 141, 0xFFD0C5B1);
+                context.drawTextWithShadow(textRenderer,
+                        Text.literal(textRenderer.trimToWidth("Proteção: " + subclass.armor(), PANEL_W - 42)),
+                        left + 20, top + 154, 0xFFD0C5B1);
+                context.drawTextWithShadow(textRenderer,
+                        Text.literal(textRenderer.trimToWidth(subclass.description(), PANEL_W - 42)),
+                        left + 20, top + 168, 0xFFE5DDCC);
+                int shown = Math.min(4, subclass.abilities().size());
+                for (int i = 0; i < shown; i++) {
+                    var ability = subclass.abilities().get(i);
+                    String line = ability.name() + " — " + ability.description();
+                    context.drawTextWithShadow(textRenderer,
+                            Text.literal(textRenderer.trimToWidth(line, PANEL_W - 42)),
+                            left + 20, top + 185 + i * 12, 0xFFFFD98E);
+                }
+                if (subclass.abilities().size() > shown) {
+                    context.drawTextWithShadow(textRenderer,
+                            Text.literal("… e mais " + (subclass.abilities().size() - shown) + " habilidade(s)"),
+                            left + 20, top + 233, 0xFFBFB39C);
+                }
+                return;
+            }
+        }
+
+        drawAction(context, left + 18, top + 103, 24, 18, "‹", mouseX, mouseY);
+        drawAction(context, left + PANEL_W - 42, top + 103, 24, 18, "›", mouseX, mouseY);
+        context.drawCenteredTextWithShadow(textRenderer,
+                Text.literal(characterClass.name() + "  ·  CAC " + characterClass.cac()),
+                left + PANEL_W / 2, top + 108, 0xFFFFE4AD);
+        context.drawTextWithShadow(textRenderer,
+                Text.literal(textRenderer.trimToWidth(characterClass.summary(), PANEL_W - 42)),
+                left + 20, top + 129, 0xFFD0C5B1);
+        context.drawTextWithShadow(textRenderer, Text.literal("Subclasses — selecione para consultar habilidades:"),
+                left + 20, top + 146, 0xFFFFD98E);
+        int index = 0;
+        for (var subclass : characterClass.subclasses().values()) {
+            if (index >= 3) break;
+            int y = top + 163 + index * 25;
+            boolean hovered = mouseX >= left + 16 && mouseX <= left + PANEL_W - 16
+                    && mouseY >= y - 2 && mouseY <= y + 20;
+            context.fill(left + 16, y - 2, left + PANEL_W - 16, y + 21,
+                    hovered ? 0xFF514431 : 0xFF373229);
+            context.drawTextWithShadow(textRenderer, Text.literal(subclass.name()),
+                    left + 23, y, 0xFFFFE4AD);
+            String equipment = "Armas: " + subclass.weapons() + " · Proteção: " + subclass.armor();
+            context.drawTextWithShadow(textRenderer,
+                    Text.literal(textRenderer.trimToWidth(equipment, PANEL_W - 54)),
+                    left + 23, y + 10, 0xFFBFB39C);
+            index++;
+        }
+        context.drawTextWithShadow(textRenderer,
+                Text.literal("As regras e os limites de cada habilidade seguem o Tomo original."),
+                left + 20, top + 238, 0xFFBFB39C);
+    }
+
     private void renderKitchen(DrawContext context) {
         heading(context, "Caderno de cozinha", "Receitas e descobertas culinárias.");
         context.drawTextWithShadow(textRenderer, Text.literal("Ainda não há receitas registradas neste caderno."),
@@ -266,8 +353,8 @@ public final class VerdenPanelScreen extends Screen {
             return true;
         }
         if (mouseY >= top + 35 && mouseY <= top + 54) {
-            int index = (int) ((mouseX - left - 8) / 69);
-            if (index >= 0 && index < TAB_NAMES.length && mouseX < left + 8 + index * 69 + 66) {
+            int index = (int) ((mouseX - left - 6) / TAB_STEP);
+            if (index >= 0 && index < TAB_NAMES.length && mouseX < left + 6 + index * TAB_STEP + TAB_W) {
                 activeTab = Tab.values()[index];
                 return true;
             }
@@ -275,6 +362,40 @@ public final class VerdenPanelScreen extends Screen {
         if (activeTab == Tab.WORLD && mouseX >= left + 22 && mouseX <= left + 134
                 && mouseY >= top + 170 && mouseY <= top + 190) {
             if (client != null) client.setScreen(new VerdenMapScreen(this));
+            return true;
+        }
+
+        if (activeTab == Tab.RPG) {
+            var classes = new java.util.ArrayList<>(rpgCanon.classes().values());
+            if (selectedRpgSubclass != null) {
+                if (mouseX >= left + 18 && mouseX <= left + 76
+                        && mouseY >= top + 101 && mouseY <= top + 119) {
+                    selectedRpgSubclass = null;
+                    return true;
+                }
+            } else {
+                if (mouseY >= top + 103 && mouseY <= top + 121
+                        && mouseX >= left + 18 && mouseX <= left + 42) {
+                    selectedRpgClass = Math.floorMod(selectedRpgClass - 1, classes.size());
+                    return true;
+                }
+                if (mouseY >= top + 103 && mouseY <= top + 121
+                        && mouseX >= left + PANEL_W - 42 && mouseX <= left + PANEL_W - 18) {
+                    selectedRpgClass = (selectedRpgClass + 1) % classes.size();
+                    return true;
+                }
+                var characterClass = classes.get(Math.floorMod(selectedRpgClass, classes.size()));
+                int index = 0;
+                for (var subclass : characterClass.subclasses().values()) {
+                    int y = top + 163 + index * 25;
+                    if (index < 3 && mouseX >= left + 16 && mouseX <= left + PANEL_W - 16
+                            && mouseY >= y - 2 && mouseY <= y + 21) {
+                        selectedRpgSubclass = subclass.name();
+                        return true;
+                    }
+                    index++;
+                }
+            }
             return true;
         }
         if (activeTab == Tab.REQUESTS) {
