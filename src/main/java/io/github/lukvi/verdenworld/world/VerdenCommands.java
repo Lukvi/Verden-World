@@ -29,12 +29,30 @@ public final class VerdenCommands {
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
         dispatcher.register(CommandManager.literal("verden")
                 .executes(context -> openPanel(context.getSource()))
+                .then(CommandManager.literal("intro").requires(source -> source.hasPermissionLevel(2))
+                        .then(CommandManager.literal("reset")
+                                .executes(context -> resetIntroduction(context.getSource()))))
                 .then(CommandManager.literal("tp").requires(source -> source.hasPermissionLevel(2))
                         .then(CommandManager.argument("local", StringArgumentType.word())
                                 .suggests((context, builder) -> CommandSource.suggestMatching(
                                         VerdenWorldMod.terrain().byId.keySet(), builder))
                                 .executes(context -> teleport(context.getSource(),
                                         StringArgumentType.getString(context, "local"))))));
+    }
+
+    private static int resetIntroduction(ServerCommandSource source) {
+        try {
+            ServerPlayerEntity player = source.getPlayerOrThrow();
+            if (!io.github.lukvi.verdenworld.event.IntroductionService.resetIntroduction(player)) {
+                source.sendError(Text.literal("Este comando só funciona em um mundo Verden."));
+                return 0;
+            }
+            source.sendFeedback(() -> Text.literal("Introdução reiniciada. Cenários temporários reconstruídos."), false);
+            return 1;
+        } catch (Exception exception) {
+            source.sendError(Text.literal("Use este comando dentro do jogo, como jogador."));
+            return 0;
+        }
     }
 
     private static int openPanel(ServerCommandSource source) {
