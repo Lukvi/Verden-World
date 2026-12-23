@@ -60,7 +60,7 @@ public final class SurfaceDetails {
                 t.sample(px, pz, c);
                 if (c.sea || c.hasWater() || c.flat > 0.15 || c.biomeClass != VerdenTerrain.ICE_SPIKES) continue;
                 for (int dy = 0; dy <= height; dy++) {
-                    int radius = (int) Math.ceil(baseRadius * (1.0 - dy / (double) height));
+                    int radius = Math.max(0, baseRadius - (int) Math.floor((dy / (double) height) * (baseRadius + 1)));
                     if (dx * dx + dz * dz > radius * radius) continue;
                     String block = dy == height ? "minecraft:snow_block"
                             : (dy % 7 == 0 ? "minecraft:blue_ice" : "minecraft:packed_ice");
