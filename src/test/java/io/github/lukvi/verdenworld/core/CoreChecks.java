@@ -8,6 +8,19 @@ public class CoreChecks {
     static void check(boolean ok, String msg) { if (!ok) { fails++; System.out.println("FALHOU: " + msg); } }
 
     public static void main(String[] a) throws Exception {
+        Location village = new Location("test_village", "Vila teste", "vila", "Teste",
+                0, 0, 0, 0, "CANON", false);
+        Location mine = new Location("test_mine", "Mina teste", "minas", "Teste",
+                0, 0, 0, 0, "TEXTO", false);
+        Location tower = new Location("test_tower", "Torre teste", "torre", "Teste",
+                0, 0, 0, 0, "CANON", false);
+        Location forest = new Location("test_forest", "Floresta teste", "floresta", "Teste",
+                0, 0, 0, 0, "CANON", false);
+        check(village.isSettlement(), "vilas recebem população");
+        check(mine.isSettlement(), "minas podem receber trabalhadores locais");
+        check(!tower.isSettlement(), "torres não recebem população civil automaticamente");
+        check(!forest.isSettlement(), "florestas não recebem população civil automaticamente");
+
         VerdenTerrain t = VerdenTerrain.loadFromDir(Path.of(a[0]));
         VerdenTerrain t2 = VerdenTerrain.loadFromDir(Path.of(a[0]));
         Column c = new Column(), d = new Column();
