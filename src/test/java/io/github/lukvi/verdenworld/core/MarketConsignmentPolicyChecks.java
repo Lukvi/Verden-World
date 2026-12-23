@@ -22,6 +22,14 @@ public final class MarketConsignmentPolicyChecks {
                 "exhausted regional cycle budget prevents further transfers");
         require(MarketConsignmentPolicy.transferCount(20, 0, 100_000, -2) == 0,
                 "negative regional cycle budget is safely rejected");
+        require(MarketConsignmentPolicy.isConsignmentContainer("Consignação"),
+                "accented consignment marker is accepted");
+        require(MarketConsignmentPolicy.isConsignmentContainer("  CONSIGNACAO DE VERDEN  "),
+                "normalized explicit marker is accepted");
+        require(!MarketConsignmentPolicy.isConsignmentContainer("Baú de ferramentas"),
+                "ordinary storage is never consumed");
+        require(!MarketConsignmentPolicy.isConsignmentContainer(null),
+                "unnamed storage is never consumed");
         System.out.println("MarketConsignmentPolicyChecks: OK");
     }
 
