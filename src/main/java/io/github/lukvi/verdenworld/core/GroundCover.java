@@ -19,8 +19,9 @@ public final class GroundCover {
     /** Reutiliza as 256 colunas já amostradas pelo gerador de chunks. */
     public static void render(VerdenTerrain t, int minX, int minZ, int maxX, int maxZ,
                               Column[] sampledColumns, Trees.Sink out) {
-        // Manchas floridas são desenhadas primeiro; a cobertura individual completa os espaços livres.
+        // Manchas floridas e pétalas são desenhadas primeiro; a cobertura individual completa os espaços livres.
         renderFlowerPatches(t, minX, minZ, maxX, maxZ, out);
+        renderPetalPatches(t, minX, minZ, maxX, maxZ, out);
         Column temporary = sampledColumns == null ? new Column() : null;
         for (int x = minX; x <= maxX; x++) for (int z = minZ; z <= maxZ; z++) {
             long h = Trees.mix(x, z, 7);
@@ -71,6 +72,38 @@ public final class GroundCover {
                         || c.biomeClass != biome || !"minecraft:grass_block".equals(c.topBlock)) continue;
                 long flowerSeed = Trees.mix(x, z, h + i);
                 out.set(x, c.surface + 1, z, flower(flowerSeed, biome));
+            }
+        }
+    }
+
+    /**
+     * Pequenas manchas de pétalas cor-de-rosa quebram a repetição dos campos e clareiras.
+     * Frequência e distribuição são adaptações visuais, sem implicar uma espécie botânica do cânone.
+     */
+    private static void renderPetalPatches(VerdenTerrain t, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
+        int cell = 17, reach = 4;
+        int gx0 = Math.floorDiv(minX - reach, cell), gx1 = Math.floorDiv(maxX + reach, cell);
+        int gz0 = Math.floorDiv(minZ - reach, cell), gz1 = Math.floorDiv(maxZ + reach, cell);
+        Column c = new Column();
+        for (int gx = gx0; gx <= gx1; gx++) for (int gz = gz0; gz <= gz1; gz++) {
+            long h = Trees.mix(gx, gz, 2411);
+            int cx = gx * cell + 4 + Math.floorMod((int) (h >>> 8), cell - 8);
+            int cz = gz * cell + 4 + Math.floorMod((int) (h >>> 14), cell - 8);
+            t.sample(cx, cz, c);
+            int biome = c.biomeClass;
+            double chance = biome == VerdenTerrain.MEADOW ? 0.22
+                    : biome == VerdenTerrain.PLAINS ? 0.055
+                    : biome == VerdenTerrain.FOREST_GRON || biome == VerdenTerrain.FOREST_VERLAAF ? 0.045 : 0.0;
+            if (chance == 0.0 || ((h >>> 22) & 0xFFFF) / 65536.0 >= chance) continue;
+            int count = 3 + (int) ((h >>> 38) & 5);
+            for (int i = 0; i < count; i++) {
+                int x = cx + (int) ((h >>> (i * 6 % 48)) & 7) - 3;
+                int z = cz + (int) ((h >>> ((i * 7 + 13) % 48)) & 7) - 3;
+                if (x < minX || x > maxX || z < minZ || z > maxZ) continue;
+                t.sample(x, z, c);
+                if (c.sea || c.hasWater() || c.flat > 0.12 || c.biomeClass != biome
+                        || !"minecraft:grass_block".equals(c.topBlock)) continue;
+                out.set(x, c.surface + 1, z, "minecraft:pink_petals");
             }
         }
     }
