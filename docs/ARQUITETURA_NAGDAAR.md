@@ -12,6 +12,7 @@ No trecho do *Prelúdio* em que Caesar observa a cidade do alto, Nagdaar é desc
 - Distrito rico separado visualmente por lotes maiores, mansões mais altas e vias mais cuidadas.
 - Muralha externa medieval monumental, de pedra, com ameias. Esta forma geral foi confirmada diretamente pelo autor.
 - Passarela contínua pelo lado interno da muralha, com pontos de iluminação espaçados. É uma adaptação de gameplay para sugerir circulação e patrulha, não um detalhe descrito no livro.
+- Pátio fortificado diante do portão, com pavimento irregular, pequenos marcos de pedra e uma aproximação iluminada que conecta a entrada ao núcleo da cidade baixa. É uma solução de gameplay, não uma praça nomeada pelo livro.
 - A composição é feita por setores para permitir expansão posterior sem alterar a posição da localidade no mapa.
 
 ## Limites entre cânone e adaptação
@@ -20,6 +21,6 @@ O livro confirma o contraste social, os materiais gerais, a aparência dos telha
 
 ## Próxima etapa
 
-A muralha foi implementada como perímetro de pedra com ameias, torres de reforço, portão metálico e passarela interna contínua. A passarela e sua iluminação são adaptações técnicas. O perímetro retangular, o espaçamento das torres e a localização do portão são soluções de gameplay, não afirmações sobre o traçado exato do livro.
+A muralha foi implementada como perímetro de pedra com ameias, torres de reforço, portão metálico e passarela interna contínua. A passarela e sua iluminação são adaptações técnicas. O pátio de acesso e a estrada curta até a cidade baixa também são adaptações de composição, sem atribuir ao cânone uma praça ou avenida específica. O perímetro retangular, o espaçamento das torres e a localização do portão são soluções de gameplay, não afirmações sobre o traçado exato do livro.
 
 A composição ainda é uma primeira interpretação volumétrica. Para avançar além do que o texto descreve — por exemplo, portões internos, edifícios públicos, mercados, muralhas internas, estilos de fachada ou organização precisa dos bairros — é necessário consultar o autor antes de transformar essas ideias em cânone.
