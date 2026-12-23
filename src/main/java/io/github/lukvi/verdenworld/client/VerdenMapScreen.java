@@ -6,6 +6,7 @@ import io.github.lukvi.verdenworld.core.Location;
 import io.github.lukvi.verdenworld.core.VerdenTerrain;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Set;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
@@ -21,17 +22,27 @@ public final class VerdenMapScreen extends Screen {
     private final VerdenTerrain terrain;
     private final Screen parent;
     private final List<Location> locations;
+    private final Set<String> discoveredLocationIds;
+    private final boolean hasDiscoverySnapshot;
     private Location selected;
     private int scroll;
     private int mapX, mapY, scale, listX, listY, visibleRows;
 
     public VerdenMapScreen() {
-        this(null);
+        this(null, null);
     }
 
     public VerdenMapScreen(Screen parent) {
+        this(parent, null);
+    }
+
+    /** O atlas aberto pelo painel recebe o registro pessoal de descobertas do servidor. */
+    public VerdenMapScreen(Screen parent, Set<String> discoveredLocationIds) {
         super(Text.literal("Atlas de Verden"));
         this.parent = parent;
+        this.hasDiscoverySnapshot = discoveredLocationIds != null;
+        this.discoveredLocationIds = discoveredLocationIds == null
+                ? Set.of() : Set.copyOf(discoveredLocationIds);
         terrain = VerdenWorldMod.terrain();
         locations = terrain.locations.stream().sorted(Comparator
                 .comparing((Location l) -> !l.isCapital()).thenComparing(l -> l.name)).toList();
@@ -129,9 +140,10 @@ public final class VerdenMapScreen extends Screen {
             int y = listY + i * 12;
             boolean active = loc == selected;
             if (active) context.fill(listX - 2, y - 1, width - 12, y + 11, 0xFF62533A);
-            int color = loc.isCapital() ? 0xFFFFD779 : 0xFFE4E0D2;
-            context.drawTextWithShadow(textRenderer, Text.literal((loc.isCapital() ? "★ " : "• ") + loc.name),
-                    listX, y, color);
+            boolean discovered = discoveredLocationIds.contains(loc.id);
+            int color = discovered ? 0xFFB9D99A : loc.isCapital() ? 0xFFFFD779 : 0xFFE4E0D2;
+            String marker = discovered ? "✓ " : loc.isCapital() ? "★ " : "• ";
+            context.drawTextWithShadow(textRenderer, Text.literal(marker + loc.name), listX, y, color);
         }
         int detailY = mapY + MAP_H * scale + 12;
         if (selected != null) {
@@ -140,6 +152,12 @@ public final class VerdenMapScreen extends Screen {
             context.drawTextWithShadow(textRenderer,
                     Text.literal("X " + selected.x + "  Z " + selected.z + "  ·  " + selected.status),
                     mapX, detailY + 12, 0xFFD7D3C8);
+            if (hasDiscoverySnapshot) {
+                boolean discovered = discoveredLocationIds.contains(selected.id);
+                context.drawTextWithShadow(textRenderer,
+                        Text.literal(discovered ? "Registrada no diário de viagem" : "Ainda não visitada"),
+                        mapX, detailY + 24, discovered ? 0xFFB9D99A : 0xFFBFB39C);
+            }
         }
         context.drawTextWithShadow(textRenderer, Text.literal("Clique numa localidade para consultar. Role a lista para ver todas."),
                 mapX, height - 14, 0xFFB9B5AA);
@@ -179,7 +197,8 @@ public final class VerdenMapScreen extends Screen {
             int px = mapX + (int) ((terrain.ox + loc.x / terrain.bpp) / terrain.width * MAP_W) * scale;
             int py = mapY + (int) ((terrain.oy + loc.z / terrain.bpp) / terrain.height * MAP_H) * scale;
             int size = loc.isCapital() ? Math.max(4, scale + 2) : Math.max(2, scale);
-            int color = loc.isCapital() ? 0xFFFFD36E : 0xFFF4E8C8;
+            boolean discovered = discoveredLocationIds.contains(loc.id);
+            int color = discovered ? 0xFFB9D99A : loc.isCapital() ? 0xFFFFD36E : 0xFFF4E8C8;
             context.fill(px - size / 2, py - size / 2, px + size / 2 + 1, py + size / 2 + 1, 0xFF29251D);
             context.fill(px - size / 2 + 1, py - size / 2 + 1, px + size / 2, py + size / 2, color);
             int d = (int) ((mouseX - px) * (mouseX - px) + (mouseY - py) * (mouseY - py));
