@@ -1,0 +1,112 @@
+package io.github.lukvi.verdenworld.event;
+
+import io.github.lukvi.verdenworld.VerdenWorldMod;
+import io.github.lukvi.verdenworld.core.Location;
+import io.github.lukvi.verdenworld.core.VerdenTerrain;
+import io.github.lukvi.verdenworld.entity.ResidentProfile;
+import io.github.lukvi.verdenworld.entity.VerdenResidentEntity;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
+import net.minecraft.world.Heightmap;
+
+import java.util.List;
+import java.util.Locale;
+
+/**
+ * População ambiente genérica. Os habitantes são figurantes de gameplay,
+ * não personagens, profissões ou costumes atribuídos pelo cânone.
+ * Só tenta povoar localidades próximas de jogadores e chunks já carregados.
+ */
+public final class ResidentPopulationService {
+    private static final int PLAYER_RADIUS = 112;
+    private static final int POPULATION_RADIUS = 96;
+    private static final int MAX_RESIDENTS_PER_LOCALITY = 6;
+    private static final int[][] SPAWN_OFFSETS = {
+            {-34, -18}, {-18, 31}, {27, -29}, {38, 16},
+            {-48, 8}, {9, 48}, {51, -4}, {-8, -49}
+    };
+
+    private ResidentPopulationService() { }
+
+    public static void register() {
+        ServerTickEvents.END_WORLD_TICK.register(ResidentPopulationService::tick);
+    }
+
+    private static void tick(ServerWorld world) {
+        if (world.getTime() % 200L != 0L) return;
+        if (!(world.getChunkManager().getChunkGenerator() instanceof io.github.lukvi.verdenworld.world.VerdenChunkGenerator)) return;
+
+        VerdenTerrain terrain = VerdenWorldMod.terrain();
+        for (ServerPlayerEntity player : world.getPlayers()) {
+            Location nearby = nearestSettlement(terrain, player);
+            if (nearby == null) continue;
+            populateOne(world, nearby);
+        }
+    }
+
+    private static Location nearestSettlement(VerdenTerrain terrain, ServerPlayerEntity player) {
+        Location nearest = null;
+        double bestDistance = (double) PLAYER_RADIUS * PLAYER_RADIUS;
+        for (Location location : terrain.locations) {
+            if (!isSettlement(location)) continue;
+            double dx = location.x - player.getX();
+            double dz = location.z - player.getZ();
+            double distance = dx * dx + dz * dz;
+            if (distance < bestDistance) {
+                bestDistance = distance;
+                nearest = location;
+            }
+        }
+        return nearest;
+    }
+
+    private static boolean isSettlement(Location location) {
+        if (location.pending) return false;
+        String kind = location.kind == null ? "" : location.kind.toLowerCase(Locale.ROOT);
+        return !switch (kind) {
+            case "floresta", "campos", "pântano", "caverna", "lago",
+                    "lago/confluência", "deserto", "tundra-geleira",
+                    "reservas", "cordilheira", "acidente-marítimo" -> true;
+            default -> false;
+        };
+    }
+
+    private static void populateOne(ServerWorld world, Location location) {
+        Box area = new Box(location.x - POPULATION_RADIUS, world.getBottomY(), location.z - POPULATION_RADIUS,
+                location.x + POPULATION_RADIUS, world.getTopY(), location.z + POPULATION_RADIUS);
+        List<VerdenResidentEntity> residents = world.getEntitiesByType(
+                VerdenWorldMod.RESIDENT, area, VerdenResidentEntity::isAlive);
+        if (residents.size() >= MAX_RESIDENTS_PER_LOCALITY) return;
+
+        int start = Math.floorMod(location.id.hashCode() + residents.size() * 3, SPAWN_OFFSETS.length);
+        for (int attempt = 0; attempt < SPAWN_OFFSETS.length; attempt++) {
+            int[] offset = SPAWN_OFFSETS[(start + attempt) % SPAWN_OFFSETS.length];
+            int x = location.x + offset[0];
+            int z = location.z + offset[1];
+            if (!world.getChunkManager().isChunkLoaded(x >> 4, z >> 4)) continue;
+
+            int y = world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z);
+            BlockPos feet = new BlockPos(x, y, z);
+            BlockPos head = feet.up();
+            BlockPos floor = feet.down();
+            if (!world.getBlockState(feet).isAir() || !world.getBlockState(head).isAir()) continue;
+            if (!world.getBlockState(floor).isSolidBlock(world, floor)) continue;
+            if (!world.getFluidState(feet).isEmpty() || !world.getFluidState(head).isEmpty()) continue;
+
+            VerdenResidentEntity resident = VerdenWorldMod.RESIDENT.create(world);
+            if (resident == null) return;
+            resident.assignProfile(ResidentProfile.LOCAL);
+            resident.setCustomNameVisible(false);
+            resident.refreshPositionAndAngles(x + 0.5, y, z + 0.5,
+                    (float) Math.floorMod(location.id.hashCode() * 31 + residents.size() * 47, 360), 0.0F);
+            if (world.spawnEntity(resident)) {
+                VerdenWorldMod.LOG.debug("Habitante ambiente criado perto de {} em ({}, {}, {})",
+                        location.name, x, y, z);
+            }
+            return;
+        }
+    }
+}
