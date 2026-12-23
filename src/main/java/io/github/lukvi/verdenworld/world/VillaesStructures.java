@@ -90,14 +90,15 @@ public final class VillaesStructures {
                 boolean opening=dz==6&&Math.abs(dx)<=1&&dy<=2;
                 if(!opening)put(out,x+dx,base+dy,z+dz,"minecraft:spruce_planks",minX,minZ,maxX,maxZ);
             }
-            if(Math.min(Math.abs(dx),Math.abs(dz))==0
-                    && !(dz==-6&&(dx==-5||dx==-1||dx==3||dx==6)))
-                put(out,x+dx,base+5,z+dz,"minecraft:oak_stairs",minX,minZ,maxX,maxZ);
         }
-        // Conservação deliberadamente ruim: lacunas reais no telhado, sem uma fachada nova e intacta.
+        // Telhado inclinado de madeira; algumas peças faltam, como na taverna descrita.
+        for(int dx=-7;dx<=7;dx++)for(int dz=-6;dz<=6;dz++) {
+            if(dz==-6&&(dx==-5||dx==-1||dx==3||dx==6)) continue;
+            int rise=(Math.abs(dx)<=3&&Math.abs(dz)<=3)?1:0;
+            String roof=(rise==0)?"minecraft:spruce_stairs":"minecraft:oak_planks";
+            put(out,x+dx,base+5+rise,z+dz,roof,minX,minZ,maxX,maxZ);
+        }
         put(out,x+2,base+4,z-5,"minecraft:oak_planks",minX,minZ,maxX,maxZ);
-        put(out,x-5,base+4,z-6,"minecraft:oak_slab",minX,minZ,maxX,maxZ);
-        put(out,x+6,base+4,z-6,"minecraft:oak_slab",minX,minZ,maxX,maxZ);
         for(int dx:new int[]{-3,3})put(out,x+dx,base+1,z+8,"minecraft:barrel",minX,minZ,maxX,maxZ);
         put(out,x,base+1,z+8,"minecraft:campfire",minX,minZ,maxX,maxZ);
     }
