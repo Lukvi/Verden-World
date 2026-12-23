@@ -49,6 +49,7 @@ import io.github.lukvi.verdenworld.network.VerdenIdentitySubmitPayload;
 import io.github.lukvi.verdenworld.network.VerdenRequestPayload;
 import io.github.lukvi.verdenworld.network.VerdenAbilityPayload;
 import io.github.lukvi.verdenworld.network.VerdenAuraPayload;
+import io.github.lukvi.verdenworld.network.VerdenLycanthropyPayload;
 import io.github.lukvi.verdenworld.network.WorldEventCreatePayload;
 import io.github.lukvi.verdenworld.network.MarketTradePayload;
 import io.github.lukvi.verdenworld.world.VerdenBiomeSource;
@@ -259,6 +260,7 @@ public class VerdenWorldMod implements ModInitializer {
         PayloadTypeRegistry.playS2C().register(VerdenPanelPayload.ID, VerdenPanelPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(VerdenCharacterSheetPayload.ID, VerdenCharacterSheetPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(VerdenAuraPayload.ID, VerdenAuraPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(VerdenLycanthropyPayload.ID, VerdenLycanthropyPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(VerdenIntroductionPayload.ID, VerdenIntroductionPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(VerdenCharacterSheetSubmitPayload.ID, VerdenCharacterSheetSubmitPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(VerdenCharacterSheetOpenPayload.ID, VerdenCharacterSheetOpenPayload.CODEC);
