@@ -16,7 +16,7 @@ Atualizado em 2026-12-23. Este documento mede a amplitude do mod, não a qualida
 |---|---|---|---|
 | Geografia e mundo | Terreno determinístico, biomas, rios, lagos e 58 localidades | Base presente; validação pendente | Inspeção visual, transições, escala e correções cartográficas |
 | Habitantes e relações | Moradores nomeados e genéricos, viajantes, conversas, afinidade, ajuda, rotinas e gestos visíveis de trabalho/convívio | Parcial | Atividades variadas ligadas a objetos, persistência/simulação distante |
-| Natureza e ecossistemas | Vegetação por bioma, fauna vanilla regional limitada e pequenos grupos ocasionais de espécies passivas | Parcial | Comportamentos animais mais variados, interação com o ambiente e conferência da fauna canônica |
+| Natureza e ecossistemas | Vegetação por bioma, fauna vanilla regional limitada, pequenos grupos ocasionais e validação de superfícies seguras | Parcial | Comportamentos animais mais variados, interação com o ambiente e conferência da fauna canônica |
 | Construções e localidades | Composições iniciais de várias cidades e vilas, além de alguns espaços públicos | Parcial; validação pendente | Interiores funcionais, serviços e inspeção visual de cada localidade |
 | Exploração e viagens | Atlas, bússola, viajantes, acampamento e placa direcional editável | Parcial | Estradas reconhecíveis/conectadas, distribuição automática de placas, transporte e circulação física entre regiões |
 | Acontecimentos e missões | Calendário, avisos regionais, notícias em trânsito e pedidos comunitários | Parcial | Eventos espontâneos do mundo, consequências e variedade de atividades |
@@ -64,7 +64,7 @@ Atualizado em 2026-12-23. Este documento mede a amplitude do mod, não a qualida
 
 ### 5. Exploração e viagens — parcial
 
-**Já existe:** Atlas, bússola que aponta para localidades mapeadas, viajantes ocasionais, acampamentos de estrada com orientação e paletas variadas, e item de placa direcional fabricável/editável pelo editor nativo do Minecraft.
+**Já existe:** Atlas, bússola que aponta para localidades mapeadas, viajantes ocasionais, acampamentos de estrada com orientação, paletas variadas e barril de suprimentos, e item de placa direcional fabricável/editável pelo editor nativo do Minecraft.
 
 **Falta:** estradas legíveis e conectadas, distribuição automática de placas direcionais, transporte terrestre dedicado e viajantes/caravanas/navios que se desloquem fisicamente. A notícia em trânsito ainda é uma simulação temporal, não uma caravana visível. A bússola agora permite, com uso agachado, apontar para a próxima localidade mapeada quando o jogador já está dentro de um assentamento.
 
@@ -175,3 +175,8 @@ Os nomes em inglês de bússola, placa direcional e ensopado de viagem foram com
 - O equipamento é uma adaptação visual de gameplay; não concede automaticamente habilidades, dano especial ou comportamento de combate da classe.
 - Itens equipados não são deixados como saque quando o habitante morre.
 - Subclasses sem arma física mapeável permanecem sem item na mão; não se inventam instrumentos ou objetos para preencher lacunas.
+
+
+## Entrega recente — pequenos cuidados de exploração e ecologia
+
+A fauna ambiente agora evita superfícies perigosas ao surgir, incluindo cactus, blocos de magma, fogueiras e fogo. Isso é uma proteção técnica de gameplay, não uma regra ecológica canônica. Acampamentos improvisados de viajantes ganharam um barril vazio de suprimentos, colocado apenas quando o espaço e o solo estão livres; o conteúdo continua sendo responsabilidade do jogador. A rede de notícias normaliza nomes de regiões e tipos de localidade antes de identificar portos/ilhas, evitando diferenças de maiúsculas/minúsculas e espaços que poderiam alterar o meio de entrega. Os prazos de viagem permanecem adaptações de gameplay.
