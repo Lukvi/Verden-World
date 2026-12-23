@@ -31,6 +31,13 @@ public final class PlayerProgressState extends PersistentState {
     private final Map<UUID, Map<UUID, VillagerBond>> villagerBonds = new HashMap<>();
     private final Map<UUID, Set<String>> completedRequests = new HashMap<>();
     private final Map<UUID, NbtCompound> characterSheets = new HashMap<>();
+    private static final int MAX_AURA = 100;
+    private static final int AURA_REGEN_INTERVAL_TICKS = 80;
+    private final Map<UUID, Integer> aura = new HashMap<>();
+    private final Map<UUID, Long> lastAuraTick = new HashMap<>();
+    private final Map<UUID, Set<String>> learnedAbilities = new HashMap<>();
+    private final Map<UUID, List<String>> equippedAbilities = new HashMap<>();
+    private final Map<UUID, Map<String, Long>> abilityCooldowns = new HashMap<>();
     private boolean initialResidentsSpawned;
 
     public static PlayerProgressState get(ServerWorld world) {
@@ -76,6 +83,68 @@ public final class PlayerProgressState extends PersistentState {
         skills.putInt("skill_count", professionalSkills.size());
         sheet.put("professional_skills", skills);
         characterSheets.put(playerId, sheet);
+        markDirty();
+    }
+
+
+    public int aura(UUID playerId) { return aura.getOrDefault(playerId, MAX_AURA); }
+    public int maxAura() { return MAX_AURA; }
+
+    /** Recupera 1 ponto de Aura a cada 4 segundos de tempo do mundo. */
+    public int regenerateAura(UUID playerId, long worldTick) {
+        long previous = lastAuraTick.getOrDefault(playerId, worldTick);
+        if (!lastAuraTick.containsKey(playerId)) {
+            lastAuraTick.put(playerId, worldTick);
+            aura.putIfAbsent(playerId, MAX_AURA);
+            markDirty();
+            return aura(playerId);
+        }
+        long elapsed = Math.max(0L, worldTick - previous);
+        int restored = (int) Math.min(MAX_AURA, elapsed / AURA_REGEN_INTERVAL_TICKS);
+        if (restored > 0) {
+            aura.put(playerId, Math.min(MAX_AURA, aura(playerId) + restored));
+            lastAuraTick.put(playerId, previous + (long) restored * AURA_REGEN_INTERVAL_TICKS);
+            markDirty();
+        }
+        return aura(playerId);
+    }
+
+    public boolean spendAura(UUID playerId, int amount) {
+        if (amount < 0 || aura(playerId) < amount) return false;
+        aura.put(playerId, aura(playerId) - amount);
+        markDirty();
+        return true;
+    }
+
+    public boolean learnAbility(UUID playerId, String abilityId) {
+        boolean added = learnedAbilities.computeIfAbsent(playerId, ignored -> new HashSet<>()).add(abilityId);
+        if (added) markDirty();
+        return added;
+    }
+    public boolean knowsAbility(UUID playerId, String abilityId) {
+        return learnedAbilities.getOrDefault(playerId, Set.of()).contains(abilityId);
+    }
+    public Set<String> learnedAbilities(UUID playerId) {
+        return Set.copyOf(learnedAbilities.getOrDefault(playerId, Set.of()));
+    }
+    public List<String> equippedAbilities(UUID playerId) {
+        return List.copyOf(equippedAbilities.getOrDefault(playerId, List.of()));
+    }
+    public boolean equipAbility(UUID playerId, int slot, String abilityId, int slotCount) {
+        if (slot < 0 || slot >= slotCount || !knowsAbility(playerId, abilityId)) return false;
+        List<String> slots = new ArrayList<>(equippedAbilities.getOrDefault(playerId, List.of()));
+        while (slots.size() < slotCount) slots.add("");
+        if (slots.size() > slotCount) slots = new ArrayList<>(slots.subList(0, slotCount));
+        slots.set(slot, abilityId == null ? "" : abilityId);
+        equippedAbilities.put(playerId, slots);
+        markDirty();
+        return true;
+    }
+    public boolean isAbilityOnCooldown(UUID playerId, String abilityId, long worldTick) {
+        return abilityCooldowns.getOrDefault(playerId, Map.of()).getOrDefault(abilityId, 0L) > worldTick;
+    }
+    public void setAbilityCooldown(UUID playerId, String abilityId, long untilTick) {
+        abilityCooldowns.computeIfAbsent(playerId, ignored -> new HashMap<>()).put(abilityId, untilTick);
         markDirty();
     }
 
@@ -234,6 +303,35 @@ public final class PlayerProgressState extends PersistentState {
             }
         }
 
+
+        NbtCompound savedAura = nbt.getCompound("aura");
+        for (String key : savedAura.getKeys()) {
+            try {
+                UUID id = UUID.fromString(key);
+                NbtCompound data = savedAura.getCompound(key);
+                state.aura.put(id, Math.max(0, Math.min(MAX_AURA, data.getInt("value"))));
+                state.lastAuraTick.put(id, Math.max(0L, data.getLong("last_tick")));
+            } catch (IllegalArgumentException ignored) { }
+        }
+        NbtCompound savedAbilities = nbt.getCompound("abilities");
+        for (String key : savedAbilities.getKeys()) {
+            try {
+                UUID id = UUID.fromString(key);
+                NbtCompound data = savedAbilities.getCompound(key);
+                Set<String> learned = new HashSet<>();
+                NbtCompound learnedNbt = data.getCompound("learned");
+                for (String ability : learnedNbt.getKeys()) if (learnedNbt.getBoolean(ability)) learned.add(ability);
+                state.learnedAbilities.put(id, learned);
+                NbtCompound slots = data.getCompound("slots");
+                List<String> equipped = new ArrayList<>();
+                for (int i = 0; i < 4; i++) equipped.add(slots.getString("slot_" + i));
+                state.equippedAbilities.put(id, equipped);
+                NbtCompound cooldowns = data.getCompound("cooldowns");
+                Map<String, Long> cooldownMap = new HashMap<>();
+                for (String ability : cooldowns.getKeys()) cooldownMap.put(ability, Math.max(0L, cooldowns.getLong(ability)));
+                state.abilityCooldowns.put(id, cooldownMap);
+            } catch (IllegalArgumentException ignored) { }
+        }
         NbtCompound savedRequests = nbt.getCompound("completed_requests");
         for (String playerKey : savedRequests.getKeys()) {
             try {
@@ -294,6 +392,38 @@ public final class PlayerProgressState extends PersistentState {
         NbtCompound savedSheets = new NbtCompound();
         characterSheets.forEach((playerId, sheet) -> savedSheets.put(playerId.toString(), sheet.copy()));
         nbt.put("character_sheets", savedSheets);
+
+
+        NbtCompound savedAura = new NbtCompound();
+        Set<UUID> auraPlayers = new HashSet<>(aura.keySet());
+        auraPlayers.addAll(lastAuraTick.keySet());
+        for (UUID id : auraPlayers) {
+            NbtCompound data = new NbtCompound();
+            data.putInt("value", aura(id));
+            data.putLong("last_tick", lastAuraTick.getOrDefault(id, 0L));
+            savedAura.put(id.toString(), data);
+        }
+        nbt.put("aura", savedAura);
+
+        NbtCompound savedAbilities = new NbtCompound();
+        Set<UUID> abilityPlayers = new HashSet<>(learnedAbilities.keySet());
+        abilityPlayers.addAll(equippedAbilities.keySet());
+        abilityPlayers.addAll(abilityCooldowns.keySet());
+        for (UUID id : abilityPlayers) {
+            NbtCompound data = new NbtCompound();
+            NbtCompound learned = new NbtCompound();
+            learnedAbilities.getOrDefault(id, Set.of()).forEach(key -> learned.putBoolean(key, true));
+            data.put("learned", learned);
+            NbtCompound slots = new NbtCompound();
+            List<String> equipped = equippedAbilities.getOrDefault(id, List.of());
+            for (int i = 0; i < 4; i++) slots.putString("slot_" + i, i < equipped.size() ? equipped.get(i) : "");
+            data.put("slots", slots);
+            NbtCompound cooldowns = new NbtCompound();
+            abilityCooldowns.getOrDefault(id, Map.of()).forEach(cooldowns::putLong);
+            data.put("cooldowns", cooldowns);
+            savedAbilities.put(id.toString(), data);
+        }
+        nbt.put("abilities", savedAbilities);
 
         NbtCompound savedRequests = new NbtCompound();
         completedRequests.forEach((playerId, completed) -> {
