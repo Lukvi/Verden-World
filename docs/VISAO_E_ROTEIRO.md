@@ -18,14 +18,15 @@ A experiência pretendida combina exploração livre com simulação de vida e s
 
 ## Estado atual
 
-A versão inicial concentra-se na fundação geográfica: terreno determinístico, relevo, água, biomas, vegetação e cadastro de localidades. As localidades ainda precisam receber construções e conteúdo próprio. Os sistemas sociais e de vida ainda não estão implementados.
+A versão inicial concentra-se na fundação geográfica: terreno determinístico, relevo, água, biomas, vegetação e cadastro de localidades. Foi adicionada a primeira funcionalidade de calendário: dias contados pelo tempo total do mundo e meses mecânicos de 28 dias. Nomes dos meses e duração do ano continuam indefinidos até confirmação canônica. As localidades ainda precisam receber construções e conteúdo próprio. Os sistemas sociais e de vida ainda não estão implementados.
 
 ## Sistemas previstos
 
 ### 1. Personagem e persistência
 - Criação livre de nome e aparência.
 - Início em Flerin, sem dinheiro, profissão ou propriedade.
-- Dados persistentes do jogador e do mundo, preparados para futuras relações, inventário, moradia e ocupações.
+- Calendário do mundo baseado no tempo total salvo pelo Minecraft; meses mecânicos de 28 dias, sem atribuir nomes ou duração de ano não confirmados. Comando atual: `/verden calendario`.
+- Dados persistentes próprios do jogador e do mundo, preparados para futuras relações, inventário, moradia e ocupações.
 - Não impor uma origem ou biografia que o jogador não escolheu.
 
 ### 2. Habitantes e sociedade
