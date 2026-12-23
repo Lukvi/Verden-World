@@ -61,6 +61,12 @@ public final class VerdenIntroductionScreen extends Screen {
             context.fill(0, 0, width, height, (alpha << 24) | tint);
         }
         if (stage <= 1) drawCinematicBars(context);
+        if (stage == 1 && age < (reducedFlashes ? 5 : 14)) {
+            int duration = reducedFlashes ? 5 : 14;
+            int peakAlpha = reducedFlashes ? 42 : 128;
+            int alpha = Math.max(0, (int) (peakAlpha * (1.0 - age / (double) duration)));
+            context.fill(0, 0, width, height, (alpha << 24) | 0x00FFF2D6);
+        }
         renderDialogue(context, mouseX, mouseY);
         super.render(context, mouseX, mouseY, delta);
     }
