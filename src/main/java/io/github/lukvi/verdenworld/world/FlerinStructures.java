@@ -31,6 +31,15 @@ public final class FlerinStructures {
         int akhenX = flerin.x + 235, akhenZ = flerin.z + 72;
 
         cityWalls(terrain, flerin.x, flerin.z, minX, minZ, maxX, maxZ, out);
+
+        // A malha viária é desenhada antes dos lotes: edifícios e praças prevalecem
+        // sobre o piso, impedindo que a pavimentação atravesse interiores.
+        road(terrain, flerin.x - CITY_HALF_X + 18, flerin.z, lorosX, lorosZ, 4, minX, minZ, maxX, maxZ, out);
+        road(terrain, flerin.x, flerin.z - CITY_HALF_Z + 18, djarX, djarZ, 4, minX, minZ, maxX, maxZ, out);
+        road(terrain, royalX - 58, royalZ + 70, khemiX, khemiZ, 3, minX, minZ, maxX, maxZ, out);
+        road(terrain, khemiX + 65, khemiZ + 35, akhenX, akhenZ, 3, minX, minZ, maxX, maxZ, out);
+        road(terrain, royalX, royalZ + 80, flerin.x, flerin.z, 4, minX, minZ, maxX, maxZ, out);
+        road(terrain, royalX - 100, royalZ + 105, flerin.x - 15, flerin.z + 120, 3, minX, minZ, maxX, maxZ, out);
         ziggurat(terrain, royalX, royalZ, minX, minZ, maxX, maxZ, out);
         royalOasis(terrain, royalX, royalZ, minX, minZ, maxX, maxZ, out);
         sandChamber(terrain, royalX - 105, royalZ + 105, minX, minZ, maxX, maxZ, out);
@@ -50,12 +59,7 @@ public final class FlerinStructures {
         districtHouses(terrain, akhenX, akhenZ, 112, 98, 30, 3, minX, minZ, maxX, maxZ, out);
         marketStalls(terrain, akhenX, akhenZ, minX, minZ, maxX, maxZ, out);
 
-        road(terrain, flerin.x - CITY_HALF_X + 18, flerin.z, lorosX, lorosZ, minX, minZ, maxX, maxZ, out);
-        road(terrain, flerin.x, flerin.z - CITY_HALF_Z + 18, djarX, djarZ, minX, minZ, maxX, maxZ, out);
-        road(terrain, royalX - 58, royalZ + 70, khemiX, khemiZ, minX, minZ, maxX, maxZ, out);
-        road(terrain, khemiX + 65, khemiZ + 35, akhenX, akhenZ, minX, minZ, maxX, maxZ, out);
-        road(terrain, royalX, royalZ + 80, flerin.x, flerin.z, minX, minZ, maxX, maxZ, out);
-        road(terrain, royalX - 100, royalZ + 105, flerin.x - 15, flerin.z + 120, minX, minZ, maxX, maxZ, out);
+
     }
 
     private static void cityWalls(VerdenTerrain t, int cx, int cz, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
@@ -468,9 +472,10 @@ public final class FlerinStructures {
             }
     }
 
-    private static void road(VerdenTerrain t, int x1, int z1, int x2, int z2,
+    private static void road(VerdenTerrain t, int x1, int z1, int x2, int z2, int halfWidth,
                              int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
-        int pad = 5;
+        // Avenidas principais têm nove blocos; ligações locais, sete.
+        int pad = halfWidth + 4;
         if (Math.max(x1, x2) + pad < minX || Math.min(x1, x2) - pad > maxX
                 || Math.max(z1, z2) + pad < minZ || Math.min(z1, z2) - pad > maxZ) return;
         double dx = x2 - x1, dz = z2 - z1;
@@ -480,13 +485,31 @@ public final class FlerinStructures {
         for (int i = 0; i <= steps; i++) {
             double f = i / (double) steps;
             int x = (int) Math.round(x1 + dx * f), z = (int) Math.round(z1 + dz * f);
-            for (int side = -3; side <= 3; side++) {
+            for (int side = -halfWidth; side <= halfWidth; side++) {
                 int rx = x + (int) Math.round(px * side), rz = z + (int) Math.round(pz * side);
                 if (rx < minX || rx > maxX || rz < minZ || rz > maxZ) continue;
                 Column c = t.sample(rx, rz);
-                if (!c.sea && !c.hasWater()) put(out, rx, c.surface + 1, rz,
-                        Math.floorMod(i + side, 13) == 0 ? "minecraft:cut_sandstone" : "minecraft:smooth_sandstone",
-                        minX, minZ, maxX, maxZ);
+                if (c.sea || c.hasWater()) continue;
+                String paving = Math.abs(side) == halfWidth ? "minecraft:cut_sandstone"
+                        : (Math.abs(side) == halfWidth - 1 ? "minecraft:sandstone" : "minecraft:smooth_sandstone");
+                put(out, rx, c.surface + 1, rz, paving, minX, minZ, maxX, maxZ);
+            }
+
+            // Lanternas marcam as avenidas sem transformar cada viela em corredor iluminado.
+            if (halfWidth >= 4 && i > 12 && i < steps - 12 && i % 48 == 0) {
+                for (int side : new int[]{-1, 1}) {
+                    int lx = x + (int) Math.round(px * (halfWidth + 2) * side);
+                    int lz = z + (int) Math.round(pz * (halfWidth + 2) * side);
+                    if (lx < minX || lx > maxX || lz < minZ || lz > maxZ) continue;
+                    Column lampGround = t.sample(lx, lz);
+                    if (lampGround.sea || lampGround.hasWater()) continue;
+                    int y = lampGround.surface + 1;
+                    put(out, lx, y, lz, "minecraft:cut_sandstone", minX, minZ, maxX, maxZ);
+                    put(out, lx, y + 1, lz, "minecraft:cut_sandstone", minX, minZ, maxX, maxZ);
+                    put(out, lx, y + 2, lz, "minecraft:oak_fence", minX, minZ, maxX, maxZ);
+                    put(out, lx, y + 3, lz, "minecraft:oak_fence", minX, minZ, maxX, maxZ);
+                    put(out, lx, y + 4, lz, "minecraft:lantern", minX, minZ, maxX, maxZ);
+                }
             }
         }
     }
