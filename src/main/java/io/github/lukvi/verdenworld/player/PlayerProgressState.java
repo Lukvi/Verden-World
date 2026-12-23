@@ -99,6 +99,13 @@ public final class PlayerProgressState extends PersistentState {
             markDirty();
             return aura(playerId);
         }
+        if (aura(playerId) >= MAX_AURA) {
+            if (worldTick - previous >= AURA_REGEN_INTERVAL_TICKS) {
+                lastAuraTick.put(playerId, worldTick);
+                markDirty();
+            }
+            return MAX_AURA;
+        }
         long elapsed = Math.max(0L, worldTick - previous);
         int restored = (int) Math.min(MAX_AURA, elapsed / AURA_REGEN_INTERVAL_TICKS);
         if (restored > 0) {
