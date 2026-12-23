@@ -5,7 +5,6 @@ import net.minecraft.client.render.entity.EntityRendererFactory;
 import net.minecraft.client.render.entity.MobEntityRenderer;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.PlayerEntityModel;
-import net.minecraft.client.util.DefaultSkinHelper;
 import net.minecraft.util.Identifier;
 
 /** Modelo humanoide de jogador, com a textura pertencente ao perfil do morador. */
@@ -16,10 +15,8 @@ public final class VerdenResidentRenderer extends MobEntityRenderer<VerdenReside
 
     @Override
     public Identifier getTexture(VerdenResidentEntity entity) {
-        String profileId = entity.getProfileId();
-        if (!"amalia".equals(profileId) && !"tomas".equals(profileId) && !"ivo".equals(profileId)) {
-            return DefaultSkinHelper.getTexture();
-        }
+        // Todo perfil de Verden fornece uma textura própria; o fallback vanilla
+        // escondia as skins de Lina, guardas, viajantes e comerciantes.
         return entity.getResidentProfile().skin();
     }
 }
