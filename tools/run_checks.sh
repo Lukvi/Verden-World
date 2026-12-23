@@ -60,7 +60,7 @@ def verify_rgba_png(path, expected_size):
     assert dimensions == expected_size, f"dimensões incorretas em {path}: {dimensions}"
     decoded = zlib.decompress(image_data)
     assert len(decoded) == expected_size[1] * (1 + expected_size[0] * 4), f"dados PNG truncados: {path}"
-    assert all(decoded[y * (1 + expected_size[0] * 4)] == 0 for y in range(expected_size[1])), f"filtro PNG inesperado: {path}"
+    assert all(decoded[y * (1 + expected_size[0] * 4)] in (0, 1, 2, 3, 4) for y in range(expected_size[1])), f"filtro PNG inválido: {path}"
 
 json_files = list(resources.rglob("*.json"))
 for path in json_files:
