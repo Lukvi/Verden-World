@@ -24,7 +24,6 @@ public final class VerdenLycanthropeEntity extends HostileEntity {
 
     public VerdenLycanthropeEntity(EntityType<? extends VerdenLycanthropeEntity> type, World world) {
         super(type, world);
-        this.experiencePoints = 12;
     }
 
     public static DefaultAttributeContainer.Builder createAttributes() {
@@ -70,8 +69,4 @@ public final class VerdenLycanthropeEntity extends HostileEntity {
         nextPounceAt = now + POUNCE_COOLDOWN_TICKS;
     }
 
-    @Override
-    protected boolean shouldDropXp() {
-        return true;
-    }
 }

@@ -81,8 +81,6 @@ public class VerdenWorldMod implements ModInitializer {
     public static final Item ARCANE_SHARD = new Item(new Item.Settings());
     public static final Item WATCHMAN_SHIELD = new ShieldItem(new Item.Settings().maxDamage(420));
     public static final Item ASHEN_BUCKLER = new ShieldItem(new Item.Settings().maxDamage(260));
-    public static final Item LYCANTHROPE_SPAWN_EGG = new net.minecraft.item.SpawnEggItem(
-            LYCANTHROPE, 0x3B302D, 0xB49A82, new Item.Settings());
     public static final Item VERDEN_GUARD_SWORD = VerdenWeaponFactory.create("verden_guard_sword", 5, -2.4, 420);
     public static final Item TRAVELER_DAGGER = VerdenWeaponFactory.create("traveler_dagger", 3, -1.6, 260);
     public static final Item ASH_SPEAR = VerdenWeaponFactory.create("ash_spear", 4, -2.8, 360);
@@ -126,6 +124,8 @@ public class VerdenWorldMod implements ModInitializer {
             .create(VerdenLycanthropeEntity::new, SpawnGroup.MONSTER)
             .dimensions(0.85F, 2.25F).maxTrackingRange(10).trackingTickInterval(2)
             .build("verden_world:lycanthrope");
+    public static final Item LYCANTHROPE_SPAWN_EGG = new net.minecraft.item.SpawnEggItem(
+            LYCANTHROPE, 0x3B302D, 0xB49A82, new Item.Settings());
     private static VerdenTerrain terrain;
     private static RpgCanon rpgCanon;
 
