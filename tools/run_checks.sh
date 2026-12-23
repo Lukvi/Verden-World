@@ -19,6 +19,7 @@ java -cp "$OUT" io.github.lukvi.verdenworld.core.HydrologyChecks src/main/resour
 java -cp "$OUT" io.github.lukvi.verdenworld.core.SettlementRoadChecks src/main/resources/verden_world/maps
 java -cp "$OUT" io.github.lukvi.verdenworld.world.RegionalRoadChecks src/main/resources/verden_world/maps
 java -cp "$OUT" io.github.lukvi.verdenworld.core.CinematicCameraPathChecks
+# A lista de bancas deve permanecer estável e sem coordenadas repetidas.
 java -cp "$OUT" io.github.lukvi.verdenworld.core.MarketVendorCatalogChecks
 java -cp "$OUT" io.github.lukvi.verdenworld.core.TerrainDiagnosticsChecks src/main/resources/verden_world/maps
 java -cp "$OUT" io.github.lukvi.verdenworld.core.StructurePreviewDiagnosticsChecks src/main/resources/verden_world/maps
