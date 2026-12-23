@@ -14,6 +14,8 @@ import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
+import net.minecraft.util.hit.HitResult;
+import net.minecraft.world.RaycastContext;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 
@@ -40,13 +42,15 @@ public final class AbilityService {
     }
 
     public static void register() {
-        ServerTickEvents.END_WORLD_TICK.register(world -> {
-            if (world.getRegistryKey() != net.minecraft.world.World.OVERWORLD) return;
-            for (ServerPlayerEntity player : world.getPlayers()) {
-                PlayerProgressState state = PlayerProgressState.get(world);
-                state.regenerateAura(player.getUuid(), world.getTime());
-                if (world.getTime() % 10L == 0L)
-                    ServerPlayNetworking.send(player, new VerdenAuraPayload(state.aura(player.getUuid()), state.maxAura()));
+        ServerTickEvents.END_SERVER_TICK.register(server -> {
+            ServerWorld overworld = server.getOverworld();
+            long worldTick = overworld.getTime();
+            PlayerProgressState state = PlayerProgressState.get(overworld);
+            for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
+                state.regenerateAura(player.getUuid(), worldTick);
+                if (worldTick % 10L == 0L)
+                    ServerPlayNetworking.send(player,
+                            new VerdenAuraPayload(state.aura(player.getUuid()), state.maxAura()));
             }
         });
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) ->
@@ -184,9 +188,27 @@ public final class AbilityService {
                 .filter(entity -> {
                     Vec3d direction = entity.getEyePos().subtract(player.getEyePos()).normalize();
                     return look.dotProduct(direction) > 0.88
-                            && player.getEyePos().distanceTo(entity.getEyePos()) <= range;
+                            && player.getEyePos().distanceTo(entity.getEyePos()) <= range
+                            && hasLineOfSight(player, entity);
                 })
                 .min(Comparator.comparingDouble(player::squaredDistanceTo)).orElse(null);
+    }
+
+    /**
+     * Verifica colisão com blocos entre o conjurador e o alvo.
+     * A habilidade só alcança a entidade se nenhum bloco sólido interceptar o raio.
+     */
+    private static boolean hasLineOfSight(ServerPlayerEntity player, LivingEntity target) {
+        Vec3d start = player.getEyePos();
+        Vec3d end = target.getEyePos();
+        var hit = player.getServerWorld().raycast(new RaycastContext(
+                start, end,
+                RaycastContext.ShapeType.COLLIDER,
+                RaycastContext.FluidHandling.NONE,
+                player
+        ));
+        return hit.getType() == HitResult.Type.MISS
+                || hit.getPos().squaredDistanceTo(start) >= end.squaredDistanceTo(start) - 0.25;
     }
 
     private record AbilityInfo(String id, String characterClass, String subclass, String name,
