@@ -547,3 +547,14 @@ assert 'AnotherFurnitureSeatCompat.trySit(this)' in resident, "rotina não tenta
 assert 'AnotherFurnitureSeatCompat.standUp(this)' in resident, "morador não libera o assento ao sair da rotina"
 assert 'another_furniture' not in build, "integração não pode exigir API de compilação do mod parceiro"
 PY
+
+# Mudança de destino libera o assento antes de reiniciar a navegação do residente.
+python3 - <<'PY'
+from pathlib import Path
+source = Path("src/main/java/io/github/lukvi/verdenworld/entity/VerdenResidentEntity.java").read_text(encoding="utf-8")
+start = source.index("public boolean updateRoutineDestination")
+end = source.index("public String getRoutineDestination", start)
+method = source[start:end]
+assert "AnotherFurnitureSeatCompat.standUp(this);" in method, "mudança de destino pode deixar o residente preso ao assento"
+assert method.index("AnotherFurnitureSeatCompat.standUp(this);") < method.index("getNavigation().stop();"), "residente deve desmontar antes de reiniciar a navegação"
+PY
