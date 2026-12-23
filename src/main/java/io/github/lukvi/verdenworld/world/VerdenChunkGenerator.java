@@ -62,15 +62,17 @@ public class VerdenChunkGenerator extends ChunkGenerator {
     public CompletableFuture<Chunk> populateNoise(Blender blender, NoiseConfig noiseConfig, StructureAccessor structureAccessor, Chunk chunk) {
         VerdenTerrain t = VerdenWorldMod.terrain();
         ChunkPos cp = chunk.getPos();
+        Column[] sampledColumns = new Column[16 * 16];
         Column col = new Column();
         BlockPos.Mutable pos = new BlockPos.Mutable();
-        BlockState air = Blocks.AIR.getDefaultState();
         for (int lx = 0; lx < 16; lx++) for (int lz = 0; lz < 16; lz++) {
             int x = cp.getStartX() + lx, z = cp.getStartZ() + lz;
-            t.sample(x, z, col);
-            int top = Math.max(col.surface, col.hasWater() ? col.water : col.surface);
+            Column sampled = new Column();
+            t.sample(x, z, sampled);
+            sampledColumns[lx * 16 + lz] = sampled;
+            int top = Math.max(sampled.surface, sampled.hasWater() ? sampled.water : sampled.surface);
             for (int y = VerdenTerrain.MIN_Y; y <= top; y++) {
-                String id = t.blockAt(col, x, y, z);
+                String id = t.blockAt(sampled, x, y, z);
                 if ("minecraft:air".equals(id)) continue;
                 chunk.setBlockState(pos.set(x, y, z), state(id), false);
             }
@@ -79,7 +81,7 @@ public class VerdenChunkGenerator extends ChunkGenerator {
             pos.set(x, y, z);
             if (chunk.getBlockState(pos).isAir()) chunk.setBlockState(pos, treeState(id), false);
         });
-        io.github.lukvi.verdenworld.core.GroundCover.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
+        io.github.lukvi.verdenworld.core.GroundCover.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), sampledColumns, (x, y, z, id) -> {
             pos.set(x, y, z);
             if (chunk.getBlockState(pos).isAir()) chunk.setBlockState(pos, state(id), false);
         });
