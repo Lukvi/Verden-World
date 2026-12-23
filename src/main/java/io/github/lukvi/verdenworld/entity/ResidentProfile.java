@@ -4,7 +4,8 @@ import io.github.lukvi.verdenworld.VerdenWorldMod;
 import net.minecraft.util.Identifier;
 
 /**
- * Identidade de um habitante. Os campos são dados de jogo, separados da entidade
+ * Habitantes iniciais originais de gameplay (não personagens canônicos dos livros).
+ * Os campos são dados de jogo, separados da entidade
  * e da renderização para permitir diálogos, preferências e rotinas sem refazer NPCs.
  */
 public record ResidentProfile(
