@@ -38,7 +38,8 @@ public class VerdenWorldMod implements ModInitializer {
     public static final Logger LOG = LoggerFactory.getLogger(ID);
     public static final Item CALENDAR = new VerdenCalendarItem(new Item.Settings().maxCount(1));
     public static final Item WORLD_MAP = new VerdenMapItem(new Item.Settings().maxCount(1));
-    public static final ItemGroup VERDEN_GROUP = FabricItemGroup.builder(id("verden"))
+    public static final Item CARGO_CART = new CargoCartItem(new Item.Settings().maxCount(1));
+    public static final ItemGroup VERDEN_GROUP = FabricItemGroup.builder()
             .displayName(Text.translatable("itemGroup.verden_world.verden"))
             .icon(() -> new ItemStack(WORLD_MAP))
             .entries((context, entries) -> {
@@ -46,7 +47,6 @@ public class VerdenWorldMod implements ModInitializer {
                 entries.add(CALENDAR);
                 entries.add(CARGO_CART);
             }).build();
-    public static final Item CARGO_CART = new CargoCartItem(new Item.Settings().maxCount(1));
     public static final EntityType<VerdenCargoCartEntity> CARGO_CART_ENTITY = EntityType.Builder
             .create(VerdenCargoCartEntity::new, SpawnGroup.MISC)
             .dimensions(1.8F, 0.8F).maxTrackingRange(10).trackingTickInterval(3)
