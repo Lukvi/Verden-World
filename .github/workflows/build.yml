@@ -8,7 +8,7 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21 }
       - uses: gradle/actions/setup-gradle@v4
-        with: { gradle-version: 8.10.2 }
+        with: { gradle-version: 9.9.3 }
       - name: Verificações do núcleo (sem Minecraft)
         run: ./tools/run_checks.sh
       - name: Build do mod
