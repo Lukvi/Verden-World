@@ -105,7 +105,7 @@ public final class MontainezzStructures {
                 int sx = cx + dx, sz = cz + 12 + step;
                 Column ground = t.sample(sx, sz);
                 if (!ground.sea && !ground.hasWater())
-                    put(out, sx, ground.surface + 1, sz, "minecraft:stone_brick_stairs[facing=south]", minX, minZ, maxX, maxZ);
+                    put(out, sx, ground.surface, sz, "minecraft:stone_brick_stairs[facing=south]", minX, minZ, maxX, maxZ);
             }
         for (int x : new int[]{cx - 8, cx + 8})
             for (int z : new int[]{cz - 5, cz + 5})
@@ -132,7 +132,7 @@ public final class MontainezzStructures {
                 int sx = cx + dx, sz = cz + 14 + step;
                 Column ground = t.sample(sx, sz);
                 if (!ground.sea && !ground.hasWater())
-                    put(out, sx, ground.surface + 1, sz, "minecraft:stone_brick_stairs[facing=south]", minX, minZ, maxX, maxZ);
+                    put(out, sx, ground.surface, sz, "minecraft:stone_brick_stairs[facing=south]", minX, minZ, maxX, maxZ);
             }
         }
         for (int x = cx - 10; x <= cx + 10; x++)
@@ -240,7 +240,7 @@ public final class MontainezzStructures {
                 int sx = cx + dx, sz = z1 + step;
                 Column ground = t.sample(sx, sz);
                 if (!ground.sea && !ground.hasWater())
-                    put(out, sx, ground.surface + 1, sz, "minecraft:stone_brick_stairs[facing=south]", minX, minZ, maxX, maxZ);
+                    put(out, sx, ground.surface, sz, "minecraft:stone_brick_stairs[facing=south]", minX, minZ, maxX, maxZ);
             }
     }
 

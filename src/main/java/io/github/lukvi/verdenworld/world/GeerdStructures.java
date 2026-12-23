@@ -130,7 +130,7 @@ public final class GeerdStructures {
             for(int i=0;i<=steps;i++) {
                 int x=cx+w[0]+(w[2]-w[0])*i/Math.max(1,steps),z=cz+w[1]+(w[3]-w[1])*i/Math.max(1,steps);
                 Column col=t.sample(x,z); if(col.sea||col.hasWater()) continue;
-                put(out,x,col.surface+1,z,"minecraft:stone_bricks",minX,minZ,maxX,maxZ);
+                put(out,x,col.surface,z,"minecraft:stone_bricks",minX,minZ,maxX,maxZ);
                 put(out,x,col.surface+2,z,"minecraft:stone_bricks",minX,minZ,maxX,maxZ);
                 put(out,x,col.surface+3,z,"minecraft:stone_bricks",minX,minZ,maxX,maxZ);
             }

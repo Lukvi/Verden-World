@@ -134,7 +134,7 @@ public final class PortoJordStructures {
         for (int dx = -7; dx <= 7; dx++) for (int dz = -7; dz <= 7; dz++) {
             Column p = t.sample(cx + dx, cz + dz);
             if (!p.sea && !p.hasWater())
-                put(out, cx + dx, p.surface + 1, cz + dz, "minecraft:gravel", minX, minZ, maxX, maxZ);
+                put(out, cx + dx, p.surface, cz + dz, "minecraft:gravel", minX, minZ, maxX, maxZ);
         }
     }
 

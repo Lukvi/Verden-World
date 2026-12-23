@@ -146,7 +146,7 @@ public final class JordStructures {
             for (int z = cz + hz + 1; z <= cz + hz + 25; z++) {
                 Column floor = t.sample(x, z);
                 if (!floor.sea && !floor.hasWater())
-                    put(out, x, floor.surface + 1, z, "minecraft:deepslate_bricks", minX, minZ, maxX, maxZ);
+                    put(out, x, floor.surface, z, "minecraft:deepslate_bricks", minX, minZ, maxX, maxZ);
             }
         }
         for (int dx : new int[]{-6, 6})

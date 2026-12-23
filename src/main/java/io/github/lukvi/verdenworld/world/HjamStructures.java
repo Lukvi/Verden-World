@@ -64,7 +64,7 @@ public final class HjamStructures {
         for(int dx : new int[]{-20,20}) {
             Column c=t.sample(cx+dx,cz+16);
             if(!c.sea&&!c.hasWater()) {
-                put(out,cx+dx,c.surface+1,cz+16,"minecraft:cut_sandstone_slab",minX,minZ,maxX,maxZ);
+                put(out,cx+dx,c.surface,cz+16,"minecraft:cut_sandstone_slab",minX,minZ,maxX,maxZ);
                 put(out,cx+dx,c.surface+2,cz+16,"minecraft:cut_sandstone_slab",minX,minZ,maxX,maxZ);
             }
         }
