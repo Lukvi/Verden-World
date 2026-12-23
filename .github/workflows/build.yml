@@ -14,7 +14,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: 9.9.3 }
       - name: Verificações do núcleo (sem Minecraft)
-        run: ./tools/run_checks.sh
+        run: bash ./tools/run_checks.sh
       - name: Build do mod
         run: |
           mkdir -p build
