@@ -95,6 +95,15 @@ public record ResidentProfile(
             "Você novamente. A passagem segue tranquila por aqui."
     );
 
+    /** Comerciante genérico de mercado; papel de gameplay, não profissão ou personagem canônico. */
+    public static final ResidentProfile MARKET_VENDOR = new ResidentProfile(
+            "market_vendor", "Mercador", VerdenWorldMod.id("textures/entity/residents/local.png"),
+            "Comércio local", "Atencioso e prático", "Mercadorias disponíveis na região",
+            "Apresenta os produtos do mercado e orienta o visitante ao painel comercial.",
+            "Saudações! As bancas da cidade estão abertas. Posso mostrar os produtos disponíveis na região.",
+            "Bem-vindo de volta. O estoque regional foi atualizado; veja o que há para negociar."
+    );
+
     /** Arquétipo original de NPC viajante; não representa personagem ou rota canônica. */
     public static final ResidentProfile TRAVELER = new ResidentProfile(
             "traveler", "Viajante", VerdenWorldMod.id("textures/entity/residents/local.png"),
@@ -125,6 +134,7 @@ public record ResidentProfile(
 
     public static ResidentProfile byId(String id) {
         if (id == null) return LOCAL;
+        if (MARKET_VENDOR.id().equals(id)) return MARKET_VENDOR;
         if (TRAVELER.id().equals(id)) return TRAVELER;
         if (NAGDAAR_PATROL.id().equals(id)) return NAGDAAR_PATROL;
         if (VILLAES_TAVERN_HOST.id().equals(id)) return VILLAES_TAVERN_HOST;
