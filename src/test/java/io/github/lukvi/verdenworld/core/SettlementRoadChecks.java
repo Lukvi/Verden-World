@@ -24,6 +24,8 @@ public final class SettlementRoadChecks {
         if (paths < 100) throw new AssertionError("Villaes precisa de ruas locais conectadas, blocos encontrados: " + paths);
         long sidewalks = roads.values().stream().filter(id -> id.equals("minecraft:gravel")).count();
         if (sidewalks < 50) throw new AssertionError("as ruas locais precisam de calçadas, blocos encontrados: " + sidewalks);
+        long lamps = roads.values().stream().filter(id -> id.equals("minecraft:lantern")).count();
+        if (lamps < 1) throw new AssertionError("os cruzamentos precisam receber iluminação pública");
         int regionalLinks = RegionalRoadStructures.connectionCount(terrain);
         if (regionalLinks < 3) throw new AssertionError("as localidades precisam de ligações regionais, conexões encontradas: " + regionalLinks);
         System.out.println("SettlementRoadChecks: escala compacta, ruas locais e ligações regionais OK (" + paths + " ruas; " + regionalLinks + " ligações).");
