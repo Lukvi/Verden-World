@@ -25,10 +25,10 @@ public final class JordStructures {
         streets(t, city.x, city.z, minX, minZ, maxX, maxZ, out);
         market(t, city.x - 145, city.z + 105, minX, minZ, maxX, maxZ, out);
         barracks(t, city.x + 170, city.z + 75, minX, minZ, maxX, maxZ, out);
-        for (int gx = -2; gx <= 2; gx++) for (int gz = -2; gz <= 2; gz++) {
+        for (int gx = -3; gx <= 3; gx++) for (int gz = -3; gz <= 3; gz++) {
             int h = mix(gx * 43 + 3, gz * 61 - 5);
-            int x = city.x + gx * 92 + Math.floorMod(h, 19) - 9;
-            int z = city.z + gz * 82 + Math.floorMod(h >>> 7, 19) - 9;
+            int x = city.x + gx * 62 + Math.floorMod(h, 15) - 7;
+            int z = city.z + gz * 60 + Math.floorMod(h >>> 7, 15) - 7;
             if (Math.abs(x - (city.x + 45)) < 90 && Math.abs(z - (city.z - 55)) < 82) continue;
             building(t, x, z, 12 + Math.floorMod(h >>> 13, 6),
                     10 + Math.floorMod(h >>> 19, 6), 10 + Math.floorMod(h >>> 25, 8),
@@ -102,7 +102,7 @@ public final class JordStructures {
                     put(out, x, base + y, z, window ? "minecraft:gray_stained_glass_pane" : wall,
                             minX, minZ, maxX, maxZ);
                 }
-                int roofRise = Math.min(3, Math.min(Math.min(x - x0, x1 - x), Math.min(z - z0, z1 - z)));
+                int roofRise = Math.min(5, Math.min(Math.min(x - x0, x1 - x), Math.min(z - z0, z1 - z)));
                 put(out, x, base + height + 1 + roofRise, z, "minecraft:deepslate_tiles",
                         minX, minZ, maxX, maxZ);
             }
