@@ -1,8 +1,6 @@
 package io.github.lukvi.verdenworld.entity;
 
 import net.minecraft.entity.EntityType;
-import net.minecraft.entity.EntityDimensions;
-import net.minecraft.entity.EntityPose;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.entity.passive.WolfEntity;
@@ -20,12 +18,6 @@ public final class VerdenLycanthropeEntity extends WolfEntity {
     public VerdenLycanthropeEntity(EntityType<? extends WolfEntity> type, World world) {
         super(type, world);
         setAttacking(true);
-    }
-
-    /** Hitbox acompanha o porte humanoide do modelo; dimensão é adaptação de gameplay. */
-    @Override
-    public EntityDimensions getDimensions(EntityPose pose) {
-        return EntityDimensions.fixed(1.15F, 2.25F);
     }
 
     @Override
