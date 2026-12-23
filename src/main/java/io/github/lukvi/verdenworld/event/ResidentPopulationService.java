@@ -9,6 +9,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.block.Blocks;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.Heightmap;
 
@@ -103,7 +104,7 @@ public final class ResidentPopulationService {
             BlockPos head = feet.up();
             BlockPos floor = feet.down();
             if (!world.getBlockState(feet).isAir() || !world.getBlockState(head).isAir()) continue;
-            if (!world.getBlockState(floor).isSolidBlock(world, floor)) continue;
+            if (!isSafeResidentGround(world, floor)) continue;
             if (!world.getFluidState(feet).isEmpty() || !world.getFluidState(head).isEmpty()) continue;
 
             VerdenResidentEntity resident = VerdenWorldMod.RESIDENT.create(world);
@@ -117,6 +118,14 @@ public final class ResidentPopulationService {
             }
             return;
         }
+    }
+
+    private static boolean isSafeResidentGround(ServerWorld world, BlockPos floor) {
+        var state = world.getBlockState(floor);
+        return state.isSolidBlock(world, floor) && !state.isOf(Blocks.CACTUS)
+                && !state.isOf(Blocks.MAGMA_BLOCK) && !state.isOf(Blocks.CAMPFIRE)
+                && !state.isOf(Blocks.SOUL_CAMPFIRE) && !state.isOf(Blocks.FIRE)
+                && !state.isOf(Blocks.SOUL_FIRE) && !state.isOf(Blocks.WITHER_ROSE);
     }
 
     private static void populateOne(ServerWorld world, Location location) {
