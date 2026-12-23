@@ -34,6 +34,7 @@ public final class VerdenResidentEntity extends VillagerEntity {
     private boolean identityEquipmentAssigned;
     private BlockPos routineStorageCache;
     private long routineStorageCacheUntil;
+    private boolean routineStorageScanCached;
 
     public VerdenResidentEntity(EntityType<? extends VillagerEntity> type, World world) {
         super(type, world);
@@ -221,13 +222,18 @@ public final class VerdenResidentEntity extends VillagerEntity {
      */
     private BlockPos findNearbyRoutineStorage() {
         long now = getWorld().getTime();
-        if (routineStorageCache != null && now < routineStorageCacheUntil
-                && isRoutineStorage(getWorld().getBlockState(routineStorageCache))) {
-            return routineStorageCache;
+        if (routineStorageScanCached && now < routineStorageCacheUntil) {
+            if (routineStorageCache == null) return null;
+            if (isRoutineStorage(getWorld().getBlockState(routineStorageCache))
+                    && squaredDistanceTo(routineStorageCache.getX() + 0.5,
+                            routineStorageCache.getY() + 0.5, routineStorageCache.getZ() + 0.5) <= 36.0D) {
+                return routineStorageCache;
+            }
         }
 
         routineStorageCache = null;
         routineStorageCacheUntil = now + 200L;
+        routineStorageScanCached = true;
         double bestDistance = 36.0D;
         BlockPos origin = getBlockPos();
         for (int dx = -5; dx <= 5; dx++) for (int dy = -1; dy <= 2; dy++)
