@@ -391,7 +391,8 @@ public final class ResidentRoutineService {
                             guard.getY() + 2.1, guard.getZ(), 3, 0.25, 0.15, 0.25, 0.01);
                     for (var player : world.getPlayers()) {
                         if (!player.isSpectator() && player.squaredDistanceTo(guard) <= 36.0 * 36.0) {
-                            player.sendMessage(Text.translatable("message.verden_world.guard_alert"), true);
+                            player.sendMessage(Text.translatable(io.github.lukvi.verdenworld.core.PatrolThreatPolicy
+                                    .alertTranslationKey(threat instanceof VerdenLycanthropeEntity)), true);
                         }
                     }
                 }
