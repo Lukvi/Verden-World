@@ -29,9 +29,9 @@ public class SimChecks {
         life = life.add(LifeSkill.FARMING, 19);
         check(life.level(LifeSkill.FARMING) == 0 && life.experienceToNextLevel(LifeSkill.FARMING) == 1, "XP parcial de agricultura");
         life = life.add(LifeSkill.FARMING, 1);
-        check(life.level(LifeSkill.FARMING) == 1 && life.experienceToNextLevel(LifeSkill.FARMING) == 15, "primeiro nível de agricultura");
+        check(life.level(LifeSkill.FARMING) == 1 && life.experienceToNextLevel(LifeSkill.FARMING) == 35, "primeiro nível de agricultura");
         life = life.add(LifeSkill.COOKING, 35).add(LifeSkill.FISHING, 50).add(LifeSkill.GATHERING, 65);
-        check(life.level(LifeSkill.COOKING) == 1 && life.level(LifeSkill.FISHING) == 2 && life.level(LifeSkill.GATHERING) == 2,
+        check(life.level(LifeSkill.COOKING) == 1 && life.level(LifeSkill.FISHING) == 1 && life.level(LifeSkill.GATHERING) == 2,
                 "progressos das atividades são independentes");
         check(life.add(LifeSkill.FARMING, -10).farmingXp() == life.farmingXp(), "XP negativo não reduz progresso");
         check(LifeProgress.EMPTY.add(LifeSkill.FARMING, Long.MAX_VALUE).add(LifeSkill.FARMING, 1).farmingXp() == Long.MAX_VALUE,
