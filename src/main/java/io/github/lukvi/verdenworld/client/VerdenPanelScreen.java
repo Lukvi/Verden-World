@@ -46,6 +46,7 @@ public final class VerdenPanelScreen extends Screen {
     private final boolean canManageEvents;
     private final String[] marketQuotes;
     private final String[] regionalRequest;
+    private final int regionalReputation;
     private final RpgCanon rpgCanon = RpgCanon.load();
     private int selectedRpgClass;
     private String selectedRpgSubclass;
@@ -86,6 +87,7 @@ public final class VerdenPanelScreen extends Screen {
         canManageEvents = Boolean.parseBoolean(field(fields, 16, "false"));
         marketQuotes = field(fields, 17, "").isBlank() ? new String[0] : fields[17].split("\\|");
         regionalRequest = field(fields, 18, "").isBlank() ? new String[0] : fields[18].split("~", -1);
+        regionalReputation = (int) number(fields, 19, 0L);
     }
 
     public int currentTabIndex() { return activeTab.ordinal(); }
@@ -230,7 +232,7 @@ public final class VerdenPanelScreen extends Screen {
                 Text.literal(String.format(Locale.ROOT, "Distância aproximada: %.1f km", nearestDistance)),
                 left + 22, top + 137, 0xFFD0C5B1);
         drawAction(context, left + 22, top + 151, 112, 18, "Abrir atlas", mouseX, mouseY);
-        context.drawTextWithShadow(textRenderer, Text.literal("Áreas descobertas: " + exploredAreas),
+        context.drawTextWithShadow(textRenderer, Text.literal("Áreas: " + exploredAreas + "  ·  Prestígio local: " + regionalReputation + "/100"),
                 left + 150, top + 156, 0xFFD0C5B1);
         context.drawTextWithShadow(textRenderer, Text.literal("Mercado regional · comprar e vender 1 unidade"),
                 left + 22, top + 174, 0xFFFFD98E);
