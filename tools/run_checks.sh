@@ -131,6 +131,17 @@ assert crate_model["textures"]["all"] == "verden_world:block/wooden_crate", "cai
 assert crate_model["textures"]["particle"] == "verden_world:block/wooden_crate", "partícula do caixote não usa textura própria"
 crate_item = json.loads((resources / "assets/verden_world/models/item/wooden_crate.json").read_text(encoding="utf-8"))
 assert crate_item["parent"] == "verden_world:block/wooden_crate", "item do caixote não reutiliza o modelo próprio"
+# Todos os perfis de NPC devem usar skins do mod, inclusive comerciantes e figurantes.
+vendor_skin = resources / "assets/verden_world/textures/entity/residents/market_vendor.png"
+assert vendor_skin.is_file(), "skin pixel-art do mercador ausente"
+vendor_header = vendor_skin.read_bytes()[:24]
+assert vendor_header[:8] == bytes([137, 80, 78, 71, 13, 10, 26, 10]), "skin do mercador não é PNG"
+assert (int.from_bytes(vendor_header[16:20], "big"), int.from_bytes(vendor_header[20:24], "big")) == (64, 64), "skin do mercador deve ser 64x64"
+profile_source = (Path("src/main/java/io/github/lukvi/verdenworld/entity/ResidentProfile.java")).read_text(encoding="utf-8")
+assert '"textures/entity/residents/market_vendor.png"' in profile_source, "perfil do mercador não aponta para sua skin"
+renderer_source = (Path("src/main/java/io/github/lukvi/verdenworld/client/VerdenResidentRenderer.java")).read_text(encoding="utf-8")
+assert "entity.getResidentProfile().skin()" in renderer_source, "renderer não utiliza a skin do perfil"
+assert "DefaultSkinHelper" not in renderer_source, "renderer ainda substitui NPCs por skin vanilla"
 for item_id in item_ids:
     model = json.loads((resources / f"assets/verden_world/models/item/{item_id}.json").read_text(encoding="utf-8"))
     assert model["textures"]["layer0"] == "verden_world:item/verden_items", f"ícone próprio ausente: {item_id}"
