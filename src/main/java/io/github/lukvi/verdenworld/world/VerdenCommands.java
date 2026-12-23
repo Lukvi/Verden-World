@@ -137,6 +137,17 @@ public final class VerdenCommands {
                 saved, player.getUuid(), nearest.region, date.dayOfWorld()));
         data.append(';').append(regionalReputation);
         data.append(';').append(saved.discoveredLocationCount(player.getUuid()));
+        String[] recentDiscoveries = saved.recentlyDiscoveredLocations(player.getUuid(), 1);
+        data.append(';');
+        if (recentDiscoveries.length > 0) {
+            Location lastDiscovery = terrain.byId.get(recentDiscoveries[0]);
+            if (lastDiscovery != null) {
+                String safeLocationName = lastDiscovery.name.replace(';', ' ')
+                        .replace('|', ' ').replace('~', ' ');
+                data.append(safeLocationName).append('~')
+                        .append(saved.firstLocationDiscoveryDay(player.getUuid(), lastDiscovery.id));
+            }
+        }
         ServerPlayNetworking.send(player, new VerdenPanelPayload(data.toString(),
                 Math.max(0, Math.min(6, initialTab))));
     }
