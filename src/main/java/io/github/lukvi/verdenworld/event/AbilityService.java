@@ -88,11 +88,11 @@ public final class AbilityService {
             return;
         }
         int price = ability.price();
-        if (!player.getAbilities().creativeMode && countEmeralds(player) < price) {
-            player.sendMessage(Text.literal("Aprender essa habilidade custa " + price + " esmeraldas."), true);
+        if (!player.getAbilities().creativeMode && countMonters(player) < price) {
+            player.sendMessage(Text.literal("Aprender essa habilidade custa " + price + " Mønters."), true);
             return;
         }
-        if (!player.getAbilities().creativeMode) removeEmeralds(player, price);
+        if (!player.getAbilities().creativeMode) removeMonters(player, price);
         state.learnAbility(player.getUuid(), abilityId);
         player.sendMessage(Text.literal("Habilidade aprendida: " + ability.name()).formatted(net.minecraft.util.Formatting.GREEN), true);
     }
@@ -244,20 +244,20 @@ public final class AbilityService {
         return null;
     }
 
-    private static int countEmeralds(ServerPlayerEntity player) {
+    private static int countMonters(ServerPlayerEntity player) {
         int count = 0;
         for (int i = 0; i < player.getInventory().size(); i++) {
             var stack = player.getInventory().getStack(i);
-            if (stack.isOf(net.minecraft.item.Items.EMERALD)) count += stack.getCount();
+            if (stack.isOf(VerdenWorldMod.MONTER)) count += stack.getCount();
         }
         return count;
     }
 
-    private static void removeEmeralds(ServerPlayerEntity player, int amount) {
+    private static void removeMonters(ServerPlayerEntity player, int amount) {
         int remaining = amount;
         for (int i = 0; i < player.getInventory().size() && remaining > 0; i++) {
             var stack = player.getInventory().getStack(i);
-            if (!stack.isOf(net.minecraft.item.Items.EMERALD)) continue;
+            if (!stack.isOf(VerdenWorldMod.MONTER)) continue;
             int removed = Math.min(remaining, stack.getCount());
             stack.decrement(removed);
             remaining -= removed;
