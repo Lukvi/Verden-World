@@ -1,6 +1,17 @@
 package io.github.lukvi.verdenworld.core;
 
 import io.github.lukvi.verdenworld.world.FlerinStructures;
+import io.github.lukvi.verdenworld.world.GeerdStructures;
+import io.github.lukvi.verdenworld.world.HejuryStructures;
+import io.github.lukvi.verdenworld.world.HjamStructures;
+import io.github.lukvi.verdenworld.world.HyjnottirStructures;
+import io.github.lukvi.verdenworld.world.JordStructures;
+import io.github.lukvi.verdenworld.world.MontainezzStructures;
+import io.github.lukvi.verdenworld.world.NagdaarStructures;
+import io.github.lukvi.verdenworld.world.OkseStructures;
+import io.github.lukvi.verdenworld.world.PortoJordStructures;
+import io.github.lukvi.verdenworld.world.RodiStructures;
+import io.github.lukvi.verdenworld.world.VerfaegStructures;
 import io.github.lukvi.verdenworld.world.RegionalRoadStructures;
 import io.github.lukvi.verdenworld.world.SettlementRoadStructures;
 import io.github.lukvi.verdenworld.world.VerooghStructures;
@@ -32,6 +43,17 @@ public final class StructurePreviewDiagnostics {
         Preview[] previews = {
                 new Preview("flerin", "Flerin", 390, 330),
                 new Preview("veroogh", "Veroogh", 360, 300),
+                new Preview("jord", "Jord", 350, 330),
+                new Preview("nagdaar", "Nagdaar", 330, 310),
+                new Preview("montainezz", "Montainezz", 320, 320),
+                new Preview("geerd", "Geerd", 220, 220),
+                new Preview("hyjnottir", "Hyjnottir", 180, 180),
+                new Preview("hejury", "Hejury", 220, 220),
+                new Preview("okse", "Okse", 260, 260),
+                new Preview("verfaeg", "Verfaeg", 150, 150),
+                new Preview("rodi", "Rodi", 220, 220),
+                new Preview("hjam", "Hjam", 180, 180),
+                new Preview("porto_jord", "Porto de Jord", 220, 220),
                 new Preview("villaes", "Villaes", 190, 190)
         };
         StringBuilder index = new StringBuilder("# Plantas automáticas das cidades\n\n");
@@ -68,6 +90,17 @@ public final class StructurePreviewDiagnostics {
         switch (preview.id) {
             case "flerin" -> FlerinStructures.render(terrain, minX, minZ, maxX, maxZ, sink);
             case "veroogh" -> VerooghStructures.render(terrain, minX, minZ, maxX, maxZ, sink);
+            case "jord" -> JordStructures.render(terrain, minX, minZ, maxX, maxZ, sink);
+            case "nagdaar" -> NagdaarStructures.render(terrain, minX, minZ, maxX, maxZ, sink);
+            case "montainezz" -> MontainezzStructures.render(terrain, minX, minZ, maxX, maxZ, sink);
+            case "geerd" -> GeerdStructures.render(terrain, minX, minZ, maxX, maxZ, sink);
+            case "hyjnottir" -> HyjnottirStructures.render(terrain, minX, minZ, maxX, maxZ, sink);
+            case "hejury" -> HejuryStructures.render(terrain, minX, minZ, maxX, maxZ, sink);
+            case "okse" -> OkseStructures.render(terrain, minX, minZ, maxX, maxZ, sink);
+            case "verfaeg" -> VerfaegStructures.render(terrain, minX, minZ, maxX, maxZ, sink);
+            case "rodi" -> RodiStructures.render(terrain, minX, minZ, maxX, maxZ, sink);
+            case "hjam" -> HjamStructures.render(terrain, minX, minZ, maxX, maxZ, sink);
+            case "porto_jord" -> PortoJordStructures.render(terrain, minX, minZ, maxX, maxZ, sink);
             case "villaes" -> VillaesStructures.render(terrain, minX, minZ, maxX, maxZ, sink);
             default -> { }
         }
