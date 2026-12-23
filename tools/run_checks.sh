@@ -751,6 +751,7 @@ success = spawn.index("boolean campBuilt = buildSmallRoadsideCamp", retry)
 finish = spawn.index("return;", success)
 assert failed < discard < retry < success < finish, "falha de spawn deve descartar a entidade e tentar outro ponto"
 assert spawn.count("return;") == 1, "somente o spawn bem-sucedido pode encerrar a busca"
+assert "if (traveler == null) continue;" in spawn, "falha na criação do viajante deve tentar outro ponto"
 assert "if (world.spawnEntity(traveler))" not in spawn, "não manter o fluxo antigo que encerra a busca após falha"
 PY
 
@@ -866,6 +867,7 @@ def method(name, next_name):
     end = source.index(next_name, start)
     return source[start:end]
 named = method("private static void spawnNamedResidents", "private static void spawnNagdaarPatrol")
+patrol = method("private static void spawnNagdaarPatrol", "private static void populateOne")
 ambient_start = source.index("private static void populateOne")
 ambient = source[ambient_start:]
 for label, body, log in (
@@ -879,6 +881,10 @@ for label, body, log in (
     assert spawn < success < return_after_log < close, f"{label}: return deve ocorrer somente após spawn bem-sucedido"
     tail = body[close + 1:]
     assert "return;" not in tail, f"{label}: não deve haver retorno incondicional após falha de spawn"
+    assert "if (resident == null) continue;" in body, f"{label}: criação nula deve tentar outra posição"
+    assert "resident.discard();" in body, f"{label}: entidade rejeitada pelo spawn deve ser descartada"
+assert "if (guard == null) continue;" in patrol, "patrulha deve tentar outra posição se a criação falhar"
+assert "guard.discard();" in patrol, "guarda rejeitado pelo spawn deve ser descartado"
 PY
 
 # Fauna ambiente tenta outros pontos quando a entidade não pode ser criada ou inserida.
