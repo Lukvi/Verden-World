@@ -1,0 +1,99 @@
+package io.github.lukvi.verdenworld.event;
+
+import io.github.lukvi.verdenworld.core.DailyRoutine;
+import io.github.lukvi.verdenworld.core.Location;
+import io.github.lukvi.verdenworld.entity.VerdenResidentEntity;
+import io.github.lukvi.verdenworld.VerdenWorldMod;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.Heightmap;
+
+import java.util.List;
+
+/**
+ * Primeira camada de rotina dos moradores iniciais.
+ * Os horários e pontos são adaptações de gameplay, não afirmações de cânone.
+ */
+public final class ResidentRoutineService {
+    private static final DailyRoutine AMALIA = new DailyRoutine(List.of(
+            segment(0, 300, DailyRoutine.Activity.HOME, "home"),
+            segment(300, 840, DailyRoutine.Activity.WORK, "bakery"),
+            segment(840, 1020, DailyRoutine.Activity.SOCIAL, "square"),
+            segment(1020, 1440, DailyRoutine.Activity.HOME, "home")
+    ));
+    private static final DailyRoutine TOMAS = new DailyRoutine(List.of(
+            segment(0, 360, DailyRoutine.Activity.HOME, "home"),
+            segment(360, 720, DailyRoutine.Activity.WORK, "fields"),
+            segment(720, 900, DailyRoutine.Activity.REST, "home"),
+            segment(900, 1140, DailyRoutine.Activity.SOCIAL, "square"),
+            segment(1140, 1440, DailyRoutine.Activity.HOME, "home")
+    ));
+    private static final DailyRoutine IVO = new DailyRoutine(List.of(
+            segment(0, 420, DailyRoutine.Activity.HOME, "home"),
+            segment(420, 960, DailyRoutine.Activity.WORK, "workshop"),
+            segment(960, 1140, DailyRoutine.Activity.SOCIAL, "square"),
+            segment(1140, 1440, DailyRoutine.Activity.HOME, "home")
+    ));
+
+    private ResidentRoutineService() { }
+
+    private static DailyRoutine.Segment segment(int start, int end, DailyRoutine.Activity activity, String destination) {
+        return new DailyRoutine.Segment(start, end, activity, destination);
+    }
+
+    public static void register() {
+        ServerTickEvents.END_WORLD_TICK.register(ResidentRoutineService::tick);
+    }
+
+    private static void tick(ServerWorld world) {
+        if (world.getTime() % 100L != 0L) return;
+        if (!(world.getChunkManager().getChunkGenerator() instanceof io.github.lukvi.verdenworld.world.VerdenChunkGenerator)) return;
+        Location flerin = VerdenWorldMod.terrain().byId.get("flerin");
+        if (flerin == null) return;
+
+        int minuteOfDay = (int) ((world.getTimeOfDay() % 24000L) * DailyRoutine.MINUTES_PER_DAY / 24000L);
+        for (VerdenResidentEntity resident : world.getEntitiesByType(VerdenWorldMod.RESIDENT,
+                entity -> entity.isAlive() && entity.getWorld() == world)) {
+            DailyRoutine routine = switch (resident.getProfileId()) {
+                case "amalia" -> AMALIA;
+                case "tomas" -> TOMAS;
+                case "ivo" -> IVO;
+                default -> null;
+            };
+            if (routine == null) continue;
+            String destination = routine.destinationAt(minuteOfDay);
+            if (destination == null) continue;
+
+            int[] offset = destinationOffset(resident.getProfileId(), destination);
+            int x = flerin.x + offset[0];
+            int z = flerin.z + offset[1];
+            world.getChunk(x >> 4, z >> 4);
+            int y = world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z);
+            BlockPos target = new BlockPos(x, y, z);
+            double distance = resident.squaredDistanceTo(x + 0.5, y, z + 0.5);
+            if (distance <= 4.0) {
+                resident.getNavigation().stop();
+            } else if (resident.getNavigation().isIdle()) {
+                resident.getNavigation().startMovingTo(x + 0.5, y, z + 0.5, 0.65);
+            }
+        }
+    }
+
+    private static int[] destinationOffset(String profile, String destination) {
+        if ("home".equals(destination)) {
+            return switch (profile) {
+                case "amalia" -> new int[]{-12, -7};
+                case "tomas" -> new int[]{13, -4};
+                default -> new int[]{2, 14};
+            };
+        }
+        return switch (destination) {
+            case "bakery" -> new int[]{52, -128};
+            case "fields" -> new int[]{260, 190};
+            case "workshop" -> new int[]{-235, 12};
+            case "square" -> new int[]{8, 12};
+            default -> new int[]{8, 12};
+        };
+    }
+}
