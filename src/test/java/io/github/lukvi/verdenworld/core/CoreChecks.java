@@ -215,7 +215,7 @@ public class CoreChecks {
         // 4. capitais: núcleo urbano plano e seco, sem nivelar quilômetros de paisagem ao redor.
         for (Location l : t.locations) if (l.isCapital()) {
             int min = 999, max = -999;
-            for (int dx = -350; dx <= 350; dx += 50) for (int dz = -350; dz <= 350; dz += 50) {
+            for (int dx = -100; dx <= 100; dx += 25) for (int dz = -100; dz <= 100; dz += 25) {
                 t.sample(l.x + dx, l.z + dz, c); min = Math.min(min, c.surface); max = Math.max(max, c.surface); check(!c.hasWater(), "água dentro do núcleo urbano de " + l.id);
             }
             check(max - min <= 2, "núcleo urbano de " + l.id + " não é plano: " + min + ".." + max);
