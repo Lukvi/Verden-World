@@ -46,21 +46,26 @@ Implementado:
 - catálogo de dez habilidades sem classe obrigatória;
 - curva de níveis, XP parcial e limite no nível 10;
 - persistência por UUID no estado salvo do Overworld;
-- XP inicial por atividades reais: colher plantações maduras, cortar troncos, minerar blocos da categoria de picareta e coletar folhas/flores;
+- XP por colher plantações maduras, cortar troncos, minerar blocos, coletar folhas/flores, alimentar animais, conhecer aldeões e explorar áreas novas;
+- exploração registrada em células de 64 × 64 blocos, com cada área recompensada uma única vez por jogador;
+- primeiro encontro com cada aldeão registrado por UUID, sem repetir recompensa ao conversar várias vezes com a mesma pessoa;
 - aviso discreto na barra de ação quando uma habilidade sobe de nível;
-- comando `/verden habilidades` para consultar níveis e XP;
-- verificações automatizadas do núcleo sem dependência de Minecraft.
+- comando `/verden habilidades` para consultar níveis, XP, áreas descobertas e aldeões conhecidos;
+- verificações automatizadas do núcleo para curva de XP e descoberta de áreas, incluindo limites de coordenadas negativas.
 
 Valores atuais de XP por ação:
 - colheita madura: 4 XP em Agricultura;
 - tronco: 3 XP em Silvicultura;
 - bloco minerável por picareta: 2 XP em Mineração;
-- folhas ou flores: 1 XP em Coleta.
+- folhas ou flores: 1 XP em Coleta;
+- alimentar animal com item aceito por ele: 3 XP em Cuidado de Animais;
+- primeiro encontro com cada aldeão: 8 XP em Socialização;
+- descobrir uma nova área de 64 × 64 blocos: 5 XP em Exploração.
 
-Ações realizadas no Criativo não concedem XP. O progresso é salvo no mundo e permanece associado ao UUID do jogador.
+Ações realizadas no Criativo não concedem XP. O progresso, as áreas descobertas e os primeiros encontros ficam salvos por jogador no estado persistente do mundo.
 
 Ainda por implementar:
-- XP para pesca, culinária, artesanato, cuidado de animais, exploração e socialização;
+- XP por pesca, culinária e artesanato;
 - interface própria de habilidades;
 - profissões opcionais, ferramentas especializadas, receitas e vantagens;
 - balanceamento dos valores após testes prolongados no jogo.
