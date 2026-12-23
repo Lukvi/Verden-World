@@ -65,11 +65,14 @@ public final class CharacterSheetScreen extends Screen {
         row(context, "Classe", characterClass.name() + "  ·  CAC " + characterClass.cac(), 108);
         row(context, "Subclasse", subclass.name(), 140);
         context.drawTextWithShadow(textRenderer, Text.literal(race.description()), left + 18, top + 169, 0xFFBFB39C);
+        String vitality = race.cvr() == null ? "CVR não definido no Tomo · HP ainda não calculável"
+                : "CVR " + race.cvr() + " · HP inicial estimado " + canon.calculateHealth(race.name(), characterClass.name(), 1, 0).orElse(0);
+        context.drawTextWithShadow(textRenderer, Text.literal(vitality), left + 18, top + 181, 0xFFD6C39E);
         context.drawTextWithShadow(textRenderer, Text.literal("Perícias profissionais  (" + selectedSkills.size() + "/3)"),
-                left + 18, top + 190, 0xFFFFD98E);
+                left + 18, top + 194, 0xFFFFD98E);
         for (int i = 0; i < skills.size(); i++) {
             int x = left + 18 + (i / 6) * 194;
-            int y = top + 207 + (i % 6) * 11;
+            int y = top + 209 + (i % 6) * 10;
             boolean chosen = selectedSkills.contains(skills.get(i));
             context.drawTextWithShadow(textRenderer, Text.literal((chosen ? "✓ " : "□ ") + skills.get(i)),
                     x, y, chosen ? 0xFFFFD98E : 0xFFE5DDCC);
@@ -113,9 +116,9 @@ public final class CharacterSheetScreen extends Screen {
                     classes.get(classIndex).subclasses().size());
             return true;
         }
-        if (y >= 203 && y < 274) {
+        if (y >= 205 && y < 274) {
             int col = x < 210 ? 0 : 1;
-            int row = (y - 207) / 11;
+            int row = (y - 209) / 10;
             int index = col * 6 + row;
             if (index >= 0 && index < skills.size()) {
                 String skill = skills.get(index);
