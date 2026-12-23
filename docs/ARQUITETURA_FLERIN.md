@@ -13,14 +13,31 @@ A composição visual parte das descrições de Flerin em *Verden Af — Prelúd
 
 Referências de leitura: *Prelúdio e Agouro*, capítulo um (entrada em Flerin e descrição da cidade) e capítulos catorze e quinze (Câmara de Areia e Distrito Real).
 
+## Organização urbana canônica identificada
+
+O levantamento de Flerin também confirma cinco distritos, cada um com identidade própria:
+
+- **Lóros:** extremo oeste, próximo ao portão que dá acesso ao Deserto Yettus; distrito residencial pobre, com vielas estreitas de paralelepípedos e casas/lojas amontoadas e empilhadas.
+- **Khemi:** distrito residencial de cultura vibrante e nobre; há tavernas, pousadas, comércios e barracas. A Estalagem Nishem fica nele. O texto situa Khemi entre Djar e o Distrito Real.
+- **Djar:** distrito religioso; inclui o Templo de Hórus-Rei, uma torre visível, escadarias, a Praça de Djar e uma igreja decaísta. O portão norte dá acesso a Djar.
+- **Distrito Real:** contém o zigurate e a Câmara de Arenito/Areia; a praça-oásis do zigurate é descrita com árvores, obeliscos, bancos e esculturas.
+- **Akhen:** principal centro comercial de Flerin.
+
+As fontes consultadas não fixam todas as coordenadas e limites dos distritos. A relação espacial confirmada deve ser preservada; não distribuir os distritos em pontos arbitrários só para preencher o mapa.
+
 ## O que esta primeira versão constrói
 
-- Um perímetro de muralhas para dar presença visual à capital e um portão voltado para o lado oeste do platô.
-- Núcleo urbano com praça, barracas de mercado e ruas pavimentadas.
-- Conjunto de casas de adobe reinterpretadas com blocos de lama compactada, tijolos de lama, arenito e painéis de vidro colorido.
-- Vasos/reservatórios de água representados por caldeirões e pequenos pátios com cactos e arbustos.
-- Zigurate escalonado, com terraços, escadaria, relevos em arenito e recinto baixo ao redor.
-- Câmara de Areia com salão aberto, colunata inspirada nas colunas jônicas, tribuna e assentos.
+- Um perímetro provisório de muralhas e um portão oeste.
+- Uma praça central provisória, barracas, ruas e casas de adobe reinterpretadas.
+- Um zigurate escalonado e uma Câmara de assembleia simplificada.
+- Reservatórios de água e vegetação desértica.
+- **Importante:** esta composição inicial ainda não representa os cinco distritos. As casas genéricas distribuídas ao redor do centro são apenas um protótipo técnico e precisam ser substituídas por bairros com identidades e posições coerentes com o levantamento acima.
+
+## Pontos que exigem cuidado antes de considerar Flerin fiel
+
+- **Câmara de Arenito / Câmara de Areia:** aparecem as duas denominações em passagens diferentes. A descrição de Arenito fala em salão retangular, paredes de arenito, colunas esculpidas, portas de madeira reforçadas com ferro, arco com emblema real, teto abobadado, vigas, lustres, mesa em U, cadeiras, tapeçarias, bandeiras, tapetes e esculturas. Outra passagem chama o edifício de Câmara de Areia e menciona colunas jônicas. Não fixar uma denominação única sem confirmação.
+- **Portos e praias:** há menções a portos e praias de Flerin nos livros, mas o mapa atualmente usado pelo mod coloca o mar mais próximo a dezenas de quilômetros. Isso é uma divergência geográfica que precisa ser resolvida antes de construir um litoral.
+- **Posições distritais:** Lóros e o portão oeste/Yettus, Djar e o portão norte, e Khemi entre Djar e o Distrito Real são relações espaciais a preservar. A posição exata de Akhen ainda precisa ser estabelecida.
 
 ## Separação entre cânone e adaptação
 
@@ -32,4 +49,4 @@ Os livros não fornecem coordenadas precisas para cada construção nem uma plan
 
 Esta é uma primeira composição para tornar a capital visivelmente diferente do terreno natural. Ainda não representa uma cidade final: interiores, mobiliário, escolas, igrejas, esculturas detalhadas, lojas funcionais, habitantes e rotinas serão desenvolvidos em etapas próprias. O desenho também precisa ser conferido em jogo e refinado com base na experiência visual real.
 
-A prioridade é manter a arquitetura reconhecível e corrigir qualquer detalhe que contradiga os livros, em vez de completar a cidade com construções genéricas.
+A prioridade é substituir o protótipo por cinco distritos visualmente distintos. A primeira composição serve para testar a geração arquitetônica, não como representação final da capital. Manter a arquitetura reconhecível e corrigir qualquer detalhe que contradiga os livros é mais importante do que completar a cidade rapidamente.
