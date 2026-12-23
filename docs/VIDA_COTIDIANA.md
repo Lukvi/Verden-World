@@ -39,3 +39,45 @@ O jogador chega a Verden como uma pessoa comum, sem dinheiro, propriedade ou pro
 - *verden.txt*: a Taverna Aldiva, na Floresta Brottus, é descrita com teto de madeira coberto de musgo, paredes de madeira, pequenas janelas e lareira; o interior tem mesas e cadeiras, comida e bebidas.
 
 As referências acima são pontos de partida, não uma lista exaustiva nem autorização para inventar receitas adicionais.
+
+
+## Conteúdo canônico incorporado do VerdenSite
+
+Fonte consultada: `Lukvi/VerdenSite/profissoes-dados.js` (catálogo `PROF_RECEITAS` e dados `PROF_FONTES.pescador`, ramo `main`).
+
+### Espécies de peixe registradas como itens
+
+- Peixe Jhœt
+- Peixe Dėll Ænder
+- Peixe Oroke
+- Peixe Leverkle
+- Okdre Pixinil
+- Okdre Turingui
+- Okdre Quinronem
+- Peixe Wæralhiquintus
+
+### Ingredientes registrados como itens
+
+- Carne Fresca, Sal Grosso, Farinha e Água Pura
+- Erva Comum, Planta Fermentável e Cogumelo Comum
+
+### Preparos e receitas implementados
+
+- Carne Assada — Carne Fresca + Sal Grosso
+- Peixe Grelhado — Peixe Jhœt + Sal Grosso
+- Sopa de Ervas — 2 Ervas Comuns + Água Pura
+- Pão Rústico — 2 Farinhas + Água Pura
+- Caldo de Raiz Doce — 2 Plantas Fermentáveis + Água Pura + Sal Grosso
+- Ensopado de Caça — 2 Carnes Frescas + Erva Comum + Água Pura
+- Torta de Peixe — Peixe Dėll Ænder + 2 Farinhas + Sal Grosso
+- Chá de Ervas — 2 Ervas Comuns + Água Pura
+- Infusão de Cogumelo — 2 Cogumelos Comuns + Água Pura
+
+Os nomes e combinações de ingredientes vêm do catálogo do VerdenSite. Os valores de nutrição/saturação e o uso de receitas shapeless na bancada são adaptações para Minecraft, não regras literais do RPG de mesa. As texturas atuais reutilizam ícones vanilla como placeholders visuais; não representam a aparência definitiva dos itens.
+
+### Ainda não implementado
+
+- Fontes de obtenção no mundo para cada ingrediente e espécie de peixe.
+- Estação culinária própria (fogão, panela, forno ou fogueira com receitas compostas).
+- Profissões, níveis de profissão, chance de sucesso e progressão de receitas conforme o sistema do site.
+- Modelos e texturas autorais dos itens.
