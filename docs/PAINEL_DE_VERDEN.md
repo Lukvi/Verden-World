@@ -10,6 +10,7 @@ O comando de jogador `/verden` abre uma interface única, sem espalhar subcomand
 - **Pessoa:** nome, coordenadas, moradores conhecidos e os quatro vínculos mais próximos, com nível de afinidade.
 - **Pedidos:** três tarefas comunitárias iniciais, com entrega de itens, recompensas em esmeraldas e experiência na habilidade correspondente.
 - **Cozinha:** caderno reservado para receitas descobertas.
+- **RPG:** códice navegável das classes e subclasses do Tomo.
 
 ## Pedidos comunitários
 
