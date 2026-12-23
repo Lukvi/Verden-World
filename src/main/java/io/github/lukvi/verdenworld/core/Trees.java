@@ -35,11 +35,13 @@ public final class Trees {
         }
     }
 
-    private static Kind kind(int biomeClass) {
+    private static Kind kind(int biomeClass, long variant) {
         switch (biomeClass) {
             case VerdenTerrain.FOREST_MORKE: return Kind.DARK_OAK;
+            case VerdenTerrain.FOREST_BROTTUS: return ((variant >>> 34) & 3) == 0 ? Kind.BIRCH : Kind.OAK;
             case VerdenTerrain.FOREST_GRON: case VerdenTerrain.FOREST_VERLAAF: return Kind.BIRCH;
             case VerdenTerrain.MANGROVE: return Kind.MANGROVE;
+            case VerdenTerrain.MOUNTAIN: return Kind.SPRUCE;
             case VerdenTerrain.FOREST_KARTOFFEL: case VerdenTerrain.TAIGA: case VerdenTerrain.SNOW_TAIGA: case VerdenTerrain.SNOW_PLAINS: return Kind.SPRUCE;
             case VerdenTerrain.JUNGLE: case VerdenTerrain.SPARSE_JUNGLE: return Kind.JUNGLE;
             default: return Kind.OAK;
@@ -65,7 +67,7 @@ public final class Trees {
             double d = density(c.biomeClass, c.surface);
             if (d <= 0 || ((h >>> 20) & 0xFFFF) / 65536.0 >= d) continue;
             if (c.sea || c.river || c.lake || c.beach || c.hasWater() || c.flat > 0.02 || !"minecraft:grass_block".equals(c.topBlock)) continue;
-            grow(kind(c.biomeClass), x, c.surface + 1, z, mix(cx, cz, 2), minX, minZ, maxX, maxZ, out);
+            grow(kind(c.biomeClass, h), x, c.surface + 1, z, mix(cx, cz, 2), minX, minZ, maxX, maxZ, out);
         }
     }
 
