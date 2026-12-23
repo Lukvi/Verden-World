@@ -30,6 +30,7 @@ public final class VerdenResidentEntity extends VillagerEntity {
             VerdenResidentEntity.class, TrackedDataHandlerRegistry.STRING);
     private String routineDestination = "";
     private BlockPos homeAnchor;
+    private long lastWorkshopProductionTick = Long.MIN_VALUE;
     private ResidentIdentity identity;
     private boolean identityEquipmentAssigned;
     private BlockPos routineStorageCache;
@@ -153,6 +154,16 @@ public final class VerdenResidentEntity extends VillagerEntity {
 
     public void setHomeAnchor(BlockPos position) {
         if (position != null) homeAnchor = position.toImmutable();
+    }
+
+    public boolean canProduceWorkshopAt(long worldTick, long cooldownTicks) {
+        return lastWorkshopProductionTick == Long.MIN_VALUE
+                || (worldTick >= lastWorkshopProductionTick
+                && worldTick - lastWorkshopProductionTick >= cooldownTicks);
+    }
+
+    public void markWorkshopProduction(long worldTick) {
+        lastWorkshopProductionTick = worldTick;
     }
 
     /**
@@ -301,6 +312,7 @@ public final class VerdenResidentEntity extends VillagerEntity {
         super.writeCustomDataToNbt(nbt);
         nbt.putString("verden_resident_profile", getProfileId());
         nbt.putString("verden_routine_destination", routineDestination);
+        nbt.putLong("verden_last_workshop_production", lastWorkshopProductionTick);
         if (homeAnchor != null) {
             nbt.putInt("verden_home_x", homeAnchor.getX());
             nbt.putInt("verden_home_y", homeAnchor.getY());
@@ -320,6 +332,8 @@ public final class VerdenResidentEntity extends VillagerEntity {
             dataTracker.set(PROFILE_ID, nbt.getString("verden_resident_profile"));
         }
         routineDestination = nbt.getString("verden_routine_destination");
+        lastWorkshopProductionTick = nbt.contains("verden_last_workshop_production")
+                ? nbt.getLong("verden_last_workshop_production") : Long.MIN_VALUE;
         homeAnchor = nbt.contains("verden_home_x") && nbt.contains("verden_home_y")
                 && nbt.contains("verden_home_z")
                 ? new BlockPos(nbt.getInt("verden_home_x"), nbt.getInt("verden_home_y"),
