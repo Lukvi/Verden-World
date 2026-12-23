@@ -505,4 +505,14 @@ assert "inventory.setStack(slot, snapshot.get(slot).copy())" in restore, "rollba
 assert "inventory.markDirty();" in restore, "rollback não marca o depósito como alterado"
 assert "return amount - remaining;" in source[source.index("private static int removeItems"):source.index("private static int insertItems")], "remoção não informa a quantidade efetiva"
 assert "return amount - remaining;" in source[source.index("private static int insertItems"):restore_start], "inserção não informa a quantidade efetiva"
+
+# Oficinas nunca consultam blocos nem alturas em chunks descarregados.
+from pathlib import Path
+source = Path("src/main/java/io/github/lukvi/verdenworld/event/ResidentWorkshopService.java").read_text(encoding="utf-8")
+station = source.split("private static Station findStation", 1)[1].split("private static String stationId", 1)[0]
+assert station.index("isChunkLoaded") < station.index("stationId(world, cursor)"), "busca de oficina lê estação antes de validar chunk"
+storage = source.split("private static Inventory findStorage", 1)[1].split("private static boolean isMarketConsignmentStorage", 1)[0]
+assert storage.index("isChunkLoaded") < storage.index("world.getBlockState(cursor)"), "busca de depósito lê bloco antes de validar chunk"
+consignment = source.split("private static boolean isMarketConsignmentStorage", 1)[1].split("private static Item item", 1)[0]
+assert consignment.index("isChunkLoaded") < consignment.index("world.getTopY"), "validação do depósito consulta altura em chunk descarregado"
 PY
