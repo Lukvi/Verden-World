@@ -27,11 +27,11 @@ public final class VerooghStructures {
         civicFountain(t, city.x + 112, city.z + 12, minX, minZ, maxX, maxZ, out);
         palace(t, palaceX, palaceZ, minX, minZ, maxX, maxZ, out);
 
-        for (int gx = -2; gx <= 2; gx++) for (int gz = -2; gz <= 2; gz++) {
+        for (int gx = -3; gx <= 3; gx++) for (int gz = -3; gz <= 3; gz++) {
             if (gx == 0 && gz == -1) continue;
             int hash = mix(gx * 37 + 11, gz * 53 - 7);
-            int x = city.x + gx * 104 + Math.floorMod(hash, 17) - 8;
-            int z = city.z + gz * 88 + Math.floorMod(hash >>> 5, 17) - 8;
+            int x = city.x + gx * 74 + Math.floorMod(hash, 15) - 7;
+            int z = city.z + gz * 68 + Math.floorMod(hash >>> 5, 15) - 7;
             if (Math.abs(x - palaceX) < 85 && Math.abs(z - palaceZ) < 70) continue;
             building(t, x, z, 13 + Math.floorMod(hash >>> 9, 7),
                     11 + Math.floorMod(hash >>> 15, 6), 9 + Math.floorMod(hash >>> 21, 7),
