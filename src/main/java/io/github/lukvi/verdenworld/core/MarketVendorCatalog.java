@@ -25,6 +25,15 @@ public final class MarketVendorCatalog {
             new Stall("jord", 2, -132, 111)
     );
 
+    /** Horário de atendimento em minutos locais do dia; adaptação de gameplay. */
+    public static final int OPENING_MINUTE = 6 * 60;
+    public static final int CLOSING_MINUTE = 20 * 60;
+
+    public static boolean isOpenAt(int minuteOfDay) {
+        int minute = Math.floorMod(minuteOfDay, DailyRoutine.MINUTES_PER_DAY);
+        return minute >= OPENING_MINUTE && minute < CLOSING_MINUTE;
+    }
+
     private MarketVendorCatalog() { }
 
     public static List<Stall> stalls() {
