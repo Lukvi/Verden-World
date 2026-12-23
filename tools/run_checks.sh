@@ -515,4 +515,11 @@ storage = source.split("private static Inventory findStorage", 1)[1].split("priv
 assert storage.index("isChunkLoaded") < storage.index("world.getBlockState(cursor)"), "busca de depósito lê bloco antes de validar chunk"
 consignment = source.split("private static boolean isMarketConsignmentStorage", 1)[1].split("private static Item item", 1)[0]
 assert consignment.index("isChunkLoaded") < consignment.index("world.getTopY"), "validação do depósito consulta altura em chunk descarregado"
+
+# A introdução não pode truncar os diálogos longos nem deslocar os hitboxes das escolhas.
+intro = Path("src/main/java/io/github/lukvi/verdenworld/client/VerdenIntroductionScreen.java").read_text(encoding="utf-8")
+assert "PANEL_HEIGHT = 190" in intro, "painel cinematográfico não reserva altura para legendas"
+assert "stage == 2 || stage == 4 ? 6 : 8" in intro, "diálogo não reserva linhas suficientes para cada estágio"
+assert "int y = panelTop + 118 + row * 23;" in intro, "botões de escolha não acompanham a área ampliada"
+assert "int y = panelTop + 118 + (i / 2) * 23;" in intro, "áreas de clique das escolhas não acompanham os botões"
 PY
