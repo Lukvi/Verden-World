@@ -68,6 +68,21 @@ public final class MarketStockPolicyChecks {
         require(!MarketStockPolicy.shouldKeepCandidate("flerin|minecraft:wheat|1",
                         null, 0, 0),
                 "a zero history cap accepts no entries");
+        java.util.List<String> reverseHistory = new java.util.ArrayList<>(history);
+        java.util.Collections.reverse(reverseHistory);
+        java.util.TreeSet<String> retained = new java.util.TreeSet<>(MarketStockPolicy::compareAge);
+        for (String candidate : reverseHistory) {
+            String oldest = retained.isEmpty() ? null : retained.first();
+            if (!MarketStockPolicy.shouldKeepCandidate(candidate, oldest,
+                    retained.size(), MarketStockPolicy.MAX_ENTRIES)) continue;
+            if (retained.size() >= MarketStockPolicy.MAX_ENTRIES) retained.pollFirst();
+            retained.add(candidate);
+        }
+        require(retained.size() == MarketStockPolicy.MAX_ENTRIES,
+                "loading an oversized history never exceeds the memory cap");
+        require(MarketStockPolicy.savedDay(retained.first()) == 4L
+                        && MarketStockPolicy.savedDay(retained.last()) == MarketStockPolicy.MAX_ENTRIES + 3L,
+                "history retention is independent of the source iteration order");
         System.out.println("MarketStockPolicyChecks: OK");
     }
 
