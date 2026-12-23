@@ -20,5 +20,21 @@ public final class VerdenCalendar {
         return new Date(dayIndex + 1, monthIndex + 1, dayOfMonth);
     }
 
+    /**
+     * Converte o horário diário do Minecraft para um relógio de 24 horas.
+     * No Minecraft, o tick 0 corresponde às 06:00.
+     */
+    public static ClockTime atDayTicks(long dayTicks) {
+        long ticks = Math.floorMod(dayTicks, TICKS_PER_DAY);
+        int hour = (int) ((ticks / 1_000L + 6L) % 24L);
+        int minute = (int) ((ticks % 1_000L) * 60L / 1_000L);
+        return new ClockTime(hour, minute);
+    }
+
     public record Date(long dayOfWorld, long monthNumber, int dayOfMonth) { }
+    public record ClockTime(int hour, int minute) {
+        public String formatted() {
+            return String.format("%02d:%02d", hour, minute);
+        }
+    }
 }
