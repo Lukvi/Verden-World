@@ -19,13 +19,19 @@ public final class VerdenMapScreen extends Screen {
     private static final int[] MAP_COLORS = new int[MAP_W * MAP_H];
     private static boolean mapReady;
     private final VerdenTerrain terrain;
+    private final Screen parent;
     private final List<Location> locations;
     private Location selected;
     private int scroll;
     private int mapX, mapY, scale, listX, listY, visibleRows;
 
     public VerdenMapScreen() {
+        this(null);
+    }
+
+    public VerdenMapScreen(Screen parent) {
         super(Text.literal("Atlas de Verden"));
+        this.parent = parent;
         terrain = VerdenWorldMod.terrain();
         locations = terrain.locations.stream().sorted(Comparator
                 .comparing((Location l) -> !l.isCapital()).thenComparing(l -> l.name)).toList();
@@ -173,6 +179,11 @@ public final class VerdenMapScreen extends Screen {
             return true;
         }
         return super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
+    }
+
+    @Override public void close() {
+        if (parent != null && client != null) client.setScreen(parent);
+        else super.close();
     }
 
     @Override public boolean shouldPause() { return false; }

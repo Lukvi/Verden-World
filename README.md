@@ -10,10 +10,10 @@ O projeto **Verden-World** pretende transformar Verden em um mundo jogável e pe
 - As localidades não exibem obeliscos provisórios por padrão. Para depuração cartográfica, ative `-Dverden.markers=true`; capitais, localidades e posições pendentes recebem marcadores distintos.
 
 ## Como testar (ainda falta validação visual no cliente Minecraft)
-1. Para testar a composição visual de Flerin, use a branch `feature/flerin-visual-pass` e obtenha o `.jar` da execução bem-sucedida mais recente na aba *Actions* → artefato `verden-world-jar`. Não use artefatos de execuções anteriores a essa branch. (Alternativamente, compile com `gradle build` usando Java 21.)
+1. Para testar a composição visual de Flerin, use a branch `feature/verden-panel` e obtenha o `.jar` da execução bem-sucedida mais recente na aba *Actions* → artefato `verden-world-jar`. Não use artefatos de execuções anteriores a essa branch. (Alternativamente, compile com `gradle build` usando Java 21.)
 2. Instale Minecraft **1.21.1**, Fabric Loader ≥ 0.16 e **Fabric API**. Coloque `verden-world-*.jar` e o Fabric API em `mods/`.
 3. *Criar novo mundo → Mais opções → Tipo de mundo: clique no botão até aparecer **Verden**. Ative cheats.
-4. Você nasce em **Flerin**. Comandos: `/verden list`, `/verden tp <id>` (ex.: `jord`, `nagdaar`, `flerin`, `veroogh`, `montainezz`), `/verden where`, `/verden calendario` (meses mecânicos de 28 dias). O item **Calendário de Verden** também pode ser obtido com `/give @p verden_world:calendar`; use-o com botão direito para consultar data e hora.
+4. Você nasce em **Flerin**, onde encontrará os primeiros moradores com modelo e skins próprios de jogador. Use `/verden` para abrir o painel central (Início, Vida, Mundo, Pessoa, Pedidos e Cozinha). A aba Mundo permite abrir o Atlas. `/verden tp <id>` permanece disponível apenas para operadores como ferramenta de depuração (ex.: `jord`, `nagdaar`, `flerin`, `veroogh`, `montainezz`). O item **Calendário de Verden** também pode ser obtido com `/give @p verden_world:calendar`; use-o com botão direito para consultar data e hora. Consulte [Painel de Verden](docs/PAINEL_DE_VERDEN.md).
 5. Ao gerar áreas novas, espere: tudo é gerado sob demanda. F3 mostra o local mais próximo.
 - Opções JVM: `-Dverden.markers=true` (exibe obeliscos temporários de depuração), `-Dverden.pendingRivers=false` (sem os trechos de rio pendentes).
 

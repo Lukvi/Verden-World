@@ -33,6 +33,15 @@ public record SkillProgress(long experience) {
         return level() == MAX_LEVEL;
     }
 
+    /**
+     * Bônus permanente de maestria: +1 XP por recompensa a cada três níveis
+     * (níveis 3, 6 e 9). O bônus é aplicado no próximo ganho, não no ganho
+     * que acabou de desbloquear o marco.
+     */
+    public int masteryBonus() {
+        return level() / 3;
+    }
+
     /** XP já acumulado dentro do nível atual. */
     public long experienceIntoLevel() {
         int level = level();

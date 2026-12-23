@@ -50,10 +50,13 @@ public final class PlayerSkillEvents {
                     && animal.isBreedingItem(player.getStackInHand(hand))) {
                 // Só reconhece uma alimentação válida; a interação vanilla continua normalmente.
                 award(serverWorld, serverPlayer, PlayerProgress.Skill.ANIMAL_CARE, 3);
-            } else if (entity instanceof VillagerEntity villager
-                    && saved.meetVillager(player.getUuid(), villager.getUuid())) {
-                // Cada aldeão rende XP social apenas no primeiro encontro de cada jogador.
-                award(serverWorld, serverPlayer, PlayerProgress.Skill.SOCIAL, 8);
+            } else if (entity instanceof VillagerEntity villager) {
+                boolean firstMeeting = saved.interactWithVillager(player.getUuid(), villager.getUuid(),
+                        (villager.getCustomName() != null ? villager.getCustomName().getString()
+                                : "Morador (" + villager.getBlockX() + ", " + villager.getBlockZ() + ")"),
+                        serverWorld.getTime() / 24000L);
+                // O primeiro encontro concede XP; encontros em dias diferentes fortalecem o vínculo.
+                if (firstMeeting) award(serverWorld, serverPlayer, PlayerProgress.Skill.SOCIAL, 8);
             }
             return ActionResult.PASS;
         });
@@ -76,6 +79,9 @@ public final class PlayerSkillEvents {
                     continue;
                 }
 
+                if (previous != null && current.squaredDistanceTo(previous) > 0.01)
+                    RegionalDiscoveryService.discoverNearby(world, player);
+
                 if (saved.discoverArea(player.getUuid(), player.getBlockX(), player.getBlockZ())) {
                     award(world, player, PlayerProgress.Skill.EXPLORATION, 5);
                 }
@@ -87,11 +93,21 @@ public final class PlayerSkillEvents {
                               PlayerProgress.Skill skill, int amount) {
         if (player == null || amount <= 0) return;
         PlayerProgressState saved = PlayerProgressState.get(world);
-        int previousLevel = saved.get(player.getUuid()).skill(skill).level();
-        SkillProgress updated = saved.earn(player.getUuid(), skill, amount);
-        if (updated.level() > previousLevel) {
-            player.sendMessage(Text.literal(displayName(skill)
-                    + " evoluiu para o nível " + updated.level() + "!").formatted(Formatting.GREEN), true);
+        SkillProgress previous = saved.get(player.getUuid()).skill(skill);
+        int previousLevel = previous.level();
+        int previousMastery = previous.masteryBonus();
+        SkillProgress updated = saved.earn(player.getUuid(), skill, amount + previousMastery);
+        if (updated.level() > previousLevel || updated.masteryBonus() > previousMastery) {
+            StringBuilder notice = new StringBuilder(displayName(skill));
+            if (updated.level() > previousLevel) {
+                notice.append(" evoluiu para o nível ").append(updated.level());
+            }
+            if (updated.masteryBonus() > previousMastery) {
+                notice.append(" · Maestria ").append(updated.masteryBonus())
+                        .append(" (+").append(updated.masteryBonus()).append(" XP por atividade)");
+            }
+            notice.append('!');
+            player.sendMessage(Text.literal(notice.toString()).formatted(Formatting.GREEN), true);
         }
     }
 

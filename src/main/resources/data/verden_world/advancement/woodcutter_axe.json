@@ -1,0 +1,32 @@
+{
+  "display": {
+    "icon": {
+      "id": "verden_world:woodcutter_axe"
+    },
+    "title": {
+      "text": "Ferramenta de lenhador"
+    },
+    "description": {
+      "text": "Forje um machado robusto para o trabalho pesado."
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "obtained": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "verden_world:woodcutter_axe"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "experience": 20
+  }
+}
