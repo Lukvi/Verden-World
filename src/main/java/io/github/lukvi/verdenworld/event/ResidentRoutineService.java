@@ -21,6 +21,9 @@ import java.util.List;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.UUID;
 
 /**
  * Primeira camada de rotina dos moradores iniciais.
@@ -54,7 +57,44 @@ public final class ResidentRoutineService {
             segment(1200, 1440, DailyRoutine.Activity.REST, "tavern")
     ));
 
+    private record CachedApproach(String key, BlockPos position, long expiresAt) { }
+    private static final int MAX_CACHED_APPROACHES = 512;
+    private static final long BED_CACHE_TTL = 600L;
+    private static final long WORK_CACHE_TTL = 200L;
+    private static final Map<UUID, CachedApproach> BED_APPROACH_CACHE = new LinkedHashMap<>(64, 0.75F, true);
+    private static final Map<UUID, CachedApproach> WORK_APPROACH_CACHE = new LinkedHashMap<>(64, 0.75F, true);
+
     private ResidentRoutineService() { }
+
+    /**
+     * Destinos de cama/oficina são caros de localizar. Reutilizamos o resultado
+     * por alguns segundos, validando o piso a cada ciclo e sem forçar chunks.
+     * O cache é limitado e vive apenas na sessão do servidor.
+     */
+    private static BlockPos cachedApproach(Map<UUID, CachedApproach> cache,
+                                           VerdenResidentEntity resident, ServerWorld world,
+                                           String key, long ttl, java.util.function.Supplier<BlockPos> search) {
+        long now = world.getTime();
+        CachedApproach cached = cache.get(resident.getUuid());
+        if (cached != null && cached.key().equals(key) && now < cached.expiresAt()) {
+            if (cached.position() == null) return null;
+            BlockPos validated = findWalkablePosition(world,
+                    cached.position().getX(), cached.position().getZ(), 0);
+            if (validated != null) return validated;
+            cache.remove(resident.getUuid());
+        } else if (cached != null) {
+            cache.remove(resident.getUuid());
+        }
+
+        BlockPos result = search.get();
+        cache.put(resident.getUuid(), new CachedApproach(key,
+                result == null ? null : result.toImmutable(), now + ttl));
+        while (cache.size() > MAX_CACHED_APPROACHES) {
+            UUID eldest = cache.keySet().iterator().next();
+            cache.remove(eldest);
+        }
+        return result;
+    }
 
     private static DailyRoutine.Segment segment(int start, int end, DailyRoutine.Activity activity, String destination) {
         return new DailyRoutine.Segment(start, end, activity, destination);
@@ -315,6 +355,13 @@ public final class ResidentRoutineService {
     private static BlockPos findNearestBedApproach(ServerWorld world, VerdenResidentEntity resident) {
         BlockPos anchor = resident.getHomeAnchor();
         if (anchor == null) return null;
+        String cacheKey = anchor.getX() + ":" + anchor.getY() + ":" + anchor.getZ();
+        return cachedApproach(BED_APPROACH_CACHE, resident, world, cacheKey, BED_CACHE_TTL,
+                () -> scanNearestBedApproach(world, resident, anchor));
+    }
+
+    private static BlockPos scanNearestBedApproach(ServerWorld world, VerdenResidentEntity resident,
+                                                    BlockPos anchor) {
         List<RoutineDestinationResolver.Position> candidates = new ArrayList<>();
         for (int dx = -10; dx <= 10; dx++) for (int dz = -10; dz <= 10; dz++) {
             for (int dy = -3; dy <= 4; dy++) {
@@ -343,6 +390,13 @@ public final class ResidentRoutineService {
                                                               int targetX, int targetY, int targetZ) {
         String profile = resident.getProfileId();
         if (!"amalia".equals(profile) && !"tomas".equals(profile) && !"ivo".equals(profile)) return null;
+        String cacheKey = profile + ":" + targetX + ":" + targetY + ":" + targetZ;
+        return cachedApproach(WORK_APPROACH_CACHE, resident, world, cacheKey, WORK_CACHE_TTL,
+                () -> scanNearestWorkstationApproach(world, resident, profile, targetX, targetY, targetZ));
+    }
+
+    private static BlockPos scanNearestWorkstationApproach(ServerWorld world, VerdenResidentEntity resident,
+                                                              String profile, int targetX, int targetY, int targetZ) {
         List<RoutineDestinationResolver.Position> candidates = new ArrayList<>();
         for (int dx = -9; dx <= 9; dx++) for (int dz = -9; dz <= 9; dz++) {
             for (int dy = -3; dy <= 3; dy++) {
