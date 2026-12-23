@@ -17,7 +17,7 @@ Substituir gradualmente a abertura 2D por uma cutscene 3D em tempo real, dentro 
 
 ## Direção de arte inicial de Lys
 
-**Conceito provisório, exclusivo desta adaptação:** figura feminina adulta, presença serena e expressiva; pele em tom bronze quente; cabelo castanho-escuro com tranças trabalhadas que formam uma silhueta reconhecível; olhos âmbar luminosos; vestes em camadas de marfim e azul-petróleo, com detalhes metálicos em cobre-dourado e tecidos que respondem suavemente ao movimento. A luz deve vir de forma sutil dos olhos, dos detalhes do traje e da iluminação da cena, não de um brilho branco que apague o rosto.
+**Conceito provisório, exclusivo desta adaptação:** figura feminina adulta, presença serena e expressiva; pele em tom quente; cabelo longo e escuro, fluido; olhos âmbar luminosos; vestes brancas em camadas com prata, pérolas e detalhes inspirados em conchas e ondas. A luz deve vir de forma sutil dos olhos, dos detalhes do traje e da iluminação da cena, não de um brilho branco que apague o rosto.
 
 Evitar: visual genérico de “anjo com asas”, excesso de coroas/auréolas, vestido branco sem textura, proporções de boneca, brilho que esconda as expressões e aparência infantilizada.
 
@@ -144,3 +144,9 @@ O primeiro teste de renderização poderá ser feito com `/summon verden_world:l
 ## Compatibilidade de build
 
 GeckoLib 4.9.6 para Fabric 1.21.1 foi publicado com metadados do Fabric Loom 1.19.6. O build antigo usava Loom 1.7.4 e falhou durante a configuração do Minecraft por incompatibilidade de versão. O projeto foi atualizado para Fabric Loom 1.19.6 e o workflow para Gradle 9.9.3. A validação do novo build ainda está pendente; não considerar resolvido até o CI concluir.
+
+## Nova direção visual de Lys — referência de Iemanjá
+
+A direção visual foi atualizada a pedido do autor: Lys deve lembrar Iemanjá, com predominância de branco e prata. A interpretação será respeitosa e fantástica: presença materna/acolhedora e majestosa, cabelo longo e escuro, tecidos brancos fluidos, joias de pérola, diadema prateado e motivos delicados de conchas/ondas. A paleta pode receber reflexos muito discretos de azul oceânico, mas branco, prata e pérola são dominantes. Não copiar literalmente uma imagem religiosa específica nem transformar a personagem em figura religiosa dentro do cânone de Verden.
+
+A pele mantém tom quente para contraste com o traje claro; expressão gentil e humana, sem aura angelical genérica. As animações de cabelo e tecido devem sugerir uma brisa suave, como movimento de maré.
