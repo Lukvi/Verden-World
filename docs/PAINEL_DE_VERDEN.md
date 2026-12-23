@@ -63,5 +63,8 @@ A agenda da aba Início agora distingue avisos locais de notícias recebidas por
 A aba Mundo mostra estoque e preço regional de nove mercadorias: trigo, pão, madeira, peixe, ensopado de viagem, cenoura, frango assado, couro e caixote. As cotações mudam com o dia, estoque transacionado e eventos locais; compra e venda de uma unidade são feitas no próprio painel, em duas páginas. O formulário de operador permite classificar novos acontecimentos (comunidade, comércio, viagem, descoberta, clima ou aviso geral). A aba Pedidos pode exibir uma necessidade temporária gerada por um evento ativo ou pela escassez semanal de estoque na região. Os moradores iniciais também alteram seus destinos de rotina em resposta a eventos locais de Flerin.
 
 
+### Atlas e diário de descobertas
+Quando aberto pela aba Mundo do painel, o atlas recebe o registro de localidades descobertas pelo jogador. Marcadores e nomes registrados ganham uma marca visual própria, e a localidade selecionada informa se já foi registrada no diário. O mapa aberto diretamente pelo item de mapa continua disponível sem exigir sincronização do painel; nesse caso, não apresenta um estado pessoal que o servidor ainda não enviou.
+
 ### Rotinas dos figurantes
 Além das agendas individuais de Amália, Tomás, Ivo e Lina, figurantes genéricos próximos às localidades agora alternam deslocamentos de atividade, convivência em pontos públicos e pausas. Viajantes recebem um percurso curto de gameplay. Eventos de comércio, comunidade, viagem e descoberta atraem habitantes para áreas públicas; chuva, tempestade e eventos de clima interrompem seus deslocamentos. Esses pontos e horários são adaptações, não residências ou profissões canônicas. O serviço só consulta localidades e chunks carregados.
