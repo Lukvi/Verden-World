@@ -1,0 +1,17 @@
+package io.github.lukvi.verdenworld.core;
+
+public final class AbilityEffectPolicyChecks {
+    public static void main(String[] args) {
+        require(AbilityEffectPolicy.canApplyHealing(19.0F, 20.0F), "cura deve funcionar quando falta vida");
+        require(AbilityEffectPolicy.canApplyHealing(14.0F, 20.0F), "cura deve funcionar com dano significativo");
+        require(!AbilityEffectPolicy.canApplyHealing(20.0F, 20.0F), "vida cheia não deve permitir cura");
+        require(!AbilityEffectPolicy.canApplyHealing(21.0F, 20.0F), "vida acima do máximo não deve permitir cura");
+        require(!AbilityEffectPolicy.canApplyHealing(Float.NaN, 20.0F), "vida inválida deve rejeitar a cura");
+        require(!AbilityEffectPolicy.canApplyHealing(5.0F, Float.NaN), "máximo inválido deve rejeitar a cura");
+        require(!AbilityEffectPolicy.canApplyHealing(0.0F, 0.0F), "máximo não positivo deve rejeitar a cura");
+        System.out.println("AbilityEffectPolicyChecks: OK");
+    }
+    private static void require(boolean condition, String message) {
+        if (!condition) throw new AssertionError(message);
+    }
+}
