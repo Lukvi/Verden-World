@@ -658,7 +658,7 @@ public final class FlerinStructures {
             }
 
         // Pórtico frontal: quatro colunas, lintel e degraus largos para a praça.
-        for (int x : new int[]{cx - 15, cx - 5, cx + 5, cx + 15})
+        for (int x : new int[]{cx - 17, cx - 9, cx + 8, cx + 16})
             ionicColumn(x, cz + 13, base, minX, minZ, maxX, maxZ, out);
         for (int x = cx - 8; x <= cx + 8; x++) {
             put(out, x, base + 9, cz + hz, "minecraft:cut_sandstone", minX, minZ, maxX, maxZ);
