@@ -57,13 +57,36 @@ Qualquer custo universal de mana, árvore de talentos adicional, progressão de 
 
 A aba **RPG** do painel central abre o códice de classes: percorre as 17 classes, mostra CAC, resumo, subclasses, armas/proteção e as habilidades descritas no Tomo. A consulta é somente leitura; não atribui classe nem libera poderes automaticamente.
 
-## Próxima implementação
+## Prioridade atual: combate e magia jogáveis
 
-1. Criar a ficha do jogador no painel central, com raça, classe, subclasse e até três perícias.
-2. Calcular vida a partir de CVR, CAC, nível e equipamento quando todos os dados necessários existirem.
-3. Implementar combate com dados e defesa/condições, sem substituir o sistema por dano genérico de Minecraft.
-4. Implementar habilidades mágicas e marciais a partir das descrições exatas do Tomo e do grimório, preservando usos por dia, duração, alcance e dados.
-5. Adaptar manifestações dos livros como conteúdo de personagens/itens específicos, sem transformar exceções narrativas em poderes universais.
+A ficha e o catálogo já existem. O próximo foco do projeto é o núcleo RPG de combate, sem abrir novos sistemas paralelos até essa base ficar sólida.
+
+### Primeira leva de habilidades utilizáveis
+
+A adaptação Minecraft já possui execução para habilidades canônicas específicas, com validação de classe/subclasse no servidor, Aura, recarga, alvo e dados de dano:
+
+- **Feiticeiro Evocador / Mago Arcano:** Raio de Luz (1d16).
+- **Mago Vulcânico:** Bola de Fogo (1d16).
+- **Bruxo Controlador:** Chamas Negras (1d16).
+- **Xamã Elemental:** Magia Elemental (1d16).
+- **Monge Espiritual:** Punho Ventoso (1d16).
+- **Druida Verdeal:** Natureza Ofensiva (1d16), Controle da Terra (1d12) e Cura Verdeal (3 HP em aliados próximos).
+- **Feiticeiro Rúnico:** Assalto Vital (1d16 e absorção de vida).
+- **Bruxo Necromante / Ceifador:** Dreno Vital e Roubo de Alma (1d16 e absorção de vida).
+- **Sacerdote Sombrio:** Magia (1d12 e absorção de vida) e Cura (2 HP em um aliado).
+- **Sacerdote da Luz / Purificante:** Ataques (1d12).
+- **Bardo Banjista / Flautista:** Notas Ofensivas (1d10).
+- **Bardo Tamborista:** Tambores Tempestuosos (1d16).
+
+Os números de dados vêm das descrições do Tomo. Os custos de Aura, recargas técnicas, efeitos visuais e a conversão dos pontos de dano para a vida do Minecraft são adaptações de implementação, não regras universais declaradas pelo cânone. Habilidades ainda sem efeito implementado continuam bloqueadas para aprendizado/uso, em vez de receberem efeitos genéricos.
+
+### Próximos passos do núcleo de combate
+
+1. Criar projéteis reais para feitiços arremessados, em vez de apenas desenhar trajetórias até um alvo.
+2. Integrar HP do personagem à fórmula CVR × CAC + bônus de equipamento + nível × 5, definindo uma progressão de nível RPG separada dos níveis de XP vanilla.
+3. Implementar combate físico com dados, defesa, esquiva, bloqueio, condições e armas, sem restringir equipamento por classe.
+4. Adicionar as demais habilidades do Tomo por grupos, respeitando efeitos, duração, alcance e usos diários/semanais.
+5. Só depois retomar sistemas secundários de exploração e colecionáveis.
 
 ## Cuidado com adaptações de outros protótipos
 
