@@ -168,3 +168,10 @@ Os encontros de estrada agora podem montar o mesmo abrigo improvisado em duas or
 A bússola de localidades agora tem uma função contextual adicional: ao usá-la agachado enquanto estiver a menos de 40 blocos de uma localidade mapeada, ela ignora esse assentamento e aponta para a próxima localidade conhecida. O uso normal continua indicando a localidade mais próxima ou confirmando em qual assentamento o jogador está. Não há teleporte, rota inventada ou alteração do atlas.
 
 Os nomes em inglês de bússola, placa direcional e ensopado de viagem foram completados. A receita do ensopado já existente foi conferida: é uma receita original de gameplay com tigela, carne bovina cozida, cenoura e batata; não é apresentada como receita dos livros.
+
+
+### Equipamento visual dos habitantes
+- Habitantes recebem equipamento de mão conforme o campo de armas da subclasse registrada no Tomo (por exemplo, arco, besta, espada, machado, lança, cajado ou varinha).
+- O equipamento é uma adaptação visual de gameplay; não concede automaticamente habilidades, dano especial ou comportamento de combate da classe.
+- Itens equipados não são deixados como saque quando o habitante morre.
+- Subclasses sem arma física mapeável permanecem sem item na mão; não se inventam instrumentos ou objetos para preencher lacunas.
