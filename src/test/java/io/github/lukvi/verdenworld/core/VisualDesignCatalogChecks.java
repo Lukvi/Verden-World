@@ -11,6 +11,8 @@ public final class VisualDesignCatalogChecks {
   check(combos.size()==1000,"unique combinations");
   check(VisualDesignCatalog.inCategory("architecture").size()==50,"architecture");
   check(VisualDesignCatalog.inCategory("furniture").size()==50,"furniture");
+  check(VisualDesignCatalog.inCategory("architecture").get(0).categoryLabel().equals("Arquitetura"),"localized label");
+  check(VisualDesignCatalog.inCategory("magic").size()==50,"magic");
   check(VisualDesignCatalog.byId("architecture_0001")!=null,"lookup");
   check(VisualDesignCatalog.byId("missing")==null,"missing lookup");
   System.out.println("VisualDesignCatalogChecks: 1000 unique visual briefs OK");

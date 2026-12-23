@@ -64,11 +64,37 @@ public final class VisualDesignCatalog {
                 for(int i=0;i<TREATMENTS.length;i++){
                     String id=group.getKey().toLowerCase(Locale.ROOT)+"_"+String.format(Locale.ROOT,"%04d",n++);
                     String brief=subject+": "+BRIEFS[i]+". "+TREATMENT_LABELS[i]+" aplicado especificamente a "+subject+".";
-                    out.add(new Entry(id,group.getKey(),"",subject,TREATMENTS[i],TREATMENT_LABELS[i],brief));
+                    out.add(new Entry(id,group.getKey(),categoryLabel(group.getKey()),subject,TREATMENTS[i],TREATMENT_LABELS[i],brief));
                 }
             }
         }
         return Collections.unmodifiableList(out);
+    }
+    private static String categoryLabel(String key) {
+        return switch (key) {
+            case "ARCHITECTURE" -> "Arquitetura";
+            case "INTERIORS" -> "Interiores";
+            case "STREETS" -> "Ruas e praças";
+            case "NATURE" -> "Natureza";
+            case "TERRAIN" -> "Terreno e geologia";
+            case "WEATHER" -> "Clima e atmosfera";
+            case "LIGHTING" -> "Iluminação";
+            case "SKY" -> "Céu e horizonte";
+            case "MAGIC" -> "Magia";
+            case "COMBAT_VFX" -> "Efeitos de combate";
+            case "CREATURES" -> "Criaturas";
+            case "NPC_APPEARANCE" -> "Aparência de habitantes";
+            case "CLOTHING" -> "Roupas e tecidos";
+            case "ARMOR" -> "Armaduras";
+            case "WEAPONS" -> "Armas";
+            case "TOOLS" -> "Ferramentas e ofícios";
+            case "VEHICLES" -> "Veículos terrestres";
+            case "SHIPS" -> "Embarcações";
+            case "UI" -> "Interface e HUD";
+            case "BOOKS_RELICS" -> "Livros e relíquias";
+            case "FURNITURE" -> "Mobiliário e decoração";
+            default -> key;
+        };
     }
     public static List<Entry> all(){return ENTRIES;}
     public static List<Entry> inCategory(String category){
