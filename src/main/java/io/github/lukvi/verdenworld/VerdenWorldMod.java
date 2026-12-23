@@ -26,6 +26,7 @@ import io.github.lukvi.verdenworld.item.VerdenTravelCompassItem;
 import io.github.lukvi.verdenworld.item.GrimoireItem;
 import io.github.lukvi.verdenworld.item.VerdenHealingPotionItem;
 import io.github.lukvi.verdenworld.item.FerticiliosPotionItem;
+import io.github.lukvi.verdenworld.item.BinkySummonItem;
 import net.minecraft.item.SwordItem;
 import net.minecraft.item.ToolMaterials;
 import io.github.lukvi.verdenworld.entity.VerdenCargoCartEntity;
@@ -114,6 +115,9 @@ public class VerdenWorldMod implements ModInitializer {
     public static final Item CURVED_DAGGER = new SwordItem(ToolMaterials.IRON,
             new Item.Settings().maxCount(1).attributeModifiers(
                     SwordItem.createAttributeModifiers(ToolMaterials.IRON, 1, -1.6f)));
+    public static final Item BINKY_SUMMON = new BinkySummonItem(new Item.Settings().maxCount(1));
+    /** Coroa descrita no episódio do elfo; artefato narrativo, sem efeito inventado. */
+    public static final Item VITALITY_DRAINING_CROWN = new Item(new Item.Settings().maxCount(1));
     public static final Item MILITARY_RATION = new Item(new Item.Settings().food(
             new net.minecraft.component.type.FoodComponent.Builder().nutrition(6)
                     .saturationModifier(0.6f).build()).maxCount(16));
@@ -142,6 +146,8 @@ public class VerdenWorldMod implements ModInitializer {
                 entries.add(FAIRY_DUST);
                 entries.add(BLACK_LEATHER_NOTEBOOK);
                 entries.add(CURVED_DAGGER);
+                entries.add(BINKY_SUMMON);
+                entries.add(VITALITY_DRAINING_CROWN);
                 entries.add(NOTICE_BOARD_ITEM);
             }).build();
     public static final EntityType<VerdenCargoCartEntity> CARGO_CART_ENTITY = EntityType.Builder
@@ -198,6 +204,8 @@ public class VerdenWorldMod implements ModInitializer {
         Registry.register(Registries.ITEM, id("fairy_dust"), FAIRY_DUST);
         Registry.register(Registries.ITEM, id("black_leather_notebook"), BLACK_LEATHER_NOTEBOOK);
         Registry.register(Registries.ITEM, id("curved_dagger"), CURVED_DAGGER);
+        Registry.register(Registries.ITEM, id("binky_summon"), BINKY_SUMMON);
+        Registry.register(Registries.ITEM, id("vitality_draining_crown"), VITALITY_DRAINING_CROWN);
         Registry.register(Registries.BLOCK, id("notice_board"), NOTICE_BOARD);
         Registry.register(Registries.ITEM, id("notice_board"), NOTICE_BOARD_ITEM);
         Registry.register(Registries.ENTITY_TYPE, id("cargo_cart"), CARGO_CART_ENTITY);
