@@ -29,7 +29,8 @@ public final class RegionalMarketTradeService {
             new Good("verden_world:travel_stew", VerdenWorldMod.TRAVEL_STEW),
             new Good("minecraft:carrot", Items.CARROT),
             new Good("minecraft:cooked_chicken", Items.COOKED_CHICKEN),
-            new Good("minecraft:leather", Items.LEATHER)
+            new Good("minecraft:leather", Items.LEATHER),
+            new Good("verden_world:wooden_crate", VerdenWorldMod.WOODEN_CRATE_ITEM)
     );
 
     private RegionalMarketTradeService() { }
