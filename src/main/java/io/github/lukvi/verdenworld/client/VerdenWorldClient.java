@@ -3,6 +3,7 @@ package io.github.lukvi.verdenworld.client;
 import io.github.lukvi.verdenworld.VerdenWorldMod;
 import io.github.lukvi.verdenworld.client.VerdenResidentRenderer;
 import io.github.lukvi.verdenworld.network.VerdenPanelPayload;
+import io.github.lukvi.verdenworld.network.VerdenCharacterSheetPayload;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
@@ -16,6 +17,8 @@ public final class VerdenWorldClient implements ClientModInitializer {
     public void onInitializeClient() {
         EntityRendererRegistry.register(VerdenWorldMod.CARGO_CART_ENTITY, CargoCartRenderer::new);
         EntityRendererRegistry.register(VerdenWorldMod.RESIDENT, VerdenResidentRenderer::new);
+        ClientPlayNetworking.registerGlobalReceiver(VerdenCharacterSheetPayload.ID, (payload, context) ->
+                context.client().setScreen(new CharacterSheetScreen(payload.data())));
         ClientPlayNetworking.registerGlobalReceiver(VerdenPanelPayload.ID, (payload, context) -> {
             int activeTab = context.client().currentScreen instanceof VerdenPanelScreen panel
                     ? panel.currentTabIndex() : 0;
