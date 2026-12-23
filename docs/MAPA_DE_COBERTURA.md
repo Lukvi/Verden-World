@@ -74,7 +74,7 @@ Atualizado em 2026-12-23. Este documento mede a amplitude do mod, não a qualida
 
 **Já existe:** calendário persistente, avisos administrativos regionais, notícias com prazo de chegada, pedidos permanentes e pedidos situacionais ligados a avisos/eventos.
 
-**Falta:** acontecimentos espontâneos e autônomos, variedade de consequências, participação de NPCs e atividades que não dependam de um operador publicar um aviso.
+**Falta:** acontecimentos espontâneos e autônomos, variedade de consequências, participação de NPCs e atividades que não dependam de um operador publicar um aviso. A conclusão de pedidos regionais também informa quando o pedido ficou indisponível ou quando a localidade não pôde ser identificada, em vez de falhar silenciosamente.
 
 **Próxima entrega pequena:** um acontecimento ambiental simples, de curta duração e claramente marcado como adaptação de gameplay, com resposta opcional do jogador.
 
@@ -88,7 +88,7 @@ Atualizado em 2026-12-23. Este documento mede a amplitude do mod, não a qualida
 
 ### 8. Magia e conhecimento — inicial
 
-**Já existe:** conteúdo de referência de classes/subclasses do RPG no painel e efeitos/entidades especiais isolados.
+**Já existe:** conteúdo de referência de classes/subclasses do RPG no painel e efeitos/entidades especiais isolados. Os ataques direcionados do sistema de habilidades agora ignoram os habitantes próprios de Verden, evitando que uma mira acidental transforme moradores neutros em alvos.
 
 **Falta:** um sistema mágico próprio jogável, aprendizagem, fontes de conhecimento, limites, custos, progressão e integração com itens. As regras devem vir dos livros/Tomo; lacunas precisam ser perguntadas ao autor ou marcadas como adaptação.
 
