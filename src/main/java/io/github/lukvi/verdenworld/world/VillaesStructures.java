@@ -88,14 +88,17 @@ public final class VillaesStructures {
             put(out,x+dx,base,z+dz,"minecraft:oak_planks",minX,minZ,maxX,maxZ);
             if(edge)for(int dy=1;dy<=4;dy++) {
                 boolean opening=dz==6&&Math.abs(dx)<=1&&dy<=2;
-                if(!opening)put(out,x+dx,base+dy,z+dz,"minecraft:weathered_copper",minX,minZ,maxX,maxZ);
+                if(!opening)put(out,x+dx,base+dy,z+dz,"minecraft:spruce_planks",minX,minZ,maxX,maxZ);
             }
-            if(Math.min(Math.abs(dx),Math.abs(dz))==0)
+            if(Math.min(Math.abs(dx),Math.abs(dz))==0
+                    && !(dz==-6&&new int[]{-5,-1,3,6}.length>0
+                         && (dx==-5||dx==-1||dx==3||dx==6)))
                 put(out,x+dx,base+5,z+dz,"minecraft:oak_stairs",minX,minZ,maxX,maxZ);
         }
-        // Conservação deliberadamente ruim, descrita no texto: peças faltantes e telhado cedido.
-        for(int dx:new int[]{-5,-1,3,6})put(out,x+dx,base+5,z-6,"minecraft:air",minX,minZ,maxX,maxZ);
+        // Conservação deliberadamente ruim: lacunas reais no telhado, sem uma fachada nova e intacta.
         put(out,x+2,base+4,z-5,"minecraft:oak_planks",minX,minZ,maxX,maxZ);
+        put(out,x-5,base+4,z-6,"minecraft:oak_slab",minX,minZ,maxX,maxZ);
+        put(out,x+6,base+4,z-6,"minecraft:oak_slab",minX,minZ,maxX,maxZ);
         for(int dx:new int[]{-3,3})put(out,x+dx,base+1,z+8,"minecraft:barrel",minX,minZ,maxX,maxZ);
         put(out,x,base+1,z+8,"minecraft:campfire",minX,minZ,maxX,maxZ);
     }
