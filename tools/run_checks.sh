@@ -666,6 +666,10 @@ render = screen[render_start:render_end]
 assert "renderCity(context, t)" not in render, "composição 2D ainda cobre o cenário urbano 3D"
 assert "private void renderCity(" not in screen, "renderer 2D obsoleto da cidade deve ser removido"
 assert "private void renderHall(" not in screen, "renderer 2D obsoleto do salão deve ser removido"
+background_start = screen.index("@Override public void renderBackground")
+background_end = screen.index("@Override public void render(", background_start)
+background = screen[background_start:background_end]
+assert "context.fill(" not in background and "super.renderBackground(" not in background, "o fundo da tela não pode ocultar o mundo 3D"
 assert "if (stage <= 1) drawCinematicBars(context);" in render, "moldura cinematográfica da rua foi removida"
 assert "renderDialogue(context, mouseX, mouseY);" in render, "diálogo deve permanecer sobre o mundo 3D"
 
