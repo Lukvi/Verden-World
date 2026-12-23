@@ -118,11 +118,13 @@ public final class RoadEncounterService {
             // A checagem de pés/cabeça não cobre a largura e a altura reais
             // da entidade; rejeita galhos, paredes e outros obstáculos no AABB.
             if (!world.isSpaceEmpty(traveler)) continue;
-            if (world.spawnEntity(traveler)) {
-                boolean campBuilt = buildSmallRoadsideCamp(world, x, y, z);
-                VerdenWorldMod.LOG.debug("Encontro de estrada: viajante apareceu em ({}, {}, {}); acampamento={}",
-                        x, y, z, campBuilt);
+            if (!world.spawnEntity(traveler)) {
+                traveler.discard();
+                continue;
             }
+            boolean campBuilt = buildSmallRoadsideCamp(world, x, y, z);
+            VerdenWorldMod.LOG.debug("Encontro de estrada: viajante apareceu em ({}, {}, {}); acampamento={}",
+                    x, y, z, campBuilt);
             return;
         }
     }
