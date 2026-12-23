@@ -19,12 +19,36 @@ public final class VerdenPanelScreen extends Screen {
     private static final String[] TAB_NAMES = {"Início", "Vida", "Mundo", "Pessoa", "Pedidos", "Cozinha", "RPG"};
     private static final int TAB_W = 58;
     private static final int TAB_STEP = 60;
-    private static final String[] REQUEST_IDS = {"bakery_bread", "flerin_harvest", "village_firewood"};
-    private static final String[] REQUEST_TITLES = {"Pães para a estalagem", "Colheita para Flerin", "Lenha para as casas"};
+    private static final String[] REQUEST_IDS = {
+            "bakery_bread", "flerin_harvest", "village_firewood",
+            "smoked_fish_stock", "mushroom_supper", "foragers_basket",
+            "healers_supplies", "toolmakers_repairs", "roadside_camps",
+            "anglers_bait", "pumpkin_supper", "carpenter_stock",
+            "stone_path", "stable_leather", "flower_gathering"
+    };
+    private static final String[] REQUEST_TITLES = {
+            "Pães para a estalagem", "Colheita para Flerin", "Lenha para as casas",
+            "Peixe para a despensa", "Jantar de cogumelos", "Cesta de frutas secas",
+            "Suprimentos para curandeiros", "Ferramentas bem cuidadas", "Apoio aos viajantes",
+            "Iscas para os pescadores", "Sopa para a noite", "Madeira para a oficina",
+            "Reparos nos caminhos", "Material para os arreios", "Flores para a praça"
+    };
     private static final String[] REQUEST_DETAILS = {
-            "8 pães  ·  6 esmeraldas + 35 XP culinária",
-            "16 trigos  ·  5 esmeraldas + 30 XP agricultura",
-            "12 toras  ·  5 esmeraldas + 30 XP silvicultura"
+            "8 pães · 6 esmeraldas + 35 XP culinária",
+            "16 trigos · 5 esmeraldas + 30 XP agricultura",
+            "12 toras · 5 esmeraldas + 30 XP silvicultura",
+            "4 trutas defumadas · 5 esmeraldas + 30 XP pesca",
+            "4 ensopados · 6 esmeraldas + 35 XP culinária",
+            "8 frutas secas · 4 esmeraldas + 25 XP coleta",
+            "3 ataduras · 7 esmeraldas + 40 XP artesanato",
+            "2 kits de reparo · 8 esmeraldas + 45 XP artesanato",
+            "2 kits de acampamento · 6 esmeraldas + 35 XP exploração",
+            "12 iscas · 4 esmeraldas + 25 XP pesca",
+            "4 sopas · 6 esmeraldas + 35 XP culinária",
+            "32 tábuas · 5 esmeraldas + 30 XP artesanato",
+            "48 pedregulhos · 5 esmeraldas + 30 XP mineração",
+            "12 couros · 6 esmeraldas + 30 XP cuidado animal",
+            "12 papoulas · 4 esmeraldas + 25 XP coleta"
     };
     private final String playerName;
     private final long month;
@@ -39,6 +63,7 @@ public final class VerdenPanelScreen extends Screen {
     private final int playerZ;
     private final long[] experience = new long[PlayerProgress.Skill.values().length];
     private int completedRequests;
+    private int requestPage;
     private final String[] relationships;
     private final RpgCanon rpgCanon = RpgCanon.load();
     private int selectedRpgClass;
@@ -218,17 +243,28 @@ public final class VerdenPanelScreen extends Screen {
 
     private void renderRequests(DrawContext context, int mouseX, int mouseY) {
         heading(context, "Pedidos da comunidade", "Ajude no seu ritmo. Nenhum pedido tem prazo ou penalidade.");
-        for (int i = 0; i < REQUEST_IDS.length; i++) {
-            int y = top + 108 + i * 39;
+        int pageCount = (REQUEST_IDS.length + 2) / 3;
+        requestPage = Math.floorMod(requestPage, pageCount);
+        for (int row = 0; row < 3; row++) {
+            int i = requestPage * 3 + row;
+            if (i >= REQUEST_IDS.length) continue;
+            int y = top + 108 + row * 39;
             boolean complete = (completedRequests & (1 << i)) != 0;
             context.fill(left + 15, y - 5, left + PANEL_W - 15, y + 31, 0xFF373229);
             context.drawTextWithShadow(textRenderer, Text.literal(REQUEST_TITLES[i]),
                     left + 23, y, complete ? 0xFF9CB78A : 0xFFFFE4AD);
-            context.drawTextWithShadow(textRenderer, Text.literal(REQUEST_DETAILS[i]),
-                    left + 23, y + 13, 0xFFD0C5B1);
+            context.drawTextWithShadow(textRenderer, Text.literal(textRenderer.trimToWidth(
+                    REQUEST_DETAILS[i], PANEL_W - 148)), left + 23, y + 13, 0xFFD0C5B1);
             drawAction(context, left + PANEL_W - 105, y + 3, 82, 20,
                     complete ? "Concluído" : "Entregar", mouseX, mouseY, complete);
         }
+        drawAction(context, left + 18, top + 226, 28, 16, "‹", mouseX, mouseY, requestPage == 0);
+        drawAction(context, left + PANEL_W - 46, top + 226, 28, 16, "›", mouseX, mouseY,
+                requestPage >= pageCount - 1);
+        context.drawCenteredTextWithShadow(textRenderer,
+                Text.literal("Página " + (requestPage + 1) + " de " + pageCount
+                        + "  ·  " + REQUEST_IDS.length + " pedidos"),
+                left + PANEL_W / 2, top + 230, 0xFFBFB39C);
     }
 
 
@@ -432,8 +468,22 @@ public final class VerdenPanelScreen extends Screen {
             return true;
         }
         if (activeTab == Tab.REQUESTS) {
-            for (int i = 0; i < REQUEST_IDS.length; i++) {
-                int y = top + 108 + i * 39;
+            int pageCount = (REQUEST_IDS.length + 2) / 3;
+            if (mouseY >= top + 226 && mouseY <= top + 242) {
+                if (mouseX >= left + 18 && mouseX <= left + 46 && requestPage > 0) {
+                    requestPage--;
+                    return true;
+                }
+                if (mouseX >= left + PANEL_W - 46 && mouseX <= left + PANEL_W - 18
+                        && requestPage < pageCount - 1) {
+                    requestPage++;
+                    return true;
+                }
+            }
+            for (int row = 0; row < 3; row++) {
+                int i = requestPage * 3 + row;
+                if (i >= REQUEST_IDS.length) continue;
+                int y = top + 108 + row * 39;
                 if ((completedRequests & (1 << i)) == 0
                         && mouseX >= left + PANEL_W - 105 && mouseX <= left + PANEL_W - 23
                         && mouseY >= y + 3 && mouseY <= y + 23) {
@@ -441,6 +491,7 @@ public final class VerdenPanelScreen extends Screen {
                     return true;
                 }
             }
+            return true;
         }
         return super.mouseClicked(mouseX, mouseY, button);
     }
