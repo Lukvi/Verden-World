@@ -19,6 +19,7 @@ public final class NoticeBoardStructures {
         place(terrain, "hjam", 22, -12, minX, minZ, maxX, maxZ, out);
         place(terrain, "hejury", 15, -10, minX, minZ, maxX, maxZ, out);
         place(terrain, "hyjnottir", 0, 0, minX, minZ, maxX, maxZ, out);
+        place(terrain, "porto_jord", 110, 0, minX, minZ, maxX, maxZ, out);
     }
 
     private static void place(VerdenTerrain terrain, String id, int dx, int dz,
@@ -32,6 +33,8 @@ public final class NoticeBoardStructures {
         int base = column.surface + ("flerin".equals(id) ? 1 : 2);
         out.set(x, base, z, "verden_world:notice_board");
         // Um ponto de luz discreto identifica o quadro à noite sem criar um marco monumental.
-        out.set(x, base + 2, z - 1, "minecraft:lantern");
+        out.set(x + 4, base, z - 1, "minecraft:spruce_fence");
+        out.set(x + 4, base + 1, z - 1, "minecraft:spruce_fence");
+        out.set(x + 4, base + 2, z - 1, "minecraft:lantern");
     }
 }
