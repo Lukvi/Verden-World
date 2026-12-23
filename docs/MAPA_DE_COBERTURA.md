@@ -16,13 +16,13 @@ Atualizado em 2026-12-23. Este documento mede a amplitude do mod, não a qualida
 |---|---|---|---|
 | Geografia e mundo | Terreno determinístico, biomas, rios, lagos e 58 localidades | Base presente; validação pendente | Inspeção visual, transições, escala e correções cartográficas |
 | Habitantes e relações | Moradores nomeados e genéricos, viajantes, conversas, afinidade, ajuda, rotinas e gestos visíveis de trabalho/convívio | Parcial | Atividades variadas ligadas a objetos, persistência/simulação distante |
-| Natureza e ecossistemas | Vegetação por bioma, fauna vanilla regional limitada, pequenos grupos ocasionais e validação de superfícies seguras | Parcial | Comportamentos animais mais variados, interação com o ambiente e conferência da fauna canônica |
+| Natureza e ecossistemas | Vegetação por bioma, fauna vanilla regional limitada e validação de superfícies seguras para animais e habitantes | Parcial | Comportamentos animais mais variados, interação com o ambiente e conferência da fauna canônica |
 | Construções e localidades | Composições iniciais de várias cidades e vilas, além de alguns espaços públicos | Parcial; validação pendente | Interiores funcionais, serviços e inspeção visual de cada localidade |
 | Exploração e viagens | Atlas, bússola, viajantes, acampamento e placa direcional editável | Parcial | Estradas reconhecíveis/conectadas, distribuição automática de placas, transporte e circulação física entre regiões |
-| Acontecimentos e missões | Calendário, avisos regionais, notícias em trânsito, pedidos comunitários e eventos espontâneos raros | Parcial | Mais consequências jogáveis, participação de NPCs e variedade de atividades |
+| Acontecimentos e missões | Calendário, avisos regionais, notícias em trânsito, pedidos comunitários e eventos espontâneos raros com sorteio regional equilibrado | Parcial | Mais consequências jogáveis, participação de NPCs e variedade de atividades |
 | Sociedade e segurança | Relações individuais, alguns espaços de guarda e contexto regional | Inicial | Patrulhas, leis, facções, reputação e conflitos sistêmicos |
 | Magia e conhecimento | Referências de RPG no painel e algumas criaturas/efeitos especiais | Inicial | Sistema mágico jogável, aprendizado, fontes, custos e conteúdo fiel às obras |
-| Itens e equipamentos | Mønter, calendário, bússola, quadro, antídoto, placa editável e ensopado consumível/comercializável | Parcial | Catálogo canônico, texturas próprias e variedade de equipamentos |
+| Itens e equipamentos | Mønter, calendário, bússola com região, quadro, antídoto, placa editável e ensopado consumível/comercializável com duas receitas | Parcial | Catálogo canônico, texturas próprias e variedade de equipamentos |
 | Moradia e vida cotidiana | Casas geradas, rotinas iniciais, habilidades cozy e pedidos | Inicial | Comprar/alugar/construir moradia, mobiliar, cozinhar e atividades cotidianas |
 | Interface e progressão | Painel central `/verden`, abas de vida, mundo, pessoa, pedidos, cozinha e RPG | Parcial | Completar telas pendentes, feedback e integração de sistemas |
 
@@ -189,3 +189,12 @@ A fauna ambiente agora evita superfícies perigosas ao surgir, incluindo cactus,
 O ensopado de viagem agora possui uma segunda receita de gameplay: tigela, bacalhau cozido, cenoura e batata. A receita original com carne bovina continua disponível. O ensopado também entrou no mercado regional, com estoque e preço variáveis; eventos de comércio e viagem aumentam sua oferta. Quando o estoque local cai suficientemente, pode surgir um pedido opcional de reposição que recompensa Mønters e experiência de culinária. Nenhuma dessas receitas ou cotações é apresentada como cânone dos livros.
 
 A bússola de localidades também informa a região do destino, tanto ao confirmar a localidade atual quanto ao apontar a direção de outra. Isso acrescenta contexto geográfico sem inventar rotas ou alterar o atlas.
+
+
+## Entrega recente — integração de provisões, comércio e orientação
+
+O ensopado de viagem recebeu uma segunda receita com bacalhau cozido, mantendo a receita anterior com carne bovina. Também pode ser comprado e vendido no mercado regional; eventos de comércio e viagem aumentam sua oferta. Quando o estoque cai, pode surgir um pedido opcional de reposição que recompensa a habilidade de culinária. A bússola agora informa a região associada à localidade indicada.
+
+A geração de acontecimentos espontâneos passou a sortear entre regiões distintas, em vez de sortear diretamente entre localidades. Isso evita favorecer regiões apenas porque possuem mais localidades cadastradas. Os IDs também recebem uma alternativa segura quando a região não produz caracteres ASCII válidos.
+
+A validação de terreno para surgimento de habitantes e viajantes agora evita superfícies perigosas como cactus, magma e fogo; a mesma regra é aplicada aos pontos de apoio de acampamentos. São proteções técnicas de gameplay, não características canônicas de povos ou fauna.
