@@ -51,6 +51,14 @@ public final class MarketStockPolicy {
         return byDay != 0 ? byDay : String.valueOf(left).compareTo(String.valueOf(right));
     }
 
+    /** Seleciona exatamente o excesso mais antigo, preservando uma ordem estável. */
+    public static java.util.List<String> keysToEvict(java.util.Collection<String> keys, int maximumEntries) {
+        if (maximumEntries < 0) throw new IllegalArgumentException("maximumEntries must not be negative");
+        int excess = keys.size() - maximumEntries;
+        if (excess <= 0) return java.util.List.of();
+        return keys.stream().sorted(MarketStockPolicy::compareAge).limit(excess).toList();
+    }
+
     /** Remove somente entradas cuja data seja anterior à janela de retenção. */
     public static boolean shouldPruneEntry(String key, long currentDay, int retainedDays) {
         if (key == null || retainedDays < 0) return true;
