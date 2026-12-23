@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "food",
+  "ingredients": [
+    {
+      "item": "verden_world:erva_comum"
+    },
+    {
+      "item": "verden_world:erva_comum"
+    },
+    {
+      "item": "verden_world:agua_pura"
+    }
+  ],
+  "result": {
+    "id": "verden_world:sopa_de_ervas",
+    "count": 1
+  }
+}
