@@ -575,6 +575,9 @@ assert 'AnotherFurnitureSeatCompat.trySit(this)' in resident, "rotina não tenta
 assert 'AnotherFurnitureSeatCompat.standUp(this)' in resident, "morador não libera o assento ao sair da rotina"
 stand_up = compat.split("public static void standUp", 1)[1].split("private static void resolveSeatApi", 1)[0]
 assert "seat.discard()" not in stand_up, "limpeza deve deixar o SeatEntity atualizar o sinal analógico do móvel"
+try_sit = compat.split("public static boolean trySit", 1)[1].split("public static void standUp", 1)[0]
+assert "seat.discard()" not in try_sit, "falha ao montar deve permitir a limpeza normal do SeatEntity e atualização do móvel"
+assert "o mod parceiro também atualiza o estado analógico do assento" in try_sit, "motivo da limpeza adiada deve ficar documentado"
 assert 'another_furniture' not in build, "integração não pode exigir API de compilação do mod parceiro"
 PY
 
