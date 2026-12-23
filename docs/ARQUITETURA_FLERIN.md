@@ -41,7 +41,7 @@ As coordenadas são uma adaptação de gameplay, não fatos canônicos. A planta
 
 - Muralhas e portões oeste/norte, associados aos acessos de Yettus e Djar. Os portões usam folhas de madeira escura com barras de ferro como tradução visual do reforço metálico citado nos livros, enquadradas por torres de arenito.
 - **Lóros:** casas menores, mais próximas e parte delas com segundo pavimento, para criar uma silhueta residencial apertada.
-- **Khemi:** casas maiores e duas construções de hospedagem/taverna como marcos do bairro.
+- **Khemi:** casas maiores e duas construções de hospedagem/taverna como marcos do bairro. Os interiores receberam piso, divisórias com acesso aos quartos, camas, balcão de recepção, mesas, bancos, iluminação suspensa e janelas âmbar; uma casa tem cozinha de taverna e a outra uma pequena sala de leitura. O mobiliário é decorativo nesta etapa, sem interações de serviço.
 - **Djar:** Templo de Hórus-Rei, torre alta, praça pavimentada, escadaria cerimonial e uma igreja decaísta.
 - **Akhen:** núcleo comercial com lojas e barracas em torno de uma praça de mercado. As bancas agora têm piso, cobertura de tecido listrado, esteios, balcões, armazenamento, água e iluminação, em vez de toldos suspensos sem sustentação.
 - **Distrito Real:** zigurate escalonado com inlays dourados e relevos de arenito nas faces dos terraços, Câmara de assembleia e quatro jardins com palmeiras estilizadas, espelhos d'água, bancos e obeliscos.
@@ -62,6 +62,6 @@ Os livros não fornecem coordenadas precisas para cada construção nem uma plan
 
 ## Limites desta etapa
 
-Esta é uma primeira composição para tornar a capital visivelmente diferente do terreno natural. Ainda não representa uma cidade final: interiores, mobiliário, escolas, igrejas, esculturas detalhadas, lojas funcionais, habitantes e rotinas serão desenvolvidos em etapas próprias. O desenho também precisa ser conferido em jogo e refinado com base na experiência visual real.
+Esta é uma primeira composição para tornar a capital visivelmente diferente do terreno natural. Os dois edifícios de Khemi agora têm interiores decorados, mas o mobiliário ainda é cenográfico. Escolas, igrejas detalhadas, lojas funcionais, habitantes e rotinas serão desenvolvidos em etapas próprias. O desenho também precisa ser conferido em jogo e refinado com base na experiência visual real.
 
 A prioridade é validar em jogo esta planta adaptada dos cinco distritos e depois refiná-la com base na escala, circulação e leitura visual. A composição serve como primeira interpretação arquitetônica, não como representação final da capital. Manter a arquitetura reconhecível e corrigir qualquer detalhe que contradiga os livros é mais importante do que completar a cidade rapidamente.
