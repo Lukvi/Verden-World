@@ -23,7 +23,7 @@ Os produtos **farinha de osso** e **tábuas de carvalho** também estão cadastr
 
 Baús ou barris colocados a até quatro blocos de uma banca podem funcionar como ponto de consignação. A cada 200 ticks, o servidor consulta somente bancas cujos chunks já estão carregados e transfere pão, farinha de osso e tábuas de carvalho para o estoque persistente da região. São as saídas correspondentes às três receitas de oficina.
 
-Cada produto tem limite de oito unidades por ciclo e respeita o teto regional de 100.000 unidades. Os itens são removidos do inventário físico antes de creditar o estoque comercial; assim, a mesma unidade não permanece no baú e na banca. Um mesmo armazenamento só é processado uma vez por ciclo, mesmo se estiver ao alcance de mais de uma banca. O sistema não cria transporte automático: o jogador ou os moradores ainda precisam levar os produtos até o ponto de consignação. Essa logística é uma adaptação de gameplay, não um fato canônico.
+Cada produto tem limite de oito unidades por banca a cada ciclo e respeita o teto regional de 100.000 unidades. Os itens são removidos do inventário físico antes de creditar o estoque comercial; assim, a mesma unidade não permanece no baú e na banca. Todos os baús/barris elegíveis próximos são considerados em ordem de distância; um mesmo armazenamento só é processado uma vez por ciclo, mesmo se estiver ao alcance de mais de uma banca. O sistema não cria transporte automático: o jogador ou os moradores ainda precisam levar os produtos até o ponto de consignação. Essa logística é uma adaptação de gameplay, não um fato canônico.
 
 ## Limites e segurança
 
