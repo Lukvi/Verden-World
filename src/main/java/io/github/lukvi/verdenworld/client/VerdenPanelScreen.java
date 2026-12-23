@@ -48,6 +48,7 @@ public final class VerdenPanelScreen extends Screen {
     private final String[] regionalRequest;
     private final int regionalReputation;
     private final int discoveredLocations;
+    private final String latestDiscovery;
     private final RpgCanon rpgCanon = RpgCanon.load();
     private int selectedRpgClass;
     private String selectedRpgSubclass;
@@ -90,6 +91,7 @@ public final class VerdenPanelScreen extends Screen {
         regionalRequest = field(fields, 18, "").isBlank() ? new String[0] : fields[18].split("~", -1);
         regionalReputation = (int) number(fields, 19, 0L);
         discoveredLocations = (int) number(fields, 20, 0L);
+        latestDiscovery = field(fields, 21, "");
     }
 
     public int currentTabIndex() { return activeTab.ordinal(); }
@@ -185,12 +187,26 @@ public final class VerdenPanelScreen extends Screen {
                 Text.literal(textRenderer.trimToWidth(journeySummary, PANEL_W - 48)),
                 left + 22, top + 176, 0xFFBFB39C);
 
-        context.drawTextWithShadow(textRenderer, Text.literal("Agenda local"), left + 22, top + 196, 0xFFFFD98E);
-        if (canManageEvents) drawAction(context, left + PANEL_W - 124, top + 190, 102, 19,
+        String discoveryLine = "Última descoberta: ainda não há localidades registradas.";
+        if (!latestDiscovery.isBlank()) {
+            String[] discovery = latestDiscovery.split("~", -1);
+            String discoveryName = discovery[0];
+            long discoveryDay = 0L;
+            try { if (discovery.length > 1) discoveryDay = Long.parseLong(discovery[1]); }
+            catch (NumberFormatException ignored) { }
+            discoveryLine = "Última descoberta: " + discoveryName
+                    + (discoveryDay > 0L ? " · Dia " + discoveryDay : "");
+        }
+        context.drawTextWithShadow(textRenderer,
+                Text.literal(textRenderer.trimToWidth(discoveryLine, PANEL_W - 48)),
+                left + 22, top + 188, 0xFFBFB39C);
+
+        context.drawTextWithShadow(textRenderer, Text.literal("Agenda local"), left + 22, top + 204, 0xFFFFD98E);
+        if (canManageEvents) drawAction(context, left + PANEL_W - 124, top + 198, 102, 19,
                 "Novo aviso", -1, -1);
         if (localEvents.length == 0) {
             context.drawTextWithShadow(textRenderer, Text.literal("Nenhum aviso anunciado nesta região."),
-                    left + 22, top + 211, 0xFFBFB39C);
+                    left + 22, top + 219, 0xFFBFB39C);
         } else {
             for (int i = 0; i < Math.min(localEvents.length, 2); i++) {
                 String[] parts = localEvents[i].split("~", -1);
@@ -204,7 +220,7 @@ public final class VerdenPanelScreen extends Screen {
                 String carrier = parts.length > 4 && !parts[4].isBlank() ? " · via " + parts[4] : "";
                 String line = textRenderer.trimToWidth(prefix + title + carrier, PANEL_W - 48);
                 context.drawTextWithShadow(textRenderer, Text.literal(line),
-                        left + 22, top + 211 + i * 12, active ? 0xFFB7D69D : 0xFFD0C5B1);
+                        left + 22, top + 219 + i * 12, active ? 0xFFB7D69D : 0xFFD0C5B1);
             }
         }
     }
