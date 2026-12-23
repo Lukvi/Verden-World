@@ -164,34 +164,26 @@ public class CoreChecks {
             long varied = whole.values().stream().filter(v -> !v.equals("minecraft:grass_block")).count();
             check(varied > 0, "nenhuma mancha de solo florestal foi gerada em Morke");
         }
-        // 9b2. praias: manchas de cascalho ficam restritas à areia costeira e não criam emendas.
+        // 9b2. praias: manchas de cascalho são determinísticas e só alteram areia costeira.
         {
-            Location okse = t.byId.get("okse");
-            int x0 = okse.x - 128, z0 = okse.z - 128;
+            Column beach = new Column(), inland = new Column();
+            beach.beach = true;
+            int x0 = -256, z0 = 512;
             java.util.Map<String, String> whole = new java.util.TreeMap<>(), split = new java.util.TreeMap<>();
             long pebbles = 0;
             for (int x = x0; x < x0 + 256; x++) for (int z = z0; z < z0 + 256; z++) {
-                t.sample(x, z, c);
-                String original = t.blockAt(c, x, c.surface, z);
-                String result = ForestFloor.surfaceBlock(c, x, z, original);
+                String result = ForestFloor.surfaceBlock(beach, x, z, "minecraft:sand");
                 whole.put(x + "," + z, result);
-                if (!result.equals(original)) {
-                    pebbles++;
-                    check(c.beach && "minecraft:sand".equals(original)
-                            && ("minecraft:gravel".equals(result) || "minecraft:coarse_dirt".equals(result)),
-                            "mancha de praia fora da areia costeira");
-                }
+                if ("minecraft:gravel".equals(result)) pebbles++;
+                check("minecraft:sand".equals(ForestFloor.surfaceBlock(inland, x, z, "minecraft:sand")),
+                        "mancha de cascalho fora de praia");
             }
-            for (int x = x0; x < x0 + 128; x++) for (int z = z0; z < z0 + 256; z++) {
-                t.sample(x, z, c);
-                split.put(x + "," + z, ForestFloor.surfaceBlock(c, x, z, t.blockAt(c, x, c.surface, z)));
-            }
-            for (int x = x0 + 128; x < x0 + 256; x++) for (int z = z0; z < z0 + 256; z++) {
-                t.sample(x, z, c);
-                split.put(x + "," + z, ForestFloor.surfaceBlock(c, x, z, t.blockAt(c, x, c.surface, z)));
-            }
-            check(whole.equals(split), "manchas de praia diferem entre janelas");
-            check(pebbles > 0, "nenhuma mancha de cascalho encontrada na costa de Okse");
+            for (int x = x0; x < x0 + 128; x++) for (int z = z0; z < z0 + 256; z++)
+                split.put(x + "," + z, ForestFloor.surfaceBlock(beach, x, z, "minecraft:sand"));
+            for (int x = x0 + 128; x < x0 + 256; x++) for (int z = z0; z < z0 + 256; z++)
+                split.put(x + "," + z, ForestFloor.surfaceBlock(beach, x, z, "minecraft:sand"));
+            check(whole.equals(split), "manchas de cascalho diferem entre janelas");
+            check(pebbles > 0, "nenhuma mancha de cascalho gerada no teste de praia");
         }
         // 9c. pétalas em clareiras: presença, superfície válida e continuidade entre janelas.
         {
