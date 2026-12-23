@@ -21,9 +21,10 @@ public final class GrimoireScreen extends Screen {
     private static final int PANEL_H = 286;
     private static Set<String> learnedAbilities = Set.of();
     private static List<String> equippedAbilities = List.of();
+    private static Set<String> pageLearnedAbilities = Set.of();
 
     public static void updateAbilityState(String data) {
-        String[] parts = data == null ? new String[0] : data.split(";", 2);
+        String[] parts = data == null ? new String[0] : data.split(";", 3);
         Set<String> learned = new HashSet<>();
         if (parts.length > 0 && !parts[0].isBlank())
             learned.addAll(List.of(parts[0].split(",")));
@@ -32,6 +33,10 @@ public final class GrimoireScreen extends Screen {
         while (equipped.size() < 4) equipped.add("");
         learnedAbilities = Set.copyOf(learned);
         equippedAbilities = List.copyOf(equipped.subList(0, 4));
+        Set<String> fromPages = new HashSet<>();
+        if (parts.length > 2 && !parts[2].isBlank())
+            fromPages.addAll(List.of(parts[2].split(",")));
+        pageLearnedAbilities = Set.copyOf(fromPages);
     }
     private final RpgCanon canon = VerdenWorldMod.rpgCanon();
     private final List<RpgCanon.CharacterClass> classes = new ArrayList<>(canon.classes().values());
@@ -40,6 +45,7 @@ public final class GrimoireScreen extends Screen {
     private int abilityIndex;
     private int left;
     private int top;
+    private boolean journalView;
 
     public GrimoireScreen() {
         super(Text.translatable("item.verden_world.grimoire"));
@@ -61,6 +67,13 @@ public final class GrimoireScreen extends Screen {
                 left + 14, top + 11, 0xFFFFD88A);
         context.drawTextWithShadow(textRenderer, Text.literal("Compêndio de consulta · registros do Tomo"),
                 left + 16, top + 43, 0xFFD8C9A8);
+        drawButton(context, left + 16, top + 55, 174, 17, journalView ? "HABILIDADES" : "CATÁLOGO");
+        drawButton(context, left + 200, top + 55, 174, 17, journalView ? "CADERNO DE DESCOBERTAS" : "CADERNO");
+
+        if (journalView) {
+            renderJournal(context);
+            return;
+        }
 
         RpgCanon.CharacterClass characterClass = classes.get(Math.floorMod(classIndex, classes.size()));
         List<RpgCanon.Subclass> subclasses = new ArrayList<>(characterClass.subclasses().values());
@@ -122,6 +135,55 @@ public final class GrimoireScreen extends Screen {
             context.drawTextWithShadow(textRenderer, Text.literal("Esta trilha ainda não possui habilidades listadas."),
                     left + 18, top + 263, 0xFFBFB39C);
         }
+    }
+
+    private void renderJournal(DrawContext context) {
+        List<String> entries = new ArrayList<>(learnedAbilities);
+        entries.sort(String::compareTo);
+        context.drawTextWithShadow(textRenderer,
+                Text.literal("REGISTROS DE CONHECIMENTO · " + entries.size() + " assimiladas"),
+                left + 18, top + 88, 0xFFFFD98E);
+        context.drawTextWithShadow(textRenderer,
+                Text.literal("Cada descoberta permanece registrada neste caderno."),
+                left + 18, top + 105, 0xFFD8C9A8);
+        if (entries.isEmpty()) {
+            context.drawTextWithShadow(textRenderer,
+                    Text.literal("Ainda não há conhecimentos registrados."),
+                    left + 18, top + 143, 0xFFE5DDCC);
+            context.drawTextWithShadow(textRenderer,
+                    Text.literal("Estude no Grimório ou encontre páginas pelo mundo."),
+                    left + 18, top + 160, 0xFFBFB39C);
+            return;
+        }
+        int visible = Math.min(8, entries.size());
+        for (int i = 0; i < visible; i++) {
+            String id = entries.get(i);
+            int y = top + 130 + i * 18;
+            context.fill(left + 15, y - 3, left + PANEL_W - 15, y + 13, 0xFF403529);
+            String source = pageLearnedAbilities.contains(id) ? "PÁGINA" : "ESTUDO";
+            context.drawTextWithShadow(textRenderer,
+                    Text.literal(textRenderer.trimToWidth(resolveAbilityName(id), 245)),
+                    left + 22, y, 0xFFF0E5CE);
+            context.drawRightAlignedTextWithShadow(textRenderer, Text.literal(source),
+                    left + PANEL_W - 22, y, pageLearnedAbilities.contains(id) ? 0xFF9FE0C0 : 0xFFFFD98E);
+        }
+        if (entries.size() > visible) {
+            context.drawTextWithShadow(textRenderer,
+                    Text.literal("+" + (entries.size() - visible) + " outros registros"),
+                    left + 20, top + 278, 0xFFBFB39C);
+        }
+    }
+
+    private String resolveAbilityName(String id) {
+        for (RpgCanon.CharacterClass characterClass : classes) {
+            for (RpgCanon.Subclass subclass : characterClass.subclasses().values()) {
+                for (RpgCanon.Ability ability : subclass.abilities()) {
+                    if (abilityId(characterClass.name(), subclass.name(), ability.name()).equals(id))
+                        return ability.name() + " · " + subclass.name();
+                }
+            }
+        }
+        return id;
     }
 
     private void drawButton(DrawContext context, int x, int y, int width, int height, String label) {
@@ -210,6 +272,11 @@ public final class GrimoireScreen extends Screen {
         int x = (int) mouseX - left;
         int y = (int) mouseY - top;
         if (x < 0 || x > PANEL_W || y < 0 || y > PANEL_H) return super.mouseClicked(mouseX, mouseY, button);
+        if (y >= 55 && y <= 72) {
+            journalView = x >= 192;
+            return true;
+        }
+        if (journalView) return true;
         if (y >= 64 && y <= 88) {
             classIndex = Math.floorMod(classIndex + (x < 120 ? -1 : 1), classes.size());
             subclassIndex = 0;

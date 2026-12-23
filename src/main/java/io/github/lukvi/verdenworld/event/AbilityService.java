@@ -78,7 +78,9 @@ public final class AbilityService {
         String learned = state.learnedAbilities(player.getUuid()).stream().sorted()
                 .collect(java.util.stream.Collectors.joining(","));
         String equipped = String.join(",", state.equippedAbilities(player.getUuid()));
-        ServerPlayNetworking.send(player, new VerdenAbilityStatePayload(learned + ";" + equipped));
+        String pages = state.pageLearnedAbilities(player.getUuid()).stream().sorted()
+                .collect(java.util.stream.Collectors.joining(","));
+        ServerPlayNetworking.send(player, new VerdenAbilityStatePayload(learned + ";" + equipped + ";" + pages));
     }
 
     private static void learn(ServerPlayerEntity player, PlayerProgressState state, String abilityId) {
@@ -136,7 +138,7 @@ public final class AbilityService {
             player.sendMessage(Text.literal("Seu caminho atual não permite compreender esta página."), true);
             return false;
         }
-        if (!state.learnAbility(player.getUuid(), abilityId)) return false;
+        if (!state.learnAbilityFromPage(player.getUuid(), abilityId)) return false;
         if (!player.getAbilities().creativeMode) page.decrement(1);
         player.sendMessage(Text.literal("A página se desfaz em partículas. Conhecimento assimilado: "
                 + ability.name()).formatted(net.minecraft.util.Formatting.GREEN), true);

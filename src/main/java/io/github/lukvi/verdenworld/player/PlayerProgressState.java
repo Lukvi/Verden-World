@@ -36,6 +36,7 @@ public final class PlayerProgressState extends PersistentState {
     private final Map<UUID, Integer> aura = new HashMap<>();
     private final Map<UUID, Long> lastAuraTick = new HashMap<>();
     private final Map<UUID, Set<String>> learnedAbilities = new HashMap<>();
+    private final Map<UUID, Set<String>> pageLearnedAbilities = new HashMap<>();
     private final Map<UUID, List<String>> equippedAbilities = new HashMap<>();
     private final Map<UUID, Map<String, Long>> abilityCooldowns = new HashMap<>();
     private boolean initialResidentsSpawned;
@@ -127,6 +128,16 @@ public final class PlayerProgressState extends PersistentState {
         boolean added = learnedAbilities.computeIfAbsent(playerId, ignored -> new HashSet<>()).add(abilityId);
         if (added) markDirty();
         return added;
+    }
+    /** Registra que a habilidade foi assimilada a partir de uma página encontrada. */
+    public boolean learnAbilityFromPage(UUID playerId, String abilityId) {
+        if (!learnAbility(playerId, abilityId)) return false;
+        pageLearnedAbilities.computeIfAbsent(playerId, ignored -> new HashSet<>()).add(abilityId);
+        markDirty();
+        return true;
+    }
+    public Set<String> pageLearnedAbilities(UUID playerId) {
+        return Set.copyOf(pageLearnedAbilities.getOrDefault(playerId, Set.of()));
     }
     public boolean knowsAbility(UUID playerId, String abilityId) {
         return learnedAbilities.getOrDefault(playerId, Set.of()).contains(abilityId);
@@ -329,6 +340,11 @@ public final class PlayerProgressState extends PersistentState {
                 NbtCompound learnedNbt = data.getCompound("learned");
                 for (String ability : learnedNbt.getKeys()) if (learnedNbt.getBoolean(ability)) learned.add(ability);
                 state.learnedAbilities.put(id, learned);
+                Set<String> fromPages = new HashSet<>();
+                NbtCompound pageLearned = data.getCompound("page_learned");
+                for (String ability : pageLearned.getKeys())
+                    if (pageLearned.getBoolean(ability)) fromPages.add(ability);
+                state.pageLearnedAbilities.put(id, fromPages);
                 NbtCompound slots = data.getCompound("slots");
                 List<String> equipped = new ArrayList<>();
                 for (int i = 0; i < 4; i++) equipped.add(slots.getString("slot_" + i));
@@ -421,6 +437,9 @@ public final class PlayerProgressState extends PersistentState {
             NbtCompound learned = new NbtCompound();
             learnedAbilities.getOrDefault(id, Set.of()).forEach(key -> learned.putBoolean(key, true));
             data.put("learned", learned);
+            NbtCompound pageLearned = new NbtCompound();
+            pageLearnedAbilities.getOrDefault(id, Set.of()).forEach(key -> pageLearned.putBoolean(key, true));
+            data.put("page_learned", pageLearned);
             NbtCompound slots = new NbtCompound();
             List<String> equipped = equippedAbilities.getOrDefault(id, List.of());
             for (int i = 0; i < 4; i++) slots.putString("slot_" + i, i < equipped.size() ? equipped.get(i) : "");
