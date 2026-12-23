@@ -5,6 +5,11 @@ import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.entity.passive.VillagerEntity;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.util.ActionResult;
+import net.minecraft.util.Hand;
+import io.github.lukvi.verdenworld.event.ResidentConversationService;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.World;
 
@@ -39,6 +44,14 @@ public final class VerdenResidentEntity extends VillagerEntity {
 
     public ResidentProfile getResidentProfile() {
         return ResidentProfile.byId(getProfileId());
+    }
+
+    @Override
+    protected ActionResult interactMob(PlayerEntity player, Hand hand) {
+        if (!getWorld().isClient && player instanceof ServerPlayerEntity serverPlayer) {
+            ResidentConversationService.begin(serverPlayer, this);
+        }
+        return ActionResult.SUCCESS;
     }
 
     @Override
