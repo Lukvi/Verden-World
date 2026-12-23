@@ -328,13 +328,14 @@ assert "player.getServerWorld().getServer().getOverworld().getTime()" in source,
 assert "long now = player.getWorld().getTime();" not in source, "cooldown ainda depende do relógio local da dimensão"
 PY
 
-# Cura não deve consumir Aura nem cooldown quando a vida já está cheia.
+# Cura só é aplicada a aliado ferido e não consome Aura se o alvo for inválido.
 java -cp "$OUT" io.github.lukvi.verdenworld.core.AbilityEffectPolicyChecks
 python3 - <<'PY'
 from pathlib import Path
 source = Path("src/main/java/io/github/lukvi/verdenworld/event/AbilityService.java").read_text(encoding="utf-8")
-healing = source.split('case "healing" -> {', 1)[1].split('default -> {', 1)[0]
-assert "AbilityEffectPolicy.canApplyHealing" in healing, "cura não valida vida antes de aplicar efeito"
-assert healing.index("canApplyHealing") < healing.index("player.heal(6.0F)"), "validação deve ocorrer antes da cura"
-assert 'Sua vida já está completa.' in healing, "feedback de vida cheia ausente"
+healing = source.split('case "healing_ally" -> {', 1)[1].split('default -> {', 1)[0]
+assert "AbilityEffectPolicy" in healing and "canApplyAllyHealing" in healing, "cura não valida vínculo e vida do aliado"
+assert "player.isTeammate(target)" in healing, "cura não valida equipe"
+assert "target.heal(2.0F)" in healing, "cura não respeita os 2 HP descritos no Tomo"
+assert "Mire em um aliado ferido da sua equipe." in healing, "feedback de alvo inválido ausente"
 PY
