@@ -8,12 +8,13 @@ public final class StructurePreviewDiagnosticsChecks {
         Path output = Path.of("build/verden-diagnostics-test");
         StructurePreviewDiagnostics.main(new String[]{args[0], output.toString()});
         for (String id : new String[]{"flerin", "veroogh", "jord", "nagdaar", "montainezz", "geerd", "hyjnottir", "hejury", "okse", "verfaeg", "rodi", "hjam", "porto_jord", "villaes"}) {
-            Path image = output.resolve("cidade-" + id + ".svg");
+            Path image = output.resolve("cidade-" + id + ".png");
             if (!Files.isRegularFile(image) || Files.size(image) < 2_000)
                 throw new AssertionError("planta ausente ou pequena demais: " + id);
-            String svg = Files.readString(image);
-            if (!svg.startsWith("<svg") || !svg.contains("viewBox"))
-                throw new AssertionError("SVG inválido: " + id);
+            byte[] header = Files.readAllBytes(image);
+            if (header.length < 24 || header[0] != (byte) 137 || header[1] != 80
+                    || header[2] != 78 || header[3] != 71)
+                throw new AssertionError("PNG inválido: " + id);
         }
         String index = Files.readString(output.resolve("plantas-cidades.md"));
         if (!index.contains("Flerin") || !index.contains("Veroogh") || !index.contains("Jord") || !index.contains("Villaes"))
