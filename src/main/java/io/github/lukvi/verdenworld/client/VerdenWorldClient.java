@@ -4,6 +4,12 @@ import io.github.lukvi.verdenworld.VerdenWorldMod;
 import io.github.lukvi.verdenworld.client.VerdenResidentRenderer;
 import io.github.lukvi.verdenworld.network.VerdenPanelPayload;
 import io.github.lukvi.verdenworld.network.VerdenCharacterSheetPayload;
+import io.github.lukvi.verdenworld.network.VerdenAbilityPayload;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.minecraft.client.option.KeyBinding;
+import net.minecraft.client.util.InputUtil;
+import org.lwjgl.glfw.GLFW;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
@@ -13,9 +19,23 @@ import net.minecraft.util.TypedActionResult;
 
 /** Registros exclusivamente visuais do cliente. */
 public final class VerdenWorldClient implements ClientModInitializer {
+    private static final KeyBinding[] ABILITY_KEYS = new KeyBinding[4];
     @Override
     public void onInitializeClient() {
         EntityRendererRegistry.register(VerdenWorldMod.CARGO_CART_ENTITY, CargoCartRenderer::new);
+        int[] keyCodes = {GLFW.GLFW_KEY_Z, GLFW.GLFW_KEY_X, GLFW.GLFW_KEY_C, GLFW.GLFW_KEY_V};
+        for (int i = 0; i < ABILITY_KEYS.length; i++) {
+            ABILITY_KEYS[i] = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                    "key.verden_world.ability_" + (i + 1), InputUtil.Type.KEYSYM, keyCodes[i],
+                    "category.verden_world"));
+        }
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            if (client.player == null || client.world == null) return;
+            for (int i = 0; i < ABILITY_KEYS.length; i++) {
+                while (ABILITY_KEYS[i].wasPressed())
+                    ClientPlayNetworking.send(new VerdenAbilityPayload("use", "", i));
+            }
+        });
         EntityRendererRegistry.register(VerdenWorldMod.RESIDENT, VerdenResidentRenderer::new);
         ClientPlayNetworking.registerGlobalReceiver(VerdenCharacterSheetPayload.ID, (payload, context) ->
                 context.client().setScreen(new CharacterSheetScreen(payload.data())));
