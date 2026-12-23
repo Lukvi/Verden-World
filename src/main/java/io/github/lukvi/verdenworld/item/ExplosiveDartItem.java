@@ -86,7 +86,7 @@ public final class ExplosiveDartItem extends Item {
                     1, 0.0D, 0.0D, 0.0D, 0.0D);
             serverWorld.spawnParticles(ParticleTypes.SMOKE, impact.x, impact.y, impact.z,
                     18, 0.28D, 0.28D, 0.28D, 0.04D);
-            world.playSound(null, user.getBlockPos(), SoundEvents.ENTITY_GENERIC_EXPLODE,
+            world.playSound(null, user.getBlockPos(), SoundEvents.ENTITY_GENERIC_EXPLODE.value(),
                     SoundCategory.PLAYERS, 0.7F, 1.7F);
             if (!user.getAbilities().creativeMode) stack.decrement(1);
             user.getItemCooldownManager().set(this, 24);
