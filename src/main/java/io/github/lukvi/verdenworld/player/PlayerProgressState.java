@@ -5,6 +5,7 @@ import io.github.lukvi.verdenworld.core.ExplorationProgress;
 import io.github.lukvi.verdenworld.core.SkillProgress;
 import io.github.lukvi.verdenworld.core.WorldEvent;
 import io.github.lukvi.verdenworld.core.WorldEventCalendar;
+import io.github.lukvi.verdenworld.core.WorldNewsDelivery;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.registry.RegistryWrapper;
@@ -42,6 +43,7 @@ public final class PlayerProgressState extends PersistentState {
     private final Map<UUID, List<String>> equippedAbilities = new HashMap<>();
     private final Map<UUID, Map<String, Long>> abilityCooldowns = new HashMap<>();
     private final List<WorldEvent> worldEvents = new ArrayList<>();
+    private final List<WorldNewsDelivery> worldNews = new ArrayList<>();
     private boolean initialResidentsSpawned;
 
     public static PlayerProgressState get(ServerWorld world) {
@@ -74,6 +76,47 @@ public final class PlayerProgressState extends PersistentState {
                 .thenComparing(WorldEvent::regionId).thenComparing(WorldEvent::id));
         markDirty();
         return true;
+    }
+
+    /** Agenda local inclui notícias que chegaram por uma rota de viagem registrada. */
+    public record RegionalNews(WorldEvent event, String carrier, long arrivalDay) { }
+
+    public List<RegionalNews> regionalNews(String regionId, long currentDay, int limit) {
+        if (limit <= 0) return List.of();
+        String region = regionId == null ? "" : regionId.trim().toLowerCase(java.util.Locale.ROOT);
+        List<RegionalNews> visible = new ArrayList<>();
+        for (WorldEvent event : worldEvents) {
+            if (event.endDayExclusive() <= currentDay) continue;
+            if (event.regionId().equals(region)) {
+                visible.add(new RegionalNews(event, "moradores locais", event.startDay()));
+                continue;
+            }
+            for (WorldNewsDelivery delivery : worldNews) {
+                if (delivery.eventId().equals(event.id()) && delivery.regionId().equals(region)
+                        && delivery.arrivalDay() <= currentDay) {
+                    visible.add(new RegionalNews(event, delivery.carrier(), delivery.arrivalDay()));
+                    break;
+                }
+            }
+        }
+        visible.sort(Comparator.comparingLong((RegionalNews news) -> news.event().startDay())
+                .thenComparing(news -> news.event().id()));
+        return visible.stream().limit(limit).toList();
+    }
+
+    /** Persiste cronogramas de entrega sem duplicar o mesmo aviso na mesma região. */
+    public void addWorldNewsDeliveries(List<WorldNewsDelivery> deliveries) {
+        boolean changed = false;
+        for (WorldNewsDelivery delivery : deliveries) {
+            if (worldNews.size() >= 2048) break;
+            boolean duplicate = worldNews.stream().anyMatch(existing ->
+                    existing.eventId().equals(delivery.eventId()) && existing.regionId().equals(delivery.regionId()));
+            if (!duplicate) {
+                worldNews.add(delivery);
+                changed = true;
+            }
+        }
+        if (changed) markDirty();
     }
 
     public PlayerProgress get(UUID playerId) {
@@ -269,6 +312,20 @@ public final class PlayerProgressState extends PersistentState {
         }
         state.worldEvents.sort(Comparator.comparingLong(WorldEvent::startDay)
                 .thenComparing(WorldEvent::regionId).thenComparing(WorldEvent::id));
+        NbtList savedNews = nbt.getList("world_news", 10);
+        for (int i = 0; i < savedNews.size() && state.worldNews.size() < 2048; i++) {
+            NbtCompound savedDelivery = savedNews.getCompound(i);
+            try {
+                WorldNewsDelivery delivery = new WorldNewsDelivery(savedDelivery.getString("event_id"),
+                        savedDelivery.getString("region"), savedDelivery.getLong("arrival_day"),
+                        savedDelivery.getString("carrier"));
+                if (state.worldNews.stream().noneMatch(existing ->
+                        existing.eventId().equals(delivery.eventId()) && existing.regionId().equals(delivery.regionId())))
+                    state.worldNews.add(delivery);
+            } catch (IllegalArgumentException ignored) {
+                // Uma rota corrompida não impede carregar o restante do calendário.
+            }
+        }
         NbtCompound savedPlayers = nbt.getCompound("players");
         for (String playerKey : savedPlayers.getKeys()) {
             try {
@@ -412,6 +469,16 @@ public final class PlayerProgressState extends PersistentState {
             savedWorldEvents.add(savedEvent);
         }
         nbt.put("world_events", savedWorldEvents);
+        NbtList savedNews = new NbtList();
+        for (WorldNewsDelivery delivery : worldNews) {
+            NbtCompound savedDelivery = new NbtCompound();
+            savedDelivery.putString("event_id", delivery.eventId());
+            savedDelivery.putString("region", delivery.regionId());
+            savedDelivery.putLong("arrival_day", delivery.arrivalDay());
+            savedDelivery.putString("carrier", delivery.carrier());
+            savedNews.add(savedDelivery);
+        }
+        nbt.put("world_news", savedNews);
         NbtCompound savedPlayers = new NbtCompound();
         players.forEach((playerId, progress) -> {
             NbtCompound savedSkills = new NbtCompound();
