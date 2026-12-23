@@ -123,3 +123,6 @@ Os quatro itens ficam disponíveis no grupo criativo, sem receitas ou distribui�
 
 - **Lamparina de pó de fada:** bloco luminoso colocável inspirado na lamparina da oficina secreta de Dan. É uma adaptação de construção; não consome pó de fada nem presume uma receita descrita no livro.
 - **Cristal luminoso de âmbar:** bloco decorativo com luz própria para representar os cristais/veios luminosos da mina subterrânea. Disponível para construção, sem geração automática em uma mina ainda não posicionada no mapa.
+
+
+A lamparina de pó de fada também recebeu uma receita de fabricação de gameplay (pó de fada, pepitas de ferro e tocha). Essa receita é uma conveniência de jogo, não uma receita atribuída aos livros.
