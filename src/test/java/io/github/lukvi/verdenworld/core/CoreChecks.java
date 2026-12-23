@@ -62,6 +62,48 @@ public class CoreChecks {
         catch (NullPointerException expected) { nullSegmentRejected = true; }
         check(nullSegmentRejected, "agenda rejeita segmento nulo explicitamente");
 
+        // 0c. catálogo de habitantes: cadastro explícito, identidade única e consultas por localidade.
+        InhabitantProfile profileA = new InhabitantProfile(
+                "habitante_teste_a", "Pessoa de Teste", "flerin", "flerin_oficina", routine);
+        InhabitantProfile profileB = new InhabitantProfile(
+                "habitante_teste_b", "Outra Pessoa", "flerin", null, DailyRoutine.empty());
+        PopulationDirectory emptyPopulation = PopulationDirectory.empty();
+        PopulationDirectory population = emptyPopulation.with(profileA).with(profileB);
+        check(emptyPopulation.isEmpty(), "catálogo original permanece vazio após cadastro imutável");
+        check(population.size() == 2, "catálogo mantém perfis cadastrados");
+        check(population.find("habitante_teste_a").orElse(null) == profileA, "consulta de perfil por ID");
+        check(population.residentsOf("flerin").size() == 2, "consulta de residentes por localidade");
+        check(population.workersAt("flerin_oficina").size() == 1, "consulta de trabalhadores por local de trabalho");
+        check(population.residentsOf("localidade_inexistente").isEmpty(), "localidade sem moradores retorna lista vazia");
+        boolean duplicateIdRejected = false;
+        try { population.with(profileA); }
+        catch (IllegalArgumentException expected) { duplicateIdRejected = true; }
+        check(duplicateIdRejected, "catálogo rejeita ID de habitante duplicado");
+        boolean duplicateBatchRejected = false;
+        try { PopulationDirectory.of(java.util.List.of(profileA, profileA)); }
+        catch (IllegalArgumentException expected) { duplicateBatchRejected = true; }
+        check(duplicateBatchRejected, "carga inicial rejeita IDs duplicados");
+        boolean unknownReplacementRejected = false;
+        try { emptyPopulation.replacing(profileA); }
+        catch (IllegalArgumentException expected) { unknownReplacementRejected = true; }
+        check(unknownReplacementRejected, "substituição exige habitante previamente cadastrado");
+        PopulationDirectory changedProfile = population.replacing(new InhabitantProfile(
+                "habitante_teste_a", "Nome Atualizado", "flerin", "flerin_oficina", routine));
+        check("Pessoa de Teste".equals(population.find("habitante_teste_a").orElseThrow().displayName()),
+                "substituição não altera versão anterior do catálogo");
+        check("Nome Atualizado".equals(changedProfile.find("habitante_teste_a").orElseThrow().displayName()),
+                "substituição atualiza versão nova do catálogo");
+        check(changedProfile.without("habitante_teste_b").size() == 1, "remoção cria catálogo sem o perfil");
+        check(population.without("nao_existe") == population, "remover ID ausente não altera catálogo");
+        boolean invalidNameRejected = false;
+        try { new InhabitantProfile("id_valido", "   ", null, null, DailyRoutine.empty()); }
+        catch (IllegalArgumentException expected) { invalidNameRejected = true; }
+        check(invalidNameRejected, "perfil rejeita nome de exibição vazio");
+        boolean invalidLocationIdRejected = false;
+        try { new InhabitantProfile("id_valido", "Nome", "Flerin com espaço", null, DailyRoutine.empty()); }
+        catch (IllegalArgumentException expected) { invalidLocationIdRejected = true; }
+        check(invalidLocationIdRejected, "perfil rejeita ID de localidade inválido");
+
         // 1. determinismo (duas instâncias, mesmas colunas) e limites verticais
         java.util.Random r = new java.util.Random(42);
         double ext = 250000;
