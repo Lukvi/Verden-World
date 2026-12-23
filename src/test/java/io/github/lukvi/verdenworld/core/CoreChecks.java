@@ -185,6 +185,30 @@ public class CoreChecks {
                         && c.surface + 1 == Integer.parseInt(q[1]), "pétala fora da superfície seca de Gron");
             }
         }
+        // 9d. vegetação aquática: mesma distribuição entre janelas e somente sob água.
+        {
+            Location okse = t.byId.get("okse");
+            int x0 = okse.x - 128, z0 = okse.z - 128;
+            java.util.Map<String, String> whole = new java.util.TreeMap<>(), split = new java.util.TreeMap<>();
+            WaterCover.render(t, x0, z0, x0 + 255, z0 + 255, null,
+                    (x, y, z, id) -> whole.put(x + "," + y + "," + z, id));
+            WaterCover.render(t, x0, z0, x0 + 127, z0 + 255, null,
+                    (x, y, z, id) -> split.put(x + "," + y + "," + z, id));
+            WaterCover.render(t, x0 + 128, z0, x0 + 255, z0 + 255, null,
+                    (x, y, z, id) -> split.put(x + "," + y + "," + z, id));
+            check(whole.equals(split), "vegetação aquática difere entre janelas");
+            for (java.util.Map.Entry<String, String> e : whole.entrySet()) {
+                String[] q = e.getKey().split(",");
+                t.sample(Integer.parseInt(q[0]), Integer.parseInt(q[2]), c);
+                int y = Integer.parseInt(q[1]);
+                if ("minecraft:seagrass".equals(e.getValue()))
+                    check(c.hasWater() && y == c.surface + 1 && c.water > y, "seagrass fora do leito submerso");
+                if ("minecraft:kelp".equals(e.getValue()))
+                    check(c.sea && c.water - c.surface > 9 && y > c.surface && y < c.water, "kelp fora de água marinha profunda");
+                if ("minecraft:lily_pad".equals(e.getValue()))
+                    check(c.hasWater() && y == c.water + 1, "nenúfar fora da superfície da água");
+            }
+        }
         // 7. desempenho: 16 chunks inteiros
         long t0 = System.nanoTime(); for (int cx = 0; cx < 4; cx++) for (int cz = 0; cz < 4; cz++) for (int x = 0; x < 16; x++) for (int z = 0; z < 16; z++) t.sample(cx * 16 + x, cz * 16 + z, c);
         double ms = (System.nanoTime() - t0) / 1e6 / 16; System.out.printf("~%.2f ms por chunk (amostragem de 256 colunas)%n", ms);
