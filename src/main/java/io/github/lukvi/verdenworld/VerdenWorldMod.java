@@ -5,6 +5,7 @@ import io.github.lukvi.verdenworld.compat.CompanionModService;
 import io.github.lukvi.verdenworld.core.Location;
 import io.github.lukvi.verdenworld.core.RpgCanon;
 import io.github.lukvi.verdenworld.core.VerdenTerrain;
+import io.github.lukvi.verdenworld.event.ExplorationService;
 import io.github.lukvi.verdenworld.event.CommunityRequestService;
 import io.github.lukvi.verdenworld.event.CharacterSheetService;
 import io.github.lukvi.verdenworld.event.AbilityService;
@@ -242,6 +243,7 @@ public class VerdenWorldMod implements ModInitializer {
         PayloadTypeRegistry.playC2S().register(WorldEventCreatePayload.ID, WorldEventCreatePayload.CODEC);
         PayloadTypeRegistry.playC2S().register(MarketTradePayload.ID, MarketTradePayload.CODEC);
         CommunityRequestService.register();
+        ExplorationService.register();
         CharacterSheetService.register();
         AbilityService.register();
         ResidentRoutineService.register();
