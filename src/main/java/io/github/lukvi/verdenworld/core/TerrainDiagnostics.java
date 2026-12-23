@@ -126,7 +126,7 @@ public final class TerrainDiagnostics {
     }
 
     private static void writeMap(VerdenTerrain terrain, List<Finding> findings, Path file) throws IOException {
-        final int width = 640, height = 480;
+        final int width = 400, height = 300;
         double minX = -terrain.pixelX(0) * terrain.bpp, minZ = -terrain.pixelY(0) * terrain.bpp;
         double maxX = (terrain.width - terrain.pixelX(0)) * terrain.bpp;
         double maxZ = (terrain.height - terrain.pixelY(0)) * terrain.bpp;
