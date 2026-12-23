@@ -210,7 +210,7 @@ public final class CharacterSheetScreen extends Screen {
         int x = (int) mouseX - left;
         if (x < 0 || x > WIDTH || y < 0 || y > HEIGHT) return super.mouseClicked(mouseX, mouseY, button);
         if (y >= 68 && y <= 91) {
-            if (x >= WIDTH - 82) raceDetails = !raceDetails;
+            if (x >= WIDTH - 64 && x <= WIDTH - 42) raceDetails = !raceDetails;
             else raceIndex = Math.floorMod(raceIndex + (x < 128 ? -1 : 1), races.size());
             return true;
         }
