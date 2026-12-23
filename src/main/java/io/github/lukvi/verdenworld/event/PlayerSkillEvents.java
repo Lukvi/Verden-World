@@ -41,8 +41,14 @@ public final class PlayerSkillEvents {
                     && animal.getBreedingAge() <= 0
                     && !animal.isInLove()
                     && animal.isBreedingItem(player.getStackInHand(hand))) {
-                // Só reconhece uma alimentação válida; a interação vanilla continua normalmente.
-                award(serverWorld, serverPlayer, PlayerProgress.Skill.ANIMAL_CARE, 3);
+                // Cada animal pode render XP de cuidado uma vez por jogador, por dia de Verden.
+                String careKey = "animal-care:" + animal.getUuid();
+                if (!saved.isAbilityOnCooldown(player.getUuid(), careKey, serverWorld.getTime())) {
+                    award(serverWorld, serverPlayer, PlayerProgress.Skill.ANIMAL_CARE, 3);
+                    long day = VerdenCalendar.atWorldTicks(serverWorld.getTime()).dayOfWorld();
+                    saved.setAbilityCooldown(player.getUuid(), careKey,
+                            day * VerdenCalendar.TICKS_PER_DAY);
+                }
             } else if (entity instanceof VillagerEntity villager) {
                 long day = VerdenCalendar.atWorldTicks(serverWorld.getTime()).dayOfWorld();
                 PlayerProgressState.VillagerBond previous =
