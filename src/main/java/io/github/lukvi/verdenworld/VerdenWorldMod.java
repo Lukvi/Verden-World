@@ -180,7 +180,7 @@ public class VerdenWorldMod implements ModInitializer {
             .build("verden_world:cargo_cart");
     public static final EntityType<VerdenLycanthropeEntity> LYCANTHROPE = EntityType.Builder
             .create(VerdenLycanthropeEntity::new, SpawnGroup.MONSTER)
-            .dimensions(0.9F, 1.3F).maxTrackingRange(48).trackingTickInterval(2)
+            .dimensions(1.15F, 2.25F).maxTrackingRange(48).trackingTickInterval(2)
             .build("verden_world:lycanthrope");
     public static final EntityType<LysCinematicEntity> LYS_CINEMATIC = EntityType.Builder
             .create(LysCinematicEntity::new, SpawnGroup.MISC)
