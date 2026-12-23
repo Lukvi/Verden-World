@@ -273,3 +273,7 @@ Esta entrega complementa, sem substituir, os sistemas já existentes de habitant
 ## Exploração registrada e progressão
 
 A exploração agora é registrada automaticamente no servidor enquanto o jogador percorre o mundo gerado por Verden. Cada célula de 64×64 blocos só é contabilizada na primeira visita daquele jogador; a descoberta concede 3 XP de Exploração e atualiza o contador persistente exibido no painel. O sistema ignora espectadores e não registra dimensões externas ou mundos que não usem o gerador de Verden. Tamanho da célula e recompensa são adaptações de gameplay.
+
+## Progressão por atividades cotidianas
+
+Ações comuns agora alimentam as habilidades correspondentes: quebrar troncos concede XP de Silvicultura, minerar blocos da categoria de mineração com picareta concede XP de Mineração e colher culturas maduras concede XP de Agricultura. Os ganhos são aplicados pelo servidor somente após a quebra válida do bloco. Os valores (1 XP por tronco/bloco minerável e 2 XP por cultura madura) são adaptações de gameplay; não representam regras dos livros.
