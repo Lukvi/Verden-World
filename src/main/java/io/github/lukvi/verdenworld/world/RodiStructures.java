@@ -39,10 +39,10 @@ public final class RodiStructures {
             int z=z0+(vertical?i*(z1>z0?1:-1):0)+(vertical?0:w);
             if(x<minX||x>maxX||z<minZ||z>maxZ) continue;
             Column c=t.sample(x,z); if(c.sea) continue;
-            int bed=c.surface-2, water=c.surface;
+            int bed=c.surface-2;
             put(out,x,bed,z,"minecraft:mud_bricks",minX,minZ,maxX,maxZ);
-            put(out,x,bed+1,z,"minecraft:water",minX,minZ,maxX,maxZ);
-            put(out,x,bed+2,z,"minecraft:water",minX,minZ,maxX,maxZ);
+            put(out,x,c.surface-1,z,"minecraft:water",minX,minZ,maxX,maxZ);
+            put(out,x,c.surface,z,"minecraft:water",minX,minZ,maxX,maxZ);
             if(Math.abs(w)==2) put(out,x,bed+1,z,"minecraft:mossy_stone_bricks",minX,minZ,maxX,maxZ);
         }
     }
