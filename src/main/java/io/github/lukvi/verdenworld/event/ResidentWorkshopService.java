@@ -1,6 +1,7 @@
 package io.github.lukvi.verdenworld.event;
 
 import io.github.lukvi.verdenworld.core.WorkshopProductionPolicy;
+import io.github.lukvi.verdenworld.core.WorkshopStoragePolicy;
 import io.github.lukvi.verdenworld.entity.VerdenResidentEntity;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
@@ -104,8 +105,8 @@ public final class ResidentWorkshopService {
                 if (!state.isOf(Blocks.CHEST) && !state.isOf(Blocks.BARREL)) continue;
                 BlockEntity blockEntity = world.getBlockEntity(cursor);
                 if (!(blockEntity instanceof Inventory inventory)
-                        || !hasItems(inventory, input, inputCount)
-                        || !canFit(inventory, output, outputCount)) continue;
+                        || !WorkshopStoragePolicy.canProduce(availableCount(inventory, input),
+                        freeCapacity(inventory, output), inputCount, outputCount)) continue;
                 double distance = cursor.getSquaredDistance(station);
                 if (distance < bestDistance) {
                     bestDistance = distance;
@@ -127,24 +128,23 @@ public final class ResidentWorkshopService {
         };
     }
 
-    private static boolean hasItems(Inventory inventory, Item item, int amount) {
+    private static int availableCount(Inventory inventory, Item item) {
         int available = 0;
         for (int slot = 0; slot < inventory.size(); slot++) {
             ItemStack stack = inventory.getStack(slot);
             if (stack.isOf(item)) available += stack.getCount();
         }
-        return available >= amount;
+        return available;
     }
 
-    private static boolean canFit(Inventory inventory, Item item, int amount) {
+    private static int freeCapacity(Inventory inventory, Item item) {
         int capacity = 0;
         for (int slot = 0; slot < inventory.size(); slot++) {
             ItemStack stack = inventory.getStack(slot);
             if (stack.isEmpty()) capacity += item.getMaxCount();
             else if (stack.isOf(item)) capacity += stack.getMaxCount() - stack.getCount();
-            if (capacity >= amount) return true;
         }
-        return false;
+        return capacity;
     }
 
     private static void removeItems(Inventory inventory, Item item, int amount) {
