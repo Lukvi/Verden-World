@@ -3,6 +3,7 @@ package io.github.lukvi.verdenworld.player;
 import io.github.lukvi.verdenworld.core.PlayerProgress;
 import io.github.lukvi.verdenworld.core.ExplorationProgress;
 import io.github.lukvi.verdenworld.core.RegionalReputationPolicy;
+import io.github.lukvi.verdenworld.core.MarketStockPolicy;
 import io.github.lukvi.verdenworld.core.SkillProgress;
 import io.github.lukvi.verdenworld.core.WorldEvent;
 import io.github.lukvi.verdenworld.core.WorldEventCalendar;
@@ -150,13 +151,14 @@ public final class PlayerProgressState extends PersistentState {
 
     /** Estoque real do mercado por região e dia; cada virada de dia inicia uma nova cotação. */
     public int marketStock(String region, String itemId, long day, int initialStock) {
-        return marketStocks.getOrDefault(marketStockKey(region, itemId, day), Math.max(0, initialStock));
+        return marketStocks.getOrDefault(marketStockKey(region, itemId, day),
+                MarketStockPolicy.initial(initialStock));
     }
 
     public int adjustMarketStock(String region, String itemId, long day, int initialStock, int delta) {
         String key = marketStockKey(region, itemId, day);
-        int updated = Math.max(0, Math.min(100000,
-                marketStocks.getOrDefault(key, Math.max(0, initialStock)) + delta));
+        int updated = MarketStockPolicy.adjust(
+                marketStocks.getOrDefault(key, MarketStockPolicy.initial(initialStock)), delta);
         marketStocks.put(key, updated);
         if (marketStocks.size() > 4096) {
             long oldestDay = Math.max(0L, day - 3L);
