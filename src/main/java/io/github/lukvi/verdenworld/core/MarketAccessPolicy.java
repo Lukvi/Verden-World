@@ -9,6 +9,11 @@ import java.util.List;
 public final class MarketAccessPolicy {
     private MarketAccessPolicy() { }
 
+    /** O mercado físico e suas bancas existem no Overworld do mod. */
+    public static boolean isMarketDimension(String dimensionId) {
+        return "minecraft:overworld".equals(dimensionId);
+    }
+
     public static boolean isWithinStall(String locationId, int playerX, int playerZ,
                                         int locationX, int locationZ,
                                         List<MarketVendorCatalog.Stall> stalls, int radius) {
