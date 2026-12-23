@@ -100,8 +100,10 @@ public final class VerdenDashboardScreen extends Screen {
         int line = y + 22;
         for (String[] recipe : recipes) {
             context.drawTextWithShadow(textRenderer, Text.literal(recipe[0]), x, line, 0xFFFFFF);
-            context.drawTextWithShadow(textRenderer, Text.literal(recipe[1]), x + 8, line + 11, 0xAEB8AE);
-            line += 29;
+            line += 13;
+            int ingredientLines = textRenderer.wrapLines(Text.literal(recipe[1]), maxWidth - 8).size();
+            drawWrapped(context, recipe[1], x + 8, line, maxWidth - 8, 0xAEB8AE);
+            line += ingredientLines * 11 + 8;
         }
     }
 
