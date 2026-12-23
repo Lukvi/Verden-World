@@ -53,7 +53,7 @@ public final class SettlementRoadStructures {
             int ix = location.x + gx * spacing;
             for (int gz = (minZ - location.z) / spacing - 1; gz <= (maxZ - location.z) / spacing + 1; gz++) {
                 int iz = location.z + gz * spacing;
-                long hash = Trees.mix(gx, gz, location.id.hashCode() * 97L);
+                long hash = (gx * 0x9E3779B97F4A7C15L) ^ (gz * 0xC2B2AE3D27D4EB4FL) ^ location.id.hashCode();
                 int sideX = (hash & 1) == 0 ? 1 : -1;
                 int sideZ = (hash & 2) == 0 ? 1 : -1;
                 int x = ix + sideX * (halfWidth + 3), z = iz + sideZ * (halfWidth + 3);
