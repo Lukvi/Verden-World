@@ -725,3 +725,16 @@ helper_end = road.index("private static boolean buildSmallRoadsideCamp", helper_
 helper = road[helper_start:helper_end]
 assert "isChunkLoaded(pos.getX() >> 4, pos.getZ() >> 4)" in helper, "validação deve usar apenas chunks já carregados"
 PY
+
+# NPC nomeado de Villaes também valida a hitbox completa antes do spawn.
+python3 - <<'PY'
+from pathlib import Path
+population = Path("src/main/java/io/github/lukvi/verdenworld/event/ResidentPopulationService.java").read_text(encoding="utf-8")
+start = population.index("private static void spawnNamedResidents")
+end = population.index("static boolean isSafeResidentGround", start)
+named = population[start:end]
+collision = named.index("if (!world.isSpaceEmpty(resident)) continue;")
+spawn = named.index("if (world.spawnEntity(resident))")
+assert collision < spawn, "anfitrião de Villaes deve validar a hitbox antes do spawn"
+assert "if (!isSafeResidentGround(world, floor)) continue;" in named, "a validação de piso seguro deve ser preservada"
+PY
