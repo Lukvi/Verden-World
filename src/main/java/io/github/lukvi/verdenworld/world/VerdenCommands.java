@@ -7,6 +7,10 @@ import io.github.lukvi.verdenworld.core.Column;
 import io.github.lukvi.verdenworld.core.Location;
 import io.github.lukvi.verdenworld.core.VerdenTerrain;
 import io.github.lukvi.verdenworld.core.VerdenCalendar;
+import io.github.lukvi.verdenworld.core.PlayerProgress;
+import io.github.lukvi.verdenworld.core.SkillProgress;
+import io.github.lukvi.verdenworld.player.PlayerProgressState;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.command.CommandSource;
 import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.command.ServerCommandSource;
@@ -30,7 +34,8 @@ public final class VerdenCommands {
                                 .suggests((ctx, b) -> CommandSource.suggestMatching(VerdenWorldMod.terrain().byId.keySet(), b))
                                 .executes(ctx -> info(ctx.getSource(), StringArgumentType.getString(ctx, "local")))))
                 .then(CommandManager.literal("where").executes(ctx -> where(ctx.getSource())))
-                .then(CommandManager.literal("calendario").executes(ctx -> calendar(ctx.getSource()))));
+                .then(CommandManager.literal("calendario").executes(ctx -> calendar(ctx.getSource())))
+                .then(CommandManager.literal("habilidades").executes(ctx -> skills(ctx.getSource()))));
     }
 
     private static int tp(ServerCommandSource src, String id) {
@@ -78,6 +83,41 @@ public final class VerdenCommands {
                 + "Use /verden tp " + l.id + " para viajar até lá.";
         src.sendFeedback(() -> Text.literal(message), false);
         return 1;
+    }
+
+
+    private static int skills(ServerCommandSource src) throws CommandSyntaxException {
+        ServerPlayerEntity player = src.getPlayerOrThrow();
+        PlayerProgress progress = PlayerProgressState.get(src.getWorld()).get(player.getUuid());
+        StringBuilder message = new StringBuilder("Habilidades do personagem\\n");
+        for (PlayerProgress.Skill skill : PlayerProgress.Skill.values()) {
+            SkillProgress value = progress.skill(skill);
+            message.append(skillName(skill)).append(" — nível ").append(value.level());
+            if (value.isMaxLevel()) {
+                message.append(" (máximo)");
+            } else {
+                message.append(" — ").append(value.experienceIntoLevel())
+                        .append("/").append(value.experienceToNextLevel()).append(" XP");
+            }
+            message.append('\\n');
+        }
+        src.sendFeedback(() -> Text.literal(message.toString()), false);
+        return progress.developedSkills();
+    }
+
+    private static String skillName(PlayerProgress.Skill skill) {
+        return switch (skill) {
+            case FARMING -> "Agricultura";
+            case FORAGING -> "Coleta";
+            case FISHING -> "Pesca";
+            case COOKING -> "Culinária";
+            case CRAFTING -> "Artesanato";
+            case MINING -> "Mineração";
+            case WOODCUTTING -> "Silvicultura";
+            case ANIMAL_CARE -> "Cuidado de animais";
+            case EXPLORATION -> "Exploração";
+            case SOCIAL -> "Socialização";
+        };
     }
 
     private static int calendar(ServerCommandSource src) {
