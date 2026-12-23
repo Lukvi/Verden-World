@@ -3,6 +3,7 @@ package io.github.lukvi.verdenworld.event;
 import io.github.lukvi.verdenworld.VerdenWorldMod;
 import io.github.lukvi.verdenworld.core.RpgCanon;
 import io.github.lukvi.verdenworld.network.VerdenAbilityPayload;
+import io.github.lukvi.verdenworld.network.VerdenAuraPayload;
 import io.github.lukvi.verdenworld.player.PlayerProgressState;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -40,7 +41,10 @@ public final class AbilityService {
         ServerTickEvents.END_WORLD_TICK.register(world -> {
             if (world.getRegistryKey() != net.minecraft.world.World.OVERWORLD) return;
             for (ServerPlayerEntity player : world.getPlayers()) {
-                PlayerProgressState.get(world).regenerateAura(player.getUuid(), world.getTime());
+                PlayerProgressState state = PlayerProgressState.get(world);
+                state.regenerateAura(player.getUuid(), world.getTime());
+                if (world.getTime() % 10L == 0L)
+                    ServerPlayNetworking.send(player, new VerdenAuraPayload(state.aura(player.getUuid()), state.maxAura()));
             }
         });
         ServerPlayNetworking.registerGlobalReceiver(VerdenAbilityPayload.ID, (payload, context) ->
