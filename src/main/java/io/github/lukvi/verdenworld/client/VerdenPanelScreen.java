@@ -18,9 +18,9 @@ public final class VerdenPanelScreen extends Screen {
     private static final String[] REQUEST_IDS = {"bakery_bread", "flerin_harvest", "village_firewood"};
     private static final String[] REQUEST_TITLES = {"Pães para a estalagem", "Colheita para Flerin", "Lenha para as casas"};
     private static final String[] REQUEST_DETAILS = {
-            "Entregue 8 pães  ·  Recompensa: 6 esmeraldas + 35 XP culinária",
-            "Entregue 16 trigos  ·  Recompensa: 5 esmeraldas + 30 XP agricultura",
-            "Entregue 12 toras de carvalho  ·  Recompensa: 5 esmeraldas + 30 XP silvicultura"
+            "8 pães  ·  6 esmeraldas + 35 XP culinária",
+            "16 trigos  ·  5 esmeraldas + 30 XP agricultura",
+            "12 toras  ·  5 esmeraldas + 30 XP silvicultura"
     };
     private final String playerName;
     private final long month;
