@@ -195,6 +195,33 @@ public final class JordStructures {
             for (int x : new int[]{sx - 5, sx + 5}) for (int z : new int[]{cz - 4, cz + 4})
                 for (int y = 1; y <= 4; y++)
                     put(out, x, base + y, z, "minecraft:dark_oak_fence", minX, minZ, maxX, maxZ);
+
+            // Bancas recebem mobiliário e utensílios distintos; são pontos de
+            // comércio cenográficos e interativos, sem fixar mercadorias canônicas.
+            switch (i) {
+                case -2 -> {
+                    put(out, sx - 2, base + 2, cz, "minecraft:barrel", minX, minZ, maxX, maxZ);
+                    put(out, sx + 2, base + 2, cz, "minecraft:composter", minX, minZ, maxX, maxZ);
+                    put(out, sx, base + 2, cz - 2, "minecraft:hay_block", minX, minZ, maxX, maxZ);
+                }
+                case -1 -> {
+                    put(out, sx - 2, base + 2, cz, "minecraft:smoker", minX, minZ, maxX, maxZ);
+                    put(out, sx + 2, base + 2, cz, "minecraft:barrel", minX, minZ, maxX, maxZ);
+                }
+                case 0 -> {
+                    put(out, sx - 2, base + 2, cz, "minecraft:cartography_table", minX, minZ, maxX, maxZ);
+                    put(out, sx + 2, base + 2, cz, "minecraft:bookshelf", minX, minZ, maxX, maxZ);
+                }
+                case 1 -> {
+                    put(out, sx - 2, base + 2, cz, "minecraft:loom", minX, minZ, maxX, maxZ);
+                    put(out, sx + 2, base + 2, cz, "minecraft:barrel", minX, minZ, maxX, maxZ);
+                }
+                default -> {
+                    put(out, sx - 2, base + 2, cz, "minecraft:fletching_table", minX, minZ, maxX, maxZ);
+                    put(out, sx + 2, base + 2, cz, "minecraft:barrel", minX, minZ, maxX, maxZ);
+                }
+            }
+            put(out, sx, base + 6, cz, "minecraft:lantern", minX, minZ, maxX, maxZ);
         }
     }
 
