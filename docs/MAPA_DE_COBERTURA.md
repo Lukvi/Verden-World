@@ -15,7 +15,7 @@ Atualizado em 2026-12-23. Este documento mede a amplitude do mod, não a qualida
 | Área | Cobertura atual | Estado | Principal lacuna |
 |---|---|---|---|
 | Geografia e mundo | Terreno determinístico, biomas, rios, lagos e 58 localidades | Base presente; validação pendente | Inspeção visual, transições, escala e correções cartográficas |
-| Habitantes e relações | Moradores nomeados e genéricos, viajantes, conversas, afinidade, ajuda e atenção social | Parcial | Vida autônoma mais ampla, atividades variadas e persistência/simulação distante |
+| Habitantes e relações | Moradores nomeados e genéricos, viajantes, conversas, afinidade, ajuda, rotinas e gestos visíveis de trabalho/convívio | Parcial | Atividades variadas ligadas a objetos, persistência/simulação distante |
 | Natureza e ecossistemas | Vegetação por bioma, fauna vanilla regional limitada e pequenos grupos ocasionais de espécies passivas | Parcial | Comportamentos animais mais variados, interação com o ambiente e conferência da fauna canônica |
 | Construções e localidades | Composições iniciais de várias cidades e vilas, além de alguns espaços públicos | Parcial; validação pendente | Interiores funcionais, serviços e inspeção visual de cada localidade |
 | Exploração e viagens | Atlas, bússola, viajantes, acampamento e placa direcional editável | Parcial | Estradas reconhecíveis/conectadas, distribuição automática de placas, transporte e circulação física entre regiões |
@@ -40,9 +40,9 @@ Atualizado em 2026-12-23. Este documento mede a amplitude do mod, não a qualida
 
 **Já existe:** Amália, Tomás e Ivo como perfis originais de gameplay; população genérica gradual; conversas contextuais; afinidade; marcos de diálogo; ajuda com pão; atenção social entre habitantes; viajantes genéricos; rotinas iniciais em Flerin.
 
-**Falta:** mais variedade de ações observáveis, interação com objetos/estabelecimentos, simulação simplificada fora de alcance e integração consistente com moradia e trabalho. Os perfis originais não devem ser confundidos com personagens dos livros.
+**Já foi acrescentado:** ao chegar ao destino previsto na agenda, um morador em atividade de trabalho pode executar um gesto de mão; em período social, pode voltar a atenção para outro habitante próximo. Isso comunica visualmente a atividade sem conceder itens, inventário, profissão nova ou conhecimento. Eventos de clima levam os moradores para casa; eventos comunitários/comerciais direcionam a rotina à praça. Horários, pontos e gestos continuam sendo adaptações de gameplay, não cânone dos livros.\n\n**Falta:** interação real com objetos/estabelecimentos, variedade maior de ações e simulação simplificada fora de alcance. Os perfis originais não devem ser confundidos com personagens dos livros.
 
-**Próxima entrega pequena:** não ampliar agora a árvore de diálogos. Primeiro dar aos habitantes uma atividade cotidiana observável além de caminhar e conversar, sem atribuir profissões ou costumes canônicos sem fonte.
+**Próxima entrega pequena:** acrescentar uma interação cotidiana real com um objeto já presente no mundo, após confirmar a posição e o tipo do objeto, sem atribuir profissões ou costumes canônicos sem fonte.
 
 ### 3. Natureza e ecossistemas — parcial
 
