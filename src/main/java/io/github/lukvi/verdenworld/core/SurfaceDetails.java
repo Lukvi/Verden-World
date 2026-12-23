@@ -7,6 +7,73 @@ public final class SurfaceDetails {
     public static void render(VerdenTerrain t, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
         renderCacti(t, minX, minZ, maxX, maxZ, out);
         renderReeds(t, minX, minZ, maxX, maxZ, out);
+        renderBadlandsButtes(t, minX, minZ, maxX, maxZ, out);
+        renderIceSpikes(t, minX, minZ, maxX, maxZ, out);
+    }
+
+    /** Formações estratificadas de arenito e terracota nas áreas de badlands/mineração. */
+    private static void renderBadlandsButtes(VerdenTerrain t, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
+        int cell = 48, reach = 6;
+        int gx0 = Math.floorDiv(minX - reach, cell), gx1 = Math.floorDiv(maxX + reach, cell);
+        int gz0 = Math.floorDiv(minZ - reach, cell), gz1 = Math.floorDiv(maxZ + reach, cell);
+        Column c = new Column();
+        String[] bands = {"minecraft:red_sandstone", "minecraft:red_terracotta", "minecraft:orange_terracotta",
+                "minecraft:yellow_terracotta", "minecraft:white_terracotta", "minecraft:brown_terracotta"};
+        for (int gx = gx0; gx <= gx1; gx++) for (int gz = gz0; gz <= gz1; gz++) {
+            long h = Trees.mix(gx, gz, 1901);
+            if (((h >>> 20) & 0xFFFF) / 65536.0 > 0.18) continue;
+            int x = gx * cell + (int) ((h >>> 8) & 47), z = gz * cell + (int) ((h >>> 14) & 47);
+            int baseRadius = 2 + (int) ((h >>> 32) & 3), height = 10 + (int) ((h >>> 40) & 15);
+            if (x < minX - baseRadius || x > maxX + baseRadius || z < minZ - baseRadius || z > maxZ + baseRadius) continue;
+            for (int dx = -baseRadius; dx <= baseRadius; dx++) for (int dz = -baseRadius; dz <= baseRadius; dz++) {
+                if (dx * dx + dz * dz > baseRadius * baseRadius + 1) continue;
+                int px = x + dx, pz = z + dz;
+                if (px < minX || px > maxX || pz < minZ || pz > maxZ) continue;
+                t.sample(px, pz, c);
+                if (c.sea || c.hasWater() || c.flat > 0.15 || c.biomeClass != VerdenTerrain.BADLANDS) continue;
+                for (int dy = 0; dy <= height; dy++) {
+                    int radius = dy < height * 0.68 ? baseRadius
+                            : Math.max(1, baseRadius - (int) ((dy - height * 0.68) / (height * 0.32) * (baseRadius - 1)));
+                    if (dx * dx + dz * dz > radius * radius + 1) continue;
+                    String block = dy == height ? "minecraft:cut_red_sandstone" : bands[(dy / 3 + (int) (h & 3)) % bands.length];
+                    put(out, px, c.surface + 1 + dy, pz, block, minX, minZ, maxX, maxZ);
+                }
+            }
+        }
+    }
+
+    /** Torres de gelo esparsas dão identidade própria ao campo glacial de Koold. */
+    private static void renderIceSpikes(VerdenTerrain t, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
+        int cell = 36, reach = 4;
+        int gx0 = Math.floorDiv(minX - reach, cell), gx1 = Math.floorDiv(maxX + reach, cell);
+        int gz0 = Math.floorDiv(minZ - reach, cell), gz1 = Math.floorDiv(maxZ + reach, cell);
+        Column c = new Column();
+        for (int gx = gx0; gx <= gx1; gx++) for (int gz = gz0; gz <= gz1; gz++) {
+            long h = Trees.mix(gx, gz, 2701);
+            if (((h >>> 20) & 0xFFFF) / 65536.0 > 0.20) continue;
+            int x = gx * cell + (int) ((h >>> 8) & 35), z = gz * cell + (int) ((h >>> 14) & 35);
+            int baseRadius = 1 + (int) ((h >>> 32) & 2), height = 13 + (int) ((h >>> 40) & 23);
+            if (x < minX - baseRadius || x > maxX + baseRadius || z < minZ - baseRadius || z > maxZ + baseRadius) continue;
+            for (int dx = -baseRadius; dx <= baseRadius; dx++) for (int dz = -baseRadius; dz <= baseRadius; dz++) {
+                int px = x + dx, pz = z + dz;
+                if (px < minX || px > maxX || pz < minZ || pz > maxZ) continue;
+                t.sample(px, pz, c);
+                if (c.sea || c.hasWater() || c.flat > 0.15 || c.biomeClass != VerdenTerrain.ICE_SPIKES) continue;
+                for (int dy = 0; dy <= height; dy++) {
+                    int radius = Math.max(0, baseRadius - dy / Math.max(1, height / (baseRadius + 1)));
+                    if (dx * dx + dz * dz > radius * radius) continue;
+                    String block = dy == height ? "minecraft:snow_block"
+                            : (dy % 7 == 0 ? "minecraft:blue_ice" : "minecraft:packed_ice");
+                    put(out, px, c.surface + 1 + dy, pz, block, minX, minZ, maxX, maxZ);
+                }
+            }
+        }
+    }
+
+    private static void put(Trees.Sink out, int x, int y, int z, String id,
+                            int minX, int minZ, int maxX, int maxZ) {
+        if (x >= minX && x <= maxX && z >= minZ && z <= maxZ && y < VerdenTerrain.MAX_Y)
+            out.set(x, y, z, id);
     }
 
     /** Cactos espaçados em células de 8 m: evita agrupamentos acidentais e costuras entre chunks. */
