@@ -134,7 +134,7 @@ public final class PortoJordStructures {
         for (int dx = -7; dx <= 7; dx++) for (int dz = -7; dz <= 7; dz++) {
             Column p = t.sample(cx + dx, cz + dz);
             if (!p.sea && !p.hasWater())
-                put(out, cx + dx, p.surface + 1, cz + dz, "minecraft:gravel", minX, minZ, maxX, maxZ);
+                put(out, cx + dx, p.surface, cz + dz, "minecraft:gravel", minX, minZ, maxX, maxZ);
         }
     }
 
@@ -145,7 +145,7 @@ public final class PortoJordStructures {
         int base = c.surface + 1;
         for (int dx = -15; dx <= 15; dx++) for (int dz = -12; dz <= 12; dz++) {
             if (Math.abs(dx) == 15 || Math.abs(dz) == 12)
-                put(out, cx + dx, base, cz + dz, "minecraft:coarse_dirt", minX, minZ, maxX, maxZ);
+                put(out, cx + dx, base - 1, cz + dz, "minecraft:coarse_dirt", minX, minZ, maxX, maxZ);
         }
         int[][] stacks = {{-9,-6},{-3,-6},{5,-6},{10,5},{-8,6},{2,6}};
         for (int i = 0; i < stacks.length; i++) {
