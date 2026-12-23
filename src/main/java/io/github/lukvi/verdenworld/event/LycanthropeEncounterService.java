@@ -80,7 +80,6 @@ public final class LycanthropeEncounterService {
 
             VerdenLycanthropeEntity creature = VerdenWorldMod.LYCANTHROPE.create(world);
             if (creature == null) return;
-            creature.setAngry(true);
             creature.refreshPositionAndAngles(x + 0.5, y, z + 0.5,
                     world.random.nextFloat() * 360.0F, 0.0F);
             if (world.spawnEntity(creature)) {
