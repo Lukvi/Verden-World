@@ -372,6 +372,70 @@ processResources {
                 case 'smoked_trout':
                     rect(g, color(112, 84, 68), 6, 13, 20, 8); rect(g, color(182, 137, 94), 9, 14, 14, 5); rect(g, color(93, 111, 117), 7, 15, 4, 3); rect(g, color(207, 173, 129), 12, 15, 8, 2); rect(g, color(62, 66, 68), 22, 14, 3, 4); break
             }
+
+            // Fifth authored art batch: maps, shields, food, healing and spell folios.
+            switch (key) {
+                case 'calendar':
+                    rect(g, color(92, 62, 43), 6, 5, 20, 22); rect(g, color(219, 202, 157), 8, 7, 16, 18); rect(g, color(151, 65, 49), 9, 10, 14, 3); rect(g, gold, 11, 15, 3, 3); rect(g, color(66, 102, 111), 17, 15, 4, 6); rect(g, color(125, 85, 54), 10, 22, 12, 1); break
+                case 'world_map':
+                    rect(g, color(117, 78, 48), 5, 6, 22, 20); rect(g, color(218, 202, 158), 7, 8, 18, 16); rect(g, color(79, 126, 104), 9, 10, 6, 6); rect(g, color(72, 112, 140), 16, 14, 7, 7); rect(g, color(165, 103, 58), 16, 9, 5, 4); rect(g, color(140, 53, 48), 13, 15, 3, 3); break
+                case 'cargo_cart':
+                    rect(g, color(103, 68, 43), 5, 9, 22, 12); rect(g, color(157, 108, 65), 7, 11, 18, 8); rect(g, color(65, 57, 49), 7, 21, 5, 5); rect(g, color(65, 57, 49), 20, 21, 5, 5); rect(g, color(191, 151, 94), 10, 12, 12, 5); break
+                case 'ashen_buckler':
+                    rect(g, color(62, 70, 75), 7, 6, 18, 19); rect(g, color(133, 145, 145), 9, 8, 14, 15); rect(g, color(89, 51, 43), 13, 10, 6, 11); rect(g, color(196, 131, 72), 14, 13, 4, 5); rect(g, gold, 14, 7, 4, 2); break
+                case 'verden_guard_sword':
+                    rect(g, color(185, 197, 199), 14, 3, 4, 18); rect(g, color(229, 234, 225), 15, 5, 2, 13); rect(g, color(130, 48, 43), 10, 19, 12, 3); rect(g, color(105, 70, 46), 14, 22, 4, 6); rect(g, gold, 13, 20, 6, 2); break
+                case 'traveler_dagger':
+                    rect(g, color(175, 190, 192), 14, 6, 4, 14); rect(g, color(220, 228, 220), 15, 8, 2, 10); rect(g, color(108, 71, 45), 13, 20, 6, 5); rect(g, gold, 14, 21, 4, 2); break
+                case 'farmer_stew':
+                    rect(g, color(70, 64, 53), 6, 17, 20, 8); rect(g, color(155, 89, 48), 8, 12, 16, 10); rect(g, color(208, 158, 73), 10, 14, 5, 4); rect(g, color(95, 133, 69), 17, 15, 4, 4); rect(g, hi, 11, 12, 10, 1); break
+                case 'herb_roasted_fish':
+                    rect(g, color(128, 88, 57), 5, 14, 22, 8); rect(g, color(195, 151, 93), 8, 15, 15, 5); rect(g, color(86, 127, 73), 11, 13, 5, 3); rect(g, color(220, 192, 137), 12, 16, 9, 2); break
+                case 'honey_oat_bread':
+                    rect(g, color(126, 75, 42), 6, 12, 20, 12); rect(g, color(205, 153, 82), 8, 10, 16, 12); rect(g, color(239, 197, 116), 10, 12, 12, 7); rect(g, color(153, 109, 60), 12, 14, 2, 2); rect(g, color(153, 109, 60), 18, 16, 2, 2); break
+                case 'mushroom_stew':
+                    rect(g, color(70, 63, 55), 6, 17, 20, 8); rect(g, color(135, 88, 54), 8, 12, 16, 10); rect(g, color(222, 205, 169), 10, 13, 6, 4); rect(g, color(152, 118, 87), 17, 15, 4, 3); break
+                case 'roasted_roots':
+                    rect(g, color(130, 77, 42), 7, 13, 18, 11); rect(g, color(194, 133, 67), 9, 14, 14, 8); rect(g, color(224, 173, 88), 11, 15, 5, 5); rect(g, color(93, 125, 63), 18, 13, 4, 3); break
+                case 'oat_cookies':
+                    rect(g, color(145, 95, 51), 8, 9, 8, 8); rect(g, color(188, 139, 75), 16, 15, 8, 8); rect(g, color(226, 186, 112), 10, 11, 4, 4); rect(g, color(226, 186, 112), 18, 17, 4, 4); break
+                case 'cheese_toast':
+                    rect(g, color(130, 78, 42), 7, 13, 18, 12); rect(g, color(221, 176, 94), 9, 10, 14, 12); rect(g, color(242, 211, 132), 11, 12, 10, 7); rect(g, color(163, 99, 51), 8, 21, 16, 2); break
+                case 'honeyed_carrots':
+                    rect(g, color(203, 112, 43), 8, 13, 5, 12); rect(g, color(224, 145, 53), 14, 10, 5, 15); rect(g, color(185, 90, 37), 19, 14, 5, 10); rect(g, color(82, 130, 66), 8, 9, 5, 4); rect(g, color(82, 130, 66), 15, 6, 5, 4); break
+                case 'pumpkin_soup':
+                    rect(g, color(75, 65, 52), 6, 17, 20, 8); rect(g, color(202, 111, 42), 8, 12, 16, 10); rect(g, color(241, 168, 69), 10, 14, 12, 5); rect(g, color(92, 130, 67), 16, 11, 4, 2); break
+                case 'dried_berries':
+                    rect(g, color(126, 83, 52), 8, 13, 16, 11); rect(g, color(117, 44, 73), 10, 12, 4, 5); rect(g, color(145, 51, 81), 16, 10, 4, 5); rect(g, color(104, 38, 67), 18, 17, 4, 5); rect(g, gold, 12, 22, 8, 2); break
+                case 'linen_bandage':
+                    rect(g, color(139, 117, 86), 8, 8, 16, 17); rect(g, color(227, 214, 181), 10, 10, 12, 13); rect(g, color(190, 173, 137), 12, 12, 8, 2); rect(g, color(190, 173, 137), 12, 17, 8, 2); break
+                case 'rough_cloth':
+                    rect(g, color(107, 103, 83), 7, 8, 18, 18); rect(g, color(176, 163, 126), 9, 10, 14, 14); rect(g, color(119, 112, 89), 10, 12, 2, 10); rect(g, color(119, 112, 89), 14, 12, 2, 10); rect(g, color(119, 112, 89), 18, 12, 2, 10); break
+                case 'herbal_compress':
+                    rect(g, color(221, 207, 169), 7, 8, 18, 17); rect(g, color(126, 151, 87), 10, 11, 12, 11); rect(g, color(74, 116, 70), 13, 13, 6, 7); rect(g, color(161, 123, 75), 14, 6, 4, 4); break
+                case 'fish_chowder':
+                    rect(g, color(70, 63, 54), 6, 17, 20, 8); rect(g, color(168, 133, 83), 8, 12, 16, 10); rect(g, color(217, 193, 144), 10, 14, 6, 4); rect(g, color(98, 128, 92), 17, 15, 4, 3); break
+                case 'berry_porridge':
+                    rect(g, color(89, 67, 49), 6, 17, 20, 8); rect(g, color(195, 166, 119), 8, 12, 16, 10); rect(g, color(132, 48, 78), 11, 13, 4, 4); rect(g, color(148, 57, 88), 17, 15, 4, 4); break
+                case 'travelers_tea':
+                    rect(g, color(119, 83, 53), 9, 14, 14, 10); rect(g, color(188, 143, 74), 10, 15, 12, 7); rect(g, color(103, 138, 75), 13, 16, 4, 3); rect(g, color(222, 190, 115), 14, 9, 4, 4); break
+                case 'page_light_ray_arcane':
+                case 'page_offensive_nature':
+                case 'page_vital_assault':
+                case 'page_dark_priest_healing':
+                case 'page_bard_banjo_notes':
+                case 'page_bard_flute_notes':
+                case 'page_light_priest_attacks':
+                case 'page_purifying_priest_attacks':
+                    rect(g, color(126, 87, 55), 7, 5, 18, 22); rect(g, color(225, 210, 169), 9, 7, 14, 18); rect(g, gold, 14, 9, 4, 2); rect(g, color(95, 104, 142), 12, 13, 8, 8); rect(g, color(196, 185, 220), 14, 11, 4, 12); break
+                case 'casthiel_relic_heart':
+                    rect(g, color(76, 43, 54), 9, 7, 14, 17); rect(g, color(153, 57, 73), 11, 9, 10, 13); rect(g, color(215, 117, 99), 13, 11, 6, 8); rect(g, color(231, 188, 139), 14, 13, 3, 4); break
+                case 'virtuosa_record':
+                case 'lumina_record':
+                    rect(g, color(80, 72, 105), 7, 7, 18, 18); rect(g, color(163, 151, 193), 9, 9, 14, 14); rect(g, color(83, 70, 111), 12, 12, 8, 8); rect(g, gold, 14, 14, 4, 4); break
+                case 'vindheed_manuscript':
+                    rect(g, color(82, 62, 47), 6, 5, 20, 22); rect(g, color(209, 190, 145), 8, 7, 16, 18); rect(g, color(111, 75, 110), 10, 10, 12, 3); rect(g, gold, 14, 15, 4, 5); rect(g, color(116, 82, 53), 10, 23, 12, 1); break
+            }
             g.dispose()
             javax.imageio.ImageIO.write(image, 'png', new File(textures, id + '.png'))
 
@@ -505,6 +569,31 @@ processResources {
                 case 'campfire_kit': cube(elements,[4,5,5],[12,8,11],0); break
                 case 'wild_berry_tart': cube(elements,[4,7,5],[12,10,11],0); break
                 case 'smoked_trout': cube(elements,[4,8,5],[12,11,11],0); break
+            }
+
+
+            // Raised geometry for maps, shields, meals, medical supplies and lore items.
+            switch (key) {
+                case 'calendar': cube(elements,[4,5,5],[12,8,11],0); break
+                case 'world_map': cube(elements,[4,6,5],[12,9,11],0); break
+                case 'cargo_cart': cube(elements,[3,11,5],[13,14,11],0); cube(elements,[4,4,3],[7,7,6],0); cube(elements,[9,4,3],[12,7,6],0); break
+                case 'ashen_buckler': cube(elements,[5,7,5],[11,10,11],0); break
+                case 'verden_guard_sword': cube(elements,[5,18,5],[11,21,11],0); break
+                case 'traveler_dagger': cube(elements,[6,18,5],[10,21,11],0); break
+                case 'farmer_stew': case 'mushroom_stew': case 'pumpkin_soup': case 'fish_chowder': case 'berry_porridge':
+                    cube(elements,[5,7,5],[11,10,11],0); break
+                case 'herb_roasted_fish': case 'smoked_trout': cube(elements,[4,8,5],[12,11,11],0); break
+                case 'honey_oat_bread': case 'roasted_roots': case 'oat_cookies': case 'cheese_toast': case 'dried_berries':
+                case 'honeyed_carrots': case 'wild_berry_tart': cube(elements,[4,7,5],[12,10,11],0); break
+                case 'linen_bandage': case 'rough_cloth': case 'herbal_compress': cube(elements,[4,6,5],[12,9,11],0); break
+                case 'travelers_tea': cube(elements,[6,7,5],[10,10,11],0); break
+                case 'page_light_ray_arcane': case 'page_offensive_nature': case 'page_vital_assault':
+                case 'page_dark_priest_healing': case 'page_bard_banjo_notes': case 'page_bard_flute_notes':
+                case 'page_light_priest_attacks': case 'page_purifying_priest_attacks':
+                    cube(elements,[4,6,5],[12,9,11],0); break
+                case 'casthiel_relic_heart': cube(elements,[5,7,5],[11,10,11],0); break
+                case 'virtuosa_record': case 'lumina_record': cube(elements,[4,6,5],[12,9,11],0); break
+                case 'vindheed_manuscript': cube(elements,[4,5,5],[12,8,11],0); break
             }
 
             def json = [
