@@ -22,5 +22,6 @@
   "item.verden_world.vitality_draining_crown": "Vitality-draining Crown",
   "block.verden_world.wooden_crate": "Wooden crate",
   "item.verden_world.pressure_cylinder": "Dan's Pressure Cylinder",
-  "item.verden_world.explosive_dart": "Dan's Explosive Dart"
+  "item.verden_world.explosive_dart": "Dan's Explosive Dart",
+  "message.verden_world.guard_alert": "The patrol spotted a hostile creature nearby."
 }
