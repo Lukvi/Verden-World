@@ -573,6 +573,8 @@ assert 'resident.startRiding(seat, true)' in compat, "morador deve usar a entida
 assert 'catch (ReflectiveOperationException | RuntimeException | LinkageError exception)' in compat, "incompatibilidade opcional não pode derrubar o jogo"
 assert 'AnotherFurnitureSeatCompat.trySit(this)' in resident, "rotina não tenta sentar"
 assert 'AnotherFurnitureSeatCompat.standUp(this)' in resident, "morador não libera o assento ao sair da rotina"
+stand_up = compat.split("public static void standUp", 1)[1].split("private static void resolveSeatApi", 1)[0]
+assert "seat.discard()" not in stand_up, "limpeza deve deixar o SeatEntity atualizar o sinal analógico do móvel"
 assert 'another_furniture' not in build, "integração não pode exigir API de compilação do mod parceiro"
 PY
 
