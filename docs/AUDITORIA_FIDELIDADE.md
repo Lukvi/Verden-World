@@ -30,7 +30,17 @@ Atualizado em 2026-12-23. Esta auditoria compara o texto de *Verden Af — Prel�
 
 **Adaptação:** planta dos quarteirões, dimensões, posição do palácio, fonte e muralhas. Os portões são uma representação em blocos metálicos, não uma reprodução literal dos relevos de Sne e Natur; esses relevos ainda precisam de arte/escultura própria.
 
-### 3. Montainezz — cidade montanhosa
+### 3. Jord — capital e Castelo do Crepúsculo
+
+**Cânone observado:** capital sombria, mas movimentada; ruas estreitas e sinuosas de paralelepípedos; edifícios altos e compactos de pedra escura; lamparinas a óleo; névoa misturada à fumaça das forjas; mercados e ferrarias; telhados pontiagudos com gárgulas esculpidas; bandeiras gastas; Castelo do Crepúsculo colossal, negro, gótico, com torres pontiagudas e ameias.
+
+**Antes:** havia composição para o Porto de Jord, mas não uma composição própria para a capital de Jord.
+
+**Agora:** `JordStructures` gera ruas sinuosas de pedra, edifícios compactos e altos, telhados inclinados, detalhes de gárgulas, lamparinas, mercado, forjas com chaminés fumegantes, quartel e Castelo do Crepúsculo em pedra negra.
+
+**Adaptação:** planta dos bairros, posição do castelo, mercado, quartel e forjas. A heráldica exata de Jord e a escultura individual das gárgulas ainda precisam de assets próprios.
+
+### 4. Montainezz — cidade montanhosa
 
 **Cânone observado:** cidade no extremo noroeste, entre montanhas imponentes; neblina, ruas de pedra, tendas em torno de pequenos templos, ipês rosas abundantes nas montanhas, druidas e monges em meditação; Casa da Paz no alto das montanhas; Academia de Discípulos do Norte; Salão da Alvorada como enfermaria com iluminação suave de cristal.
 
@@ -40,7 +50,7 @@ Atualizado em 2026-12-23. Esta auditoria compara o texto de *Verden Af — Prel�
 
 **Adaptação:** posição exata dos edifícios, caminhos, tendas e bosques. Cerejeiras são uma substituição visual de gameplay para a espécie de ipê descrita; não significam que a árvore canônica seja uma cerejeira.
 
-### 4. Habitantes iniciais
+### 5. Habitantes iniciais
 
 Amália, Tomás e Ivo são perfis originais criados para dar vida à primeira vila. Não são personagens dos livros. O código agora declara isso explicitamente em `ResidentProfile`; seus diálogos e ocupações devem permanecer conteúdo original opcional, nunca ser apresentados como fatos do cânone.
 
@@ -85,11 +95,10 @@ O mundo deve continuar permitindo personagem livre: nome e aparência definidos 
 
 1. Fazer a arte própria do Mønter com o “M” dourado.
 2. Revisar Flerin distrito por distrito e separar corretamente Câmara de Arenito/Câmara de Areia após confirmação.
-3. Construir Jord capital, não apenas o Porto de Jord, usando o contraste urbano descrito no livro.
-4. Ampliar a cobertura arquitetônica das demais localidades canônicas, começando por Suttbahr, Villaes, Hjam, Rodi e Hyjnottir.
+3. Ampliar a cobertura arquitetônica das demais localidades canônicas, começando por Suttbahr, Villaes, Hjam, Rodi e Hyjnottir.
 5. Revisar rios e posições provisórias contra o mapa cartográfico de referência.
 6. Depois, expandir serviços, NPCs, mercados locais, hospedarias, estábulos, transporte e circulação física de mercadorias.
 
 ## Validação
 
-As novas composições Veroogh e Montainezz têm verificações automatizadas de blocos e compilação. Isso confirma que o código gera os elementos esperados no modelo de mundo; não substitui inspeção visual dentro do Minecraft. Até que o mundo seja aberto e inspecionado, a qualidade visual final deve ser considerada **ainda não validada em jogo**.
+As novas composições Veroogh, Montainezz e Jord têm verificações automatizadas de blocos e compilação. Isso confirma que o código gera os elementos esperados no modelo de mundo; não substitui inspeção visual dentro do Minecraft. Até que o mundo seja aberto e inspecionado, a qualidade visual final deve ser considerada **ainda não validada em jogo**.
