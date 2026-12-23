@@ -208,3 +208,13 @@ Os acampamentos improvisados de viajantes agora abastecem seu barril com pequena
 
 
 Os eventos regionais de viagem agora também têm consequência observável: enquanto estiverem ativos, aumentam a chance de surgir um viajante perto do jogador naquela região. O encontro continua limitado por distância de assentamentos, presença de outros viajantes, chunks carregados e terreno seguro. Isso conecta calendário, exploração e habitantes sem transformar o evento em uma rota canônica ou garantir uma aparição.
+
+## Entrega recente — clima, fauna e ajuda cotidiana
+
+A orientação de ajuda aos habitantes feridos agora informa corretamente todos os alimentos aceitos pela mecânica: pão, carnes e peixes cozidos, batata assada, maçã e cenoura. O aviso aparece a partir do mesmo limite mínimo de ferimento usado pelo serviço de ajuda, evitando oferecer uma instrução incompleta ou fora de hora.
+
+A fauna ambiente agora reduz o surgimento de novos grupos durante chuva e o suspende durante tempestades fortes. Alguns animais de planície e ambientes compatíveis, incluindo cavalos, também podem surgir em pequenos pares. São ajustes de ambientação e distribuição de gameplay, não afirmações sobre comportamento ou fauna canônica.
+
+## Entrega recente — interior funcional do quartel de Jord
+
+O edifício já identificado no código como quartel recebeu armazenamento e bancadas utilizáveis: barris, baú, mesa de ferraria, rebolo, bancada de trabalho e iluminação. A disposição interna é uma adaptação de gameplay para aproveitar a construção existente; não acrescenta hierarquia militar, leis, facção ou informação política ao cânone. Como as demais estruturas, só aparece em chunks gerados depois da instalação/atualização.
