@@ -45,10 +45,10 @@ public final class ExplorationService {
                     world, player, PlayerProgress.Skill.EXPLORATION, LocationDiscoveryPolicy.EXPERIENCE_PER_AREA);
 
             List<String> newLocations = new ArrayList<>();
+            long worldDay = VerdenCalendar.atWorldTicks(world.getTime()).dayOfWorld();
             for (Location location : locations) {
                 if (!LocationDiscoveryPolicy.isWithinDiscoveryRange(
                         location, player.getBlockX(), player.getBlockZ())) continue;
-                long worldDay = VerdenCalendar.atWorldTicks(world.getTime()).dayOfWorld();
                 if (!state.discoverLocation(player.getUuid(), location.id, worldDay)) continue;
                 PlayerSkillEvents.award(world, player,
                         PlayerProgress.Skill.EXPLORATION, LocationDiscoveryPolicy.EXPERIENCE_PER_LOCATION);
