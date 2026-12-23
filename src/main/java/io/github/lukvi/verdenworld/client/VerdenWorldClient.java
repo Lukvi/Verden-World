@@ -6,6 +6,7 @@ import io.github.lukvi.verdenworld.network.VerdenPanelPayload;
 import io.github.lukvi.verdenworld.network.VerdenCharacterSheetPayload;
 import io.github.lukvi.verdenworld.network.VerdenAbilityPayload;
 import io.github.lukvi.verdenworld.network.VerdenAuraPayload;
+import io.github.lukvi.verdenworld.network.VerdenIntroductionPayload;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.text.Text;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -57,6 +58,10 @@ public final class VerdenWorldClient implements ClientModInitializer {
             drawContext.fill(x, y, x + fill, y + 5, 0xFF9B68C9);
             drawContext.drawTextWithShadow(client.textRenderer,
                     Text.literal("Aura " + currentAura + "/" + maximumAura), x + 22, y - 11, 0xFFE6D7F5);
+        });
+        ClientPlayNetworking.registerGlobalReceiver(VerdenIntroductionPayload.ID, (payload, context) -> {
+            if (payload.stage() >= 99) context.client().setScreen(null);
+            else context.client().setScreen(new VerdenIntroductionScreen(payload.stage(), payload.choice()));
         });
         ClientPlayNetworking.registerGlobalReceiver(VerdenCharacterSheetPayload.ID, (payload, context) ->
                 context.client().setScreen(new CharacterSheetScreen(payload.data())));
