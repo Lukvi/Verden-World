@@ -45,12 +45,12 @@ public final class HyjnottirStructures {
         for (int x = Math.max(minX, cx - 165); x <= Math.min(maxX, cx + 165); x++)
             for (int w = -1; w <= 1; w++) {
                 Column c = t.sample(x, cz + w);
-                if (!c.sea && !c.hasWater()) put(out, x, c.surface + 1, cz + w, "minecraft:gravel", minX, minZ, maxX, maxZ);
+                if (!c.sea && !c.hasWater()) put(out, x, c.surface, cz + w, "minecraft:gravel", minX, minZ, maxX, maxZ);
             }
         for (int z = Math.max(minZ, cz - 165); z <= Math.min(maxZ, cz + 165); z++)
             for (int w = -1; w <= 1; w++) {
                 Column c = t.sample(cx + w, z);
-                if (!c.sea && !c.hasWater()) put(out, cx + w, c.surface + 1, z, "minecraft:gravel", minX, minZ, maxX, maxZ);
+                if (!c.sea && !c.hasWater()) put(out, cx + w, c.surface, z, "minecraft:gravel", minX, minZ, maxX, maxZ);
             }
         branch(t,cx,cz,cx-190,cz-125,minX,minZ,maxX,maxZ,out);
         branch(t,cx,cz,cx+190,cz-120,minX,minZ,maxX,maxZ,out);
@@ -63,7 +63,7 @@ public final class HyjnottirStructures {
         for(int i=0;i<=steps;i++) {
             int x=x0+(x1-x0)*i/steps, z=z0+(z1-z0)*i/steps;
             Column c=t.sample(x,z);
-            if(!c.sea&&!c.hasWater()) put(out,x,c.surface+1,z,"minecraft:gravel",minX,minZ,maxX,maxZ);
+            if(!c.sea&&!c.hasWater()) put(out,x,c.surface,z,"minecraft:gravel",minX,minZ,maxX,maxZ);
         }
     }
 
