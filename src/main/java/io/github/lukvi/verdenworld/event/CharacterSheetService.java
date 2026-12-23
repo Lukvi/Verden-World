@@ -51,6 +51,14 @@ public final class CharacterSheetService {
     }
 
     private static void save(ServerPlayerEntity player, VerdenCharacterSheetSubmitPayload payload) {
+        // Limites defensivos antes de consultar o catálogo ou persistir dados enviados pelo cliente.
+        if (payload.race() == null || payload.characterClass() == null || payload.subclass() == null
+                || payload.skills() == null
+                || payload.race().length() > 64 || payload.characterClass().length() > 64
+                || payload.subclass().length() > 96 || payload.skills().length() > 512) {
+            player.sendMessage(Text.literal("A ficha enviada é inválida ou excede os limites permitidos."), false);
+            return;
+        }
         RpgCanon canon = VerdenWorldMod.rpgCanon();
         if (canon.race(payload.race()) == null
                 || canon.characterClass(payload.characterClass()) == null
@@ -60,7 +68,8 @@ public final class CharacterSheetService {
         }
 
         List<String> skills = payload.skills().isBlank() ? List.of()
-                : Arrays.stream(payload.skills().split(",")).distinct().toList();
+                : Arrays.stream(payload.skills().split(","))
+                        .map(String::trim).filter(skill -> !skill.isEmpty()).distinct().toList();
         if (skills.size() > 3 || skills.stream().anyMatch(skill -> !canon.skills().containsKey(skill))) {
             player.sendMessage(Text.literal("Escolha no máximo três perícias profissionais válidas."), false);
             return;
