@@ -1,6 +1,7 @@
 package io.github.lukvi.verdenworld.event;
 
 import io.github.lukvi.verdenworld.VerdenWorldMod;
+import io.github.lukvi.verdenworld.core.DailyRoutine;
 import io.github.lukvi.verdenworld.core.Location;
 import io.github.lukvi.verdenworld.core.MarketVendorCatalog;
 import io.github.lukvi.verdenworld.entity.ResidentProfile;
