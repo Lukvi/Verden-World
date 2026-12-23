@@ -108,6 +108,10 @@ for locale in ("pt_br", "en_us"):
     assert "item.verden_world.pressure_cylinder" in language, f"cilindro sem tradução: {locale}"
     assert "item.verden_world.explosive_dart" in language, f"dardo sem tradução: {locale}"
 
+# Alertas de patrulha precisam de mensagens próprias nos dois idiomas.
+    assert "message.verden_world.guard_alert" in language, f"alerta de patrulha sem tradução: {locale}"
+    assert "message.verden_world.guard_alert_lycanthrope" in language, f"alerta de licantropo sem tradução: {locale}"
+
 mod = json.loads((resources / "fabric.mod.json").read_text(encoding="utf-8"))
 mixins = json.loads((resources / "verden_world.mixins.json").read_text(encoding="utf-8"))
 assert "io.github.lukvi.verdenworld.VerdenProgressionMod" in mod["entrypoints"]["main"]
