@@ -69,7 +69,11 @@ public final class PlayerSkillEvents {
                 Vec3d current = player.getPos();
                 Vec3d previous = LAST_POSITIONS.put(player.getUuid(), current);
                 // Teleportes e comandos de viagem não contam como exploração a pé.
-                if (previous != null && current.squaredDistanceTo(previous) > 128.0 * 128.0) continue;
+                if (previous != null && current.squaredDistanceTo(previous) > 128.0 * 128.0) {
+                    // Marca o destino como conhecido sem conceder XP, evitando recompensa no tick seguinte.
+                    saved.discoverArea(player.getUuid(), player.getBlockX(), player.getBlockZ());
+                    continue;
+                }
 
                 if (saved.discoverArea(player.getUuid(), player.getBlockX(), player.getBlockZ())) {
                     award(world, player, PlayerProgress.Skill.EXPLORATION, 5);
