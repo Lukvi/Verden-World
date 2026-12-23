@@ -52,7 +52,6 @@ public final class MarketVendorService {
     private static void tick(ServerWorld world) {
         if (world.getRegistryKey() != World.OVERWORLD || world.getTime() % 100L != 0L
                 || !(world.getChunkManager().getChunkGenerator() instanceof VerdenChunkGenerator)) return;
-        if (world.getPlayers().isEmpty()) return;
         int minuteOfDay = (int) (Math.floorMod(world.getTimeOfDay(), 24000L)
                 * DailyRoutine.MINUTES_PER_DAY / 24000L);
         boolean marketOpen = MarketVendorCatalog.isOpenAt(minuteOfDay);
@@ -62,11 +61,12 @@ public final class MarketVendorService {
             if (location == null || location.pending) continue;
                 int x = location.x + stall.xOffset();
                 int z = location.z + stall.zOffset();
-                if (world.getPlayers().stream().noneMatch(player -> {
+                boolean playerNearby = world.getPlayers().stream().anyMatch(player -> {
                     double dx = player.getX() - (x + 0.5);
                     double dz = player.getZ() - (z + 0.5);
                     return dx * dx + dz * dz <= 144.0 * 144.0;
-                })) continue;
+                });
+                if (!world.getChunkManager().isChunkLoaded(x >> 4, z >> 4)) continue;
 
                 String stallTag = stall.tag();
                 Box area = new Box(x - 4, world.getBottomY(), z - 4,
@@ -79,6 +79,7 @@ public final class MarketVendorService {
                         existing.discard();
                         continue;
                     }
+                    if (!playerNearby) continue;
                     if (world.getTime() % 20L == 0L) {
                         var customer = world.getPlayers().stream()
                                 .filter(player -> existing.squaredDistanceTo(player) <= 64.0D)
@@ -91,8 +92,8 @@ public final class MarketVendorService {
                 }
 
                 // Bancas fechadas não mantêm comerciantes parados durante a noite.
-                if (!marketOpen) continue;
-                if (!world.getChunkManager().isChunkLoaded(x >> 4, z >> 4)) continue;
+                // A presença de jogador só é necessária para materializar a entidade.
+                if (!marketOpen || !playerNearby) continue;
                 int y = world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z);
                 BlockPos feet = new BlockPos(x, y, z);
                 BlockPos head = feet.up();
