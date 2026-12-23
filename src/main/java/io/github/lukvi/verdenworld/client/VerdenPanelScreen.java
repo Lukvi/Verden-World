@@ -35,6 +35,7 @@ public final class VerdenPanelScreen extends Screen {
     private final int playerZ;
     private final long[] experience = new long[PlayerProgress.Skill.values().length];
     private int completedRequests;
+    private final String[] relationships;
     private Tab activeTab = Tab.HOME;
     private int left;
     private int top;
@@ -64,6 +65,7 @@ public final class VerdenPanelScreen extends Screen {
             catch (NumberFormatException ignored) { experience[i] = 0L; }
         }
         completedRequests = (int) number(fields, 12, 0L);
+        relationships = field(fields, 13, "").isBlank() ? new String[0] : fields[13].split("\\|");
     }
 
     public int currentTabIndex() { return activeTab.ordinal(); }
@@ -172,13 +174,36 @@ public final class VerdenPanelScreen extends Screen {
 
     private void renderPerson(DrawContext context) {
         heading(context, "Pessoa", "Seu personagem e os vínculos que construiu.");
-        context.drawTextWithShadow(textRenderer, Text.literal("Nome: " + playerName), left + 22, top + 112, 0xFFF0E5CE);
+        context.drawTextWithShadow(textRenderer, Text.literal("Nome: " + playerName), left + 22, top + 108, 0xFFF0E5CE);
         context.drawTextWithShadow(textRenderer, Text.literal("Posição: X " + playerX + "  ·  Z " + playerZ),
-                left + 22, top + 132, 0xFFD0C5B1);
+                left + 22, top + 125, 0xFFD0C5B1);
         context.drawTextWithShadow(textRenderer, Text.literal("Moradores conhecidos: " + knownVillagers),
-                left + 22, top + 152, 0xFFD0C5B1);
-        context.drawTextWithShadow(textRenderer, Text.literal("Inventário, propriedades e relações serão reunidos aqui."),
-                left + 22, top + 176, 0xFFBFB39C);
+                left + 22, top + 142, 0xFFD0C5B1);
+        context.drawTextWithShadow(textRenderer, Text.literal("Laços da comunidade"), left + 22, top + 163, 0xFFFFD98E);
+        if (relationships.length == 0) {
+            context.drawTextWithShadow(textRenderer, Text.literal("Ainda não conhece nenhum morador de perto."),
+                    left + 22, top + 180, 0xFFBFB39C);
+            return;
+        }
+        for (int i = 0; i < Math.min(relationships.length, 4); i++) {
+            String[] parts = relationships[i].split("~", 2);
+            String name = parts.length > 0 ? parts[0] : "Morador";
+            int affinity = 1;
+            if (parts.length > 1) {
+                try { affinity = Math.max(1, Integer.parseInt(parts[1])); }
+                catch (NumberFormatException ignored) { affinity = 1; }
+            }
+            context.drawTextWithShadow(textRenderer,
+                    Text.literal(name + "  ·  " + relationshipTier(affinity) + " (" + affinity + ")"),
+                    left + 22, top + 178 + i * 14, 0xFFD0C5B1);
+        }
+    }
+
+    private static String relationshipTier(int affinity) {
+        if (affinity >= 14) return "Confidente";
+        if (affinity >= 7) return "Próximo";
+        if (affinity >= 3) return "Amigo";
+        return "Conhecido";
     }
 
     private void renderRequests(DrawContext context, int mouseX, int mouseY) {
