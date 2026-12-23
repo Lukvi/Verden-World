@@ -170,3 +170,6 @@ Este registro contabiliza entregas funcionais, recursos, integrações e verific
 133. Rotinas que deixam descanso, permanência doméstica ou convivência desmontam tanto de assentos Another Furniture quanto Handcrafted; testes de regressão protegem as duas integrações.
 
 134. Acampamentos de estrada verificam se todos os chunks ocupados pela barraca já estão carregados antes de ler ou alterar blocos, evitando carregamentos laterais ao redor do viajante.
+
+135. Immersive Furniture: verificações agora cobrem assentos ocupados, criação da entidade oficial, montagem do residente e descarte de assentos órfãos quando a montagem falha.
+136. A compatibilidade de assentos permanece opcional em runtime: falhas de reflexão/API são isoladas e não interrompem as rotinas gerais dos habitantes.
