@@ -43,7 +43,7 @@ public final class CanonItems {
     // Preparos do catálogo de receitas de cozinheiro e herborista.
     public static final Item CARNE_ASSADA = food("carne_assada", 6, 0.6f);
     public static final Item PEIXE_GRELHADO = food("peixe_grelhado", 6, 0.6f);
-    public static final Item SOPA_DE_ERBAS = food("sopa_de_erbas", 6, 0.7f);
+    public static final Item SOPA_DE_ERVAS = food("sopa_de_ervas", 6, 0.7f);
     public static final Item PAO_RUSTICO = food("pao_rustico", 5, 0.6f);
     public static final Item CALDO_DE_RAIZ_DOCE = food("caldo_de_raiz_doce", 6, 0.7f);
     public static final Item ENSOPADO_DE_CACA = food("ensopado_de_caca", 8, 0.8f);
@@ -59,7 +59,7 @@ public final class CanonItems {
         ItemGroupEvents.modifyEntriesEvent(ItemGroups.FOOD_AND_DRINK).register(entries -> {
             entries.add(PEIXE_JHOET); entries.add(PEIXE_DELL_AENDER); entries.add(PEIXE_OROKE); entries.add(PEIXE_LEVERKLE);
             entries.add(OKDRE_PIXINIL); entries.add(OKDRE_TURINGUI); entries.add(OKDRE_QUINRONEM); entries.add(PEIXE_WAERALHIQUINTUS);
-            entries.add(CARNE_ASSADA); entries.add(PEIXE_GRELHADO); entries.add(SOPA_DE_ERBAS); entries.add(PAO_RUSTICO);
+            entries.add(CARNE_ASSADA); entries.add(PEIXE_GRELHADO); entries.add(SOPA_DE_ERVAS); entries.add(PAO_RUSTICO);
             entries.add(CALDO_DE_RAIZ_DOCE); entries.add(ENSOPADO_DE_CACA); entries.add(TORTA_DE_PEIXE);
             entries.add(CHA_DE_ERBAS); entries.add(INFUSAO_DE_COGUMELO);
         });
