@@ -360,8 +360,7 @@ public final class ResidentTransportService {
                         && entity.getCommandTags().contains("verden_journey_materialized_vehicle"))
                 .stream().findFirst().orElse(null);
         if (existingVehicle != null) {
-            ensureJourneyPassenger(world, journey, existingVehicle, existingVehicle.getBlockPos());
-            return true;
+            return ensureJourneyPassenger(world, journey, existingVehicle, existingVehicle.getBlockPos());
         }
 
         boolean watercraft = kind == TransportCatalog.Kind.SMALL_SAILBOAT
@@ -384,8 +383,7 @@ public final class ResidentTransportService {
             horse.addCommandTag(ORIGIN_Z_PREFIX + spawn.getZ());
             horse.setCustomName(Text.literal("Montaria em chegada"));
             if (!world.isSpaceEmpty(horse) || !world.spawnEntity(horse)) return false;
-            ensureJourneyPassenger(world, journey, horse, spawn);
-            return true;
+            return ensureJourneyPassenger(world, journey, horse, spawn);
         }
 
         if (watercraft) {
@@ -403,8 +401,7 @@ public final class ResidentTransportService {
                     ? "Navio mercante em chegada" : "Barco à vela em chegada"));
             if (boat instanceof ChestBoatEntity chestBoat) restoreCargo(chestBoat, journey.cargo());
             if (!world.isSpaceEmpty(boat) || !world.spawnEntity(boat)) return false;
-            ensureJourneyPassenger(world, journey, boat, spawn);
-            return true;
+            return ensureJourneyPassenger(world, journey, boat, spawn);
         }
 
         HorseEntity horse = EntityType.HORSE.create(world);
@@ -435,8 +432,7 @@ public final class ResidentTransportService {
             return false;
         }
         cart.attachLeash(horse, true);
-        ensureJourneyPassenger(world, journey, horse, spawn);
-        return true;
+        return ensureJourneyPassenger(world, journey, horse, spawn);
     }
 
     private static void addMaterializedJourneyTags(Entity entity, TransportJourneyState.Journey journey) {
@@ -463,28 +459,33 @@ public final class ResidentTransportService {
         vehicle.markDirty();
     }
 
-    private static void ensureJourneyPassenger(ServerWorld world, TransportJourneyState.Journey journey,
+    private static boolean ensureJourneyPassenger(ServerWorld world, TransportJourneyState.Journey journey,
                                                Entity vehicle, BlockPos position) {
         String profileId = journey.passengerProfileId();
         if (profileId == null || profileId.isBlank()) {
             attachLocalResident(world, vehicle, position);
-            return;
+            return true;
         }
         String journeyTag = "verden_journey_id_" + journey.id();
         Box area = new Box(position).expand(32.0, 12.0, 32.0);
         boolean alreadyPresent = !world.getEntitiesByType(VerdenWorldMod.RESIDENT, area,
                 resident -> resident.isAlive() && resident.getCommandTags().contains(journeyTag)
                         && resident.getCommandTags().contains("verden_journey_materialized_passenger")).isEmpty();
-        if (alreadyPresent) return;
+        if (alreadyPresent) return true;
 
         VerdenResidentEntity passenger = VerdenWorldMod.RESIDENT.create(world);
-        if (passenger == null) return;
+        if (passenger == null) return false;
         passenger.assignProfile(ResidentProfile.byId(profileId));
         passenger.addCommandTag(journeyTag);
         passenger.addCommandTag("verden_journey_materialized_passenger");
         passenger.refreshPositionAndAngles(position.getX() + 0.5, position.getY(),
                 position.getZ() + 0.5, 0.0F, 0.0F);
-        if (!world.spawnEntity(passenger) || !passenger.startRiding(vehicle, true)) passenger.discard();
+        if (!world.spawnEntity(passenger)) return false;
+        if (!passenger.startRiding(vehicle, true)) {
+            passenger.discard();
+            return false;
+        }
+        return true;
     }
 
     private static void attachLocalResident(ServerWorld world, Entity vehicle, BlockPos position) {
