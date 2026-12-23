@@ -102,7 +102,7 @@ public final class MarketVendorService {
             BlockPos floor = feet.down();
             if (!world.getBlockState(feet).isAir() || !world.getBlockState(head).isAir()
                     || !world.getFluidState(feet).isEmpty() || !world.getFluidState(head).isEmpty()
-                    || !world.getBlockState(floor).isSolidBlock(world, floor)) continue;
+                    || !ResidentPopulationService.isSafeResidentGround(world, floor)) continue;
 
             VerdenResidentEntity vendor = VerdenWorldMod.RESIDENT.create(world);
             if (vendor == null) continue;
