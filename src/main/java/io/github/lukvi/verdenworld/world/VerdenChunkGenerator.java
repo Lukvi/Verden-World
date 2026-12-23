@@ -127,6 +127,8 @@ public class VerdenChunkGenerator extends ChunkGenerator {
             }
         });
         // Arquitetura canônica de Flerin: renderizada por chunk, com coordenadas determinísticas.
+        MontainezzStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> { pos.set(x,y,z); if(chunk.getBlockState(pos).isAir())chunk.setBlockState(pos,state(id),false); });
+        VerooghStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> { pos.set(x,y,z); if(chunk.getBlockState(pos).isAir())chunk.setBlockState(pos,state(id),false); });
         FlerinStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
             pos.set(x, y, z);
             // A primeira estrutura que ocupa o espaço prevalece: ruas não cortam casas e jardins não apagam edifícios.

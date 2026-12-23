@@ -35,3 +35,13 @@ A camada regional combina frequências continentais, colinas locais e campos de 
 A geração procedural não pode ser considerada visualmente aprovada apenas por passar nos testes. É necessário criar um mundo novo e conferir continuidade das estradas em encostas, encaixe das fundações, telhados/fundações entre chunks, proporção dos bairros, margens do lago e diversidade de relevo em viagens longas.
 
 Nenhuma arquitetura, costume ou distribuição urbana sem fonte foi promovida a cânone por esta revisão.
+
+
+## Montainezz e Veroogh — primeira implementação baseada nos livros
+
+- **Montainezz:** ruas de pedra; tendas ao redor de pequenos templos; ipês rosas nas montanhas; Casa da Paz no alto; Academia de Discípulos do Norte; Salão da Alvorada próximo à Academia; Templo Yak em uma montanha.
+- **Veroogh:** muralhas de pedra esbranquiçada; ruas largas pavimentadas com blocos claros; edifícios altos de pedra branca e mármore pálido; colunas sustentando varandas; janelas largas; fontes com esculturas; Partenon/Palácio Branco colossal, com torres altas, paredes claras e polidas, grandes janelas arqueadas e bandeiras púrpuras.
+
+Os livros não apresentam uma planta completa nem coordenadas internas para esses marcos. A distribuição dos edifícios, dimensões, ruas, bairros e materiais exatos do Minecraft são adaptações de gameplay. Em Montainezz, os núcleos seguem caminhos sinuosos e acompanham o relevo amostrado localmente; em Veroogh, muralha, avenidas, praças e quarteirões organizam a capital em torno do Partenon. A planta não é mapa canônico.
+
+Os ipês são traduzidos por cerejeiras do Minecraft; pedra clara e mármore por calcita, quartzo e diorito. A prévia superior audita implantação e densidade, mas não substitui inspeção em jogo.

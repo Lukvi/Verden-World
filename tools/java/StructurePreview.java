@@ -43,6 +43,8 @@ public final class StructurePreview {
         return 0x9a8c79;
     }
     private static void structures(VerdenTerrain t,int minX,int minZ,int maxX,int maxZ,Trees.Sink sink) {
+        MontainezzStructures.render(t,minX,minZ,maxX,maxZ,sink);
+        VerooghStructures.render(t,minX,minZ,maxX,maxZ,sink);
         FlerinStructures.render(t,minX,minZ,maxX,maxZ,sink);
         OkseStructures.render(t,minX,minZ,maxX,maxZ,sink);
         PortoJordStructures.render(t,minX,minZ,maxX,maxZ,sink);
@@ -196,7 +198,7 @@ public final class StructurePreview {
     public static void main(String[] args)throws Exception{
         VerdenTerrain t=VerdenTerrain.loadFromDir(Path.of(args[0]));
         Path out=Path.of(args[1]);Files.createDirectories(out);
-        String[][] targets={{"nagdaar","340"},{"porto_jord","250"},{"flerin","420"},{"veroogh","300"},
+        String[][] targets={{"nagdaar","340"},{"porto_jord","250"},{"flerin","420"},{"veroogh","420"},
             {"montainezz","260"},{"geerd","220"},{"hyjnottir","220"},{"hejury","220"},{"okse","250"},
             {"verfaeg","220"},{"hjam","220"}};
         for(String[] target:targets)render(t,target[0],Integer.parseInt(target[1]),out);
