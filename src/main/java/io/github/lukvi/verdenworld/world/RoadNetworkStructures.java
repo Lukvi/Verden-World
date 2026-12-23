@@ -139,23 +139,22 @@ public final class RoadNetworkStructures {
                 for (int y = 1; y <= 4; y++)
                     put(out, x, base + y, z, "minecraft:stripped_spruce_log", minX, minZ, maxX, maxZ);
                 String accent = signAccent(route);
-                // Dois braços em sentidos opostos; cada braço tem uma placa editável.
-                int facing = direction(tx, tz);
-                String leftFacing = facingName((facing + 2) & 3);
-                String rightFacing = facingName(facing);
+                // Dois braços seguem o eixo real da estrada, em sentidos opostos.
+                int armX = (int)Math.round(tx / tangent * 2), armZ = (int)Math.round(tz / tangent * 2);
                 int boardY = base + 3;
-                put(out, x - 1, boardY, z, "minecraft:spruce_planks", minX, minZ, maxX, maxZ);
-                put(out, x + 1, boardY, z, "minecraft:spruce_planks", minX, minZ, maxX, maxZ);
-                put(out, x - 2, boardY, z, accent, minX, minZ, maxX, maxZ);
-                put(out, x + 2, boardY, z, accent, minX, minZ, maxX, maxZ);
-                put(out, x - 2, boardY + 1, z, "minecraft:spruce_slab[type=bottom]", minX, minZ, maxX, maxZ);
-                put(out, x + 2, boardY + 1, z, "minecraft:spruce_slab[type=bottom]", minX, minZ, maxX, maxZ);
-                put(out, x - 2, boardY, z + 1, "minecraft:oak_sign[rotation=8]", minX, minZ, maxX, maxZ);
-                put(out, x + 2, boardY, z - 1, "minecraft:oak_sign[rotation=8]", minX, minZ, maxX, maxZ);
-                // Setas em relevo apontam ao longo da rota; as placas podem ser editadas.
+                put(out, x + armX, boardY, z + armZ, "minecraft:spruce_planks", minX, minZ, maxX, maxZ);
+                put(out, x - armX, boardY, z - armZ, "minecraft:spruce_planks", minX, minZ, maxX, maxZ);
+                put(out, x + armX * 2, boardY, z + armZ * 2, accent, minX, minZ, maxX, maxZ);
+                put(out, x - armX * 2, boardY, z - armZ * 2, accent, minX, minZ, maxX, maxZ);
+                put(out, x + armX * 2, boardY + 1, z + armZ * 2, "minecraft:spruce_slab[type=bottom]", minX, minZ, maxX, maxZ);
+                put(out, x - armX * 2, boardY + 1, z - armZ * 2, "minecraft:spruce_slab[type=bottom]", minX, minZ, maxX, maxZ);
+                // Placas vanilla editáveis pelo jogador ficam na face dos dois painéis.
+                put(out, x + armX * 2, boardY, z + armZ * 2 + 1, "minecraft:oak_sign[rotation=8]", minX, minZ, maxX, maxZ);
+                put(out, x - armX * 2, boardY, z - armZ * 2 - 1, "minecraft:oak_sign[rotation=8]", minX, minZ, maxX, maxZ);
+                // Ponteiras metálicas destacam visualmente os dois sentidos da rota.
                 String arrow = "minecraft:" + (route.width >= 7 ? "gold_block" : "cut_copper");
-                put(out, x - 2, boardY - 1, z, arrow, minX, minZ, maxX, maxZ);
-                put(out, x + 2, boardY - 1, z, arrow, minX, minZ, maxX, maxZ);
+                put(out, x + armX * 2, boardY - 1, z + armZ * 2, arrow, minX, minZ, maxX, maxZ);
+                put(out, x - armX * 2, boardY - 1, z - armZ * 2, arrow, minX, minZ, maxX, maxZ);
                 put(out, x, base + 5, z, "minecraft:lantern", minX, minZ, maxX, maxZ);
             }
         }
