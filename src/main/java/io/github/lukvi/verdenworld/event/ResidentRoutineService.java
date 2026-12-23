@@ -14,6 +14,7 @@ import io.github.lukvi.verdenworld.world.VerdenChunkGenerator;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Hand;
+import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.Heightmap;
@@ -84,14 +85,56 @@ public final class ResidentRoutineService {
         int[] offset = offsets[Math.floorMod(memberIndex, offsets.length)];
         int x = town.x + home.centerX() + offset[0], z = town.z + home.centerZ() + offset[1];
         if (world.getChunkManager().getWorldChunk(x >> 4, z >> 4, false) == null) return;
+
+        // La casa deixa de ser apenas um ponto abstrato: quando há uma cama construída
+        // perto do endereço familiar, o morador procura uma posição livre ao lado dela.
+        BlockPos bedApproach = findBedApproach(world, x, z, resident.getBlockPos());
+        if (bedApproach != null) {
+            x = bedApproach.getX();
+            z = bedApproach.getZ();
+        }
         int y = world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z);
         if (y <= world.getBottomY()) return;
-        BlockPos pos = new BlockPos(x, y, z);
-        if (!world.getBlockState(pos).isAir() || !world.getBlockState(pos.down()).isSolidBlock(world, pos.down())) return;
-        if (resident.squaredDistanceTo(x + 0.5, y, z + 0.5) <= 4.0) {
+        BlockPos pos = bedApproach == null ? new BlockPos(x, y, z) : bedApproach;
+        if (!world.getBlockState(pos).isAir() || !world.getBlockState(pos.up()).isAir()
+                || !world.getBlockState(pos.down()).isSolidBlock(world, pos.down())) return;
+        if (resident.squaredDistanceTo(x + 0.5, pos.getY(), z + 0.5) <= 4.0) {
             resident.getNavigation().stop();
             if (chore != null && world.getTime() % 200L == 0L) resident.swingHand(Hand.MAIN_HAND);
-        } else if (resident.getNavigation().isIdle()) resident.getNavigation().startMovingTo(x + 0.5, y, z + 0.5, 0.65);
+        } else if (resident.getNavigation().isIdle()) resident.getNavigation().startMovingTo(x + 0.5, pos.getY(), z + 0.5, 0.65);
+    }
+
+    /**
+     * Procura camas já geradas/construídas próximas ao endereço do lar. A busca nunca
+     * carrega chunks e só escolhe uma casa que tenha espaço de circulação ao lado da cama.
+     */
+    private static BlockPos findBedApproach(ServerWorld world, int homeX, int homeZ, BlockPos residentPos) {
+        BlockPos best = null;
+        double bestScore = Double.MAX_VALUE;
+        int[][] sides = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+        for (int dx = -8; dx <= 8; dx++) for (int dz = -8; dz <= 8; dz++) {
+            int bx = homeX + dx, bz = homeZ + dz;
+            if (world.getChunkManager().getWorldChunk(bx >> 4, bz >> 4, false) == null) continue;
+            int surface = world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, bx, bz);
+            for (int dy = -1; dy <= 6; dy++) {
+                BlockPos bed = new BlockPos(bx, surface + dy, bz);
+                if (!world.getBlockState(bed).isIn(BlockTags.BEDS)) continue;
+                for (int[] side : sides) {
+                    BlockPos approach = bed.add(side[0], 0, side[1]);
+                    if (world.getChunkManager().getWorldChunk(approach.getX() >> 4, approach.getZ() >> 4, false) == null) continue;
+                    if (!world.getBlockState(approach).isAir() || !world.getBlockState(approach.up()).isAir()
+                            || !world.getBlockState(approach.down()).isSolidBlock(world, approach.down())) continue;
+                    double homeDistance = dx * dx + dz * dz;
+                    double residentDistance = residentPos.getSquaredDistance(approach);
+                    double score = homeDistance * 2.0 + residentDistance * 0.15;
+                    if (score < bestScore) {
+                        bestScore = score;
+                        best = approach.toImmutable();
+                    }
+                }
+            }
+        }
+        return best;
     }
 
     private static void moveToActivity(ServerWorld world,VerdenResidentEntity resident,Entry entry,
