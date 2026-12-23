@@ -9,6 +9,7 @@ import io.github.lukvi.verdenworld.player.PlayerProgressState;
 import io.github.lukvi.verdenworld.entity.ResidentProfile;
 import io.github.lukvi.verdenworld.entity.VerdenResidentEntity;
 import io.github.lukvi.verdenworld.world.VerdenChunkGenerator;
+import io.github.lukvi.verdenworld.world.RegionalRoadStructures;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -50,7 +51,7 @@ public final class RoadEncounterService {
             if (world.random.nextInt(chanceDenominator) != 0) continue;
             if (hasNearbyTraveler(world, player)) continue;
             if (nearSettlement(terrain, player)) continue;
-            spawnTraveler(world, player);
+            spawnTraveler(world, terrain, player);
         }
     }
 
@@ -80,13 +81,19 @@ public final class RoadEncounterService {
         return false;
     }
 
-    private static void spawnTraveler(ServerWorld world, ServerPlayerEntity player) {
+    private static void spawnTraveler(ServerWorld world, VerdenTerrain terrain, ServerPlayerEntity player) {
         int start = world.random.nextInt(OFFSETS.length);
         for (int attempt = 0; attempt < OFFSETS.length; attempt++) {
             int[] offset = OFFSETS[(start + attempt) % OFFSETS.length];
             int x = player.getBlockX() + offset[0];
             int z = player.getBlockZ() + offset[1];
             if (!world.getChunkManager().isChunkLoaded(x >> 4, z >> 4)) continue;
+
+            // Encontros acontecem no acostamento de uma estrada existente, não
+            // em qualquer clareira aleatória. Mantemos espaço para o pequeno
+            // acampamento sem ocupar a faixa de passagem.
+            double roadDistance = RegionalRoadStructures.distanceToRoad(terrain, x + 0.5, z + 0.5);
+            if (roadDistance < 6.0D || roadDistance > 12.0D) continue;
 
             int y = world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z);
             BlockPos feet = new BlockPos(x, y, z);
