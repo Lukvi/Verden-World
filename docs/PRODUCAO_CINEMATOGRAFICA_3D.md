@@ -126,3 +126,17 @@ Não é necessário decidir voz agora. Quando chegar à fase de áudio, será pe
 - Sets não alteram o mundo persistente nem afetam outros jogadores.
 - Há opção de volume, legendas e redução de flashes.
 - Build passa e o autor consegue testar dentro do Minecraft. CI verde sozinho não comprova qualidade visual.
+
+## Primeira entrega de produção — Lys
+
+Já foram adicionados ao repositório:
+- geometria 3D inicial GeckoLib;
+- textura PNG procedural;
+- rig articulado inicial;
+- seis clips de animação;
+- entidade cinematográfica sem IA ou spawn natural;
+- renderer GeckoLib registrado no cliente.
+
+O primeiro teste de renderização poderá ser feito com `/summon verden_world:lys_cinematic` em um mundo com o mod instalado. Esse comando serve apenas como teste técnico; a entidade ainda não foi ligada ao palco da cutscene.
+
+**O autor não precisa instalar Blockbench ou Blender.** Essas ferramentas são opcionais para inspeção/edição, não requisitos para continuar o desenvolvimento. O desenvolvimento dos assets, exportação e integração é responsabilidade do projeto.
