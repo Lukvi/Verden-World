@@ -155,9 +155,17 @@ public final class ResidentCommissionService {
             ItemStack held = player.getStackInHand(hand);
             if (held.isEmpty()) {
                 player.sendMessage(Text.literal(resident.getResidentProfile().displayName()
-                        + " tem " + residentOffers.size()
-                        + " encomendas de ofício. Segure um material para consultar e entregar uma encomenda.")
+                        + " oferece " + residentOffers.size()
+                        + " encomendas. Materiais necessários → recompensas:")
                         .formatted(Formatting.GOLD), false);
+                for (int offset = 0; offset < residentOffers.size(); offset += 10) {
+                    String page = residentOffers.subList(offset, Math.min(offset + 10, residentOffers.size()))
+                            .stream()
+                            .map(offer -> offer.inputCount() + "x " + offer.input().getName().getString()
+                                    + " → " + offer.rewardCount() + "x " + offer.reward().getName().getString())
+                            .collect(java.util.stream.Collectors.joining(" · "));
+                    player.sendMessage(Text.literal(page).formatted(Formatting.GRAY), false);
+                }
                 return ActionResult.PASS;
             }
 
@@ -167,7 +175,6 @@ public final class ResidentCommissionService {
             if (selected == null) return ActionResult.PASS;
 
             long day = Math.max(0L, serverWorld.getTime() / 24000L);
-            String completionId = "resident_commission_" + day + "_" + selected.id();
             ResidentCommissionState state = ResidentCommissionState.get(serverWorld);
             if (state.completedToday(player.getUuid(), selected.id(), day)) {
                 player.sendMessage(Text.literal("Esta encomenda já foi entregue hoje. Volte em outro dia.")
