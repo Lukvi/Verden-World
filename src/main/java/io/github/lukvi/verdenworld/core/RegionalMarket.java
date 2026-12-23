@@ -56,7 +56,7 @@ public final class RegionalMarket {
         int stock = Math.max(0, currentStock);
         int shortage = Math.max(0, baseline.stock() - stock);
         int surplus = Math.max(0, stock - baseline.stock());
-        int price = baseline.priceEmeralds() + shortage / 5 - surplus / 5;
+        int price = baseline.priceMonters() + shortage / 5 - surplus / 5;
         return new MarketQuote(baseline.itemId(), baseline.label(), stock, Math.max(1, price));
     }
 
@@ -65,7 +65,7 @@ public final class RegionalMarket {
         for (int i = 0; i < quotes.size(); i++) {
             if (i > 0) out.append('|');
             MarketQuote quote = quotes.get(i);
-            out.append(quote.label()).append('~').append(quote.stock()).append('~').append(quote.priceEmeralds());
+            out.append(quote.label()).append('~').append(quote.stock()).append('~').append(quote.priceMonters());
         }
         return out.toString();
     }
