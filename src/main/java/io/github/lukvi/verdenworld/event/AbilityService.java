@@ -43,12 +43,15 @@ public final class AbilityService {
     }
 
     public static void register() {
-        ServerTickEvents.END_WORLD_TICK.register(world -> {
-            if (world.getRegistryKey() != net.minecraft.world.World.OVERWORLD) return;
-            for (ServerPlayerEntity player : world.getPlayers()) {
-                PlayerProgressState state = PlayerProgressState.get(world);
-                state.regenerateAura(player.getUuid(), world.getTime());
-                if (world.getTime() % 10L == 0L) {
+        // O tick é global: jogadores em Nether/End também regeneram Aura.
+        // O relógio do Overworld mantém uma única referência temporal persistente.
+        ServerTickEvents.END_SERVER_TICK.register(server -> {
+            ServerWorld overworld = server.getOverworld();
+            PlayerProgressState state = PlayerProgressState.get(overworld);
+            long worldTime = overworld.getTime();
+            for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
+                state.regenerateAura(player.getUuid(), worldTime);
+                if (worldTime % 10L == 0L) {
                     ServerPlayNetworking.send(player,
                             new VerdenAuraPayload(state.aura(player.getUuid()), state.maxAura()));
                 }
