@@ -334,3 +334,8 @@ A forma transformada é persistente no estado atual do sistema. Para que os bôn
 O alerta de Nagdaar agora exige linha de visão e distância euclidiana de até 18 blocos. Isso evita que a forma cúbica da consulta inclua ameaças nos cantos do volume ou atrás de paredes. O raio e a regra de visibilidade são adaptações de gameplay.
 
 A percepção de patrulha também reconhece o licantropo próprio do mod, cuja entidade usa `WolfEntity` apenas como base técnica e portanto não pertence à classe `HostileEntity`. A detecção permanece limitada a linha de visão e 18 blocos; isso é uma adaptação de gameplay.
+
+
+### Recarga resiliente das oficinas
+
+A recarga de produção dos moradores agora reconhece retrocessos no relógio do mundo como uma nova linha temporal, evitando que uma oficina fique bloqueada até alcançar um timestamp antigo. A política também rejeita intervalos nulos/negativos e protege o cálculo contra overflow. O registro do último ciclo continua persistente por morador; esse comportamento é uma proteção técnica de gameplay.
