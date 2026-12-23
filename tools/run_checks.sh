@@ -474,3 +474,15 @@ restore = source.split("private static void restoreInventory", 1)[1].split("priv
 assert "setStack(slot, snapshot.get(slot).copy())" in restore, "rollback não restaura cada slot"
 assert "player.getInventory().markDirty();" in restore, "rollback não sincroniza o inventário"
 PY
+
+# Negociações recusam chaves regionais inválidas antes de debitar ou remover mercadorias.
+python3 - <<'PY'
+from pathlib import Path
+source = Path("src/main/java/io/github/lukvi/verdenworld/event/RegionalMarketTradeService.java").read_text(encoding="utf-8")
+trade = source.split("private static void trade", 1)[1].split("private static SaleItem removeOneForSale", 1)[0]
+guard = trade.index("MarketStockPolicy.isValidMarketKey(region.region, good.id(), day)")
+buy = trade.index("removeItems(player, VerdenWorldMod.MONTER, unitPrice)")
+sell = trade.index("removeOneForSale(player, good.item())")
+assert guard < buy and guard < sell, "transações podem consumir itens antes de validar a chave de estoque"
+assert "temporariamente indisponível" in trade[guard:buy], "falha de chave não informa indisponibilidade"
+PY
