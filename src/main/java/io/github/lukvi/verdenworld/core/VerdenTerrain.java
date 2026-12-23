@@ -151,14 +151,14 @@ public final class VerdenTerrain {
             // Cadeias largas com cristas, ombros e vales; o bioma montanhoso controla onde elas surgem.
             regionalRelief = continental * 17.0 + (ridgeField - 0.34) * 112.0 + rolling * 17.0;
         } else {
-            double amplitude = cls == SWAMP || cls == MANGROVE ? 2.8
-                    : cls == DESERT || cls == BADLANDS ? 5.0
-                    : cls == PLAINS || cls == MEADOW ? 5.5
-                    : cls == SNOW_PLAINS ? 6.5 : 9.0;
-            // A rugosidade cartográfica aumenta a amplitude de colinas, sem transformar planícies em serras.
-            amplitude += Math.max(0.0, rough - 24.0) * 0.045;
-            regionalRelief = continental * (amplitude * 0.72) + rolling * amplitude
-                    + (ridgeField - 0.5) * Math.min(12.0, rough * 0.055);
+            double amplitude = cls == SWAMP || cls == MANGROVE ? 3.0
+                    : cls == DESERT || cls == BADLANDS ? 6.5
+                    : cls == PLAINS || cls == MEADOW || cls == SNOW_PLAINS ? 8.5 : 12.0;
+            // Mais relevo em escala regional: colinas e vales legíveis por quilômetros,
+            // preservando pântanos baixos e planícies abertas sem convertê-las em serras.
+            amplitude += Math.max(0.0, rough - 24.0) * 0.06;
+            regionalRelief = continental * (amplitude * 0.85) + rolling * (amplitude * 1.1)
+                    + (ridgeField - 0.5) * Math.min(16.0, rough * 0.07);
         }
         double h = t > 0
                 ? base + d * smooth(t / 4.0) + regionalRelief * smooth(t / 3.0)
