@@ -423,3 +423,15 @@ assert storage.index("if (!isRoutineStorageChunkLoaded(candidate)) continue;") <
 helper = source.split("private boolean isRoutineStorageChunkLoaded", 1)[1].split("private static boolean isRoutineStorage", 1)[0]
 assert "instanceof ServerWorld" in helper and "getChunkManager().isChunkLoaded" in helper, "validação não usa o estado real dos chunks do servidor"
 PY
+
+# Entregas comunitárias devem sincronizar o inventário após consumir os itens.
+python3 - <<'PY'
+from pathlib import Path
+source = Path("src/main/java/io/github/lukvi/verdenworld/event/CommunityRequestService.java").read_text(encoding="utf-8")
+start = source.index("int remaining = request.amount();")
+end = source.index("if (!saved.completeRequest", start)
+consumption = source[start:end]
+assert "if (stack.isEmpty()) player.getInventory().setStack(slot, ItemStack.EMPTY);" in consumption, "slots vazios da entrega não são normalizados"
+assert "if (remaining != 0) return;" in consumption, "entrega parcial não é interrompida"
+assert "player.getInventory().markDirty();" in consumption, "inventário não é marcado como alterado após a entrega"
+PY
