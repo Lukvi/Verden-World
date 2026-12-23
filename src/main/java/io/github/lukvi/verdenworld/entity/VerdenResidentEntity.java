@@ -12,6 +12,7 @@ import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import io.github.lukvi.verdenworld.event.ResidentConversationService;
 import io.github.lukvi.verdenworld.event.ResidentAidService;
+import io.github.lukvi.verdenworld.core.DailyRoutine;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.World;
 
@@ -62,6 +63,28 @@ public final class VerdenResidentEntity extends VillagerEntity {
 
     public String getRoutineDestination() {
         return routineDestination;
+    }
+
+    /**
+     * Pequena ação visual no destino da agenda. Não concede profissão, item ou
+     * conhecimento: apenas comunica a atividade atual por animação/atenção.
+     */
+    public void performRoutineActivity(DailyRoutine.Activity activity) {
+        if (getWorld().isClient || activity == null || !isAlive()
+                || age % 100 != 0 || random.nextInt(3) != 0) return;
+
+        if (activity == DailyRoutine.Activity.WORK) {
+            swingHand(Hand.MAIN_HAND);
+            return;
+        }
+        if (activity == DailyRoutine.Activity.SOCIAL) {
+            VerdenResidentEntity neighbor = getWorld().getEntitiesByClass(
+                    VerdenResidentEntity.class,
+                    getBoundingBox().expand(7.0D),
+                    candidate -> candidate != this && candidate.isAlive() && !candidate.isRemoved()
+            ).stream().min((a, b) -> Double.compare(squaredDistanceTo(a), squaredDistanceTo(b))).orElse(null);
+            if (neighbor != null) getLookControl().lookAt(neighbor, 25.0F, 25.0F);
+        }
     }
 
     /**
