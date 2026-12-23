@@ -122,8 +122,10 @@ public final class RegionalMarketTradeService {
             if (!stack.isOf(item)) continue;
             int removed = Math.min(remaining, stack.getCount());
             stack.decrement(removed);
+            if (stack.isEmpty()) player.getInventory().setStack(slot, ItemStack.EMPTY);
             remaining -= removed;
         }
+        if (remaining == 0) player.getInventory().markDirty();
         return remaining == 0;
     }
 }
