@@ -528,11 +528,12 @@ public final class ResidentTransportService {
         Entity secondaryVehicle = primaryVehicle;
         if (kind == TransportCatalog.Kind.CARRIAGE || kind == TransportCatalog.Kind.CARGO_CART) {
             Box area = primaryVehicle.getBoundingBox().expand(12.0, 8.0, 12.0);
-            secondaryVehicle = world.getEntitiesByClass(ChestBoatEntity.class, area,
+            ChestBoatEntity trailer = world.getEntitiesByClass(ChestBoatEntity.class, area,
                     entity -> entity.isAlive()
                             && entity.getCommandTags().contains("verden_journey_id_" + journey.id())
                             && entity.getCommandTags().contains("verden_journey_materialized_vehicle"))
-                    .stream().findFirst().orElse(primaryVehicle);
+                    .stream().findFirst().orElse(null);
+            if (trailer != null) secondaryVehicle = trailer;
         }
 
         String journeyTag = "verden_journey_id_" + journey.id();
