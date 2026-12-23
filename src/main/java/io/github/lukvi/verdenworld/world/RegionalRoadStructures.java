@@ -75,16 +75,19 @@ public final class RegionalRoadStructures {
 
     /** Descarta ligações que atravessariam mar aberto; rios estreitos recebem tabuleiro de ponte. */
     private static boolean landRoute(VerdenTerrain terrain, Edge e) {
-        int steps = Math.max(1, (int) (e.distance / 256));
+        // A validação esparsa anterior (um ponto a cada 256 blocos) podia ignorar
+        // uma faixa estreita de mar. O desenho, porém, verifica cada bloco e interrompe
+        // a estrada ao encontrar água salgada, deixando uma ligação aparentemente válida
+        // terminar no litoral. Percorremos o traçado na mesma resolução do renderizador.
+        int steps = Math.max(1, (int) Math.ceil(e.distance));
         Column c = new Column();
-        int land = 0;
         for (int i = 0; i <= steps; i++) {
             double t = i / (double) steps;
             terrain.sample((int) Math.round(e.ax + (e.bx - e.ax) * t),
                     (int) Math.round(e.az + (e.bz - e.az) * t), c);
-            if (!c.sea) land++;
+            if (c.sea) return false;
         }
-        return land >= Math.ceil((steps + 1) * 0.995);
+        return true;
     }
 
     private static void drawClipped(VerdenTerrain terrain, Edge e, int minX, int minZ,
