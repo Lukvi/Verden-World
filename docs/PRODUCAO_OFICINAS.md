@@ -28,6 +28,8 @@ Os produtos **farinha de osso** e **tábuas de carvalho** também estão cadastr
 - A seleção considera em conjunto estação e armazenamento: um baú sem insumos ou sem espaço não faz uma oficina inutilizável bloquear outra combinação válida próxima.
 - A capacidade do armazenamento é validada por uma política isolada e testável: insumos suficientes e espaço para toda a saída são requisitos simultâneos.
 - O serviço não cria itens: entradas reais são retiradas do armazenamento.
+
+O estoque regional persistente é limitado a 100.000 unidades por mercadoria e região/dia. Atualizações usam aritmética de 64 bits antes do limite, evitando overflow e valores negativos mesmo diante de entradas inválidas. Essa proteção é uma regra técnica de segurança do estado, não uma regra canônica de Verden.
 - Se não houver insumos ou espaço para o resultado, nada é consumido e o intervalo não é iniciado.
 - A estação precisa corresponder ao ofício; um morador não usa a oficina de outro.
 - O serviço não altera inventários de jogadores diretamente nem substitui as receitas normais de fabricação.
