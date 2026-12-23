@@ -9,6 +9,11 @@ import io.github.lukvi.verdenworld.player.PlayerProgressState;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.block.BlockState;
+import net.minecraft.util.hit.BlockHitResult;
+import net.minecraft.util.hit.HitResult;
+import net.minecraft.world.RaycastContext;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -129,6 +134,7 @@ public final class AbilityService {
         switch (ability.effect()) {
             case "light_ray" -> {
                 LivingEntity target = findTarget(player, 18.0);
+                if (impactBlockIfFirst(player, target, 18.0, 1.0F)) break;
                 if (target == null) {
                     player.sendMessage(Text.literal("Não há alvo à sua frente."), true);
                     return false;
@@ -139,6 +145,7 @@ public final class AbilityService {
             }
             case "fireball" -> {
                 LivingEntity target = findTarget(player, 18.0);
+                if (impactBlockIfFirst(player, target, 18.0, 2.0F)) break;
                 if (target == null) {
                     player.sendMessage(Text.literal("Não há alvo à sua frente."), true);
                     return false;
@@ -176,6 +183,40 @@ public final class AbilityService {
                             && player.getEyePos().distanceTo(entity.getEyePos()) <= range;
                 })
                 .min(Comparator.comparingDouble(player::squaredDistanceTo)).orElse(null);
+    }
+
+    /**
+     * O primeiro obstáculo na linha de visão recebe o impacto antes de qualquer
+     * criatura atrás dele. Feitiços não atravessam paredes nem ignoram moradores.
+     */
+    private static boolean impactBlockIfFirst(ServerPlayerEntity player, LivingEntity target,
+                                               double range, float maxHardness) {
+        Vec3d start = player.getEyePos();
+        Vec3d end = start.add(player.getRotationVec(1.0F).normalize().multiply(range));
+        BlockHitResult hit = player.getWorld().raycast(new RaycastContext(start, end,
+                RaycastContext.ShapeType.OUTLINE, RaycastContext.FluidHandling.NONE, player));
+        if (hit.getType() != HitResult.Type.BLOCK) return false;
+        double blockDistance = start.distanceTo(hit.getPos());
+        if (target != null && player.getEyePos().distanceTo(target.getEyePos()) < blockDistance) return false;
+
+        BlockPos pos = hit.getBlockPos();
+        BlockState state = player.getWorld().getBlockState(pos);
+        float hardness = state.getHardness(player.getWorld(), pos);
+        if (hardness < 0.0F || hardness > maxHardness
+                || player.getWorld().getBlockEntity(pos) != null
+                || !player.canModifyAt(player.getWorld(), pos)) {
+            player.sendMessage(Text.literal("O impacto atingiu " + state.getBlock().getName().getString()
+                    + ", mas o material resistiu."), true);
+            return true;
+        }
+        boolean broken = player.getWorld().breakBlock(pos, true, player);
+        if (broken) {
+            player.getWorld().spawnParticles(ParticleTypes.POOF,
+                    hit.getPos().x, hit.getPos().y, hit.getPos().z,
+                    8, 0.18, 0.18, 0.18, 0.025);
+            player.sendMessage(Text.literal("O impacto quebrou " + state.getBlock().getName().getString() + "."), true);
+        }
+        return true;
     }
 
     private record AbilityInfo(String id, String characterClass, String subclass, String name,
