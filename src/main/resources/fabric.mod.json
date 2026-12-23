@@ -29,5 +29,17 @@
   },
   "mixins": [
     "verden_world.mixins.json"
-  ]
+  ],
+  "suggests": {
+    "lithium": "*",
+    "ferritecore": "*",
+    "modernfix": "*",
+    "sodium": "*",
+    "immediatelyfast": "*",
+    "entityculling": "*",
+    "farm_and_charm": "*",
+    "comforts": "*",
+    "ambientsounds": "*",
+    "soundscape": "*"
+  }
 }
