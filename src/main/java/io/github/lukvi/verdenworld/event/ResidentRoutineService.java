@@ -1,102 +1,122 @@
 package io.github.lukvi.verdenworld.event;
 
+import io.github.lukvi.verdenworld.VerdenWorldMod;
 import io.github.lukvi.verdenworld.core.DailyRoutine;
 import io.github.lukvi.verdenworld.core.Location;
+import io.github.lukvi.verdenworld.core.ResidentWorkCatalog;
+import io.github.lukvi.verdenworld.core.ResidentWorkCatalog.WorkActivity;
+import io.github.lukvi.verdenworld.entity.ResidentPopulationCatalog;
+import io.github.lukvi.verdenworld.entity.ResidentPopulationCatalog.Entry;
 import io.github.lukvi.verdenworld.entity.VerdenResidentEntity;
-import io.github.lukvi.verdenworld.VerdenWorldMod;
+import io.github.lukvi.verdenworld.world.VerdenChunkGenerator;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.Heightmap;
-
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
-/**
- * Primeira camada de rotina dos moradores iniciais.
- * Os horários e pontos são adaptações de gameplay, não afirmações de cânone.
- */
+/** Rotinas dos residentes distribuídos; preserva a agenda original de Amália, Tomás e Ivo em Flerin. */
 public final class ResidentRoutineService {
+    private static final Map<String, Entry> ENTRY_BY_ID = indexPopulation();
     private static final DailyRoutine AMALIA = new DailyRoutine(List.of(
-            segment(0, 300, DailyRoutine.Activity.HOME, "home"),
-            segment(300, 840, DailyRoutine.Activity.WORK, "bakery"),
-            segment(840, 1020, DailyRoutine.Activity.SOCIAL, "square"),
-            segment(1020, 1440, DailyRoutine.Activity.HOME, "home")
-    ));
+            segment(0,300,DailyRoutine.Activity.HOME,"home"), segment(300,840,DailyRoutine.Activity.WORK,"bakery"),
+            segment(840,1020,DailyRoutine.Activity.SOCIAL,"square"), segment(1020,1440,DailyRoutine.Activity.HOME,"home")));
     private static final DailyRoutine TOMAS = new DailyRoutine(List.of(
-            segment(0, 360, DailyRoutine.Activity.HOME, "home"),
-            segment(360, 720, DailyRoutine.Activity.WORK, "fields"),
-            segment(720, 900, DailyRoutine.Activity.REST, "home"),
-            segment(900, 1140, DailyRoutine.Activity.SOCIAL, "square"),
-            segment(1140, 1440, DailyRoutine.Activity.HOME, "home")
-    ));
+            segment(0,360,DailyRoutine.Activity.HOME,"home"), segment(360,720,DailyRoutine.Activity.WORK,"fields"),
+            segment(720,900,DailyRoutine.Activity.REST,"home"), segment(900,1140,DailyRoutine.Activity.SOCIAL,"square"),
+            segment(1140,1440,DailyRoutine.Activity.HOME,"home")));
     private static final DailyRoutine IVO = new DailyRoutine(List.of(
-            segment(0, 420, DailyRoutine.Activity.HOME, "home"),
-            segment(420, 960, DailyRoutine.Activity.WORK, "workshop"),
-            segment(960, 1140, DailyRoutine.Activity.SOCIAL, "square"),
-            segment(1140, 1440, DailyRoutine.Activity.HOME, "home")
-    ));
+            segment(0,420,DailyRoutine.Activity.HOME,"home"), segment(420,960,DailyRoutine.Activity.WORK,"workshop"),
+            segment(960,1140,DailyRoutine.Activity.SOCIAL,"square"), segment(1140,1440,DailyRoutine.Activity.HOME,"home")));
 
     private ResidentRoutineService() { }
-
-    private static DailyRoutine.Segment segment(int start, int end, DailyRoutine.Activity activity, String destination) {
-        return new DailyRoutine.Segment(start, end, activity, destination);
+    private static DailyRoutine.Segment segment(int start,int end,DailyRoutine.Activity activity,String dest) {
+        return new DailyRoutine.Segment(start,end,activity,dest);
     }
+    public static void register() { ServerTickEvents.END_WORLD_TICK.register(ResidentRoutineService::tick); }
 
-    public static void register() {
-        ServerTickEvents.END_WORLD_TICK.register(ResidentRoutineService::tick);
+    private static Map<String,Entry> indexPopulation() {
+        Map<String,Entry> map=new HashMap<>();
+        for (Entry e:ResidentPopulationCatalog.entries())
+            if (!"flerin".equals(e.settlementId())) map.put(e.profile().id(),e);
+        return Map.copyOf(map);
     }
 
     private static void tick(ServerWorld world) {
-        if (world.getTime() % 100L != 0L) return;
-        if (!(world.getChunkManager().getChunkGenerator() instanceof io.github.lukvi.verdenworld.world.VerdenChunkGenerator)) return;
-        Location flerin = VerdenWorldMod.terrain().byId.get("flerin");
-        if (flerin == null) return;
+        if (world.getTime()%100L!=0L || !(world.getChunkManager().getChunkGenerator() instanceof VerdenChunkGenerator)) return;
+        int minute=(int)((world.getTimeOfDay()%24000L)*1440L/24000L);
+        tickDistributedResidents(world, minute);
+        tickFlerinDemoResidents(world, minute);
+    }
 
-        int minuteOfDay = (int) ((world.getTimeOfDay() % 24000L) * DailyRoutine.MINUTES_PER_DAY / 24000L);
-        Box villageArea = new Box(flerin.x - 420, world.getBottomY(), flerin.z - 360,
-                flerin.x + 420, world.getTopY(), flerin.z + 360);
-        for (VerdenResidentEntity resident : world.getEntitiesByType(VerdenWorldMod.RESIDENT,
-                villageArea, VerdenResidentEntity::isAlive)) {
-            DailyRoutine routine = switch (resident.getProfileId()) {
-                case "amalia" -> AMALIA;
-                case "tomas" -> TOMAS;
-                case "ivo" -> IVO;
-                default -> null;
-            };
-            if (routine == null) continue;
-            String destination = routine.destinationAt(minuteOfDay);
-            if (destination == null) continue;
-
-            int[] offset = destinationOffset(resident.getProfileId(), destination);
-            int x = flerin.x + offset[0];
-            int z = flerin.z + offset[1];
-            world.getChunk(x >> 4, z >> 4);
-            int y = world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z);
-            BlockPos target = new BlockPos(x, y, z);
-            double distance = resident.squaredDistanceTo(x + 0.5, y, z + 0.5);
-            if (distance <= 4.0) {
-                resident.getNavigation().stop();
-            } else if (resident.getNavigation().isIdle()) {
-                resident.getNavigation().startMovingTo(x + 0.5, y, z + 0.5, 0.65);
+    private static void tickDistributedResidents(ServerWorld world,int minute) {
+        int phase=minute<360?0:minute<720?1:minute<900?2:minute<1140?3:4;
+        for (String id:ResidentPopulationCatalog.activeSettlementIds()) {
+            Location town=VerdenWorldMod.terrain().byId.get(id);
+            if (town==null || town.pending) continue;
+            int radius=ResidentPopulationCatalog.settlementRadius(id)+48;
+            Box area=new Box(town.x-radius,world.getBottomY(),town.z-radius,town.x+radius,world.getTopY(),town.z+radius);
+            for (VerdenResidentEntity resident:world.getEntitiesByType(VerdenWorldMod.RESIDENT,area,VerdenResidentEntity::isAlive)) {
+                Entry entry=ENTRY_BY_ID.get(resident.getProfileId());
+                if (entry==null || !entry.settlementId().equals(id)) continue;
+                WorkActivity activity=ResidentWorkCatalog.activityFor(resident.getResidentProfile().occupation(),phase);
+                if (activity!=null) moveToActivity(world,resident,entry,town,activity);
             }
         }
     }
 
-    private static int[] destinationOffset(String profile, String destination) {
-        if ("home".equals(destination)) {
-            return switch (profile) {
-                case "amalia" -> new int[]{-12, -7};
-                case "tomas" -> new int[]{13, -4};
-                default -> new int[]{2, 14};
-            };
+    private static void moveToActivity(ServerWorld world,VerdenResidentEntity resident,Entry entry,
+                                       Location town,WorkActivity activity) {
+        int x,z;
+        switch(activity.destination()) {
+            case "home" -> { x=town.x+entry.offsetX(); z=town.z+entry.offsetZ(); }
+            case "market" -> { int h=resident.getProfileId().hashCode(); x=town.x+Math.floorMod(h,17)-8; z=town.z+8+Math.floorMod(h/7,13); }
+            case "square" -> { int h=resident.getProfileId().hashCode(); x=town.x+Math.floorMod(h,13)-6; z=town.z+Math.floorMod(h/11,11)-5; }
+            case "patrol" -> {
+                int d=Math.floorMod(resident.getProfileId().hashCode(),4), step=18+Math.floorMod((int)(world.getTime()/100L),4)*8;
+                x=town.x+(d==0?step:d==1?-step:0); z=town.z+(d==2?step:d==3?-step:0);
+            }
+            default -> { x=town.x+entry.offsetX()+activity.offsetX(); z=town.z+entry.offsetZ()+activity.offsetZ(); }
         }
-        return switch (destination) {
-            case "bakery" -> new int[]{52, -128};
-            case "fields" -> new int[]{260, 190};
-            case "workshop" -> new int[]{-235, 12};
-            case "square" -> new int[]{8, 12};
-            default -> new int[]{8, 12};
-        };
+        // Não carrega chunks à força: só navega para destinos já carregados.
+        if(world.getChunkManager().getWorldChunk(x>>4,z>>4,false)==null) return;
+        int y=world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES,x,z);
+        if(y<=world.getBottomY()) return;
+        BlockPos pos=new BlockPos(x,y,z);
+        if(!world.getBlockState(pos).isAir() || !world.getBlockState(pos.down()).isSolidBlock(world,pos.down())) return;
+        if(resident.squaredDistanceTo(x+0.5,y,z+0.5)<=4.0) {
+            resident.getNavigation().stop();
+            if(activity.animate() && world.getTime()%200L==0L) resident.swingHand(Hand.MAIN_HAND);
+        } else if(resident.getNavigation().isIdle()) resident.getNavigation().startMovingTo(x+0.5,y,z+0.5,0.65);
+    }
+
+    /** Agenda legada preservada sem alterar a população ou a geração de Flerin. */
+    private static void tickFlerinDemoResidents(ServerWorld world,int minute) {
+        Location flerin=VerdenWorldMod.terrain().byId.get("flerin");
+        if(flerin==null) return;
+        Box area=new Box(flerin.x-420,world.getBottomY(),flerin.z-360,flerin.x+420,world.getTopY(),flerin.z+360);
+        for(VerdenResidentEntity resident:world.getEntitiesByType(VerdenWorldMod.RESIDENT,area,VerdenResidentEntity::isAlive)) {
+            DailyRoutine routine=switch(resident.getProfileId()) { case "amalia"->AMALIA; case "tomas"->TOMAS; case "ivo"->IVO; default->null; };
+            if(routine==null) continue;
+            String destination=routine.destinationAt(minute);
+            if(destination==null) continue;
+            int[] offset=destinationOffset(resident.getProfileId(),destination);
+            int x=flerin.x+offset[0],z=flerin.z+offset[1];
+            world.getChunk(x>>4,z>>4);
+            int y=world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES,x,z);
+            double distance=resident.squaredDistanceTo(x+0.5,y,z+0.5);
+            if(distance<=4.0) resident.getNavigation().stop();
+            else if(resident.getNavigation().isIdle()) resident.getNavigation().startMovingTo(x+0.5,y,z+0.5,0.65);
+        }
+    }
+    private static int[] destinationOffset(String profile,String destination) {
+        if("home".equals(destination)) return switch(profile) {
+            case "amalia"->new int[]{-12,-7}; case "tomas"->new int[]{13,-4}; default->new int[]{2,14}; };
+        return switch(destination) { case "bakery"->new int[]{52,-128}; case "fields"->new int[]{260,190};
+            case "workshop"->new int[]{-235,12}; case "square"->new int[]{8,12}; default->new int[]{8,12}; };
     }
 }
