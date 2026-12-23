@@ -11,7 +11,8 @@ public final class WorldEventChecks {
                 WorldEvent.Category.COMMUNITY, WorldEvent.Origin.GAMEPLAY_ADAPTATION, "", start, duration);
     }
     public static void main(String[] args) {
-        WorldEvent first = event("feira_teste", "flerin", 10, 3);
+        WorldEvent first = event("feira_teste", "Flerin", 10, 3);
+        check(first.regionId().equals("flerin"), "identificador regional normalizado");
         check(first.phaseOn(9) == WorldEvent.Phase.UPCOMING, "evento futuro");
         check(first.phaseOn(10) == WorldEvent.Phase.ACTIVE, "dia inicial inclusivo");
         check(first.phaseOn(12) == WorldEvent.Phase.ACTIVE, "último dia incluído");
