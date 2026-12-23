@@ -34,6 +34,7 @@ import io.github.lukvi.verdenworld.item.FishingBaitItem;
 import io.github.lukvi.verdenworld.item.HerbalBundleItem;
 import io.github.lukvi.verdenworld.item.RoughClothItem;
 import io.github.lukvi.verdenworld.item.HerbalTeaItem;
+import io.github.lukvi.verdenworld.item.TravelerRopeItem;
 import io.github.lukvi.verdenworld.item.DeployableUtilityItem;
 import io.github.lukvi.verdenworld.network.VerdenPanelPayload;
 import io.github.lukvi.verdenworld.network.VerdenCharacterSheetPayload;
@@ -130,7 +131,7 @@ public class VerdenWorldMod implements ModInitializer {
     public static final Item HERB_TEA = new HerbalTeaItem(new Item.Settings().maxCount(16));
     public static final Item FISH_CHOWDER = VerdenFoodFactory.create(8, 0.8f);
     public static final Item BERRY_PORRIDGE = VerdenFoodFactory.create(6, 0.7f);
-    public static final Item TRAVELER_ROPE = new Item(new Item.Settings().maxCount(16));
+    public static final Item TRAVELER_ROPE = new TravelerRopeItem(new Item.Settings().maxCount(16));
     public static final Item TRAIL_MARKER = new DeployableUtilityItem(Blocks.LANTERN, new Item.Settings().maxCount(16));
     public static final Item MAP_CASE = new Item(new Item.Settings().maxCount(1));
     public static final Item HUNTER_KNIFE = VerdenWeaponFactory.create("hunter_knife", 4, -2.0, 320);
