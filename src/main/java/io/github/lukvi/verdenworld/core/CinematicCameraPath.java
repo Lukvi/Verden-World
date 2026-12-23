@@ -22,7 +22,7 @@ public final class CinematicCameraPath {
         if (stage == 0) {
             double sway = Math.sin(ticks * 0.035);
             return new Pose(sway * 0.035, 1.0, 19.5 - 0.18 * progress,
-                    180.0F + (float) (sway * 0.22),
+                    wrapDegrees(180.0F + (float) (sway * 0.22)),
                     4.0F + (float) (sway * 0.08));
         }
 
@@ -32,7 +32,7 @@ public final class CinematicCameraPath {
             double shake = Math.sin(ticks * 0.85) * 0.07 * decay;
             double bob = Math.cos(ticks * 0.9) * 0.018 * decay;
             return new Pose(shake, 1.0 + bob, 19.5 - 0.10 * progress,
-                    180.0F + (float) (Math.sin(ticks * 0.8) * 5.0 * decay),
+                    wrapDegrees(180.0F + (float) (Math.sin(ticks * 0.8) * 5.0 * decay)),
                     4.0F + (float) (Math.cos(ticks * 0.75) * 3.2 * decay));
         }
 
@@ -57,6 +57,13 @@ public final class CinematicCameraPath {
         float pitch = (float) -Math.toDegrees(
                 Math.atan2(shot.targetHeight() - eyeY, Math.hypot(x, z)));
         return new Pose(x, y, z, yaw, pitch);
+    }
+
+    private static float wrapDegrees(float degrees) {
+        float wrapped = degrees % 360.0F;
+        if (wrapped >= 180.0F) wrapped -= 360.0F;
+        if (wrapped < -180.0F) wrapped += 360.0F;
+        return wrapped;
     }
 
     private static double smooth(double value) {
