@@ -34,8 +34,10 @@ public final class LycanthropyService {
         ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseDamage, damageTaken, blocked) -> {
             if (damageTaken <= 0.0F || !(source.getAttacker() instanceof VerdenLycanthropeEntity)) return;
             if (!(entity.getWorld() instanceof ServerWorld world) || !entity.isAlive()) return;
-            if (entity instanceof VerdenResidentEntity resident
-                    && !ResidentProfile.LOCAL.id().equals(resident.getProfileId())) return;
+            boolean protectedResident = entity instanceof VerdenResidentEntity resident
+                    && !ResidentProfile.LOCAL.id().equals(resident.getProfileId());
+            if (!LycanthropyCyclePolicy.canBeInfected(entity instanceof ServerPlayerEntity,
+                    entity instanceof VillagerEntity, protectedResident)) return;
 
             PlayerProgressState state = PlayerProgressState.get(world);
             long day = VerdenCalendar.atWorldTicks(world.getTime()).dayOfWorld();
