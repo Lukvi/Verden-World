@@ -18,7 +18,7 @@ A experiência pretendida combina exploração livre com simulação de vida e s
 
 ## Estado atual
 
-A versão inicial concentra-se na fundação geográfica: terreno determinístico, relevo, água, biomas, vegetação e cadastro de localidades. Foi adicionada a primeira funcionalidade de calendário: dias contados pelo tempo total do mundo e meses mecânicos de 28 dias. Nomes dos meses e duração do ano continuam indefinidos até confirmação canônica. As localidades ainda precisam receber construções e conteúdo próprio. Os sistemas sociais e de vida ainda não estão implementados.
+A fundação geográfica inclui terreno determinístico, relevo, água, biomas, vegetação e cadastro de localidades. O calendário conta dias pelo tempo total do mundo e usa meses mecânicos de 28 dias; nomes dos meses e duração do ano continuam indefinidos até confirmação canônica. A branch `feature/flerin-visual-pass` inicia a composição arquitetônica de Flerin com muralhas, casas de adobe reinterpretadas, praça, mercado, ruas, zigurate Mubarak e Câmara de Areia. A arquitetura ainda é uma primeira versão experimental; interiores, habitantes, serviços e sistemas sociais não estão implementados.
 
 ## Sistemas previstos
 
@@ -60,15 +60,20 @@ A versão inicial concentra-se na fundação geográfica: terreno determinístic
 - Notícias, avisos, rumores e informações que circulem entre habitantes e localidades.
 - O jogador pode descobrir, ignorar ou participar dos acontecimentos sem ser necessário para que eles existam.
 
-## Ordem de implementação sugerida
+## Ordem de implementação
 
-1. **Estabilizar a fundação:** geração de chunks, desempenho em teletransportes, salvamento e carregamento confiáveis.
-2. **Criar a base de dados do mundo:** calendário, estado persistente, localidades, população e registros de conteúdo.
-3. **Implementar habitantes:** identidade, residência, rotina básica e simulação distante.
-4. **Implementar vida econômica:** profissões, estoques, comércio e dinheiro.
-5. **Adicionar conteúdo canônico:** itens, criaturas, equipamentos, objetos e demais elementos confirmados nos livros.
-6. **Dar vida às localidades:** construções funcionais, serviços, rotas, eventos e informação.
-7. **Polir a experiência:** interface, feedback, acessibilidade, balanceamento e desempenho.
+A prioridade imediata foi ajustada para que o desenvolvimento produza mudanças visíveis e testáveis dentro do Minecraft:
+
+1. **Fazer Flerin parecer Flerin:** arquitetura, materiais, paisagismo, muralhas, zigurate, Câmara de Areia, ruas e espaços urbanos com base nos livros.
+2. **Validar a experiência em jogo:** gerar um mundo novo, conferir escala, acessos, leitura visual, desempenho e corrigir problemas encontrados.
+3. **Expandir a identidade visual:** construir outras localidades por etapas, sempre com referências canônicas e sem copiar uma mesma planta para todas.
+4. **Adicionar conteúdo de vida:** interiores utilizáveis, lojas, oficinas, escolas, igrejas e demais espaços com função documentada.
+5. **Implementar habitantes e sociedade:** identidade, residência, rotina, relações e simulação distante.
+6. **Implementar vida econômica:** profissões, estoques, comércio, serviços e dinheiro.
+7. **Adicionar itens, criaturas e equipamentos canônicos**, adaptando-os para Minecraft sem perder sua identidade.
+8. **Polir a experiência:** interface, feedback, acessibilidade, balanceamento e desempenho.
+
+A ordem pode mudar conforme os testes em jogo revelarem problemas, mas cada etapa deve entregar algo visível ou utilizável.
 
 ## Critério de qualidade
 
