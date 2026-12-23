@@ -49,6 +49,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerWorldEvents;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.fabricmc.fabric.api.registry.FuelRegistry;
+import net.fabricmc.fabric.api.registry.CompostingChanceRegistry;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.minecraft.item.Item;
@@ -405,6 +406,16 @@ public class VerdenWorldMod implements ModInitializer {
         // Recursos de iluminação e forja também alimentam fornalhas.
         FuelRegistry.INSTANCE.add(LAMP_OIL, 400);
         FuelRegistry.INSTANCE.add(CHARCOAL_POUCH, 1600);
+        // Restos vegetais e provisões orgânicas podem virar adubo no compostor.
+        // Chances seguem a qualidade/quantidade de matéria vegetal de cada item.
+        CompostingChanceRegistry.INSTANCE.add(HERBAL_BUNDLE, 0.85F);
+        CompostingChanceRegistry.INSTANCE.add(DRIED_BERRIES, 0.30F);
+        CompostingChanceRegistry.INSTANCE.add(ROASTED_ROOTS, 0.50F);
+        CompostingChanceRegistry.INSTANCE.add(HONEYED_CARROTS, 0.50F);
+        CompostingChanceRegistry.INSTANCE.add(PUMPKIN_SOUP, 0.65F);
+        CompostingChanceRegistry.INSTANCE.add(WILD_BERRY_TART, 0.65F);
+        CompostingChanceRegistry.INSTANCE.add(APPLE_PRESERVES, 0.50F);
+        CompostingChanceRegistry.INSTANCE.add(BERRY_PORRIDGE, 0.50F);
         Registry.register(Registries.ITEM, id("herb_tea"), HERB_TEA);
         Registry.register(Registries.ITEM, id("fish_chowder"), FISH_CHOWDER);
         Registry.register(Registries.ITEM, id("berry_porridge"), BERRY_PORRIDGE);
