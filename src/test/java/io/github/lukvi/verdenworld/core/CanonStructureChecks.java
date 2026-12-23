@@ -1,6 +1,9 @@
 package io.github.lukvi.verdenworld.core;
 
 import io.github.lukvi.verdenworld.world.JordStructures;
+import io.github.lukvi.verdenworld.world.FlerinStructures;
+import io.github.lukvi.verdenworld.world.RodiStructures;
+import io.github.lukvi.verdenworld.world.VillaesStructures;
 import io.github.lukvi.verdenworld.world.MontainezzStructures;
 import io.github.lukvi.verdenworld.world.VerooghStructures;
 
@@ -55,6 +58,35 @@ public final class CanonStructureChecks {
                 "Montainezz precisa das tendas junto aos pequenos templos");
         check(montainezz.getOrDefault("minecraft:sea_lantern", 0) > 0,
                 "Salão da Alvorada precisa da iluminação de cristal");
+        Map<String, Integer> flerin = new HashMap<>();
+        Location flerinCapital = terrain.byId.get("flerin");
+        FlerinStructures.render(terrain, flerinCapital.x - 360, flerinCapital.z - 300,
+                flerinCapital.x + 360, flerinCapital.z + 300,
+                (x, y, z, block) -> flerin.merge(block, 1, Integer::sum));
+        check(flerin.getOrDefault("minecraft:sandstone_stairs", 0) > 0,
+                "A Câmara de Flerin precisa conservar a composição arquitetônica do salão");
+        check(flerin.getOrDefault("minecraft:chiseled_sandstone", 0) > 0,
+                "A Câmara de Flerin precisa de colunas e relevos esculpidos");
+
+        Map<String, Integer> rodi = new HashMap<>();
+        Location canalCity = terrain.byId.get("rodi");
+        RodiStructures.render(terrain, canalCity.x - 190, canalCity.z - 190,
+                canalCity.x + 190, canalCity.z + 190,
+                (x, y, z, block) -> rodi.merge(block, 1, Integer::sum));
+        check(rodi.getOrDefault("minecraft:water", 0) > 0,
+                "Rodi precisa dos canais");
+        check(rodi.getOrDefault("minecraft:terracotta", 0)
+                        + rodi.getOrDefault("minecraft:orange_terracotta", 0)
+                        + rodi.getOrDefault("minecraft:yellow_terracotta", 0) > 0,
+                "Rodi precisa de fachadas coloridas");
+
+        Map<String, Integer> villaes = new HashMap<>();
+        Location coastalVillage = terrain.byId.get("villaes");
+        VillaesStructures.render(terrain, coastalVillage.x - 160, coastalVillage.z - 160,
+                coastalVillage.x + 160, coastalVillage.z + 160,
+                (x, y, z, block) -> villaes.merge(block, 1, Integer::sum));
+        check(villaes.getOrDefault("minecraft:oak_planks", 0) > 100,
+                "Villaes precisa das cabanas e estruturas costeiras");
         System.out.println("CanonStructureChecks: OK");
     }
 
