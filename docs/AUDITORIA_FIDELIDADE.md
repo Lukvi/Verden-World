@@ -63,6 +63,22 @@ Amália, Tomás e Ivo são perfis originais criados para dar vida à primeira vi
 - **Estado do mod:** já há composição arquitetônica, ruas e distritos em Flerin. A Câmara de Arenito agora usa paredes de arenito, colunas quadrangulares esculpidas, portas duplas de madeira com reforços de ferro e arco decorativo com relevo. A localização exata dos bairros e o desenho dos quarteirões são adaptações, pois o texto descreve relações e características, não um mapa cadastral completo.
 - **Pendente:** o material consultado usa tanto “Câmara de Arenito” quanto “Câmara de Areia”. Uma passagem descreve o salão retangular, as paredes de arenito, colunas esculpidas, portas entalhadas reforçadas com ferro, arco com emblema, teto abobadado, vigas escuras, lustres de cristal, mesa em U, cadeiras, tapeçarias, bandeiras, tapetes e esculturas. Outra passagem menciona colunas jônicas na Câmara de Areia. Não presumir que os dois nomes sejam o mesmo edifício até confirmar a relação. A composição atual representa o salão retangular; a distinção entre os nomes permanece aberta. A referência a colunas jônicas não foi aplicada automaticamente a esse edifício, para não fundir duas descrições potencialmente distintas.
 
+### Rodi — cidade dos canais
+
+**Cânone observado:** Rodi é construída sobre canais; as fachadas são coloridas, as janelas antigas, as construções iluminadas por lamparinas penduradas em varais de ferro. Há gôndolas amarradas aos cais, pequenas pontes de madeira e uma taverna junto à água.
+
+**Agora:** `RodiStructures` gera uma malha compacta de canais estreitos, fachadas em terracota colorida, pontes de madeira, pontos de amarração e uma representação de gôndolas. A taverna aparece junto ao canal.
+
+**Adaptação:** a quantidade e o traçado dos canais, a posição da taverna, a paleta exata das fachadas e a forma dos barcos. As gôndolas são blocos decorativos, não embarcações com navegação autônoma. O texto descreve uma cidade construída sobre canais, mas não fornece planta ou coordenadas de cada canal.
+
+### Villaes — povoado costeiro
+
+**Cânone observado:** o Guia de Cartografia corrige o nome para Villaes. No livro, Villaes Praianas é descrita como pequeno vilarejo à beira-mar, com cabanas de madeira, praia, grande porto com embarcações de vários tamanhos, marinheiros movimentando caixotes e uma taverna pequena e muito deteriorada.
+
+**Agora:** `VillaesStructures` gera cabanas de madeira, caminhos de praia, cais com plataforma de carga e uma taverna deliberadamente precária.
+
+**Adaptação e cautela cartográfica:** o nome e a posição da localidade no conjunto de dados estão marcados como GUIA, não CANON. O código procura água e praia próximas antes de desenhar o cais; se a posição do ponto no mapa estiver deslocada em relação à costa, o porto poderá precisar de reposicionamento após inspeção do mapa. O traçado do cais e a distribuição das cabanas não são coordenadas canônicas.
+
 ### Mapa, rios e localidades
 
 O Guia de Cartografia confirma nomes e relações geográficas, mas nem todos os traçados e coordenadas do mod estão igualmente confirmados. Os próprios dados do mod classificam alguns elementos como `CANON`, `GUIA`, `MAPA`, `HIPOTESE` ou `GUIA-POS?`.
