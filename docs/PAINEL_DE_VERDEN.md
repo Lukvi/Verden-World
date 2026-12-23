@@ -57,3 +57,7 @@ A tela Início consulta os acontecimentos persistentes do mundo e exibe apenas o
 
 ### Notícias regionais e quadros físicos
 A agenda da aba Início agora distingue avisos locais de notícias recebidas por caravana, navio mercante ou viajantes. O prazo de chegada depende da distância entre os centros regionais; notícias ainda em trânsito não aparecem antes da hora. Moradores podem comentar notícias já recebidas. Quadros físicos em localidades com praça/largo estruturado abrem o mesmo painel `/verden`.
+
+
+### Mercado e pedidos situacionais
+A aba Mundo mostra estoque e preço regional de trigo, pão, madeira e peixe. Os valores mudam com o dia e com eventos locais; são cotações simuladas, sem sistema de compra/venda nesta etapa. A aba Pedidos pode exibir uma necessidade temporária gerada por um evento ativo na região. Os moradores iniciais também alteram seus destinos de rotina em resposta a eventos locais de Flerin.
