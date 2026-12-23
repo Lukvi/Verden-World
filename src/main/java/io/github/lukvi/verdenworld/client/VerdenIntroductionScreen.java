@@ -285,7 +285,7 @@ public final class VerdenIntroductionScreen extends Screen {
             case 2 -> "Uma voz tranquila chega antes que você consiga entender o lugar. Calma. Você está seguro agora. Sei que deve estar assustado… e prometo tentar explicar tudo sem transformar isso numa palestra interminável.";
             case 3 -> switch (choice) {
                 case 0 -> "Você está em um lugar de passagem, longe de tudo que conhece. Eu sei que não é exatamente uma resposta muito útil. Vamos por partes, está bem?";
-                case 1 -> "Meu nome é Lys. Sou a deusa da Luz. E, antes que pergunte, sim: eu sei que isso parece impossível. Também sei que você tem muitas perguntas.";
+                case 1 -> "Meu nome é Lys. Sou a deusa da vida e da luz. E, antes que pergunte, sim: eu sei que isso parece impossível. Também sei que você tem muitas perguntas.";
                 case 2 -> "Sim. Sinto muito. Você morreu no seu mundo. Não vou fingir que isso é pouca coisa, nem pedir que aceite tudo de uma vez.";
                 default -> "Se fosse um sonho, eu provavelmente teria escolhido uma decoração menos… branca. Mas não, isso está acontecendo. Você pode me perguntar o que quiser.";
             };
