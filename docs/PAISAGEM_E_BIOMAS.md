@@ -61,6 +61,7 @@ Esta é uma primeira passada ambiental global, não o acabamento final. A próxi
 ## Localidades com base textual
 
 - **Okse:** primeira composição de assentamento fora de Flerin. Usa casas simples de madeira, jardins floridos, vasos, ruas de paralelepípedos floridos e palmeiras costeiras, conforme a descrição do vilarejo no Prelúdio. O cais e a malha exata das ruas são adaptações de gameplay; a costa é procurada no terreno em vez de presumir um ponto cardeal.
+- **Geerd:** vila fria e acolhedora com casas de pedra, telhados inclinados cobertos de neve, hospedaria com lareira e estrebaria. O Porco Dourado é uma hospedaria nomeada no Prelúdio; a planta do povoado é adaptação.
 - **Nagdaar:** composição inicial com cidade baixa de casas de pedra, telhados escurecidos por musgo/fuligem e becos estreitos, contrastando com distrito rico de mansões e ruas mais cuidadas. Essa divisão é descrita no Prelúdio; a posição relativa dos bairros e o traçado são adaptações.
 - **Verfaeg:** vilarejo desértico com construções de pedra escura, campo arenoso próximo à entrada, cerca delimitadora e praça central, conforme a descrição do Prelúdio. O arranjo dos lotes e a planta da praça são adaptações.
 - **Porto de Jord:** composição inicial do porto da baía com cais robusto de madeira, pedra e lanternas, área de carga e quartel austero com pátio e bandeiras. Elementos descritos nas cenas do Prelúdio; posição e planta do conjunto são adaptações para o mapa.
