@@ -272,15 +272,12 @@ public final class VerdenIntroductionScreen extends Screen {
             drawButton(g, width - 198, height - 48, 162, 22, label, mouseX, mouseY);
         }
         if (stage < 99) drawButton(g, 30, 18, 92, 20, "Pular cena", mouseX, mouseY);
-        if (stage <= 1) {
-            drawButton(g, width - 194, 12, 82, 18, fastText ? "Texto rápido" : "Texto normal", mouseX, mouseY);
-            drawButton(g, width - 106, 12, 94, 18, reducedFlashes ? "Flash reduzido" : "Flash normal", mouseX, mouseY);
-        }
+        // Opções de acessibilidade permanecem disponíveis durante toda a introdução.
+        drawButton(g, width - 194, 12, 82, 18, fastText ? "Texto rápido" : "Texto normal", mouseX, mouseY);
+        drawButton(g, width - 106, 12, 94, 18, reducedFlashes ? "Flash reduzido" : "Flash normal", mouseX, mouseY);
         String keyboardHint = stage == 2 || stage == 4
-                ? "1–4: escolher  ·  S: pular"
-                : stage <= 1
-                ? "Enter: avançar  ·  F: texto rápido  ·  R: menos flashes  ·  S: pular"
-                : "Enter/Espaço: avançar  ·  S: pular";
+                ? "1–4: escolher  ·  F: texto  ·  R: flashes  ·  S: pular"
+                : "Enter/Espaço: avançar  ·  F: texto  ·  R: flashes  ·  S: pular";
         g.drawCenteredTextWithShadow(textRenderer, Text.literal(keyboardHint),
                 width / 2, height - 20, 0xFFD5CCB8);
         if (waiting) g.drawCenteredTextWithShadow(textRenderer, Text.literal("…"), width / 2, height - 14, 0xFFFFFFFF);
@@ -344,11 +341,11 @@ public final class VerdenIntroductionScreen extends Screen {
 
     @Override public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (button != 0 || waiting) return true;
-        if (stage <= 1 && mouseY >= 12 && mouseY <= 30 && mouseX >= width - 194 && mouseX <= width - 112) {
+        if (mouseY >= 12 && mouseY <= 30 && mouseX >= width - 194 && mouseX <= width - 112) {
             fastText = !fastText;
             return true;
         }
-        if (stage <= 1 && mouseY >= 12 && mouseY <= 30 && mouseX >= width - 106 && mouseX <= width - 12) {
+        if (mouseY >= 12 && mouseY <= 30 && mouseX >= width - 106 && mouseX <= width - 12) {
             reducedFlashes = !reducedFlashes;
             return true;
         }
@@ -382,11 +379,11 @@ public final class VerdenIntroductionScreen extends Screen {
     /** Controles equivalentes por teclado para escolhas, avanço e opções de acessibilidade. */
     @Override public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         if (waiting) return true;
-        if (stage <= 1 && keyCode == GLFW.GLFW_KEY_F) {
+        if (keyCode == GLFW.GLFW_KEY_F) {
             fastText = !fastText;
             return true;
         }
-        if (stage <= 1 && keyCode == GLFW.GLFW_KEY_R) {
+        if (keyCode == GLFW.GLFW_KEY_R) {
             reducedFlashes = !reducedFlashes;
             return true;
         }
