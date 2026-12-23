@@ -12,7 +12,7 @@ import org.lwjgl.glfw.GLFW;
  * iluminação em camadas, partículas, texto progressivo e escolhas acessíveis.
  */
 public final class VerdenIntroductionScreen extends Screen {
-    private static final int PANEL_HEIGHT = 132;
+    private static final int PANEL_HEIGHT = 190;
     private final int stage;
     private final int choice;
     private int age;
@@ -253,7 +253,8 @@ public final class VerdenIntroductionScreen extends Screen {
         String full = narrative();
         int visible = Math.min(full.length(), Math.max(1, age / (fastText ? 1 : 2) + 1));
         String shown = full.substring(0, visible);
-        drawWrapped(g, shown, 38, panelTop + 34, width - 76, 2, 13, 0xFFF0EEE8);
+        drawWrapped(g, shown, 38, panelTop + 34, width - 76,
+                stage == 2 || stage == 4 ? 6 : 8, 13, 0xFFF0EEE8);
 
         if (stage == 2) {
             drawChoice(g, 0, "Onde estou?", panelTop, mouseX, mouseY);
@@ -311,7 +312,7 @@ public final class VerdenIntroductionScreen extends Screen {
     private void drawChoice(DrawContext g, int index, String label, int panelTop, int mouseX, int mouseY) {
         int col = index % 2, row = index / 2;
         int x = 36 + col * ((width - 92) / 2);
-        int y = panelTop + 78 + row * 23;
+        int y = panelTop + 118 + row * 23;
         drawButton(g, x, y, (width - 112) / 2, 21, label, mouseX, mouseY);
     }
 
