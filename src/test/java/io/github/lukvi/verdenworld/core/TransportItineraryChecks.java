@@ -13,7 +13,7 @@ public final class TransportItineraryChecks {
             positions.put(location.id, new SettlementRoutePlanner.Position(location.x, location.z));
         }
 
-        TransportItinerary road = TransportItinerary.plan("flerin", TransportCatalog.Kind.CARGO_CART, positions);
+        TransportItinerary.Itinerary road = TransportItinerary.plan("flerin", TransportCatalog.Kind.CARGO_CART, positions);
         check(road != null && road.firstMode() == RegionalTradeNetwork.Mode.ROAD,
                 "carroça deve escolher uma saída terrestre");
         check(road.origin().equals("flerin") && !road.destination().equals("flerin"),
@@ -22,13 +22,13 @@ public final class TransportItineraryChecks {
                 "próxima parada deve ser o primeiro trecho da rota");
         check(road.travelDays() >= 1, "viagem deve ter duração positiva");
 
-        TransportItinerary sea = TransportItinerary.plan("flerin", TransportCatalog.Kind.MERCHANT_SHIP, positions);
+        TransportItinerary.Itinerary sea = TransportItinerary.plan("flerin", TransportCatalog.Kind.MERCHANT_SHIP, positions);
         check(sea != null && sea.firstMode() == RegionalTradeNetwork.Mode.SEA,
                 "navio mercante deve escolher saída marítima");
         check(sea.destination().equals("okse") || sea.legs().get(0).to().equals("okse"),
                 "navio deve seguir a ligação marítima de Flerin");
 
-        TransportItinerary mount = TransportItinerary.plan("flerin", TransportCatalog.Kind.MOUNT, positions);
+        TransportItinerary.Itinerary mount = TransportItinerary.plan("flerin", TransportCatalog.Kind.MOUNT, positions);
         check(mount != null && mount.firstMode() == RegionalTradeNetwork.Mode.ROAD,
                 "montaria deve escolher estrada");
         check(TransportItinerary.plan("localidade_inexistente", TransportCatalog.Kind.MOUNT, positions) == null,
