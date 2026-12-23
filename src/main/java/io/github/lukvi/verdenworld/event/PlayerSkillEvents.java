@@ -62,7 +62,7 @@ public final class PlayerSkillEvents {
         });
     }
 
-    private static void award(ServerWorld world, ServerPlayerEntity player,
+    public static void award(ServerWorld world, ServerPlayerEntity player,
                               PlayerProgress.Skill skill, int amount) {
         if (player == null || amount <= 0) return;
         PlayerProgressState saved = PlayerProgressState.get(world);
