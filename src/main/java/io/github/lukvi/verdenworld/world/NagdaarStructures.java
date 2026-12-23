@@ -79,11 +79,16 @@ public final class NagdaarStructures {
             int x=cx+gx*43+Math.floorMod(h,9)-4,z=cz+gz*40+Math.floorMod(h>>>6,9)-4;
             mansion(t,x,z,18+Math.floorMod(h>>>12,7),16+Math.floorMod(h>>>17,7),h,minX,minZ,maxX,maxZ,out);
         }
-        for(int z=Math.max(minZ,cz-92);z<=Math.min(maxZ,cz+92);z++) {
-            Column c=t.sample(cx,z); if(!c.sea&&!c.hasWater()) put(out,cx,c.surface,z,"minecraft:stone_bricks",minX,minZ,maxX,maxZ);
+        // Duas ruas delimitam os lotes; não atravessam o interior das mansões.
+        for(int roadX : new int[]{cx-21,cx+21}) {
+            for(int z=Math.max(minZ,cz-70);z<=Math.min(maxZ,cz+70);z++) {
+                Column c=t.sample(roadX,z); if(!c.sea&&!c.hasWater()) put(out,roadX,c.surface,z,"minecraft:stone_bricks",minX,minZ,maxX,maxZ);
+            }
         }
-        for(int x=Math.max(minX,cx-92);x<=Math.min(maxX,cx+92);x++) {
-            Column c=t.sample(x,cz); if(!c.sea&&!c.hasWater()) put(out,x,c.surface,cz,"minecraft:stone_bricks",minX,minZ,maxX,maxZ);
+        for(int roadZ : new int[]{cz-20,cz+20}) {
+            for(int x=Math.max(minX,cx-70);x<=Math.min(maxX,cx+70);x++) {
+                Column c=t.sample(x,roadZ); if(!c.sea&&!c.hasWater()) put(out,x,c.surface,roadZ,"minecraft:stone_bricks",minX,minZ,maxX,maxZ);
+            }
         }
     }
 
@@ -108,8 +113,8 @@ public final class NagdaarStructures {
     private static void streets(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
         // Vielas estreitas e pouco iluminadas; pequenas mudanças de eixo quebram a malha rígida.
         for(int k=-3;k<=3;k++) {
-            int baseX=cx-95+k*47;
-            for(int z=Math.max(minZ,cz-180);z<=Math.min(maxZ,cz+180);z++) {
+            int baseX=cx-95+k*30+15;
+            for(int z=Math.max(minZ,cz-75);z<=Math.min(maxZ,cz+115);z++) {
                 int segment=Math.floorDiv(z,12);
                 int x=baseX+Math.floorMod(mix(segment,k+71),5)-2;
                 laneTile(t,x,z,minX,minZ,maxX,maxZ,out);
@@ -118,8 +123,8 @@ public final class NagdaarStructures {
         // Travessas curtas conectam os becos longitudinais sem transformar a cidade baixa
         // numa malha perfeitamente ortogonal.
         for(int k=-3;k<=3;k++) {
-            int baseZ=cz-129+k*43;
-            for(int x=Math.max(minX,cx-245);x<=Math.min(maxX,cx+95);x++) {
+            int baseZ=cz-109+k*27+14;
+            for(int x=Math.max(minX,cx-210);x<=Math.min(maxX,cx+20);x++) {
                 int segment=Math.floorDiv(x,14);
                 int z=baseZ+Math.floorMod(mix(segment,k+113),5)-2;
                 laneTile(t,x,z,minX,minZ,maxX,maxZ,out);
