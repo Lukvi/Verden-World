@@ -338,15 +338,20 @@ public final class PlayerProgressState extends PersistentState {
         return true;
     }
 
-    /** Registra uma localidade nomeada uma única vez por jogador. */
-    public boolean discoverLocation(UUID playerId, String locationId) {
+    /** Registra uma localidade nomeada e o primeiro dia de visita, uma única vez por jogador. */
+    public boolean discoverLocation(UUID playerId, String locationId, long worldDay) {
         LocationDiscoveryProgress before = discoveredLocations.getOrDefault(
                 playerId, LocationDiscoveryProgress.empty());
-        LocationDiscoveryProgress after = before.discovering(locationId);
+        LocationDiscoveryProgress after = before.discovering(locationId, worldDay);
         if (after == before) return false;
         discoveredLocations.put(playerId, after);
         markDirty();
         return true;
+    }
+
+    /** Compatibilidade para chamadas sem calendário: o dia fica desconhecido (zero). */
+    public boolean discoverLocation(UUID playerId, String locationId) {
+        return discoverLocation(playerId, locationId, 0L);
     }
 
     public int discoveredLocationCount(UUID playerId) {
@@ -357,6 +362,16 @@ public final class PlayerProgressState extends PersistentState {
     public boolean hasDiscoveredLocation(UUID playerId, String locationId) {
         return discoveredLocations.getOrDefault(playerId, LocationDiscoveryProgress.empty())
                 .hasDiscovered(locationId);
+    }
+
+    public long firstLocationDiscoveryDay(UUID playerId, String locationId) {
+        return discoveredLocations.getOrDefault(playerId, LocationDiscoveryProgress.empty())
+                .firstDiscoveredDay(locationId);
+    }
+
+    public String[] recentlyDiscoveredLocations(UUID playerId, int limit) {
+        return discoveredLocations.getOrDefault(playerId, LocationDiscoveryProgress.empty())
+                .recentlyDiscovered(limit);
     }
 
     /** Registra uma conversa/interação por dia. A primeira apresentação também é guardada. */
@@ -527,9 +542,11 @@ public final class PlayerProgressState extends PersistentState {
         for (String playerKey : savedDiscoveredLocations.getKeys()) {
             try {
                 UUID playerId = UUID.fromString(playerKey);
-                String[] ids = savedDiscoveredLocations.getCompound(playerKey).getKeys()
-                        .toArray(String[]::new);
-                LocationDiscoveryProgress progress = LocationDiscoveryProgress.fromLocationIds(ids);
+                NbtCompound savedLocations = savedDiscoveredLocations.getCompound(playerKey);
+                String[] ids = savedLocations.getKeys().toArray(String[]::new);
+                long[] days = new long[ids.length];
+                for (int i = 0; i < ids.length; i++) days[i] = savedLocations.getLong(ids[i]);
+                LocationDiscoveryProgress progress = LocationDiscoveryProgress.fromLocationRecords(ids, days);
                 if (progress.discoveredCount() > 0) state.discoveredLocations.put(playerId, progress);
             } catch (IllegalArgumentException ignored) {
                 // UUID inválido ou entrada malformada não impede carregar o restante do mundo.
@@ -713,7 +730,9 @@ public final class PlayerProgressState extends PersistentState {
         NbtCompound savedDiscoveredLocations = new NbtCompound();
         discoveredLocations.forEach((playerId, progress) -> {
             NbtCompound locations = new NbtCompound();
-            for (String locationId : progress.toArray()) locations.putBoolean(locationId, true);
+            String[] ids = progress.toArray();
+            long[] days = progress.daysArray();
+            for (int i = 0; i < ids.length; i++) locations.putLong(ids[i], days[i]);
             savedDiscoveredLocations.put(playerId.toString(), locations);
         });
         nbt.put("discovered_locations", savedDiscoveredLocations);
