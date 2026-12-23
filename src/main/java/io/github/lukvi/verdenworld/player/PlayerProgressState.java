@@ -8,9 +8,12 @@ import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.world.PersistentState;
 
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
-import java.util.Map;
 import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
@@ -20,9 +23,12 @@ public final class PlayerProgressState extends PersistentState {
     private static final Type<PlayerProgressState> TYPE =
             new Type<>(PlayerProgressState::new, PlayerProgressState::fromNbt, null);
 
+    public record VillagerBond(UUID id, String name, int affinity, long lastInteractionDay) { }
+
     private final Map<UUID, PlayerProgress> players = new HashMap<>();
     private final Map<UUID, ExplorationProgress> exploration = new HashMap<>();
     private final Map<UUID, Set<UUID>> knownVillagers = new HashMap<>();
+    private final Map<UUID, Map<UUID, VillagerBond>> villagerBonds = new HashMap<>();
     private final Map<UUID, Set<String>> completedRequests = new HashMap<>();
 
     public static PlayerProgressState get(ServerWorld world) {
@@ -47,11 +53,35 @@ public final class PlayerProgressState extends PersistentState {
         return true;
     }
 
-    public boolean meetVillager(UUID playerId, UUID villagerId) {
+    /** Registra uma conversa/interação por dia. A primeira apresentação também é guardada. */
+    public boolean interactWithVillager(UUID playerId, UUID villagerId, String name, long worldDay) {
         Set<UUID> contacts = knownVillagers.computeIfAbsent(playerId, ignored -> new HashSet<>());
-        if (!contacts.add(villagerId)) return false;
-        markDirty();
-        return true;
+        boolean firstMeeting = contacts.add(villagerId);
+        Map<UUID, VillagerBond> bonds = villagerBonds.computeIfAbsent(playerId, ignored -> new HashMap<>());
+        VillagerBond previous = bonds.get(villagerId);
+        String safeName = name == null || name.isBlank() ? "Morador" : name;
+        if (previous == null) {
+            bonds.put(villagerId, new VillagerBond(villagerId, safeName, 1, worldDay));
+            markDirty();
+            return firstMeeting;
+        }
+        if (worldDay > previous.lastInteractionDay()) {
+            bonds.put(villagerId, new VillagerBond(villagerId, safeName,
+                    previous.affinity() + 1, worldDay));
+            markDirty();
+        } else if (!previous.name().equals(safeName)) {
+            bonds.put(villagerId, new VillagerBond(villagerId, safeName,
+                    previous.affinity(), previous.lastInteractionDay()));
+            markDirty();
+        }
+        return firstMeeting;
+    }
+
+    public List<VillagerBond> closestVillagers(UUID playerId, int limit) {
+        return villagerBonds.getOrDefault(playerId, Map.of()).values().stream()
+                .sorted(Comparator.comparingInt(VillagerBond::affinity).reversed()
+                        .thenComparing(VillagerBond::name, String.CASE_INSENSITIVE_ORDER))
+                .limit(Math.max(0, limit)).toList();
     }
 
     public int knownVillagerCount(UUID playerId) {
@@ -125,6 +155,31 @@ public final class PlayerProgressState extends PersistentState {
             }
         }
 
+        NbtCompound savedBonds = nbt.getCompound("villager_bonds");
+        for (String playerKey : savedBonds.getKeys()) {
+            try {
+                UUID playerId = UUID.fromString(playerKey);
+                NbtCompound villagers = savedBonds.getCompound(playerKey);
+                Map<UUID, VillagerBond> bonds = new HashMap<>();
+                for (String villagerKey : villagers.getKeys()) {
+                    try {
+                        UUID villagerId = UUID.fromString(villagerKey);
+                        NbtCompound savedBond = villagers.getCompound(villagerKey);
+                        bonds.put(villagerId, new VillagerBond(villagerId,
+                                savedBond.getString("name"),
+                                Math.max(1, savedBond.getInt("affinity")),
+                                Math.max(0L, savedBond.getLong("last_day"))));
+                        state.knownVillagers.computeIfAbsent(playerId, ignored -> new HashSet<>()).add(villagerId);
+                    } catch (IllegalArgumentException ignored) {
+                        // UUID de aldeão inválido.
+                    }
+                }
+                state.villagerBonds.put(playerId, bonds);
+            } catch (IllegalArgumentException ignored) {
+                // UUID de jogador inválido.
+            }
+        }
+
         NbtCompound savedRequests = nbt.getCompound("completed_requests");
         for (String playerKey : savedRequests.getKeys()) {
             try {
@@ -166,6 +221,20 @@ public final class PlayerProgressState extends PersistentState {
             savedContacts.put(playerId.toString(), villagers);
         });
         nbt.put("known_villagers", savedContacts);
+
+        NbtCompound savedBonds = new NbtCompound();
+        villagerBonds.forEach((playerId, bonds) -> {
+            NbtCompound villagers = new NbtCompound();
+            bonds.forEach((villagerId, bond) -> {
+                NbtCompound savedBond = new NbtCompound();
+                savedBond.putString("name", bond.name());
+                savedBond.putInt("affinity", bond.affinity());
+                savedBond.putLong("last_day", bond.lastInteractionDay());
+                villagers.put(villagerId.toString(), savedBond);
+            });
+            savedBonds.put(playerId.toString(), villagers);
+        });
+        nbt.put("villager_bonds", savedBonds);
 
         NbtCompound savedRequests = new NbtCompound();
         completedRequests.forEach((playerId, completed) -> {
