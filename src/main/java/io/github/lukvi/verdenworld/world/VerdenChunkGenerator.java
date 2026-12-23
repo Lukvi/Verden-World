@@ -149,6 +149,11 @@ public class VerdenChunkGenerator extends ChunkGenerator {
             pos.set(x, y, z);
             if (chunk.getBlockState(pos).isAir()) chunk.setBlockState(pos, state(id), false);
         });
+        // Hjam: casas, lojas e poço comunitário conforme a descrição do vilarejo.
+        HjamStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
+            pos.set(x, y, z);
+            if (chunk.getBlockState(pos).isAir()) chunk.setBlockState(pos, state(id), false);
+        });
         // Hejury: pequeno vilarejo rural com casas, chaminés e carroças.
         HejuryStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
             pos.set(x, y, z);
