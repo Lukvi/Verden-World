@@ -86,15 +86,16 @@ final class IntroductionCitySceneBuilder {
         if(stage==0) {
             put(w,b,-4,3,2,Blocks.TERRACOTTA);
             put(w,b,-4,2,2,Blocks.BLUE_CONCRETE);
-            put(w,b,-4,1,2,Blocks.BLACK_CONCRETE);
+            put(w,b,-4,1,1,Blocks.BLACK_CONCRETE);
+            put(w,b,-4,1,3,Blocks.BLACK_CONCRETE);
             put(w,b,-5,2,2,Blocks.BLUE_CONCRETE);
             put(w,b,-3,2,2,Blocks.BLUE_CONCRETE);
         } else {
-            put(w,b,-5,1,5,Blocks.TERRACOTTA);
-            put(w,b,-4,1,5,Blocks.BLUE_CONCRETE);
-            put(w,b,-3,1,5,Blocks.BLUE_CONCRETE);
-            put(w,b,-2,1,5,Blocks.BLACK_CONCRETE);
-            put(w,b,-1,1,5,Blocks.BLACK_CONCRETE);
+            put(w,b,-7,1,5,Blocks.TERRACOTTA);
+            put(w,b,-6,1,5,Blocks.BLUE_CONCRETE);
+            put(w,b,-5,1,5,Blocks.BLUE_CONCRETE);
+            put(w,b,-4,1,5,Blocks.BLACK_CONCRETE);
+            put(w,b,-3,1,5,Blocks.BLACK_CONCRETE);
         }
         // A composição permanece limpa e legível: o veículo e a figura contam a ação.
     }
