@@ -13,7 +13,7 @@ import io.github.lukvi.verdenworld.core.VerdenTerrain;
 public final class HyjnottirStructures {
     private HyjnottirStructures() { }
 
-    private static final int HALF = 145;
+    private static final int HALF = 260;
 
     public static void render(VerdenTerrain t, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
         Location loc = t.byId.get("hyjnottir");
@@ -21,11 +21,21 @@ public final class HyjnottirStructures {
                 || maxZ < loc.z - HALF - 8 || minZ > loc.z + HALF + 8) return;
 
         market(t, loc.x + 8, loc.z + 4, minX, minZ, maxX, maxZ, out);
-        house(t, loc.x - 58, loc.z - 42, 19, 15, 0, minX, minZ, maxX, maxZ, out);
-        house(t, loc.x + 63, loc.z - 48, 17, 15, 1, minX, minZ, maxX, maxZ, out);
-        house(t, loc.x - 72, loc.z + 48, 21, 17, 2, minX, minZ, maxX, maxZ, out);
-        house(t, loc.x + 68, loc.z + 58, 18, 16, 3, minX, minZ, maxX, maxZ, out);
-        house(t, loc.x - 5, loc.z - 112, 16, 14, 4, minX, minZ, maxX, maxZ, out);
+        int[][] homes = {
+            {-58,-42},{63,-48},{-72,48},{68,58},{-5,-112},
+            {-128,-96},{-154,-28},{-132,62},{-98,128},{-35,158},
+            {45,148},{118,112},{158,48},{142,-38},{112,-112},
+            {28,-166},{-62,-188},{-168,-158},{205,-88},{218,12},
+            {204,112},{-212,108},{-218,22},{-202,-72},{-108,208},
+            {8,222},{116,205}
+        };
+        for (int i=0;i<homes.length;i++) {
+            int x=loc.x+homes[i][0], z=loc.z+homes[i][1];
+            house(t,x,z,16+(i%4)*2,14+(i%3)*2,i,minX,minZ,maxX,maxZ,out);
+        }
+        // Pequenos anexos de armazenamento e oficinas junto às casas periféricas.
+        outbuilding(t,loc.x-176,loc.z-120,minX,minZ,maxX,maxZ,out);
+        outbuilding(t,loc.x+176,loc.z+142,minX,minZ,maxX,maxZ,out);
         lane(t, loc.x, loc.z, minX, minZ, maxX, maxZ, out);
     }
 
@@ -40,6 +50,19 @@ public final class HyjnottirStructures {
             Column c = t.sample(cx, z);
             if (!c.sea && !c.hasWater())
                 put(out, cx, c.surface + 1, z, "minecraft:gravel", minX, minZ, maxX, maxZ);
+        }
+        branch(t,cx,cz,cx-190,cz-125,minX,minZ,maxX,maxZ,out);
+        branch(t,cx,cz,cx+190,cz-120,minX,minZ,maxX,maxZ,out);
+        branch(t,cx,cz,cx-195,cz+145,minX,minZ,maxX,maxZ,out);
+        branch(t,cx,cz,cx+205,cz+150,minX,minZ,maxX,maxZ,out);
+    }
+
+    private static void branch(VerdenTerrain t,int x0,int z0,int x1,int z1,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
+        int steps=Math.max(Math.abs(x1-x0),Math.abs(z1-z0));
+        for(int i=0;i<=steps;i++) {
+            int x=x0+(x1-x0)*i/steps, z=z0+(z1-z0)*i/steps;
+            Column c=t.sample(x,z);
+            if(!c.sea&&!c.hasWater()) put(out,x,c.surface+1,z,"minecraft:gravel",minX,minZ,maxX,maxZ);
         }
     }
 
@@ -94,6 +117,21 @@ public final class HyjnottirStructures {
         stall(t, cx - 17, cz + 11, base, minX, minZ, maxX, maxZ, out, "minecraft:gray_wool");
         for (int dx = -3; dx <= 3; dx++)
             put(out, cx + dx, base + 1, cz + 17, "minecraft:barrel", minX, minZ, maxX, maxZ);
+    }
+
+    private static void outbuilding(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
+        Column c=t.sample(cx,cz); if(c.sea||c.hasWater()) return;
+        int y=c.surface+1;
+        for(int x=-4;x<=4;x++) for(int z=-3;z<=3;z++) {
+            if(Math.abs(x)==4||Math.abs(z)==3)
+                put(out,cx+x,y+1,cz+z,"minecraft:cobblestone",minX,minZ,maxX,maxZ);
+            if(Math.abs(x)==4||Math.abs(z)==3)
+                put(out,cx+x,y+4,cz+z,"minecraft:spruce_stairs",minX,minZ,maxX,maxZ);
+        }
+        for(int x=-3;x<=3;x++) for(int z=-2;z<=2;z++)
+            put(out,cx+x,y+5,cz+z,"minecraft:spruce_planks",minX,minZ,maxX,maxZ);
+        put(out,cx,y+1,cz,"minecraft:barrel",minX,minZ,maxX,maxZ);
+        put(out,cx+1,y+1,cz,"minecraft:crafting_table",minX,minZ,maxX,maxZ);
     }
 
     private static void stall(VerdenTerrain t, int cx, int cz, int base, int minX, int minZ,
