@@ -103,3 +103,12 @@ Os quatro itens são registrados e aparecem no grupo criativo de Verden, mas **n
 - **Poção de cura:** frasco de líquido vermelho usado por Trinity para tratar ferimentos leves no início da história. No Minecraft, recupera dois corações por uso; a quantidade é uma adaptação de gameplay. Não possui receita nem distribuição inicial.
 - **Ração militar:** alimento levado por Caesar durante a expedição. Foi implementado como comida simples; nutrição e saturação são parâmetros de gameplay. Não possui receita nesta etapa.
 
+
+## Segunda leva de itens extraídos dos livros
+
+- **Poção Ferticilios:** poção avermelhada vendida como tratamento de ferimentos e recuperação de vitalidade. A implementação recupera quatro corações e aplica regeneração por dez segundos; números e duração são adaptações de gameplay.
+- **Pó de fada:** substância luminosa usada na lamparina da oficina secreta de Dan. O item existe no inventário; iluminação, consumo e receitas ainda não foram implementados.
+- **Caderno de couro negro:** caderno encontrado por Dan e Trinity na sala secreta. É um artefato narrativo sem interação por enquanto; não foi inventada uma função para seu conteúdo.
+- **Adaga de lâmina curva:** arma descrita entre os objetos de Marie. Usa atributos de espada curta como adaptação de combate, sem afirmar origem ou propriedades mágicas.
+
+Os quatro itens ficam disponíveis no grupo criativo, sem receitas ou distribuição automática.
