@@ -50,6 +50,8 @@ import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.minecraft.item.Item;
+import net.minecraft.item.BlockItem;
+import net.minecraft.block.Blocks;
 import net.minecraft.item.ShieldItem;
 import net.minecraft.item.ItemGroup;
 import net.minecraft.item.ItemStack;
@@ -113,7 +115,7 @@ public class VerdenWorldMod implements ModInitializer {
     public static final Item ROUGH_CLOTH = new Item(new Item.Settings());
     public static final Item LEATHER_POUCH = new Item(new Item.Settings());
     public static final Item CHARCOAL_POUCH = new Item(new Item.Settings());
-    public static final Item CAMPFIRE_KIT = new Item(new Item.Settings());
+    public static final Item CAMPFIRE_KIT = new BlockItem(Blocks.CAMPFIRE, new Item.Settings());
     public static final Item FISHING_BAIT = new Item(new Item.Settings());
     public static final Item REPAIR_KIT = new io.github.lukvi.verdenworld.item.RepairKitItem(new Item.Settings().maxCount(16));
     public static final Item BLANK_PARCHMENT = new Item(new Item.Settings());
@@ -122,7 +124,7 @@ public class VerdenWorldMod implements ModInitializer {
     public static final Item FISH_CHOWDER = VerdenFoodFactory.create(8, 0.8f);
     public static final Item BERRY_PORRIDGE = VerdenFoodFactory.create(6, 0.7f);
     public static final Item TRAVELER_ROPE = new Item(new Item.Settings().maxCount(16));
-    public static final Item TRAIL_MARKER = new Item(new Item.Settings().maxCount(64));
+    public static final Item TRAIL_MARKER = new BlockItem(Blocks.LANTERN, new Item.Settings().maxCount(64));
     public static final Item MAP_CASE = new Item(new Item.Settings().maxCount(1));
     public static final Item HUNTER_KNIFE = VerdenWeaponFactory.create("hunter_knife", 4, -2.0, 320);
     public static final Item WOODCUTTER_AXE = VerdenWeaponFactory.create("woodcutter_axe", 5, -3.0, 480);
