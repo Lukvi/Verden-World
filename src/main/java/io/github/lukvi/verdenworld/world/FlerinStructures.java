@@ -29,6 +29,9 @@ public final class FlerinStructures {
         centralSquare(terrain, flerin.x, flerin.z, minX, minZ, maxX, maxZ, out);
         marketStalls(terrain, flerin.x, flerin.z, minX, minZ, maxX, maxZ, out);
         houses(terrain, flerin.x, flerin.z, minX, minZ, maxX, maxZ, out);
+        road(terrain, flerin.x, flerin.z, flerin.x + 112, flerin.z - 62, minX, minZ, maxX, maxZ, out);
+        road(terrain, flerin.x, flerin.z, flerin.x - 118, flerin.z + 104, minX, minZ, maxX, maxZ, out);
+        road(terrain, flerin.x, flerin.z, flerin.x - CITY_HALF_X, flerin.z, minX, minZ, maxX, maxZ, out);
     }
 
     private static void cityWalls(VerdenTerrain t, int cx, int cz, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
@@ -179,6 +182,29 @@ public final class FlerinStructures {
                         (Math.floorMod(x + z, 9) == 0 ? "minecraft:cut_sandstone" : "minecraft:smooth_sandstone"),
                         minX, minZ, maxX, maxZ);
             }
+    }
+
+    private static void road(VerdenTerrain t, int x1, int z1, int x2, int z2,
+                             int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
+        int pad = 5;
+        if (Math.max(x1, x2) + pad < minX || Math.min(x1, x2) - pad > maxX
+                || Math.max(z1, z2) + pad < minZ || Math.min(z1, z2) - pad > maxZ) return;
+        double dx = x2 - x1, dz = z2 - z1;
+        double length = Math.hypot(dx, dz);
+        int steps = Math.max(1, (int) Math.ceil(length));
+        double px = -dz / length, pz = dx / length;
+        for (int i = 0; i <= steps; i++) {
+            double f = i / (double) steps;
+            int x = (int) Math.round(x1 + dx * f), z = (int) Math.round(z1 + dz * f);
+            for (int side = -3; side <= 3; side++) {
+                int rx = x + (int) Math.round(px * side), rz = z + (int) Math.round(pz * side);
+                if (rx < minX || rx > maxX || rz < minZ || rz > maxZ) continue;
+                Column c = t.sample(rx, rz);
+                if (!c.sea && !c.hasWater()) put(out, rx, c.surface + 1, rz,
+                        Math.floorMod(i + side, 13) == 0 ? "minecraft:cut_sandstone" : "minecraft:smooth_sandstone",
+                        minX, minZ, maxX, maxZ);
+            }
+        }
     }
 
     private static void marketStalls(VerdenTerrain t, int cx, int cz, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
