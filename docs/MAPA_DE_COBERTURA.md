@@ -19,7 +19,7 @@ Atualizado em 2026-12-23. Este documento mede a amplitude do mod, não a qualida
 | Natureza e ecossistemas | Vegetação por bioma, fauna vanilla regional limitada, pequenos grupos ocasionais e validação de superfícies seguras | Parcial | Comportamentos animais mais variados, interação com o ambiente e conferência da fauna canônica |
 | Construções e localidades | Composições iniciais de várias cidades e vilas, além de alguns espaços públicos | Parcial; validação pendente | Interiores funcionais, serviços e inspeção visual de cada localidade |
 | Exploração e viagens | Atlas, bússola, viajantes, acampamento e placa direcional editável | Parcial | Estradas reconhecíveis/conectadas, distribuição automática de placas, transporte e circulação física entre regiões |
-| Acontecimentos e missões | Calendário, avisos regionais, notícias em trânsito e pedidos comunitários | Parcial | Eventos espontâneos do mundo, consequências e variedade de atividades |
+| Acontecimentos e missões | Calendário, avisos regionais, notícias em trânsito, pedidos comunitários e eventos espontâneos raros | Parcial | Mais consequências jogáveis, participação de NPCs e variedade de atividades |
 | Sociedade e segurança | Relações individuais, alguns espaços de guarda e contexto regional | Inicial | Patrulhas, leis, facções, reputação e conflitos sistêmicos |
 | Magia e conhecimento | Referências de RPG no painel e algumas criaturas/efeitos especiais | Inicial | Sistema mágico jogável, aprendizado, fontes, custos e conteúdo fiel às obras |
 | Itens e equipamentos | Mønter, calendário, bússola, quadro, antídoto, placa editável e ensopado consumível | Parcial | Catálogo canônico, texturas próprias e variedade de equipamentos |
@@ -74,9 +74,11 @@ Atualizado em 2026-12-23. Este documento mede a amplitude do mod, não a qualida
 
 **Já existe:** calendário persistente, avisos administrativos regionais, notícias com prazo de chegada, pedidos permanentes e pedidos situacionais ligados a avisos/eventos.
 
-**Falta:** acontecimentos espontâneos e autônomos, variedade de consequências, participação de NPCs e atividades que não dependam de um operador publicar um aviso. A conclusão de pedidos regionais também informa quando o pedido ficou indisponível ou quando a localidade não pôde ser identificada, em vez de falhar silenciosamente.
+**Já foi acrescentado:** uma tentativa diária persistente com chance de 1 em 5 de gerar ocorrência regional genérica de comunidade, comércio, viagem ou descoberta. Os eventos duram dois dias, podem gerar pedidos já existentes e distribuem notícias pela rede regional. Eventos antigos são limpos após a janela de retenção. Tudo isso é adaptação de gameplay.
 
-**Próxima entrega pequena:** um acontecimento ambiental simples, de curta duração e claramente marcado como adaptação de gameplay, com resposta opcional do jogador.
+**Falta:** consequências mais concretas no ambiente, participação autônoma de NPCs e variedade de atividades que não dependam apenas de pedidos. A conclusão de pedidos regionais também informa quando o pedido ficou indisponível ou quando a localidade não pôde ser identificada, em vez de falhar silenciosamente.
+
+**Próxima entrega pequena:** fazer uma ocorrência selecionada produzir uma mudança observável e temporária, sem forçar participação do jogador.
 
 ### 7. Sociedade e segurança — inicial
 
