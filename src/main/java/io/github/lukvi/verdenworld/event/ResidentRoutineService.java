@@ -3,6 +3,7 @@ package io.github.lukvi.verdenworld.event;
 import io.github.lukvi.verdenworld.core.DailyRoutine;
 import io.github.lukvi.verdenworld.core.Location;
 import io.github.lukvi.verdenworld.core.VerdenCalendar;
+import io.github.lukvi.verdenworld.core.WalkableTargetResolver;
 import io.github.lukvi.verdenworld.core.WorldEvent;
 import io.github.lukvi.verdenworld.player.PlayerProgressState;
 import io.github.lukvi.verdenworld.entity.VerdenResidentEntity;
@@ -315,27 +316,20 @@ public final class ResidentRoutineService {
      * A busca é pequena e só ocorre na atualização periódica das rotinas.
      */
     private static BlockPos findWalkablePosition(ServerWorld world, int targetX, int targetZ, int radius) {
-        BlockPos best = null;
-        int bestDistance = Integer.MAX_VALUE;
-        for (int dx = -radius; dx <= radius; dx++) {
-            for (int dz = -radius; dz <= radius; dz++) {
-                int x = targetX + dx;
-                int z = targetZ + dz;
-                int distance = dx * dx + dz * dz;
-                if (distance > bestDistance || !world.getChunkManager().isChunkLoaded(x >> 4, z >> 4))
-                    continue;
-                int y = world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z);
-                BlockPos feet = new BlockPos(x, y, z);
-                BlockPos head = feet.up();
-                BlockPos floor = feet.down();
-                if (!world.getBlockState(feet).isAir() || !world.getBlockState(head).isAir()
-                        || !world.getFluidState(feet).isEmpty() || !world.getFluidState(head).isEmpty()
-                        || !world.getBlockState(floor).isSolidBlock(world, floor)) continue;
-                best = feet.toImmutable();
-                bestDistance = distance;
-            }
-        }
-        return best;
+        WalkableTargetResolver.Offset offset = WalkableTargetResolver.nearest(
+                targetX, targetZ, radius, (x, z) -> {
+                    if (!world.getChunkManager().isChunkLoaded(x >> 4, z >> 4)) return false;
+                    int y = world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z);
+                    BlockPos feet = new BlockPos(x, y, z);
+                    BlockPos head = feet.up();
+                    BlockPos floor = feet.down();
+                    return world.getBlockState(feet).isAir() && world.getBlockState(head).isAir()
+                            && world.getFluidState(feet).isEmpty() && world.getFluidState(head).isEmpty()
+                            && world.getBlockState(floor).isSolidBlock(world, floor);
+                });
+        if (offset == null) return null;
+        int y = world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, offset.x(), offset.z());
+        return new BlockPos(offset.x(), y, offset.z());
     }
 
     private static int[] destinationOffset(String profile, String destination) {
