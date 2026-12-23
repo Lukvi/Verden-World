@@ -32,6 +32,12 @@ O formulário administrativo permite escolher entre comunidade, comércio, viage
 As rotinas de Amália, Tomás e Ivo reagem a acontecimentos ativos em Flerin: comércio, comunidade, viagem e descoberta os levam ao largo; mau tempo os recolhe em casa. Figurantes genéricos próximos a outras localidades também seguem uma agenda simples de atividade, convivência e pausa; eventos comunitários os aproximam de áreas públicas e eventos de clima interrompem o deslocamento. Horários e reações são adaptações de gameplay, sem atribuir profissão ou residência canônica.
 
 
+### Atendimento físico nos mercados
+
+Os mercados estruturados de Flerin, Veroogh e Jord recebem comerciantes genéricos de gameplay junto a três bancas por cidade. A geração é sob demanda: só ocorre perto de jogadores, em chunks já carregados, com validação de piso e espaço livre. Os comerciantes são persistentes e não recebem biografia, nome próprio ou hábitos apresentados como cânone.
+
+Interagir com um comerciante abre diretamente a aba **Mundo** do painel `/verden`. A compra e a venda continuam usando o mesmo estoque regional, Mønters, preços e validação no servidor; não existe uma segunda tela nem um inventário paralelo de comerciante. A posição exata dos atendentes junto às bancas é adaptação de gameplay.
+
 ### Acontecimentos espontâneos — primeira camada
 
 A cada virada de dia, o servidor processa no máximo uma tentativa de acontecimento espontâneo. Em média, a chance de 1/5 produz um evento, com duração de dois dias, associado a uma região de uma localidade válida. Os eventos podem gerar pedidos regionais já existentes e suas notícias percorrem os prazos da rede de circulação. Não alteram clima real, não criam entidades de caravanas e não afirmam fatos dos livros. A janela de retenção elimina eventos encerrados há mais de 28 dias e suas entregas; o marcador do último dia processado é persistente.
