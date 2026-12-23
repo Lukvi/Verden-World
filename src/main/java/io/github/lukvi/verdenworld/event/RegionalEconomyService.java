@@ -5,6 +5,8 @@ import io.github.lukvi.verdenworld.core.RegionalProduction;
 import io.github.lukvi.verdenworld.core.CommunityEventCalendar;
 import io.github.lukvi.verdenworld.core.TransportManifest;
 import io.github.lukvi.verdenworld.core.RegionalTradeNetwork;
+import io.github.lukvi.verdenworld.core.Location;
+import io.github.lukvi.verdenworld.core.SettlementRoutePlanner;
 import io.github.lukvi.verdenworld.entity.ResidentPopulationCatalog;
 import io.github.lukvi.verdenworld.entity.ResidentPopulationCatalog.Entry;
 import io.github.lukvi.verdenworld.player.RegionalEconomyState;
@@ -50,15 +52,30 @@ public final class RegionalEconomyService {
                     .forEach((item, delta) -> state.apply(settlement, item, delta));
         }
 
-        int shipments = 0;
+        int delivered = state.deliverArrivals(day);
+        Map<String, SettlementRoutePlanner.Position> positions = new HashMap<>();
+        for (Location location : VerdenWorldMod.terrain().locations) {
+            positions.put(location.id, new SettlementRoutePlanner.Position(location.x, location.z));
+        }
+
+        int dispatched = 0;
+        int planned = 0;
         for (RegionalTradeNetwork.Shipment shipment
                 : RegionalTradeNetwork.planDailyShipments(state.snapshotAll())) {
             TransportManifest manifest = TransportManifest.load(shipment,
                     state.stock(shipment.from(), shipment.itemId()));
             if (manifest.isEmpty()) continue;
-            shipments += state.transfer(manifest.from(), manifest.to(), manifest.itemId(), manifest.quantity());
+            SettlementRoutePlanner.Plan route = SettlementRoutePlanner.plan(
+                    manifest.from(), manifest.to(), positions);
+            if (!route.isReachable()) continue;
+            // Um dia simulado representa até 60 km de deslocamento ponderado.
+            // A remessa sai do estoque agora e só entra no destino após a viagem.
+            long travelDays = Math.max(1L, (long) Math.ceil(route.travelCost() / 60000.0));
+            int quantity = state.scheduleTransfer(manifest.from(), manifest.to(), manifest.itemId(),
+                    manifest.quantity(), day + travelDays);
+            if (quantity > 0) { dispatched += quantity; planned++; }
         }
-        VerdenWorldMod.LOG.debug("Economia regional: {} assentamentos, {} unidades transportadas no dia {}",
-                ResidentPopulationCatalog.activeSettlementIds().size(), shipments, day);
+        VerdenWorldMod.LOG.debug("Logística regional: {} entregues, {} unidades despachadas em {} viagens; {} em trânsito (dia {})",
+                delivered, dispatched, planned, state.pendingShipmentCount(), day);
     }
 }
