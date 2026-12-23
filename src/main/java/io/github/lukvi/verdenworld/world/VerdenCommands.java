@@ -160,6 +160,14 @@ public final class VerdenCommands {
                     .append(saved.firstLocationDiscoveryDay(player.getUuid(), discovered.id));
             firstJourneyEntry = false;
         }
+        data.append(';');
+        boolean firstKnownLocation = true;
+        for (Location location : terrain.locations) {
+            if (!saved.hasDiscoveredLocation(player.getUuid(), location.id)) continue;
+            if (!firstKnownLocation) data.append(',');
+            data.append(location.id);
+            firstKnownLocation = false;
+        }
         ServerPlayNetworking.send(player, new VerdenPanelPayload(data.toString(),
                 Math.max(0, Math.min(7, initialTab))));
     }
