@@ -2,6 +2,7 @@ package io.github.lukvi.verdenworld.event;
 
 import io.github.lukvi.verdenworld.VerdenWorldMod;
 import io.github.lukvi.verdenworld.core.Location;
+import io.github.lukvi.verdenworld.core.MarketAccessPolicy;
 import io.github.lukvi.verdenworld.core.MarketQuote;
 import io.github.lukvi.verdenworld.core.MarketVendorCatalog;
 import io.github.lukvi.verdenworld.core.RegionalMarket;
@@ -59,6 +60,13 @@ public final class RegionalMarketTradeService {
         }
 
         Location region = VerdenWorldMod.terrain().nearestLocation(player.getBlockX(), player.getBlockZ());
+        if (!MarketAccessPolicy.isWithinStall(region.id, player.getBlockX(), player.getBlockZ(),
+                region.x, region.z, MarketVendorCatalog.stalls(), 12)) {
+            player.sendMessage(Text.literal(
+                    "Aproxime-se de uma banca do mercado para negociar."), true);
+            VerdenCommands.sendPanel(player, 2);
+            return;
+        }
         long day = VerdenCalendar.atWorldTicks(player.getServerWorld().getTime()).dayOfWorld();
         PlayerProgressState state = PlayerProgressState.get(player.getServerWorld());
         List<MarketQuote> quotes = RegionalMarket.snapshot(region.region, day,
