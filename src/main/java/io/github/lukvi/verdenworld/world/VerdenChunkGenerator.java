@@ -157,6 +157,11 @@ public class VerdenChunkGenerator extends ChunkGenerator {
             pos.set(x, y, z);
             if (chunk.getBlockState(pos).isAir()) chunk.setBlockState(pos, state(id), false);
         });
+        // Veroogh: capital setentrional de mármore claro, portões de bronze e luzes púrpuras.
+        VerooghStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
+            pos.set(x, y, z);
+            if (chunk.getBlockState(pos).isAir()) chunk.setBlockState(pos, state(id), false);
+        });
         // Hyjnottir: vila de pedra desgastada e pequeno mercado improvisado, conforme o Prelúdio.
         HyjnottirStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
             pos.set(x, y, z);
