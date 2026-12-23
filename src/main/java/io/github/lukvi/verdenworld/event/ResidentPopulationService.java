@@ -117,8 +117,8 @@ public final class ResidentPopulationService {
             if (world.spawnEntity(resident)) {
                 VerdenWorldMod.LOG.info("NPC de gameplay {} criado em Villaes ({}, {}, {})",
                         ResidentProfile.VILLAES_TAVERN_HOST.displayName(), x, y, z);
+                return;
             }
-            return;
         }
     }
 
@@ -207,8 +207,8 @@ public final class ResidentPopulationService {
             if (world.spawnEntity(resident)) {
                 VerdenWorldMod.LOG.debug("Habitante ambiente criado perto de {} em ({}, {}, {})",
                         location.name, x, y, z);
+                return;
             }
-            return;
         }
     }
 }
