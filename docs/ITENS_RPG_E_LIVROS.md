@@ -52,3 +52,36 @@ O item **Grimório de Verden** já pode ser fabricado com livro, fragmento de am
 - **Conteúdo específico de personagem/lore:** Lumina, espadas rúnicas e tabuletas permanecem objetos especiais, mas podem ser obtidos conforme a progressão narrativa.
 
 Fonte estrutural: `Lukvi/VerdenSite/dados.js`, seção `CLASSES`, commit `cee4fd8ddbe661c76d5c245089f2db9f0361c843`. Consulte também `RPG_CANONICO_E_ADAPTACAO.md`.
+
+
+## Sistema de Aura e habilidades — primeira adaptação jogável
+
+Esta etapa inaugura a camada de habilidades utilizáveis. Os números abaixo são **balanceamento provisório do Minecraft**, não valores publicados no RPG de mesa.
+
+### Recurso de Aura
+- Reserva inicial e máxima: **100 Aura**.
+- Regeneração passiva: **1 Aura a cada 4 segundos** (15 por minuto).
+- A Aura é persistida por jogador e sincronizada com o HUD.
+- Não há regeneração acumulada enquanto a reserva já está cheia.
+- Ações sem Aura suficiente não são executadas e não consomem recurso.
+
+### Slots e controles
+- Quatro espaços persistentes para habilidades aprendidas.
+- O grimório permite solicitar aprendizado e equipar uma habilidade em um dos quatro espaços.
+- Teclas padrão: **Z, X, C e V** para executar os espaços 1–4.
+- Aprender as três primeiras habilidades adaptadas custa esmeraldas como substituto provisório de Mønters; o custo é pago uma única vez.
+
+### Habilidades com execução inicial
+| Habilidade do Tomo | Adaptação Minecraft | Custo | Recarga |
+| --- | --- | ---: | ---: |
+| Raio de Luz | Dano mágico direcionado, com partículas de luz | 15 Aura | 2 s |
+| Bola de Fogo | Dano mágico e queimadura no alvo | 22 Aura | 4 s |
+| Cura | Recupera 6 pontos de vida do usuário | 18 Aura | 5 s |
+
+Os danos e a cura acima são valores de conversão para Minecraft; não substituem os dados de dados/dano do RPG. A identificação e o texto original das habilidades continuam vindo do catálogo do Tomo.
+
+### Limites desta etapa
+- As outras habilidades canônicas aparecem no grimório, mas ficam marcadas como **em adaptação** e não podem ser compradas/equipadas até receberem um efeito funcional.
+- A validação e o consumo são feitos no servidor.
+- Ainda faltam a interface completa de gerenciamento dos quatro espaços, aprendizado com NPCs/Mestres, economia própria de Mønters, efeitos avançados, área/linha de visão, animações específicas, custos variáveis por categoria e sistema de progressão/recuperação mais elaborado.
+- Equipamentos continuam livres: nenhuma classe bloqueia o uso de armas, armaduras ou ferramentas.
