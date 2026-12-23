@@ -49,9 +49,9 @@ public final class SettlementRoadStructures {
     private static void streetFurniture(VerdenTerrain terrain, Location location, int minX, int minZ,
                                         int maxX, int maxZ, int spacing, int halfWidth, Trees.Sink out) {
         Column column = new Column();
-        for (int gx = -location.x / spacing - 1; gx <= (maxX - location.x) / spacing + 1; gx++) {
+        for (int gx = (minX - location.x) / spacing - 1; gx <= (maxX - location.x) / spacing + 1; gx++) {
             int ix = location.x + gx * spacing;
-            for (int gz = -location.z / spacing - 1; gz <= (maxZ - location.z) / spacing + 1; gz++) {
+            for (int gz = (minZ - location.z) / spacing - 1; gz <= (maxZ - location.z) / spacing + 1; gz++) {
                 int iz = location.z + gz * spacing;
                 long hash = Trees.mix(gx, gz, location.id.hashCode() * 97L);
                 int sideX = (hash & 1) == 0 ? 1 : -1;
