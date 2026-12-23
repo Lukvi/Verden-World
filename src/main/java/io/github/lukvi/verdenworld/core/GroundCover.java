@@ -31,14 +31,8 @@ public final class GroundCover {
                 c = sampledColumns[(x - minX) * 16 + (z - minZ)];
             }
 
-            if (c.sea) {
-                aquaticOcean(c, x, z, r, h, out);
-                continue;
-            }
-            if (c.hasWater()) {
-                aquaticFreshwater(c, x, z, r, h, out);
-                continue;
-            }
+            // Plantas aquáticas são renderizadas separadamente por WaterCover.
+            if (c.sea || c.hasWater()) continue;
             if (c.surface + 1 >= VerdenTerrain.MAX_Y) continue;
             String id = pick(c, r, h);
             if (id != null) out.set(x, c.surface + 1, z, id);
@@ -110,26 +104,6 @@ public final class GroundCover {
 
     private static String mushroom(long h) {
         return ((h >>> 36) & 1) == 0 ? "minecraft:brown_mushroom" : "minecraft:red_mushroom";
-    }
-
-    private static void aquaticOcean(Column c, int x, int z, double r, long h, Trees.Sink out) {
-        int depth = c.water - c.surface;
-        if (depth < 3) return;
-        if (depth > 9 && r < 0.0035) {
-            int height = 2 + (int) ((h >>> 32) & 3);
-            for (int dy = 1; dy <= height && c.surface + dy < c.water; dy++)
-                out.set(x, c.surface + dy, z, "minecraft:kelp");
-        } else if (r < 0.028) {
-            out.set(x, c.surface + 1, z, "minecraft:seagrass");
-        }
-    }
-
-    private static void aquaticFreshwater(Column c, int x, int z, double r, long h, Trees.Sink out) {
-        if (c.water <= c.surface || c.water + 1 >= VerdenTerrain.MAX_Y) return;
-        if ((c.lake || c.biomeClass == VerdenTerrain.SWAMP || c.biomeClass == VerdenTerrain.MANGROVE)
-                && r < (c.biomeClass == VerdenTerrain.MANGROVE ? 0.035 : 0.018)) {
-            out.set(x, c.water + 1, z, "minecraft:lily_pad");
-        }
     }
 
     /** Cactos espaçados em células de 8 m: evita agrupamentos acidentais e costuras entre chunks. */
