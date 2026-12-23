@@ -215,7 +215,7 @@ public final class FlerinStructures {
             int q = (int) Math.round(4.0 * Math.sqrt(Math.max(0, 1.0 - Math.pow((z - cz) / (double) halfZ, 2))));
             int beamY = base + 9 + q;
             for (int x = Math.max(minX, cx - 27); x <= Math.min(maxX, cx + 27); x++)
-                put(out, x, beamY, z, "minecraft:dark_oak_log", minX, minZ, maxX, maxZ);
+                put(out, x, beamY, z, "minecraft:dark_oak_planks", minX, minZ, maxX, maxZ);
             for (int x : new int[]{cx - 15, cx, cx + 15}) {
                 put(out, x, beamY - 1, z, "minecraft:chain", minX, minZ, maxX, maxZ);
                 put(out, x, beamY - 2, z, "minecraft:lantern", minX, minZ, maxX, maxZ);
@@ -329,11 +329,13 @@ public final class FlerinStructures {
                             minX, minZ, maxX, maxZ);
                 }
             }
-        // Nave elevada e pequeno campanário sem impor iconografia não descrita.
-        for (int x = cx - 2; x <= cx + 2; x++) for (int z = cz - 2; z <= cz + 2; z++)
-            put(out, x, base + 9, z, "minecraft:stone_brick_slab", minX, minZ, maxX, maxZ);
+        // Telhado de pedra e pequeno campanário, sem impor iconografia religiosa específica.
+        for (int x = Math.max(minX, cx - hx); x <= Math.min(maxX, cx + hx); x++)
+            for (int z = Math.max(minZ, cz - hz); z <= Math.min(maxZ, cz + hz); z++)
+                put(out, x, base + 9, z, "minecraft:stone_brick_slab", minX, minZ, maxX, maxZ);
         for (int y = base + 9; y <= base + 18; y++)
             put(out, cx, y, cz - 7, "minecraft:stone_bricks", minX, minZ, maxX, maxZ);
+        put(out, cx, base + 19, cz - 7, "minecraft:stone_brick_wall", minX, minZ, maxX, maxZ);
     }
 
     private static void centralSquare(VerdenTerrain t, int cx, int cz, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
@@ -430,6 +432,7 @@ public final class FlerinStructures {
                 }
                 if (dyRoofEdge(x + dx, z + dz, x - 10, x + 10, z - 8, z + 8))
                     put(out, x + dx, base + 8, z + dz, "minecraft:dark_oak_planks", minX, minZ, maxX, maxZ);
+                else put(out, x + dx, base + 8, z + dz, "minecraft:smooth_sandstone", minX, minZ, maxX, maxZ);
             }
             for (int dx = -3; dx <= 3; dx++) put(out, x + dx, base + 4, z + 9, "minecraft:oak_fence", minX, minZ, maxX, maxZ);
             put(out, x, base + 1, z, "minecraft:barrel", minX, minZ, maxX, maxZ);
