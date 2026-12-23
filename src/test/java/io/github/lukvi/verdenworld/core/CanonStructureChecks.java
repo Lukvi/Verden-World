@@ -96,6 +96,12 @@ public final class CanonStructureChecks {
                 (x, y, z, block) -> rodi.merge(block, 1, Integer::sum));
         check(rodi.getOrDefault("minecraft:water", 0) > 0,
                 "Rodi precisa dos canais");
+        check(rodi.getOrDefault("minecraft:stone_brick_wall", 0) > 0,
+                "Rodi precisa de pontes de pedra atravessando os canais");
+        check(rodi.getOrDefault("minecraft:oak_fence", 0) > 0,
+                "Rodi precisa de pontes de madeira com proteção lateral");
+        check(rodi.getOrDefault("minecraft:potted_poppy", 0) > 0,
+                "Rodi precisa de sacadas floridas");
         check(rodi.getOrDefault("minecraft:terracotta", 0)
                         + rodi.getOrDefault("minecraft:orange_terracotta", 0)
                         + rodi.getOrDefault("minecraft:yellow_terracotta", 0) > 0,
