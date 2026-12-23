@@ -7,6 +7,7 @@ import io.github.lukvi.verdenworld.VerdenWorldMod;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.world.Heightmap;
 
 import java.util.List;
@@ -53,8 +54,10 @@ public final class ResidentRoutineService {
         if (flerin == null) return;
 
         int minuteOfDay = (int) ((world.getTimeOfDay() % 24000L) * DailyRoutine.MINUTES_PER_DAY / 24000L);
+        Box villageArea = new Box(flerin.x - 420, world.getBottomY(), flerin.z - 360,
+                flerin.x + 420, world.getTopY(), flerin.z + 360);
         for (VerdenResidentEntity resident : world.getEntitiesByType(VerdenWorldMod.RESIDENT,
-                entity -> entity.isAlive() && entity.getWorld() == world)) {
+                villageArea, VerdenResidentEntity::isAlive)) {
             DailyRoutine routine = switch (resident.getProfileId()) {
                 case "amalia" -> AMALIA;
                 case "tomas" -> TOMAS;
