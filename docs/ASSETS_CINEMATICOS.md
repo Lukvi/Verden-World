@@ -60,7 +60,7 @@ Arquivos de autoria ficam em uma pasta de produção fora de `src/main/resources
 - [ ] Expressões faciais e formas de boca suficientes para a atuação.
 - [ ] Teste de silhueta, leitura facial e materiais em luz clara e baixa.
 
-Direção provisória de Lys está em [Produção cinematográfica 3D](PRODUCAO_CINEMATOGRAFICA_3D.md). Não considerar o conceito final sem aprovação do autor.
+Direção provisória de Lys está em [Produção cinematográfica 3D](PRODUCAO_CINEMATOGRAFICA_3D.md): inspiração estética em Iemanjá, com branco, prata, pérolas, cabelo longo e escuro, diadema e elementos sutis de concha/onda. Não considerar o conceito final sem aprovação do autor.
 
 ### Protagonista
 
@@ -107,7 +107,7 @@ Direção provisória de Lys está em [Produção cinematográfica 3D](PRODUCAO_
 - Referências de Verden dos livros/mapas para a cena final.
 - Mais tarde: vozes gravadas ou decisão sobre voz sintética.
 
-Nenhum desses materiais precisa estar pronto para iniciar a prova técnica. O primeiro passo prático do usuário é instalar Blockbench e o plugin GeckoLib; o primeiro passo de desenvolvimento é a prova de renderização e câmera.
+Nenhum desses materiais precisa estar pronto para iniciar a prova técnica. O autor não precisa instalar Blockbench, Blender ou plugins: a criação, exportação e integração dos assets é responsabilidade do desenvolvimento. O teste dentro do Minecraft só será solicitado quando houver uma build pronta.
 
 ## Estado real dos assets da Lys
 
