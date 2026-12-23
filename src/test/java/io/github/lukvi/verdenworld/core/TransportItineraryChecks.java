@@ -31,8 +31,13 @@ public final class TransportItineraryChecks {
         TransportItinerary.Itinerary mount = TransportItinerary.plan("flerin", TransportCatalog.Kind.MOUNT, positions);
         check(mount != null && mount.firstMode() == RegionalTradeNetwork.Mode.ROAD,
                 "montaria deve escolher estrada");
-        check(TransportItinerary.plan("localidade_inexistente", TransportCatalog.Kind.MOUNT, positions) == null,
-                "origem ausente deve ser recusada antes da rota");
+        boolean invalidOriginRejected = false;
+        try {
+            TransportItinerary.plan("localidade_inexistente", TransportCatalog.Kind.MOUNT, positions);
+        } catch (IllegalArgumentException expected) {
+            invalidOriginRejected = true;
+        }
+        check(invalidOriginRejected, "origem ausente deve ser recusada antes da rota");
         System.out.println("TransportItineraryChecks: OK");
     }
 
