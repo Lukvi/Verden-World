@@ -197,3 +197,10 @@ As novas composições Veroogh, Montainezz e Jord têm verificações automatiza
 ### Ajuda direta a habitantes — adaptação de gameplay
 
 Habitantes feridos podem receber ajuda diretamente do jogador: ao interagir com um morador que perdeu pelo menos quatro pontos de vida segurando pão, o jogador oferece uma unidade e recupera até seis pontos de vida do NPC. A ação é opcional, não substitui a conversa normal quando o morador não precisa de ajuda e não cria profissão, origem ou obrigação para o personagem do jogador. A cura por alimento e os valores numéricos são mecânicas de gameplay; não são regras médicas ou costumes estabelecidos pelos livros. A interação usa a própria entidade residente e não gera moradores extras nem altera estruturas do mundo.
+
+
+### Pequenos grupos de fauna — adaptação de gameplay
+
+Algumas espécies passivas selecionadas (coelhos, cabras, porcos, galinhas e ovelhas) podem surgir ocasionalmente em pares, em vez de aparecerem sempre isoladas. O segundo animal só é criado quando há espaço seguro, o chunk já está carregado, o bioma local é o mesmo do primeiro animal e o limite de fauna próximo do jogador ainda permite. Predadores e sapos continuam surgindo individualmente. O grupo tem no máximo dois indivíduos nesta primeira implementação.
+
+**Limite de fidelidade:** a formação dos pares, a chance de surgimento e o limite de dois são adaptações de ambientação para o Minecraft. Não estabelecem comportamento, organização ou distribuição de espécies no cânone de Verden. A fauna continua usando espécies vanilla e precisa de inspeção visual no jogo.
