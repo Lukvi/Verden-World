@@ -35,7 +35,7 @@ public final class WorkshopProductionPolicyChecks {
         require(WorkshopProductionPolicy.minimumCooldownTicks(null) == Long.MAX_VALUE,
                 "null profile has no production schedule");
         var recipes = WorkshopProductionPolicy.recipes();
-        require(recipes.size() == 3, "only three explicit profession recipes are supported");
+        require(recipes.size() == 4, "only four explicit profession recipes are supported");
         for (var recipe : recipes) {
             require(recipe.inputCount() > 0 && recipe.outputCount() > 0
                     && recipe.cooldownTicks() > 0, "recipe quantities and cooldown must be positive");
