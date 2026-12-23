@@ -21,17 +21,23 @@ public record ResidentProfile(
     public static final ResidentProfile AMALIA = new ResidentProfile(
             "amalia", "Amália", VerdenWorldMod.id("textures/entity/residents/amalia.png"),
             "Padeira", "Acolhedora e observadora", "Culinária, flores e histórias locais",
-            "Fala com gentileza e costuma perguntar como foi o dia."
+            "Fala com gentileza e costuma perguntar como foi o dia.",
+            "Bom dia! Seja bem-vindo a Flerin. Se sentir o cheiro de pão, provavelmente vem da minha cozinha.",
+            "Que bom ver você novamente! Espero que tenha encontrado algo bonito pelo caminho."
     );
     public static final ResidentProfile TOMAS = new ResidentProfile(
             "tomas", "Tomás", VerdenWorldMod.id("textures/entity/residents/tomas.png"),
             "Agricultor", "Sociável e bem-humorado", "Plantio, animais e clima",
-            "Gosta de conversar sobre o trabalho e oferecer conselhos práticos."
+            "Gosta de conversar sobre o trabalho e oferecer conselhos práticos.",
+            "Oi! Está aproveitando a vila? As plantações ficam mais bonitas depois da chuva.",
+            "Olha só quem apareceu! Como estão suas aventuras? Aqui a colheita segue crescendo."
     );
     public static final ResidentProfile IVO = new ResidentProfile(
             "ivo", "Ivo", VerdenWorldMod.id("textures/entity/residents/ivo.png"),
             "Carpinteiro", "Reservado e paciente", "Madeira, ferramentas e construções",
-            "Prefere conversas tranquilas e responde depois de pensar."
+            "Prefere conversas tranquilas e responde depois de pensar.",
+            "Hm... você é novo por aqui? Se precisar de algo em madeira, pode me procurar.",
+            "Ah, é você. Estava terminando um trabalho. É bom ter alguém conhecido por perto."
     );
 
     private static final ResidentProfile[] STARTING_RESIDENTS = {AMALIA, TOMAS, IVO};
