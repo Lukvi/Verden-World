@@ -57,8 +57,7 @@ public final class RegionalRoadStructures {
                     int a = group.indexOf(e.a), b = group.indexOf(e.b);
                     int ra = root(parent, a), rb = root(parent, b);
                     if (ra == rb) continue;
-                    parent[ra] = rb;
-                    if (landRoute(terrain, e)) result.add(e);
+                    if (landRoute(terrain, e)) { parent[ra] = rb; result.add(e); }
                 }
             }
             cached = List.copyOf(result);
@@ -66,6 +65,8 @@ public final class RegionalRoadStructures {
             return cached;
         }
     }
+
+    public static int connectionCount(VerdenTerrain terrain) { return edges(terrain).size(); }
 
     private static int root(int[] parent, int i) {
         while (parent[i] != i) { parent[i] = parent[parent[i]]; i = parent[i]; }
@@ -89,9 +90,9 @@ public final class RegionalRoadStructures {
     private static void drawClipped(VerdenTerrain terrain, Edge e, int minX, int minZ,
                                     int maxX, int maxZ, Trees.Sink out) {
         double[] range = {0.0, 1.0};
-        if (!clip(- (e.bx - e.ax), e.ax - minX - HALF_WIDTH, range)
+        if (!clip(- (e.bx - e.ax), e.ax - minX + HALF_WIDTH, range)
                 || !clip(e.bx - e.ax, maxX + HALF_WIDTH - e.ax, range)
-                || !clip(- (e.bz - e.az), e.az - minZ - HALF_WIDTH, range)
+                || !clip(- (e.bz - e.az), e.az - minZ + HALF_WIDTH, range)
                 || !clip(e.bz - e.az, maxZ + HALF_WIDTH - e.az, range)) return;
         double dx = e.bx - e.ax, dz = e.bz - e.az;
         int steps = Math.max(1, (int) Math.ceil(e.distance * (range[1] - range[0])));
