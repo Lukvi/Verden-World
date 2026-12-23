@@ -218,3 +218,19 @@ A fauna ambiente agora reduz o surgimento de novos grupos durante chuva e o susp
 ## Entrega recente — interior funcional do quartel de Jord
 
 O edifício já identificado no código como quartel recebeu armazenamento e bancadas utilizáveis: barris, baú, mesa de ferraria, rebolo, bancada de trabalho e iluminação. A disposição interna é uma adaptação de gameplay para aproveitar a construção existente; não acrescenta hierarquia militar, leis, facção ou informação política ao cânone. Como as demais estruturas, só aparece em chunks gerados depois da instalação/atualização.
+
+## Entrega recente — rotinas, fauna e espaços públicos
+
+Os habitantes de Flerin e a responsável pela taverna de Villaes agora procuram seus destinos de descanso quando chove ou há tempestade, mesmo que nenhum evento climático tenha sido publicado no calendário. A condição real do mundo tem prioridade sobre eventos sociais e comerciais, para que a rotina não mande os moradores para a praça durante um temporal.
+
+A população ambiente ganhou mais pontos candidatos em torno das localidades, reduzindo a repetição dos mesmos pontos de surgimento. O serviço também aplica a regra de solo seguro e verifica o espaço ocupado antes de criar um habitante. Isso mantém a geração gradual e limitada aos chunks carregados.
+
+A fauna ambiente agora considera vacas em alguns biomas florestais, de planície, prado, selva e savana, além das espécies já contempladas. Vacas também podem aparecer em pequenos grupos. A seleção por bioma, os limites locais e as restrições de clima continuam valendo. É uma primeira distribuição de gameplay com espécies vanilla, não uma declaração de fauna canônica.
+
+## Entrega recente — mercado e patrulhas de Nagdaar
+
+As cinco bancas do mercado de Jord agora têm conjuntos distintos de mobiliário funcional: armazenamento, preparo de alimentos, cartografia, tecelagem, artigos de arqueiro e itens cenográficos de abastecimento. A variedade é uma adaptação visual e de gameplay; não fixa quais produtos são vendidos oficialmente nos livros.
+
+Nagdaar agora pode receber dois patrulheiros genéricos junto ao portão, com equipamento visual simples e uma ronda curta entre pontos próximos da entrada. A existência de patrulhas na cidade tem base textual; o número de figurantes, a aparência do equipamento, os pontos e o ritmo da ronda são adaptações de gameplay. Eles não são personagens nomeados e não estabelecem patente, uniforme oficial, lei ou organização militar além do que as fontes descrevem.
+
+Como as demais entidades e estruturas, os patrulheiros surgem gradualmente quando a área está próxima e carregada; construções e conteúdo gerado não aparecem retroativamente em chunks antigos.
