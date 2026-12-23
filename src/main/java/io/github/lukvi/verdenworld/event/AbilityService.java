@@ -101,14 +101,16 @@ public final class AbilityService {
             player.sendMessage(Text.literal("Você precisa da classe e subclasse correspondentes para aprender essa habilidade."), true);
             return;
         }
-        int price = ability.price();
-        if (!player.getAbilities().creativeMode && countEmeralds(player) < price) {
-            player.sendMessage(Text.literal("Aprender essa habilidade custa " + price + " esmeraldas."), true);
+        int studyLevels = ability.studyLevels();
+        if (!player.getAbilities().creativeMode && player.experienceLevel < studyLevels) {
+            player.sendMessage(Text.literal("Estudar essa habilidade exige " + studyLevels
+                    + " níveis de experiência. Continue suas aventuras e tente novamente."), true);
             return;
         }
-        if (!player.getAbilities().creativeMode) removeEmeralds(player, price);
+        if (!player.getAbilities().creativeMode) player.addExperienceLevels(-studyLevels);
         state.learnAbility(player.getUuid(), abilityId);
-        player.sendMessage(Text.literal("Habilidade aprendida: " + ability.name()).formatted(net.minecraft.util.Formatting.GREEN), true);
+        player.sendMessage(Text.literal("Conhecimento assimilado: " + ability.name())
+                .formatted(net.minecraft.util.Formatting.GREEN), true);
     }
 
     private static void equip(ServerPlayerEntity player, PlayerProgressState state, String abilityId, int slot) {
@@ -268,7 +270,7 @@ public final class AbilityService {
     }
 
     private record AbilityInfo(String id, String characterClass, String subclass, String name,
-                               int price, int auraCost, int cooldownTicks, String effect) { }
+                               int studyLevels, int auraCost, int cooldownTicks, String effect) { }
 
     private static AbilityInfo find(String id) {
         RpgCanon canon = VerdenWorldMod.rpgCanon();
@@ -279,13 +281,13 @@ public final class AbilityService {
                     if (!key.equals(id)) continue;
                     return switch (ability.name()) {
                         case "Raio de Luz" -> new AbilityInfo(key, characterClass.name(), subclass.name(),
-                                ability.name(), 5, 15, 40, "light_ray");
+                                ability.name(), 3, 15, 40, "light_ray");
                         case "Bola de Fogo" -> new AbilityInfo(key, characterClass.name(), subclass.name(),
-                                ability.name(), 7, 22, 80, "fireball");
+                                ability.name(), 4, 22, 80, "fireball");
                         case "Cura" -> new AbilityInfo(key, characterClass.name(), subclass.name(),
-                                ability.name(), 6, 18, 100, "healing");
+                                ability.name(), 3, 18, 100, "healing");
                         default -> new AbilityInfo(key, characterClass.name(), subclass.name(),
-                                ability.name(), 5, 15, 60, "unimplemented");
+                                ability.name(), 3, 15, 60, "unimplemented");
                     };
                 }
             }
