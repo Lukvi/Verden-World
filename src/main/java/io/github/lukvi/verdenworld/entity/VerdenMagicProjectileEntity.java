@@ -33,14 +33,14 @@ public final class VerdenMagicProjectileEntity extends ThrownItemEntity {
     }
 
     @Override
-    protected void writeCustomDataToNbt(NbtCompound nbt) {
+    public void writeCustomDataToNbt(NbtCompound nbt) {
         super.writeCustomDataToNbt(nbt);
         nbt.putString("VerdenElement", element);
         nbt.putInt("VerdenDamage", damage);
     }
 
     @Override
-    protected void readCustomDataFromNbt(NbtCompound nbt) {
+    public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
         String savedElement = nbt.getString("VerdenElement");
         this.element = switch (savedElement) {
