@@ -96,10 +96,7 @@ final class IntroductionCitySceneBuilder {
             put(w,b,-2,1,5,Blocks.BLACK_CONCRETE);
             put(w,b,-1,1,5,Blocks.BLACK_CONCRETE);
         }
-        if(stage==1) {
-            fill(w,b,-6,6,2,6,6,Blocks.BLACK_CONCRETE);
-            fill(w,b,-4,4,3,7,7,Blocks.GRAY_CONCRETE);
-        }
+        // A composição permanece limpa e legível: o veículo e a figura contam a ação.
     }
     private static void clear(ServerWorld w, BlockPos b) {
         for(int x=-27;x<=27;x++) for(int z=-26;z<=26;z++) for(int y=0;y<=22;y++)
