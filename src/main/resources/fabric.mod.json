@@ -11,7 +11,8 @@
   "environment": "*",
   "entrypoints": {
     "main": [
-      "io.github.lukvi.verdenworld.VerdenWorldMod"
+      "io.github.lukvi.verdenworld.VerdenWorldMod",
+      "io.github.lukvi.verdenworld.VerdenProgressionMod"
     ],
     "client": [
       "io.github.lukvi.verdenworld.client.VerdenWorldClient"
