@@ -63,40 +63,210 @@ public final class ResidentPopulationCatalog {
 
     private ResidentPopulationCatalog() { }
 
+    private record SettlementSpec(String id, String name, String kind) { }
+
+    private static final List<SettlementSpec> SETTLEMENTS = List.of(
+            new SettlementSpec("jord", "Jord", "capital"),
+            new SettlementSpec("nagdaar", "Nagdaar", "capital"),
+            new SettlementSpec("flerin", "Flerin", "capital"),
+            new SettlementSpec("veroogh", "Veroogh", "capital"),
+            new SettlementSpec("montainezz", "Montainezz", "cidade-montanha"),
+            new SettlementSpec("geerd", "Geerd", "vila"),
+            new SettlementSpec("hyjnottir", "Hyjnottir", "vila"),
+            new SettlementSpec("hejury", "Hejury", "vila"),
+            new SettlementSpec("okse", "Okse", "vila-porto"),
+            new SettlementSpec("suttbahr", "Suttbahr", "vila"),
+            new SettlementSpec("verfaeg", "Verfaeg", "vila"),
+            new SettlementSpec("villaes", "Villaes", "vila"),
+            new SettlementSpec("rodi", "Rodi", "vila"),
+            new SettlementSpec("hjam", "Hjam", "vila"),
+            new SettlementSpec("juttok", "Juttok", "ilha-vila"),
+            new SettlementSpec("oerr", "Oerr", "vila"),
+            new SettlementSpec("cambehy", "Cambehy", "reservas"),
+            new SettlementSpec("torre_merlim", "Torre de Merlim", "torre"),
+            new SettlementSpec("muzaloth", "Muzaloth", "fortaleza-torre"),
+            new SettlementSpec("minas_yettus", "Minas de Yettus", "minas"),
+            new SettlementSpec("maariz", "Maariz", "ilha-porto (piratas)"),
+            new SettlementSpec("ost_sirener", "Ost Sirener", "ilha-cidade"),
+            new SettlementSpec("grandeza", "Grandeza", "vila-militar"),
+            new SettlementSpec("muros_terror", "Muros de Terror", "fortaleza"),
+            new SettlementSpec("porto_jord", "Porto de Jord", "vila-porto")
+    );
+    private static final String[] LEGACY_IDS = {
+            "jord", "nagdaar", "flerin", "veroogh", "montainezz",
+            "geerd", "hejury", "okse", "rodi", "hjam"
+    };
+    private static final String[] FIRST_NAMES = {
+            "Aldren", "Ari", "Bastien", "Belora", "Caius", "Calista", "Darian", "Delya",
+            "Edrin", "Elowen", "Farlan", "Fenra", "Galen", "Gavri", "Hadrian", "Ilena",
+            "Isen", "Jorik", "Kaela", "Kellan", "Liora", "Lorcan", "Maelin", "Maren",
+            "Neris", "Niall", "Orla", "Orren", "Perrin", "Quilla", "Ronan", "Rowena",
+            "Soren", "Sylva", "Tavian", "Tessa", "Uria", "Veyra", "Willem", "Ysolda"
+    };
+    private static final String[] SURNAMES = {
+            "Avelar", "Barrow", "Belmont", "Briar", "Calder", "Cantar", "Carrow", "Dorn",
+            "Duvall", "Edevane", "Elderg", "Falk", "Farrel", "Fenn", "Galdor", "Garrick",
+            "Grell", "Hale", "Harth", "Hollis", "Iver", "Kerr", "Kestrel", "Lorne",
+            "Marlowe", "Merrick", "Morn", "Norr", "Oakley", "Orwyn", "Pell", "Quill",
+            "Raven", "Rook", "Sable", "Sallow", "Thorne", "Tolland", "Varden", "Voss",
+            "Wain", "Weller", "Whitlock", "Wick", "Windrow", "Wolfe", "Yarrow", "Aster",
+            "Briarwood", "Cairn", "Dale", "Ember", "Frost", "Greystone", "Hearth", "Ironwood",
+            "Lark", "Miller", "North", "Pike", "Reed", "Stone", "Vale", "West"
+    };
+    private static final List<Entry> ENTRIES = build();
+    private static final java.util.Map<String, List<Entry>> BY_SETTLEMENT = indexEntries();
+
     private static List<Entry> build() {
-        List<Entry> entries = new ArrayList<>(100);
-        for (int town = 0; town < SETTLEMENT_IDS.length; town++) {
-            for (int person = 0; person < 10; person++) {
-                int index = town * 10 + person;
-                String id = "resident_" + SETTLEMENT_IDS[town] + "_" + String.format(java.util.Locale.ROOT, "%02d", person + 1);
-                String name = NAMES[town][person];
-                String occupation = OCCUPATIONS[town][person];
-                String skinName = switch (index % 3) {
+        List<Entry> entries = new ArrayList<>();
+        for (int town = 0; town < SETTLEMENTS.size(); town++) {
+            SettlementSpec settlement = SETTLEMENTS.get(town);
+            int population = settlement.id().equals("flerin")
+                    ? 10 : io.github.lukvi.verdenworld.core.SettlementDemographics.populationForKind(settlement.kind());
+            for (int person = 0; person < population; person++) {
+                boolean legacy = town < LEGACY_IDS.length && person < 10;
+                String id = "resident_" + settlement.id() + "_"
+                        + (person < 10 ? String.format(java.util.Locale.ROOT, "%02d", person + 1)
+                        : String.format(java.util.Locale.ROOT, "%04d", person + 1));
+                String name = legacy ? NAMES[town][person] : generatedName(town, person);
+                String occupation = legacy ? OCCUPATIONS[town][person] : generatedOccupation(settlement.kind(), person);
+                String skinName = switch (Math.floorMod(person + town, 3)) {
                     case 0 -> "amalia";
                     case 1 -> "tomas";
                     default -> "ivo";
                 };
                 ResidentProfile profile = new ResidentProfile(
-                        id,
-                        name,
-                        VerdenWorldMod.id("textures/entity/residents/" + skinName + ".png"),
-                        occupation,
-                        TEMPERAMENTS[index % TEMPERAMENTS.length],
-                        INTERESTS[(index * 3 + town) % INTERESTS.length],
+                        id, name, VerdenWorldMod.id("textures/entity/residents/" + skinName + ".png"),
+                        occupation, TEMPERAMENTS[Math.floorMod(person + town, TEMPERAMENTS.length)],
+                        INTERESTS[Math.floorMod(person * 3 + town, INTERESTS.length)],
                         "Conversa a partir de sua rotina como " + occupation.toLowerCase(java.util.Locale.ROOT) + ".",
                         "Olá! Trabalho como " + occupation.toLowerCase(java.util.Locale.ROOT)
-                                + " por aqui em " + SETTLEMENT_NAMES[town] + ".",
+                                + " por aqui em " + settlement.name() + ".",
                         "Que bom encontrar você novamente. O trabalho de " + occupation.toLowerCase(java.util.Locale.ROOT)
-                                + " continua por aqui em " + SETTLEMENT_NAMES[town] + "."
+                                + " continua por aqui em " + settlement.name() + "."
                 );
-                int[] offset = OFFSETS[person];
-                entries.add(new Entry(profile, SETTLEMENT_IDS[town], offset[0], offset[1]));
+                int[] offset = legacy ? OFFSETS[person] : gridOffset(person, population, settlement.kind(), town);
+                entries.add(new Entry(profile, settlement.id(), offset[0], offset[1]));
             }
         }
-        if (entries.size() != 100) throw new IllegalStateException("O catálogo populacional deve ter 100 habitantes.");
         return List.copyOf(entries);
     }
 
+    private static String generatedName(int settlementIndex, int personIndex) {
+        int first = Math.floorMod(personIndex + settlementIndex * 11, FIRST_NAMES.length);
+        int family = Math.floorMod(personIndex / FIRST_NAMES.length + settlementIndex * 7, SURNAMES.length);
+        return FIRST_NAMES[first] + " " + SURNAMES[family];
+    }
+
+    private static String generatedOccupation(String kind, int personIndex) {
+        String[] pool = switch (kind) {
+            case "capital" -> new String[]{"Ferreiro", "Armeiro", "Alfaiate", "Carpinteiro", "Pedreiro", "Padeiro",
+                    "Cozinheiro", "Agricultor", "Criador de animais", "Pescador", "Mercador", "Escriba",
+                    "Bibliotecário", "Guarda", "Mensageiro", "Médico", "Herbalista", "Estalajadeiro",
+                    "Joalheiro", "Curtidor", "Sapateiro", "Oleiro", "Tecelão", "Carroceiro"};
+            case "cidade-montanha" -> new String[]{"Mineiro", "Ferreiro", "Pedreiro", "Armeiro", "Carpinteiro",
+                    "Mercador", "Padeiro", "Guarda", "Joalheiro", "Tecelão", "Escriba", "Cozinheiro"};
+            case "ilha-cidade" -> new String[]{"Pescador", "Marinheiro", "Mercador", "Estivador", "Construtor naval",
+                    "Cartógrafo", "Cozinheiro", "Padeiro", "Guarda portuário", "Alfaiate", "Escriba", "Artesão"};
+            case "ilha-porto (piratas)" -> new String[]{"Marinheiro", "Capitão mercante", "Pescador", "Estivador",
+                    "Construtor naval", "Mercador", "Cozinheiro", "Ferreiro", "Remendão de redes", "Cartógrafo"};
+            case "vila-porto" -> new String[]{"Pescador", "Barqueiro", "Marinheiro", "Estivador", "Padeiro",
+                    "Carpinteiro", "Mercador", "Cozinheiro", "Guarda do cais", "Remendão de redes"};
+            case "ilha-vila" -> new String[]{"Pescador", "Barqueiro", "Criador de animais", "Agricultor",
+                    "Carpinteiro", "Padeiro", "Mercador", "Herbalista"};
+            case "vila-militar", "fortaleza" -> new String[]{"Guarda", "Soldado", "Armeiro", "Ferreiro",
+                    "Cozinheiro", "Tratador de montarias", "Mensageiro", "Pedreiro", "Curandeiro"};
+            case "reservas" -> new String[]{"Guardião", "Caçador", "Herbalista", "Criador de animais",
+                    "Coletor", "Curandeiro", "Rastreador"};
+            case "torre" -> new String[]{"Erudito", "Escriba", "Astrônomo", "Aprendiz", "Guarda", "Cozinheiro"};
+            case "fortaleza-torre" -> new String[]{"Guarda", "Erudito", "Ferreiro", "Cozinheiro",
+                    "Mensageiro", "Pedreiro", "Aprendiz"};
+            case "minas" -> new String[]{"Mineiro", "Ferreiro", "Carpinteiro", "Carroceiro",
+                    "Cozinheiro", "Mercador", "Pedreiro", "Guarda"};
+            default -> new String[]{"Agricultor", "Criador de animais", "Carpinteiro", "Padeiro",
+                    "Herbalista", "Mercador", "Guarda", "Caçador", "Costureiro", "Cozinheiro"};
+        };
+        return pool[Math.floorMod(personIndex * 7 + personIndex / 11, pool.length)];
+    }
+
+    private static int[] gridOffset(int person, int population, String kind, int town) {
+        int columns = Math.max(1, (int) Math.ceil(Math.sqrt(population) * 1.35));
+        int rows = (population + columns - 1) / columns;
+        int spacing = switch (kind) {
+            case "capital", "ilha-cidade" -> 24;
+            case "cidade-montanha", "ilha-porto (piratas)" -> 22;
+            case "vila", "vila-porto", "vila-militar" -> 18;
+            default -> 16;
+        };
+        int column = person % columns;
+        int row = person / columns;
+        int jitterX = Math.floorMod(person * 13 + town * 5, 7) - 3;
+        int jitterZ = Math.floorMod(person * 17 + town * 3, 7) - 3;
+        return new int[]{
+                (column - (columns - 1) / 2) * spacing + jitterX,
+                (row - (rows - 1) / 2) * spacing + jitterZ
+        };
+    }
+
+    private static java.util.Map<String, List<Entry>> indexEntries() {
+        java.util.Map<String, List<Entry>> indexed = new java.util.HashMap<>();
+        for (Entry entry : ENTRIES) indexed.computeIfAbsent(entry.settlementId(), ignored -> new ArrayList<>()).add(entry);
+        indexed.replaceAll((id, entries) -> List.copyOf(entries));
+        return java.util.Map.copyOf(indexed);
+    }
+
+    public static List<Entry> entries() { return ENTRIES; }
+
+    public static List<ResidentProfile> profiles() {
+        return ENTRIES.stream().map(Entry::profile).toList();
+    }
+
+    public static List<Entry> inSettlement(String settlementId) {
+        return BY_SETTLEMENT.getOrDefault(settlementId, List.of());
+    }
+
+    public static List<Entry> nearbyInSettlement(String settlementId, double x, double z, double radius, int limit) {
+        if (limit <= 0 || radius < 0) return List.of();
+        double radiusSquared = radius * radius;
+        return inSettlement(settlementId).stream()
+                .filter(entry -> {
+                    double dx = entry.offsetX() - x;
+                    double dz = entry.offsetZ() - z;
+                    return dx * dx + dz * dz <= radiusSquared;
+                })
+                .sorted(java.util.Comparator.comparingDouble(entry -> {
+                    double dx = entry.offsetX() - x;
+                    double dz = entry.offsetZ() - z;
+                    return dx * dx + dz * dz;
+                }))
+                .limit(limit).toList();
+    }
+
+    public static ResidentProfile find(String id) {
+        return ENTRIES.stream().map(Entry::profile).filter(profile -> profile.id().equals(id)).findFirst().orElse(null);
+    }
+
+    public static int size() { return ENTRIES.size(); }
+    public static int worldPopulationExcludingFlerin() {
+        return SETTLEMENTS.stream().filter(settlement -> !settlement.id().equals("flerin"))
+                .mapToInt(settlement -> io.github.lukvi.verdenworld.core.SettlementDemographics.populationForKind(settlement.kind()))
+                .sum();
+    }
+    public static List<String> activeSettlementIds() {
+        return SETTLEMENTS.stream().map(SettlementSpec::id).filter(id -> !id.equals("flerin")).toList();
+    }
+    public static int populationForSettlement(String id) {
+        return SETTLEMENTS.stream().filter(settlement -> settlement.id().equals(id))
+                .findFirst().map(settlement -> settlement.id().equals("flerin") ? 10
+                        : io.github.lukvi.verdenworld.core.SettlementDemographics.populationForKind(settlement.kind()))
+                .orElse(0);
+    }
+    public static int settlementRadius(String id) {
+        List<Entry> entries = inSettlement(id);
+        int max = 0;
+        for (Entry entry : entries) max = Math.max(max, Math.max(Math.abs(entry.offsetX()), Math.abs(entry.offsetZ())));
+        return max;
+    }
+}
     public static List<Entry> entries() { return ENTRIES; }
 
     public static List<ResidentProfile> profiles() {

@@ -2,6 +2,7 @@ package io.github.lukvi.verdenworld.event;
 
 import io.github.lukvi.verdenworld.VerdenWorldMod;
 import io.github.lukvi.verdenworld.core.Location;
+import io.github.lukvi.verdenworld.core.SettlementDemographics;
 import io.github.lukvi.verdenworld.entity.ResidentPopulationCatalog;
 import io.github.lukvi.verdenworld.entity.ResidentPopulationCatalog.Entry;
 import io.github.lukvi.verdenworld.entity.VerdenResidentEntity;
@@ -10,22 +11,19 @@ import io.github.lukvi.verdenworld.world.VerdenChunkGenerator;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.Heightmap;
 
 import java.util.List;
-import java.util.Set;
 
 /**
- * Materializa a população de uma localidade quando um jogador se aproxima.
- * A população distante permanece no catálogo e não exige entidades/ticks carregados.
+ * Mantém milhares de perfis virtuais e materializa apenas moradores próximos.
+ * Flerin permanece sob responsabilidade do trabalho paralelo de sua localidade.
  */
 public final class ResidentPopulationService {
-    private static final Set<String> SETTLEMENTS = Set.of(
-            "jord", "nagdaar", "flerin", "veroogh", "montainezz",
-            "geerd", "hejury", "okse", "rodi", "hjam"
-    );
-    private static final double ACTIVATION_DISTANCE_SQUARED = 112.0 * 112.0;
+    private static final double RESIDENT_RADIUS = 88.0;
+    private static final int SPAWN_BATCH_PER_PLAYER = 4;
 
     private ResidentPopulationService() { }
 
@@ -37,56 +35,52 @@ public final class ResidentPopulationService {
         if (world.getTime() % 100L != 0L) return;
         if (!(world.getChunkManager().getChunkGenerator() instanceof VerdenChunkGenerator)) return;
         PlayerProgressState state = PlayerProgressState.get(world);
+
         for (ServerPlayerEntity player : world.getPlayers()) {
-            for (String settlementId : SETTLEMENTS) {
-                if (state.populationSettlementSpawned(settlementId)) continue;
+            for (String settlementId : ResidentPopulationCatalog.activeSettlementIds()) {
                 Location settlement = VerdenWorldMod.terrain().byId.get(settlementId);
                 if (settlement == null || settlement.pending) continue;
-                if (player.squaredDistanceTo(settlement.x + 0.5, player.getY(), settlement.z + 0.5)
-                        > ACTIVATION_DISTANCE_SQUARED) continue;
-                if (spawnSettlement(world, settlement)) {
-                    state.markPopulationSettlementSpawned(settlementId);
-                    VerdenWorldMod.LOG.info("População de {} materializada: {} habitantes.",
-                            settlement.name, ResidentPopulationCatalog.inSettlement(settlementId).size());
+
+                int radius = ResidentPopulationCatalog.settlementRadius(settlementId);
+                double centerDistance = player.squaredDistanceTo(settlement.x + 0.5, player.getY(), settlement.z + 0.5);
+                double activationRadius = radius + RESIDENT_RADIUS;
+                if (centerDistance > activationRadius * activationRadius) continue;
+
+                Box localArea = player.getBoundingBox().expand(RESIDENT_RADIUS, 24.0, RESIDENT_RADIUS);
+                int activeNearby = world.getEntitiesByType(VerdenWorldMod.RESIDENT, localArea,
+                        VerdenResidentEntity::isAlive).size();
+                int cap = SettlementDemographics.activeNpcCap(settlement.kind());
+                if (activeNearby >= cap) continue;
+
+                List<Entry> candidates = ResidentPopulationCatalog.nearbyInSettlement(
+                        settlementId, player.getX() - settlement.x, player.getZ() - settlement.z,
+                        RESIDENT_RADIUS, SPAWN_BATCH_PER_PLAYER * 3);
+                int spawnedThisPass = 0;
+                for (Entry entry : candidates) {
+                    if (spawnedThisPass >= SPAWN_BATCH_PER_PLAYER || activeNearby >= cap) break;
+                    String residentId = entry.profile().id();
+                    if (state.populationResidentSpawned(residentId)) continue;
+
+                    int x = settlement.x + entry.offsetX();
+                    int z = settlement.z + entry.offsetZ();
+                    if (world.getChunkManager().getWorldChunk(x >> 4, z >> 4, false) == null) continue;
+                    int y = world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z);
+                    if (y <= world.getBottomY()) continue;
+                    BlockPos feet = new BlockPos(x, y, z);
+                    if (!world.getBlockState(feet).isAir() || !world.getBlockState(feet.down()).isSolidBlock(world, feet.down())) continue;
+
+                    VerdenResidentEntity resident = VerdenWorldMod.RESIDENT.create(world);
+                    if (resident == null) continue;
+                    resident.assignProfile(entry.profile());
+                    resident.refreshPositionAndAngles(x + 0.5, y, z + 0.5,
+                            (float) ((residentId.hashCode() & 0xFFFF) % 360), 0.0F);
+                    if (world.spawnEntity(resident)) {
+                        state.markPopulationResidentSpawned(residentId);
+                        spawnedThisPass++;
+                        activeNearby++;
+                    }
                 }
             }
         }
-    }
-
-    private static boolean spawnSettlement(ServerWorld world, Location settlement) {
-        List<Entry> entries = ResidentPopulationCatalog.inSettlement(settlement.id);
-        if (entries.isEmpty()) return true;
-        Box area = new Box(settlement.x - 48, world.getBottomY(), settlement.z - 48,
-                settlement.x + 48, world.getTopY(), settlement.z + 48);
-
-        // Não iniciar parcialmente: todos os chunks de destino precisam já estar carregados.
-        for (Entry entry : entries) {
-            int x = settlement.x + entry.offsetX();
-            int z = settlement.z + entry.offsetZ();
-            if (world.getChunkManager().getWorldChunk(x >> 4, z >> 4, false) == null) return false;
-        }
-
-        boolean allReady = true;
-        for (Entry entry : entries) {
-            if (!world.getEntitiesByType(VerdenWorldMod.RESIDENT, area,
-                    resident -> resident.getProfileId().equals(entry.profile().id())).isEmpty()) continue;
-            int x = settlement.x + entry.offsetX();
-            int z = settlement.z + entry.offsetZ();
-            int y = world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z);
-            if (y <= world.getBottomY() || !world.getBlockState(new net.minecraft.util.math.BlockPos(x, y, z)).isAir()) {
-                allReady = false;
-                continue;
-            }
-            VerdenResidentEntity resident = VerdenWorldMod.RESIDENT.create(world);
-            if (resident == null) {
-                allReady = false;
-                continue;
-            }
-            resident.assignProfile(entry.profile());
-            resident.refreshPositionAndAngles(x + 0.5, y, z + 0.5,
-                    (float) ((entry.profile().id().hashCode() & 0xFFFF) % 360), 0.0F);
-            if (!world.spawnEntity(resident)) allReady = false;
-        }
-        return allReady;
     }
 }
