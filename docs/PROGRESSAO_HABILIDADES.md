@@ -49,6 +49,8 @@ Implementado:
 - XP por colher plantações maduras, cortar troncos, minerar blocos, coletar folhas/flores, alimentar animais, conhecer aldeões, explorar áreas novas, pescar, fabricar itens e produzir alimentos;
 - exploração registrada em células de 64 × 64 blocos, com cada área recompensada uma única vez por jogador;
 - primeira chegada a cada localidade nomeada do mapa registrada individualmente, com raio baseado na área construída e limite de 512 localidades por jogador;
+- primeiro dia de visita preservado no diário de exploração; saves antigos mantêm as descobertas sem inventar uma data retroativa;
+- última localidade descoberta e dia da visita exibidos na página inicial do painel `/verden`;
 - limite de 65.536 células descobertas por jogador, com recuperação determinística e limitada de dados persistidos para evitar crescimento ilimitado do save;
 - primeiro encontro com cada aldeão registrado por UUID (+8 XP); novo dia de convivência concede +2 XP, sem repetir recompensas no mesmo dia;
 - fabricação de itens por jogadores desenvolve Artesanato; obtenção de itens com componente de alimento por fabricação/smelt desenvolve Culinária;
