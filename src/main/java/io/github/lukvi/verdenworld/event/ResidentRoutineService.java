@@ -4,12 +4,15 @@ import io.github.lukvi.verdenworld.core.DailyRoutine;
 import io.github.lukvi.verdenworld.core.Location;
 import io.github.lukvi.verdenworld.core.VerdenCalendar;
 import io.github.lukvi.verdenworld.core.WalkableTargetResolver;
+import io.github.lukvi.verdenworld.core.RoutineDestinationResolver;
 import io.github.lukvi.verdenworld.core.WorldEvent;
 import io.github.lukvi.verdenworld.player.PlayerProgressState;
 import io.github.lukvi.verdenworld.entity.VerdenResidentEntity;
 import io.github.lukvi.verdenworld.VerdenWorldMod;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.block.Blocks;
+import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.Heightmap;
@@ -17,6 +20,7 @@ import net.minecraft.world.Heightmap;
 import java.util.List;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.ArrayList;
 
 /**
  * Primeira camada de rotina dos moradores iniciais.
@@ -96,6 +100,7 @@ public final class ResidentRoutineService {
                     default -> null;
                 };
                 if (routine == null) continue;
+                if (resident.getHomeAnchor() == null) resident.setHomeAnchor(resident.getBlockPos());
                 DailyRoutine.Segment currentSegment = routine.segmentAt(minuteOfDay);
                 String destination = eventDestination != null ? eventDestination
                         : currentSegment == null ? null : currentSegment.destinationId();
@@ -113,6 +118,18 @@ public final class ResidentRoutineService {
                 // tetos baixos ou bordas sem piso.
                 BlockPos safeTarget = findWalkablePosition(world, x, z, 4);
                 if (safeTarget == null) continue;
+
+                // A rotina doméstica procura uma cama construída pelo jogador ou
+                // presente na cidade. O endereço fica ancorado no primeiro ponto
+                // residencial conhecido e nunca carrega chunks à força.
+                if (activity == DailyRoutine.Activity.HOME || activity == DailyRoutine.Activity.REST) {
+                    BlockPos bedApproach = findNearestBedApproach(world, resident);
+                    if (bedApproach != null) safeTarget = bedApproach;
+                } else if (activity == DailyRoutine.Activity.WORK) {
+                    BlockPos workstationApproach = findNearestWorkstationApproach(world, resident,
+                            safeTarget.getX(), safeTarget.getY(), safeTarget.getZ());
+                    if (workstationApproach != null) safeTarget = workstationApproach;
+                }
                 x = safeTarget.getX();
                 z = safeTarget.getZ();
                 int y = safeTarget.getY();
@@ -289,6 +306,72 @@ public final class ResidentRoutineService {
                 guard.getNavigation().startMovingTo(x + 0.5, y, z + 0.5, 0.72);
             }
         }
+    }
+
+    /**
+     * Encontra uma cama num raio doméstico curto e escolhe um dos lados livres
+     * para o morador se aproximar. O endereço residencial persiste em NBT.
+     */
+    private static BlockPos findNearestBedApproach(ServerWorld world, VerdenResidentEntity resident) {
+        BlockPos anchor = resident.getHomeAnchor();
+        if (anchor == null) return null;
+        List<RoutineDestinationResolver.Position> candidates = new ArrayList<>();
+        for (int dx = -10; dx <= 10; dx++) for (int dz = -10; dz <= 10; dz++) {
+            for (int dy = -3; dy <= 4; dy++) {
+                BlockPos bed = anchor.add(dx, dy, dz);
+                if (!world.getChunkManager().isChunkLoaded(bed.getX() >> 4, bed.getZ() >> 4)
+                        || !world.getBlockState(bed).isIn(BlockTags.BEDS)) continue;
+                int[][] sides = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+                for (int[] side : sides) {
+                    BlockPos approach = findWalkablePosition(world, bed.getX() + side[0],
+                            bed.getZ() + side[1], 1);
+                    if (approach != null) candidates.add(new RoutineDestinationResolver.Position(
+                            approach.getX(), approach.getY(), approach.getZ()));
+                }
+            }
+        }
+        RoutineDestinationResolver.Position nearest = RoutineDestinationResolver.nearest(
+                resident.getBlockX(), resident.getBlockY(), resident.getBlockZ(), candidates);
+        return nearest == null ? null : new BlockPos(nearest.x(), nearest.y(), nearest.z());
+    }
+
+    /**
+     * Oficinas são resolvidas por ocupação dos três moradores iniciais.
+     * Perfis genéricos não recebem profissão por inferência.
+     */
+    private static BlockPos findNearestWorkstationApproach(ServerWorld world, VerdenResidentEntity resident,
+                                                              int targetX, int targetY, int targetZ) {
+        String profile = resident.getProfileId();
+        if (!"amalia".equals(profile) && !"tomas".equals(profile) && !"ivo".equals(profile)) return null;
+        List<RoutineDestinationResolver.Position> candidates = new ArrayList<>();
+        for (int dx = -9; dx <= 9; dx++) for (int dz = -9; dz <= 9; dz++) {
+            for (int dy = -3; dy <= 3; dy++) {
+                BlockPos station = new BlockPos(targetX + dx, targetY + dy, targetZ + dz);
+                if (!world.getChunkManager().isChunkLoaded(station.getX() >> 4, station.getZ() >> 4)
+                        || !isWorkstationFor(profile, world.getBlockState(station))) continue;
+                int[][] sides = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+                for (int[] side : sides) {
+                    BlockPos approach = findWalkablePosition(world, station.getX() + side[0],
+                            station.getZ() + side[1], 1);
+                    if (approach != null) candidates.add(new RoutineDestinationResolver.Position(
+                            approach.getX(), approach.getY(), approach.getZ()));
+                }
+            }
+        }
+        RoutineDestinationResolver.Position nearest = RoutineDestinationResolver.nearest(
+                resident.getBlockX(), resident.getBlockY(), resident.getBlockZ(), candidates);
+        return nearest == null ? null : new BlockPos(nearest.x(), nearest.y(), nearest.z());
+    }
+
+    private static boolean isWorkstationFor(String profile, net.minecraft.block.BlockState state) {
+        return switch (profile) {
+            case "amalia" -> state.isOf(Blocks.SMOKER) || state.isOf(Blocks.FURNACE)
+                    || state.isOf(Blocks.BLAST_FURNACE);
+            case "tomas" -> state.isOf(Blocks.COMPOSTER);
+            case "ivo" -> state.isOf(Blocks.CRAFTING_TABLE) || state.isOf(Blocks.STONECUTTER)
+                    || state.isOf(Blocks.LOOM);
+            default -> false;
+        };
     }
 
     /**

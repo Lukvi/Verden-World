@@ -29,6 +29,7 @@ public final class VerdenResidentEntity extends VillagerEntity {
     private static final TrackedData<String> PROFILE_ID = DataTracker.registerData(
             VerdenResidentEntity.class, TrackedDataHandlerRegistry.STRING);
     private String routineDestination = "";
+    private BlockPos homeAnchor;
     private ResidentIdentity identity;
     private boolean identityEquipmentAssigned;
 
@@ -140,6 +141,15 @@ public final class VerdenResidentEntity extends VillagerEntity {
 
     public String getRoutineDestination() {
         return routineDestination;
+    }
+
+    /** Endereço físico de referência do morador; persiste entre sessões e não força chunks. */
+    public BlockPos getHomeAnchor() {
+        return homeAnchor == null ? null : homeAnchor.toImmutable();
+    }
+
+    public void setHomeAnchor(BlockPos position) {
+        if (position != null) homeAnchor = position.toImmutable();
     }
 
     /**
@@ -263,6 +273,11 @@ public final class VerdenResidentEntity extends VillagerEntity {
         super.writeCustomDataToNbt(nbt);
         nbt.putString("verden_resident_profile", getProfileId());
         nbt.putString("verden_routine_destination", routineDestination);
+        if (homeAnchor != null) {
+            nbt.putInt("verden_home_x", homeAnchor.getX());
+            nbt.putInt("verden_home_y", homeAnchor.getY());
+            nbt.putInt("verden_home_z", homeAnchor.getZ());
+        }
         ResidentIdentity savedIdentity = getIdentity();
         nbt.putString("verden_race", savedIdentity.race());
         nbt.putString("verden_class", savedIdentity.characterClass());
@@ -277,6 +292,10 @@ public final class VerdenResidentEntity extends VillagerEntity {
             dataTracker.set(PROFILE_ID, nbt.getString("verden_resident_profile"));
         }
         routineDestination = nbt.getString("verden_routine_destination");
+        homeAnchor = nbt.contains("verden_home_x") && nbt.contains("verden_home_y")
+                && nbt.contains("verden_home_z")
+                ? new BlockPos(nbt.getInt("verden_home_x"), nbt.getInt("verden_home_y"),
+                        nbt.getInt("verden_home_z")) : null;
         if (nbt.contains("verden_race") && nbt.contains("verden_class") && nbt.contains("verden_subclass")) {
             identity = new ResidentIdentity(nbt.getString("verden_race"),
                     nbt.getString("verden_class"), nbt.getString("verden_subclass"));
