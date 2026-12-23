@@ -40,6 +40,9 @@ public final class WildlifePopulationService {
     private static void tick(ServerWorld world) {
         if (world.getTime() % SPAWN_INTERVAL_TICKS != 0L) return;
         if (!(world.getChunkManager().getChunkGenerator() instanceof VerdenChunkGenerator)) return;
+        // Adaptação de ambientação: durante tempestades fortes, novos grupos
+        // não surgem ao ar livre; chuva comum apenas reduz a frequência.
+        if (world.isThundering() || (world.isRaining() && world.random.nextBoolean())) return;
 
         VerdenTerrain terrain = VerdenWorldMod.terrain();
         for (ServerPlayerEntity player : world.getPlayers()) {
@@ -108,7 +111,7 @@ public final class WildlifePopulationService {
         if (world.random.nextBoolean()) return;
         if (species != EntityType.RABBIT && species != EntityType.GOAT
                 && species != EntityType.PIG && species != EntityType.CHICKEN
-                && species != EntityType.SHEEP) return;
+                && species != EntityType.SHEEP && species != EntityType.HORSE) return;
         if (countNearbyWildlife(world, player) >= MAX_WILDLIFE_NEAR_PLAYER) return;
 
         int[][] groupOffsets = {{4, 2}, {-4, 2}, {2, -4}, {-3, -4},
