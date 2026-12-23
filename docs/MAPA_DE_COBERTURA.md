@@ -276,4 +276,9 @@ A exploração agora é registrada automaticamente no servidor enquanto o jogado
 
 ## Progressão por atividades cotidianas
 
-Ações comuns agora alimentam as habilidades correspondentes: quebrar troncos concede XP de Silvicultura, minerar blocos da categoria de mineração com picareta concede XP de Mineração e colher culturas maduras concede XP de Agricultura. Os ganhos são aplicados pelo servidor somente após a quebra válida do bloco. Os valores (1 XP por tronco/bloco minerável e 2 XP por cultura madura) são adaptações de gameplay; não representam regras dos livros.
+Ações comuns agora alimentam as habilidades correspondentes: culturas maduras concedem 4 XP de Agricultura; troncos, 3 XP de Silvicultura; blocos mineráveis por picareta, 2 XP de Mineração; folhas e flores, 1 XP de Coleta. Alimentar animais com itens válidos concede 3 XP de Cuidado de animais, e conhecer moradores concede 8 XP na primeira interação e 2 XP em um novo dia. Pescar com sucesso concede 4 XP de Pesca; fabricar alimentos concede 3 XP de Culinária e outros itens fabricados concedem 2 XP de Artesanato. A quebra e as recompensas são processadas no servidor. Todos os valores são adaptações de gameplay, não regras dos livros.
+
+
+## Expansão de objetos, cozinha e comércio
+
+O caixote de madeira decorativo foi adicionado como bloco colocável, com receita usando tábuas de qualquer madeira. Ele é decorativo e não possui inventário. O ensopado de viagem recebeu variações com porco, carneiro, salmão e legumes, ampliando a cozinha sem atribuir essas receitas aos livros. O mercado regional passou de cinco para oito mercadorias e ganhou paginação no painel para manter todas as opções acessíveis sem comprimir a interface.
