@@ -709,3 +709,19 @@ spawn = road.index("if (world.spawnEntity(traveler))", position)
 assert position < collision < spawn, "a hitbox completa do viajante deve ser validada antes do spawn"
 assert "if (!world.getBlockState(feet).isAir() || !world.getBlockState(head).isAir()) continue;" in road, "a validação de espaço vertical deve ser preservada"
 PY
+
+# Acampamentos de estrada não podem forçar o carregamento de chunks vizinhos.
+python3 - <<'PY'
+from pathlib import Path
+road = Path("src/main/java/io/github/lukvi/verdenworld/event/RoadEncounterService.java").read_text(encoding="utf-8")
+start = road.index("private static boolean buildSmallRoadsideCamp")
+end = road.index("private static boolean allChunksLoaded", start)
+camp = road[start:end]
+assert "allChunksLoaded(world, airPositions)" in camp, "cobertura da barraca não valida chunks das posições vazias"
+assert "allChunksLoaded(world, floorPositions)" in camp, "cobertura da barraca não valida chunks do piso"
+assert camp.index("allChunksLoaded(world, airPositions)") < camp.index("world.getBlockState(pos)"), "a validação de chunks deve preceder leituras de blocos"
+helper_start = road.index("private static boolean allChunksLoaded")
+helper_end = road.index("private static boolean buildSmallRoadsideCamp", helper_start)
+helper = road[helper_start:helper_end]
+assert "isChunkLoaded(pos.getX() >> 4, pos.getZ() >> 4)" in helper, "validação deve usar apenas chunks já carregados"
+PY
