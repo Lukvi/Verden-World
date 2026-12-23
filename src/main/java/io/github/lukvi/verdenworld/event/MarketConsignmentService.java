@@ -13,6 +13,7 @@ import io.github.lukvi.verdenworld.world.VerdenChunkGenerator;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.entity.ItemEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -111,7 +112,8 @@ public final class MarketConsignmentService {
                     if (credited < removed) {
                         // O limite persistente pode rejeitar parte do lote; devolvemos
                         // a diferença ao mesmo depósito para não destruir mercadorias.
-                        restore(storage.inventory(), product.item(), removed - Math.max(0, credited));
+                        restore(world, storage.position(), storage.inventory(), product.item(),
+                                removed - Math.max(0, credited));
                         storage.inventory().markDirty();
                     }
                     if (credited <= 0) continue;
@@ -171,7 +173,8 @@ public final class MarketConsignmentService {
         return amount - remaining;
     }
 
-    private static void restore(Inventory inventory, Item item, int amount) {
+    private static void restore(ServerWorld world, BlockPos position, Inventory inventory,
+                                Item item, int amount) {
         int remaining = amount;
         for (int slot = 0; slot < inventory.size() && remaining > 0; slot++) {
             ItemStack stack = inventory.getStack(slot);
@@ -183,9 +186,13 @@ public final class MarketConsignmentService {
             else stack.increment(restored);
             remaining -= restored;
         }
-        // A capacidade original já comportava a quantidade removida. Se ela
-        // mudou inesperadamente, não descartamos o restante silenciosamente.
-        if (remaining > 0) inventory.offerOrDrop(new ItemStack(item, remaining));
+        // Se outro sistema ocupou o espaço durante a operação, devolvemos o
+        // excedente como entidade no próprio depósito em vez de descartá-lo.
+        if (remaining > 0) {
+            world.spawnEntity(new ItemEntity(world, position.getX() + 0.5,
+                    position.getY() + 0.5, position.getZ() + 0.5,
+                    new ItemStack(item, remaining)));
+        }
     }
 
 }
