@@ -11,7 +11,7 @@ import net.minecraft.world.World;
 
 /**
  * Licantropo inspirado nas descrições de Prelúdio e Agouro.
- * WolfEntity é usado somente como base técnica de comportamento quadrúpede;
+ * WolfEntity é usado somente como base técnica de navegação e seleção de alvos;
  * a aparência final é fornecida pelo modelo e textura próprios do mod.
  * A infecção é tratada por LycanthropyService: ferimentos transmitem a condição
  * e a transformação aguarda a lua cheia.
