@@ -124,9 +124,11 @@ final class IntroductionCitySceneBuilder {
         fill(w,b,-1,1,2,carZ-3,carZ-3,Blocks.REDSTONE_BLOCK);
     }
     private static void clearCar(ServerWorld w, BlockPos b, int carZ) {
-        fill(w,b,-2,2,1,carZ-3,carZ+3,Blocks.GRAY_CONCRETE);
-        fill(w,b,-2,2,2,carZ-2,carZ+2,Blocks.AIR);
-        fill(w,b,-1,1,3,carZ-1,carZ+1,Blocks.AIR);
+        // O asfalto está no nível y=0. O veículo ocupa apenas o espaço acima dele;
+        // restaurar y=1 como concreto deixava uma plataforma elevada a cada movimento.
+        fill(w,b,-2,2,1,carZ-3,carZ+3,Blocks.AIR);
+        fill(w,b,-2,2,2,carZ-3,carZ+3,Blocks.AIR);
+        fill(w,b,-2,2,3,carZ-3,carZ+3,Blocks.AIR);
     }
     private static void clear(ServerWorld w, BlockPos b) {
         for(int x=-27;x<=27;x++) for(int z=-26;z<=26;z++) for(int y=0;y<=22;y++)
