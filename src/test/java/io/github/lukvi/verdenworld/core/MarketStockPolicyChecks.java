@@ -15,6 +15,20 @@ public final class MarketStockPolicyChecks {
                 "addition cannot overflow");
         require(MarketStockPolicy.adjust(Integer.MIN_VALUE, -1) == 0,
                 "subtraction cannot overflow");
+        require(MarketStockPolicy.isValidSavedEntry("flerin|minecraft:wheat|12", 20),
+                "valid persisted market key is accepted");
+        require(!MarketStockPolicy.isValidSavedEntry("flerin|minecraft:wheat|bad", 20),
+                "malformed persisted day is rejected");
+        require(!MarketStockPolicy.isValidSavedEntry("flerin|minecraft:wheat|12", -1),
+                "negative persisted stock is rejected");
+        require(!MarketStockPolicy.isValidSavedEntry("flerin|minecraft:wheat|12|extra", 20),
+                "ambiguous persisted key is rejected");
+        require(MarketStockPolicy.shouldPruneEntry("flerin|minecraft:wheat|2", 10, 3),
+                "entries outside retention window are pruned");
+        require(!MarketStockPolicy.shouldPruneEntry("flerin|minecraft:wheat|7", 10, 3),
+                "entries inside retention window are preserved");
+        require(MarketStockPolicy.shouldPruneEntry("broken-key", 10, 3),
+                "malformed entries are safely pruned");
         System.out.println("MarketStockPolicyChecks: OK");
     }
 
