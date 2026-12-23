@@ -206,9 +206,9 @@ public final class FlerinStructures {
                     put(out, x, y, z, y == base + 9 ? "minecraft:chiseled_sandstone" : "minecraft:mud_bricks", minX, minZ, maxX, maxZ);
             }
         }
-        // Colunata jônica estilizada, com base, fuste e capitel.
+        // Colunas quadrangulares de arenito esculpido, com base e faixas de relevo; sem ordem clássica importada.
         for (int x : new int[]{cx - 25, cx - 13, cx + 13, cx + 25}) {
-            for (int z : new int[]{cz - 16, cz + 16}) ionicColumn(x, z, base, minX, minZ, maxX, maxZ, out);
+            for (int z : new int[]{cz - 16, cz + 16}) carvedColumn(x, z, base, minX, minZ, maxX, maxZ, out);
         }
         for (int z : new int[]{cz - 16, cz + 16}) {
             for (int x = Math.max(minX, cx - 25); x <= Math.min(maxX, cx + 25); x++)
@@ -275,9 +275,9 @@ public final class FlerinStructures {
         for (int dx = 0; dx <= 1; dx++) for (int dz = 0; dz <= 1; dz++) {
             put(out, x + dx, base + 1, z + dz, "minecraft:cut_sandstone", minX, minZ, maxX, maxZ);
             for (int y = base + 2; y <= base + 8; y++)
-                put(out, x + dx, y, z + dz, "minecraft:smooth_sandstone", minX, minZ, maxX, maxZ);
+                put(out, x + dx, y, z + dz, "minecraft:sandstone", minX, minZ, maxX, maxZ);
             put(out, x + dx, base + 9, z + dz, "minecraft:chiseled_sandstone", minX, minZ, maxX, maxZ);
-            put(out, x + dx, base + 10, z + dz, "minecraft:sandstone_slab", minX, minZ, maxX, maxZ);
+            put(out, x + dx, base + 10, z + dz, "minecraft:cut_sandstone", minX, minZ, maxX, maxZ);
         }
     }
 
