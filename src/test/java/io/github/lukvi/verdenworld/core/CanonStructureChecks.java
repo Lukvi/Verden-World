@@ -1,6 +1,8 @@
 package io.github.lukvi.verdenworld.core;
 
 import io.github.lukvi.verdenworld.world.JordStructures;
+import io.github.lukvi.verdenworld.world.HjamStructures;
+import io.github.lukvi.verdenworld.world.HyjnottirStructures;
 import io.github.lukvi.verdenworld.world.FlerinStructures;
 import io.github.lukvi.verdenworld.world.RodiStructures;
 import io.github.lukvi.verdenworld.world.VillaesStructures;
@@ -87,6 +89,27 @@ public final class CanonStructureChecks {
                 (x, y, z, block) -> villaes.merge(block, 1, Integer::sum));
         check(villaes.getOrDefault("minecraft:oak_planks", 0) > 100,
                 "Villaes precisa das cabanas e estruturas costeiras");
+        Map<String, Integer> hjam = new HashMap<>();
+        Location desertVillage = terrain.byId.get("hjam");
+        HjamStructures.render(terrain, desertVillage.x - 155, desertVillage.z - 155,
+                desertVillage.x + 155, desertVillage.z + 155,
+                (x, y, z, block) -> hjam.merge(block, 1, Integer::sum));
+        check(hjam.getOrDefault("minecraft:sandstone", 0) > 0,
+                "Hjam precisa manter construções simples de tonalidade desértica");
+        check(hjam.getOrDefault("minecraft:yellow_wool", 0)
+                        + hjam.getOrDefault("minecraft:orange_wool", 0) > 0,
+                "Hjam precisa representar o comércio temporário das caravanas");
+
+        Map<String, Integer> hyjnottir = new HashMap<>();
+        Location oppressedVillage = terrain.byId.get("hyjnottir");
+        HyjnottirStructures.render(terrain, oppressedVillage.x - 145, oppressedVillage.z - 145,
+                oppressedVillage.x + 145, oppressedVillage.z + 145,
+                (x, y, z, block) -> hyjnottir.merge(block, 1, Integer::sum));
+        check(hyjnottir.getOrDefault("minecraft:cobblestone", 0) > 0,
+                "Hyjnottir precisa de pedra desgastada nas vias");
+        check(hyjnottir.getOrDefault("minecraft:campfire", 0) > 0,
+                "Hyjnottir precisa representar a fumaça do ambiente");
+
         System.out.println("CanonStructureChecks: OK");
     }
 
