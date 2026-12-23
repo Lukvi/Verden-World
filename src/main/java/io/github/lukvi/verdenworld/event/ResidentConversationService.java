@@ -51,6 +51,7 @@ public final class ResidentConversationService {
                     : "Chegou notícia por " + news.carrier() + ": " + news.event().title() + ".";
             player.sendMessage(Text.literal(profile.displayName() + ": " + rumor), false);
         }
+    }
 
     /**
      * Comentários contextuais são variações de gameplay: não afirmam clima,
@@ -67,6 +68,5 @@ public final class ResidentConversationService {
             return "O dia está bonito. É uma boa hora para cuidar das tarefas.";
         }
         return "";
-    }
     }
 }
