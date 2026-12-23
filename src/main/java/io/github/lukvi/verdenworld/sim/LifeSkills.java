@@ -2,7 +2,6 @@ package io.github.lukvi.verdenworld.sim;
 
 import io.github.lukvi.verdenworld.core.sim.LifeSkill;
 import io.github.lukvi.verdenworld.core.sim.Profession;
-import net.minecraft.block.OreBlock;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.minecraft.block.CropBlock;
 import net.minecraft.block.SweetBerryBushBlock;
@@ -10,6 +9,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
+import io.github.lukvi.verdenworld.sim.ProfessionProgressState;
 
 /** Eventos das atividades cotidianas. A lógica de pontuação fica no servidor. */
 public final class LifeSkills {
@@ -25,7 +25,11 @@ public final class LifeSkills {
             if (state.isIn(BlockTags.LOGS)) {
                 ProfessionProgressState.of(serverPlayer.getServer()).award(serverPlayer.getUuid(), Profession.LUMBERJACK, 3);
             }
-            if (state.getBlock() instanceof OreBlock) {
+            if (state.isIn(BlockTags.COAL_ORES) || state.isIn(BlockTags.COPPER_ORES)
+                    || state.isIn(BlockTags.DIAMOND_ORES) || state.isIn(BlockTags.EMERALD_ORES)
+                    || state.isIn(BlockTags.GOLD_ORES) || state.isIn(BlockTags.IRON_ORES)
+                    || state.isIn(BlockTags.LAPIS_ORES) || state.isIn(BlockTags.REDSTONE_ORES)
+                    || state.isIn(BlockTags.QUARTZ_ORES)) {
                 ProfessionProgressState.of(serverPlayer.getServer()).award(serverPlayer.getUuid(), Profession.MINER, 3);
             }
 
