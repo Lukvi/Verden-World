@@ -5,6 +5,7 @@ import io.github.lukvi.verdenworld.core.Location;
 import io.github.lukvi.verdenworld.core.VerdenCalendar;
 import io.github.lukvi.verdenworld.core.WalkableTargetResolver;
 import io.github.lukvi.verdenworld.core.RoutineDestinationResolver;
+import io.github.lukvi.verdenworld.core.ResidentHomePolicy;
 import io.github.lukvi.verdenworld.core.WorldEvent;
 import io.github.lukvi.verdenworld.player.PlayerProgressState;
 import io.github.lukvi.verdenworld.entity.VerdenResidentEntity;
@@ -400,9 +401,13 @@ public final class ResidentRoutineService {
         BlockPos origin = resident.getBlockPos();
         BlockPos nearest = null;
         double bestDistance = Double.MAX_VALUE;
-        for (int dx = -12; dx <= 12; dx++) for (int dz = -12; dz <= 12; dz++)
-            for (int dy = -3; dy <= 4; dy++) {
+        for (int dx = -ResidentHomePolicy.HORIZONTAL_RADIUS; dx <= ResidentHomePolicy.HORIZONTAL_RADIUS; dx++)
+            for (int dz = -ResidentHomePolicy.HORIZONTAL_RADIUS; dz <= ResidentHomePolicy.HORIZONTAL_RADIUS; dz++)
+            for (int dy = ResidentHomePolicy.MIN_VERTICAL_OFFSET;
+                 dy <= ResidentHomePolicy.MAX_VERTICAL_OFFSET; dy++) {
                 BlockPos candidate = origin.add(dx, dy, dz);
+                if (!ResidentHomePolicy.isWithinDiscoveryBounds(origin.getX(), origin.getY(), origin.getZ(),
+                        candidate.getX(), candidate.getY(), candidate.getZ())) continue;
                 if (!world.getChunkManager().isChunkLoaded(candidate.getX() >> 4, candidate.getZ() >> 4)
                         || !world.getBlockState(candidate).isIn(BlockTags.BEDS)) continue;
                 double distance = resident.squaredDistanceTo(candidate.getX() + 0.5,
