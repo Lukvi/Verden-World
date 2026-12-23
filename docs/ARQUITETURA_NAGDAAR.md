@@ -9,12 +9,15 @@ No trecho do *Prelúdio* em que Caesar observa a cidade do alto, Nagdaar é desc
 - Núcleo inferior com casas compactas de pedra, telhados escuros e vielas estreitas.
 - Coberturas com manchas descontínuas de musgo e fuligem, em vez de uma camada uniforme.
 - Distrito rico separado visualmente por lotes maiores, mansões mais altas e vias mais cuidadas.
+- Muralha externa medieval monumental, de pedra, com ameias. Esta forma geral foi confirmada diretamente pelo autor.
 - A composição é feita por setores para permitir expansão posterior sem alterar a posição da localidade no mapa.
 
 ## Limites entre cânone e adaptação
 
-O livro confirma o contraste social, os materiais gerais, a aparência dos telhados e o caráter escuro e úmido dos becos. O número de casas, dimensões, distribuição dos lotes, alturas exatas, materiais específicos do Minecraft e traçado das ruas são adaptações técnicas. Não foram acrescentados palácio, templo, monumento ou instituição sem confirmação textual.
+O livro confirma o contraste social, os materiais gerais, a aparência dos telhados e o caráter escuro e úmido dos becos. O número de casas, dimensões, distribuição dos lotes, alturas exatas, materiais específicos do Minecraft, traçado das ruas e desenho geométrico/posicionamento do portão e das torres são adaptações técnicas. A muralha medieval enorme, pétrea e ameada é cânone confirmado pelo autor. Não foram acrescentados palácio, templo, monumento ou instituição sem confirmação textual.
 
 ## Próxima etapa
+
+A muralha foi implementada como perímetro de pedra com ameias, torres de reforço e portão metálico. O perímetro retangular, o espaçamento das torres e a localização do portão são soluções de gameplay, não afirmações sobre o traçado exato do livro.
 
 A composição ainda é uma primeira interpretação volumétrica. Para avançar além do que o texto descreve — por exemplo, portões internos, edifícios públicos, mercados, muralhas internas, estilos de fachada ou organização precisa dos bairros — é necessário consultar o autor antes de transformar essas ideias em cânone.
