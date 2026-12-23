@@ -167,3 +167,12 @@ As novas composições Veroogh, Montainezz e Jord têm verificações automatiza
 ### Encontros de estrada — adaptação de gameplay
 
 `RoadEncounterService` pode criar um viajante genérico em áreas afastadas de localidades, de forma ocasional e limitada a um viajante próximo por jogador. A verificação usa o gerador de Verden, evita localidades pendentes e só considera posições em chunks já carregados, com espaço livre, chão sólido e sem fluidos. O viajante usa o perfil genérico existente e pode conversar com o jogador; não recebe nome próprio, destino, rota, história ou vínculo com personagem canônico. A aparição não afirma que exista uma estrada naquele ponto: é um encontro de viagem em área selvagem, ainda sujeito a inspeção visual e ajuste de posicionamento no jogo.
+
+
+### Licantropo — criatura documentada e encontro regional
+
+**Cânone observado:** em *Prelúdio e Agouro*, licantropos aparecem com pelagem escura, garras, força e velocidade predatórias e capacidade de regeneração. Há uma aparição associada ao Pântano Palusfor. O texto também mostra transformação de humanos após mordida, mas essa consequência ainda não foi implementada no mod.
+
+**Agora:** foi registrada a entidade hostil `verden_world:lycanthrope`, com vida, velocidade, dano e alcance superiores aos de um lobo comum, além de regeneração gradual. O encontro é raro, noturno e restrito ao entorno do Pântano Palusfor, verificando o bioma de pântano e evitando carregar chunks.
+
+**Adaptação/provisório:** frequência, atributos, raio de encontro e regeneração por pulsos são parâmetros de gameplay. A renderização usa temporariamente o modelo e a textura agressiva de lobo do Minecraft; ainda não representa fielmente a anatomia híbrida descrita nos livros. A transformação por mordida e a arte/modelo próprios permanecem pendentes. Não se deve interpretar a aparição como uma distribuição ampla da espécie por todo o continente.
