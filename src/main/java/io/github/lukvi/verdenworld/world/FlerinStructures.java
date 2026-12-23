@@ -550,10 +550,10 @@ public final class FlerinStructures {
             put(out, x - 9, base + 1, z + 3, "minecraft:barrel", minX, minZ, maxX, maxZ);
         } else {
             // A segunda hospedaria recebe uma pequena sala de leitura e atendimento.
-            put(out, x - 8, base + 1, z - 2, "minecraft:bookshelf", minX, minZ, maxX, maxZ);
-            put(out, x - 7, base + 1, z - 2, "minecraft:bookshelf", minX, minZ, maxX, maxZ);
-            put(out, x - 8, base + 1, z - 3, "minecraft:lectern", minX, minZ, maxX, maxZ);
-            put(out, x - 7, base + 1, z - 3, "minecraft:barrel", minX, minZ, maxX, maxZ);
+            put(out, x - 9, base + 1, z + 2, "minecraft:bookshelf", minX, minZ, maxX, maxZ);
+            put(out, x - 8, base + 1, z + 2, "minecraft:bookshelf", minX, minZ, maxX, maxZ);
+            put(out, x - 9, base + 1, z + 1, "minecraft:lectern", minX, minZ, maxX, maxZ);
+            put(out, x - 8, base + 1, z + 1, "minecraft:barrel", minX, minZ, maxX, maxZ);
         }
     }
 
