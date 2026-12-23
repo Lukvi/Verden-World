@@ -5,6 +5,7 @@ import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 
@@ -27,6 +28,7 @@ public final class PlayerCombatSkillEvents {
             if (!(source.getAttacker() instanceof LivingEntity attacker)) return;
 
             if (attacker instanceof ServerPlayerEntity player
+                    && (entity instanceof HostileEntity || entity instanceof PlayerEntity)
                     && entity != player && !player.isCreative() && !player.isSpectator()
                     && damageTaken > 0.0F) {
                 long now = world.getTime();
