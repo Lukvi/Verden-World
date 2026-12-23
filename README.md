@@ -17,6 +17,12 @@ O projeto **Verden-World** pretende transformar Verden em um mundo jogável e pe
 5. Ao gerar áreas novas, espere: tudo é gerado sob demanda. F3 mostra o local mais próximo.
 - Opções JVM: `-Dverden.markers=true` (exibe obeliscos temporários de depuração), `-Dverden.pendingRivers=false` (sem os trechos de rio pendentes).
 
+
+## Mods obrigatórios para jogar
+Além do Fabric Loader e do Fabric API, esta configuração do Verden-World exige três mods de móveis: **Handcrafted 4.0.3**, **Another Furniture 4.0.2** e **Immersive Furniture 0.5.0** — todos para Fabric e Minecraft 1.21.1. Instale os três arquivos `.jar` na pasta `mods/` junto com o Verden-World. Sem qualquer um deles, o Fabric Loader impedirá a inicialização, intencionalmente.
+
+Consulte [Mods obrigatórios e instalação](docs/MODS_OBRIGATORIOS.md) para os links oficiais, versões e observações de licença. Os JARs são distribuídos pelos próprios autores; o repositório Verden-World não os redistribui.
+
 ## Estrutura
 - `data/` — fontes canônicas editáveis (`locations.json`, `regions.json`, `biomes.csv`); `reference/` — os mapas originais.
 - `tools/build_rasters.py` — gera deterministicamente os rasters em `src/main/resources/verden_world/maps/`.
