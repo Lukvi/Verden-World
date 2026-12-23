@@ -8,11 +8,14 @@ import io.github.lukvi.verdenworld.core.Location;
 import io.github.lukvi.verdenworld.core.VerdenTerrain;
 import io.github.lukvi.verdenworld.core.sim.CharacterProfile;
 import io.github.lukvi.verdenworld.core.sim.GameCalendar;
+import io.github.lukvi.verdenworld.core.sim.LifeProgress;
+import io.github.lukvi.verdenworld.core.sim.LifeSkill;
 import io.github.lukvi.verdenworld.core.sim.Place;
 import io.github.lukvi.verdenworld.core.sim.Resident;
 import io.github.lukvi.verdenworld.sim.Characters;
 import io.github.lukvi.verdenworld.sim.SimData;
 import io.github.lukvi.verdenworld.sim.SimState;
+import io.github.lukvi.verdenworld.sim.LifeProgressState;
 import net.minecraft.command.CommandSource;
 import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.command.ServerCommandSource;
@@ -31,6 +34,7 @@ public final class VerdenCommands {
                                 .suggests((ctx, b) -> CommandSource.suggestMatching(VerdenWorldMod.terrain().byId.keySet(), b))
                                 .executes(ctx -> tp(ctx.getSource(), StringArgumentType.getString(ctx, "local")))))
                 .then(CommandManager.literal("data").executes(ctx -> date(ctx.getSource())))
+                .then(CommandManager.literal("habilidades").executes(ctx -> skills(ctx.getSource())))
                 .then(CommandManager.literal("lugares").executes(ctx -> places(ctx.getSource())))
                 .then(CommandManager.literal("moradores").executes(ctx -> residents(ctx.getSource())))
                 .then(CommandManager.literal("personagem").executes(ctx -> character(ctx.getSource()))
@@ -77,6 +81,20 @@ public final class VerdenCommands {
         for (Resident r : SimData.registry().residents()) {
             Resident.State s = r.stateAt(hour, SimData.registry());
             sb.append("\n - ").append(r.name()).append(s.walking() ? ": indo para " : ": em ").append(s.destination().name());
+        }
+        return say(src, sb.toString());
+    }
+
+    private static int skills(ServerCommandSource src) {
+        ServerPlayerEntity player = src.getPlayer();
+        if (player == null) return say(src, "Apenas jogadores têm habilidades.");
+        if (!Characters.isVerden(src.getServer())) return say(src, "As habilidades cotidianas só estão disponíveis em mundos de Verden.");
+        LifeProgress progress = LifeProgressState.of(src.getServer()).progress(player.getUuid());
+        StringBuilder sb = new StringBuilder("Atividades cotidianas — progresso");
+        for (LifeSkill skill : LifeSkill.values()) {
+            sb.append("\\n - ").append(skill.displayName()).append(": nível ").append(progress.level(skill))
+                    .append(" (").append(progress.experience(skill)).append(" XP; ")
+                    .append(progress.experienceToNextLevel(skill)).append(" XP para o próximo nível)");
         }
         return say(src, sb.toString());
     }
