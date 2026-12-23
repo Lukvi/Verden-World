@@ -12,7 +12,7 @@ public class CoreChecks {
         VerdenTerrain t2 = VerdenTerrain.loadFromDir(Path.of(a[0]));
         Column c = new Column(), d = new Column();
 
-        // 0. calendário: meses de 28 dias, limites exatos e tempo negativo defensivo.
+        // 0. calendário: meses de 28 dias, limites exatos, relógio e tempo negativo defensivo.
         check(VerdenCalendar.atWorldTicks(0).dayOfWorld() == 1
                 && VerdenCalendar.atWorldTicks(0).monthNumber() == 1
                 && VerdenCalendar.atWorldTicks(0).dayOfMonth() == 1, "data inicial do calendário");
@@ -22,6 +22,11 @@ public class CoreChecks {
         check(nextMonth.monthNumber() == 2 && nextMonth.dayOfMonth() == 1 && nextMonth.dayOfWorld() == 29,
                 "transição entre meses");
         check(VerdenCalendar.atWorldTicks(-1).dayOfWorld() == 1, "tempo negativo do calendário");
+        check(VerdenCalendar.atDayTicks(0).formatted().equals("06:00"), "relógio no início do dia Minecraft");
+        check(VerdenCalendar.atDayTicks(6_000).formatted().equals("12:00"), "relógio ao meio-dia");
+        check(VerdenCalendar.atDayTicks(18_000).formatted().equals("00:00"), "relógio à meia-noite");
+        check(VerdenCalendar.atDayTicks(24_000).formatted().equals("06:00"), "relógio após ciclo completo");
+        check(VerdenCalendar.atDayTicks(-1).formatted().equals("05:59"), "relógio com tick negativo");
 
         // 1. determinismo (duas instâncias, mesmas colunas) e limites verticais
         java.util.Random r = new java.util.Random(42);
