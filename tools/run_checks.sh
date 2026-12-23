@@ -653,3 +653,22 @@ assert 'HandcraftedSeatCompat.isSeated(this)' in resident, "rotina não mantém 
 assert 'HandcraftedSeatCompat.standUp(this)' in resident, "mudança de destino não libera cadeira Handcrafted"
 assert 'handcrafted' not in build, "integração não pode exigir API de compilação do Handcrafted"
 PY
+
+# A abertura precisa renderizar a cidade moderna antes do diálogo; o salão mantém o mundo 3D.
+python3 - <<'PY'
+from pathlib import Path
+screen = Path("src/main/java/io/github/lukvi/verdenworld/client/VerdenIntroductionScreen.java").read_text(encoding="utf-8")
+render_start = screen.index("@Override public void render(DrawContext context")
+render_end = screen.index("private void drawCinematicBars", render_start)
+render = screen[render_start:render_end]
+assert "if (stage <= 1) renderCity(context, t);" in render, "cena urbana da introdução não está sendo renderizada"
+assert render.index("renderCity(context, t);") < render.index("renderDialogue(context"), "cidade deve aparecer atrás do diálogo"
+
+resident = Path("src/main/java/io/github/lukvi/verdenworld/entity/VerdenResidentEntity.java").read_text(encoding="utf-8")
+start = resident.index("public void performRoutineActivity")
+end = resident.index("private BlockPos findNearbyRoutineStorage", start)
+activity = resident[start:end]
+non_sitting = activity.split("if (!maySit)", 1)[1].split("} else if", 1)[0]
+assert "AnotherFurnitureSeatCompat.standUp(this);" in non_sitting, "rotina não libera assento Another Furniture fora do descanso"
+assert "HandcraftedSeatCompat.standUp(this);" in non_sitting, "rotina não libera assento Handcrafted fora do descanso"
+PY
