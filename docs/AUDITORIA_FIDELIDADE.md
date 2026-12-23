@@ -1,0 +1,95 @@
+# Auditoria de fidelidade — Verden-World
+
+Atualizado em 2026-12-23. Esta auditoria compara o texto de *Verden Af — Prelúdio* e *Agouro*, o Guia de Cartografia do Continente Verden e os dados/código atuais do mod.
+
+## Regra de leitura
+
+- **CANÔNICO**: descrito diretamente nos livros ou no Guia de Cartografia.
+- **ADAPTAÇÃO DE GAMEPLAY**: disposição, dimensões, preços ou funcionamento criados para tornar o mundo jogável, sem contrariar o texto.
+- **PENDENTE**: fontes insuficientes, nomes divergentes ou posição cartográfica não confirmada. Não converter em cânone por conveniência.
+
+## Correções feitas nesta rodada
+
+### 1. Moeda Mønter
+
+**Cânone:** a moeda corrente é o Mønter, representado como moeda dourada marcada com a letra “M”. O texto oferece referências de escala econômica: cinco moedas equivalem a um mês de trabalho de Aldo; Caesar recebe 80 Mønters por mês em Jord; marinheiros de Flerin recebem cerca de 150 por mês; uma hospedagem para três custa 75; guardar dois cavalos por uma semana custa 160; uma recompensa pode superar 10.000.
+
+**Antes:** o mercado e os pedidos comunitários pagavam e cobravam esmeraldas, moeda vanilla que não pertence à economia descrita nos livros.
+
+**Agora:** existe o item físico `verden_world:monter`; compras, vendas e recompensas dos pedidos usam Mønters. O jogador não recebe moedas iniciais. O ícone atual reutiliza provisoriamente a textura vanilla de pepita de ouro; ainda falta a arte própria da moeda com o “M”.
+
+**Adaptação:** os preços dos quatro produtos do mercado e a fórmula de variação de estoque continuam sendo valores de gameplay, não preços canônicos. Os exemplos dos livros passam a servir como referências de escala, não como uma tabela universal de preços.
+
+### 2. Veroogh — capital do Norte
+
+**Cânone observado:** vale protegido por montanhas nevadas; portões maciços de bronze com relevos de Sne e Natur; construções altas de mármore e pedra clara; colunas sustentando templos e palácios; ruas pavimentadas, mercado movimentado, barracas, mercadores, carregadores, viajantes, cavalos e carroças; luzes púrpuras em tochas e candelabros; lojas com runas e janelas coloridas.
+
+**Antes:** a localidade existia nos dados cartográficos, mas o gerador não chamava uma estrutura urbana própria para Veroogh.
+
+**Agora:** `VerooghStructures` gera muralhas claras, portões de cobre encerado como aproximação visual do bronze, ruas largas de pedra clara, quarteirões de edifícios altos, janelas, balcões, mercado, fonte, estandartes púrpura e um conjunto palaciano com torres.
+
+**Adaptação:** planta dos quarteirões, dimensões, posição do palácio, fonte e muralhas. Os portões são uma representação em blocos metálicos, não uma reprodução literal dos relevos de Sne e Natur; esses relevos ainda precisam de arte/escultura própria.
+
+### 3. Montainezz — cidade montanhosa
+
+**Cânone observado:** cidade no extremo noroeste, entre montanhas imponentes; neblina, ruas de pedra, tendas em torno de pequenos templos, ipês rosas abundantes nas montanhas, druidas e monges em meditação; Casa da Paz no alto das montanhas; Academia de Discípulos do Norte; Salão da Alvorada como enfermaria com iluminação suave de cristal.
+
+**Antes:** a localidade existia no mapa, mas não tinha composição urbana própria no gerador.
+
+**Agora:** `MontainezzStructures` gera caminhos de pedra, pequenos templos, tendas, cerejeiras como representação provisória dos ipês rosas, Academia, enfermaria e Casa da Paz em área mais elevada.
+
+**Adaptação:** posição exata dos edifícios, caminhos, tendas e bosques. Cerejeiras são uma substituição visual de gameplay para a espécie de ipê descrita; não significam que a árvore canônica seja uma cerejeira.
+
+### 4. Habitantes iniciais
+
+Amália, Tomás e Ivo são perfis originais criados para dar vida à primeira vila. Não são personagens dos livros. O código agora declara isso explicitamente em `ResidentProfile`; seus diálogos e ocupações devem permanecer conteúdo original opcional, nunca ser apresentados como fatos do cânone.
+
+## Divergências e lacunas que continuam abertas
+
+### Flerin
+
+- **Cânone:** adobe nas moradias, mosaicos nas janelas, vasos para água da chuva, ornamentos coloridos, cactos e arbustos; zigurate Mubarak de múltiplos terraços, inscrições e relevos; cinco distritos: Real, Lóros, Khemi, Djar e Akhen.
+- **Cânone de Lóros:** extremo oeste, junto à entrada, ruas estreitas de paralelepípedos, casas e lojas densamente amontoadas e vielas escuras.
+- **Estado do mod:** já há composição arquitetônica, ruas e distritos em Flerin. A localização exata dos bairros e o desenho dos quarteirões são adaptações, pois o texto descreve relações e características, não um mapa cadastral completo.
+- **Pendente:** o material consultado usa tanto “Câmara de Arenito” quanto “Câmara de Areia”. Uma passagem descreve o salão retangular, as paredes de arenito, colunas esculpidas, portas entalhadas reforçadas com ferro, arco com emblema, teto abobadado, vigas escuras, lustres de cristal, mesa em U, cadeiras, tapeçarias, bandeiras, tapetes e esculturas. Outra passagem menciona colunas jônicas na Câmara de Areia. Não presumir que os dois nomes sejam o mesmo edifício até confirmar a relação. A composição atual representa o salão retangular; a distinção entre os nomes permanece aberta.
+
+### Mapa, rios e localidades
+
+O Guia de Cartografia confirma nomes e relações geográficas, mas nem todos os traçados e coordenadas do mod estão igualmente confirmados. Os próprios dados do mod classificam alguns elementos como `CANON`, `GUIA`, `MAPA`, `HIPOTESE` ou `GUIA-POS?`.
+
+- Rio Kejne está marcado como CANON.
+- Rio Synor está marcado como GUIA.
+- Rio Mak está marcado como HIPOTESE.
+- Rio Real, Rio Dash e Rio Údrio estão marcados como MAPA, com trechos adicionais pendentes.
+- Algumas ilhas e localidades ainda têm posição provisória, por exemplo Lolity, pilares de Maariz e Grandeza.
+
+Esses estados devem continuar visíveis na documentação e no trabalho cartográfico. A presença de um nome no mapa não torna sua coordenada exata canônica. O Guia também determina correções de nomenclatura como Villaes, Rio Synor, Motry, Floresta Verlaaf, Arena Chronyth e Pântano Nadder; os dados atuais já usam essas formas.
+
+### Calendário
+
+O mod já usa meses de 28 dias. Os nomes dos meses e a duração total do ano não foram inferidos automaticamente. O calendário continua numerando meses mecanicamente até que a fonte determine a estrutura completa.
+
+### Economia e mercado
+
+O mercado atual oferece trigo, pão, madeira e peixe em todas as regiões. Isso é apenas a primeira camada de gameplay. Os livros mostram diferenças regionais de remuneração e serviços, além de mercados, estalagens, estábulos, comerciantes, produtos e cartazes de recompensa. Ainda falta uma economia realmente regional, com catálogo de bens e serviços específicos por cidade, empregos, salários, hospedagem e transporte.
+
+### Caravanas e circulação
+
+O sistema de notícias simula o tempo de viagem de mensageiros e transportadores, mas isso não cria entidades físicas de comerciantes ou caravanas percorrendo as estradas. As carroças já existentes são utilizáveis pelo jogador; ainda não há uma rede de caravanas autônomas visíveis.
+
+### Campanha e personagem livre
+
+O mundo deve continuar permitindo personagem livre: nome e aparência definidos pelo jogador, sem dinheiro, propriedade, profissão, origem ou história predefinida. Sistemas de ficha/RPG e conteúdo narrativo não devem impor uma identidade pronta ao personagem nem substituir a liberdade do modo de mundo aberto.
+
+## Próxima ordem de fidelidade
+
+1. Fazer a arte própria do Mønter com o “M” dourado.
+2. Revisar Flerin distrito por distrito e separar corretamente Câmara de Arenito/Câmara de Areia após confirmação.
+3. Construir Jord capital, não apenas o Porto de Jord, usando o contraste urbano descrito no livro.
+4. Ampliar a cobertura arquitetônica das demais localidades canônicas, começando por Suttbahr, Villaes, Hjam, Rodi e Hyjnottir.
+5. Revisar rios e posições provisórias contra o mapa cartográfico de referência.
+6. Depois, expandir serviços, NPCs, mercados locais, hospedarias, estábulos, transporte e circulação física de mercadorias.
+
+## Validação
+
+As novas composições Veroogh e Montainezz têm verificações automatizadas de blocos e compilação. Isso confirma que o código gera os elementos esperados no modelo de mundo; não substitui inspeção visual dentro do Minecraft. Até que o mundo seja aberto e inspecionado, a qualidade visual final deve ser considerada **ainda não validada em jogo**.
