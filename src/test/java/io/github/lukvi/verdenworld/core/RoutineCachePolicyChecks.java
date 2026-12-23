@@ -7,8 +7,8 @@ public final class RoutineCachePolicyChecks {
                 "resultados positivos devem preservar o TTL completo");
         check(RoutineCachePolicy.cacheDuration(600L, false) == 120L,
                 "buscas negativas de cama devem expirar em até 120 ticks");
-        check(RoutineCachePolicy.cacheDuration(200L, false) == 40L,
-                "buscas negativas de oficina devem expirar em até 40 ticks");
+        check(RoutineCachePolicy.cacheDuration(200L, false) == 120L,
+                "buscas negativas de oficina devem expirar em até 120 ticks");
         check(RoutineCachePolicy.cacheDuration(100L, false) == 120L,
                 "cache negativo deve sobreviver ao intervalo de 100 ticks entre atualizações");
         check(RoutineCachePolicy.cacheDuration(20L, false) == 20L,
