@@ -92,6 +92,26 @@ public class VerdenWorldMod implements ModInitializer {
     public static final Item HERB_ROASTED_FISH = VerdenFoodFactory.create(7, 0.8f);
     public static final Item HONEY_OAT_BREAD = VerdenFoodFactory.create(6, 0.7f);
     public static final Item WILD_BERRY_TART = VerdenFoodFactory.create(6, 0.6f);
+    public static final Item MUSHROOM_STEW = VerdenFoodFactory.create(8, 0.8f);
+    public static final Item ROASTED_ROOTS = VerdenFoodFactory.create(7, 0.7f);
+    public static final Item SMOKED_TROUT = VerdenFoodFactory.create(7, 0.8f);
+    public static final Item APPLE_PRESERVES = VerdenFoodFactory.create(5, 0.6f);
+    public static final Item BERRY_JUICE = VerdenFoodFactory.create(5, 0.6f);
+    public static final Item OAT_COOKIES = VerdenFoodFactory.create(4, 0.5f);
+    public static final Item CHEESE_TOAST = VerdenFoodFactory.create(6, 0.7f);
+    public static final Item HONEYED_CARROTS = VerdenFoodFactory.create(6, 0.7f);
+    public static final Item PUMPKIN_SOUP = VerdenFoodFactory.create(8, 0.8f);
+    public static final Item DRIED_BERRIES = VerdenFoodFactory.create(4, 0.5f);
+    public static final Item LINEN_BANDAGE = new Item(new Item.Settings());
+    public static final Item HERBAL_BUNDLE = new Item(new Item.Settings());
+    public static final Item ROUGH_CLOTH = new Item(new Item.Settings());
+    public static final Item LEATHER_POUCH = new Item(new Item.Settings());
+    public static final Item CHARCOAL_POUCH = new Item(new Item.Settings());
+    public static final Item CAMPFIRE_KIT = new Item(new Item.Settings());
+    public static final Item FISHING_BAIT = new Item(new Item.Settings());
+    public static final Item REPAIR_KIT = new Item(new Item.Settings());
+    public static final Item BLANK_PARCHMENT = new Item(new Item.Settings());
+    public static final Item LAMP_OIL = new Item(new Item.Settings());
     public static final ItemGroup VERDEN_GROUP = FabricItemGroup.builder()
             .displayName(Text.translatable("itemGroup.verden_world.verden"))
             .icon(() -> new ItemStack(WORLD_MAP))
@@ -117,6 +137,26 @@ public class VerdenWorldMod implements ModInitializer {
                 entries.add(HERB_ROASTED_FISH);
                 entries.add(HONEY_OAT_BREAD);
                 entries.add(WILD_BERRY_TART);
+                entries.add(MUSHROOM_STEW);
+                entries.add(ROASTED_ROOTS);
+                entries.add(SMOKED_TROUT);
+                entries.add(APPLE_PRESERVES);
+                entries.add(BERRY_JUICE);
+                entries.add(OAT_COOKIES);
+                entries.add(CHEESE_TOAST);
+                entries.add(HONEYED_CARROTS);
+                entries.add(PUMPKIN_SOUP);
+                entries.add(DRIED_BERRIES);
+                entries.add(LINEN_BANDAGE);
+                entries.add(HERBAL_BUNDLE);
+                entries.add(ROUGH_CLOTH);
+                entries.add(LEATHER_POUCH);
+                entries.add(CHARCOAL_POUCH);
+                entries.add(CAMPFIRE_KIT);
+                entries.add(FISHING_BAIT);
+                entries.add(REPAIR_KIT);
+                entries.add(BLANK_PARCHMENT);
+                entries.add(LAMP_OIL);
             }).build();
     public static final EntityType<VerdenCargoCartEntity> CARGO_CART_ENTITY = EntityType.Builder
             .create(VerdenCargoCartEntity::new, SpawnGroup.MISC)
@@ -180,6 +220,26 @@ public class VerdenWorldMod implements ModInitializer {
         Registry.register(Registries.ITEM, id("herb_roasted_fish"), HERB_ROASTED_FISH);
         Registry.register(Registries.ITEM, id("honey_oat_bread"), HONEY_OAT_BREAD);
         Registry.register(Registries.ITEM, id("wild_berry_tart"), WILD_BERRY_TART);
+        Registry.register(Registries.ITEM, id("mushroom_stew"), MUSHROOM_STEW);
+        Registry.register(Registries.ITEM, id("roasted_roots"), ROASTED_ROOTS);
+        Registry.register(Registries.ITEM, id("smoked_trout"), SMOKED_TROUT);
+        Registry.register(Registries.ITEM, id("apple_preserves"), APPLE_PRESERVES);
+        Registry.register(Registries.ITEM, id("berry_juice"), BERRY_JUICE);
+        Registry.register(Registries.ITEM, id("oat_cookies"), OAT_COOKIES);
+        Registry.register(Registries.ITEM, id("cheese_toast"), CHEESE_TOAST);
+        Registry.register(Registries.ITEM, id("honeyed_carrots"), HONEYED_CARROTS);
+        Registry.register(Registries.ITEM, id("pumpkin_soup"), PUMPKIN_SOUP);
+        Registry.register(Registries.ITEM, id("dried_berries"), DRIED_BERRIES);
+        Registry.register(Registries.ITEM, id("linen_bandage"), LINEN_BANDAGE);
+        Registry.register(Registries.ITEM, id("herbal_bundle"), HERBAL_BUNDLE);
+        Registry.register(Registries.ITEM, id("rough_cloth"), ROUGH_CLOTH);
+        Registry.register(Registries.ITEM, id("leather_pouch"), LEATHER_POUCH);
+        Registry.register(Registries.ITEM, id("charcoal_pouch"), CHARCOAL_POUCH);
+        Registry.register(Registries.ITEM, id("campfire_kit"), CAMPFIRE_KIT);
+        Registry.register(Registries.ITEM, id("fishing_bait"), FISHING_BAIT);
+        Registry.register(Registries.ITEM, id("repair_kit"), REPAIR_KIT);
+        Registry.register(Registries.ITEM, id("blank_parchment"), BLANK_PARCHMENT);
+        Registry.register(Registries.ITEM, id("lamp_oil"), LAMP_OIL);
         Registry.register(Registries.ENTITY_TYPE, id("cargo_cart"), CARGO_CART_ENTITY);
         Registry.register(Registries.ENTITY_TYPE, id("resident"), RESIDENT);
         Registry.register(Registries.ENTITY_TYPE, id("magic_projectile"), MAGIC_PROJECTILE);
