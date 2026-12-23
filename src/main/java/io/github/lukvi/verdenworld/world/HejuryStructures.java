@@ -46,28 +46,28 @@ public final class HejuryStructures {
     }
 
     private static void paths(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
-        // Caminhos curtos e orgânicos conectam os pequenos agrupamentos de moradias.
-        for(int x=Math.max(minX,cx-112);x<=Math.min(maxX,cx+112);x++) {
-            int z=cz+Math.floorMod(x*31+17,7)-3;
-            Column c=t.sample(x,z);
-            if(!c.sea&&!c.hasWater()) put(out,x,c.surface+1,z,"minecraft:dirt_path",minX,minZ,maxX,maxZ);
-        }
-        for(int z=Math.max(minZ,cz-92);z<=Math.min(maxZ,cz+92);z++) {
-            int x=cx+Math.floorMod(z*73+11,7)-3;
-            Column c=t.sample(x,z);
-            if(!c.sea&&!c.hasWater()) put(out,x,c.surface+1,z,"minecraft:dirt_path",minX,minZ,maxX,maxZ);
-        }
-        branch(t,cx,cz,cx-88,cz-72,minX,minZ,maxX,maxZ,out);
-        branch(t,cx,cz,cx+88,cz+72,minX,minZ,maxX,maxZ,out);
-        branch(t,cx,cz,cx-92,cz+82,minX,minZ,maxX,maxZ,out);
+        // Trilhas de terra ligam os pequenos agrupamentos sem formar uma cruz ou grade.
+        branch(t,cx-8,cz+8,cx-92,cz-76,minX,minZ,maxX,maxZ,out);
+        branch(t,cx+8,cz+8,cx+96,cz-58,minX,minZ,maxX,maxZ,out);
+        branch(t,cx-6,cz+12,cx-108,cz+88,minX,minZ,maxX,maxZ,out);
+        branch(t,cx+8,cz+12,cx+94,cz+84,minX,minZ,maxX,maxZ,out);
+        branch(t,cx-12,cz-6,cx+52,cz-104,minX,minZ,maxX,maxZ,out);
     }
 
     private static void branch(VerdenTerrain t,int x0,int z0,int x1,int z1,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
         int steps=Math.max(Math.abs(x1-x0),Math.abs(z1-z0));
+        double dx=x1-x0,dz=z1-z0,length=Math.hypot(dx,dz);
+        double px=-dz/Math.max(1,length),pz=dx/Math.max(1,length);
+        double bend=Math.min(12.0,length*0.10)*(((x0+z0+x1+z1)&1)==0?1:-1);
         for(int i=0;i<=steps;i++) {
-            int x=x0+(x1-x0)*i/steps, z=z0+(z1-z0)*i/steps;
-            Column c=t.sample(x,z);
-            if(!c.sea&&!c.hasWater()) put(out,x,c.surface + 1,z,"minecraft:dirt_path",minX,minZ,maxX,maxZ);
+            double u=i/(double)Math.max(1,steps);
+            double drift=Math.sin(Math.PI*u)*bend;
+            int x=(int)Math.round(x0+dx*u+px*drift),z=(int)Math.round(z0+dz*u+pz*drift);
+            for(int w=-1;w<=1;w++) {
+                int rx=x+(int)Math.round(px*w),rz=z+(int)Math.round(pz*w);
+                Column c=t.sample(rx,rz);
+                if(!c.sea&&!c.hasWater()) put(out,rx,c.surface+1,rz,"minecraft:dirt_path",minX,minZ,maxX,maxZ);
+            }
         }
     }
 
