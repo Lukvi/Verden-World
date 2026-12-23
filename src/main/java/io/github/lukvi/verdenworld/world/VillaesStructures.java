@@ -91,8 +91,7 @@ public final class VillaesStructures {
                 if(!opening)put(out,x+dx,base+dy,z+dz,"minecraft:spruce_planks",minX,minZ,maxX,maxZ);
             }
             if(Math.min(Math.abs(dx),Math.abs(dz))==0
-                    && !(dz==-6&&new int[]{-5,-1,3,6}.length>0
-                         && (dx==-5||dx==-1||dx==3||dx==6)))
+                    && !(dz==-6&&(dx==-5||dx==-1||dx==3||dx==6)))
                 put(out,x+dx,base+5,z+dz,"minecraft:oak_stairs",minX,minZ,maxX,maxZ);
         }
         // Conservação deliberadamente ruim: lacunas reais no telhado, sem uma fachada nova e intacta.
