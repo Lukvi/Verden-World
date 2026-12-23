@@ -30,7 +30,7 @@ java -cp "$OUT" io.github.lukvi.verdenworld.core.DailyRoutineChecks
 java -cp "$OUT" io.github.lukvi.verdenworld.core.RoutineCachePolicyChecks
 # A cama real deve ser considerada mesmo quando o waypoint genérico da agenda é inválido.
 echo "[checks] rotina: prioridade de cama real"
-python3 - <<'PY'
+python3 - <<\PY
 from pathlib import Path
 source = Path("src/main/java/io/github/lukvi/verdenworld/event/ResidentRoutineService.java").read_text(encoding="utf-8")
 tick_start = source.index("private static void tick(ServerWorld world)")
@@ -54,7 +54,7 @@ java -cp "$OUT" io.github.lukvi.verdenworld.core.MarketStockPolicyChecks
 java -cp "$OUT" io.github.lukvi.verdenworld.core.MarketConsignmentPolicyChecks
 # A coleta deve ignorar metadados regionais ausentes sem interromper as demais bancas.
 echo "[checks] bloco Python 2"
-python3 - <<'PY
+python3 - <<\PY
 from pathlib import Path
 policy = Path("src/main/java/io/github/lukvi/verdenworld/core/MarketConsignmentPolicy.java").read_text(encoding="utf-8")
 service = Path("src/main/java/io/github/lukvi/verdenworld/event/MarketConsignmentService.java").read_text(encoding="utf-8")
@@ -77,7 +77,7 @@ java -cp "$OUT" io.github.lukvi.verdenworld.core.StructurePreviewDiagnosticsChec
 
 # Destinos de rotina precisam compartilhar a mesma regra de piso seguro do spawn.
 echo "[checks] bloco Python 3"
-python3 - <<'PY
+python3 - <<\PY
 from pathlib import Path
 source = Path("src/main/java/io/github/lukvi/verdenworld/event/ResidentRoutineService.java").read_text(encoding="utf-8")
 assert source.count("ResidentPopulationService.isSafeResidentGround(world, floor)") == 2, "rotinas ainda aceitam piso perigoso em algum resolvedor"
@@ -86,7 +86,7 @@ PY
 
 # A publicação administrativa deve ignorar metadados regionais ausentes.
 echo "[checks] bloco Python 4"
-python3 - <<'PY
+python3 - <<\PY
 from pathlib import Path
 source = Path("src/main/java/io/github/lukvi/verdenworld/event/WorldEventService.java").read_text(encoding="utf-8")
 assert ".anyMatch(candidate -> candidate != null && candidate.equalsIgnoreCase(normalizedRegion))" in source, "publicação de eventos ainda pode falhar com região nula"
@@ -94,7 +94,7 @@ PY
 
 # Valida todos os JSONs de recursos e o catálogo de receitas/objetos.
 echo "[checks] bloco Python 5"
-python3 - <<'PY
+python3 - <<\PY
 import json
 from pathlib import Path
 
@@ -353,7 +353,7 @@ PY
 
 # A introdução sempre libera o cenário e Lys, mesmo sem ponto de retorno persistido.
 echo "[checks] bloco Python 6"
-python3 - <<'PY
+python3 - <<\PY
 from pathlib import Path
 source = Path("src/main/java/io/github/lukvi/verdenworld/event/IntroductionSceneBuilder.java").read_text(encoding="utf-8")
 finish = source.split("static void finish(ServerPlayerEntity player)", 1)[1].split("private static void act", 1)[0]
@@ -364,7 +364,7 @@ PY
 
 # A Aura precisa atualizar jogadores em qualquer dimensão usando um único relógio.
 echo "[checks] bloco Python 7"
-python3 - <<'PY
+python3 - <<\PY
 from pathlib import Path
 source = Path("src/main/java/io/github/lukvi/verdenworld/event/AbilityService.java").read_text(encoding="utf-8")
 assert "ServerTickEvents.END_SERVER_TICK.register" in source, "Aura ainda depende do tick de uma dimensão"
@@ -375,7 +375,7 @@ PY
 
 # Dano de habilidades usa os dados descritos no catálogo canônico, sem valores fixos substitutos.
 echo "[checks] bloco Python 8"
-python3 - <<'PY
+python3 - <<\PY
 from pathlib import Path
 source = Path("src/main/java/io/github/lukvi/verdenworld/event/AbilityService.java").read_text(encoding="utf-8")
 assert "DiceRollPolicy.parseFirst(ability.description())" in source, "rolagem não lê a descrição canônica"
@@ -389,7 +389,7 @@ PY
 
 # Cooldowns de habilidades compartilham o relógio persistente do Overworld.
 echo "[checks] bloco Python 9"
-python3 - <<'PY
+python3 - <<\PY
 from pathlib import Path
 source = Path("src/main/java/io/github/lukvi/verdenworld/event/AbilityService.java").read_text(encoding="utf-8")
 assert "player.getServerWorld().getServer().getOverworld().getTime()" in source, "cooldown não usa relógio global persistente"
@@ -400,7 +400,7 @@ PY
 java -cp "$OUT" io.github.lukvi.verdenworld.core.AbilityEffectPolicyChecks
 java -cp "$OUT" io.github.lukvi.verdenworld.core.VerdenCalendarChecks
 echo "[checks] bloco Python 10"
-python3 - <<'PY
+python3 - <<\PY
 from pathlib import Path
 source = Path("src/main/java/io/github/lukvi/verdenworld/event/AbilityService.java").read_text(encoding="utf-8")
 healing = source.split('case "healing_ally" -> {', 1)[1].split('default -> {', 1)[0]
@@ -418,7 +418,7 @@ PY
 
 # Dados de progresso salvos no Overworld usam um relógio único em todas as dimensões.
 echo "[checks] bloco Python 11"
-python3 - <<'PY
+python3 - <<\PY
 from pathlib import Path
 state = Path("src/main/java/io/github/lukvi/verdenworld/player/PlayerProgressState.java").read_text(encoding="utf-8")
 assert "world.getServer().getOverworld().getTime()" in state, "relógio persistente do Overworld ausente"
@@ -450,7 +450,7 @@ PY
 
 # Rotinas descartam aproximações em cache quando a cama/oficina de origem foi removida.
 echo "[checks] bloco Python 12"
-python3 - <<'PY
+python3 - <<\PY
 from pathlib import Path
 source = Path("src/main/java/io/github/lukvi/verdenworld/event/ResidentRoutineService.java").read_text(encoding="utf-8")
 cache = source.split("private static BlockPos cachedApproach", 1)[1].split("private static DailyRoutine.Segment", 1)[0]
@@ -467,7 +467,7 @@ PY
 
 # Rotinas de compra nunca consultam blocos de chunks descarregados.
 echo "[checks] bloco Python 13"
-python3 - <<'PY
+python3 - <<\PY
 from pathlib import Path
 source = Path("src/main/java/io/github/lukvi/verdenworld/entity/VerdenResidentEntity.java").read_text(encoding="utf-8")
 storage = source.split("private BlockPos findNearbyRoutineStorage()", 1)[1].split("private static boolean isRoutineStorage", 1)[0]
@@ -481,7 +481,7 @@ PY
 
 # Entregas comunitárias consomem apenas após validar e confirmar o pedido.
 echo "[checks] bloco Python 14"
-python3 - <<'PY
+python3 - <<\PY
 from pathlib import Path
 source = Path("src/main/java/io/github/lukvi/verdenworld/event/CommunityRequestService.java").read_text(encoding="utf-8")
 start = source.index("List<ItemStack> inventoryBefore")
@@ -501,7 +501,7 @@ PY
 
 # Consignação credita apenas itens realmente removidos e devolve excedentes não aceitos.
 echo "[checks] bloco Python 15"
-python3 - <<'PY
+python3 - <<\PY
 from pathlib import Path
 source = Path("src/main/java/io/github/lukvi/verdenworld/event/MarketConsignmentService.java").read_text(encoding="utf-8")
 tick = source.split("private static void tick", 1)[1].split("private static List<StorageAt> findStorages", 1)[0]
@@ -518,7 +518,7 @@ PY
 
 # Pedidos comunitários restauram o inventário se a confirmação falhar.
 echo "[checks] bloco Python 16"
-python3 - <<'PY
+python3 - <<\PY
 from pathlib import Path
 source = Path("src/main/java/io/github/lukvi/verdenworld/event/CommunityRequestService.java").read_text(encoding="utf-8")
 start = source.index("List<ItemStack> inventoryBefore")
@@ -535,7 +535,7 @@ PY
 
 # Negociações recusam chaves regionais inválidas antes de debitar ou remover mercadorias.
 echo "[checks] bloco Python 17"
-python3 - <<'PY
+python3 - <<\PY
 from pathlib import Path
 source = Path("src/main/java/io/github/lukvi/verdenworld/event/RegionalMarketTradeService.java").read_text(encoding="utf-8")
 trade = source.split("private static void trade", 1)[1].split("private static SaleItem removeOneForSale", 1)[0]
@@ -548,7 +548,7 @@ PY
 
 # Oficinas só concluem a produção quando entrada e saída são movimentadas integralmente.
 echo "[checks] bloco Python 18"
-python3 - <<'PY
+python3 - <<\PY
 from pathlib import Path
 source = Path("src/main/java/io/github/lukvi/verdenworld/event/ResidentWorkshopService.java").read_text(encoding="utf-8")
 start = source.index("int removed = removeItems")
@@ -587,7 +587,7 @@ PY
 # Residentes usam o SeatEntity oficial do Another Furniture apenas em descanso/social,
 # com classes do runtime Fabric e sem dependência de compilação obrigatória.
 echo "[checks] bloco Python 19"
-python3 - <<'PY
+python3 - <<\PY
 from pathlib import Path
 compat = Path("src/main/java/io/github/lukvi/verdenworld/compat/AnotherFurnitureSeatCompat.java").read_text(encoding="utf-8")
 resident = Path("src/main/java/io/github/lukvi/verdenworld/entity/VerdenResidentEntity.java").read_text(encoding="utf-8")
@@ -616,7 +616,7 @@ PY
 
 # Mudança de destino libera o assento antes de reiniciar a navegação do residente.
 echo "[checks] bloco Python 20"
-python3 - <<'PY
+python3 - <<\PY
 from pathlib import Path
 source = Path("src/main/java/io/github/lukvi/verdenworld/entity/VerdenResidentEntity.java").read_text(encoding="utf-8")
 start = source.index("public boolean updateRoutineDestination")
@@ -631,7 +631,7 @@ PY
 
 # Comerciantes usam a mesma validação de piso seguro que os demais residentes.
 echo "[checks] bloco Python 21"
-python3 - <<'PY
+python3 - <<\PY
 from pathlib import Path
 population = Path("src/main/java/io/github/lukvi/verdenworld/event/ResidentPopulationService.java").read_text(encoding="utf-8")
 vendors = Path("src/main/java/io/github/lukvi/verdenworld/event/MarketVendorService.java").read_text(encoding="utf-8")
@@ -642,7 +642,7 @@ PY
 
 # Controles de acessibilidade da introdução permanecem disponíveis em todas as etapas.
 echo "[checks] bloco Python 22"
-python3 - <<'PY
+python3 - <<\PY
 from pathlib import Path
 screen = Path("src/main/java/io/github/lukvi/verdenworld/client/VerdenIntroductionScreen.java").read_text(encoding="utf-8")
 assert 'drawButton(g, width - 194, 12, 82, 18, fastText ? "Texto rápido" : "Texto normal"' in screen, "controle de velocidade do texto ausente"
@@ -655,7 +655,7 @@ PY
 
 # Handcrafted fornece cadeiras pela interface SittableBlock e pela entidade Seat.
 echo "[checks] bloco Python 23"
-python3 - <<'PY
+python3 - <<\PY
 from pathlib import Path
 compat = Path("src/main/java/io/github/lukvi/verdenworld/compat/HandcraftedSeatCompat.java").read_text(encoding="utf-8")
 resident = Path("src/main/java/io/github/lukvi/verdenworld/entity/VerdenResidentEntity.java").read_text(encoding="utf-8")
@@ -680,7 +680,7 @@ PY
 
 # A introdução deve expor os cenários 3D construídos no mundo, sem cobri-los com arte 2D.
 echo "[checks] bloco Python 24"
-python3 - <<'PY
+python3 - <<\PY
 from pathlib import Path
 screen = Path("src/main/java/io/github/lukvi/verdenworld/client/VerdenIntroductionScreen.java").read_text(encoding="utf-8")
 render_start = screen.index("@Override public void render(DrawContext context")
@@ -713,7 +713,7 @@ PY
 
 # Encontros de estrada devem reutilizar a mesma política de terreno seguro dos demais residentes.
 echo "[checks] bloco Python 25"
-python3 - <<'PY
+python3 - <<\PY
 from pathlib import Path
 road = Path("src/main/java/io/github/lukvi/verdenworld/event/RoadEncounterService.java").read_text(encoding="utf-8")
 population = Path("src/main/java/io/github/lukvi/verdenworld/event/ResidentPopulationService.java").read_text(encoding="utf-8")
@@ -725,7 +725,7 @@ PY
 
 # Viajantes só podem surgir quando a hitbox inteira estiver livre de colisões.
 echo "[checks] bloco Python 26"
-python3 - <<'PY
+python3 - <<\PY
 from pathlib import Path
 road = Path("src/main/java/io/github/lukvi/verdenworld/event/RoadEncounterService.java").read_text(encoding="utf-8")
 position = road.index("traveler.refreshPositionAndAngles")
@@ -737,7 +737,7 @@ PY
 
 # Falha ao inserir um viajante deve liberar a próxima posição candidata.
 echo "[checks] bloco Python 27"
-python3 - <<'PY
+python3 - <<\PY
 from pathlib import Path
 road = Path("src/main/java/io/github/lukvi/verdenworld/event/RoadEncounterService.java").read_text(encoding="utf-8")
 start = road.index("private static void spawnTraveler")
@@ -756,7 +756,7 @@ PY
 
 # Acampamentos de estrada não podem forçar o carregamento de chunks vizinhos.
 echo "[checks] bloco Python 28"
-python3 - <<'PY
+python3 - <<\PY
 from pathlib import Path
 road = Path("src/main/java/io/github/lukvi/verdenworld/event/RoadEncounterService.java").read_text(encoding="utf-8")
 start = road.index("private static boolean buildSmallRoadsideCamp")
@@ -772,7 +772,7 @@ PY
 
 # NPC nomeado de Villaes também valida a hitbox completa antes do spawn.
 echo "[checks] bloco Python 29"
-python3 - <<'PY
+python3 - <<\PY
 from pathlib import Path
 population = Path("src/main/java/io/github/lukvi/verdenworld/event/ResidentPopulationService.java").read_text(encoding="utf-8")
 start = population.index("private static void spawnNamedResidents")
@@ -787,7 +787,7 @@ PY
 
 # Immersive Furniture fornece poses de assento configuradas nos próprios móveis.
 echo "[checks] bloco Python 30"
-python3 - <<'PY
+python3 - <<\PY
 from pathlib import Path
 compat = Path("src/main/java/io/github/lukvi/verdenworld/compat/ImmersiveFurnitureSeatCompat.java").read_text(encoding="utf-8")
 resident = Path("src/main/java/io/github/lukvi/verdenworld/entity/VerdenResidentEntity.java").read_text(encoding="utf-8")
@@ -816,7 +816,7 @@ PY
 
 # Patrulhas e habitantes ambientais também validam a hitbox completa.
 echo "[checks] bloco Python 31"
-python3 - <<'PY
+python3 - <<\PY
 from pathlib import Path
 population = Path("src/main/java/io/github/lukvi/verdenworld/event/ResidentPopulationService.java").read_text(encoding="utf-8")
 def method(name, next_name):
@@ -836,7 +836,7 @@ PY
 
 # Residentes iniciais usam pontos próximos seguros e verificam a hitbox antes do spawn.
 echo "[checks] bloco Python 32"
-python3 - <<'PY
+python3 - <<\PY
 from pathlib import Path
 spawn = Path("src/main/java/io/github/lukvi/verdenworld/event/ResidentSpawnService.java").read_text(encoding="utf-8")
 helper_start = spawn.index("private static boolean spawnAtSafePosition")
@@ -858,7 +858,7 @@ PY
 
 # Falha transitória no spawn não deve encerrar a busca por pontos alternativos.
 echo "[checks] bloco Python 33"
-python3 - <<'PY
+python3 - <<\PY
 from pathlib import Path
 source = Path("src/main/java/io/github/lukvi/verdenworld/event/ResidentPopulationService.java").read_text(encoding="utf-8")
 def method(name, next_name):
@@ -888,7 +888,7 @@ PY
 
 # Fauna ambiente tenta outros pontos quando a entidade não pode ser criada ou inserida.
 echo "[checks] bloco Python 34"
-python3 - <<'PY
+python3 - <<\PY
 from pathlib import Path
 source = Path("src/main/java/io/github/lukvi/verdenworld/event/WildlifePopulationService.java").read_text(encoding="utf-8")
 one_start = source.index("private static void spawnOne")
