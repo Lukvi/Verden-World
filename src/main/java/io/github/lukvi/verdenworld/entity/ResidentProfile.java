@@ -14,7 +14,9 @@ public record ResidentProfile(
         String occupation,
         String temperament,
         String interests,
-        String conversationStyle
+        String conversationStyle,
+        String firstGreeting,
+        String familiarGreeting
 ) {
     public static final ResidentProfile AMALIA = new ResidentProfile(
             "amalia", "Amália", VerdenWorldMod.id("textures/entity/residents/amalia.png"),
