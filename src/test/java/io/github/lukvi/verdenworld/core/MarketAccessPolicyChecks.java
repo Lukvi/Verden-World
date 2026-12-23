@@ -4,6 +4,14 @@ import java.util.List;
 
 public final class MarketAccessPolicyChecks {
     public static void main(String[] args) {
+        require(MarketAccessPolicy.isMarketDimension("minecraft:overworld"),
+                "the Overworld hosts the physical regional market");
+        require(!MarketAccessPolicy.isMarketDimension("minecraft:the_nether"),
+                "the Nether cannot access the physical market");
+        require(!MarketAccessPolicy.isMarketDimension("minecraft:the_end"),
+                "the End cannot access the physical market");
+        require(!MarketAccessPolicy.isMarketDimension(null),
+                "unknown dimensions cannot access the physical market");
         var stalls = List.of(
                 new MarketVendorCatalog.Stall("flerin", 0, 213, 56),
                 new MarketVendorCatalog.Stall("flerin", 1, 257, 56),
