@@ -70,14 +70,17 @@ Fonte consultada: `Lukvi/VerdenSite/profissoes-dados.js` (catálogo `PROF_RECEIT
 - Caldo de Raiz Doce — 2 Plantas Fermentáveis + Água Pura + Sal Grosso
 - Ensopado de Caça — 2 Carnes Frescas + Erva Comum + Água Pura
 - Torta de Peixe — Peixe Dėll Ænder + 2 Farinhas + Sal Grosso
+- Banquete do Caçador — 3 Carnes Frescas + Pão Rústico + 2 Ervas Comuns
+- Festim Real — Ensopado de Caça + Torta de Peixe + Pão Rústico
 - Chá de Ervas — 2 Ervas Comuns + Água Pura
 - Infusão de Cogumelo — 2 Cogumelos Comuns + Água Pura
 
-Os nomes e combinações de ingredientes vêm do catálogo do VerdenSite. Os valores de nutrição/saturação e o uso de receitas shapeless na bancada são adaptações para Minecraft, não regras literais do RPG de mesa. As texturas atuais reutilizam ícones vanilla como placeholders visuais; não representam a aparência definitiva dos itens.
+Os nomes, níveis mínimos e combinações de ingredientes vêm do catálogo do VerdenSite. As duas receitas de banquete adicionadas nesta etapa também seguem exatamente as combinações publicadas nesse catálogo. Os valores de nutrição/saturação e o uso de receitas shapeless na bancada são adaptações para Minecraft, não regras literais do RPG de mesa. As texturas atuais reutilizam ícones vanilla como placeholders visuais; não representam a aparência definitiva dos itens.
 
 ### Ainda não implementado
 
 - Fontes de obtenção no mundo para cada ingrediente e espécie de peixe.
+- Banquete dos Deuses permanece registrado como item, mas sua receita aguarda a implementação de Essência Vital como ingrediente.
 - Estação culinária própria (fogão, panela, forno ou fogueira com receitas compostas).
 - Profissões, níveis de profissão, chance de sucesso e progressão de receitas conforme o sistema do site.
 - Modelos e texturas autorais dos itens.
@@ -97,3 +100,12 @@ Estes são pontos de partida de gameplay. A distribuição definitiva deverá re
 ## Revisão de fidelidade — coleta
 
 Foi removida a geração automática de Erva Comum, Cogumelo Comum e Planta Fermentável a partir de flores, gramíneas, cogumelos vanilla e arbustos de frutas do Minecraft. Essa associação não estava comprovada por fonte de Verden. A experiência de Coleta permanece como uma métrica provisória de atividade, mas os itens canônicos aguardam fontes botânicas e geográficas confirmadas.
+
+
+## Receitas de progressão culinária adicionadas
+
+Foram acrescentados dois preparos de nível mais alto, mantendo a cadeia de ingredientes do catálogo:
+- Banquete do Caçador (cozinheiro, nível mínimo 7): 3 Carnes Frescas, 1 Pão Rústico e 2 Ervas Comuns.
+- Festim Real (cozinheiro, nível mínimo 10): 1 Ensopado de Caça, 1 Torta de Peixe e 1 Pão Rústico.
+
+Os itens estão registrados e as receitas estão disponíveis na bancada vanilla nesta fase técnica. Os níveis mínimos do RPG ainda não são impostos pelo Minecraft; a bancada dedicada e o sistema de profissões devem assumir esse controle numa etapa posterior.
