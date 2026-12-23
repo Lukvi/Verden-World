@@ -274,7 +274,7 @@ Esta entrega complementa, sem substituir, os sistemas já existentes de habitant
 
 ## Exploração registrada e progressão
 
-A exploração agora é registrada automaticamente no servidor enquanto o jogador percorre o mundo gerado por Verden. Cada célula de 64×64 blocos só é contabilizada na primeira visita daquele jogador; a descoberta concede 3 XP de Exploração e atualiza o contador persistente exibido no painel. O sistema ignora espectadores e não registra dimensões externas ou mundos que não usem o gerador de Verden. Tamanho da célula e recompensa são adaptações de gameplay.
+A exploração agora é registrada automaticamente no servidor enquanto o jogador percorre o mundo gerado por Verden. Cada célula de 64×64 blocos só é contabilizada na primeira visita daquele jogador; a descoberta concede 3 XP de Exploração e atualiza o contador persistente exibido no painel. O sistema ignora espectadores e não registra dimensões externas ou mundos que não usem o gerador de Verden. Tamanho da célula e recompensa são adaptações de gameplay. A primeira chegada a cada localidade nomeada válida também é registrada por jogador, usando o raio do platô construído como referência; concede 10 XP uma única vez e aumenta o contador de localidades descobertas na página inicial do painel. Quando uma nova área e uma localidade são descobertas no mesmo ciclo, a mensagem informa a soma das duas recompensas. O raio e os valores de XP são adaptações de gameplay, não fatos canônicos.
 
 ## Progressão por atividades cotidianas
 
