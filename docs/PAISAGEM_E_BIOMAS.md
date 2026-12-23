@@ -31,6 +31,7 @@ Espécies, densidades, forma das copas e frequência das formações são **adap
 - Cactos e arbustos secos aparecem de forma espaçada, sem ocupar o platô das cidades.
 - A região de badlands/mineração pode receber formações estratificadas de arenito e terracota, mantendo a paleta geológica do bioma.
 - Dunas e desertos permanecem sem rochas aleatórias; os afloramentos são reservados a montanhas e florestas.
+- Praias arenosas podem receber pequenas manchas de cascalho e areia grossa, mantendo a maior parte da faixa costeira arenosa.
 
 ## Neve, montanhas e geleiras
 
