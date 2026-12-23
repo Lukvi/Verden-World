@@ -42,6 +42,7 @@ public final class LocationDiscoveryChecks {
         check(first.hasDiscovered("flerin"), "localidade fica registrada");
         check(first.discovering("flerin") == first, "revisitas não criam duplicatas");
         check(first.discovering("../flerin") == first, "ID inválido não altera o progresso");
+        check(!first.hasDiscovered(null), "consulta com ID ausente é segura");
         LocationDiscoveryProgress restored = LocationDiscoveryProgress.fromLocationIds(
                 new String[]{"jord", "flerin", "jord", "", "Bad ID"});
         check(restored.discoveredCount() == 2
