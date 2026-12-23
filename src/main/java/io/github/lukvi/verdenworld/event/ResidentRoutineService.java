@@ -458,8 +458,8 @@ public final class ResidentRoutineService {
                         || !world.getBlockState(bed).isIn(BlockTags.BEDS)) continue;
                 int[][] sides = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
                 for (int[] side : sides) {
-                    BlockPos approach = findWalkablePosition(world, bed.getX() + side[0],
-                            bed.getZ() + side[1], 1);
+                    BlockPos approach = findWalkablePositionAtY(world,
+                            bed.getX() + side[0], bed.getY(), bed.getZ() + side[1]);
                     if (approach != null) candidates.add(new RoutineDestinationResolver.Position(
                             approach.getX(), approach.getY(), approach.getZ()));
                 }
@@ -493,8 +493,8 @@ public final class ResidentRoutineService {
                         || !isWorkstationFor(profile, world.getBlockState(station))) continue;
                 int[][] sides = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
                 for (int[] side : sides) {
-                    BlockPos approach = findWalkablePosition(world, station.getX() + side[0],
-                            station.getZ() + side[1], 1);
+                    BlockPos approach = findWalkablePositionAtY(world,
+                            station.getX() + side[0], station.getY(), station.getZ() + side[1]);
                     if (approach != null) candidates.add(new RoutineDestinationResolver.Position(
                             approach.getX(), approach.getY(), approach.getZ()));
                 }
@@ -514,6 +514,21 @@ public final class ResidentRoutineService {
                 : state.isOf(Blocks.STONECUTTER) ? "minecraft:stonecutter"
                 : state.isOf(Blocks.LOOM) ? "minecraft:loom" : null;
         return WorkshopProductionPolicy.supportsWorkstation(profile, stationId);
+    }
+
+    /**
+     * Resolve a aproximação na mesma altura da cama/oficina. A altura por
+     * heightmap levaria NPCs para cima do telhado quando o bloco fica dentro
+     * de uma construção coberta.
+     */
+    private static BlockPos findWalkablePositionAtY(ServerWorld world, int x, int y, int z) {
+        if (!world.getChunkManager().isChunkLoaded(x >> 4, z >> 4)) return null;
+        BlockPos feet = new BlockPos(x, y, z);
+        BlockPos head = feet.up();
+        BlockPos floor = feet.down();
+        return world.getBlockState(feet).isAir() && world.getBlockState(head).isAir()
+                && world.getFluidState(feet).isEmpty() && world.getFluidState(head).isEmpty()
+                && world.getBlockState(floor).isSolidBlock(world, floor) ? feet : null;
     }
 
     /**
