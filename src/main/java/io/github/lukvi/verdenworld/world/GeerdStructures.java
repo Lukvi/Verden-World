@@ -31,12 +31,17 @@ public final class GeerdStructures {
     }
 
     private static void road(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
-        // Duas vias curvas e conectadas substituem o antigo desenho em estrela,
-        // que atravessava a vila em cinco linhas retas e deixava grandes vazios.
-        curvedRoad(t,cx-HALF+30,cz+8,cx+HALF-30,cz+8,true,15,
-                "minecraft:stone_bricks",minX,minZ,maxX,maxZ,out);
-        curvedRoad(t,cx-10,cz-HALF+30,cx-10,cz+HALF-30,false,13,
-                "minecraft:stone_bricks",minX,minZ,maxX,maxZ,out);
+        // Circuito de ruas em torno do largo: os caminhos passam pelos serviços e
+        // pelas fachadas residenciais, sem criar dois eixos que cortam toda a vila.
+        curvedRoad(t,cx-112,cz-76,cx+22,cz-92,true,10,"minecraft:stone_bricks",minX,minZ,maxX,maxZ,out);
+        curvedRoad(t,cx+22,cz-92,cx+112,cz-34,false,9,"minecraft:stone_bricks",minX,minZ,maxX,maxZ,out);
+        curvedRoad(t,cx+112,cz-34,cx+96,cz+82,true,9,"minecraft:stone_bricks",minX,minZ,maxX,maxZ,out);
+        curvedRoad(t,cx+96,cz+82,cx-38,cz+104,true,8,"minecraft:stone_bricks",minX,minZ,maxX,maxZ,out);
+        curvedRoad(t,cx-38,cz+104,cx-118,cz+42,false,9,"minecraft:stone_bricks",minX,minZ,maxX,maxZ,out);
+        curvedRoad(t,cx-118,cz+42,cx-112,cz-76,false,8,"minecraft:stone_bricks",minX,minZ,maxX,maxZ,out);
+        // Ramais curtos conectam a estalagem, o comércio e a estrebaria.
+        curvedRoad(t,cx-78,cz-50,cx-40,cz-35,true,4,"minecraft:coarse_dirt",minX,minZ,maxX,maxZ,out);
+        curvedRoad(t,cx+54,cz+55,cx+120,cz+90,true,5,"minecraft:coarse_dirt",minX,minZ,maxX,maxZ,out);
     }
 
     private static void curvedRoad(VerdenTerrain t,int x0,int z0,int x1,int z1,boolean horizontal,
@@ -156,10 +161,10 @@ public final class GeerdStructures {
 
     private static void houses(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
         int[][] lots={
-            {-150,-145},{-75,-160},{28,-165},{142,-135},{205,-60},
-            {-190,-28},{-112,-15},{-15,-105},{105,-80},{180,28},
-            {-175,85},{-88,120},{18,112},{112,145},{205,175},
-            {-205,190},{-5,205},{80,-210}
+            {-116,-82},{-72,-108},{-18,-112},{48,-102},{100,-66},
+            {-126,-22},{-82,-12},{-22,-72},{42,-58},{112,8},
+            {-112,52},{-62,88},{-8,112},{54,104},{112,78},
+            {-102,108},{18,68},{78,-118}
         };
         for(int i=0;i<lots.length;i++) house(t,cx+lots[i][0]*3/4,cz+lots[i][1]*3/4,13+(i%2)*3,12+(i%3)*2,i,minX,minZ,maxX,maxZ,out);
     }
