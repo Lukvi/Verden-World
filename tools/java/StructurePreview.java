@@ -78,6 +78,7 @@ public final class StructurePreview {
         WaterCover.render(t,minX,minZ,maxX,maxZ,null,natural);
         structures(t,minX,minZ,maxX,maxZ,architecture);
         BufferedImage img=new BufferedImage(size,size,BufferedImage.TYPE_INT_RGB);
+        BufferedImage architectureImg=new BufferedImage(size,size,BufferedImage.TYPE_INT_RGB);
         Column c=new Column();
         for(int pz=0;pz<size;pz++)for(int px=0;px<size;px++){
             int x=minX+px,z=minZ+pz;t.sample(x,z,c);
@@ -96,33 +97,40 @@ public final class StructurePreview {
             Cell architectureCell=architectureTops.get(column);
             if(architectureCell!=null)rgb=blockColor(architectureCell.block);
             img.setRGB(px,pz,rgb);
+            // Camada limpa de implantação: remove textura de terreno e vegetação para
+            // avaliar somente a forma, o espaçamento e a conexão dos volumes construídos.
+            int plan=0xe8e1d2;
+            if(architectureCell!=null) plan=blockColor(architectureCell.block);
+            architectureImg.setRGB(px,pz,plan);
         }
         Graphics2D g=img.createGraphics();
         g.setColor(new Color(0,0,0,180));g.fillRect(8,8,Math.min(size-16,220),30);
         g.setColor(Color.WHITE);g.setFont(new Font("SansSerif",Font.BOLD,16));
         g.drawString(l.name+" | "+architectureTops.size()+" colunas de arquitetura",16,29);g.dispose();
         ImageIO.write(img,"png",out.resolve(id+".png").toFile());
+        ImageIO.write(architectureImg,"png",out.resolve(id+"-architecture.png").toFile());
         System.out.println(id+": "+architectureTops.size()+" colunas de arquitetura; "+naturalTops.size()+" colunas naturais; "+size+"x"+size);
     }
     private static void renderReliefOverview(VerdenTerrain t,Path out)throws Exception {
-        // Visão continental em 800 m/pixel. Cada pixel agrega uma janela 3x3
-        // para reduzir aliasing do ruído local e revelar o relevo regional.
+        // Visão continental em 800 m/pixel. Cada pixel agrega 5x5 amostras
+        // distribuídas por toda a célula para filtrar ruído local e aliasing.
         int w=(t.width+1)/2,h=(t.height+1)/2;
         int[][] heights=new int[h][w];
         boolean[][] water=new boolean[h][w];
-        Column c=new Column();
-        int[] offsets={-240,0,240};
+        Column c=new Column(), q=new Column();
+        int[] offsets={-320,-160,0,160,320};
         for(int py=0;py<h;py++) for(int px=0;px<w;px++) {
             int x=(int)Math.round((px*2+0.5-t.ox)*t.bpp);
             int z=(int)Math.round((py*2+0.5-t.oy)*t.bpp);
-            t.sample(x,z,c);
-            water[py][px]=c.sea||c.hasWater();
-            int sum=0,count=0;
+            int sum=0,wet=0,count=0;
             for(int dx:offsets) for(int dz:offsets) {
-                Column q=t.sample(x+dx,z+dz);
-                sum+=q.surface; count++;
+                t.sample(x+dx,z+dz,q);
+                sum+=q.surface;
+                if(q.sea||q.hasWater()) wet++;
+                count++;
             }
             heights[py][px]=Math.round((float)sum/count);
+            water[py][px]=wet>=13;
         }
         BufferedImage img=new BufferedImage(w,h,BufferedImage.TYPE_INT_RGB);
         for(int py=0;py<h;py++) for(int px=0;px<w;px++) {
@@ -140,7 +148,7 @@ public final class StructurePreview {
             img.setRGB(px,py,rgb);
         }
         ImageIO.write(img,"png",out.resolve("verden-relief-overview.png").toFile());
-        System.out.println("verden-relief-overview: "+w+"x"+h+" a 800 m/pixel (amostragem 3x3)");
+        System.out.println("verden-relief-overview: "+w+"x"+h+" a 800 m/pixel (amostragem 5x5 filtrada)");
     }
     private static int hypsometricColor(int y) {
         if(y<68)return 0xd8c58f;
