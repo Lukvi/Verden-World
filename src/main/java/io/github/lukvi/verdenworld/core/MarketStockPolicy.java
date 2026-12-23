@@ -45,6 +45,12 @@ public final class MarketStockPolicy {
         }
     }
 
+    /** Ordem estável: registros mais antigos primeiro, desempate pela chave. */
+    public static int compareAge(String left, String right) {
+        int byDay = Long.compare(savedDay(left), savedDay(right));
+        return byDay != 0 ? byDay : String.valueOf(left).compareTo(String.valueOf(right));
+    }
+
     /** Remove somente entradas cuja data seja anterior à janela de retenção. */
     public static boolean shouldPruneEntry(String key, long currentDay, int retainedDays) {
         if (key == null || retainedDays < 0) return true;
@@ -52,7 +58,7 @@ public final class MarketStockPolicy {
         if (separator < 0 || separator == key.length() - 1) return true;
         try {
             long savedDay = Long.parseLong(key.substring(separator + 1));
-            long oldestDay = Math.max(0L, currentDay - retainedDays);
+            long oldestDay = currentDay <= retainedDays ? 0L : currentDay - retainedDays;
             return savedDay < oldestDay;
         } catch (NumberFormatException ignored) {
             return true;
