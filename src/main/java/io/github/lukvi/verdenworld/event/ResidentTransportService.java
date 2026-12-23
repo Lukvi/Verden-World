@@ -409,14 +409,18 @@ public final class ResidentTransportService {
         vehicle.addCommandTag(stopTag);
 
         List<Entity> passengers = List.copyOf(vehicle.getPassengerList());
+        Set<UUID> departed = new HashSet<>();
         int firstToLeave = keepFirstPassenger ? 1 : 0;
         for (int i = passengers.size() - 1; i >= firstToLeave; i--) {
-            passengers.get(i).stopRiding();
+            Entity passenger = passengers.get(i);
+            departed.add(passenger.getUuid());
+            passenger.stopRiding();
         }
 
         Box boardingArea = vehicle.getBoundingBox().expand(12.0, 7.0, 12.0);
         VerdenResidentEntity nextPassenger = world.getEntitiesByType(VerdenWorldMod.RESIDENT,
-                        boardingArea, resident -> resident.isAlive() && !resident.hasVehicle())
+                        boardingArea, resident -> resident.isAlive() && !resident.hasVehicle()
+                                && !departed.contains(resident.getUuid()))
                 .stream().min(java.util.Comparator.comparingDouble(vehicle::squaredDistanceTo))
                 .orElse(null);
         if (nextPassenger != null) nextPassenger.startRiding(vehicle, true);
