@@ -1,6 +1,10 @@
 package io.github.lukvi.verdenworld.event;
 
+import io.github.lukvi.verdenworld.VerdenWorldMod;
+import io.github.lukvi.verdenworld.core.Location;
 import io.github.lukvi.verdenworld.core.PlayerProgress;
+import io.github.lukvi.verdenworld.core.VerdenCalendar;
+import io.github.lukvi.verdenworld.core.WorldEvent;
 import io.github.lukvi.verdenworld.network.VerdenRequestPayload;
 import io.github.lukvi.verdenworld.player.PlayerProgressState;
 import io.github.lukvi.verdenworld.world.VerdenCommands;
@@ -41,6 +45,46 @@ public final class CommunityRequestService {
         return REQUESTS;
     }
 
+    /** Um pedido adicional surge quando um acontecimento local cria uma necessidade concreta. */
+    public static Request regionalRequest(String region, long day, PlayerProgressState state) {
+        for (WorldEvent event : state.worldEvents().activeOn(day, region)) {
+            String regionKey = region.toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9]+", "_")
+                    .replaceAll("^_+|_+$", "");
+            String id = "regional_" + regionKey + "_" + event.id();
+            return switch (event.category()) {
+                case TRADE -> new Request(id, "Preparar carga para os mercadores",
+                        "Os comerciantes precisam de madeira para organizar as cargas.", Items.OAK_LOG, 10, 8,
+                        PlayerProgress.Skill.WOODCUTTING, 35);
+                case COMMUNITY -> new Request(id, "Reforçar a despensa comunitária",
+                        "Os moradores pedem pão para o abastecimento local.", Items.BREAD, 8, 7,
+                        PlayerProgress.Skill.COOKING, 35);
+                case WEATHER -> new Request(id, "Ajudar a recuperar a colheita",
+                        "A comunidade precisa de trigo após as condições difíceis.", Items.WHEAT, 12, 8,
+                        PlayerProgress.Skill.FARMING, 40);
+                case TRAVEL -> new Request(id, "Suprimentos para viajantes",
+                        "A estalagem precisa preparar provisões para quem está na estrada.", Items.BREAD, 6, 5,
+                        PlayerProgress.Skill.COOKING, 25);
+                case DISCOVERY -> new Request(id, "Preparar material de exploração",
+                        "A equipe local precisa de tochas para uma nova expedição.", Items.TORCH, 8, 6,
+                        PlayerProgress.Skill.EXPLORATION, 30);
+                default -> null;
+            };
+        }
+        return null;
+    }
+
+    public static String panelRegionalRequest(PlayerProgressState state, java.util.UUID playerId,
+                                              String region, long day) {
+        Request request = regionalRequest(region, day, state);
+        if (request == null) return "";
+        String title = request.title().replace('~', ' ').replace('|', ' ');
+        String detail = request.amount() + " " + request.item().getName().getString()
+                + " · " + request.emeralds() + " esmeraldas + " + request.experience() + " XP";
+        detail = detail.replace('~', ' ').replace('|', ' ');
+        return request.id() + "~" + title + "~" + detail + "~"
+                + state.isRequestCompleted(playerId, request.id());
+    }
+
     public static int completedMask(PlayerProgressState state, java.util.UUID playerId) {
         int mask = 0;
         for (int i = 0; i < REQUESTS.size(); i++) {
@@ -50,11 +94,16 @@ public final class CommunityRequestService {
     }
 
     private static void complete(ServerPlayerEntity player, String requestId) {
+        PlayerProgressState saved = PlayerProgressState.get(player.getServerWorld());
         Request request = REQUESTS.stream().filter(candidate -> candidate.id().equals(requestId))
                 .findFirst().orElse(null);
-        if (request == null) return;
-
-        PlayerProgressState saved = PlayerProgressState.get(player.getServerWorld());
+        if (request == null) {
+            Location nearest = VerdenWorldMod.terrain().nearestLocation(player.getBlockX(), player.getBlockZ());
+            long day = VerdenCalendar.atWorldTicks(player.getServerWorld().getTime()).dayOfWorld();
+            Request regional = regionalRequest(nearest.region, day, saved);
+            if (regional == null || !regional.id().equals(requestId)) return;
+            request = regional;
+        }
         if (saved.isRequestCompleted(player.getUuid(), request.id())) {
             player.sendMessage(Text.literal("Esse pedido já foi concluído."), true);
             VerdenCommands.sendPanel(player);
