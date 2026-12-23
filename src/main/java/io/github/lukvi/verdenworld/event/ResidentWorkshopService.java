@@ -20,6 +20,8 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.BlockPos.Mutable;
 
 import java.util.LinkedHashMap;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -66,8 +68,25 @@ public final class ResidentWorkshopService {
         Item output = item(recipe.outputItemId());
         if (input == null || output == null) return false;
 
-        removeItems(storage, input, recipe.inputCount());
-        insertItems(storage, output, recipe.outputCount());
+        // A busca da estação já valida insumos e espaço, mas o inventário pode
+        // mudar entre a descoberta e a produção. Trate a troca como transação:
+        // se qualquer quantidade divergir, restaure exatamente os slots originais.
+        List<ItemStack> before = new ArrayList<>(storage.size());
+        for (int slot = 0; slot < storage.size(); slot++) {
+            before.add(storage.getStack(slot).copy());
+        }
+
+        int removed = removeItems(storage, input, recipe.inputCount());
+        if (removed != recipe.inputCount()) {
+            restoreStorage(storage, before);
+            return false;
+        }
+        int inserted = insertItems(storage, output, recipe.outputCount());
+        if (inserted != recipe.outputCount()) {
+            restoreStorage(storage, before);
+            return false;
+        }
+
         storage.markDirty();
         resident.markWorkshopProduction(now);
         return true;
@@ -214,7 +233,7 @@ public final class ResidentWorkshopService {
         return capacity;
     }
 
-    private static void removeItems(Inventory inventory, Item item, int amount) {
+    private static int removeItems(Inventory inventory, Item item, int amount) {
         int remaining = amount;
         for (int slot = 0; slot < inventory.size() && remaining > 0; slot++) {
             ItemStack stack = inventory.getStack(slot);
@@ -224,9 +243,10 @@ public final class ResidentWorkshopService {
             if (stack.isEmpty()) inventory.setStack(slot, ItemStack.EMPTY);
             remaining -= removed;
         }
+        return amount - remaining;
     }
 
-    private static void insertItems(Inventory inventory, Item item, int amount) {
+    private static int insertItems(Inventory inventory, Item item, int amount) {
         int remaining = amount;
         int inventoryLimit = inventory.getMaxCountPerStack();
         for (int slot = 0; slot < inventory.size() && remaining > 0; slot++) {
@@ -246,5 +266,13 @@ public final class ResidentWorkshopService {
                 remaining -= inserted;
             }
         }
+        return amount - remaining;
+    }
+
+    private static void restoreStorage(Inventory inventory, List<ItemStack> snapshot) {
+        for (int slot = 0; slot < snapshot.size(); slot++) {
+            inventory.setStack(slot, snapshot.get(slot).copy());
+        }
+        inventory.markDirty();
     }
 }
