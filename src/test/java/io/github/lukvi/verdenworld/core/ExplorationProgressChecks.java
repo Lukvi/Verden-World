@@ -16,6 +16,18 @@ public final class ExplorationProgressChecks {
         check(restored.discoveredAreas() == 2, "células persistidas podem ser restauradas");
         check(restored.hasVisited(12, 12) && restored.hasVisited(-1, -1),
                 "serialização mantém todas as áreas");
+
+        long[] oversized = new long[ExplorationProgress.MAX_VISITED_CELLS + 128];
+        for (int i = 0; i < oversized.length; i++) oversized[i] = i;
+        ExplorationProgress boundedRestore = ExplorationProgress.fromVisitedCells(oversized);
+        check(boundedRestore.discoveredAreas() == ExplorationProgress.MAX_VISITED_CELLS,
+                "recuperação limita dados excessivos ou corrompidos");
+        ExplorationProgress full = boundedRestore.discovering(1_000_000, 1_000_000);
+        check(full == boundedRestore, "limite impede crescimento adicional do save");
+        check(boundedRestore.discovering(0, 0) == boundedRestore,
+                "revisitas continuam sem alocar um novo estado no limite");
+        check(ExplorationProgress.fromVisitedCells(null) == ExplorationProgress.empty(),
+                "dados ausentes recuperam estado vazio");
         System.out.println("ExplorationProgressChecks: OK");
     }
 
