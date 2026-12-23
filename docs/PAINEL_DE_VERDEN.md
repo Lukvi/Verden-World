@@ -53,3 +53,7 @@ A implementação da tela de criação e do salvamento da ficha ainda está pend
 ## Agenda local
 
 A tela Início consulta os acontecimentos persistentes do mundo e exibe apenas os que pertencem à região da localidade mais próxima. Ocorrências ativas são destacadas; futuras mostram o dia de início. A ausência de anúncios é mostrada explicitamente. Operadores podem abrir o formulário Novo aviso na mesma tela para publicar uma adaptação de gameplay; o servidor valida os campos. A consulta e a publicação usam o fluxo do painel, sem criar comandos ou uma segunda interface. Consulte [Sistema de acontecimentos](SISTEMA_DE_EVENTOS.md).
+
+
+### Notícias regionais e quadros físicos
+A agenda da aba Início agora distingue avisos locais de notícias recebidas por caravana, navio mercante ou viajantes. O prazo de chegada depende da distância entre os centros regionais; notícias ainda em trânsito não aparecem antes da hora. Moradores podem comentar notícias já recebidas. Quadros físicos em localidades com praça/largo estruturado abrem o mesmo painel `/verden`.
