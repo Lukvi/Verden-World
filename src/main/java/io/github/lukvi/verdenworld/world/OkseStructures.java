@@ -60,16 +60,21 @@ public final class OkseStructures {
     }
 
     private static void houses(VerdenTerrain t, int cx, int cz, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
-        int index = 0;
-        for (int gx = -2; gx <= 2; gx++) for (int gz = -2; gz <= 2; gz++) {
-            int h = mix(gx, gz);
-            if (Math.floorMod(h, 5) == 0) continue; // espaços abertos entre as casas
-            int x = cx + gx * 58 + Math.floorMod(h, 13) - 6;
-            int z = cz + gz * 58 + Math.floorMod(h >>> 5, 13) - 6;
-            int w = 9 + Math.floorMod(h >>> 9, 5);
-            int d = 8 + Math.floorMod(h >>> 13, 5);
-            house(t, x, z, w, d, h, minX, minZ, maxX, maxZ, out);
-            index++;
+        // Lotes agrupados em pequenas vizinhanças, com quintais e intervalos irregulares.
+        // A distribuição evita a leitura de tabuleiro sem inventar um traçado costeiro.
+        int[][] lots={
+            {-132,-62},{-94,-104},{-42,-116},{18,-102},{76,-112},{128,-72},
+            {-146,-8},{-104,-22},{-58,-48},{42,-46},{96,-16},{144,18},
+            {-126,58},{-82,96},{-22,78},{34,104},{88,82},{132,112},
+            {-28,22},{54,24},{-166,92}
+        };
+        for(int i=0;i<lots.length;i++) {
+            int h=mix(lots[i][0]+31,lots[i][1]-17);
+            int x=cx+lots[i][0]+Math.floorMod(h,11)-5;
+            int z=cz+lots[i][1]+Math.floorMod(h>>>7,11)-5;
+            int w=9+Math.floorMod(h>>>9,6);
+            int d=8+Math.floorMod(h>>>13,6);
+            house(t,x,z,w,d,h,minX,minZ,maxX,maxZ,out);
         }
     }
 
