@@ -24,6 +24,7 @@ A produção ocorre no servidor, consome os insumos do inventário e deposita os
 - A busca só consulta chunks já carregados.
 - O morador precisa estar próximo à estação; não há produção remota.
 - A seleção considera em conjunto estação e armazenamento: um baú sem insumos ou sem espaço não faz uma oficina inutilizável bloquear outra combinação válida próxima.
+- A capacidade do armazenamento é validada por uma política isolada e testável: insumos suficientes e espaço para toda a saída são requisitos simultâneos.
 - O serviço não cria itens: entradas reais são retiradas do armazenamento.
 - Se não houver insumos ou espaço para o resultado, nada é consumido e o intervalo não é iniciado.
 - A estação precisa corresponder ao ofício; um morador não usa a oficina de outro.
