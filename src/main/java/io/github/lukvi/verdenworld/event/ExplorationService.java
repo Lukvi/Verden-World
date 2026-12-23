@@ -1,6 +1,7 @@
 package io.github.lukvi.verdenworld.event;
 
 import io.github.lukvi.verdenworld.core.PlayerProgress;
+import io.github.lukvi.verdenworld.core.ExplorationScanPolicy;
 import io.github.lukvi.verdenworld.player.PlayerProgressState;
 import io.github.lukvi.verdenworld.world.VerdenChunkGenerator;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -24,6 +25,7 @@ public final class ExplorationService {
     }
 
     private static void tick(ServerWorld world) {
+        if (!ExplorationScanPolicy.shouldScan(world.getTime())) return;
         if (world.getRegistryKey() != World.OVERWORLD
                 || !(world.getChunkManager().getChunkGenerator() instanceof VerdenChunkGenerator)) return;
 
