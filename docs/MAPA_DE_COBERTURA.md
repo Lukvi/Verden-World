@@ -40,9 +40,9 @@ Atualizado em 2026-12-23. Este documento mede a amplitude do mod, não a qualida
 
 **Já existe:** Amália, Tomás e Ivo como perfis nomeados iniciais de gameplay em Flerin; Lina como NPC original de gameplay junto à taverna de Villaes; população genérica gradual em outras localidades; conversas contextuais; afinidade; marcos de diálogo; ajuda com pão; atenção social entre habitantes; viajantes genéricos; rotinas iniciais em Flerin. Os figurantes genéricos não são apenas esses três: surgem quando o jogador se aproxima de uma localidade, com limite atual de dez habitantes por localidade. Os figurantes agora recebem quatro estilos de conversa (acolhedor, discreto, curioso e cauteloso), escolhidos de forma estável por localidade e ordem de surgimento. Esses estilos não criam nomes, profissões ou histórias.
 
-**Já foi acrescentado:** ao chegar ao destino previsto na agenda, um morador em atividade de trabalho pode executar um gesto de mão; em período social, pode voltar a atenção para outro habitante próximo. Isso comunica visualmente a atividade sem conceder itens, inventário, profissão nova ou conhecimento. Eventos de clima levam os moradores para casa; eventos comunitários/comerciais direcionam a rotina à praça. Horários, pontos e gestos continuam sendo adaptações de gameplay, não cânone dos livros.\n\n**Falta:** mais perfis nomeados originais em outras localidades (sem confundi-los com personagens dos livros), aparências realmente variadas para os figurantes, interação real com objetos/estabelecimentos, rotina específica para Lina, variedade maior de ações e simulação simplificada fora de alcance.
+**Já foi acrescentado:** ao chegar ao destino previsto na agenda, um morador em atividade de trabalho pode executar um gesto de mão; em período social, pode voltar a atenção para outro habitante próximo. Isso comunica visualmente a atividade sem conceder itens, inventário, profissão nova ou conhecimento. Eventos de clima levam os moradores para casa; eventos comunitários/comerciais direcionam a rotina à praça. Horários, pontos e gestos continuam sendo adaptações de gameplay, não cânone dos livros.\n\n**Falta:** mais perfis nomeados originais em outras localidades (sem confundi-los com personagens dos livros), aparências realmente variadas para os figurantes, interação real com objetos/estabelecimentos, aparência individual para Lina, variedade maior de ações e simulação simplificada fora de alcance.
 
-**Próxima entrega pequena:** acrescentar uma interação cotidiana real com um objeto já presente no mundo, após confirmar a posição e o tipo do objeto, sem atribuir profissões ou costumes canônicos sem fonte.
+**Próxima entrega pequena:** dar aparência individual a Lina e ampliar interações reais com objetos já presentes, sem atribuir profissões ou costumes canônicos sem fonte.
 
 ### 3. Natureza e ecossistemas — parcial
 
@@ -64,9 +64,9 @@ Atualizado em 2026-12-23. Este documento mede a amplitude do mod, não a qualida
 
 **Já existe:** Atlas, bússola que aponta para localidades mapeadas, viajantes ocasionais, acampamentos de estrada com orientação e paletas variadas, e item de placa direcional fabricável/editável pelo editor nativo do Minecraft.
 
-**Falta:** estradas legíveis e conectadas, placas direcionais customizáveis, transporte funcional e viajantes/caravanas/navios que se desloquem fisicamente. A notícia em trânsito ainda é uma simulação temporal, não uma caravana visível.
+**Falta:** estradas legíveis e conectadas, distribuição automática de placas direcionais, transporte terrestre dedicado e viajantes/caravanas/navios que se desloquem fisicamente. A notícia em trânsito ainda é uma simulação temporal, não uma caravana visível. A bússola agora permite, com uso agachado, apontar para a próxima localidade mapeada quando o jogador já está dentro de um assentamento.
 
-**Próxima entrega pequena:** definir um primeiro trecho de estrada de teste usando conexões cartográficas confirmadas ou aprovadas, então distribuir placas ao longo dele sem declarar rotas hipotéticas como cânone.
+**Próxima entrega pequena:** definir um primeiro trecho de estrada de teste usando conexões cartográficas confirmadas ou aprovadas, então distribuir placas ao longo dele sem declarar rotas hipotéticas como cânone. A bússola ganhou uma função complementar para encontrar outra localidade sem confundir o jogador com o assentamento onde está.
 
 ### 6. Acontecimentos e missões — parcial
 
@@ -98,7 +98,7 @@ Atualizado em 2026-12-23. Este documento mede a amplitude do mod, não a qualida
 
 **Falta:** catálogo amplo de itens dos livros, texturas próprias, equipamentos com identidade e receitas fiéis. A moeda ainda usa textura provisória.
 
-**Próxima entrega pequena:** produzir a arte própria do Mønter com o “M” dourado, sem abrir uma nova leva de itens antes de organizar o catálogo canônico.
+**Próxima entrega pequena:** produzir a arte própria do Mønter com o “M” dourado, sem abrir uma nova leva de itens antes de organizar o catálogo canônico. O ensopado de viagem já tem receita de gameplay com carne cozida, cenoura, batata e tigela; os nomes de bússola, placa e ensopado também estão completos em português e inglês.
 
 ### 10. Moradia e vida cotidiana — parcial
 
@@ -134,7 +134,7 @@ A partir desta auditoria, o trabalho deve acontecer em ciclos curtos e alternado
 
 ## Próxima prioridade recomendada
 
-A primeira melhoria de Natureza foi entregue: pequenos grupos ocasionais para algumas espécies passivas. Agora a próxima rodada deve alternar para **Exploração e viagens** (primeiro trecho de estrada e placas), depois **Moradia e vida cotidiana** (um interior funcional) e **Sociedade e segurança** (patrulha localizada). A ordem pode ser ajustada se a inspeção visual revelar uma falha crítica.
+As entregas recentes ampliaram a rotina de Villaes, os acampamentos de estrada e a orientação por bússola. A próxima rodada deve sair de Exploração e itens e alternar para **Sociedade e segurança** (auditar estruturas de guarda já documentadas antes de programar patrulhas), **Acontecimentos** (uma ocorrência espontânea de gameplay com resposta opcional) e **Natureza** (interação ambiental simples). A ordem pode ser ajustada se a inspeção visual revelar uma falha crítica.
 
 ## Limites desta auditoria
 
@@ -159,3 +159,10 @@ Lina é uma personagem original de gameplay posicionada diante da entrada da tav
 Lina agora recebe uma agenda diária de gameplay ligada à taverna de Villaes: descanso, trabalho e convívio em diferentes períodos. Eventos regionais podem mudar sua atividade para descanso em caso de clima ou convívio nos demais eventos. A rotina usa apenas o ponto já empregado para posicioná-la diante/próxima da taverna; não inventa uma residência para a NPC.
 
 Os encontros de estrada agora podem montar o mesmo abrigo improvisado em duas orientações e três paletas de madeira/tecido. A área ocupada permanece pequena, e a construção só ocorre quando os espaços estão vazios e o solo é sólido. Trata-se de variedade visual de gameplay, não de um modelo de acampamento canônico.
+
+
+## Entrega recente — orientação para uma segunda localidade
+
+A bússola de localidades agora tem uma função contextual adicional: ao usá-la agachado enquanto estiver a menos de 40 blocos de uma localidade mapeada, ela ignora esse assentamento e aponta para a próxima localidade conhecida. O uso normal continua indicando a localidade mais próxima ou confirmando em qual assentamento o jogador está. Não há teleporte, rota inventada ou alteração do atlas.
+
+Os nomes em inglês de bússola, placa direcional e ensopado de viagem foram completados. A receita do ensopado já existente foi conferida: é uma receita original de gameplay com tigela, carne bovina cozida, cenoura e batata; não é apresentada como receita dos livros.
