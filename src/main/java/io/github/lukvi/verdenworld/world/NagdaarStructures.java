@@ -20,7 +20,7 @@ public final class NagdaarStructures {
         if(loc==null||maxX<loc.x-HALF_X-8||minX>loc.x+HALF_X+8||maxZ<loc.z-HALF_Z-8||minZ>loc.z+HALF_Z+8) return;
         lowerCity(t,loc.x-95,loc.z+20,minX,minZ,maxX,maxZ,out);
         wealthyDistrict(t,loc.x+160,loc.z-30,minX,minZ,maxX,maxZ,out);
-        citadel(t,loc.x+25,loc.z-28,minX,minZ,maxX,maxZ,out);
+        citadel(t,loc.x+45,loc.z-28,minX,minZ,maxX,maxZ,out);
         streets(t,loc.x,loc.z,minX,minZ,maxX,maxZ,out);
         outerWall(t,loc.x,loc.z,minX,minZ,maxX,maxZ,out);
     }
@@ -380,7 +380,7 @@ public final class NagdaarStructures {
             put(out,cx+7,base+2,cz+dz,"minecraft:barrel",minX,minZ,maxX,maxZ);
         }
         put(out,cx-10,base+2,cz+5,"minecraft:lectern",minX,minZ,maxX,maxZ);
-        put(out,cx+10,base+2,cz+5,"minecraft:armor_stand",minX,minZ,maxX,maxZ);
+        put(out,cx+10,base+2,cz+5,"minecraft:anvil",minX,minZ,maxX,maxZ);
         put(out,cx-10,base+2,cz-5,"minecraft:chest",minX,minZ,maxX,maxZ);
         put(out,cx+10,base+2,cz-5,"minecraft:crafting_table",minX,minZ,maxX,maxZ);
         // Fonte baixa no pátio e luminárias junto à entrada.
