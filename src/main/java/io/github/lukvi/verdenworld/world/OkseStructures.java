@@ -85,6 +85,7 @@ public final class OkseStructures {
             if (edgeDist == 0) put(out, x, base + 6, z, roof, minX, minZ, maxX, maxZ);
             else if (edgeDist == 1) put(out, x, base + 7, z, roof, minX, minZ, maxX, maxZ);
             else if (edgeDist == 2) put(out, x, base + 8, z, "minecraft:oak_planks", minX, minZ, maxX, maxZ);
+            else put(out, x, base + 8, z, "minecraft:oak_planks", minX, minZ, maxX, maxZ);
         }
         // Varanda pequena e barris de apoio à atividade de pesca/comércio.
         for (int dx = -2; dx <= 2; dx++) put(out, cx + dx, base + 1, z1 + 2, "minecraft:oak_slab", minX, minZ, maxX, maxZ);
