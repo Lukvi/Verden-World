@@ -25,9 +25,9 @@ Teste isolado:
 
 ## Limites conhecidos desta entrega
 
-- A cidade moderna e a sequência do acidente ainda usam composição 2D ilustrada.
-- O salão e Lys são 3D reais, mas a câmera ainda é a perspectiva fixa do jogador; não há ainda travelling com keyframes.
-- Não há voz, trilha, efeitos sonoros, lip-sync fonético ou expressões faciais avançadas.
+- A cidade moderna e a sequência do acidente agora usam um set 3D temporário construído com blocos do Minecraft; o veículo ainda é uma composição de blocos, não uma entidade articulada.
+- O salão e Lys são 3D reais. A câmera continua usando a perspectiva individual do jogador, mas agora percorre trajetórias interpoladas por estágio: aproximação na rua, tremor amortecido no impacto e órbitas suaves ao redor de Lys. Ainda não existe um rig de câmera independente nem trilhas editáveis de keyframes.
+- Não há voz, trilha ou efeitos sonoros originais, lip-sync fonético ou expressões faciais avançadas. A redução do clarão e a velocidade do texto já estão disponíveis.
 - O modelo ainda precisa de inspeção visual no cliente Minecraft e refinamento de rosto, mãos e silhueta das roupas.
 
-O autor não precisa instalar Blockbench ou Blender para usar o mod. Essas ferramentas são opcionais para quem desejar inspecionar ou editar assets futuramente.
+Os assets são mantidos diretamente no repositório em JSON e PNG; o autor não precisa instalar Blockbench ou Blender, e o fluxo de produção não depende dessas ferramentas.
