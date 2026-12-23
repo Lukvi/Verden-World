@@ -282,3 +282,14 @@ Ações comuns agora alimentam as habilidades correspondentes: culturas maduras 
 ## Expansão de objetos, cozinha e comércio
 
 O caixote de madeira decorativo foi adicionado como bloco colocável, com receita usando tábuas de qualquer madeira. Ele é decorativo e não possui inventário. O ensopado de viagem recebeu variações com porco, carneiro, salmão e legumes, ampliando a cozinha sem atribuir essas receitas aos livros. O mercado regional passou de cinco para oito mercadorias e ganhou paginação no painel para manter todas as opções acessíveis sem comprimir a interface.
+
+
+## Expansão transversal — construção, economia e sociedade
+
+- Caixote decorativo fabricável, sem inventário, integrado visualmente a bancas de Flerin e Jord, ao pátio logístico do Porto de Jord e aos quadros comunitários.
+- Mercado regional ampliado para nove mercadorias, com compra/venda e paginação no painel; testes do núcleo verificam IDs únicos, variação de estoque e disponibilidade dos novos produtos.
+- Pedidos semanais podem responder à escassez de cenoura, frango assado, couro e caixotes, conectando agricultura, cozinha, artesanato e transporte à economia.
+- Ensopado de viagem agora possui oito receitas alternativas, incluindo porco, carneiro, salmão e legumes.
+- Figurantes genéricos recebem rotinas simples em localidades próximas; eventos comunitários influenciam seus destinos e eventos de clima pausam deslocamentos. A lógica não atribui profissões, residências ou histórias canônicas.
+- Destinos de rotina verificam chunk carregado, espaço livre, piso sólido e ausência de fluido antes de iniciar navegação.
+- O script de validação agora percorre os JSONs de recursos, valida as oito receitas do ensopado e verifica o conjunto de assets do caixote.
