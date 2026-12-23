@@ -27,4 +27,11 @@ public final class AbilityEffectPolicy {
     public static boolean canSelectCombatTarget(boolean hostile, boolean opposingPlayer, boolean allied) {
         return !allied && (hostile || opposingPlayer);
     }
+
+    /** A linha de visão é inválida quando um bloco intercepta o segmento antes do alvo. */
+    public static boolean isObstructed(double obstacleDistance, double targetDistance) {
+        if (!Double.isFinite(obstacleDistance) || !Double.isFinite(targetDistance)
+                || obstacleDistance < 0.0 || targetDistance < 0.0) return true;
+        return obstacleDistance + 1.0E-4 < targetDistance;
+    }
 }
