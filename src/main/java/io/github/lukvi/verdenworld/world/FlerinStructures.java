@@ -777,6 +777,10 @@ public final class FlerinStructures {
                         put(out, x, base + wallHeight + 5, z, "minecraft:cut_sandstone", minX, minZ, maxX, maxZ);
                 }
         }
+        // Mobiliário básico transforma as casas em espaços habitáveis, não apenas fachadas.
+        // A posição compacta preserva um corredor livre entre a porta e o interior.
+        houseInterior(cx, cz, base, hash, style, minX, minZ, maxX, maxZ, out);
+
         // Fachadas de lojas em Akhen: toldos listrados, pilares e balcões voltados para a rua.
         if (style == 3 && (hash & 3) == 0) {
             int front = cz + depth / 2 + 1;
@@ -807,6 +811,52 @@ public final class FlerinStructures {
             put(out, yardX, yard.surface + 1, yardZ, "minecraft:sand", minX, minZ, maxX, maxZ);
             put(out, yardX, yard.surface + 2, yardZ, "minecraft:cactus", minX, minZ, maxX, maxZ);
             put(out, yardX + 2, yard.surface + 1, yardZ + 1, "minecraft:dead_bush", minX, minZ, maxX, maxZ);
+        }
+    }
+
+    /** Mobiliário funcional e compacto das moradias dos cinco distritos. */
+    private static void houseInterior(int cx, int cz, int base, int hash, int style,
+                                      int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
+        // Cama em duas metades: o jogador pode realmente usar as casas como abrigo.
+        String bed = switch (style) {
+            case 0 -> "minecraft:brown_bed";
+            case 1 -> "minecraft:yellow_bed";
+            case 2 -> "minecraft:blue_bed";
+            default -> "minecraft:orange_bed";
+        };
+        put(out, cx - 1, base + 1, cz - 1, bed + "[part=foot,facing=north]", minX, minZ, maxX, maxZ);
+        put(out, cx - 1, base + 1, cz - 2, bed + "[part=head,facing=north]", minX, minZ, maxX, maxZ);
+
+        // Um baú de pertences e uma pequena mesa deixam o cômodo utilizável.
+        put(out, cx + 2, base + 1, cz - 1, "minecraft:chest[facing=west,type=single,waterlogged=false]",
+                minX, minZ, maxX, maxZ);
+        put(out, cx + 1, base + 1, cz + 1, "minecraft:dark_oak_pressure_plate", minX, minZ, maxX, maxZ);
+        put(out, cx + 1, base + 1, cz + 2, "minecraft:dark_oak_stairs[facing=north,half=bottom,shape=straight,waterlogged=false]",
+                minX, minZ, maxX, maxZ);
+
+        // Cada bairro sugere uma rotina doméstica distinta sem inventar cânone.
+        switch (style) {
+            case 0 -> {
+                put(out, cx + 2, base + 1, cz + 2, "minecraft:barrel", minX, minZ, maxX, maxZ);
+                if ((hash & 2) == 0)
+                    put(out, cx - 2, base + 1, cz + 2, "minecraft:smoker", minX, minZ, maxX, maxZ);
+                else
+                    put(out, cx - 2, base + 1, cz + 2, "minecraft:crafting_table", minX, minZ, maxX, maxZ);
+            }
+            case 1 -> {
+                put(out, cx - 2, base + 1, cz + 2, "minecraft:bookshelf", minX, minZ, maxX, maxZ);
+                put(out, cx - 2, base + 1, cz + 1, "minecraft:flower_pot", minX, minZ, maxX, maxZ);
+            }
+            case 2 -> {
+                put(out, cx - 2, base + 1, cz + 2, "minecraft:lectern", minX, minZ, maxX, maxZ);
+                put(out, cx + 2, base + 2, cz + 2, "minecraft:lantern", minX, minZ, maxX, maxZ);
+            }
+            default -> {
+                put(out, cx - 2, base + 1, cz + 2,
+                        (hash & 1) == 0 ? "minecraft:loom" : "minecraft:cartography_table",
+                        minX, minZ, maxX, maxZ);
+                put(out, cx + 2, base + 2, cz + 2, "minecraft:lantern", minX, minZ, maxX, maxZ);
+            }
         }
     }
 
