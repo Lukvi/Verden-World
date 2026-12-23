@@ -195,6 +195,9 @@ public class VerdenChunkGenerator extends ChunkGenerator {
         // Ruas locais entram por último: conectam bairros sem substituir casas, mobiliário ou cais.
         SettlementRoadStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(),
                 (x, y, z, id) -> placeStructureBlock(t, chunk, pos, x, y, z, id, false));
+        // Caminhos regionais ligam povoados próximos dentro de cada região; pontes curtas cruzam rios.
+        RegionalRoadStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(),
+                (x, y, z, id) -> placeStructureBlock(t, chunk, pos, x, y, z, id, true));
         if (markers) placeMarkers(t, chunk, cp, new Column(), pos);
         Heightmap.populateHeightmaps(chunk, java.util.EnumSet.of(Heightmap.Type.OCEAN_FLOOR_WG, Heightmap.Type.WORLD_SURFACE_WG));
         return CompletableFuture.completedFuture(chunk);
@@ -211,7 +214,7 @@ public class VerdenChunkGenerator extends ChunkGenerator {
     }
     private static boolean isRoadSurface(String id) {
         return switch(id) {
-            case "minecraft:dirt_path","minecraft:coarse_dirt","minecraft:gravel","minecraft:cobblestone",
+            case "minecraft:dirt_path","minecraft:coarse_dirt","minecraft:gravel","minecraft:oak_planks","minecraft:cobblestone",
                  "minecraft:mossy_cobblestone","minecraft:mossy_stone_bricks","minecraft:stone_bricks",
                  "minecraft:polished_andesite","minecraft:polished_diorite","minecraft:smooth_quartz",
                  "minecraft:sandstone","minecraft:cut_sandstone","minecraft:polished_blackstone",
