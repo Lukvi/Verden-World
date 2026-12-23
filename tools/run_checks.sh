@@ -424,22 +424,25 @@ helper = source.split("private boolean isRoutineStorageChunkLoaded", 1)[1].split
 assert "instanceof ServerWorld" in helper and "getChunkManager().isChunkLoaded" in helper, "validação não usa o estado real dos chunks do servidor"
 PY
 
-# Entregas comunitárias devem sincronizar o inventário após consumir os itens.
+# Entregas comunitárias consomem apenas após validar e confirmar o pedido.
 python3 - <<'PY'
 from pathlib import Path
 source = Path("src/main/java/io/github/lukvi/verdenworld/event/CommunityRequestService.java").read_text(encoding="utf-8")
-start = source.index("int remaining = request.amount();")
-end = source.index("if (!saved.completeRequest", start)
-consumption = source[start:end]
-assert "if (stack.isEmpty()) player.getInventory().setStack(slot, ItemStack.EMPTY);" in consumption, "slots vazios da entrega não são normalizados"
-assert "if (remaining != 0) return;" in consumption, "entrega parcial não é interrompida"
-assert "player.getInventory().markDirty();" in consumption, "inventário não é marcado como alterado após a entrega"
-assert "inventoryBefore" in consumption, "entrega não captura estado anterior do inventário"
-assert "restoreInventory(player, inventoryBefore);" in consumption, "falha na conclusão não restaura os itens"
-restore = source.split("private static void restoreInventory", 1)[1].split("\\n    }", 1)[0]
-assert "setStack(slot, snapshot.get(slot).copy())" in restore, "rollback não restaura os slots originais"
-assert "player.getInventory().markDirty();" in restore, "rollback não sincroniza o inventário restaurado"
-PY\n
+start = source.index("List<ItemStack> inventoryBefore")
+end = source.index("Location supportedRegion", start)
+transaction = source[start:end]
+assert "inventoryBefore.add(player.getInventory().getStack(slot).copy())" in transaction, "entrega não captura cópia dos slots"
+assert "if (remaining != 0) {" in transaction, "entrega parcial não é interrompida"
+assert transaction.count("restoreInventory(player, inventoryBefore);") == 2, "ambos os caminhos de falha devem restaurar os itens"
+assert transaction.index("if (remaining != 0)") < transaction.index("saved.completeRequest"), "entrega parcial pode ser confirmada"
+assert transaction.index("if (!saved.completeRequest") < transaction.index("player.getInventory().markDirty();"), "confirmação deve preceder a sincronização final"
+restore_start = source.index("private static void restoreInventory")
+restore_end = source.index("/**", restore_start)
+restore = source[restore_start:restore_end]
+assert "setStack(slot, snapshot.get(slot).copy())" in restore, "rollback não restaura cada slot"
+assert "player.getInventory().markDirty();" in restore, "rollback não sincroniza o inventário"
+PY
+
 # Consignação credita apenas itens realmente removidos e devolve excedentes não aceitos.
 python3 - <<'PY'
 from pathlib import Path
