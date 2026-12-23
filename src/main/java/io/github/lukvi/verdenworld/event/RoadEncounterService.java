@@ -100,12 +100,15 @@ public final class RoadEncounterService {
      * já sólido. É uma ambientação temporária de gameplay, não arquitetura canônica.
      */
     private static boolean buildSmallRoadsideCamp(ServerWorld world, int x, int y, int z) {
-        BlockPos leftPost = new BlockPos(x - 1, y, z);
-        BlockPos rightPost = new BlockPos(x + 1, y, z);
+        boolean alongX = world.random.nextBoolean();
+        int dx = alongX ? 1 : 0;
+        int dz = alongX ? 0 : 1;
+        BlockPos leftPost = new BlockPos(x - dx, y, z - dz);
+        BlockPos rightPost = new BlockPos(x + dx, y, z + dz);
         BlockPos roof = new BlockPos(x, y + 2, z);
         BlockPos leftTop = leftPost.up();
         BlockPos rightTop = rightPost.up();
-        BlockPos fire = new BlockPos(x + 2, y, z);
+        BlockPos fire = new BlockPos(x + dz * 2, y, z + dx * 2);
         BlockPos[] airPositions = {leftPost, rightPost, roof, leftTop, rightTop, fire};
         BlockPos[] floorPositions = {leftPost.down(), rightPost.down(), fire.down()};
 
@@ -116,11 +119,29 @@ public final class RoadEncounterService {
             if (!world.getBlockState(pos).isSolidBlock(world, pos)) return false;
         }
 
-        world.setBlockState(leftPost, Blocks.SPRUCE_LOG.getDefaultState());
-        world.setBlockState(rightPost, Blocks.SPRUCE_LOG.getDefaultState());
-        world.setBlockState(leftTop, Blocks.SPRUCE_FENCE.getDefaultState());
-        world.setBlockState(rightTop, Blocks.SPRUCE_FENCE.getDefaultState());
-        world.setBlockState(roof, Blocks.WHITE_WOOL.getDefaultState());
+        // Três paletas simples e duas orientações dão variedade sem ampliar
+        // a área ocupada nem transformar o abrigo em arquitetura canônica.
+        int style = world.random.nextInt(3);
+        var log = switch (style) {
+            case 1 -> Blocks.DARK_OAK_LOG.getDefaultState();
+            case 2 -> Blocks.BIRCH_LOG.getDefaultState();
+            default -> Blocks.SPRUCE_LOG.getDefaultState();
+        };
+        var fence = switch (style) {
+            case 1 -> Blocks.DARK_OAK_FENCE.getDefaultState();
+            case 2 -> Blocks.BIRCH_FENCE.getDefaultState();
+            default -> Blocks.SPRUCE_FENCE.getDefaultState();
+        };
+        var cloth = switch (style) {
+            case 1 -> Blocks.LIGHT_GRAY_WOOL.getDefaultState();
+            case 2 -> Blocks.BROWN_WOOL.getDefaultState();
+            default -> Blocks.WHITE_WOOL.getDefaultState();
+        };
+        world.setBlockState(leftPost, log);
+        world.setBlockState(rightPost, log);
+        world.setBlockState(leftTop, fence);
+        world.setBlockState(rightTop, fence);
+        world.setBlockState(roof, cloth);
         world.setBlockState(fire, Blocks.CAMPFIRE.getDefaultState());
         return true;
     }
