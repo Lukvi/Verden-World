@@ -2,6 +2,10 @@ package io.github.lukvi.verdenworld.client;
 
 import io.github.lukvi.verdenworld.VerdenWorldMod;
 import io.github.lukvi.verdenworld.core.RpgCanon;
+import io.github.lukvi.verdenworld.network.VerdenAbilityPayload;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import java.text.Normalizer;
+import java.util.Locale;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
@@ -77,9 +81,39 @@ public final class GrimoireScreen extends Screen {
             drawWrapped(context, ability.description(), left + 18, top + 211, PANEL_W - 36, 4, 11, 0xFFE5DDCC);
         }
 
-        context.fill(left + 14, top + 263, left + PANEL_W - 14, top + 264, 0xFF756044);
-        context.drawTextWithShadow(textRenderer, Text.literal("Consulta somente leitura · não concede habilidades."),
-                left + 18, top + 271, 0xFFBFB39C);
+        if (!abilities.isEmpty()) {
+            RpgCanon.Ability selected = abilities.get(abilityIndex);
+            String selectedId = abilityId(characterClass.name(), subclass.name(), selected.name());
+            int learnPrice = switch (selected.name()) {
+                case "Raio de Luz" -> 5;
+                case "Bola de Fogo" -> 7;
+                case "Cura" -> 6;
+                default -> -1;
+            };
+            drawButton(context, left + 16, top + 238, 142, 20,
+                    learnPrice < 0 ? "EM ADAPTAÇÃO" : "APRENDER · " + learnPrice + " esmeraldas");
+            for (int slot = 0; slot < 4; slot++)
+                drawButton(context, left + 164 + slot * 51, top + 238, 47, 20, "SLOT " + (slot + 1));
+            context.drawTextWithShadow(textRenderer, Text.literal("Z / X / C / V: usar habilidades equipadas"),
+                    left + 18, top + 263, 0xFFBFB39C);
+        } else {
+            context.drawTextWithShadow(textRenderer, Text.literal("Esta trilha ainda não possui habilidades listadas."),
+                    left + 18, top + 263, 0xFFBFB39C);
+        }
+    }
+
+    private void drawButton(DrawContext context, int x, int y, int width, int height, String label) {
+        context.fill(x, y, x + width, y + height, 0xFF59432D);
+        context.drawCenteredTextWithShadow(textRenderer, Text.literal(label), x + width / 2, y + 6, 0xFFFFE4AD);
+    }
+
+    private String abilityId(String characterClass, String subclass, String ability) {
+        return slug(characterClass) + "." + slug(subclass) + "." + slug(ability);
+    }
+
+    private String slug(String value) {
+        return Normalizer.normalize(value, Normalizer.Form.NFD).replaceAll("\\p{M}", "")
+                .toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "_").replaceAll("^_|_$", "");
     }
 
     private void drawSelector(DrawContext context, String label, String value, int y) {
@@ -173,6 +207,21 @@ public final class GrimoireScreen extends Screen {
                 if (count > 0) abilityIndex = Math.floorMod(abilityIndex + (x < PANEL_W - 52 ? -1 : 1), count);
             }
             return true;
+        }
+        if (y >= 236 && y <= 260) {
+            List<RpgCanon.Subclass> subclasses = new ArrayList<>(classes.get(classIndex).subclasses().values());
+            if (subclasses.isEmpty() || subclasses.get(subclassIndex).abilities().isEmpty()) return true;
+            RpgCanon.Ability ability = subclasses.get(subclassIndex).abilities().get(abilityIndex);
+            String key = abilityId(classes.get(classIndex).name(), subclasses.get(subclassIndex).name(), ability.name());
+            if (x >= 16 && x <= 158) {
+                ClientPlayNetworking.send(new VerdenAbilityPayload("learn", key, -1));
+                return true;
+            }
+            if (x >= 164 && x < 368) {
+                int slot = Math.min(3, (x - 164) / 51);
+                ClientPlayNetworking.send(new VerdenAbilityPayload("equip", key, slot));
+                return true;
+            }
         }
         return super.mouseClicked(mouseX, mouseY, button);
     }
