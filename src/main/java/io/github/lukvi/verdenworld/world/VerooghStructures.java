@@ -120,8 +120,10 @@ public final class VerooghStructures {
         }
         // Portões de bronze: painéis metálicos ladeados por colunas claras.
         for (int dx = -5; dx <= 5; dx++) for (int y = 1; y <= 6; y++)
-            if (Math.abs(dx) >= 4 || y == 1 || y == 6)
-                put(out, cx + dx, base + y, z, "minecraft:waxed_cut_copper", minX, minZ, maxX, maxZ);
+            put(out, cx + dx, base + y, z,
+                    Math.abs(dx) >= 4 || y == 1 || y == 6
+                            ? "minecraft:waxed_cut_copper" : "minecraft:waxed_copper_block",
+                    minX, minZ, maxX, maxZ);
     }
 
     private static void mainRoads(VerdenTerrain t, int cx, int cz, int px, int pz,
@@ -142,9 +144,11 @@ public final class VerooghStructures {
         for (int i = 0; i <= steps; i++) {
             int x = x1 + (x2 - x1) * i / Math.max(1, steps);
             int z = z1 + (z2 - z1) * i / Math.max(1, steps);
+            int dx = Integer.compare(x2, x1), dz = Integer.compare(z2, z1);
+            int nx = -dz, nz = dx;
             for (int side = -width / 2; side <= width / 2; side++) {
-                int px = x + (x1 == x2 ? side : 0);
-                int pz = z + (z1 == z2 ? side : 0);
+                int px = x + nx * side;
+                int pz = z + nz * side;
                 Column c = t.sample(px, pz);
                 if (!c.sea && !c.hasWater())
                     put(out, px, c.surface + 1, pz,
