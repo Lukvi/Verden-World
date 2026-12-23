@@ -36,7 +36,7 @@ public final class MarketStockPolicyChecks {
         require(MarketStockPolicy.savedDay("broken-key") == Long.MIN_VALUE,
                 "invalid saved day sorts before valid entries");
         require(MarketStockPolicy.compareAge("flerin|minecraft:wheat|2",
-                        "flerin|minecraft:bread|2") < 0,
+                        "flerin|minecraft:bread|2") > 0,
                 "same-day entries use stable key ordering");
         require(MarketStockPolicy.compareAge("flerin|minecraft:wheat|2",
                         "flerin|minecraft:wheat|9") < 0,
