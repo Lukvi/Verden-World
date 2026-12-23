@@ -3,14 +3,21 @@ package io.github.lukvi.verdenworld.event;
 import io.github.lukvi.verdenworld.core.PlayerProgress;
 import io.github.lukvi.verdenworld.core.SkillProgress;
 import io.github.lukvi.verdenworld.player.PlayerProgressState;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
+import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.CropBlock;
 import net.minecraft.block.FlowerBlock;
+import net.minecraft.entity.passive.AnimalEntity;
+import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.registry.tag.BlockTags;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
+import net.minecraft.util.ActionResult;
 import net.minecraft.util.Formatting;
+import net.minecraft.world.World;
 
 /** Concede experiência discreta por atividades cotidianas realizadas pelo jogador. */
 public final class PlayerSkillEvents {
@@ -19,20 +26,52 @@ public final class PlayerSkillEvents {
     public static void register() {
         PlayerBlockBreakEvents.AFTER.register((world, player, pos, state, blockEntity) -> {
             if (!(world instanceof ServerWorld serverWorld) || player.isCreative() || player.isSpectator()) return;
-
             PlayerProgress.Skill skill = skillFor(state);
-            if (skill == null) return;
-            int experience = experienceFor(skill);
+            if (skill != null) award(serverWorld, player instanceof ServerPlayerEntity p ? p : null,
+                    skill, experienceFor(skill));
+        });
+
+        UseEntityCallback.EVENT.register((player, world, hand, entity, hitResult) -> {
+            if (!(world instanceof ServerWorld serverWorld)
+                    || !(player instanceof ServerPlayerEntity serverPlayer)
+                    || player.isCreative() || player.isSpectator()) return ActionResult.PASS;
 
             PlayerProgressState saved = PlayerProgressState.get(serverWorld);
-            int previousLevel = saved.get(player.getUuid()).skill(skill).level();
-            SkillProgress updated = saved.earn(player.getUuid(), skill, experience);
+            if (entity instanceof AnimalEntity animal
+                    && !animal.isInLove()
+                    && animal.isBreedingItem(player.getStackInHand(hand))) {
+                // Só reconhece uma alimentação válida; a interação vanilla continua normalmente.
+                award(serverWorld, serverPlayer, PlayerProgress.Skill.ANIMAL_CARE, 3);
+            } else if (entity instanceof VillagerEntity villager
+                    && saved.meetVillager(player.getUuid(), villager.getUuid())) {
+                // Cada aldeão rende XP social apenas no primeiro encontro de cada jogador.
+                award(serverWorld, serverPlayer, PlayerProgress.Skill.SOCIAL, 8);
+            }
+            return ActionResult.PASS;
+        });
 
-            if (updated.level() > previousLevel) {
-                player.sendMessage(Text.literal(displayName(skill)
-                        + " evoluiu para o nível " + updated.level() + "!").formatted(Formatting.GREEN), true);
+        ServerTickEvents.END_WORLD_TICK.register(world -> {
+            if (!world.getRegistryKey().equals(World.OVERWORLD)) return;
+            for (ServerPlayerEntity player : world.getPlayers()) {
+                if (player.isCreative() || player.isSpectator() || !player.isAlive()) continue;
+                PlayerProgressState saved = PlayerProgressState.get(world);
+                if (saved.discoverArea(player.getUuid(), player.getBlockX(), player.getBlockZ())) {
+                    award(world, player, PlayerProgress.Skill.EXPLORATION, 5);
+                }
             }
         });
+    }
+
+    private static void award(ServerWorld world, ServerPlayerEntity player,
+                              PlayerProgress.Skill skill, int amount) {
+        if (player == null || amount <= 0) return;
+        PlayerProgressState saved = PlayerProgressState.get(world);
+        int previousLevel = saved.get(player.getUuid()).skill(skill).level();
+        SkillProgress updated = saved.earn(player.getUuid(), skill, amount);
+        if (updated.level() > previousLevel) {
+            player.sendMessage(Text.literal(displayName(skill)
+                    + " evoluiu para o nível " + updated.level() + "!").formatted(Formatting.GREEN), true);
+        }
     }
 
     private static PlayerProgress.Skill skillFor(BlockState state) {
