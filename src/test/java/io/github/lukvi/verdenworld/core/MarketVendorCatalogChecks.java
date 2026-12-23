@@ -3,10 +3,17 @@ package io.github.lukvi.verdenworld.core;
 import java.util.HashSet;
 import java.util.Set;
 
-/** Garante que as bancas do mercado tenham IDs e coordenadas estáveis e sem colisões. */
+/** Garante que as bancas do mercado tenham IDs, coordenadas e relógio estáveis. */
 public final class MarketVendorCatalogChecks {
     public static void main(String[] args) {
         var stalls = MarketVendorCatalog.stalls();
+        if (MarketVendorCatalog.minuteOfDay(0L) != 0
+                || MarketVendorCatalog.minuteOfDay(6000L) != 360
+                || MarketVendorCatalog.minuteOfDay(19999L) != 1199
+                || MarketVendorCatalog.minuteOfDay(20000L) != 1200
+                || MarketVendorCatalog.minuteOfDay(24000L) != 0
+                || MarketVendorCatalog.minuteOfDay(-1L) != 1439)
+            throw new AssertionError("conversão do relógio Minecraft para minutos do dia inválida");
         if (!MarketVendorCatalog.isOpenAt(360) || !MarketVendorCatalog.isOpenAt(1199)
                 || MarketVendorCatalog.isOpenAt(359) || MarketVendorCatalog.isOpenAt(1200)
                 || !MarketVendorCatalog.isOpenAt(24 * 60 + 360)
@@ -37,6 +44,6 @@ public final class MarketVendorCatalogChecks {
         }
         if (!locations.equals(Set.of("flerin", "veroogh", "jord")))
             throw new AssertionError("catálogo não cobre as três localidades previstas: " + locations);
-        System.out.println("MarketVendorCatalogChecks: nove bancas, tags e coordenadas únicas OK.");
+        System.out.println("MarketVendorCatalogChecks: nove bancas, relógio, tags e coordenadas únicas OK.");
     }
 }
