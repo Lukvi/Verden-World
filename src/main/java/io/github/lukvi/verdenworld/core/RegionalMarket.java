@@ -15,7 +15,10 @@ public final class RegionalMarket {
             new Good("minecraft:bread", "Pão", 20, 2, 1),
             new Good("minecraft:oak_log", "Madeira", 18, 2, 2),
             new Good("minecraft:cod", "Peixe", 16, 2, 3),
-            new Good("verden_world:travel_stew", "Ensopado de viagem", 8, 4, 1)
+            new Good("verden_world:travel_stew", "Ensopado de viagem", 8, 4, 1),
+            new Good("minecraft:carrot", "Cenoura", 26, 1, 0),
+            new Good("minecraft:cooked_chicken", "Frango assado", 12, 3, 1),
+            new Good("minecraft:leather", "Couro", 10, 4, 2)
     );
     private RegionalMarket() { }
 
