@@ -142,6 +142,7 @@ public final class ResidentRoutineService {
         var terrain = VerdenWorldMod.terrain();
         Set<String> activeLocalities = new HashSet<>();
         for (var player : world.getPlayers()) {
+            if (player.isSpectator()) continue;
             for (Location location : terrain.locations) {
                 if (location.pending || !isRoutineSettlement(location)) continue;
                 double dx = location.x - player.getX();
