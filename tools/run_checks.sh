@@ -40,6 +40,9 @@ crate_files = [
     recipes / "wooden_crate.json",
 ]
 assert all(path.is_file() for path in crate_files), "recursos do caixote incompletos"
+for recipe_name in ("pressure_cylinder.json", "explosive_dart.json"):
+    recipe = json.loads((recipes / recipe_name).read_text(encoding="utf-8"))
+    assert recipe["result"]["id"] in ("verden_world:pressure_cylinder", "verden_world:explosive_dart")
 for locale in ("pt_br", "en_us"):
     language = json.loads((resources / f"assets/verden_world/lang/{locale}.json").read_text(encoding="utf-8"))
     assert "block.verden_world.wooden_crate" in language, f"tradução ausente: {locale}"
