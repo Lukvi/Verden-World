@@ -61,7 +61,7 @@ public class VerdenWorldMod implements ModInitializer {
             if (world.isClient || !(target instanceof AbstractHorseEntity horse)
                     || !player.getStackInHand(hand).isOf(Items.LEAD)) return ActionResult.PASS;
             ChestBoatEntity cart = world.getEntitiesByClass(ChestBoatEntity.class,
-                    horse.getBoundingBox().expand(6.0), candidate -> !candidate.isLeashed())
+                    horse.getBoundingBox().expand(6.0), candidate -> candidate.getCommandTags().contains("verden_cargo_cart") && !candidate.isLeashed())
                     .stream().min(java.util.Comparator.comparingDouble(horse::squaredDistanceTo)).orElse(null);
             if (cart == null) return ActionResult.PASS;
             ((Leashable) cart).attachLeash(horse, true);
