@@ -7,6 +7,8 @@ import io.github.lukvi.verdenworld.network.VerdenRequestPayload;
 import io.github.lukvi.verdenworld.network.MarketTradePayload;
 import io.github.lukvi.verdenworld.network.VerdenCharacterSheetOpenPayload;
 import java.util.Locale;
+import java.util.Set;
+import java.util.HashSet;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
@@ -50,6 +52,7 @@ public final class VerdenPanelScreen extends Screen {
     private final int discoveredLocations;
     private final String latestDiscovery;
     private final String[] journeyEntries;
+    private final Set<String> discoveredLocationIds;
     private final RpgCanon rpgCanon = RpgCanon.load();
     private int selectedRpgClass;
     private String selectedRpgSubclass;
@@ -95,6 +98,13 @@ public final class VerdenPanelScreen extends Screen {
         latestDiscovery = field(fields, 21, "");
         journeyEntries = field(fields, 22, "").isBlank()
                 ? new String[0] : fields[22].split("\\|", -1);
+        discoveredLocationIds = new HashSet<>();
+        String discoveredField = field(fields, 23, "");
+        if (!discoveredField.isBlank()) {
+            for (String id : discoveredField.split(",")) {
+                if (id.matches("[a-z0-9_]{1,64}")) discoveredLocationIds.add(id);
+            }
+        }
     }
 
     public int currentTabIndex() { return activeTab.ordinal(); }
@@ -541,7 +551,7 @@ public final class VerdenPanelScreen extends Screen {
         }
         if (activeTab == Tab.WORLD && mouseX >= left + 22 && mouseX <= left + 134
                 && mouseY >= top + 151 && mouseY <= top + 169) {
-            if (client != null) client.setScreen(new VerdenMapScreen(this));
+            if (client != null) client.setScreen(new VerdenMapScreen(this, discoveredLocationIds));
             return true;
         }
         if (activeTab == Tab.WORLD && mouseY >= top + 171 && mouseY <= top + 184) {
