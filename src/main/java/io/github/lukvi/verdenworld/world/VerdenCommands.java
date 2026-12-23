@@ -6,6 +6,7 @@ import io.github.lukvi.verdenworld.VerdenWorldMod;
 import io.github.lukvi.verdenworld.core.Column;
 import io.github.lukvi.verdenworld.core.Location;
 import io.github.lukvi.verdenworld.core.VerdenTerrain;
+import io.github.lukvi.verdenworld.core.VerdenCalendar;
 import net.minecraft.command.CommandSource;
 import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.command.ServerCommandSource;
@@ -28,7 +29,8 @@ public final class VerdenCommands {
                         .then(CommandManager.argument("local", StringArgumentType.word())
                                 .suggests((ctx, b) -> CommandSource.suggestMatching(VerdenWorldMod.terrain().byId.keySet(), b))
                                 .executes(ctx -> info(ctx.getSource(), StringArgumentType.getString(ctx, "local")))))
-                .then(CommandManager.literal("where").executes(ctx -> where(ctx.getSource()))));
+                .then(CommandManager.literal("where").executes(ctx -> where(ctx.getSource())))
+                .then(CommandManager.literal("calendario").executes(ctx -> calendar(ctx.getSource()))));
     }
 
     private static int tp(ServerCommandSource src, String id) {
@@ -74,6 +76,15 @@ public final class VerdenCommands {
                 + "Coordenadas: X=" + l.x + " Z=" + l.z + " | Superfície: Y=" + c.surface + "\n"
                 + "Bioma: " + c.mcBiome + " | " + status + "\n"
                 + "Use /verden tp " + l.id + " para viajar até lá.";
+        src.sendFeedback(() -> Text.literal(message), false);
+        return 1;
+    }
+
+    private static int calendar(ServerCommandSource src) {
+        VerdenCalendar.Date date = VerdenCalendar.atWorldTicks(src.getWorld().getTime());
+        String message = "Calendário de Verden\\n"
+                + "Mês " + date.monthNumber() + ", dia " + date.dayOfMonth() + "\\n"
+                + "Dia " + date.dayOfWorld() + " desde a criação deste mundo.";
         src.sendFeedback(() -> Text.literal(message), false);
         return 1;
     }
