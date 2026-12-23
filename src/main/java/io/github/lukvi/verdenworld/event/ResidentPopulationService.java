@@ -130,8 +130,47 @@ public final class ResidentPopulationService {
                 && !state.isOf(Blocks.SOUL_FIRE) && !state.isOf(Blocks.WITHER_ROSE);
     }
 
+    /**
+     * Representação de gameplay das patrulhas mencionadas no texto de Nagdaar.
+     * O pequeno grupo fica junto ao portão; a rota exata é uma adaptação.
+     */
+    private static void spawnNagdaarPatrol(ServerWorld world, Location location) {
+        Box area = new Box(location.x - 310, world.getBottomY(), location.z - 245,
+                location.x + 310, world.getTopY(), location.z + 245);
+        long existing = world.getEntitiesByType(VerdenWorldMod.RESIDENT, area,
+                resident -> resident.isAlive()
+                        && ResidentProfile.NAGDAAR_PATROL.id().equals(resident.getProfileId())).size();
+        if (existing >= 2) return;
+
+        int gateX = location.x - 95;
+        int gateSouth = location.z + 218;
+        int[][] offsets = {{-9, -24}, {9, -24}, {-9, -42}, {9, -42}};
+        for (int[] offset : offsets) {
+            int x = gateX + offset[0];
+            int z = gateSouth + offset[1];
+            if (!world.getChunkManager().isChunkLoaded(x >> 4, z >> 4)) continue;
+            int y = world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z);
+            BlockPos feet = new BlockPos(x, y, z);
+            BlockPos head = feet.up();
+            if (!world.getBlockState(feet).isAir() || !world.getBlockState(head).isAir()) continue;
+            if (!isSafeResidentGround(world, feet.down())) continue;
+            if (!world.getFluidState(feet).isEmpty() || !world.getFluidState(head).isEmpty()) continue;
+
+            VerdenResidentEntity guard = VerdenWorldMod.RESIDENT.create(world);
+            if (guard == null) return;
+            guard.assignProfile(ResidentProfile.NAGDAAR_PATROL);
+            guard.assignIdentity(location.id);
+            guard.setCustomNameVisible(false);
+            guard.refreshPositionAndAngles(x + 0.5, y, z + 0.5,
+                    offset[0] < 0 ? 90.0F : -90.0F, 0.0F);
+            if (!world.isSpaceEmpty(guard)) continue;
+            if (world.spawnEntity(guard)) return;
+        }
+    }
+
     private static void populateOne(ServerWorld world, Location location) {
         spawnNamedResidents(world, location);
+        if ("nagdaar".equals(location.id)) spawnNagdaarPatrol(world, location);
         Box area = new Box(location.x - POPULATION_RADIUS, world.getBottomY(), location.z - POPULATION_RADIUS,
                 location.x + POPULATION_RADIUS, world.getTopY(), location.z + POPULATION_RADIUS);
         List<VerdenResidentEntity> residents = world.getEntitiesByType(
