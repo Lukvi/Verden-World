@@ -366,4 +366,10 @@ for path in (
 
 world_events = Path("src/main/java/io/github/lukvi/verdenworld/event/WorldEventService.java").read_text(encoding="utf-8")
 assert "PlayerProgressState.persistentWorldTime(player.getServerWorld())" in world_events, "publicação de eventos não usa o calendário persistente"
+
+# Eventos automáticos são processados uma única vez pelo servidor usando o relógio do Overworld.
+assert "ServerTickEvents.END_SERVER_TICK.register(WorldEventService::tickAutomaticEvents)" in world_events, "eventos automáticos ainda são executados por dimensão"
+assert "private static void tickAutomaticEvents(MinecraftServer server)" in world_events, "processamento global dos eventos ausente"
+assert "PlayerProgressState.persistentWorldTime(world)" in world_events, "eventos automáticos não usam o relógio persistente"
+assert "ServerTickEvents.END_WORLD_TICK.register" not in world_events, "registro por dimensão pode duplicar eventos globais"
 PY
