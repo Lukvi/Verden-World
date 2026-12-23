@@ -6,7 +6,7 @@ import io.github.lukvi.verdenworld.core.Trees;
 import io.github.lukvi.verdenworld.core.VerdenTerrain;
 
 /**
- * Primeira composição arquitetônica de Flerin, baseada nas descrições dos livros.
+ * Composição arquitetônica de Flerin baseada nas descrições dos livros.
  * A posição exata de elementos sem coordenada canônica é uma adaptação de gameplay,
  * concentrada no platô já registrado para a capital.
  */
@@ -230,13 +230,17 @@ public final class FlerinStructures {
             put(out, cx + 3, y, cz + halfZ + 1, "minecraft:chiseled_sandstone", minX, minZ, maxX, maxZ);
         }
         put(out, cx, base + 6, cz + halfZ + 1, "minecraft:chiseled_sandstone", minX, minZ, maxX, maxZ);
-        // Colunas quadrangulares de arenito esculpido, com base e faixas de relevo; sem ordem clássica importada.
-        for (int x : new int[]{cx - 25, cx - 13, cx + 13, cx + 25}) {
+        // A descrição posterior identifica colunas jônicas à esquerda da Câmara.
+        // Considerando a entrada ao sul e o observador voltado para o salão, a esquerda é o lado oeste.
+        for (int z : new int[]{cz - 15, cz - 5, cz + 5, cz + 15})
+            ionicColumn(cx - 25, z, base, minX, minZ, maxX, maxZ, out);
+        // As demais colunas permanecem em arenito esculpido; a ordem jônica não é espalhada pelo edifício.
+        for (int x : new int[]{cx - 13, cx + 13, cx + 25}) {
             for (int z : new int[]{cz - 16, cz + 16}) carvedColumn(x, z, base, minX, minZ, maxX, maxZ, out);
         }
         for (int z : new int[]{cz - 16, cz + 16}) {
-            for (int x = Math.max(minX, cx - 25); x <= Math.min(maxX, cx + 25); x++)
-                if (Math.floorMod(x - cx + 25, 12) == 0) carvedColumn(x, z, base, minX, minZ, maxX, maxZ, out);
+            for (int x = Math.max(minX, cx - 13); x <= Math.min(maxX, cx + 25); x++)
+                if (Math.floorMod(x - cx + 13, 12) == 0) carvedColumn(x, z, base, minX, minZ, maxX, maxZ, out);
         }
         // Tribuna e fileiras de assentos no interior da Câmara.
         for (int x = Math.max(minX, cx - 9); x <= Math.min(maxX, cx + 9); x++) {
@@ -293,6 +297,26 @@ public final class FlerinStructures {
             put(out, x, base + 2, z, "minecraft:chiseled_sandstone", minX, minZ, maxX, maxZ);
             put(out, x, base + 3, z, "minecraft:chiseled_sandstone", minX, minZ, maxX, maxZ);
         }
+    }
+
+    /** Coluna jônica estilizada em blocos: fuste, base moldurada e capitel com volutas laterais. */
+    private static void ionicColumn(int x, int z, int base, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
+        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
+            if (Math.abs(dx) + Math.abs(dz) <= 1)
+                put(out, x + dx, base + 1, z + dz, "minecraft:cut_sandstone", minX, minZ, maxX, maxZ);
+        }
+        for (int y = base + 2; y <= base + 8; y++)
+            put(out, x, y, z, "minecraft:sandstone", minX, minZ, maxX, maxZ);
+        put(out, x, base + 9, z, "minecraft:chiseled_sandstone", minX, minZ, maxX, maxZ);
+        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
+            if (Math.abs(dx) + Math.abs(dz) <= 1)
+                put(out, x + dx, base + 10, z + dz, "minecraft:cut_sandstone", minX, minZ, maxX, maxZ);
+        }
+        // Volutas laterais simplificadas, legíveis à distância sem importar uma fachada grega inteira.
+        put(out, x - 1, base + 11, z, "minecraft:sandstone_stairs[facing=east,half=bottom,shape=straight]", minX, minZ, maxX, maxZ);
+        put(out, x + 1, base + 11, z, "minecraft:sandstone_stairs[facing=west,half=bottom,shape=straight]", minX, minZ, maxX, maxZ);
+        put(out, x, base + 11, z - 1, "minecraft:cut_sandstone", minX, minZ, maxX, maxZ);
+        put(out, x, base + 11, z + 1, "minecraft:cut_sandstone", minX, minZ, maxX, maxZ);
     }
 
     private static void carvedColumn(int x, int z, int base, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
