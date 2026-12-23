@@ -23,6 +23,11 @@ public class CoreChecks {
         check(firstLevel.level() == 1 && firstLevel.experienceIntoLevel() == 0L,
                 "primeiro nível no limiar exato");
         check(firstLevel.experienceToNextLevel() == 200L, "XP necessário entre níveis");
+        check(new SkillProgress(599).masteryBonus() == 0, "maestria não antecipa o nível 3");
+        check(new SkillProgress(600).masteryBonus() == 1, "primeiro marco de maestria no nível 3");
+        check(new SkillProgress(2_100).masteryBonus() == 2, "segundo marco de maestria no nível 6");
+        check(new SkillProgress(4_500).masteryBonus() == 3, "terceiro marco de maestria no nível 9");
+        check(new SkillProgress(5_500).masteryBonus() == 3, "maestria permanece limitada a três bônus");
         check(firstLevel.addingExperience(199).level() == 1, "segundo nível não antecipa");
         check(firstLevel.addingExperience(200).level() == 2, "segundo nível no limiar exato");
         SkillProgress maxSkill = emptySkill.addingExperience(Long.MAX_VALUE);
