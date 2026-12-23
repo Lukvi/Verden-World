@@ -4,6 +4,11 @@ package io.github.lukvi.verdenworld.core;
 public final class SurfaceDetails {
     private SurfaceDetails() { }
 
+    public static void render(VerdenTerrain t, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
+        renderCacti(t, minX, minZ, maxX, maxZ, out);
+        renderReeds(t, minX, minZ, maxX, maxZ, out);
+    }
+
     /** Cactos espaçados em células de 8 m: evita agrupamentos acidentais e costuras entre chunks. */
     private static void renderCacti(VerdenTerrain t, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
         int cell = 8;
