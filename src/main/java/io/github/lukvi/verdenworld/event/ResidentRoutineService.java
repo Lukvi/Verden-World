@@ -228,13 +228,7 @@ public final class ResidentRoutineService {
     }
 
     private static boolean isRoutineSettlement(Location location) {
-        String kind = location.kind == null ? "" : location.kind.toLowerCase(java.util.Locale.ROOT);
-        return !switch (kind) {
-            case "floresta", "campos", "pântano", "caverna", "lago",
-                    "lago/confluência", "deserto", "tundra-geleira",
-                    "reservas", "cordilheira", "acidente-marítimo" -> true;
-            default -> false;
-        };
+        return !location.pending && location.isSettlement();
     }
 
     /** Rotina original de gameplay para a responsável pela taverna de Villaes. */
