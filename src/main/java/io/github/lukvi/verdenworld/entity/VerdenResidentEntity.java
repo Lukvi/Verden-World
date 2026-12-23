@@ -57,6 +57,10 @@ public final class VerdenResidentEntity extends VillagerEntity {
         return identity;
     }
 
+    public void assignIdentity(String locationId) {
+        identity = ResidentIdentity.generate(getUuid(), locationId);
+    }
+
     /**
      * Atualiza o destino da rotina sem interromper a navegação a cada consulta.
      * Retorna true somente quando o destino realmente mudou.
