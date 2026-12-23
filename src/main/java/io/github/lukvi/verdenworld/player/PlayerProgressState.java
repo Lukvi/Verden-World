@@ -163,6 +163,14 @@ public final class PlayerProgressState extends PersistentState {
         if (marketStocks.size() > MarketStockPolicy.MAX_ENTRIES) {
             marketStocks.keySet().removeIf(savedKey ->
                     MarketStockPolicy.shouldPruneEntry(savedKey, day, MarketStockPolicy.RETAINED_DAYS));
+            int excess = marketStocks.size() - MarketStockPolicy.MAX_ENTRIES;
+            if (excess > 0) {
+                List<String> oldest = marketStocks.keySet().stream()
+                        .sorted(Comparator.comparingLong(MarketStockPolicy::savedDay)
+                                .thenComparing(String::compareTo))
+                        .limit(excess).toList();
+                oldest.forEach(marketStocks::remove);
+            }
         }
         markDirty();
         return updated;
