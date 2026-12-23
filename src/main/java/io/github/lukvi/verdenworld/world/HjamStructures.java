@@ -49,7 +49,7 @@ public final class HjamStructures {
         for(int i=0;i<=steps;i++) {
             int x=x0+(x1-x0)*i/steps,z=z0+(z1-z0)*i/steps;
             Column c=t.sample(x,z);
-            if(!c.sea&&!c.hasWater()) put(out,x,c.surface,z,"minecraft:coarse_dirt",minX,minZ,maxX,maxZ);
+            if(!c.sea&&!c.hasWater()) put(out,x,c.surface + 1,z,"minecraft:coarse_dirt",minX,minZ,maxX,maxZ);
         }
     }
 
@@ -58,7 +58,7 @@ public final class HjamStructures {
             for(int z=Math.max(minZ,cz-24);z<=Math.min(maxZ,cz+24);z++) {
                 if(Math.abs(x-cx)+Math.abs(z-cz)<43) {
                     Column c=t.sample(x,z);
-                    if(!c.sea&&!c.hasWater()) put(out,x,c.surface,z,"minecraft:sandstone",minX,minZ,maxX,maxZ);
+                    if(!c.sea&&!c.hasWater()) put(out,x,c.surface + 1,z,"minecraft:sandstone",minX,minZ,maxX,maxZ);
                 }
             }
         for(int dx : new int[]{-20,20}) {
