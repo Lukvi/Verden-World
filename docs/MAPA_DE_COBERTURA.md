@@ -322,3 +322,8 @@ A escala jogável do continente foi compactada para **75% da distância anterior
 Foi adicionada uma primeira malha determinística de ruas locais em torno das localidades habitadas. Capitais recebem vias de pedra/cobblestone; vilas recebem caminhos de terra; núcleos de montanha recebem ruas de pedra. A malha ocupa apenas espaços livres, preservando casas, canais, cais e construções específicas. O traçado é uma adaptação de gameplay, não uma afirmação de ruas canônicas nos livros.
 
 Villaes recebeu seis cabanas reposicionadas em dois lados de um eixo de acesso, uma praça central e um caminho de cinco blocos de largura que procura a praia natural mais próxima em oito direções. A composição é mais legível e aproxima o jogador da costa; ainda precisa de inspeção visual dentro do cliente Minecraft.
+
+
+### Manutenção dos bônus da forma bestial
+
+A forma transformada é persistente no estado atual do sistema. Para que os bônus de força, velocidade e resistência não expirem enquanto a aparência continua ativa, o servidor os renova quando restam 100 ticks ou menos. A renovação é executada junto à atualização periódica do estado visual; não é feita a cada tick.
