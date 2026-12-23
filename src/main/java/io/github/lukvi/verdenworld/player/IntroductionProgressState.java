@@ -8,14 +8,17 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
-/** Progresso e identidade escolhida pelo jogador, persistidos no Overworld. */
+/** Progresso, identidade e posição anterior à introdução, persistidos no Overworld. */
 public final class IntroductionProgressState extends PersistentState {
     private static final String SAVE_ID = "verden_introduction_progress";
     private static final Type<IntroductionProgressState> TYPE =
             new Type<>(IntroductionProgressState::new, IntroductionProgressState::fromNbt, null);
     public record Progress(int stage, int choice) { }
+    public record ReturnPoint(double x, double y, double z, float yaw, float pitch) { }
+
     private final Map<UUID, Progress> progress = new HashMap<>();
     private final Map<UUID, String> characterNames = new HashMap<>();
+    private final Map<UUID, ReturnPoint> returnPoints = new HashMap<>();
 
     public static IntroductionProgressState get(ServerWorld world) {
         return world.getServer().getOverworld().getPersistentStateManager().getOrCreate(TYPE, SAVE_ID);
@@ -23,6 +26,11 @@ public final class IntroductionProgressState extends PersistentState {
     public Progress get(UUID playerId) { return progress.getOrDefault(playerId, new Progress(0, -1)); }
     public String characterName(UUID id) { return characterNames.getOrDefault(id, ""); }
     public void setCharacterName(UUID id, String name) { characterNames.put(id, name); markDirty(); }
+    public ReturnPoint returnPoint(UUID id) { return returnPoints.get(id); }
+    public void setReturnPoint(UUID id, ReturnPoint point) {
+        if (point == null) returnPoints.remove(id); else returnPoints.put(id, point);
+        markDirty();
+    }
     public void set(UUID id, int stage, int choice) {
         progress.put(id, new Progress(Math.max(0, Math.min(99, stage)), Math.max(-1, Math.min(3, choice))));
         markDirty();
@@ -37,6 +45,10 @@ public final class IntroductionProgressState extends PersistentState {
                     Math.max(-1, Math.min(3, saved.getInt("choice")))));
             String name = saved.getString("character_name");
             if (!name.isBlank()) state.characterNames.put(id, name);
+            if (saved.contains("return_x") && saved.contains("return_y") && saved.contains("return_z")) {
+                state.returnPoints.put(id, new ReturnPoint(saved.getDouble("return_x"), saved.getDouble("return_y"),
+                        saved.getDouble("return_z"), saved.getFloat("return_yaw"), saved.getFloat("return_pitch")));
+            }
         } catch (IllegalArgumentException ignored) { }
         return state;
     }
@@ -44,6 +56,7 @@ public final class IntroductionProgressState extends PersistentState {
         NbtCompound players = new NbtCompound();
         java.util.Set<UUID> ids = new java.util.HashSet<>(progress.keySet());
         ids.addAll(characterNames.keySet());
+        ids.addAll(returnPoints.keySet());
         for (UUID id : ids) {
             NbtCompound saved = new NbtCompound();
             Progress value = progress.getOrDefault(id, new Progress(0, -1));
@@ -51,6 +64,14 @@ public final class IntroductionProgressState extends PersistentState {
             saved.putInt("choice", value.choice());
             String name = characterNames.get(id);
             if (name != null) saved.putString("character_name", name);
+            ReturnPoint point = returnPoints.get(id);
+            if (point != null) {
+                saved.putDouble("return_x", point.x());
+                saved.putDouble("return_y", point.y());
+                saved.putDouble("return_z", point.z());
+                saved.putFloat("return_yaw", point.yaw());
+                saved.putFloat("return_pitch", point.pitch());
+            }
             players.put(id.toString(), saved);
         }
         nbt.put("players", players);
