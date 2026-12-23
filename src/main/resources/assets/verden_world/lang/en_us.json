@@ -26,5 +26,6 @@
   "message.verden_world.guard_alert": "The patrol spotted a hostile creature nearby.",
   "message.verden_world.guard_alert_lycanthrope": "The patrol spotted a lycanthrope nearby.",
   "screen.verden_world.atlas.discovery_registered": "Recorded in travel journal",
-  "screen.verden_world.atlas.discovery_unknown": "Not yet visited"
+  "screen.verden_world.atlas.discovery_unknown": "Not yet visited",
+  "message.verden_world.market_closed": "This stall is closed. The market reopens at 06:00."
 }
