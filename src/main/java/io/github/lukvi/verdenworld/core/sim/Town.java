@@ -122,7 +122,7 @@ public final class Town {
             boolean stacked = poor && i % 3 == 0;
             int y = house(l, poor, i);
             if (stacked) {   // Lóros: moradias sobrepostas
-                box(l.x1, y + 5, l.z1, l.x2, y + 7, l.z2, "packed_mud");
+                box(l.x1, y + 5, l.z1, l.x2, y + 7, l.z2, "light_gray_concrete");
                 box(l.x1 + 1, y + 5, l.z1 + 1, l.x2 - 1, y + 7, l.z2 - 1, "air");
                 box(l.x1, y + 8, l.z1, l.x2, y + 8, l.z2, "mud_bricks");
                 set((l.x1 + l.x2) / 2, y + 6, l.z2, "iron_bars[east=true,west=true]");
@@ -130,15 +130,11 @@ public final class Town {
         }
     }
     private int house(Lot l, boolean poor, int i) {
-        String wall = poor ? (i % 2 == 0 ? "packed_mud" : "mud_bricks") : (i % 2 == 0 ? "mud_bricks" : "cut_sandstone");
+        String wall = poor ? (i % 2 == 0 ? "light_gray_concrete" : "mud_bricks") : (i % 2 == 0 ? "mud_bricks" : "cut_sandstone");
         int y = shell(l, 3, wall, poor ? "packed_mud" : "sandstone", "mud_bricks");
         door(l, y, "acacia");
         int cz = (l.z1 + l.z2) / 2;
-        for (int x : new int[]{l.x1, l.x2}) {
-            String window = poor ? "iron_bars[north=true,south=true]" : "orange_stained_glass_pane[north=true,south=true]";
-            set(x, y + 2, cz, window);
-            if (!poor) set(x, y + 3, cz, "cyan_terracotta"); // pequeno detalhe de mosaico na fachada de Khemi
-        }
+        for (int x : new int[]{l.x1, l.x2}) set(x, y + 2, cz, "iron_bars[north=true,south=true]");   // pequenas janelas gradeadas
         set(l.x1 + 1, y + 1, l.z1 + 1, "red_bed[facing=west,part=head]");
         set(l.x1 + 2, y + 1, l.z1 + 1, "red_bed[facing=west,part=foot]");
         set(l.x2 - 1, y + 1, l.z1 + 1, "furnace[facing=south]");
@@ -236,19 +232,6 @@ public final class Town {
         for (int x : new int[]{oasis.x1 + 1, oasis.x2 - 1}) for (int z : new int[]{oasis.z1 + 1, oasis.z2 - 1}) {
             box(x, y + 1, z, x, y + 6, z, "cut_sandstone");
             set(x, y + 7, z, "gold_block");
-        }
-        // Palmeiras ornamentais em torno da água: detalhe de paisagismo, não uma espécie canônica.
-        for (int px : new int[]{oasis.x1 + 2, oasis.x2 - 2}) for (int pz : new int[]{oasis.z1 + 2, oasis.z2 - 2}) {
-            for (int h = 1; h <= 4; h++) set(px, y + h, pz, "acacia_log[axis=y]");
-            for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++)
-                if (Math.abs(dx) + Math.abs(dz) <= 3) set(px + dx, y + 4, pz + dz, "acacia_leaves[persistent=true]");
-            for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++)
-                if (Math.abs(dx) + Math.abs(dz) <= 2) set(px + dx, y + 5, pz + dz, "acacia_leaves[persistent=true]");
-        }
-        // Bancos baixos de pedra voltados para a fonte.
-        for (int x = oasis.x1 + 5; x <= oasis.x2 - 5; x += 2) {
-            set(x, y + 1, oasis.z1 + 1, "smooth_sandstone_slab[type=bottom]");
-            set(x, y + 1, oasis.z2 - 1, "smooth_sandstone_slab[type=bottom]");
         }
     }
     /** Templo de Hórus-Rei: escadaria ao sul e torre alta, referência para chegar a Khemi. */
