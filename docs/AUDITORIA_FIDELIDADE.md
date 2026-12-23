@@ -162,3 +162,8 @@ O mundo deve continuar permitindo personagem livre: nome e aparência definidos 
 ## Validação
 
 As novas composições Veroogh, Montainezz e Jord têm verificações automatizadas de blocos e compilação. Isso confirma que o código gera os elementos esperados no modelo de mundo; não substitui inspeção visual dentro do Minecraft. Até que o mundo seja aberto e inspecionado, a qualidade visual final deve ser considerada **ainda não validada em jogo**.
+
+
+### Encontros de estrada — adaptação de gameplay
+
+`RoadEncounterService` pode criar um viajante genérico em áreas afastadas de localidades, de forma ocasional e limitada a um viajante próximo por jogador. A verificação usa o gerador de Verden, evita localidades pendentes e só considera posições em chunks já carregados, com espaço livre, chão sólido e sem fluidos. O viajante usa o perfil genérico existente e pode conversar com o jogador; não recebe nome próprio, destino, rota, história ou vínculo com personagem canônico. A aparição não afirma que exista uma estrada naquele ponto: é um encontro de viagem em área selvagem, ainda sujeito a inspeção visual e ajuste de posicionamento no jogo.
