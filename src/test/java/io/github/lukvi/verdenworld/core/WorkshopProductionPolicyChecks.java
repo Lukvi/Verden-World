@@ -24,6 +24,16 @@ public final class WorkshopProductionPolicyChecks {
                 "a stonecutter must not turn wood into planks");
         require(WorkshopProductionPolicy.recipe("ivo", "minecraft:loom") == null,
                 "a loom must not turn wood into planks");
+        require(WorkshopProductionPolicy.minimumCooldownTicks("amalia") == 1200L,
+                "bakery cooldown");
+        require(WorkshopProductionPolicy.minimumCooldownTicks("tomas") == 1200L,
+                "farmer cooldown");
+        require(WorkshopProductionPolicy.minimumCooldownTicks("ivo") == 1200L,
+                "carpenter cooldown");
+        require(WorkshopProductionPolicy.minimumCooldownTicks("unknown") == Long.MAX_VALUE,
+                "unknown profile has no production schedule");
+        require(WorkshopProductionPolicy.minimumCooldownTicks(null) == Long.MAX_VALUE,
+                "null profile has no production schedule");
         var recipes = WorkshopProductionPolicy.recipes();
         require(recipes.size() == 3, "only three explicit profession recipes are supported");
         for (var recipe : recipes) {
