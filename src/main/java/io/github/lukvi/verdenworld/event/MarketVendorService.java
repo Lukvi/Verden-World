@@ -41,7 +41,7 @@ public final class MarketVendorService {
             if (world.isClient) return ActionResult.SUCCESS;
             if (player instanceof ServerPlayerEntity serverPlayer) {
                 serverPlayer.sendMessage(Text.literal(
-                        "O mercador apresenta o estoque e os preços da região."), true);
+                        ResidentProfile.MARKET_VENDOR.firstGreeting()), false);
                 VerdenCommands.sendPanel(serverPlayer, 2);
             }
             return ActionResult.SUCCESS;
