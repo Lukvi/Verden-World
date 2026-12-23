@@ -192,6 +192,11 @@ public class VerdenChunkGenerator extends ChunkGenerator {
                 cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
                     placeStructureBlock(t, chunk, pos, x, y, z, id, false);
                 });
+        // Pequenos jardins de bairro com bancos e iluminação; adaptação de gameplay, sem impor cânone cultural.
+        io.github.lukvi.verdenworld.core.SettlementPocketParks.render(t, cp.getStartX(), cp.getStartZ(),
+                cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
+                    placeStructureBlock(t, chunk, pos, x, y, z, id, false);
+                });
         // Ruas locais entram por último: conectam bairros sem substituir casas, mobiliário ou cais.
         SettlementRoadStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(),
                 (x, y, z, id) -> placeStructureBlock(t, chunk, pos, x, y, z, id, false));
