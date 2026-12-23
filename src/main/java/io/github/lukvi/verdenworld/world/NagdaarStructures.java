@@ -27,14 +27,19 @@ public final class NagdaarStructures {
     private static void lowerCity(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
         // A cidade baixa ocupa o setor ocidental interno da muralha, não um pequeno quarteirão isolado.
         // Lotes irregulares formam pequenos grupos de casas e deixam becos estreitos entre eles.
-        for(int gx=-6;gx<=6;gx++) for(int gz=-5;gz<=5;gz++) {
-            int h=mix(gx*3+17,gz*5-29);
-            if(Math.floorMod(h,8)==0) continue;
-            int x=cx+gx*19+Math.floorMod(h>>>4,9)-4;
-            int z=cz+gz*19+Math.floorMod(h>>>9,9)-4;
-            int w=7+Math.floorMod(h>>>13,4),d=7+Math.floorMod(h>>>18,4);
-            if(Math.abs(x-cx)<9 && Math.abs(z-cz)<9) continue;
-            poorHouse(t,x,z,w,d,h,minX,minZ,maxX,maxZ,out);
+        // Quatro agrupamentos compactos criam quarteirões pobres separados por becos.
+        // A malha deixa de repetir uma única matriz de lotes em toda a cidade baixa.
+        int[][] districts={{-58,-54},{54,-54},{-58,54},{54,54}};
+        for(int district=0;district<districts.length;district++) {
+            int[] center=districts[district];
+            for(int gx=-2;gx<=2;gx++) for(int gz=-2;gz<=2;gz++) {
+                int h=mix(gx*7+district*31+17,gz*11-district*19-29);
+                if(Math.floorMod(h,5)==0) continue;
+                int x=cx+center[0]+gx*15+Math.floorMod(h>>>4,11)-5;
+                int z=cz+center[1]+gz*15+Math.floorMod(h>>>9,11)-5;
+                int w=7+Math.floorMod(h>>>13,4),d=7+Math.floorMod(h>>>18,4);
+                poorHouse(t,x,z,w,d,h,minX,minZ,maxX,maxZ,out);
+            }
         }
     }
 
