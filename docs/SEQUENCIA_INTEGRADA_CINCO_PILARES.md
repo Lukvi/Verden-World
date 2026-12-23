@@ -59,7 +59,7 @@ Este documento acompanha uma única linha de desenvolvimento para transformar os
 - Catálogo separa cavalos, carroças, carruagens, pequenos barcos à vela e navios mercantes conforme referências literárias.
 - Carroceiros, mercadores e comerciantes podem conduzir carroças de carga puxadas por cavalos; mensageiros podem viajar montados.
 - A ativação é local, limitada e não força carregamento de chunks. Os circuitos de deslocamento são adaptações de gameplay.
-- Carruagens de passageiros e embarcações com rotas físicas continuam pendentes. Detalhes em `docs/TRANSPORTES_E_VEICULOS.md`.
+- Carruagens de passageiros, pequenos barcos à vela e navios mercantes agora têm entidades, modelos iniciais e ativação de NPCs perto do jogador; capitães/condutores vêm dos ofícios de Cocheiro, Barqueiro, Marinheiro e Capitão mercante. Circuitos locais são adaptações, não rotas canônicas. Detalhes em `docs/TRANSPORTES_E_VEICULOS.md`.
 
 ## Pilar 4 — Acontecimentos e exploração
 
@@ -102,7 +102,8 @@ Um pilar não será marcado como concluído apenas por existir um catálogo ou u
 - [x] Primeira integração das rotinas profissionais com estações de trabalho reais, com fallback e cache limitado.
 - [ ] Consolidação da linha divergente de economia, eventos e mundo.
 - [x] Primeira circulação local de NPCs em montarias e carroças de carga, com limite de proximidade e sem forçar chunks.
-- [ ] Carruagens de passageiros e embarcações físicas com rotas.
+- [x] Entidades iniciais de carruagem de passageiros, barco à vela e navio mercante com tripulação NPC e circuitos locais limitados.
+- [ ] Navegação marítima avançada, portos funcionais e viagens regionais integradas ao estoque.
 - [ ] Casas físicas, interiores e vida doméstica completa.
 - [ ] Economia de produção, estoque e comércio autônomo.
 - [ ] Sociedade e NPCs com espaços e relações funcionais.

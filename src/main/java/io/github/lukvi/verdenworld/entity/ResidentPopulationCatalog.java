@@ -160,7 +160,7 @@ public final class ResidentPopulationCatalog {
             case "capital" -> new String[]{"Ferreiro", "Armeiro", "Alfaiate", "Carpinteiro", "Pedreiro", "Padeiro",
                     "Cozinheiro", "Agricultor", "Criador de animais", "Pescador", "Mercador", "Escriba",
                     "Bibliotecário", "Guarda", "Mensageiro", "Médico", "Herbalista", "Estalajadeiro",
-                    "Joalheiro", "Curtidor", "Sapateiro", "Oleiro", "Tecelão", "Carroceiro"};
+                    "Joalheiro", "Curtidor", "Sapateiro", "Oleiro", "Tecelão", "Carroceiro", "Cocheiro"};
             case "cidade-montanha" -> new String[]{"Mineiro", "Ferreiro", "Pedreiro", "Armeiro", "Carpinteiro",
                     "Mercador", "Padeiro", "Guarda", "Joalheiro", "Tecelão", "Escriba", "Cozinheiro"};
             case "ilha-cidade" -> new String[]{"Pescador", "Marinheiro", "Mercador", "Estivador", "Construtor naval",

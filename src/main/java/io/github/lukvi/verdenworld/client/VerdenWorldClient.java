@@ -33,6 +33,9 @@ public final class VerdenWorldClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         EntityRendererRegistry.register(VerdenWorldMod.CARGO_CART_ENTITY, CargoCartRenderer::new);
+        EntityRendererRegistry.register(VerdenWorldMod.PASSENGER_CARRIAGE_ENTITY, PassengerCarriageRenderer::new);
+        EntityRendererRegistry.register(VerdenWorldMod.SAILING_BOAT_ENTITY, SailingBoatRenderer::new);
+        EntityRendererRegistry.register(VerdenWorldMod.MERCHANT_SHIP_ENTITY, MerchantShipRenderer::new);
         EntityRendererRegistry.register(VerdenWorldMod.MAGIC_PROJECTILE, net.minecraft.client.render.entity.FlyingItemEntityRenderer::new);
         int[] keyCodes = {GLFW.GLFW_KEY_Z, GLFW.GLFW_KEY_X, GLFW.GLFW_KEY_C, GLFW.GLFW_KEY_V};
         for (int i = 0; i < ABILITY_KEYS.length; i++) {

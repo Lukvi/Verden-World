@@ -24,6 +24,9 @@ import io.github.lukvi.verdenworld.item.GrimoireItem;
 import io.github.lukvi.verdenworld.item.KnowledgePageItem;
 import io.github.lukvi.verdenworld.item.LoreRecordItem;
 import io.github.lukvi.verdenworld.entity.VerdenCargoCartEntity;
+import io.github.lukvi.verdenworld.entity.VerdenPassengerCarriageEntity;
+import io.github.lukvi.verdenworld.entity.VerdenSailingBoatEntity;
+import io.github.lukvi.verdenworld.entity.VerdenMerchantShipEntity;
 import io.github.lukvi.verdenworld.item.CargoCartItem;
 import io.github.lukvi.verdenworld.item.VerdenWeaponFactory;
 import io.github.lukvi.verdenworld.item.VerdenFoodFactory;
@@ -311,6 +314,18 @@ public class VerdenWorldMod implements ModInitializer {
             .create(VerdenCargoCartEntity::new, SpawnGroup.MISC)
             .dimensions(1.8F, 0.8F).maxTrackingRange(10).trackingTickInterval(3)
             .build("verden_world:cargo_cart");
+    public static final EntityType<VerdenPassengerCarriageEntity> PASSENGER_CARRIAGE_ENTITY = EntityType.Builder
+            .create(VerdenPassengerCarriageEntity::new, SpawnGroup.MISC)
+            .dimensions(2.8F, 1.8F).maxTrackingRange(12).trackingTickInterval(3)
+            .build("verden_world:passenger_carriage");
+    public static final EntityType<VerdenSailingBoatEntity> SAILING_BOAT_ENTITY = EntityType.Builder
+            .create(VerdenSailingBoatEntity::new, SpawnGroup.MISC)
+            .dimensions(1.8F, 1.0F).maxTrackingRange(16).trackingTickInterval(3)
+            .build("verden_world:sailing_boat");
+    public static final EntityType<VerdenMerchantShipEntity> MERCHANT_SHIP_ENTITY = EntityType.Builder
+            .create(VerdenMerchantShipEntity::new, SpawnGroup.MISC)
+            .dimensions(4.6F, 2.2F).maxTrackingRange(24).trackingTickInterval(3)
+            .build("verden_world:merchant_ship");
     public static final EntityType<VerdenMagicProjectileEntity> MAGIC_PROJECTILE = EntityType.Builder
             .create(VerdenMagicProjectileEntity::new, SpawnGroup.MISC)
             .dimensions(0.25F, 0.25F).maxTrackingRange(64).trackingTickInterval(1)
@@ -451,6 +466,9 @@ public class VerdenWorldMod implements ModInitializer {
         Registry.register(Registries.ITEM, id("konge_sealed_letter"), KONGE_SEALED_LETTER);
         Registry.register(Registries.ITEM, id("ferticilios_potion"), FERTICILIOS_POTION);
         Registry.register(Registries.ENTITY_TYPE, id("cargo_cart"), CARGO_CART_ENTITY);
+        Registry.register(Registries.ENTITY_TYPE, id("passenger_carriage"), PASSENGER_CARRIAGE_ENTITY);
+        Registry.register(Registries.ENTITY_TYPE, id("sailing_boat"), SAILING_BOAT_ENTITY);
+        Registry.register(Registries.ENTITY_TYPE, id("merchant_ship"), MERCHANT_SHIP_ENTITY);
         Registry.register(Registries.ENTITY_TYPE, id("resident"), RESIDENT);
         Registry.register(Registries.ENTITY_TYPE, id("magic_projectile"), MAGIC_PROJECTILE);
         Registry.register(Registries.ENTITY_TYPE, id("lycanthrope"), LYCANTHROPE);
