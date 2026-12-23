@@ -2,6 +2,12 @@ package io.github.lukvi.verdenworld.core;
 
 public final class MarketConsignmentPolicyChecks {
     public static void main(String[] args) {
+        require("flerin".equals(MarketConsignmentPolicy.normalizeRegion("  FLERIN  ")),
+                "regional keys are trimmed and case-normalized");
+        require(MarketConsignmentPolicy.normalizeRegion("  ") == null,
+                "blank regional keys are rejected");
+        require(MarketConsignmentPolicy.normalizeRegion(null) == null,
+                "null regional keys are rejected");
         require(MarketConsignmentPolicy.transferCount(12, 20, 100_000) == 8,
                 "one cycle is capped at eight units");
         require(MarketConsignmentPolicy.transferCount(3, 20, 100_000) == 3,
