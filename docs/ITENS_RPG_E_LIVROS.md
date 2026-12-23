@@ -85,3 +85,15 @@ Os danos e a cura acima são valores de conversão para Minecraft; não substitu
 - A validação e o consumo são feitos no servidor.
 - Ainda faltam a interface completa de gerenciamento dos quatro espaços, aprendizado com NPCs/Mestres, economia própria de Mønters, efeitos avançados, área/linha de visão, animações específicas, custos variáveis por categoria e sistema de progressão/recuperação mais elaborado.
 - Equipamentos continuam livres: nenhuma classe bloqueia o uso de armas, armaduras ou ferramentas.
+
+
+## Objetos nomeados incorporados ao inventário
+
+A primeira leva de objetos específicos dos livros foi registrada como conteúdo de inventário:
+
+- **Lumina:** espada associada a Trinity e à técnica Vindheed. No Minecraft, usa atributos-base de espada de diamante como adaptação de combate; não recebe automaticamente um ataque mágico ou a habilidade Vindheed.
+- **A Virtuosa:** espada rúnica de Hethephéres, com atributos-base de espada de ferro como adaptação. A Runa da Fúria não é concedida pelo simples ato de possuir/equipar a arma.
+- **Cilindro de pressão de Dan:** item representativo dos cilindros de vapor/gás pressurizado usados em seu equipamento mecânico.
+- **Dardo explosivo de Dan:** item representativo da munição disparada pelo mecanismo no punho esquerdo.
+
+Os quatro itens são registrados e aparecem no grupo criativo de Verden, mas **não possuem receita, não são entregues ao jogador no início e não são distribuídos aleatoriamente**. Isso evita transformar equipamento de personagens específicos em loot comum. Os modelos atuais reutilizam ícones vanilla como placeholders visuais; arte própria, efeitos especiais e obtenção narrativa ainda faltam.
