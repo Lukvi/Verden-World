@@ -40,7 +40,12 @@ public final class VerdenPanelScreen extends Screen {
     private int top;
 
     public VerdenPanelScreen(String data) {
+        this(data, 0);
+    }
+
+    public VerdenPanelScreen(String data, int initialTab) {
         super(Text.literal("Verden"));
+        if (initialTab >= 0 && initialTab < Tab.values().length) activeTab = Tab.values()[initialTab];
         String[] fields = data.split(";", -1);
         playerName = field(fields, 0, "Aventureiro");
         month = number(fields, 1, 1L);
@@ -60,6 +65,8 @@ public final class VerdenPanelScreen extends Screen {
         }
         completedRequests = (int) number(fields, 12, 0L);
     }
+
+    public int currentTabIndex() { return activeTab.ordinal(); }
 
     private static String field(String[] fields, int index, String fallback) {
         return index < fields.length && !fields[index].isBlank() ? fields[index] : fallback;
