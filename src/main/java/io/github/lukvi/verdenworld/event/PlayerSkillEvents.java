@@ -52,7 +52,9 @@ public final class PlayerSkillEvents {
                 award(serverWorld, serverPlayer, PlayerProgress.Skill.ANIMAL_CARE, 3);
             } else if (entity instanceof VillagerEntity villager) {
                 boolean firstMeeting = saved.interactWithVillager(player.getUuid(), villager.getUuid(),
-                        villager.getName().getString(), serverWorld.getTime() / 24000L);
+                        (villager.getCustomName() != null ? villager.getCustomName().getString()
+                                : "Morador (" + villager.getBlockX() + ", " + villager.getBlockZ() + ")"),
+                        serverWorld.getTime() / 24000L);
                 // O primeiro encontro concede XP; encontros em dias diferentes fortalecem o vínculo.
                 if (firstMeeting) award(serverWorld, serverPlayer, PlayerProgress.Skill.SOCIAL, 8);
             }
