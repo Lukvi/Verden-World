@@ -373,6 +373,89 @@ public final class AbilityService {
                 world.spawnParticles(ParticleTypes.HAPPY_VILLAGER, player.getX(), player.getBodyY(0.55), player.getZ(),
                         20, 0.5, 0.6, 0.5, 0.03);
             }
+            case "short_teleport" -> {
+                Vec3d direction = player.getRotationVec(1.0F).normalize();
+                Vec3d destination = player.getPos().add(direction.multiply(12.0));
+                Box destinationBox = player.getBoundingBox().offset(destination.subtract(player.getPos()));
+                if (!world.isSpaceEmpty(player, destinationBox)
+                        || !world.getBlockState(net.minecraft.util.math.BlockPos.ofFloored(destination)).isAir()) {
+                    player.sendMessage(Text.literal("O destino está bloqueado."), true);
+                    return false;
+                }
+                player.requestTeleport(destination.x, destination.y, destination.z);
+                world.spawnParticles(ParticleTypes.PORTAL, player.getX(), player.getBodyY(0.5), player.getZ(),
+                        28, 0.45, 0.7, 0.45, 0.15);
+                world.playSound(null, player.getX(), player.getY(), player.getZ(),
+                        SoundEvents.ENTITY_ENDERMAN_TELEPORT, SoundCategory.PLAYERS, 0.7F, 1.1F);
+            }
+            case "venom_strike" -> {
+                target = findTarget(player, 12.0);
+                if (target == null) {
+                    player.sendMessage(Text.literal("Não há alvo à sua frente."), true);
+                    return false;
+                }
+                target.damage(player.getDamageSources().magic(), rollDamage(world, 8));
+                target.addStatusEffect(new StatusEffectInstance(StatusEffects.POISON, 240, 0));
+                target.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 100, 1));
+                world.spawnParticles(ParticleTypes.SPORE_BLOSSOM_AIR, target.getX(), target.getBodyY(0.5),
+                        target.getZ(), 20, 0.35, 0.45, 0.35, 0.02);
+            }
+            case "stagger" -> {
+                target = findTarget(player, 14.0);
+                if (target == null) {
+                    player.sendMessage(Text.literal("Não há alvo à sua frente."), true);
+                    return false;
+                }
+                target.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 100, 4));
+                target.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, 100, 1));
+                target.addStatusEffect(new StatusEffectInstance(StatusEffects.BLINDNESS, 60, 0));
+                world.spawnParticles(ParticleTypes.SONIC_BOOM, target.getX(), target.getBodyY(0.55), target.getZ(),
+                        1, 0, 0, 0, 0);
+                world.playSound(null, target.getX(), target.getY(), target.getZ(),
+                        SoundEvents.ENTITY_WARDEN_SONIC_BOOM, SoundCategory.PLAYERS, 0.5F, 1.4F);
+            }
+            case "purify" -> {
+                player.removeStatusEffect(StatusEffects.POISON);
+                player.removeStatusEffect(StatusEffects.WITHER);
+                player.removeStatusEffect(StatusEffects.WEAKNESS);
+                player.removeStatusEffect(StatusEffects.SLOWNESS);
+                player.removeStatusEffect(StatusEffects.BLINDNESS);
+                player.heal(2.0F);
+                world.spawnParticles(ParticleTypes.HAPPY_VILLAGER, player.getX(), player.getBodyY(0.55),
+                        player.getZ(), 26, 0.6, 0.7, 0.6, 0.04);
+            }
+            case "mass_heal" -> {
+                int healed = 0;
+                for (ServerPlayerEntity ally : world.getPlayers()) {
+                    if (ally.isAlive() && ally.squaredDistanceTo(player) <= 144.0 && healed < 3) {
+                        ally.heal(4.0F);
+                        healed++;
+                        world.spawnParticles(ParticleTypes.HEART, ally.getX(), ally.getBodyY(0.7), ally.getZ(),
+                                10, 0.35, 0.5, 0.35, 0.02);
+                    }
+                }
+                world.spawnParticles(ParticleTypes.END_ROD, player.getX(), player.getBodyY(0.55), player.getZ(),
+                        32, 1.1, 0.8, 1.1, 0.03);
+            }
+            case "tracking_sense" -> {
+                int marked = 0;
+                for (LivingEntity entity : world.getEntitiesByClass(LivingEntity.class,
+                        player.getBoundingBox().expand(32.0), entity -> entity != player && entity.isAlive())) {
+                    entity.addStatusEffect(new StatusEffectInstance(StatusEffects.GLOWING, 400, 0, false, true));
+                    marked++;
+                }
+                player.addStatusEffect(new StatusEffectInstance(StatusEffects.NIGHT_VISION, 1200, 0, false, false));
+                player.sendMessage(Text.literal(marked + " presenças reveladas."), true);
+                world.spawnParticles(ParticleTypes.ENCHANT, player.getX(), player.getBodyY(0.55), player.getZ(),
+                        24, 0.6, 0.7, 0.6, 0.2);
+            }
+            case "quiet_movement" -> {
+                player.addStatusEffect(new StatusEffectInstance(StatusEffects.INVISIBILITY, 600, 0, false, false));
+                player.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, 1200, 0, false, true));
+                player.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOW_FALLING, 1200, 0, false, true));
+                world.spawnParticles(ParticleTypes.SMOKE, player.getX(), player.getBodyY(0.5), player.getZ(),
+                        14, 0.3, 0.5, 0.3, 0.01);
+            }
             default -> {
                 player.sendMessage(Text.literal("Essa habilidade ainda não recebeu uma adaptação jogável."), true);
                 return false;
@@ -530,6 +613,35 @@ public final class AbilityService {
                         case "Paladino|Paladino Divino|Modo Santo" -> { effect = "holy_mode"; aura = 24; cooldown = 12000; }
                         case "Paladino|Paladino Sombrio|Modo Brutal" -> { effect = "brutal_mode"; aura = 24; cooldown = 12000; }
                         case "Sacerdote|Sacerdote Purificante|Imunidade" -> { effect = "poison_guard"; aura = 16; cooldown = 2400; }
+                        case "Bruxo|Bruxo Controlador|Vórtice Sombrio",
+                             "Bruxo|Bruxo Ceifador|Névoa do Vazio",
+                             "Feiticeiro|Feiticeiro Rúnico|Runa do Teleporte",
+                             "Mago|Mago Arcano|Teleporte",
+                             "Mago|Mago Vulcânico|Teleporte",
+                             "Mago|Mago de Gelo|Teleporte",
+                             "Monge|Monge da Névoa|Passo da Névoa",
+                             "Sacerdote|Sacerdote Purificante|Mobilidade" -> { effect = "short_teleport"; aura = 20; cooldown = 1200; }
+                        case "Assassino|Assassino Venenoso|Veneno Mortal",
+                             "Assassino|Assassino Venenoso|Cheiro Imobilizador",
+                             "Pirata|Pirata Duelista|Rato de Navio" -> { effect = "venom_strike"; aura = 18; cooldown = 900; }
+                        case "Assassino|Assassino das Sombras|Sussurros de Matador",
+                             "Bardo|Bardo Banjista|Música Dançante",
+                             "Bardo|Bardo Tamborista|Ritmos de Ruína",
+                             "Bruxo|Bruxo Ceifador|Terror Psíquico",
+                             "Cartomante|Cartomante Baralhista|Carta do Medo",
+                             "Caçador|Caçador de Feras|Assobios Atordoantes",
+                             "Druida|Druida Pele de Árvore|Rugido Ensurdecedor" -> { effect = "stagger"; aura = 18; cooldown = 900; }
+                        case "Bardo|Bardo Tamborista|Ritmo Purificador",
+                             "Sacerdote|Sacerdote Purificante|Cura" -> { effect = "purify"; aura = 12; cooldown = 600; }
+                        case "Bardo|Bardo Tamborista|Cura Melódica",
+                             "Sacerdote|Sacerdote da Luz|Cura em Massa",
+                             "Monge|Monge da Névoa|Transe Curativo" -> { effect = "mass_heal"; aura = 20; cooldown = 2400; }
+                        case "Druida|Druida Verdeal|Enredamento",
+                             "Druida|Druida Pele de Árvore|Rugido Ensurdecedor" -> { effect = "nature_roots"; aura = 18; cooldown = 900; }
+                        case "Caçador|Caçador Rastreador|Rastreador Instintivo",
+                             "Druida|Druida Feral|Olfato Aguçado" -> { effect = "tracking_sense"; aura = 12; cooldown = 600; }
+                        case "Caçador|Caçador Rastreador|Passos Leves",
+                             "Assassino|Assassino Salafrário|Mãos Leves" -> { effect = "quiet_movement"; aura = 10; cooldown = 600; }
                         default -> { }
                     }
                     return new AbilityInfo(key, characterClass.name(), subclass.name(),
