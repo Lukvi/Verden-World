@@ -90,9 +90,63 @@ public final class WildlifePopulationService {
             if (world.spawnEntity(animal)) {
                 VerdenWorldMod.LOG.debug("Fauna ambiente criada: {} em ({}, {}, {})",
                         species, x, y, z);
+                spawnCompanion(world, terrain, player, species, x, z, column.mcBiome);
             }
             return;
         }
+    }
+
+    /**
+     * Adaptação de ambientação: algumas espécies sociáveis podem surgir em
+     * pequenos pares, em vez de sempre aparecerem como indivíduos isolados.
+     * O grupo é limitado a dois animais e respeita o mesmo bioma e o teto local.
+     */
+    private static void spawnCompanion(ServerWorld world, VerdenTerrain terrain,
+                                        ServerPlayerEntity player,
+                                        EntityType<? extends MobEntity> species,
+                                        int originX, int originZ, String originBiome) {
+        if (world.random.nextBoolean()) return;
+        if (species != EntityType.RABBIT && species != EntityType.GOAT
+                && species != EntityType.PIG && species != EntityType.CHICKEN
+                && species != EntityType.SHEEP) return;
+        if (countNearbyWildlife(world, player) >= MAX_WILDLIFE_NEAR_PLAYER) return;
+
+        int[][] groupOffsets = {{4, 2}, {-4, 2}, {2, -4}, {-3, -4},
+                {6, 0}, {0, 6}, {-6, 0}, {0, -6}};
+        int start = world.random.nextInt(groupOffsets.length);
+        for (int attempt = 0; attempt < groupOffsets.length; attempt++) {
+            int[] offset = groupOffsets[(start + attempt) % groupOffsets.length];
+            int x = originX + offset[0];
+            int z = originZ + offset[1];
+            if (!world.getChunkManager().isChunkLoaded(x >> 4, z >> 4)) continue;
+
+            Column column = terrain.sample(x, z);
+            if (!originBiome.equals(column.mcBiome) || !supportsSpecies(column.mcBiome, species)) continue;
+
+            int y = world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z);
+            BlockPos feet = new BlockPos(x, y, z);
+            BlockPos floor = feet.down();
+            if (!world.getBlockState(floor).isSolidBlock(world, floor)
+                    || !world.getFluidState(feet).isEmpty()) continue;
+
+            MobEntity companion = species.create(world);
+            if (companion == null) return;
+            companion.refreshPositionAndAngles(x + 0.5, y, z + 0.5,
+                    world.random.nextFloat() * 360.0F, 0.0F);
+            if (!world.isSpaceEmpty(companion)) continue;
+            if (world.spawnEntity(companion)) {
+                VerdenWorldMod.LOG.debug("Grupo de fauna ambiente: {} em ({}, {}, {})",
+                        species, x, y, z);
+            }
+            return;
+        }
+    }
+
+    private static boolean supportsSpecies(String biome, EntityType<? extends MobEntity> species) {
+        for (int variation = 0; variation < 4; variation++) {
+            if (species == speciesFor(biome, variation)) return true;
+        }
+        return false;
     }
 
     private static EntityType<? extends MobEntity> speciesFor(String biome, int variation) {
