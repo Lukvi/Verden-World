@@ -20,9 +20,29 @@ public final class PopulationDirectory {
     private static final PopulationDirectory EMPTY = new PopulationDirectory(Map.of());
 
     private final Map<String, InhabitantProfile> inhabitants;
+    private final Map<String, List<InhabitantProfile>> residentsByLocation;
+    private final Map<String, List<InhabitantProfile>> workersByLocation;
 
     private PopulationDirectory(Map<String, InhabitantProfile> inhabitants) {
         this.inhabitants = Collections.unmodifiableMap(new TreeMap<>(inhabitants));
+        this.residentsByLocation = indexBy(this.inhabitants.values(), true);
+        this.workersByLocation = indexBy(this.inhabitants.values(), false);
+    }
+
+    private static Map<String, List<InhabitantProfile>> indexBy(
+            Collection<InhabitantProfile> profiles,
+            boolean residence
+    ) {
+        Map<String, List<InhabitantProfile>> mutable = new TreeMap<>();
+        for (InhabitantProfile profile : profiles) {
+            String locationId = residence ? profile.homeLocationId() : profile.workLocationId();
+            if (locationId != null) {
+                mutable.computeIfAbsent(locationId, ignored -> new ArrayList<>()).add(profile);
+            }
+        }
+        Map<String, List<InhabitantProfile>> immutable = new TreeMap<>();
+        mutable.forEach((location, entries) -> immutable.put(location, List.copyOf(entries)));
+        return Collections.unmodifiableMap(immutable);
     }
 
     public static PopulationDirectory empty() {
@@ -86,20 +106,12 @@ public final class PopulationDirectory {
     /** Consulta perfis pela localidade residencial, sem carregar entidades. */
     public List<InhabitantProfile> residentsOf(String locationId) {
         Objects.requireNonNull(locationId, "locationId");
-        List<InhabitantProfile> residents = new ArrayList<>();
-        for (InhabitantProfile profile : inhabitants.values()) {
-            if (locationId.equals(profile.homeLocationId())) residents.add(profile);
-        }
-        return List.copyOf(residents);
+        return residentsByLocation.getOrDefault(locationId, List.of());
     }
 
     /** Consulta perfis pelo local de trabalho, sem inferir profissão. */
     public List<InhabitantProfile> workersAt(String locationId) {
         Objects.requireNonNull(locationId, "locationId");
-        List<InhabitantProfile> workers = new ArrayList<>();
-        for (InhabitantProfile profile : inhabitants.values()) {
-            if (locationId.equals(profile.workLocationId())) workers.add(profile);
-        }
-        return List.copyOf(workers);
+        return workersByLocation.getOrDefault(locationId, List.of());
     }
 }
