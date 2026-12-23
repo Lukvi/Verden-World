@@ -107,7 +107,8 @@ public final class AnotherFurnitureSeatCompat {
         resolveSeatApi();
         if (seat == null || seatEntityClass == null || !seatEntityClass.isInstance(seat)) return;
         resident.stopRiding();
-        if (!seat.hasPassengers() && !seat.isRemoved()) seat.discard();
+        // O próprio SeatEntity descarta-se no próximo tick e atualiza o sinal
+        // analógico do bloco. Não o remova aqui para não deixar comparadores presos.
     }
 
     private static void resolveSeatApi() {
