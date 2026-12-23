@@ -77,6 +77,8 @@ public final class MarketConsignmentService {
             List<MarketQuote> quotes = RegionalMarket.snapshot(region, day,
                     state.worldEvents().activeOn(day, region.toLowerCase(java.util.Locale.ROOT)));
             for (Product product : PRODUCTS) {
+                // Nunca retirar mercadoria física se a chave não puder ser persistida.
+                if (!MarketStockPolicy.isValidMarketKey(region, product.itemId(), day)) continue;
                 MarketQuote quote = quotes.stream()
                         .filter(candidate -> candidate.itemId().equals(product.itemId()))
                         .findFirst().orElse(null);
