@@ -76,3 +76,9 @@ Ainda por implementar:
 - balanceamento dos valores após testes prolongados no jogo.
 
 As recompensas são pequenas de propósito. O objetivo é reconhecer atividades que o jogador já gosta de fazer, sem transformar o cotidiano cozy numa rotina de grind.
+
+## Separação entre progressão cozy e RPG canônico
+
+As dez habilidades de atividade deste mod (agricultura, coleta, pesca, culinária, artesanato, mineração, silvicultura, cuidado animal, exploração e socialização) são uma camada própria de simulação cozy. Seus níveis e bônus de maestria (+1 XP por marco nos níveis 3, 6 e 9) **não são classes, subclasses nem regras importadas do RPG de mesa**.
+
+O sistema de personagem do RPG canônico é separado: raça, classe, subclasse, até três perícias e habilidades próprias da classe/subclasse. Seus dados estão em `data/verden_world/rpg/canon.json` e são consultados pela aba RPG. A integração de ficha, combate e poderes ainda será implementada respeitando esse catálogo.
