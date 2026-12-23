@@ -23,7 +23,7 @@ public final class GrimoireScreen extends Screen {
     private static List<String> equippedAbilities = List.of();
 
     public static void updateAbilityState(String data) {
-        String[] parts = data == null ? new String[0] : data.split("\\n", -1);
+        String[] parts = data == null ? new String[0] : data.split(";", 2);
         Set<String> learned = new HashSet<>();
         if (parts.length > 0 && !parts[0].isBlank())
             learned.addAll(List.of(parts[0].split(",")));
