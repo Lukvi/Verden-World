@@ -307,7 +307,13 @@ public final class PlayerProgressState extends PersistentState {
         return abilityCooldowns.getOrDefault(playerId, Map.of()).getOrDefault(abilityId, 0L) > worldTick;
     }
     public void setAbilityCooldown(UUID playerId, String abilityId, long untilTick) {
-        abilityCooldowns.computeIfAbsent(playerId, ignored -> new HashMap<>()).put(abilityId, untilTick);
+        Map<String, Long> cooldowns = abilityCooldowns.computeIfAbsent(playerId, ignored -> new HashMap<>());
+        if (cooldowns.size() > 256) {
+            long expiredBefore = untilTick - io.github.lukvi.verdenworld.core.VerdenCalendar.TICKS_PER_DAY;
+            cooldowns.entrySet().removeIf(entry -> entry.getKey().startsWith("animal-care:")
+                    && entry.getValue() <= expiredBefore);
+        }
+        cooldowns.put(abilityId, untilTick);
         markDirty();
     }
 
