@@ -227,10 +227,9 @@ public final class VerooghStructures {
             int sx = cx + i * 12;
             for (int dx = -5; dx <= 5; dx++) for (int dz = -4; dz <= 4; dz++) {
                 put(out, sx + dx, base + 1, cz + dz, "minecraft:oak_planks", minX, minZ, maxX, maxZ);
-                for (int y = 1; y <= 4; y++)
-                    put(out, sx + dx, base + y + 1, cz + dz,
-                            y == 4 ? (i % 2 == 0 ? "minecraft:purple_wool" : "minecraft:white_wool")
-                                    : "minecraft:air", minX, minZ, maxX, maxZ);
+                put(out, sx + dx, base + 5, cz + dz,
+                        i % 2 == 0 ? "minecraft:purple_wool" : "minecraft:white_wool",
+                        minX, minZ, maxX, maxZ);
             }
             for (int x : new int[]{sx - 5, sx + 5})
                 for (int z : new int[]{cz - 4, cz + 4})
