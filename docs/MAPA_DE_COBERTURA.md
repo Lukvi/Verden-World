@@ -62,11 +62,11 @@ Atualizado em 2026-12-23. Este documento mede a amplitude do mod, não a qualida
 
 ### 5. Exploração e viagens — parcial
 
-**Já existe:** Atlas, bússola que aponta para localidades mapeadas, viajantes ocasionais e pequenos acampamentos de estrada.
+**Já existe:** Atlas, bússola que aponta para localidades mapeadas, viajantes ocasionais, pequenos acampamentos de estrada e item de placa direcional fabricável/editável pelo editor nativo do Minecraft.
 
 **Falta:** estradas legíveis e conectadas, placas direcionais customizáveis, transporte funcional e viajantes/caravanas/navios que se desloquem fisicamente. A notícia em trânsito ainda é uma simulação temporal, não uma caravana visível.
 
-**Próxima entrega pequena:** criar um primeiro trecho de estrada de teste com sinalização funcional e bonita, sem declarar que o traçado é canônico.
+**Próxima entrega pequena:** definir um primeiro trecho de estrada de teste usando conexões cartográficas confirmadas ou aprovadas, então distribuir placas ao longo dele sem declarar rotas hipotéticas como cânone.
 
 ### 6. Acontecimentos e missões — parcial
 
