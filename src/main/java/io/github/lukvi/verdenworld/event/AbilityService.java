@@ -68,6 +68,10 @@ public final class AbilityService {
             player.sendMessage(Text.literal("Você já aprendeu essa habilidade."), true);
             return;
         }
+        if (ability.effect().equals("unimplemented")) {
+            player.sendMessage(Text.literal("Essa habilidade ainda está recebendo sua adaptação para Minecraft."), true);
+            return;
+        }
         var sheet = state.characterSheet(player.getUuid());
         if (!sheet.getString("class").equals(ability.characterClass())
                 || !sheet.getString("subclass").equals(ability.subclass())) {
