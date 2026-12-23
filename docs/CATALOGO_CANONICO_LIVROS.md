@@ -57,7 +57,7 @@ A existência de um personagem nos livros não define automaticamente onde ele d
 4. Equipamento de Dan com mecanismo de pressão e dardos como funcionalidades reais.
 5. Pó de fada integrado a fontes de iluminação e objetos do mundo.
 6. Definir, a partir das passagens completas, aparência/equipamento de Binky e a mecânica exata da coroa antes de lhes atribuir efeitos de sobrevivência.
-6. Cenários e estruturas que representem as cenas documentadas, sem transformar aparições mágicas ou estátuas em espécies de mob.
+7. Cenários e estruturas que representem as cenas documentadas, sem transformar aparições mágicas ou estátuas em espécies de mob.
 
 ## Regra de fidelidade
 
