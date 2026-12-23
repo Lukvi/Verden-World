@@ -83,8 +83,8 @@ public final class CargoCartModel {
         return TexturedModelData.of(data, 128, 64);
     }
 
-    private static void addWheel(ModelPartData root, String name, float x, float y, float z) {
-        root.addChild(name, ModelPartBuilder.create().uv(64, 0)
+    private static void addWheel(ModelPartData cart, String name, float x, float y, float z) {
+        cart.addChild(name, ModelPartBuilder.create().uv(64, 0)
                 .cuboid(-2.0F, -4.0F, -4.0F, 4.0F, 8.0F, 8.0F),
                 ModelTransform.pivot(x, y, z));
     }
