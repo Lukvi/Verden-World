@@ -32,6 +32,7 @@ public final class NoticeBoardStructures {
         if (column.sea || column.hasWater()) return;
         int base = column.surface + (("flerin".equals(id) || "porto_jord".equals(id)) ? 1 : 2);
         out.set(x, base, z, "verden_world:notice_board");
+        out.set(x + 2, base, z, "verden_world:wooden_crate");
         // Um ponto de luz discreto identifica o quadro à noite sem criar um marco monumental.
         out.set(x + 4, base, z - 1, "minecraft:spruce_fence");
         out.set(x + 4, base + 1, z - 1, "minecraft:spruce_fence");
