@@ -22,7 +22,7 @@ public final class SurfaceDetails {
         for (int gx = gx0; gx <= gx1; gx++) for (int gz = gz0; gz <= gz1; gz++) {
             long h = Trees.mix(gx, gz, 1901);
             if (((h >>> 20) & 0xFFFF) / 65536.0 > 0.18) continue;
-            int x = gx * cell + (int) ((h >>> 8) & 47), z = gz * cell + (int) ((h >>> 14) & 47);
+            int x = gx * cell + Math.floorMod((int) (h >>> 8), cell), z = gz * cell + Math.floorMod((int) (h >>> 14), cell);
             int baseRadius = 2 + (int) ((h >>> 32) & 3), height = 10 + (int) ((h >>> 40) & 15);
             if (x < minX - baseRadius || x > maxX + baseRadius || z < minZ - baseRadius || z > maxZ + baseRadius) continue;
             for (int dx = -baseRadius; dx <= baseRadius; dx++) for (int dz = -baseRadius; dz <= baseRadius; dz++) {
@@ -51,7 +51,7 @@ public final class SurfaceDetails {
         for (int gx = gx0; gx <= gx1; gx++) for (int gz = gz0; gz <= gz1; gz++) {
             long h = Trees.mix(gx, gz, 2701);
             if (((h >>> 20) & 0xFFFF) / 65536.0 > 0.20) continue;
-            int x = gx * cell + (int) ((h >>> 8) & 35), z = gz * cell + (int) ((h >>> 14) & 35);
+            int x = gx * cell + Math.floorMod((int) (h >>> 8), cell), z = gz * cell + Math.floorMod((int) (h >>> 14), cell);
             int baseRadius = 1 + (int) ((h >>> 32) & 2), height = 13 + (int) ((h >>> 40) & 23);
             if (x < minX - baseRadius || x > maxX + baseRadius || z < minZ - baseRadius || z > maxZ + baseRadius) continue;
             for (int dx = -baseRadius; dx <= baseRadius; dx++) for (int dz = -baseRadius; dz <= baseRadius; dz++) {
@@ -60,7 +60,7 @@ public final class SurfaceDetails {
                 t.sample(px, pz, c);
                 if (c.sea || c.hasWater() || c.flat > 0.15 || c.biomeClass != VerdenTerrain.ICE_SPIKES) continue;
                 for (int dy = 0; dy <= height; dy++) {
-                    int radius = Math.max(0, baseRadius - dy / Math.max(1, height / (baseRadius + 1)));
+                    int radius = (int) Math.ceil(baseRadius * (1.0 - dy / (double) height));
                     if (dx * dx + dz * dz > radius * radius) continue;
                     String block = dy == height ? "minecraft:snow_block"
                             : (dy % 7 == 0 ? "minecraft:blue_ice" : "minecraft:packed_ice");
