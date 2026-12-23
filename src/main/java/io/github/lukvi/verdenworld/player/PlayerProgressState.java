@@ -37,6 +37,7 @@ public final class PlayerProgressState extends PersistentState {
     private final Map<UUID, Long> lastAuraTick = new HashMap<>();
     private final Map<UUID, Set<String>> learnedAbilities = new HashMap<>();
     private final Map<UUID, Set<String>> pageLearnedAbilities = new HashMap<>();
+    private final Map<UUID, Set<String>> discoveredLore = new HashMap<>();
     private final Map<UUID, List<String>> equippedAbilities = new HashMap<>();
     private final Map<UUID, Map<String, Long>> abilityCooldowns = new HashMap<>();
     private boolean initialResidentsSpawned;
@@ -138,6 +139,15 @@ public final class PlayerProgressState extends PersistentState {
     }
     public Set<String> pageLearnedAbilities(UUID playerId) {
         return Set.copyOf(pageLearnedAbilities.getOrDefault(playerId, Set.of()));
+    }
+    /** Registra uma relíquia lida sem destruir o artefato. */
+    public boolean discoverLore(UUID playerId, String recordId) {
+        boolean added = discoveredLore.computeIfAbsent(playerId, ignored -> new HashSet<>()).add(recordId);
+        if (added) markDirty();
+        return added;
+    }
+    public Set<String> discoveredLore(UUID playerId) {
+        return Set.copyOf(discoveredLore.getOrDefault(playerId, Set.of()));
     }
     public boolean knowsAbility(UUID playerId, String abilityId) {
         return learnedAbilities.getOrDefault(playerId, Set.of()).contains(abilityId);
@@ -355,6 +365,16 @@ public final class PlayerProgressState extends PersistentState {
                 state.abilityCooldowns.put(id, cooldownMap);
             } catch (IllegalArgumentException ignored) { }
         }
+        NbtCompound savedLore = nbt.getCompound("discovered_lore");
+        for (String playerKey : savedLore.getKeys()) {
+            try {
+                UUID playerId = UUID.fromString(playerKey);
+                NbtCompound records = savedLore.getCompound(playerKey);
+                Set<String> found = new HashSet<>();
+                for (String recordId : records.getKeys()) if (records.getBoolean(recordId)) found.add(recordId);
+                state.discoveredLore.put(playerId, found);
+            } catch (IllegalArgumentException ignored) { }
+        }
         NbtCompound savedRequests = nbt.getCompound("completed_requests");
         for (String playerKey : savedRequests.getKeys()) {
             try {
@@ -450,6 +470,14 @@ public final class PlayerProgressState extends PersistentState {
             savedAbilities.put(id.toString(), data);
         }
         nbt.put("abilities", savedAbilities);
+
+        NbtCompound savedLore = new NbtCompound();
+        discoveredLore.forEach((playerId, records) -> {
+            NbtCompound found = new NbtCompound();
+            records.forEach(recordId -> found.putBoolean(recordId, true));
+            savedLore.put(playerId.toString(), found);
+        });
+        nbt.put("discovered_lore", savedLore);
 
         NbtCompound savedRequests = new NbtCompound();
         completedRequests.forEach((playerId, completed) -> {
