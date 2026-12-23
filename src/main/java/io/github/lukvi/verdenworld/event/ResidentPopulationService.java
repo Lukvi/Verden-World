@@ -98,7 +98,10 @@ public final class ResidentPopulationService {
 
             VerdenResidentEntity resident = VerdenWorldMod.RESIDENT.create(world);
             if (resident == null) return;
-            resident.assignProfile(ResidentProfile.LOCAL);
+            // Um figurante ocasional recebe o arquétipo de viajante; os demais
+            // continuam habitantes neutros, sem nome ou história predefinidos.
+            boolean traveler = Math.floorMod(location.id.hashCode() * 31 + residents.size() * 17, 6) == 0;
+            resident.assignProfile(traveler ? ResidentProfile.TRAVELER : ResidentProfile.LOCAL);
             resident.setCustomNameVisible(false);
             resident.refreshPositionAndAngles(x + 0.5, y, z + 0.5,
                     (float) Math.floorMod(location.id.hashCode() * 31 + residents.size() * 47, 360), 0.0F);
