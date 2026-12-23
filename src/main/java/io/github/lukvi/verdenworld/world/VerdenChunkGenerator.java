@@ -7,6 +7,7 @@ import io.github.lukvi.verdenworld.core.Column;
 import io.github.lukvi.verdenworld.core.Location;
 import io.github.lukvi.verdenworld.core.Trees;
 import io.github.lukvi.verdenworld.core.VerdenTerrain;
+import io.github.lukvi.verdenworld.core.WaterCover;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -94,6 +95,16 @@ public class VerdenChunkGenerator extends ChunkGenerator {
         io.github.lukvi.verdenworld.core.GroundCover.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), sampledColumns, (x, y, z, id) -> {
             pos.set(x, y, z);
             if (chunk.getBlockState(pos).isAir()) chunk.setBlockState(pos, state(id), false);
+        });
+        WaterCover.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), sampledColumns, (x, y, z, id) -> {
+            pos.set(x, y, z);
+            BlockState existing = chunk.getBlockState(pos);
+            if ("minecraft:lily_pad".equals(id)) {
+                if (existing.isAir() && chunk.getBlockState(pos.down()).isOf(Blocks.WATER))
+                    chunk.setBlockState(pos, state(id), false);
+            } else if (existing.isOf(Blocks.WATER)) {
+                chunk.setBlockState(pos, state(id), false);
+            }
         });
         // Arquitetura canônica de Flerin: renderizada por chunk, com coordenadas determinísticas.
         FlerinStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
