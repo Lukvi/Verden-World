@@ -345,8 +345,17 @@ public final class ResidentTransportService {
                 int step = (int) ((world.getTime() / 400L) % ROUTE.length);
                 BlockPos target = findSafeGround(world, originX + ROUTE[step][0],
                         originZ + ROUTE[step][1], 5);
-                if (target == null || horse.squaredDistanceTo(target.getX() + 0.5,
-                        target.getY(), target.getZ() + 0.5) <= 9.0) continue;
+                if (target == null) continue;
+                double distanceSquared = horse.squaredDistanceTo(target.getX() + 0.5,
+                        target.getY(), target.getZ() + 0.5);
+                if (distanceSquared <= 9.0) {
+                    Box stopArea = horse.getBoundingBox().expand(10.0, 6.0, 10.0);
+                    for (VerdenPassengerCarriageEntity carriage : world.getEntitiesByClass(
+                            VerdenPassengerCarriageEntity.class, stopArea, entity -> entity.isAlive())) {
+                        servicePassengerStop(world, carriage, false, step);
+                    }
+                    continue;
+                }
                 horse.getNavigation().startMovingTo(target.getX() + 0.5,
                         target.getY(), target.getZ() + 0.5, 0.78);
             }
@@ -378,11 +387,39 @@ public final class ResidentTransportService {
             double distance = Math.sqrt(dx * dx + dz * dz);
             if (distance < 2.5) {
                 boat.setVelocity(0.0, boat.getVelocity().y, 0.0);
+                servicePassengerStop(world, boat, true, step);
                 continue;
             }
             boat.setVelocity(dx / distance * 0.055, boat.getVelocity().y, dz / distance * 0.055);
             boat.setYaw((float) Math.toDegrees(Math.atan2(-dx, dz)));
         }
+    }
+
+    /**
+     * Faz embarque e desembarque em paradas locais. Em barcos, o primeiro passageiro
+     * é o capitão e permanece no comando; carruagens liberam todos os passageiros.
+     */
+    private static void servicePassengerStop(ServerWorld world, Entity vehicle,
+                                              boolean keepFirstPassenger, int stopIndex) {
+        String stopTag = "verden_stop_serviced_" + stopIndex;
+        if (vehicle.getCommandTags().contains(stopTag)) return;
+        for (String tag : new HashSet<>(vehicle.getCommandTags())) {
+            if (tag.startsWith("verden_stop_serviced_")) vehicle.removeCommandTag(tag);
+        }
+        vehicle.addCommandTag(stopTag);
+
+        List<Entity> passengers = List.copyOf(vehicle.getPassengerList());
+        int firstToLeave = keepFirstPassenger ? 1 : 0;
+        for (int i = passengers.size() - 1; i >= firstToLeave; i--) {
+            passengers.get(i).stopRiding();
+        }
+
+        Box boardingArea = vehicle.getBoundingBox().expand(12.0, 7.0, 12.0);
+        VerdenResidentEntity nextPassenger = world.getEntitiesByType(VerdenWorldMod.RESIDENT,
+                        boardingArea, resident -> resident.isAlive() && !resident.hasVehicle())
+                .stream().min(java.util.Comparator.comparingDouble(vehicle::squaredDistanceTo))
+                .orElse(null);
+        if (nextPassenger != null) nextPassenger.startRiding(vehicle, true);
     }
 
     private static int tagInt(Set<String> tags, String prefix, int fallback) {
