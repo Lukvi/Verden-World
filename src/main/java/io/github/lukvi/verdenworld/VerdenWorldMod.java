@@ -29,6 +29,8 @@ import io.github.lukvi.verdenworld.item.GrimoireItem;
 import io.github.lukvi.verdenworld.item.VerdenHealingPotionItem;
 import io.github.lukvi.verdenworld.item.FerticiliosPotionItem;
 import io.github.lukvi.verdenworld.item.BinkySummonItem;
+import io.github.lukvi.verdenworld.item.VerdenPressureCylinderItem;
+import io.github.lukvi.verdenworld.item.ExplosiveDartItem;
 import net.minecraft.item.SwordItem;
 import net.minecraft.item.ToolMaterials;
 import io.github.lukvi.verdenworld.entity.VerdenCargoCartEntity;
@@ -103,9 +105,9 @@ public class VerdenWorldMod implements ModInitializer {
             new Item.Settings().maxCount(1).attributeModifiers(
                     SwordItem.createAttributeModifiers(ToolMaterials.IRON, 3, -2.4f)));
     /** Representação portátil dos cilindros de vapor/gás pressurizado usados por Dan. */
-    public static final Item PRESSURE_CYLINDER = new Item(new Item.Settings().maxCount(16));
+    public static final Item PRESSURE_CYLINDER = new VerdenPressureCylinderItem(new Item.Settings().maxCount(16));
     /** Dardo explosivo associado ao mecanismo do punho esquerdo de Dan. */
-    public static final Item EXPLOSIVE_DART = new Item(new Item.Settings().maxCount(16));
+    public static final Item EXPLOSIVE_DART = new ExplosiveDartItem(new Item.Settings().maxCount(16));
     /** Poção vermelha de cura leve descrita no encontro inicial de Trinity e Dan. */
     public static final Item HEALING_POTION = new VerdenHealingPotionItem(new Item.Settings().maxCount(16));
     /** Poção Ferticilios citada nos livros; valores de cura são adaptação de gameplay. */
