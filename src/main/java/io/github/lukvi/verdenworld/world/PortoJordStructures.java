@@ -23,6 +23,30 @@ public final class PortoJordStructures {
         dock(t, loc.x, loc.z, minX, minZ, maxX, maxZ, out);
         yard(t, loc.x - 8, loc.z - 5, minX, minZ, maxX, maxZ, out);
         cargoHandling(t, loc.x + 92, loc.z + 4, minX, minZ, maxX, maxZ, out);
+        accessRoutes(t, loc.x, loc.z, minX, minZ, maxX, maxZ, out);
+    }
+
+    /** Rotas de serviço conectam quartel, pátio, depósitos e acesso ao cais. */
+    private static void accessRoutes(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
+        route(t,cx-40,cz-24,cx-8,cz-5,minX,minZ,maxX,maxZ,out);
+        route(t,cx-8,cz-5,cx+48,cz+34,minX,minZ,maxX,maxZ,out);
+        route(t,cx+48,cz+34,cx+92,cz+4,minX,minZ,maxX,maxZ,out);
+        route(t,cx-8,cz-5,cx,cz,minX,minZ,maxX,maxZ,out);
+    }
+
+    private static void route(VerdenTerrain t,int x0,int z0,int x1,int z1,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
+        int steps=Math.max(Math.abs(x1-x0),Math.abs(z1-z0));
+        double dx=x1-x0,dz=z1-z0,length=Math.max(1.0,Math.hypot(dx,dz));
+        for(int i=0;i<=steps;i++) {
+            double u=i/(double)Math.max(1,steps),drift=Math.sin(Math.PI*u)*3.0;
+            int x=(int)Math.round(x0+dx*u-(dz/length)*drift);
+            int z=(int)Math.round(z0+dz*u+(dx/length)*drift);
+            for(int w=-1;w<=1;w++) {
+                int px=(int)Math.round(x-(dz/length)*w),pz=(int)Math.round(z+(dx/length)*w);
+                Column col=t.sample(px,pz);
+                if(!col.sea&&!col.hasWater()) put(out,px,col.surface+1,pz,"minecraft:gravel",minX,minZ,maxX,maxZ);
+            }
+        }
     }
 
     private static void barracks(VerdenTerrain t, int cx, int cz, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
