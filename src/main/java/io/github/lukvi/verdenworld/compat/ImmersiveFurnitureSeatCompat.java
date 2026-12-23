@@ -16,9 +16,9 @@ import net.minecraft.world.BlockView;
 import org.joml.Vector3f;
 import org.joml.Vector3i;
 
+import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
-import java.lang.reflect.Constructor;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -54,23 +54,16 @@ public final class ImmersiveFurnitureSeatCompat {
     private static Method poseOffset;
     private static Method poseType;
     private static Method poseRotation;
-    private static Method vectorX;
-    private static Method vectorY;
-    private static Method vectorZ;
     private static Field furnitureSize;
     private static boolean unavailable;
 
     private ImmersiveFurnitureSeatCompat() { }
 
     public static boolean isSeated(VerdenResidentEntity resident) {
-        EntityCheck:
-        {
-            var vehicle = resident.getVehicle();
-            if (vehicle == null) return false;
-            resolveApi();
-            if (sittingEntityClass != null && sittingEntityClass.isInstance(vehicle)) return true;
-        }
-        return false;
+        var vehicle = resident.getVehicle();
+        if (vehicle == null) return false;
+        resolveApi();
+        return sittingEntityClass != null && sittingEntityClass.isInstance(vehicle);
     }
 
     public static boolean trySit(VerdenResidentEntity resident) {
@@ -190,9 +183,6 @@ public final class ImmersiveFurnitureSeatCompat {
             poseOffset = poseOffsetClass.getMethod("offset");
             poseType = poseOffsetClass.getMethod("pose");
             poseRotation = poseOffsetClass.getMethod("rotation");
-            vectorX = Vector3f.class.getMethod("x");
-            vectorY = Vector3f.class.getMethod("y");
-            vectorZ = Vector3f.class.getMethod("z");
             getOffsetX = offsetHolderClass.getMethod("getSubOffsetX");
             getOffsetY = offsetHolderClass.getMethod("getSubOffsetY");
             getOffsetZ = offsetHolderClass.getMethod("getSubOffsetZ");
