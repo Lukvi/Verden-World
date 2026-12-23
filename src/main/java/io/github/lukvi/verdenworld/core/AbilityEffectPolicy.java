@@ -13,4 +13,9 @@ public final class AbilityEffectPolicy {
     public static boolean canApplyAllyHealing(boolean allied, float currentHealth, float maxHealth) {
         return allied && canApplyHealing(currentHealth, maxHealth);
     }
+    /** Separa seleção de alvos hostis da seleção de aliados para suporte. */
+    public static boolean canSelectTarget(boolean allied, boolean alliesOnly) {
+        return allied == alliesOnly;
+    }
+
 }
