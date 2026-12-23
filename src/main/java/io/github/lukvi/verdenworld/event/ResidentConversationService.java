@@ -16,13 +16,17 @@ public final class ResidentConversationService {
     public static void begin(ServerPlayerEntity player, VerdenResidentEntity resident) {
         ResidentProfile profile = resident.getResidentProfile();
         PlayerProgressState state = PlayerProgressState.get(player.getServerWorld());
+        long day = VerdenCalendar.atWorldTicks(player.getServerWorld().getTime()).dayOfWorld();
+
+        // A interação social precisa ser registrada antes de consultar o vínculo.
+        // O estado limita o ganho de afinidade a uma interação por morador, por dia.
+        state.interactWithVillager(player.getUuid(), resident.getUuid(), profile.displayName(), day);
         PlayerProgressState.VillagerBond bond = state.villagerBond(player.getUuid(), resident.getUuid());
         int affinity = bond == null ? 0 : bond.affinity();
         String line = affinity >= 3 ? profile.familiarGreeting() : profile.firstGreeting();
         player.sendMessage(Text.literal(profile.displayName() + ": " + line), false);
 
         Location nearest = VerdenWorldMod.terrain().nearestLocation(player.getBlockX(), player.getBlockZ());
-        long day = VerdenCalendar.atWorldTicks(player.getServerWorld().getTime()).dayOfWorld();
         var regionalNews = state.regionalNews(nearest.region, day, 1);
         if (!regionalNews.isEmpty()) {
             PlayerProgressState.RegionalNews news = regionalNews.get(0);
