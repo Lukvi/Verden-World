@@ -53,6 +53,14 @@ public final class CanonStructureChecks {
                 "Jord precisa das forjas");
         check(jord.getOrDefault("minecraft:gray_banner", 0) > 0,
                 "Jord precisa dos estandartes da capital");
+        check(jord.getOrDefault("minecraft:barrel", 0) > 0,
+                "O mercado e o quartel de Jord precisam de armazenamento funcional");
+        check(jord.getOrDefault("minecraft:smoker", 0) > 0,
+                "Uma banca de Jord precisa de equipamento para preparo de alimentos");
+        check(jord.getOrDefault("minecraft:cartography_table", 0) > 0,
+                "O mercado de Jord precisa de uma banca de cartografia");
+        check(jord.getOrDefault("minecraft:fletching_table", 0) > 0,
+                "O mercado de Jord precisa de uma banca de artigos de arqueiro");
 
         Map<String, Integer> montainezz = new HashMap<>();
         Location mountainCity = terrain.byId.get("montainezz");
