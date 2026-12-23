@@ -48,10 +48,34 @@ public final class PlayerProgressState extends PersistentState {
     private final List<WorldNewsDelivery> worldNews = new ArrayList<>();
     private final Map<String, Integer> marketStocks = new HashMap<>();
     private boolean initialResidentsSpawned;
+    private long lastAutomaticEventDay;
 
     public static PlayerProgressState get(ServerWorld world) {
         ServerWorld overworld = world.getServer().getOverworld();
         return overworld.getPersistentStateManager().getOrCreate(TYPE, SAVE_ID);
+    }
+
+    /** Marca um dia uma única vez para impedir eventos automáticos duplicados após reload. */
+    public boolean markAutomaticEventDay(long day) {
+        if (day < 1 || day <= lastAutomaticEventDay) return false;
+        lastAutomaticEventDay = day;
+        markDirty();
+        return true;
+    }
+
+    /** Mantém apenas uma janela recente de notícias e acontecimentos concluídos. */
+    public void pruneExpiredWorldEvents(long currentDay) {
+        long cutoff = Math.max(1L, currentDay - 28L);
+        Set<String> removed = new HashSet<>();
+        worldEvents.removeIf(event -> {
+            boolean expired = event.endDayExclusive() <= cutoff;
+            if (expired) removed.add(event.id());
+            return expired;
+        });
+        if (!removed.isEmpty()) {
+            worldNews.removeIf(delivery -> removed.contains(delivery.eventId()));
+            markDirty();
+        }
     }
 
     public boolean initialResidentsSpawned() {
@@ -363,6 +387,7 @@ public final class PlayerProgressState extends PersistentState {
     private static PlayerProgressState fromNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
         PlayerProgressState state = new PlayerProgressState();
         state.initialResidentsSpawned = nbt.getBoolean("initial_residents_spawned");
+        state.lastAutomaticEventDay = Math.max(0L, nbt.getLong("last_automatic_event_day"));
         NbtList savedWorldEvents = nbt.getList("world_events", 10);
         for (int i = 0; i < savedWorldEvents.size() && state.worldEvents.size() < 256; i++) {
             NbtCompound savedEvent = savedWorldEvents.getCompound(i);
@@ -540,6 +565,7 @@ public final class PlayerProgressState extends PersistentState {
     @Override
     public NbtCompound writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
         nbt.putBoolean("initial_residents_spawned", initialResidentsSpawned);
+        nbt.putLong("last_automatic_event_day", lastAutomaticEventDay);
         NbtList savedWorldEvents = new NbtList();
         for (WorldEvent event : worldEvents) {
             NbtCompound savedEvent = new NbtCompound();
