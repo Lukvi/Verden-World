@@ -31,11 +31,28 @@ public final class GeerdStructures {
     }
 
     private static void road(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
-        path(t,cx-HALF,cz,cx+HALF,cz,"minecraft:stone_bricks",minX,minZ,maxX,maxZ,out);
-        path(t,cx,cz-HALF,cx,cz+HALF,"minecraft:stone_bricks",minX,minZ,maxX,maxZ,out);
-        path(t,cx-170,cz-125,cx+145,cz+145,"minecraft:gravel",minX,minZ,maxX,maxZ,out);
-        path(t,cx-195,cz+120,cx+180,cz-150,"minecraft:gravel",minX,minZ,maxX,maxZ,out);
-        path(t,cx-100,cz-185,cx+175,cz+95,"minecraft:gravel",minX,minZ,maxX,maxZ,out);
+        // Duas vias curvas e conectadas substituem o antigo desenho em estrela,
+        // que atravessava a vila em cinco linhas retas e deixava grandes vazios.
+        curvedRoad(t,cx-HALF+30,cz+8,cx+HALF-30,cz+8,true,15,
+                "minecraft:stone_bricks",minX,minZ,maxX,maxZ,out);
+        curvedRoad(t,cx-10,cz-HALF+30,cx-10,cz+HALF-30,false,13,
+                "minecraft:stone_bricks",minX,minZ,maxX,maxZ,out);
+    }
+
+    private static void curvedRoad(VerdenTerrain t,int x0,int z0,int x1,int z1,boolean horizontal,
+                                   double bend,String block,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
+        int steps=Math.max(Math.abs(x1-x0),Math.abs(z1-z0));
+        for(int i=0;i<=steps;i++) {
+            double u=i/(double)Math.max(1,steps);
+            double curve=Math.sin(u*Math.PI*2.0)*bend+Math.sin(u*Math.PI*4.0)*bend*0.18;
+            int x=(int)Math.round(x0+(x1-x0)*u+(horizontal?0:curve));
+            int z=(int)Math.round(z0+(z1-z0)*u+(horizontal?curve:0));
+            for(int w=-1;w<=1;w++) {
+                int px=x+(horizontal?0:w),pz=z+(horizontal?w:0);
+                Column c=t.sample(px,pz);
+                if(!c.sea&&!c.hasWater()) put(out,px,c.surface+1,pz,block,minX,minZ,maxX,maxZ);
+            }
+        }
     }
 
     /** Praça central pavimentada e irregular, ponto de encontro do comércio. */
