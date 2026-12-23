@@ -5,8 +5,7 @@ import net.minecraft.util.Identifier;
 
 /**
  * Habitantes iniciais originais de gameplay (não personagens canônicos dos livros).
- * Os campos são dados de jogo, separados da entidade
- * e da renderização para permitir diálogos, preferências e rotinas sem refazer NPCs.
+ * Os campos são dados de jogo, separados da entidade e da renderização.
  */
 public record ResidentProfile(
         String id,
@@ -41,11 +40,32 @@ public record ResidentProfile(
             "Ah, é você. Estava terminando um trabalho. É bom ter alguém conhecido por perto."
     );
 
-    /** Perfil neutro para figurantes gerados nas localidades; não define nome, origem ou história canônica. */
-    public static final ResidentProfile LOCAL = new ResidentProfile(
-            "local", "Habitante local", VerdenWorldMod.id("textures/entity/residents/local.png"),
-            "Sem ocupação definida", "Personalidade variável", "Assuntos cotidianos da região",
-            "Conversa de forma breve e cordial, sem afirmar fatos específicos sobre o cânone.",
+    // Arquétipos de conversa para figurantes. Não criam nome, profissão, origem ou
+    // história; só evitam que todos os moradores genéricos respondam da mesma forma.
+    public static final ResidentProfile LOCAL_WARM = local(
+            "local_warm", "Acolhedor", "Gosta de conversas cordiais e breves.",
+            "Olá! Espero que esteja encontrando tudo de que precisa por aqui.",
+            "Que bom encontrar você outra vez. Como tem passado?"
+    );
+    public static final ResidentProfile LOCAL_BRIEF = local(
+            "local_brief", "Discreto", "É educado, mas prefere conversas curtas.",
+            "Olá. Está tudo bem por aí?",
+            "Olá novamente. Espero que sua viagem esteja correndo bem."
+    );
+    public static final ResidentProfile LOCAL_CURIOUS = local(
+            "local_curious", "Curioso", "Faz perguntas simples e demonstra interesse pelo viajante.",
+            "Oi! Você veio de longe ou está conhecendo a região?",
+            "Você voltou! Descobriu alguma coisa interessante desde nossa última conversa?"
+    );
+    public static final ResidentProfile LOCAL_CAUTIOUS = local(
+            "local_cautious", "Cauteloso", "Mantém certa reserva sem ser hostil.",
+            "Saudações. Não nos conhecemos, certo? Espero que esteja tudo tranquilo.",
+            "Já nos encontramos antes. Está tudo em ordem com você?"
+    );
+
+    /** Perfil neutro legado, mantido para compatibilidade com entidades já salvas. */
+    public static final ResidentProfile LOCAL = local(
+            "local", "Habitante local", "Conversa de forma breve e cordial.",
             "Olá. É bom ver gente nova por aqui.",
             "Olá novamente. Espero que esteja aproveitando a região."
     );
@@ -60,10 +80,32 @@ public record ResidentProfile(
     );
 
     private static final ResidentProfile[] STARTING_RESIDENTS = {AMALIA, TOMAS, IVO};
+    private static final ResidentProfile[] AMBIENT_LOCALS = {
+            LOCAL_WARM, LOCAL_BRIEF, LOCAL_CURIOUS, LOCAL_CAUTIOUS
+    };
+
+    private static ResidentProfile local(String id, String temperament, String style,
+                                         String first, String familiar) {
+        return new ResidentProfile(id, "Habitante local",
+                VerdenWorldMod.id("textures/entity/residents/local.png"),
+                "Sem ocupação definida", temperament, "Assuntos cotidianos da região",
+                style, first, familiar);
+    }
+
+    /** Escolha estável por localidade/ordem de surgimento, sem aleatoriedade a cada tick. */
+    public static ResidentProfile ambientLocal(String settlementId, int residentIndex) {
+        int hash = settlementId == null ? 0 : settlementId.hashCode();
+        return AMBIENT_LOCALS[Math.floorMod(hash + residentIndex * 13, AMBIENT_LOCALS.length)];
+    }
 
     public static ResidentProfile byId(String id) {
+        if (id == null) return LOCAL;
         if (TRAVELER.id().equals(id)) return TRAVELER;
-        if (LOCAL.id().equals(id) || (id != null && id.startsWith("local_"))) return LOCAL;
+        if (LOCAL.id().equals(id)) return LOCAL;
+        for (ResidentProfile profile : AMBIENT_LOCALS) {
+            if (profile.id().equals(id)) return profile;
+        }
+        if (id.startsWith("local_")) return LOCAL;
         for (ResidentProfile profile : STARTING_RESIDENTS) {
             if (profile.id().equals(id)) return profile;
         }
