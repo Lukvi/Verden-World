@@ -40,10 +40,14 @@ public final class LocationDiscoveryChecks {
                 "IDs inválidos são rejeitados");
 
         LocationDiscoveryProgress empty = LocationDiscoveryProgress.empty();
-        LocationDiscoveryProgress first = empty.discovering("flerin");
+        LocationDiscoveryProgress first = empty.discovering("flerin", 12L);
         check(first != empty && first.discoveredCount() == 1,
                 "primeira descoberta cria progresso");
         check(first.hasDiscovered("flerin"), "localidade fica registrada");
+        check(first.firstDiscoveredDay("flerin") == 12L, "primeira data de visita fica registrada");
+        check(first.discovering("flerin", 30L) == first
+                        && first.firstDiscoveredDay("flerin") == 12L,
+                "revisitas não sobrescrevem a primeira data");
         check(first.discovering("flerin") == first, "revisitas não criam duplicatas");
         check(first.discovering("../flerin") == first, "ID inválido não altera o progresso");
         check(!first.hasDiscovered(null), "consulta com ID ausente é segura");
@@ -52,6 +56,18 @@ public final class LocationDiscoveryChecks {
         check(restored.discoveredCount() == 2
                         && restored.hasDiscovered("flerin") && restored.hasDiscovered("jord"),
                 "restauração remove IDs inválidos e duplicados");
+        LocationDiscoveryProgress dated = LocationDiscoveryProgress.fromLocationRecords(
+                new String[]{"jord", "flerin", "templo"}, new long[]{18L, 12L, 0L});
+        check(dated.firstDiscoveredDay("flerin") == 12L
+                        && dated.firstDiscoveredDay("jord") == 18L
+                        && dated.firstDiscoveredDay("templo") == 0L,
+                "restauração preserva datas e compatibilidade com registros sem data");
+        check(java.util.Arrays.equals(dated.recentlyDiscovered(2), new String[]{"jord", "flerin"}),
+                "diário ordena descobertas recentes primeiro");
+        check(dated.recentlyDiscovered(0).length == 0,
+                "consulta sem limite não devolve entradas");
+        check(dated.firstDiscoveredDay("ausente") == 0L,
+                "localidade não descoberta não possui data");
         check(LocationDiscoveryProgress.fromLocationIds(null) == empty,
                 "dados ausentes restauram estado vazio");
         check(LocationDiscoveryProgress.fromLocationIds(new String[]{null, "flerin"}).hasDiscovered("flerin"),
