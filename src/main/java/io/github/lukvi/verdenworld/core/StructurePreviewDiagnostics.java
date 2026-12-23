@@ -34,7 +34,7 @@ import java.util.Set;
 public final class StructurePreviewDiagnostics {
     private StructurePreviewDiagnostics() { }
 
-    private record Cell(int y, String block) { }
+    private record Cell(int y, String block, int category) { }
     private record Preview(String id, String name, int radiusX, int radiusZ) { }
 
     public static void main(String[] args) throws Exception {
@@ -84,33 +84,40 @@ public final class StructurePreviewDiagnostics {
         int minX = location.x - preview.radiusX, maxX = location.x + preview.radiusX;
         int minZ = location.z - preview.radiusZ, maxZ = location.z + preview.radiusZ;
         Map<Long, Cell> cells = new HashMap<>(32_768);
-        Trees.Sink sink = (x, y, z, block) -> {
-            long key = key(x, z);
-            Cell old = cells.get(key);
-            if (old == null || y >= old.y) cells.put(key, new Cell(y, block));
-        };
+        Trees.Sink structureSink = sink(cells, 3);
+        Trees.Sink decorationSink = sink(cells, 1);
+        Trees.Sink roadSink = sink(cells, 2);
         switch (preview.id) {
-            case "flerin" -> FlerinStructures.render(terrain, minX, minZ, maxX, maxZ, sink);
-            case "veroogh" -> VerooghStructures.render(terrain, minX, minZ, maxX, maxZ, sink);
-            case "jord" -> JordStructures.render(terrain, minX, minZ, maxX, maxZ, sink);
-            case "nagdaar" -> NagdaarStructures.render(terrain, minX, minZ, maxX, maxZ, sink);
-            case "montainezz" -> MontainezzStructures.render(terrain, minX, minZ, maxX, maxZ, sink);
-            case "geerd" -> GeerdStructures.render(terrain, minX, minZ, maxX, maxZ, sink);
-            case "hyjnottir" -> HyjnottirStructures.render(terrain, minX, minZ, maxX, maxZ, sink);
-            case "hejury" -> HejuryStructures.render(terrain, minX, minZ, maxX, maxZ, sink);
-            case "okse" -> OkseStructures.render(terrain, minX, minZ, maxX, maxZ, sink);
-            case "verfaeg" -> VerfaegStructures.render(terrain, minX, minZ, maxX, maxZ, sink);
-            case "rodi" -> RodiStructures.render(terrain, minX, minZ, maxX, maxZ, sink);
-            case "hjam" -> HjamStructures.render(terrain, minX, minZ, maxX, maxZ, sink);
-            case "porto_jord" -> PortoJordStructures.render(terrain, minX, minZ, maxX, maxZ, sink);
-            case "villaes" -> VillaesStructures.render(terrain, minX, minZ, maxX, maxZ, sink);
+            case "flerin" -> FlerinStructures.render(terrain, minX, minZ, maxX, maxZ, structureSink);
+            case "veroogh" -> VerooghStructures.render(terrain, minX, minZ, maxX, maxZ, structureSink);
+            case "jord" -> JordStructures.render(terrain, minX, minZ, maxX, maxZ, structureSink);
+            case "nagdaar" -> NagdaarStructures.render(terrain, minX, minZ, maxX, maxZ, structureSink);
+            case "montainezz" -> MontainezzStructures.render(terrain, minX, minZ, maxX, maxZ, structureSink);
+            case "geerd" -> GeerdStructures.render(terrain, minX, minZ, maxX, maxZ, structureSink);
+            case "hyjnottir" -> HyjnottirStructures.render(terrain, minX, minZ, maxX, maxZ, structureSink);
+            case "hejury" -> HejuryStructures.render(terrain, minX, minZ, maxX, maxZ, structureSink);
+            case "okse" -> OkseStructures.render(terrain, minX, minZ, maxX, maxZ, structureSink);
+            case "verfaeg" -> VerfaegStructures.render(terrain, minX, minZ, maxX, maxZ, structureSink);
+            case "rodi" -> RodiStructures.render(terrain, minX, minZ, maxX, maxZ, structureSink);
+            case "hjam" -> HjamStructures.render(terrain, minX, minZ, maxX, maxZ, structureSink);
+            case "porto_jord" -> PortoJordStructures.render(terrain, minX, minZ, maxX, maxZ, structureSink);
+            case "villaes" -> VillaesStructures.render(terrain, minX, minZ, maxX, maxZ, structureSink);
             default -> { }
         }
-        io.github.lukvi.verdenworld.core.SettlementDressing.render(terrain, minX, minZ, maxX, maxZ, sink);
-        io.github.lukvi.verdenworld.core.SettlementPocketParks.render(terrain, minX, minZ, maxX, maxZ, sink);
-        SettlementRoadStructures.render(terrain, minX, minZ, maxX, maxZ, sink);
-        RegionalRoadStructures.render(terrain, minX, minZ, maxX, maxZ, sink);
+        io.github.lukvi.verdenworld.core.SettlementDressing.render(terrain, minX, minZ, maxX, maxZ, decorationSink);
+        io.github.lukvi.verdenworld.core.SettlementPocketParks.render(terrain, minX, minZ, maxX, maxZ, decorationSink);
+        SettlementRoadStructures.render(terrain, minX, minZ, maxX, maxZ, roadSink);
+        RegionalRoadStructures.render(terrain, minX, minZ, maxX, maxZ, roadSink);
         return cells;
+    }
+
+    private static Trees.Sink sink(Map<Long, Cell> cells, int category) {
+        return (x, y, z, block) -> {
+            long key = key(x, z);
+            Cell old = cells.get(key);
+            if (old == null || y > old.y || (y == old.y && category >= old.category))
+                cells.put(key, new Cell(y, block, category));
+        };
     }
 
     private record Stats(int occupied, int buildings, int roads, int parks, int roadComponents, String quadrants) { }
@@ -136,11 +143,12 @@ public final class StructurePreviewDiagnostics {
             int px = Math.floorDiv(x - (location.x - preview.radiusX), scale);
             int pz = Math.floorDiv(z - (location.z - preview.radiusZ), scale);
             if (px < 0 || px >= width || pz < 0 || pz >= height) continue;
-            String block = entry.getValue().block;
-            int level, color;
-            if (isRoad(block)) { level = 2; color = rgb("#d2b77b"); roads++; roadGrid[px][pz] = true; }
-            else if (isPark(block)) { level = 1; color = rgb("#75a66a"); parks++; }
-            else { level = 3; color = rgb(buildingColor(block)); buildings++; }
+            Cell cell = entry.getValue();
+            int level = cell.category;
+            int color;
+            if (level == 2) { color = rgb("#d2b77b"); roads++; roadGrid[px][pz] = true; }
+            else if (level == 1) { color = rgb("#75a66a"); parks++; }
+            else { color = rgb(buildingColor(cell.block)); buildings++; }
             if (level >= priority[px][pz]) {
                 priority[px][pz] = level;
                 pixelColors[px][pz] = color;
@@ -179,13 +187,6 @@ public final class StructurePreviewDiagnostics {
             }
         }
         return count;
-    }
-
-    private static boolean isRoad(String id) {
-        return id.contains("dirt_path") || id.contains("coarse_dirt") || id.contains("gravel")
-                || id.contains("cobblestone") || id.contains("smooth_quartz") || id.contains("polished_diorite")
-                || id.contains("sandstone") || id.contains("polished_blackstone") || id.contains("deepslate_bricks")
-                || id.equals("minecraft:sand") || id.equals("minecraft:oak_planks");
     }
 
     private static boolean isPark(String id) {
