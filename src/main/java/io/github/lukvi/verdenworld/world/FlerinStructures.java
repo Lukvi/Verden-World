@@ -664,13 +664,6 @@ public final class FlerinStructures {
             put(out, x, base + 9, cz + hz, "minecraft:cut_sandstone", minX, minZ, maxX, maxZ);
             put(out, x, base + 10, cz + hz, "minecraft:chiseled_sandstone", minX, minZ, maxX, maxZ);
         }
-        for (int step = 0; step < 5; step++) {
-            int z = cz + 23 + step;
-            int y = base + 5 - step;
-            for (int x = cx - 5 - step; x <= cx + 5 + step; x++)
-                put(out, x, y, z, "minecraft:sandstone_stairs", minX, minZ, maxX, maxZ);
-        }
-
         // Colunata interior que conduz o olhar até o santuário.
         for (int x : new int[]{cx - 15, cx + 15})
             for (int z : new int[]{cz - 9, cz, cz + 8})
@@ -690,7 +683,8 @@ public final class FlerinStructures {
         for (int x = Math.max(minX, cx - hx); x <= Math.min(maxX, cx + hx); x++)
             for (int z = Math.max(minZ, cz - hz); z <= Math.min(maxZ, cz + hz); z++) {
                 boolean rim = Math.abs(x - cx) >= hx - 1 || Math.abs(z - cz) >= hz - 1;
-                if (rim || Math.floorMod(x + z, 4) == 0)
+                boolean towerFootprint = Math.abs(x - (cx + 17)) <= 4 && Math.abs(z - (cz - 13)) <= 4;
+                if (!towerFootprint)
                     put(out, x, base + 11, z, rim ? "minecraft:cut_sandstone" : "minecraft:smooth_sandstone",
                             minX, minZ, maxX, maxZ);
             }
