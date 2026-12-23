@@ -138,10 +138,10 @@ public class VerdenWorldMod implements ModInitializer {
         Registry.register(Registries.ENTITY_TYPE, id("lycanthrope"), LYCANTHROPE);
         FabricDefaultAttributeRegistry.register(RESIDENT, MobEntity.createMobAttributes());
         FabricDefaultAttributeRegistry.register(LYCANTHROPE, MobEntity.createMobAttributes()
-                .add(EntityAttributes.MAX_HEALTH, 34.0)
-                .add(EntityAttributes.MOVEMENT_SPEED, 0.36)
-                .add(EntityAttributes.ATTACK_DAMAGE, 7.0)
-                .add(EntityAttributes.FOLLOW_RANGE, 28.0));
+                .add(EntityAttributes.GENERIC_MAX_HEALTH, 34.0)
+                .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.36)
+                .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 7.0)
+                .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 28.0));
         PayloadTypeRegistry.playS2C().register(VerdenPanelPayload.ID, VerdenPanelPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(VerdenCharacterSheetPayload.ID, VerdenCharacterSheetPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(VerdenAuraPayload.ID, VerdenAuraPayload.CODEC);
