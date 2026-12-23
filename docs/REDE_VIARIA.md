@@ -30,6 +30,10 @@ Criar ligações legíveis entre as localidades já presentes no mapa, dando con
 | Centro-Norte | Veroogh — Suttbahr | Regional |
 | Centro-Leste | Suttbahr — Flerin | Regional |
 
+## Pontos de descanso
+
+Nas quatro estradas principais, o gerador tenta posicionar dois pequenos abrigos em clareiras de terreno estável, afastados da faixa de circulação. Cada abrigo tem piso de terra batida, cobertura aberta de madeira, bancos, barril e iluminação. O abrigo só é criado quando o local não está em água e a variação de altura é pequena. São estruturas de gameplay, não hospedarias ou construções canônicas.
+
 ## Regras de construção
 
 1. O traçado usa curvas suaves entre coordenadas já existentes; não cria localidades nem altera suas posições.
@@ -39,7 +43,7 @@ Criar ligações legíveis entre as localidades já presentes no mapa, dando con
 5. A amostragem do traçado é mais densa para reduzir falhas entre blocos e manter a faixa contínua.
 6. A largura varia conforme a hierarquia; as rotas principais são mais largas que os ramais.
 7. A geração é determinística e limitada ao chunk atual, sem exigir que a rota inteira seja construída de uma vez.
-8. As prévias arquitetônicas agora incluem as estradas, a Interseção dos Rios, Muzaloth e o entorno do Templo Casthiel.
+8. As prévias arquitetônicas agora incluem as estradas, abrigos, a Interseção dos Rios, Muzaloth e o entorno do Templo Casthiel.
 9. A rede deve ser revisada visualmente no jogo: a compilação verifica o código, mas não comprova que cada curva evita todos os acidentes geográficos.
 
 ## Próximas melhorias possíveis
