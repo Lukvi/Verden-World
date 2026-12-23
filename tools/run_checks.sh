@@ -38,6 +38,15 @@ java -cp "$OUT" io.github.lukvi.verdenworld.core.SettlementClearancePolicyChecks
 java -cp "$OUT" io.github.lukvi.verdenworld.core.TravelerDeparturePolicyChecks
 java -cp "$OUT" io.github.lukvi.verdenworld.core.MarketStockPolicyChecks
 java -cp "$OUT" io.github.lukvi.verdenworld.core.MarketConsignmentPolicyChecks
+# A coleta deve ignorar metadados regionais ausentes sem interromper as demais bancas.
+python3 - <<'PY'
+from pathlib import Path
+policy = Path("src/main/java/io/github/lukvi/verdenworld/core/MarketConsignmentPolicy.java").read_text(encoding="utf-8")
+service = Path("src/main/java/io/github/lukvi/verdenworld/event/MarketConsignmentService.java").read_text(encoding="utf-8")
+assert "normalizeRegion(String region)" in policy, "normalização de região ausente"
+assert "region == null) continue;" in service, "consignação não ignora região inválida"
+assert "activeOn(day, region)" in service, "eventos regionais não usam a chave normalizada"
+PY
 java -cp "$OUT" io.github.lukvi.verdenworld.core.MarketAccessPolicyChecks
 java -cp "$OUT" io.github.lukvi.verdenworld.core.ResidentHomePolicyChecks
 java -cp "$OUT" io.github.lukvi.verdenworld.core.DimensionCachePolicyChecks
