@@ -449,3 +449,19 @@ assert "return amount - remaining;" in remove, "remoção não informa quantidad
 restore = source.split("private static void restore", 1)[1].split("\\n    }", 1)[0]
 assert "new ItemEntity" in restore and "world.spawnEntity" in restore, "excedente sem espaço não é devolvido ao mundo"
 PY
+
+# Pedidos comunitários restauram o inventário se a confirmação falhar.
+python3 - <<'PY'
+from pathlib import Path
+source = Path("src/main/java/io/github/lukvi/verdenworld/event/CommunityRequestService.java").read_text(encoding="utf-8")
+start = source.index("List<ItemStack> inventoryBefore")
+end = source.index("Location supportedRegion", start)
+transaction = source[start:end]
+assert "inventoryBefore.add(player.getInventory().getStack(slot).copy())" in transaction, "entrega não captura cópia dos slots"
+assert transaction.count("restoreInventory(player, inventoryBefore);") == 2, "ambos os caminhos de falha devem restaurar os itens"
+assert transaction.index("if (remaining != 0)") < transaction.index("saved.completeRequest"), "entrega parcial pode ser confirmada"
+assert transaction.index("if (!saved.completeRequest") < transaction.index("player.getInventory().markDirty();"), "confirmação deve preceder a sincronização final"
+restore = source.split("private static void restoreInventory", 1)[1].split("private static void recognizeNearbyResidents", 1)[0]
+assert "setStack(slot, snapshot.get(slot).copy())" in restore, "rollback não restaura cada slot"
+assert "player.getInventory().markDirty();" in restore, "rollback não sincroniza o inventário"
+PY
