@@ -2,6 +2,7 @@ package io.github.lukvi.verdenworld.player;
 
 import io.github.lukvi.verdenworld.core.PlayerProgress;
 import io.github.lukvi.verdenworld.core.ExplorationProgress;
+import io.github.lukvi.verdenworld.core.RegionalReputationPolicy;
 import io.github.lukvi.verdenworld.core.SkillProgress;
 import io.github.lukvi.verdenworld.core.WorldEvent;
 import io.github.lukvi.verdenworld.core.WorldEventCalendar;
@@ -36,6 +37,7 @@ public final class PlayerProgressState extends PersistentState {
     private final Map<UUID, Map<UUID, VillagerBond>> villagerBonds = new HashMap<>();
     private final Map<UUID, LycanthropyInfection> lycanthropyInfections = new HashMap<>();
     private final Map<UUID, Set<String>> completedRequests = new HashMap<>();
+    private final Map<UUID, Map<String, Integer>> regionalReputation = new HashMap<>();
     private final Map<UUID, NbtCompound> characterSheets = new HashMap<>();
     private static final int MAX_AURA = 100;
     private static final int AURA_REGEN_INTERVAL_TICKS = 80;
@@ -380,6 +382,31 @@ public final class PlayerProgressState extends PersistentState {
         return true;
     }
 
+    /** Reputação independente por região; valores são progresso de gameplay. */
+    public int regionalReputation(UUID playerId, String region) {
+        String key = normalizeRegion(region);
+        if (key.isEmpty()) return 0;
+        return regionalReputation.getOrDefault(playerId, Map.of()).getOrDefault(key, 0);
+    }
+
+    public int earnRegionalReputation(UUID playerId, String region, int amount) {
+        String key = normalizeRegion(region);
+        if (key.isEmpty() || amount <= 0) return regionalReputation(playerId, region);
+        Map<String, Integer> regions = regionalReputation.computeIfAbsent(playerId, ignored -> new HashMap<>());
+        if (!regions.containsKey(key) && regions.size() >= 256) return 0;
+        int before = regions.getOrDefault(key, 0);
+        int after = RegionalReputationPolicy.increase(before, amount);
+        if (after != before) {
+            regions.put(key, after);
+            markDirty();
+        }
+        return after;
+    }
+
+    private static String normalizeRegion(String region) {
+        return region == null ? "" : region.trim().toLowerCase(java.util.Locale.ROOT);
+    }
+
     public SkillProgress earn(UUID playerId, PlayerProgress.Skill skill, long amount) {
         PlayerProgress before = get(playerId);
         PlayerProgress after = before.earning(skill, amount);
@@ -565,6 +592,24 @@ public final class PlayerProgressState extends PersistentState {
                 // UUID de jogador inválido.
             }
         }
+
+        NbtCompound savedReputation = nbt.getCompound("regional_reputation");
+        for (String playerKey : savedReputation.getKeys()) {
+            try {
+                UUID playerId = UUID.fromString(playerKey);
+                NbtCompound regions = savedReputation.getCompound(playerKey);
+                Map<String, Integer> values = new HashMap<>();
+                for (String region : regions.getKeys()) {
+                    String normalized = normalizeRegion(region);
+                    if (!normalized.isEmpty() && values.size() < 256)
+                        values.put(normalized, Math.max(0, Math.min(
+                                RegionalReputationPolicy.MAX_REPUTATION, regions.getInt(region))));
+                }
+                if (!values.isEmpty()) state.regionalReputation.put(playerId, values);
+            } catch (IllegalArgumentException ignored) {
+                // Uma chave inválida não impede carregar o restante do progresso.
+            }
+        }
         return state;
     }
 
@@ -689,6 +734,14 @@ public final class PlayerProgressState extends PersistentState {
             savedRequests.put(playerId.toString(), requests);
         });
         nbt.put("completed_requests", savedRequests);
+
+        NbtCompound savedReputation = new NbtCompound();
+        regionalReputation.forEach((playerId, regions) -> {
+            NbtCompound values = new NbtCompound();
+            regions.forEach(values::putInt);
+            savedReputation.put(playerId.toString(), values);
+        });
+        nbt.put("regional_reputation", savedReputation);
         return nbt;
     }
 }
