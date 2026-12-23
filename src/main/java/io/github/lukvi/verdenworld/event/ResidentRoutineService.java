@@ -59,7 +59,7 @@ public final class ResidentRoutineService {
         int minuteOfDay = (int) ((world.getTimeOfDay() % 24000L) * DailyRoutine.MINUTES_PER_DAY / 24000L);
         long worldDay = VerdenCalendar.atWorldTicks(world.getTime()).dayOfWorld();
         var localEvents = PlayerProgressState.get(world).worldEvents()
-                .activeOn(worldDay, flerin.region);
+                .activeOn(worldDay, flerin.region.toLowerCase(java.util.Locale.ROOT));
         String eventDestination = null;
         for (WorldEvent event : localEvents) {
             if (event.category() == WorldEvent.Category.WEATHER) {
