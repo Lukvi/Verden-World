@@ -1,0 +1,31 @@
+# Produção física nas oficinas
+
+## Estado da implementação
+
+Os três residentes de demonstração podem transformar insumos em produtos quando chegam ao destino de trabalho e encontram:
+
+1. uma estação compatível com seu perfil;
+2. um baú ou barril próximo;
+3. os insumos necessários no inventário;
+4. espaço livre para o produto.
+
+A produção ocorre no servidor, consome os insumos do inventário e deposita os resultados no mesmo armazenamento. O intervalo mínimo atual é de 1.200 ticks por residente. O instante da última produção é persistido na entidade, portanto sair e voltar ao mundo não reinicia o intervalo.
+
+| Perfil | Estações aceitas | Insumo | Produto |
+|---|---|---|---|
+| Amália — padeira | Fornalha, defumador, alto-forno | 3 trigo | 1 pão |
+| Tomás — agricultor | Composteira | 4 sementes de trigo | 1 farinha de osso |
+| Ivo — carpinteiro | Bancada, cortador de pedras, tear | 1 tronco de carvalho | 4 tábuas de carvalho |
+
+## Limites e segurança
+
+- A busca só consulta chunks já carregados.
+- O morador precisa estar próximo à estação; não há produção remota.
+- O serviço não cria itens: entradas reais são retiradas do armazenamento.
+- Se não houver insumos ou espaço para o resultado, nada é consumido e o intervalo não é iniciado.
+- A estação precisa corresponder ao ofício; um morador não usa a oficina de outro.
+- O serviço não altera inventários de jogadores diretamente nem substitui as receitas normais de fabricação.
+
+## Fronteira canônica
+
+As receitas, os tempos e as associações entre moradores e estações são adaptações de gameplay. Não afirmam que esses personagens, suas oficinas ou essas práticas existam nos livros *Prelúdio* e *Agouro*.
