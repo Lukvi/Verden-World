@@ -82,8 +82,8 @@ public final class VerdenCommands {
 
     private static int calendar(ServerCommandSource src) {
         VerdenCalendar.Date date = VerdenCalendar.atWorldTicks(src.getWorld().getTime());
-        String message = "Calendário de Verden\\n"
-                + "Mês " + date.monthNumber() + ", dia " + date.dayOfMonth() + "\\n"
+        String message = "Calendário de Verden\n"
+                + "Mês " + date.monthNumber() + ", dia " + date.dayOfMonth() + "\n"
                 + "Dia " + date.dayOfWorld() + " desde a criação deste mundo.";
         src.sendFeedback(() -> Text.literal(message), false);
         return 1;
