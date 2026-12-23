@@ -379,7 +379,8 @@ processResources {
             ]
             if (key.contains('spawn_egg')) {
                 model.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson([parent:'minecraft:item/template_spawn_egg', textures:[layer0:'verden_world:item/'+id]])) + System.lineSeparator()
-            } else {\n                model.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(json)) + System.lineSeparator()\n            }
+            } else {
+                model.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(json)) + System.lineSeparator()\n            }
         }
         // Build-time coverage check: every registered item must ship its own
         // 32x32 pixel sprite and explicit 3D mesh.
