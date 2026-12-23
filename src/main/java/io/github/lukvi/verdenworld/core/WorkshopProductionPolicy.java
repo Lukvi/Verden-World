@@ -29,6 +29,11 @@ public final class WorkshopProductionPolicy {
                 && recipe.workstationId().equals(workstationId)).findFirst().orElse(null);
     }
 
+    /** Uma estação só é válida se houver receita explícita para o perfil. */
+    public static boolean supportsWorkstation(String profileId, String workstationId) {
+        return recipe(profileId, workstationId) != null;
+    }
+
     /**
      * Menor intervalo entre receitas de um perfil. Permite evitar buscas
      * físicas por estações enquanto nenhuma receita daquele perfil pode estar pronta.
