@@ -78,7 +78,7 @@ public final class City {
         int floors = d == District.LOROS ? 1 + (int) (h % 3) : d == District.REAL ? 2 : d == District.AKHEN ? 1 + (int) (h % 2) : h % 5 == 0 ? 2 : 1;
         if (d == District.AKHEN && h % 7 == 0) { square(x1, z1, x2, z2, y, out); return; }
         String wall = switch (d) {
-            case LOROS -> h % 3 == 0 ? "light_gray_concrete" : "mud_bricks";
+            case LOROS -> h % 3 == 0 ? "packed_mud" : "mud_bricks";
             case REAL -> "cut_sandstone";
             default -> h % 4 == 0 ? "cut_sandstone" : "mud_bricks";     // maioria em adobe
         };
@@ -93,8 +93,17 @@ public final class City {
         int mx = (x1 + x2) / 2, mz = (z1 + z2) / 2;
         for (int f = 0; f < floors; f++) {
             int wy = y + 2 + f * 4;
-            String glass = d == District.LOROS ? "iron_bars[east=true,west=true]" : (h + f) % 2 == 0 ? "orange_stained_glass_pane[east=true,west=true]" : "cyan_stained_glass_pane[east=true,west=true]";
-            out.set(mx, wy, z1, glass);
+            if (d == District.LOROS) {
+                // Lóros: aberturas simples e gradeadas nas moradias mais humildes.
+                out.set(mx, wy, z1, "iron_bars[east=true,west=true]");
+            } else {
+                // Mosaicos coloridos nas janelas: adaptação visual do detalhe descrito nos livros.
+                String glass = (h + f) % 2 == 0 ? "orange_stained_glass_pane[east=true,west=true]" : "cyan_stained_glass_pane[east=true,west=true]";
+                out.set(mx, wy, z1, glass);
+                out.set(mx - 1, wy, z1, "orange_terracotta");
+                out.set(mx + 1, wy, z1, "cyan_terracotta");
+                out.set(mx, wy + 1, z1, "yellow_terracotta");
+            }
             out.set(x1, wy, mz, "iron_bars[north=true,south=true]");
             out.set(x2, wy, mz, "iron_bars[north=true,south=true]");
         }
