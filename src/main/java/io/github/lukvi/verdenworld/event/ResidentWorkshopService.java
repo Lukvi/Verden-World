@@ -21,11 +21,15 @@ public final class ResidentWorkshopService {
 
     public static boolean tryProduce(ServerWorld world, VerdenResidentEntity resident) {
         if (resident == null || !resident.isAlive() || resident.isRemoved()) return false;
+        long now = world.getTime();
+        long minimumCooldown = WorkshopProductionPolicy.minimumCooldownTicks(resident.getProfileId());
+        if (minimumCooldown == Long.MAX_VALUE
+                || !resident.canProduceWorkshopAt(now, minimumCooldown)) return false;
         Station station = findStation(world, resident);
         if (station == null) return false;
         WorkshopProductionPolicy.Recipe recipe = WorkshopProductionPolicy.recipe(
                 resident.getProfileId(), station.id());
-        if (recipe == null || !resident.canProduceWorkshopAt(world.getTime(), recipe.cooldownTicks())) return false;
+        if (recipe == null || !resident.canProduceWorkshopAt(now, recipe.cooldownTicks())) return false;
 
         Inventory storage = findStorage(world, station.position());
         if (storage == null) return false;
@@ -37,7 +41,7 @@ public final class ResidentWorkshopService {
         removeItems(storage, input, recipe.inputCount());
         insertItems(storage, output, recipe.outputCount());
         storage.markDirty();
-        resident.markWorkshopProduction(world.getTime());
+        resident.markWorkshopProduction(now);
         return true;
     }
 
