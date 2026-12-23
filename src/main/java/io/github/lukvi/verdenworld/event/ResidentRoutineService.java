@@ -213,7 +213,7 @@ public final class ResidentRoutineService {
                     block == Blocks.ANVIL || block == Blocks.SMITHING_TABLE || block == Blocks.BLAST_FURNACE;
             case "alfaiate" -> block == Blocks.LOOM;
             case "carpinteiro" -> block == Blocks.CRAFTING_TABLE || block == Blocks.STONECUTTER;
-            case "pedreiro" -> block == Blocks.STONECUTTER || block == Blocks.MASONRY_STONECUTTER;
+            case "pedreiro" -> block == Blocks.STONECUTTER;
             case "padeiro", "cozinheiro", "estalajadeiro" ->
                     block == Blocks.FURNACE || block == Blocks.SMOKER || block == Blocks.CRAFTING_TABLE;
             case "agricultor" -> block == Blocks.COMPOSTER || block == Blocks.FARMLAND;
