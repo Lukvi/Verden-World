@@ -56,6 +56,7 @@ public final class WorldEventService {
         String region = regions.get(world.random.nextInt(regions.size()));
         String regionKey = region.replaceAll("[^a-z0-9]+", "_")
                 .replaceAll("^_+|_+$", "");
+        if (regionKey.isBlank()) regionKey = "regiao_" + Integer.toUnsignedString(region.hashCode(), 36);
         WorldEvent.Category category = switch (world.random.nextInt(4)) {
             case 0 -> WorldEvent.Category.COMMUNITY;
             case 1 -> WorldEvent.Category.TRADE;
