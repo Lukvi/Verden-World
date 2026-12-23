@@ -12,7 +12,7 @@ import io.github.lukvi.verdenworld.core.VerdenTerrain;
  */
 public final class VerfaegStructures {
     private VerfaegStructures() { }
-    private static final int HALF = 150;
+    private static final int HALF = 112;
 
     public static void render(VerdenTerrain t, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
         Location loc = t.byId.get("verfaeg");
@@ -25,7 +25,7 @@ public final class VerfaegStructures {
     }
 
     private static void perimeter(VerdenTerrain t, int cx, int cz, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
-        int r = 132;
+        int r = 96;
         for (int x = Math.max(minX, cx-r); x <= Math.min(maxX, cx+r); x++) {
             if (Math.abs(x-cx) > 7) fence(t,x,cz+r,minX,minZ,maxX,maxZ,out);
             fence(t,x,cz-r,minX,minZ,maxX,maxZ,out);
@@ -43,8 +43,8 @@ public final class VerfaegStructures {
     }
 
     private static void square(VerdenTerrain t, int cx, int cz, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
-        for (int x = Math.max(minX,cx-20); x <= Math.min(maxX,cx+20); x++)
-            for (int z = Math.max(minZ,cz-20); z <= Math.min(maxZ,cz+20); z++) {
+        for (int x = Math.max(minX,cx-14); x <= Math.min(maxX,cx+14); x++)
+            for (int z = Math.max(minZ,cz-14); z <= Math.min(maxZ,cz+14); z++) {
                 Column c = t.sample(x,z);
                 if (c.sea || c.hasWater()) continue;
                 String block = Math.floorMod(x+z,9)==0 ? "minecraft:polished_blackstone" : "minecraft:deepslate_bricks";
@@ -68,10 +68,10 @@ public final class VerfaegStructures {
     }
 
     private static void houses(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
-        int[][] lots={{-68,-62},{0,-76},{68,-60},{-78,8},{78,10},{-60,76},{12,78},{70,72}};
+        int[][] lots={{-48,-45},{0,-55},{48,-42},{-55,8},{55,10},{-42,52},{12,55},{48,50}};
         for(int i=0;i<lots.length;i++) {
             int x=cx+lots[i][0],z=cz+lots[i][1];
-            house(t,x,z,18+(i%3)*2,15+(i%2)*2,i,minX,minZ,maxX,maxZ,out);
+            house(t,x,z,11+(i%3)*2,10+(i%2)*2,i,minX,minZ,maxX,maxZ,out);
         }
     }
 
