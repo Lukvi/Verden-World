@@ -34,6 +34,14 @@ Criar ligações legíveis entre as localidades já presentes no mapa, dando con
 
 Nas travessias reconhecidas como rio, o caminho deixa de ser apenas uma faixa de pedra: o tabuleiro fica acima da água, recebe guarda-corpos de alvenaria nas laterais e pilares de pedra espaçados descem até o leito. A estrutura acompanha o traçado da estrada e é gerada por chunk, sem precisar construir a ponte inteira de uma só vez. A largura e o tipo de rio ainda precisam de inspeção visual em jogo para calibrar vãos e apoios.
 
+## Placas direcionais
+
+As estradas recebem conjuntos de sinalização em intervalos regulares: dois nas rotas principais longas e um nos ramais regionais longos. Cada conjunto fica fora do leito da estrada, usa poste de madeira escura, base de pedra, iluminação e painéis com acabamento que varia conforme a região de destino (arenito/terracota para Flerin, pedra clara para Veroogh, pedra escura para Nagdaar e prismarina para a faixa costeira de Jord/Okse).
+
+Os painéis incluem placas vanilla de madeira editáveis pelo jogador. Assim, o desenho e a orientação já aparecem no mundo, mas o texto pode ser personalizado dentro do próprio Minecraft — nomes de destinos, distâncias, avisos ou referências locais. A sinalização é posicionada pelo eixo tangente da estrada, com os dois sentidos opostos, e não por uma orientação fixa do mapa. A distribuição é determinística e respeita os limites de chunk.
+
+O acabamento regional é uma escolha visual de gameplay, não uma afirmação de que esses materiais são usados oficialmente por cada governo.
+
 ## Pontos de descanso
 
 Nas quatro estradas principais, o gerador tenta posicionar dois pequenos abrigos em clareiras de terreno estável, afastados da faixa de circulação. Cada abrigo tem piso de terra batida, cobertura aberta de madeira, bancos, barril e iluminação. O abrigo só é criado quando o local não está em água e a variação de altura é pequena. São estruturas de gameplay, não hospedarias ou construções canônicas.
@@ -53,6 +61,6 @@ Nas quatro estradas principais, o gerador tenta posicionar dois pequenos abrigos
 ## Próximas melhorias possíveis
 
 - Pontes especiais para rios muito largos e vales profundos, com vãos e pilares adaptados à largura real.
-- Marcos de distância e pequenos postos de descanso em rotas longas.
+- Marcos de distância numerados e pequenos postos de descanso em rotas longas.
 - Ramais para pontos de interesse e fazendas, quando houver evidência cartográfica ou confirmação do cânone.
 - Revisão de trechos que se aproximem demais de edifícios, encostas íngremes ou áreas alagadas.
