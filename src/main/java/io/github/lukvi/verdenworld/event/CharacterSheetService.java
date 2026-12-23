@@ -3,6 +3,7 @@ package io.github.lukvi.verdenworld.event;
 import io.github.lukvi.verdenworld.VerdenWorldMod;
 import io.github.lukvi.verdenworld.core.RpgCanon;
 import io.github.lukvi.verdenworld.network.VerdenCharacterSheetPayload;
+import io.github.lukvi.verdenworld.network.VerdenCharacterSheetOpenPayload;
 import io.github.lukvi.verdenworld.network.VerdenCharacterSheetSubmitPayload;
 import io.github.lukvi.verdenworld.player.PlayerProgressState;
 import io.github.lukvi.verdenworld.world.VerdenCommands;
@@ -28,8 +29,25 @@ public final class CharacterSheetService {
                     }
                 }));
 
+        ServerPlayNetworking.registerGlobalReceiver(VerdenCharacterSheetOpenPayload.ID, (payload, context) ->
+                context.server().execute(() -> openEditor(context.player())));
+
         ServerPlayNetworking.registerGlobalReceiver(VerdenCharacterSheetSubmitPayload.ID,
                 (payload, context) -> context.server().execute(() -> save(context.player(), payload)));
+    }
+
+    private static void openEditor(ServerPlayerEntity player) {
+        var sheet = PlayerProgressState.get(player.getServerWorld()).characterSheet(player.getUuid());
+        StringBuilder data = new StringBuilder();
+        data.append(sheet.getString("race")).append('|').append(sheet.getString("class"))
+                .append('|').append(sheet.getString("subclass")).append('|');
+        var skills = sheet.getCompound("professional_skills");
+        int count = Math.min(3, Math.max(0, skills.getInt("skill_count")));
+        for (int i = 0; i < count; i++) {
+            if (i > 0) data.append(',');
+            data.append(skills.getString("skill_" + i));
+        }
+        ServerPlayNetworking.send(player, new VerdenCharacterSheetPayload(data.toString()));
     }
 
     private static void save(ServerPlayerEntity player, VerdenCharacterSheetSubmitPayload payload) {
