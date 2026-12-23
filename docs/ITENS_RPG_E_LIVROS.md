@@ -97,3 +97,9 @@ A primeira leva de objetos específicos dos livros foi registrada como conteúdo
 - **Dardo explosivo de Dan:** item representativo da munição disparada pelo mecanismo no punho esquerdo.
 
 Os quatro itens são registrados e aparecem no grupo criativo de Verden, mas **não possuem receita, não são entregues ao jogador no início e não são distribuídos aleatoriamente**. Isso evita transformar equipamento de personagens específicos em loot comum. Os modelos atuais reutilizam ícones vanilla como placeholders visuais; arte própria, efeitos especiais e obtenção narrativa ainda faltam.
+
+## Itens de viagem e expedição observados em Prelúdio
+
+- **Poção de cura:** frasco de líquido vermelho usado por Trinity para tratar ferimentos leves no início da história. No Minecraft, recupera dois corações por uso; a quantidade é uma adaptação de gameplay. Não possui receita nem distribuição inicial.
+- **Ração militar:** alimento levado por Caesar durante a expedição. Foi implementado como comida simples; nutrição e saturação são parâmetros de gameplay. Não possui receita nesta etapa.
+
