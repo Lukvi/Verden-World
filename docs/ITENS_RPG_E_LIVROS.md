@@ -25,6 +25,15 @@ Essas famílias não são exclusivas de nenhuma classe. A aparência, receitas, 
 - **Espada rúnica:** referência a equipamento específico; não presumir que qualquer runa ou efeito possa ser reproduzido sem fonte.
 - **Tabuletas de Casthiel:** relíquias de exploração e lore, que podem ser encontradas em ruínas, igrejas ou locais ligados à história.
 
+## Grimório de Verden — primeira implementação
+
+O item **Grimório de Verden** já pode ser fabricado com livro, fragmento de ametista, tinta e pena. Ao usá-lo, abre um compêndio portátil que permite consultar classes, subclasses e habilidades registradas no Tomo, sem precisar abrir o painel central.
+
+- A interface é de consulta: não concede habilidades nem altera a ficha.
+- O catálogo apresenta os textos de habilidade disponíveis no cânone, preservando diferenças entre caminhos.
+- As categorias de aprendizado do grimório (Iniciais, Médios, Avançados e Outras), a aprendizagem por Mønters/Mestre e a execução real de feitiços ainda não estão implementadas. Não são simuladas por uma lista inventada.
+- A receita é uma adaptação de crafting do Minecraft, não uma receita canônica dos livros.
+
 ## Criação de personagem e ficha
 
 1. Na primeira entrada do jogador no mundo, se ainda não existir ficha salva, a criação será aberta automaticamente.
