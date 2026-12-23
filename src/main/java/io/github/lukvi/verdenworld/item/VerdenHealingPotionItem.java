@@ -14,6 +14,11 @@ public final class VerdenHealingPotionItem extends Item {
     @Override
     public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
         ItemStack stack = user.getStackInHand(hand);
+        // Não desperdiça um consumível quando o jogador já está com a vida cheia.
+        // A condição é avaliada nos dois lados para manter o resultado previsto pelo cliente.
+        if (user.getHealth() >= user.getMaxHealth()) {
+            return TypedActionResult.fail(stack);
+        }
         if (!world.isClient) {
             user.heal(4.0F);
             if (!user.getAbilities().creativeMode) stack.decrement(1);
