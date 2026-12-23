@@ -74,6 +74,8 @@ public final class VerdenResidentEntity extends VillagerEntity {
      */
     private void applyIdentityEquipment() {
         if (identity == null) return;
+        equipStack(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+        setEquipmentDropChance(EquipmentSlot.MAINHAND, 0.0F);
         var characterClass = io.github.lukvi.verdenworld.VerdenWorldMod.rpgCanon()
                 .characterClass(identity.characterClass());
         if (characterClass == null) return;
