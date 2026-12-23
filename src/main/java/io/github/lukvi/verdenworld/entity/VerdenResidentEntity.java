@@ -215,6 +215,7 @@ public final class VerdenResidentEntity extends VillagerEntity {
             // a cadeira Handcrafted o manteria montado durante trabalho/viagem.
             AnotherFurnitureSeatCompat.standUp(this);
             HandcraftedSeatCompat.standUp(this);
+            ImmersiveFurnitureSeatCompat.standUp(this);
         } else if (AnotherFurnitureSeatCompat.isSeated(this)
                 || HandcraftedSeatCompat.isSeated(this)
                 || ImmersiveFurnitureSeatCompat.isSeated(this)) {
