@@ -12,6 +12,10 @@ public final class AbilityEffectPolicyChecks {
         require(AbilityEffectPolicy.canApplyAllyHealing(true, 10.0F, 20.0F), "aliado ferido deve poder receber cura");
         require(!AbilityEffectPolicy.canApplyAllyHealing(false, 10.0F, 20.0F), "não aliado não deve receber cura de aliado");
         require(!AbilityEffectPolicy.canApplyAllyHealing(true, 20.0F, 20.0F), "aliado com vida cheia não deve consumir cura");
+        require(AbilityEffectPolicy.canSelectTarget(false, false), "ataques devem selecionar não aliados");
+        require(!AbilityEffectPolicy.canSelectTarget(true, false), "ataques não devem selecionar aliados");
+        require(AbilityEffectPolicy.canSelectTarget(true, true), "cura deve selecionar aliados");
+        require(!AbilityEffectPolicy.canSelectTarget(false, true), "cura não deve selecionar não aliados");
         System.out.println("AbilityEffectPolicyChecks: OK");
     }
     private static void require(boolean condition, String message) {
