@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "food",
+  "ingredients": [
+    {
+      "item": "verden_world:cogumelo_comum"
+    },
+    {
+      "item": "verden_world:cogumelo_comum"
+    },
+    {
+      "item": "verden_world:agua_pura"
+    }
+  ],
+  "result": {
+    "id": "verden_world:infusao_de_cogumelo",
+    "count": 1
+  }
+}

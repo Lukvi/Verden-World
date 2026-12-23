@@ -58,7 +58,7 @@ public final class Characters {
         state.setCharacter(player.getUuid(), p);
         applyBody(player, p);
         dress(player, p);
-        player.sendMessage(Text.literal("Bem-vindo(a) a Flerin, " + p.name() + ". Use /verden lugares e /verden data."), false);
+        player.sendMessage(Text.literal("Bem-vindo(a) a Flerin, " + p.name() + ". Use /verden para abrir seu painel."), false);
     }
 
     private static void applyBody(ServerPlayerEntity player, CharacterProfile p) {

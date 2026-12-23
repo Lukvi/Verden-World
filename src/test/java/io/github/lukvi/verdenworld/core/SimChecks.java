@@ -23,6 +23,28 @@ public class SimChecks {
         CharacterProfile p = CharacterProfile.create("Ana d'Ávila", new int[]{0, 1, 2, 3, 4, 5, 6, 0});
         check(CharacterProfile.parse(p.serialize()).equals(p), "personagem vai e volta");
         check(p.money() == 0 && p.profession().isEmpty() && p.properties().isEmpty(), "começa sem nada");
+
+        LifeProgress life = LifeProgress.EMPTY;
+        check(life.level(LifeSkill.FARMING) == 0 && life.experienceToNextLevel(LifeSkill.FARMING) == 20, "agricultura começa no nível zero");
+        life = life.add(LifeSkill.FARMING, 19);
+        check(life.level(LifeSkill.FARMING) == 0 && life.experienceToNextLevel(LifeSkill.FARMING) == 1, "XP parcial de agricultura");
+        life = life.add(LifeSkill.FARMING, 1);
+        check(life.level(LifeSkill.FARMING) == 1 && life.experienceToNextLevel(LifeSkill.FARMING) == 35, "primeiro nível de agricultura");
+        life = life.add(LifeSkill.COOKING, 35).add(LifeSkill.FISHING, 50).add(LifeSkill.GATHERING, 65);
+        check(life.level(LifeSkill.COOKING) == 1 && life.level(LifeSkill.FISHING) == 1 && life.level(LifeSkill.GATHERING) == 2,
+                "progressos das atividades são independentes");
+        check(life.add(LifeSkill.FARMING, -10).farmingXp() == life.farmingXp(), "XP negativo não reduz progresso");
+        check(LifeProgress.EMPTY.add(LifeSkill.FARMING, Long.MAX_VALUE).add(LifeSkill.FARMING, 1).farmingXp() == Long.MAX_VALUE,
+                "XP não sofre overflow");
+        ProfessionProgress professions = ProfessionProgress.empty();
+        check(professions.level(Profession.LUMBERJACK) == 0 && professions.toNextLevel(Profession.MINER) == 20,
+                "ofícios começam no nível zero");
+        professions = professions.add(Profession.LUMBERJACK, 20).add(Profession.MINER, 35);
+        check(professions.level(Profession.LUMBERJACK) == 1 && professions.level(Profession.MINER) == 1,
+                "progressão de ofícios independente");
+        check(professions.experience(Profession.COOK) == 0, "XP de um ofício não afeta os demais");
+        check(ProfessionProgress.empty().add(Profession.ALCHEMIST, Long.MAX_VALUE).add(Profession.ALCHEMIST, 1)
+                .experience(Profession.ALCHEMIST) == Long.MAX_VALUE, "XP de ofício não sofre overflow");
         for (String bad : new String[]{"", "A", "x\ty", "§cAna", "a".repeat(25)}) check(!CharacterProfile.validName(bad), "nome recusado: " + bad);
         try { CharacterProfile.create("Ana", new int[]{9, 0, 0, 0, 0, 0, 0, 0}); check(false, "opção fora da lista"); }
         catch (IllegalArgumentException ok) { }

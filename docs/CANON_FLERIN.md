@@ -13,9 +13,12 @@ Método: busca por palavras; passagens que não citam nomes podem ter escapado.
 - Adobe na maioria das construções, janelas com mosaicos, vasos para água (P113); arenito e becos estreitos (V1239).
 - A cidade tem portos e praias (V736, V2006, P16668).
 
-## Conflitos com o mod (decidir)
-- O livro descreve porto e praia; no mapa do mod, o mar mais próximo de Flerin fica a cerca de 37 km (leste).
-- O mod põe Khemi a leste e o Real ao norte, sem Djar nem Akhen: Khemi não fica entre Djar e o Real.
+## Relação entre cânone e geração atual
+- A geração já contempla os cinco distritos descritos: Djar ao norte de Khemi, Real ao sul, Lóros a oeste e Akhen a leste. Isso respeita a relação textual de Khemi entre Djar e o Distrito Real.
+- As coordenadas exatas, a extensão de cada distrito, a malha de ruas e o formato de 20 × 20 km são adaptações provisórias: os livros não fornecem uma planta urbana completa.
+- O texto descreve porto e praias. A costa usada pelo gerador fica a cerca de 37 km a leste do centro; a estrada e o porto fora da muralha são uma solução de gameplay para conectar a cidade ao litoral, não uma distância canônica confirmada.
+- A aparência das fachadas usa adobe, arenito e janelas em mosaico como referências. A distribuição específica dos materiais e os detalhes decorativos continuam sendo interpretações visuais.
+- A implementação arquitetônica detalhada de Flerin está sendo desenvolvida separadamente na PR de composição visual, para evitar duas gerações concorrentes da mesma cidade.
 
 ## Não encontrado até agora
 Tamanho e população da cidade; posição de Akhen; comprimento das muralhas.

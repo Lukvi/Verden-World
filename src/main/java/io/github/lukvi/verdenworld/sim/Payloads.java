@@ -16,6 +16,12 @@ public final class Payloads {
         public static final PacketCodec<RegistryByteBuf, OpenCreator> CODEC = PacketCodec.tuple(PacketCodecs.STRING, OpenCreator::unused, OpenCreator::new);
         @Override public CustomPayload.Id<? extends CustomPayload> getId() { return ID; }
     }
+    /** Servidor -> cliente: dados iniciais do painel único de Verden (JSON). */
+    public record OpenDashboard(String data) implements CustomPayload {
+        public static final CustomPayload.Id<OpenDashboard> ID = new CustomPayload.Id<>(VerdenWorldMod.id("open_dashboard"));
+        public static final PacketCodec<RegistryByteBuf, OpenDashboard> CODEC = PacketCodec.tuple(PacketCodecs.STRING, OpenDashboard::data, OpenDashboard::new);
+        @Override public CustomPayload.Id<? extends CustomPayload> getId() { return ID; }
+    }
     /** Cliente -> servidor: personagem escolhido (CharacterProfile.serialize). */
     public record Create(String data) implements CustomPayload {
         public static final CustomPayload.Id<Create> ID = new CustomPayload.Id<>(VerdenWorldMod.id("create_character"));
@@ -24,6 +30,7 @@ public final class Payloads {
     }
     public static void register() {
         PayloadTypeRegistry.playS2C().register(OpenCreator.ID, OpenCreator.CODEC);
+        PayloadTypeRegistry.playS2C().register(OpenDashboard.ID, OpenDashboard.CODEC);
         PayloadTypeRegistry.playC2S().register(Create.ID, Create.CODEC);
     }
 }
