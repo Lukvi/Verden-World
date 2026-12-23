@@ -25,11 +25,11 @@ public final class NagdaarStructures {
     }
 
     private static void lowerCity(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
-        for(int gx=-2;gx<=2;gx++) for(int gz=-2;gz<=2;gz++) {
+        for(int gx=-3;gx<=3;gx++) for(int gz=-3;gz<=3;gz++) {
             int h=mix(gx,gz);
-            if(Math.floorMod(h,8)==0) continue;
-            int x=cx+gx*19+Math.floorMod(h>>>4,5)-2;
-            int z=cz+gz*17+Math.floorMod(h>>>9,5)-2;
+            if(Math.floorMod(h,9)==0) continue;
+            int x=cx+gx*18+Math.floorMod(h>>>4,7)-3;
+            int z=cz+gz*17+Math.floorMod(h>>>9,7)-3;
             int w=7+Math.floorMod(h>>>13,3),d=7+Math.floorMod(h>>>18,3);
             poorHouse(t,x,z,w,d,h,minX,minZ,maxX,maxZ,out);
         }
