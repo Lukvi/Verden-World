@@ -50,8 +50,9 @@ Implementado:
 - exploração registrada em células de 64 × 64 blocos, com cada área recompensada uma única vez por jogador;
 - primeiro encontro com cada aldeão registrado por UUID, sem repetir recompensa ao conversar várias vezes com a mesma pessoa;
 - fabricação de itens por jogadores desenvolve Artesanato; obtenção de itens com componente de alimento por fabricação/smelt desenvolve Culinária;
-- aviso discreto na barra de ação quando uma habilidade sobe de nível;
-- comando `/verden habilidades` para consultar níveis, XP, áreas descobertas e aldeões conhecidos;
+- aviso discreto na barra de ação quando uma habilidade sobe de nível ou desbloqueia maestria;
+- maestria automática nos níveis 3, 6 e 9 de cada habilidade: cada marco concede +1 XP em futuros ganhos daquela habilidade (até +3 XP por recompensa);
+- consulta de níveis, XP e bônus de maestria na aba Vida do painel `/verden`;
 - verificações automatizadas do núcleo para curva de XP e descoberta de áreas, incluindo limites de coordenadas negativas.
 
 Valores atuais de XP por ação:
@@ -71,7 +72,7 @@ Ações realizadas no Criativo não concedem XP. O progresso, as áreas descober
 Ainda por implementar:
 - balanceamento dos valores após testes prolongados no jogo;
 - interface própria de habilidades;
-- profissões opcionais, ferramentas especializadas, receitas e vantagens;
+- escolhas de especialização e vantagens de gameplay específicas por habilidade;\n- profissões opcionais, ferramentas especializadas e receitas;
 - balanceamento dos valores após testes prolongados no jogo.
 
 As recompensas são pequenas de propósito. O objetivo é reconhecer atividades que o jogador já gosta de fazer, sem transformar o cotidiano cozy numa rotina de grind.
