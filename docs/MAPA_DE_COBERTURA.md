@@ -303,3 +303,5 @@ A fauna ambiente agora considera a classificação real de assentamentos antes d
 ## Equipamentos e feedback de magia
 
 Os cilindros de pressão de Dan agora podem ser usados como consumíveis: criam uma rajada que empurra entidades próximas, sem causar dano ou destruir terreno. Os dardos explosivos são ataques de curto alcance que atingem entidades vivas, empurram alvos deslocáveis e podem quebrar apenas blocos frágeis, sem entidade de bloco e com permissão de construção. Ambos têm receitas, consumo e recarga. As habilidades de raio, fogo e cura receberam feedback sonoro próprio além dos efeitos de partículas. Os comportamentos e valores são adaptações de gameplay.
+
+A maioria dos moradores comuns agora aparece desarmada; viajantes e uma minoria determinística podem portar armas conforme a subclasse de gameplay, enquanto a patrulha de Nagdaar mantém seu equipamento de guarda. Isso reduz a aparência de que toda a população é formada por combatentes.
