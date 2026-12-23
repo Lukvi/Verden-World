@@ -53,6 +53,7 @@ public final class VerdenPanelScreen extends Screen {
     private Tab activeTab = Tab.HOME;
     private int left;
     private int top;
+    private int marketPage;
 
     public VerdenPanelScreen(String data) {
         this(data, 0);
@@ -96,6 +97,9 @@ public final class VerdenPanelScreen extends Screen {
             case "Madeira" -> "minecraft:oak_log";
             case "Peixe" -> "minecraft:cod";
             case "Ensopado de viagem" -> "verden_world:travel_stew";
+            case "Cenoura" -> "minecraft:carrot";
+            case "Frango assado" -> "minecraft:cooked_chicken";
+            case "Couro" -> "minecraft:leather";
             default -> "";
         };
     }
@@ -226,7 +230,16 @@ public final class VerdenPanelScreen extends Screen {
                 left + 150, top + 156, 0xFFD0C5B1);
         context.drawTextWithShadow(textRenderer, Text.literal("Mercado regional · comprar e vender 1 unidade"),
                 left + 22, top + 174, 0xFFFFD98E);
-        for (int i = 0; i < Math.min(5, marketQuotes.length); i++) {
+        int pageCount = Math.max(1, (marketQuotes.length + 4) / 5);
+        marketPage = Math.floorMod(marketPage, pageCount);
+        context.drawTextWithShadow(textRenderer, Text.literal((marketPage + 1) + "/" + pageCount),
+                left + 338, top + 174, 0xFFD0C5B1);
+        drawAction(context, left + 368, top + 171, 22, 13, "<<", mouseX, mouseY, marketPage == 0);
+        drawAction(context, left + 392, top + 171, 22, 13, ">>", mouseX, mouseY, marketPage >= pageCount - 1);
+        int start = marketPage * 5;
+        int end = Math.min(start + 5, marketQuotes.length);
+        for (int index = start; index < end; index++) {
+            int i = index;
             String[] quote = marketQuotes[i].split("~", -1);
             if (quote.length < 3) continue;
             int y = top + 188 + i * 10;
@@ -459,9 +472,20 @@ public final class VerdenPanelScreen extends Screen {
             if (client != null) client.setScreen(new VerdenMapScreen(this));
             return true;
         }
+        if (activeTab == Tab.WORLD && mouseY >= top + 171 && mouseY <= top + 184) {
+            int pageCount = Math.max(1, (marketQuotes.length + 4) / 5);
+            if (mouseX >= left + 368 && mouseX <= left + 390 && marketPage > 0) {
+                marketPage--;
+                return true;
+            }
+            if (mouseX >= left + 392 && mouseX <= left + 414 && marketPage < pageCount - 1) {
+                marketPage++;
+                return true;
+            }
+        }
         if (activeTab == Tab.WORLD && mouseY >= top + 188 && mouseY <= top + 240) {
-            int index = (int) ((mouseY - top - 188) / 10);
-            if (index >= 0 && index < Math.min(5, marketQuotes.length)) {
+            int index = marketPage * 5 + (int) ((mouseY - top - 188) / 10);
+            if (index >= 0 && index < marketQuotes.length && index < marketPage * 5 + 5) {
                 String[] quote = marketQuotes[index].split("~", -1);
                 if (quote.length >= 3) {
                     if (mouseX >= left + 250 && mouseX <= left + 308) {
