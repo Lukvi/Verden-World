@@ -634,10 +634,26 @@ public final class FlerinStructures {
                         put(out, x, base + wallHeight + 5, z, "minecraft:cut_sandstone", minX, minZ, maxX, maxZ);
                 }
         }
-        // Lojas pequenas e depósitos são mais frequentes nos setores comerciais.
+        // Fachadas de lojas em Akhen: toldos listrados, pilares e balcões voltados para a rua.
         if (style == 3 && (hash & 3) == 0) {
-            put(out, cx + width / 2, base + 1, cz + depth / 2 + 1, "minecraft:barrel", minX, minZ, maxX, maxZ);
-            put(out, cx + width / 2 - 1, base + 1, cz + depth / 2 + 1, "minecraft:crafting_table", minX, minZ, maxX, maxZ);
+            int front = cz + depth / 2 + 1;
+            String[] accents = {"minecraft:red_wool", "minecraft:blue_wool", "minecraft:yellow_wool", "minecraft:green_wool"};
+            String accent = accents[Math.floorMod(hash >>> 16, accents.length)];
+            for (int dx = -3; dx <= 3; dx++) {
+                String stripe = Math.floorMod(dx, 2) == 0 ? "minecraft:white_wool" : accent;
+                put(out, cx + dx, base + 4, front, stripe, minX, minZ, maxX, maxZ);
+            }
+            for (int dx : new int[]{-3, 3}) for (int dy = 1; dy <= 3; dy++)
+                put(out, cx + dx, base + dy, front, "minecraft:oak_fence", minX, minZ, maxX, maxZ);
+            put(out, cx - 2, base + 1, front, "minecraft:barrel", minX, minZ, maxX, maxZ);
+            put(out, cx + 2, base + 1, front, "minecraft:barrel", minX, minZ, maxX, maxZ);
+            // Bancas diferentes sugerem ofícios e mercadorias sem definir estoques canônicos.
+            switch (Math.floorMod(hash >>> 20, 4)) {
+                case 0 -> put(out, cx, base + 1, front, "minecraft:cartography_table", minX, minZ, maxX, maxZ);
+                case 1 -> put(out, cx, base + 1, front, "minecraft:loom", minX, minZ, maxX, maxZ);
+                case 2 -> put(out, cx, base + 1, front, "minecraft:smithing_table", minX, minZ, maxX, maxZ);
+                default -> put(out, cx, base + 1, front, "minecraft:fletching_table", minX, minZ, maxX, maxZ);
+            }
         }
         int cisternY = base + wallHeight + ((style == 0 && (hash & 1) == 0) ? 6 : 0);
         put(out, cx + width / 2 - 2, cisternY, cz - depth / 2 + 2, "minecraft:water_cauldron[level=3]", minX, minZ, maxX, maxZ);
