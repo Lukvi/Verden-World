@@ -50,12 +50,12 @@ public final class SettlementPocketParks {
             }
         }
         // Bancos e iluminação ficam nas laterais do caminho; não alteram a topografia.
-        placeIfDry(terrain, cx - 3, cz, baseY, minX, minZ, maxX, maxZ, out,
+        placeIfDry(terrain, cx - 2, cz + 2, baseY, minX, minZ, maxX, maxZ, out,
                 "minecraft:oak_stairs[facing=east]");
-        placeIfDry(terrain, cx + 3, cz, baseY, minX, minZ, maxX, maxZ, out,
+        placeIfDry(terrain, cx + 2, cz + 2, baseY, minX, minZ, maxX, maxZ, out,
                 "minecraft:oak_stairs[facing=west]");
-        placeIfDry(terrain, cx, cz - 3, baseY, minX, minZ, maxX, maxZ, out, "minecraft:oak_fence");
-        placeIfDry(terrain, cx, cz - 3, baseY + 1, minX, minZ, maxX, maxZ, out, "minecraft:lantern");
+        placeIfDry(terrain, cx - 3, cz - 3, baseY, minX, minZ, maxX, maxZ, out, "minecraft:oak_fence");
+        placeIfDry(terrain, cx - 3, cz - 3, baseY + 1, minX, minZ, maxX, maxZ, out, "minecraft:lantern");
     }
 
     private static void placeIfDry(VerdenTerrain terrain, int x, int z, int baseY,
