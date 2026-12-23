@@ -219,3 +219,12 @@ Foi adicionado o item fabricável `verden_world:road_sign`, uma placa de madeira
 Foi adicionado o item consumível `verden_world:travel_stew`, fabricado com tigela, carne bovina cozida, cenoura e batata. Recupera 7 pontos de fome, usa saturação 0,8 e devolve a tigela após o consumo. A receita é uma composição prática de ingredientes vanilla para dar ao jogador uma refeição preparada e portátil.
 
 **Limite de fidelidade:** os ingredientes, valores nutricionais, nome e receita são adaptações de gameplay; não afirmam que exista essa receita, prato ou costume nos livros de Verden. O item não concede efeitos especiais nem altera a liberdade de criação do personagem. A textura atual reaproveita o ícone vanilla de ensopado de cogumelos e ainda não é arte final própria.
+
+
+### Interiores domésticos de Villaes — adaptação funcional de gameplay
+
+**Cânone observado:** Villaes é descrita como um pequeno povoado costeiro de cabanas de madeira, com praia, porto de carga e uma taverna deteriorada. A fonte sustenta o caráter simples das moradias, mas não fornece plantas internas nem lista de móveis.
+
+**Agora:** as cabanas geradas recebem camas utilizáveis, baús para pertences, iluminação e pequenos tapetes. O mobiliário varia entre unidades; algumas recebem defumador e bancada de trabalho, outras tear ou barris. Isso cria interiores acessíveis e úteis sem transformar o povoado em uma cidade sofisticada.
+
+**Limite de fidelidade:** camas, baús, lanternas, tapetes, defumadores, bancadas, teares e a distribuição de móveis são adaptações de gameplay, não objetos ou costumes confirmados no texto. A composição é determinística e só afeta chunks gerados/regerados; construções já existentes não são remodeladas retroativamente. A validação automatizada confirma os blocos esperados, mas a inspeção visual no Minecraft ainda é necessária.
