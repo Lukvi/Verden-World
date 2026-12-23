@@ -53,6 +53,11 @@ public final class VerdenPanelScreen extends Screen {
     private final String latestDiscovery;
     private final String[] journeyEntries;
     private final Set<String> discoveredLocationIds;
+    private final String characterRace;
+    private final String characterClass;
+    private final String characterSubclass;
+    private final String characterSkills;
+    private final int characterBaseHealth;
     private final RpgCanon rpgCanon = RpgCanon.load();
     private int selectedRpgClass;
     private String selectedRpgSubclass;
@@ -105,6 +110,11 @@ public final class VerdenPanelScreen extends Screen {
                 if (id.matches("[a-z0-9_]{1,64}")) discoveredLocationIds.add(id);
             }
         }
+        characterRace = field(fields, 24, "");
+        characterClass = field(fields, 25, "");
+        characterSubclass = field(fields, 26, "");
+        characterSkills = field(fields, 27, "");
+        characterBaseHealth = (int) number(fields, 28, -1L);
     }
 
     public int currentTabIndex() { return activeTab.ordinal(); }
@@ -339,13 +349,30 @@ public final class VerdenPanelScreen extends Screen {
         context.drawTextWithShadow(textRenderer, Text.literal("Moradores conhecidos: " + knownVillagers),
                 left + 22, top + 142, 0xFFD0C5B1);
         drawAction(context, left + 22, top + 151, 132, 18, "Editar ficha RPG", -1, -1);
-        context.drawTextWithShadow(textRenderer, Text.literal("Laços da comunidade"), left + 164, top + 163, 0xFFFFD98E);
+
+        String sheetLine = characterRace.isBlank() || characterClass.isBlank()
+                ? "Ficha RPG ainda não criada."
+                : "Raça: " + characterRace + "  ·  Classe: " + characterClass + " / " + characterSubclass;
+        if (characterBaseHealth >= 0) sheetLine += "  ·  HP base: " + characterBaseHealth;
+        else if (!characterRace.isBlank()) sheetLine += "  ·  CVR não definido";
+        context.drawTextWithShadow(textRenderer,
+                Text.literal(textRenderer.trimToWidth(sheetLine, PANEL_W - 44)),
+                left + 22, top + 176, 0xFFFFE4AD);
+        String skillLine = characterSkills.isBlank()
+                ? "Perícias profissionais: nenhuma selecionada."
+                : "Perícias: " + characterSkills;
+        context.drawTextWithShadow(textRenderer,
+                Text.literal(textRenderer.trimToWidth(skillLine, PANEL_W - 44)),
+                left + 22, top + 189, 0xFFD0C5B1);
+
+        context.drawTextWithShadow(textRenderer, Text.literal("Laços da comunidade"),
+                left + 22, top + 207, 0xFFFFD98E);
         if (relationships.length == 0) {
             context.drawTextWithShadow(textRenderer, Text.literal("Ainda não conhece nenhum morador de perto."),
-                    left + 22, top + 180, 0xFFBFB39C);
+                    left + 22, top + 222, 0xFFBFB39C);
             return;
         }
-        for (int i = 0; i < Math.min(relationships.length, 4); i++) {
+        for (int i = 0; i < Math.min(2, relationships.length); i++) {
             String[] parts = relationships[i].split("~", 2);
             String name = parts.length > 0 ? parts[0] : "Morador";
             int affinity = 1;
@@ -355,7 +382,7 @@ public final class VerdenPanelScreen extends Screen {
             }
             context.drawTextWithShadow(textRenderer,
                     Text.literal(name + "  ·  " + relationshipTier(affinity) + " (" + affinity + ")"),
-                    left + 22, top + 178 + i * 14, 0xFFD0C5B1);
+                    left + 22, top + 220 + i * 13, 0xFFD0C5B1);
         }
     }
 
