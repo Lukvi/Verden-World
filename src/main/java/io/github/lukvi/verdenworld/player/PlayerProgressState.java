@@ -44,6 +44,7 @@ public final class PlayerProgressState extends PersistentState {
     private final Map<UUID, Map<String, Long>> abilityCooldowns = new HashMap<>();
     private final List<WorldEvent> worldEvents = new ArrayList<>();
     private final List<WorldNewsDelivery> worldNews = new ArrayList<>();
+    private final Map<String, Integer> marketStocks = new HashMap<>();
     private boolean initialResidentsSpawned;
 
     public static PlayerProgressState get(ServerWorld world) {
@@ -117,6 +118,34 @@ public final class PlayerProgressState extends PersistentState {
             }
         }
         if (changed) markDirty();
+    }
+
+    /** Estoque real do mercado por região e dia; cada virada de dia inicia uma nova cotação. */
+    public int marketStock(String region, String itemId, long day, int initialStock) {
+        return marketStocks.getOrDefault(marketStockKey(region, itemId, day), Math.max(0, initialStock));
+    }
+
+    public int adjustMarketStock(String region, String itemId, long day, int initialStock, int delta) {
+        String key = marketStockKey(region, itemId, day);
+        int updated = Math.max(0, Math.min(100000,
+                marketStocks.getOrDefault(key, Math.max(0, initialStock)) + delta));
+        marketStocks.put(key, updated);
+        if (marketStocks.size() > 4096) {
+            long oldestDay = Math.max(0L, day - 3L);
+            marketStocks.keySet().removeIf(savedKey -> {
+                int split = savedKey.lastIndexOf('|');
+                if (split < 0) return true;
+                try { return Long.parseLong(savedKey.substring(split + 1)) < oldestDay; }
+                catch (NumberFormatException ignored) { return true; }
+            });
+        }
+        markDirty();
+        return updated;
+    }
+
+    private static String marketStockKey(String region, String itemId, long day) {
+        String safeRegion = region == null ? "" : region.trim().toLowerCase(java.util.Locale.ROOT);
+        return safeRegion + "|" + itemId + "|" + day;
     }
 
     public PlayerProgress get(UUID playerId) {
@@ -326,6 +355,11 @@ public final class PlayerProgressState extends PersistentState {
                 // Uma rota corrompida não impede carregar o restante do calendário.
             }
         }
+        NbtCompound savedMarketStocks = nbt.getCompound("market_stocks");
+        for (String key : savedMarketStocks.getKeys()) {
+            int stock = savedMarketStocks.getInt(key);
+            if (stock >= 0 && stock <= 100000) state.marketStocks.put(key, stock);
+        }
         NbtCompound savedPlayers = nbt.getCompound("players");
         for (String playerKey : savedPlayers.getKeys()) {
             try {
@@ -479,6 +513,9 @@ public final class PlayerProgressState extends PersistentState {
             savedNews.add(savedDelivery);
         }
         nbt.put("world_news", savedNews);
+        NbtCompound savedMarketStocks = new NbtCompound();
+        marketStocks.forEach(savedMarketStocks::putInt);
+        nbt.put("market_stocks", savedMarketStocks);
         NbtCompound savedPlayers = new NbtCompound();
         players.forEach((playerId, progress) -> {
             NbtCompound savedSkills = new NbtCompound();
