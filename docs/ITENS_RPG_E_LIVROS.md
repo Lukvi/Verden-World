@@ -27,12 +27,14 @@ Essas famílias não são exclusivas de nenhuma classe. A aparência, receitas, 
 
 ## Criação de personagem e ficha
 
-1. A primeira abertura do mapa deve iniciar a criação da ficha antes de liberar o atlas.
-2. A ficha inclui nome, raça, classe, subclasse e até três perícias profissionais.
-3. A seleção será validada no servidor e persistida por jogador.
-4. A ficha exibirá os atributos conhecidos no Tomo, incluindo CAC, CVR quando definido e HP calculado pela fórmula publicada.
-5. Equipamento fica livre: o jogador pode equipar qualquer item independentemente da ficha.
-6. Fechar a tela durante a criação não deve apagar escolhas já confirmadas.
+1. Na primeira entrada do jogador no mundo, se ainda não existir ficha salva, a criação será aberta automaticamente.
+2. Depois de criada, a ficha poderá ser aberta novamente pelo painel para consulta e edição, ou recriada do zero mediante confirmação.
+3. A ficha inclui raça, classe, subclasse e até três perícias profissionais; o nome visual do jogador continua sendo o nome da conta, salvo futura opção explícita de nome de personagem.
+4. Toda seleção será validada no servidor e persistida por jogador.
+5. A ficha exibirá os atributos conhecidos no Tomo, incluindo CAC, CVR quando definido e HP calculado pela fórmula publicada.
+6. Editar ou recriar a ficha não apagará inventário, construções, exploração, relações com moradores nem habilidades de atividades.
+7. Equipamento fica livre: o jogador pode equipar qualquer item independentemente da ficha.
+8. Fechar a tela durante a criação não confirmará uma ficha incompleta; ao entrar novamente, a criação será apresentada outra vez.
 
 ## Fronteira de cânone
 
