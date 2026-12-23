@@ -66,7 +66,11 @@ public final class Trees {
             t.sample(x, z, c);
             double d = density(c.biomeClass, c.surface);
             if (d <= 0 || ((h >>> 20) & 0xFFFF) / 65536.0 >= d) continue;
-            if (c.sea || c.river || c.lake || c.beach || c.hasWater() || c.flat > 0.02 || !"minecraft:grass_block".equals(c.topBlock)) continue;
+            boolean grass = "minecraft:grass_block".equals(c.topBlock);
+            boolean mangroveMud = c.biomeClass == VerdenTerrain.MANGROVE && "minecraft:mud".equals(c.topBlock);
+            boolean alpineStone = c.biomeClass == VerdenTerrain.MOUNTAIN && "minecraft:stone".equals(c.topBlock);
+            if (c.sea || c.river || c.lake || c.beach || c.hasWater() || c.flat > 0.02
+                    || !(grass || mangroveMud || alpineStone)) continue;
             grow(kind(c.biomeClass, h), x, c.surface + 1, z, mix(cx, cz, 2), minX, minZ, maxX, maxZ, out);
         }
     }
