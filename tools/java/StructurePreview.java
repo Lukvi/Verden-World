@@ -66,15 +66,17 @@ public final class StructurePreview {
     private static void render(VerdenTerrain t,String id,int radius,Path out)throws Exception {
         Location l=t.byId.get(id); if(l==null)return;
         int size=radius*2+1, minX=l.x-radius,minZ=l.z-radius,maxX=l.x+radius,maxZ=l.z+radius;
-        Map<Long,Cell> voxels=new HashMap<>();
+        Map<Long,Cell> naturalTops=new HashMap<>();
+        Map<Long,Cell> architectureTops=new HashMap<>();
         Set<Long> occupied=new HashSet<>();
-        Trees.Sink natural=(x,y,z,b)->addVoxel(voxels,occupied,x,y,z,b);
-        // Mesma ordem de geração do VerdenChunkGenerator: natureza primeiro, arquitetura depois.
+        Trees.Sink natural=(x,y,z,b)->addVoxel(naturalTops,occupied,x,y,z,b);
+        Trees.Sink architecture=(x,y,z,b)->addVoxel(architectureTops,occupied,x,y,z,b);
+        // Mesma ordem do worldgen: natureza ocupa primeiro; arquitetura só usa voxels livres.
         Trees.render(t,minX,minZ,maxX,maxZ,natural);
         GroundCover.render(t,minX,minZ,maxX,maxZ,natural);
         SurfaceDetails.render(t,minX,minZ,maxX,maxZ,natural);
         WaterCover.render(t,minX,minZ,maxX,maxZ,null,natural);
-        structures(t,minX,minZ,maxX,maxZ,natural);
+        structures(t,minX,minZ,maxX,maxZ,architecture);
         BufferedImage img=new BufferedImage(size,size,BufferedImage.TYPE_INT_RGB);
         Column c=new Column();
         for(int pz=0;pz<size;pz++)for(int px=0;px<size;px++){
@@ -88,16 +90,19 @@ public final class StructurePreview {
                 double altitude=Math.max(-0.10,Math.min(0.10,(c.surface-70)*0.0012));
                 rgb=shade(rgb,Math.max(0.62,Math.min(1.30,light+altitude)));
             }
-            Cell cell=voxels.get((((long)x)<<32)^(z&0xffffffffL));
-            if(cell!=null)rgb=blockColor(cell.block);
+            long column=(((long)x)<<32)^(z&0xffffffffL);
+            Cell naturalCell=naturalTops.get(column);
+            if(naturalCell!=null)rgb=blockColor(naturalCell.block);
+            Cell architectureCell=architectureTops.get(column);
+            if(architectureCell!=null)rgb=blockColor(architectureCell.block);
             img.setRGB(px,pz,rgb);
         }
         Graphics2D g=img.createGraphics();
         g.setColor(new Color(0,0,0,180));g.fillRect(8,8,Math.min(size-16,220),30);
         g.setColor(Color.WHITE);g.setFont(new Font("SansSerif",Font.BOLD,16));
-        g.drawString(l.name+" | "+voxels.size()+" colunas construídas",16,29);g.dispose();
+        g.drawString(l.name+" | "+architectureTops.size()+" colunas de arquitetura",16,29);g.dispose();
         ImageIO.write(img,"png",out.resolve(id+".png").toFile());
-        System.out.println(id+": "+voxels.size()+" colunas arquitetônicas; "+size+"x"+size);
+        System.out.println(id+": "+architectureTops.size()+" colunas de arquitetura; "+naturalTops.size()+" colunas naturais; "+size+"x"+size);
     }
     private static void renderReliefOverview(VerdenTerrain t,Path out)throws Exception {
         // Visão continental em 800 m/pixel. Cada pixel agrega uma janela 3x3
