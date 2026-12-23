@@ -39,7 +39,7 @@ public final class ResidentConversationService {
     public static void begin(ServerPlayerEntity player, VerdenResidentEntity resident) {
         ResidentProfile profile = resident.getResidentProfile();
         PlayerProgressState state = PlayerProgressState.get(player.getServerWorld());
-        long day = VerdenCalendar.atWorldTicks(player.getServerWorld().getTime()).dayOfWorld();
+        long day = VerdenCalendar.atWorldTicks(PlayerProgressState.persistentWorldTime(player.getServerWorld())).dayOfWorld();
 
         // Conversa e ajuda usam o mesmo registro: primeiro encontro (+8 XP)
         // ou retorno em novo dia (+2 XP), sempre uma única vez por dia.
