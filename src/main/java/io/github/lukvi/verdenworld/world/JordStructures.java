@@ -102,7 +102,9 @@ public final class JordStructures {
                     put(out, x, base + y, z, window ? "minecraft:gray_stained_glass_pane" : wall,
                             minX, minZ, maxX, maxZ);
                 }
-                put(out, x, base + height + 1, z, "minecraft:deepslate_tile_stairs", minX, minZ, maxX, maxZ);
+                int roofRise = Math.min(3, Math.min(Math.min(x - x0, x1 - x), Math.min(z - z0, z1 - z)));
+                put(out, x, base + height + 1 + roofRise, z, "minecraft:deepslate_tiles",
+                        minX, minZ, maxX, maxZ);
             }
         // Telhados pontiagudos e gárgulas simplificadas nos cantos.
         for (int dx : new int[]{-w / 2 + 1, w / 2 - 1})
@@ -219,9 +221,15 @@ public final class JordStructures {
         put(out, cx - 3, base + 1, cz, "minecraft:blast_furnace", minX, minZ, maxX, maxZ);
         put(out, cx, base + 1, cz, "minecraft:anvil", minX, minZ, maxX, maxZ);
         put(out, cx + 3, base + 1, cz, "minecraft:smithing_table", minX, minZ, maxX, maxZ);
-        put(out, cx + 5, base + 1, cz - 4, "minecraft:campfire[lit=false]", minX, minZ, maxX, maxZ);
-        for (int y = 1; y <= 8; y++)
-            put(out, cx + 5, base + 6 + y, cz - 4, "minecraft:bricks", minX, minZ, maxX, maxZ);
+        // Chaminé aberta com braseiro no topo: a fumaça deve permanecer visível acima das forjas.
+        for (int y = 2; y <= 6; y++) {
+            put(out, cx + 4, base + y, cz - 5, "minecraft:bricks", minX, minZ, maxX, maxZ);
+            put(out, cx + 6, base + y, cz - 5, "minecraft:bricks", minX, minZ, maxX, maxZ);
+            put(out, cx + 5, base + y, cz - 6, "minecraft:bricks", minX, minZ, maxX, maxZ);
+            put(out, cx + 5, base + y, cz - 4, "minecraft:bricks", minX, minZ, maxX, maxZ);
+        }
+        put(out, cx + 5, base + 6, cz - 5, "minecraft:bricks", minX, minZ, maxX, maxZ);
+        put(out, cx + 5, base + 7, cz - 5, "minecraft:campfire[lit=true]", minX, minZ, maxX, maxZ);
     }
 
     private static void put(Trees.Sink out, int x, int y, int z, String id,
