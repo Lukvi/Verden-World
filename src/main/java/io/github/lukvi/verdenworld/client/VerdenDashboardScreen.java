@@ -112,27 +112,29 @@ public final class VerdenDashboardScreen extends Screen {
 
     private void renderProfessions(DrawContext context, int x, int y, int maxWidth) {
         context.drawTextWithShadow(textRenderer, Text.literal("Ofícios de Verden"), x, y, 0xE7D9B8);
-        context.drawTextWithShadow(textRenderer, Text.literal("Aprenda trabalhando; ninguém começa com uma profissão."), x, y + 16, 0xAEB8AE);
+        context.drawTextWithShadow(textRenderer, Text.literal("Aprenda trabalhando; ninguém começa com profissão."), x, y + 16, 0xAEB8AE);
         String[][] professions = {
-                {"Lenhador", "Madeira, resina, fibras e materiais de árvores."},
-                {"Caçador", "Rastros, caça e aproveitamento de recursos animais."},
-                {"Herborista", "Ervas, flores e preparados vegetais."},
-                {"Minerador", "Minérios, pedras e recursos subterrâneos."},
-                {"Pescador", "Espécies de Verden e conhecimento das águas."},
-                {"Ferreiro", "Ferramentas, armas e trabalho dos metais."},
-                {"Cozinheiro", "Refeições e preparos culinários."},
-                {"Escriba", "Papel, tintas, mapas e pergaminhos."},
-                {"Joalheiro", "Joias e trabalhos com gemas."},
-                {"Alquimista", "Essências, compostos e poções."}
+                {"Lenhador", "Madeira, resina e fibras."},
+                {"Caçador", "Rastros e recursos animais."},
+                {"Herborista", "Ervas e preparados vegetais."},
+                {"Minerador", "Minérios e pedras."},
+                {"Pescador", "Espécies e águas de Verden."},
+                {"Ferreiro", "Ferramentas e metais."},
+                {"Cozinheiro", "Refeições e preparos."},
+                {"Escriba", "Tintas, mapas e pergaminhos."},
+                {"Joalheiro", "Joias e gemas."},
+                {"Alquimista", "Essências e poções."}
         };
-        int line = y + 42;
-        for (String[] profession : professions) {
-            context.drawTextWithShadow(textRenderer, Text.literal(profession[0]), x, line, 0xFFFFFF);
-            line += 12;
-            drawWrapped(context, profession[1], x + 8, line, maxWidth - 8, 0xAEB8AE);
-            line += 24;
+        int columnWidth = (maxWidth - 16) / 2;
+        for (int i = 0; i < professions.length; i++) {
+            int column = i / 5;
+            int row = i % 5;
+            int px = x + column * (columnWidth + 16);
+            int py = y + 48 + row * 48;
+            context.drawTextWithShadow(textRenderer, Text.literal(professions[i][0]), px, py, 0xFFFFFF);
+            drawWrapped(context, professions[i][1], px, py + 13, columnWidth, 0xAEB8AE);
         }
-        drawWrapped(context, "O catálogo apresenta os ofícios existentes no sistema de profissões do VerdenSite. A progressão, os requisitos e as bancadas serão conectados em etapas próprias.", x, line + 4, maxWidth, 0xD5C49C);
+        drawWrapped(context, "Catálogo de ofícios do VerdenSite. Requisitos, receitas e bancadas serão conectados nas próximas etapas.", x, y + 300, maxWidth, 0xD5C49C);
     }
 
     private void renderCharacter(DrawContext context, int x, int y, int maxWidth) {
