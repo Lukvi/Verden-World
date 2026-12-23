@@ -103,7 +103,7 @@ public final class ResidentPopulationService {
             // Um figurante ocasional recebe o arquétipo de viajante; os demais
             // continuam habitantes neutros, sem nome ou história predefinidos.
             boolean traveler = Math.floorMod(location.id.hashCode() * 31 + residents.size() * 17, 6) == 0;
-            resident.assignProfile(traveler ? ResidentProfile.TRAVELER : ResidentProfile.LOCAL);
+            resident.assignProfile(traveler ? ResidentProfile.TRAVELER\n                    : ResidentProfile.ambientLocal(location.id, residents.size()));
             resident.setCustomNameVisible(false);
             resident.refreshPositionAndAngles(x + 0.5, y, z + 0.5,
                     (float) Math.floorMod(location.id.hashCode() * 31 + residents.size() * 47, 360), 0.0F);
