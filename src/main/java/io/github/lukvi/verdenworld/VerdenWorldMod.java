@@ -81,6 +81,10 @@ public class VerdenWorldMod implements ModInitializer {
     public static final Item CARGO_CART = new CargoCartItem(new Item.Settings().maxCount(1));
     /** Moeda física canônica de Verden; jogadores não recebem saldo inicial. */
     public static final Item MONTER = new Item(new Item.Settings());
+    /** Refeição simples de gameplay; não representa uma receita canônica dos livros. */
+    public static final Item TRAVEL_STEW = new io.github.lukvi.verdenworld.item.VerdenStewItem(
+            new Item.Settings().food(new net.minecraft.component.type.FoodComponent.Builder()
+                    .nutrition(7).saturationModifier(0.8f).build()).maxCount(1));
     public static final Item LYCANTHROPY_ANTIDOTE = new LycanthropyAntidoteItem(new Item.Settings().maxCount(16));
     public static final Block NOTICE_BOARD = new VerdenNoticeBoardBlock(Block.Settings.copy(Blocks.SPRUCE_PLANKS).strength(2.0f));
     public static final Item NOTICE_BOARD_ITEM = new BlockItem(NOTICE_BOARD, new Item.Settings());
@@ -95,6 +99,7 @@ public class VerdenWorldMod implements ModInitializer {
                 entries.add(CALENDAR);
                 entries.add(CARGO_CART);
                 entries.add(MONTER);
+                entries.add(TRAVEL_STEW);
                 entries.add(LYCANTHROPY_ANTIDOTE);
                 entries.add(NOTICE_BOARD_ITEM);
             }).build();
@@ -140,6 +145,7 @@ public class VerdenWorldMod implements ModInitializer {
         Registry.register(Registries.ITEM_GROUP, id("verden"), VERDEN_GROUP);
         Registry.register(Registries.ITEM, id("cargo_cart"), CARGO_CART);
         Registry.register(Registries.ITEM, id("monter"), MONTER);
+        Registry.register(Registries.ITEM, id("travel_stew"), TRAVEL_STEW);
         Registry.register(Registries.ITEM, id("lycanthropy_antidote"), LYCANTHROPY_ANTIDOTE);
         Registry.register(Registries.BLOCK, id("notice_board"), NOTICE_BOARD);
         Registry.register(Registries.ITEM, id("notice_board"), NOTICE_BOARD_ITEM);
