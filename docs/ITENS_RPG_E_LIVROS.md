@@ -126,3 +126,10 @@ Os quatro itens ficam disponíveis no grupo criativo, sem receitas ou distribui�
 
 
 A lamparina de pó de fada também recebeu uma receita de fabricação de gameplay (pó de fada, pepitas de ferro e tocha). Essa receita é uma conveniência de jogo, não uma receita atribuída aos livros.
+
+
+## Cozinha e comércio — expansão de gameplay
+
+O **Ensopado de viagem** agora possui três receitas alternativas de bancada: carne bovina cozida, frango cozido ou coelho cozido, sempre combinados com tigela, cenoura e batata. As variações produzem o mesmo item; são opções de conveniência culinária, não pratos ou receitas atribuídos aos livros. O caderno de cozinha do painel /verden apresenta os ingredientes e informa que o ensopado também pode ser negociado no mercado regional.
+
+O painel regional agora exibe as cinco mercadorias cadastradas, incluindo o ensopado, com ações de compra e venda correspondentes. Antes, a quinta cotação existia no serviço, mas ficava fora da lista visível; a interface agora permite acessá-la. Preços, estoque e receitas continuam sendo sistemas de gameplay.
