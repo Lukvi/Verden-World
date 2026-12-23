@@ -7,6 +7,7 @@ No trecho do *Prelúdio* em que Caesar observa a cidade do alto, Nagdaar é desc
 ## Implementação no mundo
 
 - Núcleo inferior com casas compactas de pedra, telhados escuros e vielas estreitas.
+- Rede de becos com travessas irregulares, pavimento de pedra e pequenas manchas de musgo/cascalho. O traçado é adaptação de gameplay para evitar uma malha urbana rígida.
 - Coberturas com manchas descontínuas de musgo e fuligem, em vez de uma camada uniforme.
 - Distrito rico separado visualmente por lotes maiores, mansões mais altas e vias mais cuidadas.
 - Muralha externa medieval monumental, de pedra, com ameias. Esta forma geral foi confirmada diretamente pelo autor.
