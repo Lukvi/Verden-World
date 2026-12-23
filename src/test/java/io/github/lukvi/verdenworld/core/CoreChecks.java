@@ -140,6 +140,30 @@ public class CoreChecks {
             for (java.util.Map.Entry<String, String> e : gc1.entrySet()) { String[] q = e.getKey().split(","); t.sample(Integer.parseInt(q[0]), Integer.parseInt(q[2]), c); if (c.hasWater() || c.surface + 1 != Integer.parseInt(q[1])) bad[0]++; }
             check(bad[0] == 0, "planta no mar, na água ou fora da superfície");
         }
+        // 9b. materiais do sub-bosque: determinísticos, em manchas e limitados à superfície gramada.
+        {
+            int fx = -56800, fz = -9200; // Floresta Morke
+            java.util.Map<String, String> whole = new java.util.TreeMap<>(), split = new java.util.TreeMap<>();
+            for (int x = fx; x < fx + 32; x++) for (int z = fz; z < fz + 16; z++) {
+                t.sample(x, z, c);
+                String original = t.blockAt(c, x, c.surface, z);
+                String result = ForestFloor.surfaceBlock(c, x, z, original);
+                whole.put(x + "," + z, result);
+                if (!result.equals(original)) check(c.biomeClass == VerdenTerrain.FOREST_MORKE
+                        && "minecraft:grass_block".equals(original), "material de sub-bosque fora do gramado florestal");
+            }
+            for (int x = fx; x < fx + 16; x++) for (int z = fz; z < fz + 16; z++) {
+                t.sample(x, z, c);
+                split.put(x + "," + z, ForestFloor.surfaceBlock(c, x, z, t.blockAt(c, x, c.surface, z)));
+            }
+            for (int x = fx + 16; x < fx + 32; x++) for (int z = fz; z < fz + 16; z++) {
+                t.sample(x, z, c);
+                split.put(x + "," + z, ForestFloor.surfaceBlock(c, x, z, t.blockAt(c, x, c.surface, z)));
+            }
+            check(whole.equals(split), "materiais do sub-bosque diferem entre chunks");
+            long varied = whole.values().stream().filter(v -> !v.equals("minecraft:grass_block")).count();
+            check(varied > 0, "nenhuma mancha de solo florestal foi gerada em Morke");
+        }
         // 7. desempenho: 16 chunks inteiros
         long t0 = System.nanoTime(); for (int cx = 0; cx < 4; cx++) for (int cz = 0; cz < 4; cz++) for (int x = 0; x < 16; x++) for (int z = 0; z < 16; z++) t.sample(cx * 16 + x, cz * 16 + z, c);
         double ms = (System.nanoTime() - t0) / 1e6 / 16; System.out.printf("~%.2f ms por chunk (amostragem de 256 colunas)%n", ms);
