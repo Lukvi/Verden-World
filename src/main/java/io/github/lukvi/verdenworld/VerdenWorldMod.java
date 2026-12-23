@@ -126,6 +126,12 @@ public class VerdenWorldMod implements ModInitializer {
     public static final Item FIELD_REPAIR_KIT = new io.github.lukvi.verdenworld.item.RepairKitItem(
             new Item.Settings().maxCount(16), 160);
     public static final Item BAIT_BOX = new Item(new Item.Settings().maxCount(16));
+    public static final Item FIELD_RATIONS = VerdenFoodFactory.create(8, 0.8f);
+    public static final Item ROOT_VEGETABLE_PIE = VerdenFoodFactory.create(8, 0.8f);
+    public static final Item TRAVELERS_TEA = VerdenFoodFactory.create(5, 0.6f);
+    public static final Item HEALING_BALM = new io.github.lukvi.verdenworld.item.HealingSupplyItem(
+            new Item.Settings().maxCount(16), 6.0F);
+
 
     public static final ItemGroup VERDEN_GROUP = FabricItemGroup.builder()
             .displayName(Text.translatable("itemGroup.verden_world.verden"))
@@ -184,6 +190,10 @@ public class VerdenWorldMod implements ModInitializer {
                 entries.add(HERBAL_COMPRESS);
                 entries.add(FIELD_REPAIR_KIT);
                 entries.add(BAIT_BOX);
+                entries.add(FIELD_RATIONS);
+                entries.add(ROOT_VEGETABLE_PIE);
+                entries.add(TRAVELERS_TEA);
+                entries.add(HEALING_BALM);
 
             }).build();
     public static final EntityType<VerdenCargoCartEntity> CARGO_CART_ENTITY = EntityType.Builder
@@ -280,6 +290,10 @@ public class VerdenWorldMod implements ModInitializer {
         Registry.register(Registries.ITEM, id("herbal_compress"), HERBAL_COMPRESS);
         Registry.register(Registries.ITEM, id("field_repair_kit"), FIELD_REPAIR_KIT);
         Registry.register(Registries.ITEM, id("bait_box"), BAIT_BOX);
+        Registry.register(Registries.ITEM, id("field_rations"), FIELD_RATIONS);
+        Registry.register(Registries.ITEM, id("root_vegetable_pie"), ROOT_VEGETABLE_PIE);
+        Registry.register(Registries.ITEM, id("travelers_tea"), TRAVELERS_TEA);
+        Registry.register(Registries.ITEM, id("healing_balm"), HEALING_BALM);
 
         Registry.register(Registries.ENTITY_TYPE, id("cargo_cart"), CARGO_CART_ENTITY);
         Registry.register(Registries.ENTITY_TYPE, id("resident"), RESIDENT);
