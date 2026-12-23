@@ -41,6 +41,8 @@ public final class VerdenPanelScreen extends Screen {
     private int completedRequests;
     private final String[] relationships;
     private final String[] localEvents;
+    private final long worldDay;
+    private final boolean canManageEvents;
     private final RpgCanon rpgCanon = RpgCanon.load();
     private int selectedRpgClass;
     private String selectedRpgSubclass;
@@ -76,6 +78,8 @@ public final class VerdenPanelScreen extends Screen {
         completedRequests = (int) number(fields, 12, 0L);
         relationships = field(fields, 13, "").isBlank() ? new String[0] : fields[13].split("\\|");
         localEvents = field(fields, 14, "").isBlank() ? new String[0] : fields[14].split("\\|");
+        worldDay = number(fields, 15, 1L);
+        canManageEvents = Boolean.parseBoolean(field(fields, 16, "false"));
     }
 
     public int currentTabIndex() { return activeTab.ordinal(); }
@@ -150,6 +154,8 @@ public final class VerdenPanelScreen extends Screen {
                 left + 22, top + 176, 0xFFBFB39C);
 
         context.drawTextWithShadow(textRenderer, Text.literal("Agenda local"), left + 22, top + 196, 0xFFFFD98E);
+        if (canManageEvents) drawAction(context, left + PANEL_W - 124, top + 190, 102, 19,
+                "Novo aviso", -1, -1);
         if (localEvents.length == 0) {
             context.drawTextWithShadow(textRenderer, Text.literal("Nenhum aviso anunciado nesta região."),
                     left + 22, top + 211, 0xFFBFB39C);
@@ -390,6 +396,12 @@ public final class VerdenPanelScreen extends Screen {
                 activeTab = Tab.values()[index];
                 return true;
             }
+        }
+        if (activeTab == Tab.HOME && canManageEvents
+                && mouseX >= left + PANEL_W - 124 && mouseX <= left + PANEL_W - 22
+                && mouseY >= top + 190 && mouseY <= top + 209) {
+            if (client != null) client.setScreen(new WorldEventEditorScreen(this, nearestRegion, worldDay + 1));
+            return true;
         }
         if (activeTab == Tab.PERSON && mouseX >= left + 22 && mouseX <= left + 154
                 && mouseY >= top + 151 && mouseY <= top + 170) {
