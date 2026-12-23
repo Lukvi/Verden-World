@@ -31,7 +31,7 @@ final class IntroductionCitySceneBuilder {
     }
     static void clear(ServerPlayerEntity player) { clear(player.getServerWorld(), base(player)); }
     private static void put(ServerWorld w, BlockPos b, int x, int y, int z, Block s) {
-        w.setBlock(b.add(x,y,z), s, Block.NOTIFY_ALL);
+        w.setBlockState(b.add(x,y,z), s.getDefaultState(), Block.NOTIFY_ALL);
     }
     private static void fill(ServerWorld w, BlockPos b, int x1, int x2, int y, int z1, int z2, Block s) {
         for (int x=x1;x<=x2;x++) for (int z=z1;z<=z2;z++) put(w,b,x,y,z,s);
@@ -100,6 +100,6 @@ final class IntroductionCitySceneBuilder {
     }
     private static void clear(ServerWorld w, BlockPos b) {
         for(int x=-27;x<=27;x++) for(int z=-26;z<=26;z++) for(int y=0;y<=22;y++)
-            w.setBlock(b.add(x,y,z),Blocks.AIR.getDefaultState(),Block.NOTIFY_ALL);
+            w.setBlockState(b.add(x,y,z),Blocks.AIR.getDefaultState(),Block.NOTIFY_ALL);
     }
 }
