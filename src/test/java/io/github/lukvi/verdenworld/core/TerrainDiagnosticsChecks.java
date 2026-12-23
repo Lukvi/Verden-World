@@ -19,7 +19,7 @@ public final class TerrainDiagnosticsChecks {
         if (!svg.startsWith("<svg") || !svg.contains("VERDEN") || !svg.contains("Jord"))
             throw new AssertionError("mapa SVG incompleto");
         String text = Files.readString(report);
-        if (!text.contains("Declividade") || !text.contains("platô") || !text.contains("Veroogh"))
+        if (!text.contains("Declividade") || !text.toLowerCase(java.util.Locale.ROOT).contains("platô") || !text.contains("Veroogh"))
             throw new AssertionError("relatório não contém métricas essenciais");
         System.out.println("TerrainDiagnosticsChecks: relatório, CSV e mapa regional gerados.");
     }
