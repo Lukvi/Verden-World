@@ -31,6 +31,12 @@ public final class VerdenCalendar {
         return new ClockTime(hour, minute);
     }
 
+    /** Minutos desde 00:00, no mesmo relógio usado pelas agendas dos habitantes. */
+    public static int minuteOfDayAtDayTicks(long dayTicks) {
+        ClockTime time = atDayTicks(dayTicks);
+        return time.hour() * 60 + time.minute();
+    }
+
     public record Date(long dayOfWorld, long monthNumber, int dayOfMonth) { }
     public record ClockTime(int hour, int minute) {
         public String formatted() {
