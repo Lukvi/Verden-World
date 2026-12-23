@@ -55,7 +55,6 @@ public final class NagdaarStructures {
         put(out,insideX,base+1,insideZ,"minecraft:crafting_table",minX,minZ,maxX,maxZ);
         put(out,insideX+1,base+1,insideZ,"minecraft:barrel",minX,minZ,maxX,maxZ);
         put(out,insideX-1,base+1,insideZ,"minecraft:furnace",minX,minZ,maxX,maxZ);
-        put(out,cx,base+4,cz,"minecraft:lantern",minX,minZ,maxX,maxZ);
         // Musgo e fuligem ficam sobre a cobertura, em manchas descontínuas,
         // sem transformar todos os telhados numa camada uniforme.
         for(int dx=-w/2+2;dx<=w/2-2;dx++) {
@@ -81,10 +80,10 @@ public final class NagdaarStructures {
             mansion(t,x,z,18+Math.floorMod(h>>>12,7),16+Math.floorMod(h>>>17,7),h,minX,minZ,maxX,maxZ,out);
         }
         for(int z=Math.max(minZ,cz-92);z<=Math.min(maxZ,cz+92);z++) {
-            Column c=t.sample(cx,z); if(!c.sea&&!c.hasWater()) put(out,cx,c.surface+1,z,"minecraft:stone_bricks",minX,minZ,maxX,maxZ);
+            Column c=t.sample(cx,z); if(!c.sea&&!c.hasWater()) put(out,cx,c.surface,z,"minecraft:stone_bricks",minX,minZ,maxX,maxZ);
         }
         for(int x=Math.max(minX,cx-92);x<=Math.min(maxX,cx+92);x++) {
-            Column c=t.sample(x,cz); if(!c.sea&&!c.hasWater()) put(out,x,c.surface+1,cz,"minecraft:stone_bricks",minX,minZ,maxX,maxZ);
+            Column c=t.sample(x,cz); if(!c.sea&&!c.hasWater()) put(out,x,c.surface,cz,"minecraft:stone_bricks",minX,minZ,maxX,maxZ);
         }
     }
 
