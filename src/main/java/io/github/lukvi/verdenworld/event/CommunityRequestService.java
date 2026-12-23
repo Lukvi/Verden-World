@@ -125,9 +125,18 @@ public final class CommunityRequestService {
                 .findFirst().orElse(null);
         if (request == null) {
             Location nearest = VerdenWorldMod.terrain().nearestLocation(player.getBlockX(), player.getBlockZ());
+            if (nearest == null) {
+                player.sendMessage(Text.literal("Não foi possível identificar uma localidade para esse pedido."), true);
+                VerdenCommands.sendPanel(player);
+                return;
+            }
             long day = VerdenCalendar.atWorldTicks(player.getServerWorld().getTime()).dayOfWorld();
             Request regional = regionalRequest(nearest.region, day, saved);
-            if (regional == null || !regional.id().equals(requestId)) return;
+            if (regional == null || !regional.id().equals(requestId)) {
+                player.sendMessage(Text.literal("Esse pedido não está mais disponível nesta região. Atualize o painel para ver os pedidos atuais."), true);
+                VerdenCommands.sendPanel(player);
+                return;
+            }
             request = regional;
         }
         if (saved.isRequestCompleted(player.getUuid(), request.id())) {
