@@ -194,7 +194,7 @@ public final class VerdenPanelScreen extends Screen {
     }
 
     private void renderLife(DrawContext context) {
-        heading(context, "Vida e habilidades", "Ajudar moradores feridos rende XP Social · Maestria nos níveis 3, 6 e 9.");
+        heading(context, "Vida e habilidades", "Colher, minerar, cortar madeira e ajudar moradores rende XP.");
         PlayerProgress.Skill[] skills = PlayerProgress.Skill.values();
         for (int i = 0; i < skills.length; i++) {
             SkillProgress progress = new SkillProgress(experience[i]);
