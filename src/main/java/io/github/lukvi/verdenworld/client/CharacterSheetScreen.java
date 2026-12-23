@@ -1,0 +1,131 @@
+package io.github.lukvi.verdenworld.client;
+
+import io.github.lukvi.verdenworld.VerdenWorldMod;
+import io.github.lukvi.verdenworld.core.RpgCanon;
+import io.github.lukvi.verdenworld.network.VerdenCharacterSheetSubmitPayload;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.text.Text;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/** Tela inicial e editável da ficha RPG. As escolhas só são confirmadas após validação do servidor. */
+public final class CharacterSheetScreen extends Screen {
+    private static final int WIDTH = 420, HEIGHT = 286;
+    private final RpgCanon canon = VerdenWorldMod.rpgCanon();
+    private final List<RpgCanon.Race> races = new ArrayList<>(canon.races().values());
+    private final List<RpgCanon.CharacterClass> classes = new ArrayList<>(canon.classes().values());
+    private final List<String> skills = new ArrayList<>(canon.skills().keySet());
+    private final List<String> selectedSkills = new ArrayList<>();
+    private int raceIndex, classIndex, subclassIndex;
+    private int left, top;
+    private boolean editing;
+
+    public CharacterSheetScreen(String data) {
+        super(Text.literal("Ficha de personagem"));
+        editing = data != null && !data.isBlank();
+        if (editing) {
+            String[] fields = data.split("\\|", -1);
+            if (fields.length >= 3) {
+                raceIndex = Math.max(0, races.indexOf(canon.race(fields[0])));
+                classIndex = Math.max(0, classes.indexOf(canon.characterClass(fields[1])));
+                var subs = new ArrayList<>(classes.get(classIndex).subclasses().keySet());
+                subclassIndex = Math.max(0, subs.indexOf(fields[2]));
+                if (fields.length > 3 && !fields[3].isBlank())
+                    for (String skill : fields[3].split(",")) if (skills.contains(skill) && selectedSkills.size() < 3) selectedSkills.add(skill);
+            }
+        }
+    }
+
+    @Override protected void init() {
+        left = (width - WIDTH) / 2;
+        top = (height - HEIGHT) / 2;
+    }
+
+    @Override public void render(DrawContext context, int mouseX, int mouseY, float delta) {
+        context.fill(0, 0, width, height, 0xB8000000);
+        context.fill(left - 3, top - 3, left + WIDTH + 3, top + HEIGHT + 3, 0xFF171511);
+        context.fill(left, top, left + WIDTH, top + HEIGHT, 0xFF302B22);
+        context.fill(left + 2, top + 2, left + WIDTH - 2, top + 31, 0xFF4B3C2A);
+        context.drawTextWithShadow(textRenderer, Text.literal(editing ? "SUA FICHA DE VERDEN" : "CRIE SEU PERSONAGEM"),
+                left + 14, top + 11, 0xFFFFD88A);
+        context.drawTextWithShadow(textRenderer, Text.literal("Escolha sua origem, caminho e até três perícias profissionais."),
+                left + 16, top + 42, 0xFFD8C9A8);
+
+        var race = races.get(Math.floorMod(raceIndex, races.size()));
+        var characterClass = classes.get(Math.floorMod(classIndex, classes.size()));
+        List<RpgCanon.Subclass> subclasses = new ArrayList<>(characterClass.subclasses().values());
+        subclassIndex = Math.floorMod(subclassIndex, subclasses.size());
+        var subclass = subclasses.get(subclassIndex);
+
+        row(context, "Raça", race.name(), 76);
+        row(context, "Classe", characterClass.name() + "  ·  CAC " + characterClass.cac(), 108);
+        row(context, "Subclasse", subclass.name(), 140);
+        context.drawTextWithShadow(textRenderer, Text.literal(race.description()), left + 18, top + 169, 0xFFBFB39C);
+        context.drawTextWithShadow(textRenderer, Text.literal("Perícias profissionais  (" + selectedSkills.size() + "/3)"),
+                left + 18, top + 190, 0xFFFFD98E);
+        for (int i = 0; i < skills.size(); i++) {
+            int x = left + 18 + (i / 6) * 194;
+            int y = top + 207 + (i % 6) * 11;
+            boolean chosen = selectedSkills.contains(skills.get(i));
+            context.drawTextWithShadow(textRenderer, Text.literal((chosen ? "✓ " : "□ ") + skills.get(i)),
+                    x, y, chosen ? 0xFFFFD98E : 0xFFE5DDCC);
+        }
+        context.fill(left + WIDTH - 126, top + HEIGHT - 30, left + WIDTH - 16, top + HEIGHT - 9, 0xFF80633D);
+        context.drawCenteredTextWithShadow(textRenderer, Text.literal("Salvar ficha"),
+                left + WIDTH - 71, top + HEIGHT - 23, 0xFFFFE4AD);
+        context.drawTextWithShadow(textRenderer, Text.literal("As escolhas podem ser alteradas depois pelo painel."),
+                left + 16, top + HEIGHT - 22, 0xFFBFB39C);
+    }
+
+    private void row(DrawContext context, String label, String value, int y) {
+        context.drawTextWithShadow(textRenderer, Text.literal(label), left + 18, top + y, 0xFFBFB39C);
+        context.drawTextWithShadow(textRenderer, Text.literal("‹"), left + 116, top + y, 0xFFFFD98E);
+        context.drawTextWithShadow(textRenderer, Text.literal(value), left + 132, top + y, 0xFFF0E5CE);
+        context.drawTextWithShadow(textRenderer, Text.literal("›"), left + WIDTH - 28, top + y, 0xFFFFD98E);
+    }
+
+    @Override public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (button != 0) return super.mouseClicked(mouseX, mouseY, button);
+        int y = (int) mouseY - top;
+        int x = (int) mouseX - left;
+        if (y >= 68 && y <= 91) {
+            raceIndex = Math.floorMod(raceIndex + (x < 128 ? -1 : 1), races.size());
+            return true;
+        }
+        if (y >= 100 && y <= 123) {
+            classIndex = Math.floorMod(classIndex + (x < 128 ? -1 : 1), classes.size());
+            subclassIndex = 0;
+            return true;
+        }
+        if (y >= 132 && y <= 155) {
+            subclassIndex = Math.floorMod(subclassIndex + (x < 128 ? -1 : 1),
+                    classes.get(classIndex).subclasses().size());
+            return true;
+        }
+        if (y >= 203 && y < 274) {
+            int col = x < 210 ? 0 : 1;
+            int row = (y - 207) / 11;
+            int index = col * 6 + row;
+            if (index >= 0 && index < skills.size()) {
+                String skill = skills.get(index);
+                if (selectedSkills.contains(skill)) selectedSkills.remove(skill);
+                else if (selectedSkills.size() < 3) selectedSkills.add(skill);
+            }
+            return true;
+        }
+        if (y >= HEIGHT - 31 && y <= HEIGHT - 8 && x >= WIDTH - 128) {
+            var characterClass = classes.get(classIndex);
+            String subclass = new ArrayList<>(characterClass.subclasses().keySet()).get(subclassIndex);
+            ClientPlayNetworking.send(new VerdenCharacterSheetSubmitPayload(
+                    races.get(raceIndex).name(), characterClass.name(), subclass,
+                    String.join(",", selectedSkills)));
+            return true;
+        }
+        return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    @Override public boolean shouldPause() { return false; }
+}
