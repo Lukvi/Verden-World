@@ -6,7 +6,7 @@ import java.util.List;
 public final class RegionalMarketChecks {
     public static void main(String[] args) {
         var normal = RegionalMarket.snapshot("Flerin", 12, List.of());
-        check(normal.size() == 9, "mercado regional oferece oito mercadorias");
+        check(normal.size() == 9, "mercado regional oferece nove mercadorias");
         check(normal.stream().map(MarketQuote::itemId).distinct().count() == 9,
                 "cada mercadoria tem identificador único");
         var trade = RegionalMarket.snapshot("Flerin", 12, List.of(event(WorldEvent.Category.TRADE)));
@@ -15,6 +15,24 @@ public final class RegionalMarketChecks {
         check(trade.get(0).priceMonters() <= normal.get(0).priceMonters(), "feira reduz preço");
         check(weather.get(0).stock() == Math.max(0, normal.get(0).stock() - 8), "mau tempo reduz estoque de trigo");
         check(weather.get(0).priceMonters() > normal.get(0).priceMonters(), "mau tempo aumenta preço");
+        var community = RegionalMarket.snapshot("Flerin", 12, List.of(event(WorldEvent.Category.COMMUNITY)));
+        var carrot = normal.stream().filter(q -> q.itemId().equals("minecraft:carrot")).findFirst().orElseThrow();
+        var communityCarrot = community.stream().filter(q -> q.itemId().equals("minecraft:carrot")).findFirst().orElseThrow();
+        check(communityCarrot.stock() == Math.max(0, carrot.stock() - 6),
+                "evento comunitário aumenta demanda por hortaliças");
+        var cod = normal.stream().filter(q -> q.itemId().equals("minecraft:cod")).findFirst().orElseThrow();
+        var weatherCod = weather.stream().filter(q -> q.itemId().equals("minecraft:cod")).findFirst().orElseThrow();
+        check(weatherCod.stock() == Math.max(0, cod.stock() - 8),
+                "mau tempo reduz a oferta de peixe");
+        var chicken = normal.stream().filter(q -> q.itemId().equals("minecraft:cooked_chicken")).findFirst().orElseThrow();
+        var travelChicken = RegionalMarket.snapshot("Flerin", 12, List.of(event(WorldEvent.Category.TRAVEL)))
+                .stream().filter(q -> q.itemId().equals("minecraft:cooked_chicken")).findFirst().orElseThrow();
+        check(travelChicken.stock() == chicken.stock() + 3,
+                "movimento de viajantes aumenta a oferta de provisões");
+        var crate = normal.stream().filter(q -> q.itemId().equals("verden_world:wooden_crate")).findFirst().orElseThrow();
+        var tradeCrate = trade.stream().filter(q -> q.itemId().equals("verden_world:wooden_crate")).findFirst().orElseThrow();
+        check(tradeCrate.stock() == crate.stock() + 8,
+                "eventos comerciais aumentam a oferta de caixotes");
         check(normal.equals(RegionalMarket.snapshot("Flerin", 12, List.of())), "cotação é determinística no mesmo dia");
         check(normal.stream().anyMatch(q -> q.itemId().equals("minecraft:carrot")), "cenoura disponível no mercado");
         check(normal.stream().anyMatch(q -> q.itemId().equals("minecraft:cooked_chicken")), "frango assado disponível no mercado");
