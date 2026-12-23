@@ -152,6 +152,24 @@ public final class OkseStructures {
             int y = c.sea ? VerdenTerrain.SEA + 2 : c.surface + 2;
             put(out, x + (dz == 0 ? 2 : 0), y, z + (dx == 0 ? 2 : 0), "minecraft:lantern", minX, minZ, maxX, maxZ);
         }
+        // Palmeiras marcam a borda costeira sem introduzir uma espécie tropical no interior do vilarejo.
+        for (int i = 0; i <= length; i += 34) {
+            int x = cx + dx * (best + 18), z = cz + dz * (best + 18);
+            x += (dz == 0 ? (i - length / 2) : 0);
+            z += (dx == 0 ? (i - length / 2) : 0);
+            Column c = t.sample(x, z);
+            if (c.sea || c.hasWater() || c.beach) palm(x, z, c.surface + 1, minX, minZ, maxX, maxZ, out);
+        }
+    }
+
+    private static void palm(int x, int z, int base, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
+        for (int y = 0; y < 7; y++) put(out, x, base + y, z, "minecraft:stripped_jungle_log", minX, minZ, maxX, maxZ);
+        for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) {
+            if (Math.abs(dx) + Math.abs(dz) > 3) continue;
+            put(out, x + dx, base + 6, z + dz, "minecraft:jungle_leaves", minX, minZ, maxX, maxZ);
+        }
+        for (int[] d : new int[][]{{3,0},{-3,0},{0,3},{0,-3},{2,2},{-2,2},{2,-2},{-2,-2}})
+            put(out, x + d[0], base + 5, z + d[1], "minecraft:jungle_leaves", minX, minZ, maxX, maxZ);
     }
 
     private static int mix(int x, int z) {
