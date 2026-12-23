@@ -56,6 +56,18 @@ public final class MarketStockPolicyChecks {
                 "history at the cap does not evict records");
         require(MarketStockPolicy.keysToEvict(history, 0).size() == history.size(),
                 "zero cap evicts every record");
+        require(MarketStockPolicy.shouldKeepCandidate("flerin|minecraft:wheat|1",
+                        null, 0, 2),
+                "a free history slot accepts a valid candidate");
+        require(MarketStockPolicy.shouldKeepCandidate("flerin|minecraft:wheat|9",
+                        "flerin|minecraft:wheat|2", 2, 2),
+                "a newer candidate replaces the oldest retained entry");
+        require(!MarketStockPolicy.shouldKeepCandidate("flerin|minecraft:wheat|1",
+                        "flerin|minecraft:wheat|2", 2, 2),
+                "an older candidate cannot displace newer retained entries");
+        require(!MarketStockPolicy.shouldKeepCandidate("flerin|minecraft:wheat|1",
+                        null, 0, 0),
+                "a zero history cap accepts no entries");
         System.out.println("MarketStockPolicyChecks: OK");
     }
 
