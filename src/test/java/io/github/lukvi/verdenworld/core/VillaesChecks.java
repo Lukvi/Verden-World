@@ -43,6 +43,9 @@ public final class VillaesChecks {
         long tables = whole.values().stream().filter("minecraft:crafting_table"::equals).count();
         long looms = whole.values().stream().filter("minecraft:loom"::equals).count();
         long carpets = whole.values().stream().filter(v -> v.endsWith("_carpet")).count();
+        long tavernTables = whole.values().stream().filter("minecraft:oak_slab[type=top,waterlogged=false]"::equals).count();
+        long tavernSeats = whole.values().stream().filter(v -> v.startsWith("minecraft:spruce_stairs[facing=")).count();
+        long tavernSmokers = whole.values().stream().filter(v -> v.startsWith("minecraft:smoker[")).count();
 
         check(beds >= 4, "as cabanas habitáveis recebem camas utilizáveis");
         check(chests >= 4, "as cabanas recebem espaço para pertences");
@@ -51,6 +54,9 @@ public final class VillaesChecks {
         check(tables >= 2, "há bancadas de trabalho em diferentes cabanas");
         check(looms >= 1, "há variedade de mobiliário entre as cabanas");
         check(carpets >= 8, "os interiores recebem pequenos tapetes");
+        check(tavernTables >= 3, "a taverna recebe uma mesa comunitária");
+        check(tavernSeats >= 2, "a taverna recebe assentos");
+        check(tavernSmokers >= 2, "há preparo de alimentos nas cabanas e na taverna");
 
         System.out.println(failures == 0 ? "OK: interiores domésticos de Villaes"
                 : failures + " falha(s) nos interiores de Villaes");
