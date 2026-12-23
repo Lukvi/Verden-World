@@ -108,3 +108,16 @@ Direção provisória de Lys está em [Produção cinematográfica 3D](PRODUCAO_
 - Mais tarde: vozes gravadas ou decisão sobre voz sintética.
 
 Nenhum desses materiais precisa estar pronto para iniciar a prova técnica. O primeiro passo prático do usuário é instalar Blockbench e o plugin GeckoLib; o primeiro passo de desenvolvimento é a prova de renderização e câmera.
+
+## Estado real dos assets da Lys
+
+- [x] Geometria GeckoLib inicial (`geo/cinematic/lys.geo.json`).
+- [x] Textura atlas PNG 128×128 (`textures/cinematic/lys/lys_base.png`).
+- [x] Seis animações iniciais (`animations/cinematic/lys.animation.json`).
+- [x] Rig inicial com cabeça, tronco, braços, tranças e saia.
+- [x] Entidade e renderer GeckoLib registrados no mod.
+- [ ] Projeto-fonte Blockbench editável.
+- [ ] Refinamento facial, mãos e acabamento de tecido.
+- [ ] Prova visual em cliente e ajuste de proporções.
+
+O autor não precisa instalar ferramentas nem editar arquivos para a produção avançar. Blockbench/Blender são ferramentas internas de autoria e podem ser usados pela equipe de desenvolvimento; o teste dentro do Minecraft será solicitado apenas quando houver build de teste.
