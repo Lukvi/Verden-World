@@ -36,7 +36,7 @@ public class CoreChecks {
         }
         check(Math.abs(CinematicCameraPath.sample(0, 0).z() - 19.5) < 0.001,
                 "câmera inicia na posição de observação da rua");
-        check(Math.abs(CinematicCameraPath.sample(1, 100).yaw() - 180.0F) < 0.001,
+        check(Math.abs(Math.abs(CinematicCameraPath.sample(1, 100).yaw()) - 180.0F) < 0.001,
                 "tremor do impacto termina sem rotação residual");
         Location village = new Location("test_village", "Vila teste", "vila", "Teste",
                 0, 0, 0, 0, "CANON", false);
