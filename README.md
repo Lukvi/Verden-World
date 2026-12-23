@@ -23,6 +23,10 @@ Além do Fabric Loader e do Fabric API, esta configuração do Verden-World exig
 
 Consulte [Mods obrigatórios e instalação](docs/MODS_OBRIGATORIOS.md) para os links oficiais, versões e observações de licença. Os JARs são distribuídos pelos próprios autores; o repositório Verden-World não os redistribui.
 
+
+## Ecossistema de mods
+O projeto mantém uma seleção de mods obrigatórios e complementares para ampliar decoração, vida cotidiana, agricultura, sons e desempenho. Consulte [Mods obrigatórios](docs/MODS_OBRIGATORIOS.md) e o [Catálogo de mods](docs/CATALOGO_MODS.md). Os complementares ainda não são dependências: entram após testes de compatibilidade com o gerador, habitantes e sistemas próprios de Verden.
+
 ## Estrutura
 - `data/` — fontes canônicas editáveis (`locations.json`, `regions.json`, `biomes.csv`); `reference/` — os mapas originais.
 - `tools/build_rasters.py` — gera deterministicamente os rasters em `src/main/resources/verden_world/maps/`.
