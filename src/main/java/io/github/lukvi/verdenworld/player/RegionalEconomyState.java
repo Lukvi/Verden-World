@@ -41,6 +41,7 @@ public final class RegionalEconomyState extends PersistentState {
     /** Entrega somente remessas cujo tempo de viagem terminou. Capacidade excedente fica em trânsito. */
     public int deliverArrivals(long day) {
         int delivered = 0;
+        List<PendingShipment> deferred = new ArrayList<>();
         Iterator<PendingShipment> iterator = pendingShipments.iterator();
         while (iterator.hasNext()) {
             PendingShipment shipment = iterator.next();
@@ -51,14 +52,14 @@ public final class RegionalEconomyState extends PersistentState {
                 apply(shipment.to(), shipment.itemId(), amount);
                 delivered += amount;
             }
-            if (amount == shipment.quantity()) iterator.remove();
-            else if (amount > 0) {
-                iterator.remove();
-                pendingShipments.add(new PendingShipment(shipment.id(), shipment.from(), shipment.to(),
+            iterator.remove();
+            if (amount < shipment.quantity()) {
+                deferred.add(new PendingShipment(shipment.id(), shipment.from(), shipment.to(),
                         shipment.itemId(), shipment.quantity() - amount, day + 1));
             }
         }
-        if (delivered > 0) markDirty();
+        pendingShipments.addAll(deferred);
+        if (delivered > 0 || !deferred.isEmpty()) markDirty();
         return delivered;
     }
 
