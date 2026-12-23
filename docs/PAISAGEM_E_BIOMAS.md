@@ -61,6 +61,7 @@ Esta é uma primeira passada ambiental global, não o acabamento final. A próxi
 ## Localidades com base textual
 
 - **Okse:** primeira composição de assentamento fora de Flerin. Usa casas simples de madeira, jardins floridos, vasos, ruas de paralelepípedos floridos e palmeiras costeiras, conforme a descrição do vilarejo no Prelúdio. O cais e a malha exata das ruas são adaptações de gameplay; a costa é procurada no terreno em vez de presumir um ponto cardeal.
+- **Verfaeg:** vilarejo desértico com construções de pedra escura, campo arenoso próximo à entrada, cerca delimitadora e praça central, conforme a descrição do Prelúdio. O arranjo dos lotes e a planta da praça são adaptações.
 - **Porto de Jord:** composição inicial do porto da baía com cais robusto de madeira, pedra e lanternas, área de carga e quartel austero com pátio e bandeiras. Elementos descritos nas cenas do Prelúdio; posição e planta do conjunto são adaptações para o mapa.
 - **Flerin:** arquitetura e distritos continuam baseados nas descrições do Prelúdio e no atlas. A malha de ruas e a distribuição precisa dos lotes permanecem adaptações.
 
