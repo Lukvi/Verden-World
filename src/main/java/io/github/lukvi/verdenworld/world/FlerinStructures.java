@@ -107,7 +107,7 @@ public final class FlerinStructures {
             boolean edge = Math.abs(dx) == 2 || Math.abs(dz) == 2;
             if (edge) for (int dy = 1; dy <= 15; dy++) {
                 String block = dy % 5 == 0 ? "minecraft:chiseled_sandstone" : "minecraft:cut_sandstone";
-                if ((dx == 0 && Math.abs(dz) == 2) || (dz == 0 && Math.abs(dx) == 2)) block = "minecraft:iron_bars";
+                if (dy == 8 && ((dx == 0 && Math.abs(dz) == 2) || (dz == 0 && Math.abs(dx) == 2))) block = "minecraft:iron_bars";
                 put(out, x, base + dy, z, block, minX, minZ, maxX, maxZ);
             }
             if (edge) put(out, x, base + 16, z, "minecraft:cut_sandstone_slab", minX, minZ, maxX, maxZ);
