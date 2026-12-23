@@ -1,0 +1,126 @@
+package io.github.lukvi.verdenworld.world;
+
+import io.github.lukvi.verdenworld.core.Column;
+import io.github.lukvi.verdenworld.core.Location;
+import io.github.lukvi.verdenworld.core.Trees;
+import io.github.lukvi.verdenworld.core.VerdenTerrain;
+
+/**
+ * Porto da baía de Jord: cais robusto de madeira e pedra, iluminação por lanternas,
+ * atividade naval e quartel austero com bandeiras. Baseado nas cenas do Prelúdio.
+ * A disposição exata do conjunto é adaptação para o mapa jogável.
+ */
+public final class PortoJordStructures {
+    private PortoJordStructures() { }
+    private static final int HALF = 190;
+
+    public static void render(VerdenTerrain t, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
+        Location loc = t.byId.get("porto_jord");
+        if (loc == null || maxX < loc.x - HALF - 12 || minX > loc.x + HALF + 12
+                || maxZ < loc.z - HALF - 12 || minZ > loc.z + HALF + 12) return;
+        barracks(t, loc.x - 62, loc.z - 35, minX, minZ, maxX, maxZ, out);
+        stores(t, loc.x + 55, loc.z + 48, minX, minZ, maxX, maxZ, out);
+        dock(t, loc.x, loc.z, minX, minZ, maxX, maxZ, out);
+        yard(t, loc.x - 8, loc.z - 5, minX, minZ, maxX, maxZ, out);
+    }
+
+    private static void barracks(VerdenTerrain t, int cx, int cz, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
+        Column c = t.sample(cx, cz);
+        if (c.sea || c.hasWater()) return;
+        int base = c.surface + 1, hx = 24, hz = 17;
+        for (int x = Math.max(minX, cx - hx); x <= Math.min(maxX, cx + hx); x++)
+            for (int z = Math.max(minZ, cz - hz); z <= Math.min(maxZ, cz + hz); z++) {
+                boolean edge = x == cx - hx || x == cx + hx || z == cz - hz || z == cz + hz;
+                put(out, x, base, z, "minecraft:stone_bricks", minX, minZ, maxX, maxZ);
+                if (edge) for (int y = 1; y <= 8; y++) {
+                    boolean gate = z == cz + hz && Math.abs(x - cx) <= 2 && y <= 4;
+                    if (!gate) put(out, x, base + y, z, y == 8 ? "minecraft:polished_andesite" : "minecraft:stone_bricks",
+                            minX, minZ, maxX, maxZ);
+                }
+                if (edge) put(out, x, base + 9, z, "minecraft:stone_brick_slab", minX, minZ, maxX, maxZ);
+            }
+        // Pátio interno de treinamento e organização de tropas.
+        for (int x = Math.max(minX, cx - 15); x <= Math.min(maxX, cx + 15); x++)
+            for (int z = Math.max(minZ, cz - 9); z <= Math.min(maxZ, cz + 9); z++)
+                if (Math.floorMod(x + z, 7) == 0)
+                    put(out, x, base + 1, z, "minecraft:gravel", minX, minZ, maxX, maxZ);
+        for (int dx : new int[]{-19, 19}) for (int dz : new int[]{-12, 12}) {
+            put(out, cx + dx, base + 10, cz + dz, "minecraft:oak_fence", minX, minZ, maxX, maxZ);
+            put(out, cx + dx, base + 11, cz + dz, "minecraft:red_wool", minX, minZ, maxX, maxZ);
+        }
+        for (int dx : new int[]{-8, 8}) {
+            for (int y = 1; y <= 5; y++)
+                put(out, cx + dx, base + y, cz - hz, "minecraft:stone_bricks", minX, minZ, maxX, maxZ);
+            put(out, cx + dx, base + 6, cz - hz, "minecraft:lantern", minX, minZ, maxX, maxZ);
+        }
+    }
+
+    private static void stores(VerdenTerrain t, int cx, int cz, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
+        Column c = t.sample(cx, cz);
+        if (c.sea || c.hasWater()) return;
+        int base = c.surface + 1;
+        for (int x = Math.max(minX, cx - 14); x <= Math.min(maxX, cx + 14); x++)
+            for (int z = Math.max(minZ, cz - 11); z <= Math.min(maxZ, cz + 11); z++) {
+                boolean edge = x == cx - 14 || x == cx + 14 || z == cz - 11 || z == cz + 11;
+                put(out, x, base, z, "minecraft:oak_planks", minX, minZ, maxX, maxZ);
+                if (edge) for (int y = 1; y <= 6; y++) {
+                    boolean door = z == cz + 11 && Math.abs(x - cx) <= 2 && y <= 3;
+                    if (!door) put(out, x, base + y, z, "minecraft:spruce_planks", minX, minZ, maxX, maxZ);
+                }
+                put(out, x, base + 7, z, "minecraft:dark_oak_planks", minX, minZ, maxX, maxZ);
+            }
+        for (int dx : new int[]{-8, 0, 8}) for (int dz : new int[]{-5, 4})
+            put(out, cx + dx, base + 1, cz + dz, "minecraft:barrel", minX, minZ, maxX, maxZ);
+    }
+
+    private static void dock(VerdenTerrain t, int cx, int cz, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
+        int bx = 0, bz = 0, best = Integer.MAX_VALUE;
+        for (int r = 40; r <= 360; r += 20) for (int[] d : new int[][]{{1,0},{-1,0},{0,1},{0,-1}}) {
+            int x = cx + d[0] * r, z = cz + d[1] * r;
+            Column c = t.sample(x, z);
+            if ((c.sea || c.hasWater()) && r < best) { best = r; bx = d[0]; bz = d[1]; }
+        }
+        if (best == Integer.MAX_VALUE) return;
+        int length = best + 70;
+        for (int i = 0; i <= length; i++) {
+            int x = cx + bx * i, z = cz + bz * i;
+            if (x < minX || x > maxX || z < minZ || z > maxZ) continue;
+            Column c = t.sample(x, z);
+            int y = c.sea ? VerdenTerrain.SEA + 1 : c.surface + 1;
+            String deck = i % 4 == 0 ? "minecraft:dark_oak_planks" : "minecraft:oak_planks";
+            put(out, x, y, z, deck, minX, minZ, maxX, maxZ);
+            if (i % 10 == 0) {
+                for (int side : new int[]{-2, 2}) {
+                    int px = x + (bz == 0 ? 0 : side), pz = z + (bx == 0 ? 0 : side);
+                    put(out, px, y + 1, pz, "minecraft:oak_fence", minX, minZ, maxX, maxZ);
+                }
+                put(out, x, y + 2, z, "minecraft:lantern", minX, minZ, maxX, maxZ);
+            }
+        }
+        // Plataformas laterais de carga e amarração de embarcações.
+        for (int side : new int[]{-8, 8}) for (int i = Math.max(0, best - 15); i <= length - 10; i++) {
+            int x = cx + bx * i + (bz == 0 ? 0 : side);
+            int z = cz + bz * i + (bx == 0 ? 0 : side);
+            if (x >= minX && x <= maxX && z >= minZ && z <= maxZ) {
+                Column c = t.sample(x, z);
+                int y = c.sea ? VerdenTerrain.SEA + 1 : c.surface + 1;
+                put(out, x, y, z, "minecraft:oak_planks", minX, minZ, maxX, maxZ);
+            }
+        }
+    }
+
+    private static void yard(VerdenTerrain t, int cx, int cz, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
+        Column c = t.sample(cx, cz);
+        if (c.sea || c.hasWater()) return;
+        for (int dx = -7; dx <= 7; dx++) for (int dz = -7; dz <= 7; dz++) {
+            Column p = t.sample(cx + dx, cz + dz);
+            if (!p.sea && !p.hasWater())
+                put(out, cx + dx, p.surface + 1, cz + dz, "minecraft:gravel", minX, minZ, maxX, maxZ);
+        }
+    }
+
+    private static void put(Trees.Sink out, int x, int y, int z, String id, int minX, int minZ, int maxX, int maxZ) {
+        if (x >= minX && x <= maxX && z >= minZ && z <= maxZ && y < VerdenTerrain.MAX_Y)
+            out.set(x, y, z, id);
+    }
+}
