@@ -95,6 +95,7 @@ public final class VerdenPanelScreen extends Screen {
             case "Pão" -> "minecraft:bread";
             case "Madeira" -> "minecraft:oak_log";
             case "Peixe" -> "minecraft:cod";
+            case "Ensopado de viagem" -> "verden_world:travel_stew";
             default -> "";
         };
     }
@@ -225,15 +226,15 @@ public final class VerdenPanelScreen extends Screen {
                 left + 150, top + 156, 0xFFD0C5B1);
         context.drawTextWithShadow(textRenderer, Text.literal("Mercado regional · comprar e vender 1 unidade"),
                 left + 22, top + 174, 0xFFFFD98E);
-        for (int i = 0; i < Math.min(4, marketQuotes.length); i++) {
+        for (int i = 0; i < Math.min(5, marketQuotes.length); i++) {
             String[] quote = marketQuotes[i].split("~", -1);
             if (quote.length < 3) continue;
-            int y = top + 188 + i * 13;
+            int y = top + 188 + i * 10;
             String line = quote[0] + " · " + quote[1] + " un. · " + quote[2] + " Mønters";
             context.drawTextWithShadow(textRenderer, Text.literal(textRenderer.trimToWidth(line, 205)),
                     left + 22, y + 3, 0xFFD0C5B1);
-            drawAction(context, left + 250, y, 58, 12, "Comprar", mouseX, mouseY);
-            drawAction(context, left + 312, y, 54, 12, "Vender", mouseX, mouseY);
+            drawAction(context, left + 250, y, 58, 10, "Comprar", mouseX, mouseY);
+            drawAction(context, left + 312, y, 54, 10, "Vender", mouseX, mouseY);
         }
     }
 
@@ -387,10 +388,14 @@ public final class VerdenPanelScreen extends Screen {
 
     private void renderKitchen(DrawContext context) {
         heading(context, "Caderno de cozinha", "Receitas e descobertas culinárias.");
-        context.drawTextWithShadow(textRenderer, Text.literal("Ainda não há receitas registradas neste caderno."),
-                left + 22, top + 116, 0xFFF0E5CE);
-        context.drawTextWithShadow(textRenderer, Text.literal("Ao cozinhar e descobrir pratos, eles aparecerão aqui."),
-                left + 22, top + 136, 0xFFBFB39C);
+        context.drawTextWithShadow(textRenderer, Text.literal("Ensopado de viagem"),
+                left + 22, top + 112, 0xFFFFE4AD);
+        context.drawTextWithShadow(textRenderer, Text.literal("1 tigela + 1 carne bovina assada + 1 cenoura + 1 batata"),
+                left + 22, top + 130, 0xFFF0E5CE);
+        context.drawTextWithShadow(textRenderer, Text.literal("Preparo: bancada de trabalho · Receita de gameplay"),
+                left + 22, top + 148, 0xFFBFB39C);
+        context.drawTextWithShadow(textRenderer, Text.literal("O ensopado pode ser levado ao mercado regional."),
+                left + 22, top + 170, 0xFFBFB39C);
     }
 
     private void drawAction(DrawContext context, int x, int y, int w, int h,
@@ -453,8 +458,8 @@ public final class VerdenPanelScreen extends Screen {
             return true;
         }
         if (activeTab == Tab.WORLD && mouseY >= top + 188 && mouseY <= top + 240) {
-            int index = (int) ((mouseY - top - 188) / 13);
-            if (index >= 0 && index < Math.min(4, marketQuotes.length)) {
+            int index = (int) ((mouseY - top - 188) / 10);
+            if (index >= 0 && index < Math.min(5, marketQuotes.length)) {
                 String[] quote = marketQuotes[index].split("~", -1);
                 if (quote.length >= 3) {
                     if (mouseX >= left + 250 && mouseX <= left + 308) {
