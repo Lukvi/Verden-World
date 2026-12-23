@@ -33,7 +33,10 @@ public final class HyjnottirStructures {
             int x=loc.x+homes[i][0], z=loc.z+homes[i][1];
             house(t,x,z,16+(i%4)*2,14+(i%3)*2,i,minX,minZ,maxX,maxZ,out);
         }
-        // Pequenos anexos de armazenamento e oficinas junto às casas periféricas.
+        // Equipamentos coletivos em torno do mercado: serviços permanentes são
+        // adaptações de gameplay, não estabelecimentos nomeados no texto.
+        serviceBuilding(t,loc.x+47,loc.z+2,0,minX,minZ,maxX,maxZ,out); // casa de refeições/hospedaria
+        serviceBuilding(t,loc.x-45,loc.z+2,1,minX,minZ,maxX,maxZ,out); // loja de mantimentos
         outbuilding(t,loc.x-176,loc.z-120,minX,minZ,maxX,maxZ,out);
         outbuilding(t,loc.x+176,loc.z+142,minX,minZ,maxX,maxZ,out);
         lane(t, loc.x, loc.z, minX, minZ, maxX, maxZ, out);
@@ -117,6 +120,38 @@ public final class HyjnottirStructures {
         stall(t, cx - 17, cz + 11, base, minX, minZ, maxX, maxZ, out, "minecraft:gray_wool");
         for (int dx = -3; dx <= 3; dx++)
             put(out, cx + dx, base + 1, cz + 17, "minecraft:barrel", minX, minZ, maxX, maxZ);
+    }
+
+    /** Estabelecimentos fixos são adaptação para dar suporte ao cotidiano do mercado. */
+    private static void serviceBuilding(VerdenTerrain t,int cx,int cz,int role,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
+        Column c=t.sample(cx,cz); if(c.sea||c.hasWater()) return;
+        int base=c.surface+1,w=15,d=11,x0=cx-w/2,x1=x0+w-1,z0=cz-d/2,z1=z0+d-1;
+        String wall=role==0?"minecraft:cobblestone":"minecraft:stone_bricks";
+        for(int x=Math.max(minX,x0);x<=Math.min(maxX,x1);x++) for(int z=Math.max(minZ,z0);z<=Math.min(maxZ,z1);z++) {
+            put(out,x,base,z,"minecraft:stone",minX,minZ,maxX,maxZ);
+            boolean edge=x==x0||x==x1||z==z0||z==z1;
+            if(edge) for(int yy=1;yy<=4;yy++) {
+                boolean door=z==z1&&Math.abs(x-cx)<=1&&yy<=2;
+                boolean window=yy==3&&((z==z0||z==z1)&&Math.abs(x-cx)<=1);
+                if(!door) put(out,x,base+yy,z,window?"minecraft:glass_pane":wall,minX,minZ,maxX,maxZ);
+            }
+            int e=Math.min(Math.min(x-x0,x1-x),Math.min(z-z0,z1-z));
+            if(e==0) put(out,x,base+5,z,"minecraft:spruce_stairs",minX,minZ,maxX,maxZ);
+            else if(e<=2) put(out,x,base+6,z,"minecraft:spruce_planks",minX,minZ,maxX,maxZ);
+            else put(out,x,base+6,z,"minecraft:spruce_slab",minX,minZ,maxX,maxZ);
+        }
+        if(role==0) {
+            put(out,cx-3,base+1,cz,"minecraft:campfire",minX,minZ,maxX,maxZ);
+            put(out,cx+2,base+1,cz-1,"minecraft:oak_fence",minX,minZ,maxX,maxZ);
+            put(out,cx+2,base+2,cz-1,"minecraft:oak_slab",minX,minZ,maxX,maxZ);
+            put(out,cx-2,base+1,cz+2,"minecraft:barrel",minX,minZ,maxX,maxZ);
+        } else {
+            for(int dx=-3;dx<=3;dx+=2) put(out,cx+dx,base+1,cz-1,"minecraft:barrel",minX,minZ,maxX,maxZ);
+            put(out,cx,base+1,cz+2,"minecraft:chest",minX,minZ,maxX,maxZ);
+        }
+        int chimneyX=cx+w/2-2, chimneyZ=cz-d/2+2;
+        for(int yy=1;yy<=6;yy++) put(out,chimneyX,base+yy,chimneyZ,"minecraft:stone_bricks",minX,minZ,maxX,maxZ);
+        put(out,chimneyX,base+7,chimneyZ,"minecraft:campfire",minX,minZ,maxX,maxZ);
     }
 
     private static void outbuilding(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
