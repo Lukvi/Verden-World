@@ -23,29 +23,51 @@ public final class FlerinStructures {
         if (maxX < flerin.x - CITY_HALF_X - 8 || minX > flerin.x + CITY_HALF_X + 8
                 || maxZ < flerin.z - CITY_HALF_Z - 8 || minZ > flerin.z + CITY_HALF_Z + 8) return;
 
+        // Planta provisória: relações cardeais e de vizinhança documentadas nos livros.
+        int west = flerin.x - 220, north = flerin.z - 205;
+        int royalX = flerin.x + 72, royalZ = flerin.z - 12;
+        int lorosX = flerin.x - 235, lorosZ = flerin.z + 12;
+        int djarX = flerin.x - 35, djarZ = flerin.z - 210;
+        int khemiX = flerin.x + 52, khemiZ = flerin.z - 128;
+        int akhenX = flerin.x + 235, akhenZ = flerin.z + 72;
+
         cityWalls(terrain, flerin.x, flerin.z, minX, minZ, maxX, maxZ, out);
-        ziggurat(terrain, flerin.x + 112, flerin.z - 62, minX, minZ, maxX, maxZ, out);
-        sandChamber(terrain, flerin.x - 118, flerin.z + 104, minX, minZ, maxX, maxZ, out);
-        centralSquare(terrain, flerin.x, flerin.z, minX, minZ, maxX, maxZ, out);
-        marketStalls(terrain, flerin.x, flerin.z, minX, minZ, maxX, maxZ, out);
-        houses(terrain, flerin.x, flerin.z, minX, minZ, maxX, maxZ, out);
-        road(terrain, flerin.x, flerin.z, flerin.x + 112, flerin.z - 62, minX, minZ, maxX, maxZ, out);
-        road(terrain, flerin.x, flerin.z, flerin.x - 118, flerin.z + 104, minX, minZ, maxX, maxZ, out);
-        road(terrain, flerin.x, flerin.z, flerin.x - CITY_HALF_X, flerin.z, minX, minZ, maxX, maxZ, out);
+        ziggurat(terrain, royalX, royalZ, minX, minZ, maxX, maxZ, out);
+        sandChamber(terrain, royalX - 105, royalZ + 105, minX, minZ, maxX, maxZ, out);
+        centralSquare(terrain, flerin.x + 8, flerin.z + 12, minX, minZ, maxX, maxZ, out);
+
+        // Lóros: casas compactas e vielas próximas ao portão oeste.
+        districtHouses(terrain, lorosX, lorosZ, 112, 150, 22, 0, minX, minZ, maxX, maxZ, out);
+        // Khemi: bairro residencial mais espaçoso, com hospedarias e tavernas.
+        districtHouses(terrain, khemiX, khemiZ, 104, 74, 34, 1, minX, minZ, maxX, maxZ, out);
+        hospitalityBuildings(terrain, khemiX, khemiZ, minX, minZ, maxX, maxZ, out);
+        // Djar: núcleo religioso ao norte, com templo e torre reconhecível no horizonte.
+        districtHouses(terrain, djarX, djarZ, 112, 82, 38, 2, minX, minZ, maxX, maxZ, out);
+        djarTemple(terrain, djarX - 8, djarZ - 8, minX, minZ, maxX, maxZ, out);
+        // Akhen: setor comercial a leste, mais aberto e preenchido por bancas e lojas.
+        districtHouses(terrain, akhenX, akhenZ, 112, 98, 30, 3, minX, minZ, maxX, maxZ, out);
+        marketStalls(terrain, akhenX, akhenZ, minX, minZ, maxX, maxZ, out);
+
+        road(terrain, flerin.x - CITY_HALF_X + 18, flerin.z, lorosX, lorosZ, minX, minZ, maxX, maxZ, out);
+        road(terrain, flerin.x, flerin.z - CITY_HALF_Z + 18, djarX, djarZ, minX, minZ, maxX, maxZ, out);
+        road(terrain, royalX - 58, royalZ + 70, khemiX, khemiZ, minX, minZ, maxX, maxZ, out);
+        road(terrain, khemiX + 65, khemiZ + 35, akhenX, akhenZ, minX, minZ, maxX, maxZ, out);
+        road(terrain, royalX, royalZ + 80, flerin.x, flerin.z, minX, minZ, maxX, maxZ, out);
+        road(terrain, royalX - 100, royalZ + 105, flerin.x - 15, flerin.z + 120, minX, minZ, maxX, maxZ, out);
     }
 
     private static void cityWalls(VerdenTerrain t, int cx, int cz, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
         int west = cx - CITY_HALF_X, east = cx + CITY_HALF_X;
         int north = cz - CITY_HALF_Z, south = cz + CITY_HALF_Z;
         for (int x = Math.max(minX, west); x <= Math.min(maxX, east); x++) {
-            if (north >= minZ && north <= maxZ) wallColumn(t, x, north, minX, minZ, maxX, maxZ, out);
+            if (north >= minZ && north <= maxZ && Math.abs(x - cx) > 18) wallColumn(t, x, north, minX, minZ, maxX, maxZ, out);
             if (south >= minZ && south <= maxZ) wallColumn(t, x, south, minX, minZ, maxX, maxZ, out);
         }
         for (int z = Math.max(minZ, north); z <= Math.min(maxZ, south); z++) {
             if (west >= minX && west <= maxX && Math.abs(z - cz) > 17) wallColumn(t, west, z, minX, minZ, maxX, maxZ, out);
             if (east >= minX && east <= maxX) wallColumn(t, east, z, minX, minZ, maxX, maxZ, out);
         }
-        // Portão principal voltado para o deserto: arco de adobe e pedra clara.
+        // Portão oeste para Yettus e portão norte associado ao acesso de Djar.
         if (west >= minX && west <= maxX) {
             for (int side : new int[]{-18, 18}) {
                 int z = cz + side;
@@ -231,6 +253,75 @@ public final class FlerinStructures {
         }
     }
 
+    private static void districtHouses(VerdenTerrain t, int cx, int cz, int halfX, int halfZ, int spacing, int style,
+                                        int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
+        int nx = Math.max(1, (halfX * 2) / spacing), nz = Math.max(1, (halfZ * 2) / spacing);
+        for (int ix = -nx / 2; ix <= nx / 2; ix++) for (int iz = -nz / 2; iz <= nz / 2; iz++) {
+            int hash = mix(ix + style * 97, iz - style * 131);
+            if (Math.floorMod(hash, style == 0 ? 7 : 5) == 0) continue;
+            int jitter = style == 0 ? 3 : 7;
+            int hx = cx + ix * spacing + Math.floorMod(hash, jitter * 2 + 1) - jitter;
+            int hz = cz + iz * spacing + Math.floorMod(hash >>> 5, jitter * 2 + 1) - jitter;
+            int width = style == 0 ? 7 + Math.floorMod(hash >>> 8, 4) : 10 + Math.floorMod(hash >>> 8, 7);
+            int depth = style == 0 ? 7 + Math.floorMod(hash >>> 12, 4) : 9 + Math.floorMod(hash >>> 12, 6);
+            if (maxX < hx - width - 3 || minX > hx + width + 3 || maxZ < hz - depth - 3 || minZ > hz + depth + 3) continue;
+            house(t, hx, hz, width, depth, hash, style, minX, minZ, maxX, maxZ, out);
+        }
+    }
+
+    private static void hospitalityBuildings(VerdenTerrain t, int cx, int cz, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
+        // Duas construções maiores, com pátio interno e varanda para identificar hospedarias.
+        for (int i = 0; i < 2; i++) {
+            int x = cx + (i == 0 ? -48 : 48), z = cz + 30;
+            Column c = t.sample(x, z);
+            if (c.sea || c.hasWater()) continue;
+            int base = c.surface + 1;
+            for (int dx = -10; dx <= 10; dx++) for (int dz = -8; dz <= 8; dz++) {
+                boolean edge = Math.abs(dx) == 10 || Math.abs(dz) == 8;
+                if (edge) for (int dy = 1; dy <= 7; dy++) {
+                    boolean door = dz == 8 && Math.abs(dx) <= 1 && dy <= 3;
+                    if (!door) put(out, x + dx, base + dy, z + dz,
+                            dy == 7 ? "minecraft:cut_sandstone" : "minecraft:packed_mud", minX, minZ, maxX, maxZ);
+                }
+                if (dyRoofEdge(x + dx, z + dz, x - 10, x + 10, z - 8, z + 8))
+                    put(out, x + dx, base + 8, z + dz, "minecraft:dark_oak_planks", minX, minZ, maxX, maxZ);
+            }
+            for (int dx = -3; dx <= 3; dx++) put(out, x + dx, base + 4, z + 9, "minecraft:oak_fence", minX, minZ, maxX, maxZ);
+            put(out, x, base + 1, z, "minecraft:barrel", minX, minZ, maxX, maxZ);
+        }
+    }
+
+    private static void djarTemple(VerdenTerrain t, int cx, int cz, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
+        Column c = t.sample(cx, cz);
+        if (c.sea || c.hasWater()) return;
+        int base = c.surface + 1;
+        int hx = 24, hz = 18;
+        for (int x = Math.max(minX, cx - hx); x <= Math.min(maxX, cx + hx); x++)
+            for (int z = Math.max(minZ, cz - hz); z <= Math.min(maxZ, cz + hz); z++) {
+                boolean edge = x == cx - hx || x == cx + hx || z == cz - hz || z == cz + hz;
+                put(out, x, base, z, "minecraft:cut_sandstone", minX, minZ, maxX, maxZ);
+                if (edge) for (int y = base + 1; y <= base + 10; y++)
+                    put(out, x, y, z, y == base + 10 ? "minecraft:chiseled_sandstone" : "minecraft:smooth_sandstone", minX, minZ, maxX, maxZ);
+            }
+        // Nave central e pórtico de colunas.
+        for (int x = cx - 15; x <= cx + 15; x += 10) {
+            for (int y = base + 1; y <= base + 9; y++)
+                put(out, x, y, cz + hz, "minecraft:cut_sandstone", minX, minZ, maxX, maxZ);
+        }
+        // Torre de referência visual do distrito religioso.
+        int tx = cx + 17, tz = cz - 13;
+        for (int y = base + 1; y <= base + 34; y++) {
+            for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) {
+                boolean edge = Math.abs(dx) == 3 || Math.abs(dz) == 3;
+                if (edge) put(out, tx + dx, y, tz + dz, y % 5 == 0 ? "minecraft:cut_sandstone" : "minecraft:mud_bricks",
+                        minX, minZ, maxX, maxZ);
+            }
+        }
+        for (int dx = -4; dx <= 4; dx++) for (int dz = -4; dz <= 4; dz++)
+            if (Math.abs(dx) == 4 || Math.abs(dz) == 4)
+                put(out, tx + dx, base + 35, tz + dz, "minecraft:chiseled_sandstone", minX, minZ, maxX, maxZ);
+    }
+
     private static void houses(VerdenTerrain t, int cx, int cz, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
         for (int gx = -7; gx <= 7; gx++) for (int gz = -7; gz <= 7; gz++) {
             int hash = mix(gx, gz);
@@ -244,29 +335,35 @@ public final class FlerinStructures {
         }
     }
 
-    private static void house(VerdenTerrain t, int cx, int cz, int width, int depth, int hash,
+    private static void house(VerdenTerrain t, int cx, int cz, int width, int depth, int hash, int style,
                               int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
         Column ground = t.sample(cx, cz);
         if (ground.sea || ground.hasWater()) return;
         int base = ground.surface + 1;
-        String adobe = (hash & 1) == 0 ? "minecraft:mud_bricks" : "minecraft:packed_mud";
-        String mosaic = (hash & 2) == 0 ? "minecraft:cyan_stained_glass_pane" : "minecraft:orange_stained_glass_pane";
+        String adobe = style == 0 ? "minecraft:packed_mud" : ((hash & 1) == 0 ? "minecraft:mud_bricks" : "minecraft:packed_mud");
+        String mosaic = style == 2 ? "minecraft:yellow_stained_glass_pane"
+                : (style == 3 ? "minecraft:lime_stained_glass_pane"
+                : ((hash & 2) == 0 ? "minecraft:cyan_stained_glass_pane" : "minecraft:orange_stained_glass_pane"));
+        int wallHeight = style == 0 ? 7 : (style == 1 ? 8 : 6);
         int x0 = cx - width / 2, x1 = x0 + width - 1, z0 = cz - depth / 2, z1 = z0 + depth - 1;
         for (int x = Math.max(minX, x0); x <= Math.min(maxX, x1); x++) {
             for (int z = Math.max(minZ, z0); z <= Math.min(maxZ, z1); z++) {
                 put(out, x, base, z, "minecraft:smooth_sandstone", minX, minZ, maxX, maxZ);
                 boolean edge = x == x0 || x == x1 || z == z0 || z == z1;
-                if (edge) for (int dy = 1; dy <= 5; dy++) {
+                if (edge) for (int dy = 1; dy <= wallHeight - 1; dy++) {
                     boolean door = z == z1 && x == cx && dy <= 2;
                     boolean window = dy == 3 && ((z == z0 || z == z1) && Math.abs(x - cx) <= 1
                             || (x == x0 || x == x1) && Math.abs(z - cz) <= 1);
-                    if (!door) put(out, x, base + dy, z, window ? mosaic : (dy == 5 ? "minecraft:cut_sandstone" : adobe), minX, minZ, maxX, maxZ);
+                    if (!door) put(out, x, base + dy, z, window ? mosaic : (dy == wallHeight - 1 ? "minecraft:cut_sandstone" : adobe), minX, minZ, maxX, maxZ);
                 }
-                if (dyRoofEdge(x, z, x0, x1, z0, z1)) put(out, x, base + 6, z, "minecraft:cut_sandstone", minX, minZ, maxX, maxZ);
-                else put(out, x, base + 5, z, "minecraft:smooth_sandstone", minX, minZ, maxX, maxZ);
+                if (dyRoofEdge(x, z, x0, x1, z0, z1)) put(out, x, base + wallHeight, z,
+                        style == 1 ? "minecraft:dark_oak_planks" : "minecraft:cut_sandstone", minX, minZ, maxX, maxZ);
+                else put(out, x, base + wallHeight - 1, z, "minecraft:smooth_sandstone", minX, minZ, maxX, maxZ);
+                if (style == 0 && (x == x0 || x == x1) && z == cz && wallHeight > 6)
+                    put(out, x, base + wallHeight + 1, z, "minecraft:packed_mud", minX, minZ, maxX, maxZ);
             }
         }
-        put(out, cx + width / 2 - 2, base + 6, cz - depth / 2 + 2, "minecraft:water_cauldron", minX, minZ, maxX, maxZ);
+        put(out, cx + width / 2 - 2, base + wallHeight, cz - depth / 2 + 2, "minecraft:water_cauldron", minX, minZ, maxX, maxZ);
         // Pátio seco com vegetação adaptada ao deserto.
         int yardX = cx + width / 2 + 2, yardZ = cz + depth / 2;
         Column yard = t.sample(yardX, yardZ);
