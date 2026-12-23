@@ -3,7 +3,10 @@ package io.github.lukvi.verdenworld.player;
 import io.github.lukvi.verdenworld.core.PlayerProgress;
 import io.github.lukvi.verdenworld.core.ExplorationProgress;
 import io.github.lukvi.verdenworld.core.SkillProgress;
+import io.github.lukvi.verdenworld.core.WorldEvent;
+import io.github.lukvi.verdenworld.core.WorldEventCalendar;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtList;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.world.PersistentState;
@@ -38,6 +41,7 @@ public final class PlayerProgressState extends PersistentState {
     private final Map<UUID, Set<String>> learnedAbilities = new HashMap<>();
     private final Map<UUID, List<String>> equippedAbilities = new HashMap<>();
     private final Map<UUID, Map<String, Long>> abilityCooldowns = new HashMap<>();
+    private final List<WorldEvent> worldEvents = new ArrayList<>();
     private boolean initialResidentsSpawned;
 
     public static PlayerProgressState get(ServerWorld world) {
@@ -54,6 +58,21 @@ public final class PlayerProgressState extends PersistentState {
             initialResidentsSpawned = true;
             markDirty();
         }
+    }
+
+    /** Calendário global persistente de acontecimentos de Verden. */
+    public WorldEventCalendar worldEvents() {
+        return WorldEventCalendar.of(worldEvents);
+    }
+
+    /** Registra um acontecimento sem permitir IDs duplicados. */
+    public boolean addWorldEvent(WorldEvent event) {
+        if (worldEvents.stream().anyMatch(existing -> existing.id().equals(event.id()))) return false;
+        worldEvents.add(event);
+        worldEvents.sort(Comparator.comparingLong(WorldEvent::startDay)
+                .thenComparing(WorldEvent::regionId).thenComparing(WorldEvent::id));
+        markDirty();
+        return true;
     }
 
     public PlayerProgress get(UUID playerId) {
@@ -231,6 +250,25 @@ public final class PlayerProgressState extends PersistentState {
     private static PlayerProgressState fromNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
         PlayerProgressState state = new PlayerProgressState();
         state.initialResidentsSpawned = nbt.getBoolean("initial_residents_spawned");
+        NbtList savedWorldEvents = nbt.getList("world_events", 10);
+        for (int i = 0; i < savedWorldEvents.size(); i++) {
+            NbtCompound savedEvent = savedWorldEvents.getCompound(i);
+            try {
+                WorldEvent event = new WorldEvent(
+                        savedEvent.getString("id"), savedEvent.getString("title"),
+                        savedEvent.getString("description"), savedEvent.getString("region"),
+                        WorldEvent.Category.valueOf(savedEvent.getString("category")),
+                        WorldEvent.Origin.valueOf(savedEvent.getString("origin")),
+                        savedEvent.getString("source"), savedEvent.getLong("start_day"),
+                        savedEvent.getInt("duration"));
+                if (state.worldEvents.stream().noneMatch(existing -> existing.id().equals(event.id())))
+                    state.worldEvents.add(event);
+            } catch (IllegalArgumentException ignored) {
+                // Um evento inválido/corrompido não impede carregar o restante do mundo.
+            }
+        }
+        state.worldEvents.sort(Comparator.comparingLong(WorldEvent::startDay)
+                .thenComparing(WorldEvent::regionId).thenComparing(WorldEvent::id));
         NbtCompound savedPlayers = nbt.getCompound("players");
         for (String playerKey : savedPlayers.getKeys()) {
             try {
@@ -359,6 +397,21 @@ public final class PlayerProgressState extends PersistentState {
     @Override
     public NbtCompound writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
         nbt.putBoolean("initial_residents_spawned", initialResidentsSpawned);
+        NbtList savedWorldEvents = new NbtList();
+        for (WorldEvent event : worldEvents) {
+            NbtCompound savedEvent = new NbtCompound();
+            savedEvent.putString("id", event.id());
+            savedEvent.putString("title", event.title());
+            savedEvent.putString("description", event.description());
+            savedEvent.putString("region", event.regionId());
+            savedEvent.putString("category", event.category().name());
+            savedEvent.putString("origin", event.origin().name());
+            savedEvent.putString("source", event.sourceReference());
+            savedEvent.putLong("start_day", event.startDay());
+            savedEvent.putInt("duration", event.durationDays());
+            savedWorldEvents.add(savedEvent);
+        }
+        nbt.put("world_events", savedWorldEvents);
         NbtCompound savedPlayers = new NbtCompound();
         players.forEach((playerId, progress) -> {
             NbtCompound savedSkills = new NbtCompound();
