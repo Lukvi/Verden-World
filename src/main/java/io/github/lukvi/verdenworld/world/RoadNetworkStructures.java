@@ -23,7 +23,10 @@ public final class RoadNetworkStructures {
             new Route("Jord–Okse", "jord", "okse", 5, 0.030),
             new Route("Flerin–Verfaeg", "flerin", "verfaeg", 5, 0.025),
             new Route("Verfaeg–Villaes", "verfaeg", "villaes", 5, -0.025),
-            new Route("Flerin–Rodi", "flerin", "rodi", 5, -0.030)
+            new Route("Flerin–Rodi", "flerin", "rodi", 5, -0.030),
+            new Route("Rodi–Hjam", "rodi", "hjam", 5, 0.025),
+            new Route("Veroogh–Suttbahr", "veroogh", "suttbahr", 5, -0.025),
+            new Route("Suttbahr–Flerin", "suttbahr", "flerin", 5, 0.030)
     };
 
     public static void render(VerdenTerrain t, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
@@ -54,7 +57,7 @@ public final class RoadNetworkStructures {
             if (best > 1050.0 * 1050.0) continue;
             double window = Math.min(0.20, 1050.0 / length + 1.0 / 128.0);
             double from = Math.max(0, bestT - window), to = Math.min(1, bestT + window);
-            int steps = Math.max(1, (int)Math.ceil((to - from) * length / 3.0));
+            int steps = Math.max(1, (int)Math.ceil((to - from) * length / 1.5));
             for (int i = 0; i <= steps; i++) {
                 double q = from + (to - from) * i / steps;
                 Point p = bezier(a, control, b, q);
@@ -80,8 +83,12 @@ public final class RoadNetworkStructures {
                         material = edge == route.width / 2 ? "minecraft:coarse_dirt"
                                 : (route.width >= 7 && edge <= 1 ? "minecraft:gravel" : "minecraft:dirt_path");
                     }
-                    if (y > VerdenTerrain.MIN_Y && y < VerdenTerrain.MAX_Y)
+                    if (y > VerdenTerrain.MIN_Y && y < VerdenTerrain.MAX_Y) {
+                        // Limpa vegetação baixa e troncos no corredor para a via não passar sob copas.
+                        for (int clear = 1; clear <= 5; clear++)
+                            if (y + clear < VerdenTerrain.MAX_Y) out.set(x, y + clear, z, "minecraft:air");
                         out.set(x, y, z, material);
+                    }
                 }
             }
         }
