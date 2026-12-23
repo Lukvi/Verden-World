@@ -51,6 +51,7 @@ Implementado:
 - primeira chegada a cada localidade nomeada do mapa registrada individualmente, com raio baseado na área construída e limite de 512 localidades por jogador;
 - primeiro dia de visita preservado no diário de exploração; saves antigos mantêm as descobertas sem inventar uma data retroativa;
 - última localidade descoberta e dia da visita exibidos na página inicial do painel `/verden`;
+- aba `Viagem` no painel `/verden`, com as oito descobertas mais recentes e suas datas; a lista é uma janela do histórico persistente, não substitui nem limita o total salvo;
 - limite de 65.536 células descobertas por jogador, com recuperação determinística e limitada de dados persistidos para evitar crescimento ilimitado do save;
 - primeiro encontro com cada aldeão registrado por UUID (+8 XP); novo dia de convivência concede +2 XP, sem repetir recompensas no mesmo dia;
 - fabricação de itens por jogadores desenvolve Artesanato; obtenção de itens com componente de alimento por fabricação/smelt desenvolve Culinária;
