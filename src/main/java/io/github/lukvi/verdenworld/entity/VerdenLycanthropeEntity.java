@@ -28,8 +28,10 @@ public final class VerdenLycanthropeEntity extends WolfEntity {
     @Override
     public void tick() {
         super.tick();
-        if (!getWorld().isClient && isAlive() && getHealth() < getMaxHealth() && age % 100 == 0) {
-            heal(1.0F);
+        if (!getWorld().isClient && isAlive() && getHealth() < getMaxHealth()) {
+            boolean night = getWorld().isNight();
+            int interval = night ? 40 : 100;
+            if (age % interval == 0) heal(night ? 2.0F : 1.0F);
         }
     }
 }
