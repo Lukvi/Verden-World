@@ -13,12 +13,14 @@ import io.github.lukvi.verdenworld.event.ResidentPopulationService;
 import io.github.lukvi.verdenworld.event.WildlifePopulationService;
 import io.github.lukvi.verdenworld.event.RoadEncounterService;
 import io.github.lukvi.verdenworld.event.LycanthropeEncounterService;
+import io.github.lukvi.verdenworld.event.LycanthropyService;
 import io.github.lukvi.verdenworld.entity.VerdenLycanthropeEntity;
 import net.minecraft.entity.attribute.EntityAttributes;
 import io.github.lukvi.verdenworld.event.WorldEventService;
 import io.github.lukvi.verdenworld.event.RegionalMarketTradeService;
 import io.github.lukvi.verdenworld.entity.VerdenResidentEntity;
 import io.github.lukvi.verdenworld.item.VerdenCalendarItem;
+import io.github.lukvi.verdenworld.item.LycanthropyAntidoteItem;
 import io.github.lukvi.verdenworld.item.VerdenMapItem;
 import io.github.lukvi.verdenworld.item.VerdenTravelCompassItem;
 import io.github.lukvi.verdenworld.item.GrimoireItem;
@@ -76,6 +78,7 @@ public class VerdenWorldMod implements ModInitializer {
     public static final Item CARGO_CART = new CargoCartItem(new Item.Settings().maxCount(1));
     /** Moeda física canônica de Verden; jogadores não recebem saldo inicial. */
     public static final Item MONTER = new Item(new Item.Settings());
+    public static final Item LYCANTHROPY_ANTIDOTE = new LycanthropyAntidoteItem(new Item.Settings().maxCount(16));
     public static final Block NOTICE_BOARD = new VerdenNoticeBoardBlock(Block.Settings.copy(Blocks.SPRUCE_PLANKS).strength(2.0f));
     public static final Item NOTICE_BOARD_ITEM = new BlockItem(NOTICE_BOARD, new Item.Settings());
     public static final ItemGroup VERDEN_GROUP = FabricItemGroup.builder()
@@ -88,6 +91,7 @@ public class VerdenWorldMod implements ModInitializer {
                 entries.add(CALENDAR);
                 entries.add(CARGO_CART);
                 entries.add(MONTER);
+                entries.add(LYCANTHROPY_ANTIDOTE);
                 entries.add(NOTICE_BOARD_ITEM);
             }).build();
     public static final EntityType<VerdenCargoCartEntity> CARGO_CART_ENTITY = EntityType.Builder
@@ -131,6 +135,7 @@ public class VerdenWorldMod implements ModInitializer {
         Registry.register(Registries.ITEM_GROUP, id("verden"), VERDEN_GROUP);
         Registry.register(Registries.ITEM, id("cargo_cart"), CARGO_CART);
         Registry.register(Registries.ITEM, id("monter"), MONTER);
+        Registry.register(Registries.ITEM, id("lycanthropy_antidote"), LYCANTHROPY_ANTIDOTE);
         Registry.register(Registries.BLOCK, id("notice_board"), NOTICE_BOARD);
         Registry.register(Registries.ITEM, id("notice_board"), NOTICE_BOARD_ITEM);
         Registry.register(Registries.ENTITY_TYPE, id("cargo_cart"), CARGO_CART_ENTITY);
@@ -159,6 +164,7 @@ public class VerdenWorldMod implements ModInitializer {
         WildlifePopulationService.register();
         RoadEncounterService.register();
         LycanthropeEncounterService.register();
+        LycanthropyService.register();
         WorldEventService.register();
         RegionalMarketTradeService.register();
 
