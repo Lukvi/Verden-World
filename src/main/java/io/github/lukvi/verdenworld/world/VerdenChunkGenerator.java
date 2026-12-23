@@ -126,6 +126,8 @@ public class VerdenChunkGenerator extends ChunkGenerator {
                 chunk.setBlockState(pos, state(id), false);
             }
         });
+        // Interseção dos Rios: ponte, margem de pesca e pequenos pontos de comércio fluvial.
+        IntersectionStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> { pos.set(x,y,z); if(chunk.getBlockState(pos).isAir())chunk.setBlockState(pos,state(id),false); });
         // Arquitetura canônica de Flerin: renderizada por chunk, com coordenadas determinísticas.
         MontainezzStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> { pos.set(x,y,z); if(chunk.getBlockState(pos).isAir())chunk.setBlockState(pos,state(id),false); });
         VerooghStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> { pos.set(x,y,z); if(chunk.getBlockState(pos).isAir())chunk.setBlockState(pos,state(id),false); });
