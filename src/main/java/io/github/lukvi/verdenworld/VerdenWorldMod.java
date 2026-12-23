@@ -3,15 +3,22 @@ package io.github.lukvi.verdenworld;
 import io.github.lukvi.verdenworld.core.Location;
 import io.github.lukvi.verdenworld.core.VerdenTerrain;
 import io.github.lukvi.verdenworld.item.VerdenCalendarItem;
+import io.github.lukvi.verdenworld.item.CargoCartItem;
 import io.github.lukvi.verdenworld.world.VerdenBiomeSource;
 import io.github.lukvi.verdenworld.world.VerdenChunkGenerator;
 import io.github.lukvi.verdenworld.world.VerdenCommands;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerWorldEvents;
+import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemGroups;
+import net.minecraft.item.Items;
+import net.minecraft.entity.Leashable;
+import net.minecraft.entity.passive.AbstractHorseEntity;
+import net.minecraft.entity.vehicle.ChestBoatEntity;
+import net.minecraft.util.ActionResult;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.server.world.ServerWorld;
@@ -26,6 +33,7 @@ public class VerdenWorldMod implements ModInitializer {
     public static final String ID = "verden_world";
     public static final Logger LOG = LoggerFactory.getLogger(ID);
     public static final Item CALENDAR = new VerdenCalendarItem(new Item.Settings().maxCount(1));
+    public static final Item CARGO_CART = new CargoCartItem(new Item.Settings().maxCount(1));
     private static VerdenTerrain terrain;
 
     /** Terreno único e imutável do mundo (carregado uma vez). */
@@ -44,8 +52,22 @@ public class VerdenWorldMod implements ModInitializer {
         Registry.register(Registries.CHUNK_GENERATOR, id("continent"), VerdenChunkGenerator.CODEC);
         Registry.register(Registries.BIOME_SOURCE, id("continent"), VerdenBiomeSource.CODEC);
         Registry.register(Registries.ITEM, id("calendar"), CALENDAR);
-        ItemGroupEvents.modifyEntriesEvent(ItemGroups.TOOLS).register(entries -> entries.add(CALENDAR));
+        Registry.register(Registries.ITEM, id("cargo_cart"), CARGO_CART);
+        ItemGroupEvents.modifyEntriesEvent(ItemGroups.TOOLS).register(entries -> { entries.add(CALENDAR); entries.add(CARGO_CART); });
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> VerdenCommands.register(dispatcher));
+
+        // Com uma guia na mão, clicar no cavalo engata a carroça de carga mais próxima.
+        UseEntityCallback.EVENT.register((player, world, hand, target, hit) -> {
+            if (world.isClient || !(target instanceof AbstractHorseEntity horse)
+                    || !player.getStackInHand(hand).isOf(Items.LEAD)) return ActionResult.PASS;
+            ChestBoatEntity cart = world.getEntitiesByClass(ChestBoatEntity.class,
+                    horse.getBoundingBox().expand(6.0), candidate -> !candidate.isLeashed())
+                    .stream().min(java.util.Comparator.comparingDouble(horse::squaredDistanceTo)).orElse(null);
+            if (cart == null) return ActionResult.PASS;
+            ((Leashable) cart).attachLeash(horse, true);
+            if (!player.getAbilities().creativeMode) player.getStackInHand(hand).decrement(1);
+            return ActionResult.SUCCESS;
+        });
 
         // Mundo novo de Verden: nasce em Flerin. (Só quando o mundo ainda não tem tempo de jogo.)
         ServerWorldEvents.LOAD.register((server, world) -> {
