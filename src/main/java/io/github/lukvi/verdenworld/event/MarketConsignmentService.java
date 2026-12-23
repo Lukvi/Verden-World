@@ -22,8 +22,10 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.BlockPos.Mutable;
 import net.minecraft.world.World;
 
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -56,6 +58,7 @@ public final class MarketConsignmentService {
         long day = VerdenCalendar.atWorldTicks(world.getTime()).dayOfWorld();
         PlayerProgressState state = PlayerProgressState.get(world);
         Set<BlockPos> processedStorage = new HashSet<>();
+        Map<String, Integer> transferredThisCycle = new HashMap<>();
 
         for (MarketVendorCatalog.Stall stall : MarketVendorCatalog.stalls()) {
             Location location = VerdenWorldMod.terrain().byId.get(stall.locationId());
@@ -79,7 +82,10 @@ public final class MarketConsignmentService {
                         .findFirst().orElse(null);
                 if (quote == null) continue;
 
-                int remainingQuota = MarketConsignmentPolicy.MAX_UNITS_PER_ITEM_PER_CYCLE;
+                String cycleKey = region.trim().toLowerCase(java.util.Locale.ROOT)
+                        + "|" + product.itemId();
+                int remainingQuota = MarketConsignmentPolicy.MAX_UNITS_PER_ITEM_PER_CYCLE
+                        - transferredThisCycle.getOrDefault(cycleKey, 0);
                 for (StorageAt storage : storages) {
                     if (remainingQuota <= 0) break;
                     int available = count(storage.inventory(), product.item());
@@ -93,6 +99,7 @@ public final class MarketConsignmentService {
                     remove(storage.inventory(), product.item(), transfer);
                     storage.inventory().markDirty();
                     state.adjustMarketStock(region, product.itemId(), day, quote.stock(), transfer);
+                    transferredThisCycle.merge(cycleKey, transfer, Integer::sum);
                     remainingQuota -= transfer;
                 }
             }
