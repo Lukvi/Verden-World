@@ -2,6 +2,7 @@ package io.github.lukvi.verdenworld.client;
 
 import io.github.lukvi.verdenworld.VerdenWorldMod;
 import io.github.lukvi.verdenworld.client.VerdenResidentRenderer;
+import io.github.lukvi.verdenworld.client.cinematic.LysCinematicRenderer;
 import io.github.lukvi.verdenworld.network.VerdenPanelPayload;
 import io.github.lukvi.verdenworld.network.VerdenCharacterSheetPayload;
 import io.github.lukvi.verdenworld.network.VerdenAbilityPayload;
@@ -29,6 +30,7 @@ public final class VerdenWorldClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         EntityRendererRegistry.register(VerdenWorldMod.CARGO_CART_ENTITY, CargoCartRenderer::new);
+        EntityRendererRegistry.register(VerdenWorldMod.LYS_CINEMATIC, LysCinematicRenderer::new);
         int[] keyCodes = {GLFW.GLFW_KEY_Z, GLFW.GLFW_KEY_X, GLFW.GLFW_KEY_C, GLFW.GLFW_KEY_V};
         for (int i = 0; i < ABILITY_KEYS.length; i++) {
             ABILITY_KEYS[i] = KeyBindingHelper.registerKeyBinding(new KeyBinding(
