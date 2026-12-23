@@ -92,7 +92,12 @@ public final class HyjnottirStructures {
                 else put(out, x, base + 7, z, "minecraft:spruce_slab", minX, minZ, maxX, maxZ);
             }
         }
-        // Interior compacto com armazenamento e postos de trabalho básicos.\n        put(out,cx,base+1,cz,"minecraft:barrel",minX,minZ,maxX,maxZ);\n        put(out,cx+2,base+1,cz,"minecraft:crafting_table",minX,minZ,maxX,maxZ);\n        put(out,cx-2,base+1,cz,"minecraft:furnace",minX,minZ,maxX,maxZ);\n        put(out,cx,base+1,cz+2,"minecraft:chest",minX,minZ,maxX,maxZ);\n        // Chaminé simples, com fogo visível acima do telhado.
+        // Interior compacto com armazenamento e postos de trabalho básicos.
+        put(out,cx,base+1,cz,"minecraft:barrel",minX,minZ,maxX,maxZ);
+        put(out,cx+2,base+1,cz,"minecraft:crafting_table",minX,minZ,maxX,maxZ);
+        put(out,cx-2,base+1,cz,"minecraft:furnace",minX,minZ,maxX,maxZ);
+        put(out,cx,base+1,cz+2,"minecraft:chest",minX,minZ,maxX,maxZ);
+        // Chaminé simples, com fogo visível acima do telhado.
         for (int y = 1; y <= 6; y++)
             put(out, cx + w / 2 - 3, base + y, cz - d / 2 + 3,
                     "minecraft:stone_bricks", minX, minZ, maxX, maxZ);
