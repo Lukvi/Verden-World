@@ -3,6 +3,7 @@ package io.github.lukvi.verdenworld.event;
 import io.github.lukvi.verdenworld.VerdenWorldMod;
 import io.github.lukvi.verdenworld.core.Location;
 import io.github.lukvi.verdenworld.core.MarketQuote;
+import io.github.lukvi.verdenworld.core.MarketVendorCatalog;
 import io.github.lukvi.verdenworld.core.RegionalMarket;
 import io.github.lukvi.verdenworld.core.VerdenCalendar;
 import io.github.lukvi.verdenworld.network.MarketTradePayload;
@@ -45,6 +46,16 @@ public final class RegionalMarketTradeService {
         Good good = GOODS.stream().filter(candidate -> candidate.id().equals(payload.itemId()))
                 .findFirst().orElse(null);
         if (good == null || (!"buy".equals(payload.action()) && !"sell".equals(payload.action()))) return;
+
+        // A validação precisa existir também no receptor do pacote: o cliente pode
+        // enviar MarketTradePayload sem interagir com o comerciante físico.
+        int minuteOfDay = MarketVendorCatalog.minuteOfDay(player.getServerWorld().getTimeOfDay());
+        if (!MarketVendorCatalog.isOpenAt(minuteOfDay)) {
+            player.sendMessage(Text.literal(
+                    "O mercado está fechado. As negociações retornam às 06:00."), true);
+            VerdenCommands.sendPanel(player, 2);
+            return;
+        }
 
         Location region = VerdenWorldMod.terrain().nearestLocation(player.getBlockX(), player.getBlockZ());
         long day = VerdenCalendar.atWorldTicks(player.getServerWorld().getTime()).dayOfWorld();
