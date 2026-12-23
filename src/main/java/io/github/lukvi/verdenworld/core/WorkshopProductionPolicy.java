@@ -29,6 +29,16 @@ public final class WorkshopProductionPolicy {
                 && recipe.workstationId().equals(workstationId)).findFirst().orElse(null);
     }
 
+    /**
+     * Menor intervalo entre receitas de um perfil. Permite evitar buscas
+     * físicas por estações enquanto nenhuma receita daquele perfil pode estar pronta.
+     */
+    public static long minimumCooldownTicks(String profileId) {
+        if (profileId == null) return Long.MAX_VALUE;
+        return RECIPES.stream().filter(recipe -> recipe.profileId().equals(profileId))
+                .mapToLong(Recipe::cooldownTicks).min().orElse(Long.MAX_VALUE);
+    }
+
     public static List<Recipe> recipes() {
         return RECIPES;
     }
