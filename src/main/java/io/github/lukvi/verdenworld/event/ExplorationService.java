@@ -4,6 +4,7 @@ import io.github.lukvi.verdenworld.VerdenWorldMod;
 import io.github.lukvi.verdenworld.core.Location;
 import io.github.lukvi.verdenworld.core.LocationDiscoveryPolicy;
 import io.github.lukvi.verdenworld.core.PlayerProgress;
+import io.github.lukvi.verdenworld.core.VerdenCalendar;
 import io.github.lukvi.verdenworld.core.ExplorationScanPolicy;
 import io.github.lukvi.verdenworld.player.PlayerProgressState;
 import io.github.lukvi.verdenworld.world.VerdenChunkGenerator;
@@ -47,7 +48,8 @@ public final class ExplorationService {
             for (Location location : locations) {
                 if (!LocationDiscoveryPolicy.isWithinDiscoveryRange(
                         location, player.getBlockX(), player.getBlockZ())) continue;
-                if (!state.discoverLocation(player.getUuid(), location.id)) continue;
+                long worldDay = VerdenCalendar.atWorldTicks(world.getTime()).dayOfWorld();
+                if (!state.discoverLocation(player.getUuid(), location.id, worldDay)) continue;
                 PlayerSkillEvents.award(world, player,
                         PlayerProgress.Skill.EXPLORATION, LocationDiscoveryPolicy.EXPERIENCE_PER_LOCATION);
                 newLocations.add(location.name);
