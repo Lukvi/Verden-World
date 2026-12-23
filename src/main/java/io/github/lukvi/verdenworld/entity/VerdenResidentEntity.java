@@ -156,6 +156,10 @@ public final class VerdenResidentEntity extends VillagerEntity {
         if (position != null) homeAnchor = position.toImmutable();
     }
 
+    public void clearHomeAnchor() {
+        homeAnchor = null;
+    }
+
     public boolean canProduceWorkshopAt(long worldTick, long cooldownTicks) {
         return lastWorkshopProductionTick == Long.MIN_VALUE
                 || (worldTick >= lastWorkshopProductionTick
