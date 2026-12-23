@@ -73,7 +73,7 @@ public final class VerooghStructures {
             put(out, x, base + y, z, block, minX, minZ, maxX, maxZ);
         }
         if (Math.floorMod(x + z, 7) == 0)
-            put(out, x, base + 8, z, "minecraft:quartz_brick_wall", minX, minZ, maxX, maxZ);
+            put(out, x, base + 8, z, "minecraft:stone_brick_wall", minX, minZ, maxX, maxZ);
     }
 
     private static void tower(VerdenTerrain t, int cx, int cz, int minX, int minZ,
