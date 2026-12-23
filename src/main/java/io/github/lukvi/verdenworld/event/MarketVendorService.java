@@ -53,7 +53,7 @@ public final class MarketVendorService {
     }
 
     private static void tick(ServerWorld world) {
-        if (world.getRegistryKey() != World.OVERWORLD || world.getTime() % 100L != 0L
+        if (world.getRegistryKey() != World.OVERWORLD || !MarketVendorCatalog.shouldUpdateAttention(world.getTime())
                 || !(world.getChunkManager().getChunkGenerator() instanceof VerdenChunkGenerator)) return;
         int minuteOfDay = MarketVendorCatalog.minuteOfDay(world.getTimeOfDay());
         boolean marketOpen = MarketVendorCatalog.isOpenAt(minuteOfDay);
@@ -95,7 +95,8 @@ public final class MarketVendorService {
 
             // Bancas fechadas não mantêm comerciantes parados durante a noite.
             // A presença de jogador só é necessária para materializar a entidade.
-            if (!marketOpen || !playerNearby) continue;
+            if (!marketOpen || !playerNearby
+                    || !MarketVendorCatalog.shouldRefreshStalls(world.getTime())) continue;
             int y = world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z);
             BlockPos feet = new BlockPos(x, y, z);
             BlockPos head = feet.up();
