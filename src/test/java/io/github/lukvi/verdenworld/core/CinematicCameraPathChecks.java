@@ -22,7 +22,7 @@ public final class CinematicCameraPathChecks {
         }
         CinematicCameraPath.Pose early = CinematicCameraPath.sample(1, 10);
         CinematicCameraPath.Pose late = CinematicCameraPath.sample(1, 100);
-        if (Math.abs(late.yaw() - 180.0F) > Math.abs(early.yaw() - 180.0F) + 0.001F)
+        if (angleDistance(late.yaw(), 180.0F) > angleDistance(early.yaw(), 180.0F) + 0.001F)
             throw new AssertionError("tremor do impacto deveria amortecer");
         System.out.println("CinematicCameraPathChecks: sete etapas, órbita e tremor amortecido OK.");
     }
