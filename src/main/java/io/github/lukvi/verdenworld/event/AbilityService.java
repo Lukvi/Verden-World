@@ -1,6 +1,7 @@
 package io.github.lukvi.verdenworld.event;
 
 import io.github.lukvi.verdenworld.VerdenWorldMod;
+import io.github.lukvi.verdenworld.entity.VerdenResidentEntity;
 import io.github.lukvi.verdenworld.core.RpgCanon;
 import io.github.lukvi.verdenworld.network.VerdenAbilityPayload;
 import io.github.lukvi.verdenworld.network.VerdenAuraPayload;
@@ -166,7 +167,8 @@ public final class AbilityService {
         Vec3d look = player.getRotationVec(1.0F).normalize();
         Box search = player.getBoundingBox().stretch(look.multiply(range)).expand(1.4);
         return player.getWorld().getOtherEntities(player, search,
-                        entity -> entity instanceof LivingEntity living && living.isAlive() && !living.isSpectator())
+                        entity -> entity instanceof LivingEntity living && living.isAlive() && !living.isSpectator()
+                                && !(living instanceof VerdenResidentEntity))
                 .stream().map(entity -> (LivingEntity) entity)
                 .filter(entity -> {
                     Vec3d direction = entity.getEyePos().subtract(player.getEyePos()).normalize();
