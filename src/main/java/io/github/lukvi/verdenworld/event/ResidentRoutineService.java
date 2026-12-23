@@ -165,40 +165,12 @@ public final class ResidentRoutineService {
                     area, ResidentRoutineService::usesAmbientRoutine)) {
                 int spreadX = Math.floorMod(resident.getUuid().hashCode(), 17) - 8;
                 int spreadZ = Math.floorMod(resident.getUuid().hashCode() >>> 4, 17) - 8;
-                boolean traveler = "traveler".equals(resident.getProfileId());
-                DailyRoutine.Activity activity;
-                int targetX;
-                int targetZ;
+                var plan = io.github.lukvi.verdenworld.core.AmbientRoutinePlanner.plan(
+                        resident.getProfileId(), minuteOfDay,
+                        world.isThundering() || world.isRaining() || weatherEvent, communityEvent);
+                DailyRoutine.Activity activity = plan.activity();
 
-                if (world.isThundering() || world.isRaining() || weatherEvent
-                        || minuteOfDay < 360 || minuteOfDay >= 1200) {
-                    activity = DailyRoutine.Activity.REST;
-                    targetX = resident.getBlockX();
-                    targetZ = resident.getBlockZ();
-                } else if (communityEvent) {
-                    activity = DailyRoutine.Activity.SOCIAL;
-                    targetX = location.x + 8 + spreadX;
-                    targetZ = location.z + 14 + spreadZ;
-                } else if (traveler) {
-                    activity = DailyRoutine.Activity.TRAVEL;
-                    int direction = minuteOfDay < 840 ? 1 : -1;
-                    targetX = location.x + direction * 48 + spreadX;
-                    targetZ = location.z - 28 + spreadZ;
-                } else if (minuteOfDay < 660) {
-                    activity = DailyRoutine.Activity.WORK;
-                    targetX = location.x + 26 + spreadX;
-                    targetZ = location.z - 18 + spreadZ;
-                } else if (minuteOfDay < 900) {
-                    activity = DailyRoutine.Activity.SOCIAL;
-                    targetX = location.x + 8 + spreadX;
-                    targetZ = location.z + 14 + spreadZ;
-                } else {
-                    activity = DailyRoutine.Activity.SHOPPING;
-                    targetX = location.x - 24 + spreadX;
-                    targetZ = location.z + 18 + spreadZ;
-                }
-
-                if (activity == DailyRoutine.Activity.REST) {
+                if (plan.remainInPlace()) {
                     String restKey = "ambient_rest:" + resident.getBlockX() + ":" + resident.getBlockZ();
                     resident.updateRoutineDestination(restKey);
                     resident.getNavigation().stop();
@@ -206,8 +178,10 @@ public final class ResidentRoutineService {
                     continue;
                 }
 
-                // Usa a mesma validação segura das rotinas nomeadas: também procura
-                // alternativas próximas se o ponto exato estiver bloqueado ou descarregado.
+                // Os destinos variam por arquétipo, mantendo a identidade de cada
+                // figurante e sem atribuir profissões ou costumes canônicos.
+                int targetX = location.x + plan.offsetX() + spreadX;
+                int targetZ = location.z + plan.offsetZ() + spreadZ;
                 BlockPos safeTarget = findWalkablePosition(world, targetX, targetZ, 4);
                 if (safeTarget == null) continue;
                 targetX = safeTarget.getX();
@@ -220,7 +194,7 @@ public final class ResidentRoutineService {
                     resident.performRoutineActivity(activity);
                 } else if (changed || resident.getNavigation().isIdle()) {
                     resident.getNavigation().startMovingTo(targetX + 0.5, y, targetZ + 0.5,
-                            traveler ? 0.72 : 0.62);
+                            plan.movementSpeed());
                 }
             }
         }
