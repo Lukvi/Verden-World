@@ -9,5 +9,7 @@ public class VerdenWorldClient implements ClientModInitializer {
     public void onInitializeClient() {
         ClientPlayNetworking.registerGlobalReceiver(Payloads.OpenCreator.ID, (payload, context) ->
                 context.client().execute(() -> context.client().setScreen(new CharacterScreen())));
+        ClientPlayNetworking.registerGlobalReceiver(Payloads.OpenDashboard.ID, (payload, context) ->
+                context.client().execute(() -> context.client().setScreen(new VerdenDashboardScreen(payload.data()))));
     }
 }
