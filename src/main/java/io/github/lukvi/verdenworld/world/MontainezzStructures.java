@@ -101,8 +101,12 @@ public final class MontainezzStructures {
         }
         // Entrada discreta, com pequena escadaria e luz suave na fachada.
         for (int step = 1; step <= 3; step++)
-            for (int dx = -2; dx <= 2; dx++)
-                put(out, cx + dx, base - step, cz + 12 + step, "minecraft:stone_brick_stairs[facing=south]", minX, minZ, maxX, maxZ);
+            for (int dx = -2; dx <= 2; dx++) {
+                int sx = cx + dx, sz = cz + 12 + step;
+                Column ground = t.sample(sx, sz);
+                if (!ground.sea && !ground.hasWater())
+                    put(out, sx, ground.surface + 1, sz, "minecraft:stone_brick_stairs[facing=south]", minX, minZ, maxX, maxZ);
+            }
         for (int x : new int[]{cx - 8, cx + 8})
             for (int z : new int[]{cz - 5, cz + 5})
                 put(out, x, base + 1, z, "minecraft:white_bed", minX, minZ, maxX, maxZ);
@@ -124,8 +128,12 @@ public final class MontainezzStructures {
         // Escadaria de pedra conduz ao terraço elevado da Casa da Paz.
         for (int step = 1; step <= 8; step++) {
             int half = Math.max(2, 8 - step / 2);
-            for (int dx = -half; dx <= half; dx++)
-                put(out, cx + dx, base - step, cz + 14 + step, "minecraft:stone_brick_stairs[facing=south]", minX, minZ, maxX, maxZ);
+            for (int dx = -half; dx <= half; dx++) {
+                int sx = cx + dx, sz = cz + 14 + step;
+                Column ground = t.sample(sx, sz);
+                if (!ground.sea && !ground.hasWater())
+                    put(out, sx, ground.surface + 1, sz, "minecraft:stone_brick_stairs[facing=south]", minX, minZ, maxX, maxZ);
+            }
         }
         for (int x = cx - 10; x <= cx + 10; x++)
             put(out, x, base + 10, cz - 14, "minecraft:stone_brick_slab", minX, minZ, maxX, maxZ);
@@ -228,8 +236,12 @@ public final class MontainezzStructures {
             for (int y = 1; y <= Math.min(height, 7); y++)
                 put(out, x, base + y, z1 + 1, detail, minX, minZ, maxX, maxZ);
         for (int step = 1; step <= 3; step++)
-            for (int dx = -2; dx <= 2; dx++)
-                put(out, cx + dx, base - step, z1 + step, "minecraft:stone_brick_stairs[facing=south]", minX, minZ, maxX, maxZ);
+            for (int dx = -2; dx <= 2; dx++) {
+                int sx = cx + dx, sz = z1 + step;
+                Column ground = t.sample(sx, sz);
+                if (!ground.sea && !ground.hasWater())
+                    put(out, sx, ground.surface + 1, sz, "minecraft:stone_brick_stairs[facing=south]", minX, minZ, maxX, maxZ);
+            }
     }
 
     private static void put(Trees.Sink out, int x, int y, int z, String id,
