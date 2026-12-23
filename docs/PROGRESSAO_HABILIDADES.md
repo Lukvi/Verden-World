@@ -48,6 +48,7 @@ Implementado:
 - persistência por UUID no estado salvo do Overworld;
 - XP por colher plantações maduras, cortar troncos, minerar blocos, coletar folhas/flores, alimentar animais, conhecer aldeões, explorar áreas novas, pescar, fabricar itens e produzir alimentos;
 - exploração registrada em células de 64 × 64 blocos, com cada área recompensada uma única vez por jogador;
+- primeira chegada a cada localidade nomeada do mapa registrada individualmente, com raio baseado na área construída e limite de 512 localidades por jogador;
 - limite de 65.536 células descobertas por jogador, com recuperação determinística e limitada de dados persistidos para evitar crescimento ilimitado do save;
 - primeiro encontro com cada aldeão registrado por UUID (+8 XP); novo dia de convivência concede +2 XP, sem repetir recompensas no mesmo dia;
 - fabricação de itens por jogadores desenvolve Artesanato; obtenção de itens com componente de alimento por fabricação/smelt desenvolve Culinária;
@@ -64,6 +65,7 @@ Valores atuais de XP por ação:
 - alimentar animal adulto com item aceito por ele: 3 XP em Cuidado de Animais;
 - primeiro encontro com cada aldeão: 8 XP em Socialização;
 - descobrir uma nova área de 64 × 64 blocos: 3 XP em Exploração;
+- descobrir pela primeira vez uma localidade nomeada e não pendente: 10 XP em Exploração;
 - fabricar item não alimentício: 2 XP em Artesanato por resultado fabricado;
 - produzir alimento por crafting ou smelting: 3 XP em Culinária por resultado produzido;
 - recolher uma pescaria com itens: 4 XP em Pesca.
