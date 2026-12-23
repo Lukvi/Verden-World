@@ -252,3 +252,13 @@ Foram adicionados Poção Ferticilios, Pó de fada, Caderno de couro negro e Ada
 
 
 A ambientação recebeu dois blocos de construção luminosos: a lamparina associada ao pó de fada da oficina de Dan e o cristal de âmbar inspirado na iluminação da mina subterrânea. Ambos estão disponíveis para construção; não foram usados para inventar uma localização de estrutura nem uma receita narrativa.
+
+
+## Entrega incremental — cozinha, mercado e painel
+
+- **Vida cotidiana / culinária:** o Ensopado de viagem pode ser preparado com três proteínas alternativas (carne bovina, frango ou coelho cozidos), além de tigela, cenoura e batata. São receitas de gameplay e não receitas atribuídas aos livros.
+- **Economia:** a quinta mercadoria do mercado, Ensopado de viagem, agora aparece no painel e pode ser comprada ou vendida. A interface anterior só desenhava quatro cotações embora o serviço já calculasse cinco.
+- **Interface:** a aba Mundo passou a apresentar as cinco linhas do mercado com áreas de clique correspondentes; a aba Cozinha deixou de ser um espaço vazio e exibe a receita-base e suas variações.
+- **Limites mantidos:** os três pratos produzem o mesmo item; não foi inventado um sistema de ingredientes perecíveis, cozinheiros NPC ou receitas canônicas. A integração visual com Farm & Charm ainda depende de inspeção dos IDs e de teste no cliente.
+
+Esta entrega complementa, sem substituir, os sistemas já existentes de habitantes/rotinas, exploração/viagens e habilidades/magia. Essas três frentes continuam parciais e seguem no escopo do próximo ciclo, junto com moradia funcional, comércio físico com NPCs e validação visual no Minecraft.
