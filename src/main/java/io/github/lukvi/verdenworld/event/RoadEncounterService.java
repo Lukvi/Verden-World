@@ -109,7 +109,7 @@ public final class RoadEncounterService {
             if (!world.getFluidState(feet).isEmpty() || !world.getFluidState(head).isEmpty()) continue;
 
             VerdenResidentEntity traveler = VerdenWorldMod.RESIDENT.create(world);
-            if (traveler == null) return;
+            if (traveler == null) continue;
             traveler.assignProfile(ResidentProfile.TRAVELER);
             traveler.scheduleTravelerDeparture(world.getTime(), TravelerDeparturePolicy.DEFAULT_LIFETIME_TICKS);
             traveler.setCustomNameVisible(false);
