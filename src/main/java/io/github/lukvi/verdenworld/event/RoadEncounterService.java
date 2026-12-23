@@ -109,8 +109,9 @@ public final class RoadEncounterService {
         BlockPos leftTop = leftPost.up();
         BlockPos rightTop = rightPost.up();
         BlockPos fire = new BlockPos(x + dz * 2, y, z + dx * 2);
-        BlockPos[] airPositions = {leftPost, rightPost, roof, leftTop, rightTop, fire};
-        BlockPos[] floorPositions = {leftPost.down(), rightPost.down(), fire.down()};
+        BlockPos supplies = new BlockPos(x - dz * 2, y, z - dx * 2);
+        BlockPos[] airPositions = {leftPost, rightPost, roof, leftTop, rightTop, fire, supplies};
+        BlockPos[] floorPositions = {leftPost.down(), rightPost.down(), fire.down(), supplies.down()};
 
         for (BlockPos pos : airPositions) {
             if (!world.getBlockState(pos).isAir() || !world.getFluidState(pos).isEmpty()) return false;
@@ -143,6 +144,7 @@ public final class RoadEncounterService {
         world.setBlockState(rightTop, fence);
         world.setBlockState(roof, cloth);
         world.setBlockState(fire, Blocks.CAMPFIRE.getDefaultState());
+        world.setBlockState(supplies, Blocks.BARREL.getDefaultState());
         return true;
     }
 }
