@@ -2,6 +2,7 @@ package io.github.lukvi.verdenworld.event;
 
 import io.github.lukvi.verdenworld.core.PlayerProgress;
 import io.github.lukvi.verdenworld.core.SkillProgress;
+import io.github.lukvi.verdenworld.core.VerdenCalendar;
 import io.github.lukvi.verdenworld.player.PlayerProgressState;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
@@ -43,7 +44,7 @@ public final class PlayerSkillEvents {
                 // Só reconhece uma alimentação válida; a interação vanilla continua normalmente.
                 award(serverWorld, serverPlayer, PlayerProgress.Skill.ANIMAL_CARE, 3);
             } else if (entity instanceof VillagerEntity villager) {
-                long day = serverWorld.getTime() / 24000L;
+                long day = VerdenCalendar.atWorldTicks(serverWorld.getTime()).dayOfWorld();
                 PlayerProgressState.VillagerBond previous =
                         saved.villagerBond(player.getUuid(), villager.getUuid());
                 boolean firstMeeting = saved.interactWithVillager(player.getUuid(), villager.getUuid(),
