@@ -50,10 +50,20 @@ public final class NagdaarStructures {
             if(dist<=1) put(out,x,base+7,z,"minecraft:deepslate_tiles",minX,minZ,maxX,maxZ);
             else put(out,x,base+8,z,"minecraft:deepslate_tiles",minX,minZ,maxX,maxZ);
         }
-        // Manchas irregulares de musgo e fuligem nos telhados.
-        for(int dx=-w/2+2;dx<w/2-1;dx+=4) {
-            int x=cx+dx,z=cz-d/2+2+Math.floorMod(h+dx,Math.max(1,d-4));
-            put(out,x,base+8,z,((h+dx)&1)==0?"minecraft:moss_block":"minecraft:gray_carpet",minX,minZ,maxX,maxZ);
+        // Musgo e fuligem ficam sobre a cobertura, em manchas descontínuas,
+        // sem transformar todos os telhados numa camada uniforme.
+        for(int dx=-w/2+2;dx<=w/2-2;dx++) {
+            for(int dz=-d/2+2;dz<=d/2-2;dz++) {
+                int patch=mix(h+dx*13,dz*17-h);
+                if(Math.floorMod(patch,19)==0) {
+                    int roofY=base+9;
+                    String stain=Math.floorMod(patch>>>5,3)==0
+                            ?"minecraft:moss_carpet":"minecraft:gray_carpet";
+                    put(out,cx+dx,roofY,cz+dz,stain,minX,minZ,maxX,maxZ);
+                    if(Math.floorMod(patch>>>9,3)==0)
+                        put(out,cx+dx+1,roofY,cz+dz,stain,minX,minZ,maxX,maxZ);
+                }
+            }
         }
     }
 
