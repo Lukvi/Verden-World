@@ -166,19 +166,6 @@ public final class ResidentTransportService {
             }
             vehicle.attachLeash(horse, true);
             loadPhysicalCargo(world, vehicle, entry, kind);
-            long journeyId = scheduleJourney(world, vehicle, entry, kind, itinerary);
-            if (journeyId > 0) {
-                horse.addCommandTag("verden_journey_id_" + journeyId);
-                horse.addCommandTag("verden_journey_origin_vehicle");
-            }
-            if (kind == TransportCatalog.Kind.CARRIAGE) {
-                HorseEntity teamHorse = spawnCarriageTeamHorse(world, horse, spawn, entry);
-                if (teamHorse != null && journeyId > 0) {
-                    teamHorse.addCommandTag("verden_journey_id_" + journeyId);
-                    teamHorse.addCommandTag("verden_journey_origin_vehicle");
-                }
-                attachNearbyPassenger(world, driver, vehicle, 18.0);
-            }
         }
 
         if (!driver.startRiding(horse, true)) {
@@ -186,9 +173,19 @@ public final class ResidentTransportService {
             horse.discard();
             return false;
         }
-        if (vehicle == null) {
-            long journeyId = scheduleJourney(world, horse, entry, kind, itinerary);
-            if (journeyId > 0) horse.addCommandTag("verden_journey_origin_vehicle");
+
+        long journeyId = scheduleJourney(world, vehicle == null ? horse : vehicle, entry, kind, itinerary);
+        if (journeyId > 0) {
+            horse.addCommandTag("verden_journey_id_" + journeyId);
+            horse.addCommandTag("verden_journey_origin_vehicle");
+            if (vehicle instanceof VerdenPassengerCarriageEntity) {
+                HorseEntity teamHorse = spawnCarriageTeamHorse(world, horse, spawn, entry);
+                if (teamHorse != null) {
+                    teamHorse.addCommandTag("verden_journey_id_" + journeyId);
+                    teamHorse.addCommandTag("verden_journey_origin_vehicle");
+                }
+                attachNearbyPassenger(world, driver, vehicle, 18.0);
+            }
         }
         return true;
     }
@@ -233,12 +230,11 @@ public final class ResidentTransportService {
         boat.setCustomNameVisible(false);
         if (!world.isSpaceEmpty(boat) || !world.spawnEntity(boat)) return false;
         if (boat instanceof ChestBoatEntity chestBoat) loadPhysicalCargo(world, chestBoat, entry, kind);
-        long journeyId = scheduleJourney(world, boat, entry, kind, itinerary);
-        if (journeyId > 0) boat.addCommandTag("verden_journey_origin_vehicle");
         if (!captain.startRiding(boat, true)) {
             boat.discard();
             return false;
         }
+        scheduleJourney(world, boat, entry, kind, itinerary);
         if (kind == TransportCatalog.Kind.MERCHANT_SHIP)
             attachNearbyPassenger(world, captain, boat, 20.0);
         return true;
@@ -363,7 +359,9 @@ public final class ResidentTransportService {
             horse.addCommandTag(ORIGIN_X_PREFIX + spawn.getX());
             horse.addCommandTag(ORIGIN_Z_PREFIX + spawn.getZ());
             horse.setCustomName(Text.literal("Montaria em chegada"));
-            return world.isSpaceEmpty(horse) && world.spawnEntity(horse);
+            if (!world.isSpaceEmpty(horse) || !world.spawnEntity(horse)) return false;
+            attachLocalResident(world, horse, spawn);
+            return true;
         }
 
         if (watercraft) {
