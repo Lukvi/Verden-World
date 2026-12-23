@@ -84,6 +84,14 @@ public final class RegionalMarketTradeService {
             return;
         }
         long day = VerdenCalendar.atWorldTicks(player.getServerWorld().getTime()).dayOfWorld();
+        // A transação nunca pode remover dinheiro/itens se a chave regional não
+        // puder ser persistida no estoque. Consignação já aplica a mesma guarda.
+        if (!MarketStockPolicy.isValidMarketKey(region.region, good.id(), day)) {
+            player.sendMessage(Text.literal(
+                    "O mercado desta localidade está temporariamente indisponível."), true);
+            VerdenCommands.sendPanel(player, 2);
+            return;
+        }
         PlayerProgressState state = PlayerProgressState.get(player.getServerWorld());
         List<MarketQuote> quotes = RegionalMarket.snapshot(region.region, day,
                 state.worldEvents().activeOn(day, region.region.toLowerCase(java.util.Locale.ROOT)));
