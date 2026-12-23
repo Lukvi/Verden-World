@@ -84,12 +84,12 @@ public final class NagdaarStructures {
         // Duas ruas delimitam os lotes; não atravessam o interior das mansões.
         for(int roadX : new int[]{cx}) {
             for(int z=Math.max(minZ,cz-40);z<=Math.min(maxZ,cz+40);z++) {
-                Column c=t.sample(roadX,z); if(!c.sea&&!c.hasWater()) put(out,roadX,c.surface,z,"minecraft:stone_bricks",minX,minZ,maxX,maxZ);
+                Column c=t.sample(roadX,z); if(!c.sea&&!c.hasWater()) put(out,roadX,c.surface + 1,z,"minecraft:stone_bricks",minX,minZ,maxX,maxZ);
             }
         }
         for(int roadZ : new int[]{cz}) {
             for(int x=Math.max(minX,cx-40);x<=Math.min(maxX,cx+40);x++) {
-                Column c=t.sample(x,roadZ); if(!c.sea&&!c.hasWater()) put(out,x,c.surface,roadZ,"minecraft:stone_bricks",minX,minZ,maxX,maxZ);
+                Column c=t.sample(x,roadZ); if(!c.sea&&!c.hasWater()) put(out,x,c.surface + 1,roadZ,"minecraft:stone_bricks",minX,minZ,maxX,maxZ);
             }
         }
     }
@@ -144,7 +144,7 @@ public final class NagdaarStructures {
         int h=mix(x,z);
         String paving=Math.floorMod(h,11)==0?"minecraft:mossy_cobblestone"
                 :Math.floorMod(h,17)==0?"minecraft:gravel":"minecraft:cobblestone";
-        put(out,x,c.surface,z,paving,minX,minZ,maxX,maxZ);
+        put(out,x,c.surface + 1,z,paving,minX,minZ,maxX,maxZ);
     }
 
     /** Muralha medieval monumental de pedra e ameias; traçado e portão são adaptações de gameplay. */
