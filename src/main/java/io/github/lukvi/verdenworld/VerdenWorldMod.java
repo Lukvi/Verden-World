@@ -133,7 +133,7 @@ public class VerdenWorldMod implements ModInitializer {
     public static final Block AMBER_CRYSTAL = new Block(Block.Settings.copy(Blocks.OCHRE_FROGLIGHT).luminance(state -> 12).strength(1.5F));
     public static final Item FAIRY_LAMP_ITEM = new BlockItem(FAIRY_LAMP, new Item.Settings());
     public static final Item AMBER_CRYSTAL_ITEM = new BlockItem(AMBER_CRYSTAL, new Item.Settings());
-    public static final Block NOTICE_BOARD = new VerdenNoticeBoardBlock(Block.Settings.copy(Blocks.SPRUCE_PLANKS).strength(2.0f));
+    public static final Block NOTICE_BOARD = new VerdenNoticeBoardBlock(Block.Settings.copy(Blocks.SPRUCE_PLANKS).strength(2.0f).nonOpaque());
     public static final Item NOTICE_BOARD_ITEM = new BlockItem(NOTICE_BOARD, new Item.Settings());
     /** Caixote decorativo para interiores e áreas de comércio; não possui inventário. */
     public static final Block WOODEN_CRATE = new Block(Block.Settings.copy(Blocks.BARREL).strength(2.0F));
