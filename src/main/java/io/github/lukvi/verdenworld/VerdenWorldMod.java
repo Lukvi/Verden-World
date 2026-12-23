@@ -24,7 +24,8 @@ import io.github.lukvi.verdenworld.item.LycanthropyAntidoteItem;
 import io.github.lukvi.verdenworld.item.VerdenMapItem;
 import io.github.lukvi.verdenworld.item.VerdenTravelCompassItem;
 import io.github.lukvi.verdenworld.item.GrimoireItem;
-import io.github.lukvi.verdenworld.item.VerdenHealingPotionItem;\nimport io.github.lukvi.verdenworld.item.FerticiliosPotionItem;
+import io.github.lukvi.verdenworld.item.VerdenHealingPotionItem;
+import io.github.lukvi.verdenworld.item.FerticiliosPotionItem;
 import net.minecraft.item.SwordItem;
 import net.minecraft.item.ToolMaterials;
 import io.github.lukvi.verdenworld.entity.VerdenCargoCartEntity;
@@ -136,7 +137,11 @@ public class VerdenWorldMod implements ModInitializer {
                 entries.add(PRESSURE_CYLINDER);
                 entries.add(EXPLOSIVE_DART);
                 entries.add(HEALING_POTION);
-                entries.add(MILITARY_RATION);\n                entries.add(FERTICILIOS_POTION);\n                entries.add(FAIRY_DUST);\n                entries.add(BLACK_LEATHER_NOTEBOOK);\n                entries.add(CURVED_DAGGER);
+                entries.add(MILITARY_RATION);
+                entries.add(FERTICILIOS_POTION);
+                entries.add(FAIRY_DUST);
+                entries.add(BLACK_LEATHER_NOTEBOOK);
+                entries.add(CURVED_DAGGER);
                 entries.add(NOTICE_BOARD_ITEM);
             }).build();
     public static final EntityType<VerdenCargoCartEntity> CARGO_CART_ENTITY = EntityType.Builder
@@ -188,7 +193,11 @@ public class VerdenWorldMod implements ModInitializer {
         Registry.register(Registries.ITEM, id("pressure_cylinder"), PRESSURE_CYLINDER);
         Registry.register(Registries.ITEM, id("explosive_dart"), EXPLOSIVE_DART);
         Registry.register(Registries.ITEM, id("healing_potion"), HEALING_POTION);
-        Registry.register(Registries.ITEM, id("military_ration"), MILITARY_RATION);\n        Registry.register(Registries.ITEM, id("ferticilios_potion"), FERTICILIOS_POTION);\n        Registry.register(Registries.ITEM, id("fairy_dust"), FAIRY_DUST);\n        Registry.register(Registries.ITEM, id("black_leather_notebook"), BLACK_LEATHER_NOTEBOOK);\n        Registry.register(Registries.ITEM, id("curved_dagger"), CURVED_DAGGER);
+        Registry.register(Registries.ITEM, id("military_ration"), MILITARY_RATION);
+        Registry.register(Registries.ITEM, id("ferticilios_potion"), FERTICILIOS_POTION);
+        Registry.register(Registries.ITEM, id("fairy_dust"), FAIRY_DUST);
+        Registry.register(Registries.ITEM, id("black_leather_notebook"), BLACK_LEATHER_NOTEBOOK);
+        Registry.register(Registries.ITEM, id("curved_dagger"), CURVED_DAGGER);
         Registry.register(Registries.BLOCK, id("notice_board"), NOTICE_BOARD);
         Registry.register(Registries.ITEM, id("notice_board"), NOTICE_BOARD_ITEM);
         Registry.register(Registries.ENTITY_TYPE, id("cargo_cart"), CARGO_CART_ENTITY);
