@@ -29,10 +29,11 @@ import java.util.UUID;
  */
 public final class ResidentWorkshopService {
     private static final long FAILED_SEARCH_RETRY_TICKS = 100L;
+    private record FailedSearchKey(UUID residentId, String dimension) { }
     private static final int MAX_FAILED_SEARCH_CACHE = 512;
-    private static final Map<UUID, Long> LAST_FAILED_SEARCH_TICKS = new LinkedHashMap<>(64, 0.75F, true) {
+    private static final Map<FailedSearchKey, Long> LAST_FAILED_SEARCH_TICKS = new LinkedHashMap<>(64, 0.75F, true) {
         @Override
-        protected boolean removeEldestEntry(Map.Entry<UUID, Long> eldest) {
+        protected boolean removeEldestEntry(Map.Entry<FailedSearchKey, Long> eldest) {
             return size() > MAX_FAILED_SEARCH_CACHE;
         }
     };
@@ -45,16 +46,17 @@ public final class ResidentWorkshopService {
         long minimumCooldown = WorkshopProductionPolicy.minimumCooldownTicks(resident.getProfileId());
         if (minimumCooldown == Long.MAX_VALUE
                 || !resident.canProduceWorkshopAt(now, minimumCooldown)) return false;
-        UUID residentId = resident.getUuid();
-        long lastFailedSearch = LAST_FAILED_SEARCH_TICKS.getOrDefault(residentId, Long.MIN_VALUE);
+        FailedSearchKey searchKey = new FailedSearchKey(resident.getUuid(),
+                world.getRegistryKey().getValue().toString());
+        long lastFailedSearch = LAST_FAILED_SEARCH_TICKS.getOrDefault(searchKey, Long.MIN_VALUE);
         if (!WorkshopSearchPolicy.shouldSearch(now, lastFailedSearch, FAILED_SEARCH_RETRY_TICKS)) return false;
 
         Station station = findStation(world, resident);
         if (station == null) {
-            LAST_FAILED_SEARCH_TICKS.put(residentId, now);
+            LAST_FAILED_SEARCH_TICKS.put(searchKey, now);
             return false;
         }
-        LAST_FAILED_SEARCH_TICKS.remove(residentId);
+        LAST_FAILED_SEARCH_TICKS.remove(searchKey);
         WorkshopProductionPolicy.Recipe recipe = WorkshopProductionPolicy.recipe(
                 resident.getProfileId(), station.id());
         if (recipe == null || !resident.canProduceWorkshopAt(now, recipe.cooldownTicks())) return false;
