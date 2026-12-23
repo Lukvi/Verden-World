@@ -47,7 +47,7 @@ public final class CommunityRequestService {
 
     /** Um pedido adicional surge quando um acontecimento local cria uma necessidade concreta. */
     public static Request regionalRequest(String region, long day, PlayerProgressState state) {
-        for (WorldEvent event : state.worldEvents().activeOn(day, region)) {
+        for (WorldEvent event : state.worldEvents().activeOn(day, region.toLowerCase(java.util.Locale.ROOT))) {
             String regionKey = region.toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9]+", "_")
                     .replaceAll("^_+|_+$", "");
             String id = "regional_" + regionKey + "_" + event.id();
