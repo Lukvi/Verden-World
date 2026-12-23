@@ -18,6 +18,8 @@ Este documento acompanha uma única linha de desenvolvimento para transformar os
 - Catálogo de 8.978 residentes virtuais nas localidades, incluindo 1.400 em Flerin.
 - Lares determinísticos de três ou quatro pessoas e tarefas domésticas por ocupação.
 - Rotina noturna que procura camas reais próximas ao endereço familiar e escolhe uma posição caminhável ao lado delas.
+- Profissionais procuram estações de trabalho compatíveis com o ofício (forja, tear, bancada, forno, composteira, púlpito, caldeirão e outras estações vanilla) quando existem próximas ao setor de trabalho.
+- Destinos de estação são armazenados em cache por fase, com validade curta; a busca tem raio limitado e não força carregamento de chunks.
 - Busca de camas limitada a chunks já carregados; destino doméstico antigo permanece como fallback.
 
 ### Próximas entregas
@@ -90,6 +92,7 @@ Um pilar não será marcado como concluído apenas por existir um catálogo ou u
 
 - [x] Linha única de desenvolvimento criada a partir da entrega de lares.
 - [x] Primeira integração da rotina doméstica com camas existentes.
+- [x] Primeira integração das rotinas profissionais com estações de trabalho reais, com fallback e cache limitado.
 - [ ] Consolidação da linha divergente de economia, eventos e mundo.
 - [ ] Casas físicas, interiores e vida doméstica completa.
 - [ ] Economia de produção, estoque e comércio autônomo.
