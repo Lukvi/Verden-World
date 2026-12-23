@@ -738,6 +738,25 @@ assert collision < spawn, "anfitrião de Villaes deve validar a hitbox antes do 
 assert "if (!isSafeResidentGround(world, floor)) continue;" in named, "a validação de piso seguro deve ser preservada"
 PY
 
+
+# Patrulhas e habitantes ambientais também validam a hitbox completa.
+python3 - <<'PY'
+from pathlib import Path
+population = Path("src/main/java/io/github/lukvi/verdenworld/event/ResidentPopulationService.java").read_text(encoding="utf-8")
+def method(name, next_name):
+    start = population.index(name)
+    end = population.index(next_name, start)
+    return population[start:end]
+patrol = method("private static void spawnNagdaarPatrol", "private static void populateOne")
+ambient = method("private static void populateOne", "\\n}")
+for label, body in (("patrulha de Nagdaar", patrol), ("habitantes ambientais", ambient)):
+    collision = body.index("if (!world.isSpaceEmpty(")
+    spawn = body.index("world.spawnEntity(")
+    assert collision < spawn, f"{label} deve validar a hitbox antes do spawn"
+    assert "if (!world.getFluidState(feet).isEmpty()" in body, f"{label} deve rejeitar fluidos nos pés"
+    assert "isSafeResidentGround(world," in body, f"{label} deve preservar a validação de piso seguro"
+PY
+
 # Residentes iniciais usam pontos próximos seguros e verificam a hitbox antes do spawn.
 python3 - <<'PY'
 from pathlib import Path
