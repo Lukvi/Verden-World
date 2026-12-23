@@ -12,19 +12,19 @@ import io.github.lukvi.verdenworld.core.VerdenTerrain;
  */
 public final class GeerdStructures {
     private GeerdStructures() { }
-    private static final int HALF=245;
+    private static final int HALF=190;
 
     public static void render(VerdenTerrain t,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
         Location loc=t.byId.get("geerd");
         if(loc==null||maxX<loc.x-HALF-8||minX>loc.x+HALF+8||maxZ<loc.z-HALF-8||minZ>loc.z+HALF+8) return;
         road(t,loc.x,loc.z,minX,minZ,maxX,maxZ,out);
         square(t,loc.x,loc.z,minX,minZ,maxX,maxZ,out);
-        inn(t,loc.x-55,loc.z-48,minX,minZ,maxX,maxZ,out);
-        stable(t,loc.x+165,loc.z+120,minX,minZ,maxX,maxZ,out);
+        inn(t,loc.x-40,loc.z-35,minX,minZ,maxX,maxZ,out);
+        stable(t,loc.x+120,loc.z+90,minX,minZ,maxX,maxZ,out);
         houses(t,loc.x,loc.z,minX,minZ,maxX,maxZ,out);
-        shop(t,loc.x+55,loc.z-50,0,minX,minZ,maxX,maxZ,out);
-        shop(t,loc.x+68,loc.z+28,1,minX,minZ,maxX,maxZ,out);
-        shop(t,loc.x-95,loc.z+35,2,minX,minZ,maxX,maxZ,out);
+        shop(t,loc.x+40,loc.z-38,0,minX,minZ,maxX,maxZ,out);
+        shop(t,loc.x+50,loc.z+22,1,minX,minZ,maxX,maxZ,out);
+        shop(t,loc.x-70,loc.z+28,2,minX,minZ,maxX,maxZ,out);
         marketStalls(t,loc.x,loc.z,minX,minZ,maxX,maxZ,out);
         lanterns(t,loc.x,loc.z,minX,minZ,maxX,maxZ,out);
         alleys(t,loc.x,loc.z,minX,minZ,maxX,maxZ,out);
@@ -77,7 +77,7 @@ public final class GeerdStructures {
 
     private static void shop(VerdenTerrain t,int cx,int cz,int type,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
         Column c=t.sample(cx,cz); if(c.sea||c.hasWater()) return;
-        int base=c.surface+1,hx=9,hz=7;
+        int base=c.surface+1,hx=8,hz=6;
         for(int x=Math.max(minX,cx-hx);x<=Math.min(maxX,cx+hx);x++) for(int z=Math.max(minZ,cz-hz);z<=Math.min(maxZ,cz+hz);z++) {
             boolean edge=x==cx-hx||x==cx+hx||z==cz-hz||z==cz+hz;
             put(out,x,base,z,"minecraft:stone_bricks",minX,minZ,maxX,maxZ);
@@ -144,7 +144,7 @@ public final class GeerdStructures {
             {-175,85},{-88,120},{18,112},{112,145},{205,175},
             {-205,190},{-5,205},{80,-210}
         };
-        for(int i=0;i<lots.length;i++) house(t,cx+lots[i][0],cz+lots[i][1],17+(i%2)*4,15+(i%3)*2,i,minX,minZ,maxX,maxZ,out);
+        for(int i=0;i<lots.length;i++) house(t,cx+lots[i][0]*3/4,cz+lots[i][1]*3/4,13+(i%2)*3,12+(i%3)*2,i,minX,minZ,maxX,maxZ,out);
     }
 
     private static void house(VerdenTerrain t,int cx,int cz,int w,int d,int v,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
@@ -167,7 +167,7 @@ public final class GeerdStructures {
 
     private static void inn(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
         Column c=t.sample(cx,cz); if(c.sea||c.hasWater()) return;
-        int base=c.surface+1,hx=20,hz=15;
+        int base=c.surface+1,hx=16,hz=12;
         for(int x=Math.max(minX,cx-hx);x<=Math.min(maxX,cx+hx);x++) for(int z=Math.max(minZ,cz-hz);z<=Math.min(maxZ,cz+hz);z++) {
             boolean edge=x==cx-hx||x==cx+hx||z==cz-hz||z==cz+hz;
             put(out,x,base,z,"minecraft:spruce_planks",minX,minZ,maxX,maxZ);
@@ -193,7 +193,7 @@ public final class GeerdStructures {
     private static void stable(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
         Column c=t.sample(cx,cz); if(c.sea||c.hasWater()) return;
         int base=c.surface+1;
-        for(int x=Math.max(minX,cx-13);x<=Math.min(maxX,cx+13);x++) for(int z=Math.max(minZ,cz-9);z<=Math.min(maxZ,cz+9);z++) {
+        for(int x=Math.max(minX,cx-10);x<=Math.min(maxX,cx+10);x++) for(int z=Math.max(minZ,cz-7);z<=Math.min(maxZ,cz+7);z++) {
             boolean edge=x==cx-13||x==cx+13||z==cz-9||z==cz+9;
             if(edge) for(int y=1;y<=4;y++) put(out,x,base+y,z,"minecraft:spruce_fence",minX,minZ,maxX,maxZ);
             if(z==cz-9||z==cz+9) put(out,x,base+5,z,"minecraft:spruce_planks",minX,minZ,maxX,maxZ);
