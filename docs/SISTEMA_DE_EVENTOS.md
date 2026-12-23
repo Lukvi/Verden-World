@@ -19,7 +19,7 @@ O núcleo Java independente de Minecraft contém:
 - Validação de IDs duplicados, duração, datas e referências canônicas.
 - Testes isolados executados pelo script de verificações do núcleo.
 
-O calendário não inventa nem agenda conteúdo automaticamente. A camada Fabric ainda precisa conectar o modelo ao relógio do mundo, salvar/restaurar ocorrências em PersistentState, distribuir avisos aos jogadores e alimentar os painéis/quadros locais.
+O calendário não inventa nem agenda conteúdo automaticamente. A camada Fabric conecta o modelo ao relógio do mundo e salva/restaura ocorrências no `PersistentState` global já usado pelo mod. O item Calendário mostra os anúncios da região mais próxima; `/verden eventos` consulta a mesma lista.
 
 ## Categorias técnicas
 COMMUNITY (necessidade coletiva), TRADE (movimentação comercial), TRAVEL (circulação), DISCOVERY (descoberta), WORLD_NOTICE (aviso público) e WEATHER (ocorrência climática). As categorias não afirmam que uma região pratica determinado costume.
@@ -33,4 +33,4 @@ COMMUNITY (necessidade coletiva), TRADE (movimentação comercial), TRAVEL (circ
 6. Participação opcional do jogador, sem falha ou penalidade por ignorar um evento.
 
 ## Limites atuais
-Esta entrega é somente o modelo de domínio e suas verificações. Não há ainda eventos visíveis no mundo, interface, persistência Fabric, recompensas ou geração automática. Esses passos dependem de integração e validação no cliente Minecraft.
+Esta entrega já inclui persistência Fabric e consulta textual pelo comando e pelo item Calendário. Ainda não há quadros físicos, geração automática, integração com economia/recompensas ou validação visual em cliente Minecraft.
