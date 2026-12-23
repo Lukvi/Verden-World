@@ -180,3 +180,5 @@ Este registro contabiliza entregas funcionais, recursos, integrações e verific
 139. A suíte de regressão valida a recuperação de falhas no spawn de viajantes e mantém verificações de ciclo de vida de assentos Immersive Furniture em um bloco Python corretamente delimitado.
 
 140. Fauna ambiente tenta outros pontos candidatos quando a criação ou inserção de um animal falha; entidades rejeitadas são descartadas e a população não desiste após a primeira posição inválida.
+
+141. Malhas locais agora acompanham o raio urbano: capitais, cidades de montanha e localidades menores usam espaçamentos próprios, evitando que vilas compactas recebam apenas uma avenida em cruz. O teste de Villaes verifica ruas paralelas nos dois lados do centro para preservar quarteirões conectados; espaçamentos e traçados continuam adaptações de gameplay.
