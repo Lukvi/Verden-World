@@ -89,13 +89,9 @@ Os nomes, níveis mínimos e combinações de ingredientes vêm do catálogo do 
 
 ## Primeira coleta no mundo
 
-- Quebrar flores, grama, samambaias, arbustos secos e cogumelos concede experiência de Coleta (desde que o jogador tenha personagem e esteja em um mundo Verden).
-- Plantas silvestres podem fornecer Erva Comum; cogumelos podem fornecer Cogumelo Comum; arbustos de frutas maduras podem fornecer Planta Fermentável.
-- As chances de obtenção são deliberadamente baixas nesta primeira versão para evitar transformar qualquer passeio em uma fonte abundante de ingredientes.
-- Colheitas cultivadas maduras continuam concedendo experiência de Agricultura, sem confundir plantio com coleta silvestre.
-
-Estes são pontos de partida de gameplay. A distribuição definitiva deverá respeitar biomas, regiões e a flora descrita nos livros e no guia de Verden, em vez de espalhar os mesmos ingredientes uniformemente pelo mapa.
-
+- Quebrar flora vanilla reconhecida concede apenas experiência de Coleta.
+- A atividade não gera automaticamente Erva Comum, Cogumelo Comum, Planta Fermentável ou qualquer outro ingrediente canônico.
+- A obtenção de ingredientes dependerá de fontes botânicas, espécies e regiões confirmadas no cânone ou explicitamente identificadas como adaptação.
 
 ## Revisão de fidelidade — coleta
 
@@ -145,3 +141,35 @@ Nesta primeira integração, ações já ligadas de forma segura ao mundo conced
 Os valores de XP por ação e a curva de níveis são parâmetros provisórios de gameplay do mod; não são apresentados como regras do RPG. Os demais ofícios permanecem visíveis, mas ainda não recebem XP até que suas ações, materiais e estações sejam integrados corretamente. Em particular, não atribuir XP de Caçador a abates vanilla nem XP de Pescador a qualquer captura sem cruzar espécies e regras com o catálogo.
 
 A persistência usa um estado separado do progresso das atividades, preservando a distinção entre **atividade cotidiana** e **profissão**. A implementação não concede profissão inicial nem altera a ficha inicial sem dinheiro e propriedade.
+
+
+## Sistemas futuros: moradia, propriedade e crime
+
+A visão de longo prazo para o mod inclui dois sistemas conectados à simulação social. Eles ainda não estão implementados e não devem ser confundidos com funcionalidades já disponíveis.
+
+### Moradia e propriedade
+
+- Compra de lotes e imóveis em cidades, vilas e assentamentos.
+- Terrenos vazios poderão permitir construção e expansão; casas prontas poderão ser compradas conforme disponibilidade.
+- Propriedade persistente vinculada ao personagem, com proteção contra ocupação ou alteração não autorizada.
+- Integração futura com decoração, armazenamento, descanso, cozinha, agricultura doméstica, aluguel e hospedagem.
+- Regras, valores, impostos e disponibilidade deverão variar conforme cada localidade, sem inventar economia canônica antes de consultar as fontes.
+
+### Crime, autoridades e reputação
+
+- Ações criminosas deverão ser reconhecidas por regras claras e configuráveis, com gravidade proporcional.
+- Testemunhas, denúncias e evidências serão a base para a reação das autoridades; guardas não terão conhecimento onisciente.
+- Respostas possíveis incluem investigação, abordagem, perseguição, prisão, multa ou outras sanções coerentes com a localidade.
+- Honra será uma medida da conduta do personagem; reputação refletirá como pessoas e comunidades o percebem.
+- A reputação deverá ser contextual e regional, podendo variar entre cidades, vilas, facções e NPCs.
+- O sistema deverá prever consequências sociais, como desconfiança, preços diferentes, recusa de serviços e reconhecimento por autoridades.
+
+### Dependências
+
+1. Economia e carteira persistente, com fontes e usos claros para o dinheiro.
+2. Dados de localidades, lotes, edifícios, donos e limites de construção.
+3. Sistema de moradores, testemunhas, relações e memória de acontecimentos.
+4. Autoridades locais, jurisdição, leis e procedimentos de prisão.
+5. Persistência e interface integradas ao painel único `/verden`.
+
+Esses sistemas são metas futuras. Os valores de honra, reputação, preços, penas e regras locais precisam de definição própria e, quando aplicável, validação no material canônico de Verden.
