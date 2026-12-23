@@ -189,7 +189,7 @@ public final class ResidentRoutineService {
                     targetX = location.x + 8 + spreadX;
                     targetZ = location.z + 14 + spreadZ;
                 } else {
-                    activity = DailyRoutine.Activity.SOCIAL;
+                    activity = DailyRoutine.Activity.SHOPPING;
                     targetX = location.x - 24 + spreadX;
                     targetZ = location.z + 18 + spreadZ;
                 }
@@ -212,8 +212,7 @@ public final class ResidentRoutineService {
                 boolean changed = resident.updateRoutineDestination(destination);
                 if (resident.squaredDistanceTo(targetX + 0.5, y, targetZ + 0.5) <= 4.0) {
                     resident.getNavigation().stop();
-                    resident.performRoutineActivity(activity == DailyRoutine.Activity.TRAVEL
-                            ? DailyRoutine.Activity.SOCIAL : activity);
+                    resident.performRoutineActivity(activity);
                 } else if (changed || resident.getNavigation().isIdle()) {
                     resident.getNavigation().startMovingTo(targetX + 0.5, y, targetZ + 0.5,
                             traveler ? 0.72 : 0.62);
