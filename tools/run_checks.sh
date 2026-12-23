@@ -46,6 +46,8 @@ for recipe_name in ("pressure_cylinder.json", "explosive_dart.json"):
 for locale in ("pt_br", "en_us"):
     language = json.loads((resources / f"assets/verden_world/lang/{locale}.json").read_text(encoding="utf-8"))
     assert "block.verden_world.wooden_crate" in language, f"tradução ausente: {locale}"
+    assert "item.verden_world.pressure_cylinder" in language, f"cilindro sem tradução: {locale}"
+    assert "item.verden_world.explosive_dart" in language, f"dardo sem tradução: {locale}"
 
 mod = json.loads((resources / "fabric.mod.json").read_text(encoding="utf-8"))
 mixins = json.loads((resources / "verden_world.mixins.json").read_text(encoding="utf-8"))
