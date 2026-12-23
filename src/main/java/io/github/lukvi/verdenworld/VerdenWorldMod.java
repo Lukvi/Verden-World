@@ -18,6 +18,7 @@ import io.github.lukvi.verdenworld.event.RoadEncounterService;
 import io.github.lukvi.verdenworld.event.LycanthropeEncounterService;
 import io.github.lukvi.verdenworld.event.LycanthropyService;
 import io.github.lukvi.verdenworld.entity.VerdenLycanthropeEntity;
+import io.github.lukvi.verdenworld.entity.LysCinematicEntity;
 import net.minecraft.entity.attribute.EntityAttributes;
 import io.github.lukvi.verdenworld.event.WorldEventService;
 import io.github.lukvi.verdenworld.event.RegionalMarketTradeService;
@@ -180,6 +181,10 @@ public class VerdenWorldMod implements ModInitializer {
             .create(VerdenLycanthropeEntity::new, SpawnGroup.MONSTER)
             .dimensions(0.9F, 1.3F).maxTrackingRange(48).trackingTickInterval(2)
             .build("verden_world:lycanthrope");
+    public static final EntityType<LysCinematicEntity> LYS_CINEMATIC = EntityType.Builder
+            .create(LysCinematicEntity::new, SpawnGroup.MISC)
+            .dimensions(0.65F, 2.0F).maxTrackingRange(32).trackingTickInterval(1)
+            .build("verden_world:lys_cinematic");
     public static final EntityType<VerdenResidentEntity> RESIDENT = EntityType.Builder
             .create(VerdenResidentEntity::new, SpawnGroup.CREATURE)
             .dimensions(0.6F, 1.95F).maxTrackingRange(48).trackingTickInterval(2)
@@ -239,7 +244,11 @@ public class VerdenWorldMod implements ModInitializer {
         Registry.register(Registries.ENTITY_TYPE, id("cargo_cart"), CARGO_CART_ENTITY);
         Registry.register(Registries.ENTITY_TYPE, id("resident"), RESIDENT);
         Registry.register(Registries.ENTITY_TYPE, id("lycanthrope"), LYCANTHROPE);
+        Registry.register(Registries.ENTITY_TYPE, id("lys_cinematic"), LYS_CINEMATIC);
         FabricDefaultAttributeRegistry.register(RESIDENT, MobEntity.createMobAttributes());
+        FabricDefaultAttributeRegistry.register(LYS_CINEMATIC, MobEntity.createMobAttributes()
+                .add(EntityAttributes.GENERIC_MAX_HEALTH, 1000.0)
+                .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.0));
         FabricDefaultAttributeRegistry.register(LYCANTHROPE, MobEntity.createMobAttributes()
                 .add(EntityAttributes.GENERIC_MAX_HEALTH, 34.0)
                 .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.36)
