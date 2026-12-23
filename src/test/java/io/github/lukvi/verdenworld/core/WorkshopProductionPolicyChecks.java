@@ -24,6 +24,13 @@ public final class WorkshopProductionPolicyChecks {
                 "a stonecutter must not turn wood into planks");
         require(WorkshopProductionPolicy.recipe("ivo", "minecraft:loom") == null,
                 "a loom must not turn wood into planks");
+        require(WorkshopProductionPolicy.supportsWorkstation("amalia", "minecraft:furnace")
+                        && WorkshopProductionPolicy.supportsWorkstation("amalia", "minecraft:smoker"),
+                "routine resolver accepts only bakery workstations with recipes");
+        require(!WorkshopProductionPolicy.supportsWorkstation("amalia", "minecraft:blast_furnace")
+                        && !WorkshopProductionPolicy.supportsWorkstation("ivo", "minecraft:stonecutter")
+                        && !WorkshopProductionPolicy.supportsWorkstation("ivo", "minecraft:loom"),
+                "routine resolver rejects workstations that cannot produce for the profile");
         require(WorkshopProductionPolicy.minimumCooldownTicks("amalia") == 1200L,
                 "bakery cooldown");
         require(WorkshopProductionPolicy.minimumCooldownTicks("tomas") == 1200L,
