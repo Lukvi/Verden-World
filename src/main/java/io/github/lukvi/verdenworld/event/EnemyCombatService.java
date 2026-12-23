@@ -92,7 +92,7 @@ public final class EnemyCombatService {
     private static void reinforceHeavy(HostileEntity mob, ServerWorld world) {
         String kind = kindOf(mob);
         if (!kind.equals("ravager") && !kind.equals("vindicator")
-                && !kind.equals("piglin_brute") && !kind.equals(" zoglin")) return;
+                && !kind.equals("piglin_brute") && !kind.equals("zoglin")) return;
 
         long now = world.getTime();
         long previous = LAST_HEAVY_GUARD.getOrDefault(mob.getUuid(), Long.MIN_VALUE / 2);
@@ -146,7 +146,7 @@ public final class EnemyCombatService {
         // Inimigos pesados avançam sem sprint: sua resistência vem de janelas
         // curtas após sofrer dano, não de invulnerabilidade permanente.
         if (kind.equals("ravager") || kind.equals("vindicator")
-                || kind.equals("piglin_brute") || kind.equals(" zoglin")) {
+                || kind.equals("piglin_brute") || kind.equals("zoglin")) {
             mob.setSprinting(false);
         }
     }
