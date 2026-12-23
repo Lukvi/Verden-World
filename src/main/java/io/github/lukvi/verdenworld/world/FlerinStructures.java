@@ -85,9 +85,10 @@ public final class FlerinStructures {
                 if (edge) {
                     for (int dy = 0; dy < 5; dy++) put(out, x, y + dy, z, dy == 0 || dy == 4 ? "minecraft:cut_sandstone" : "minecraft:mud_bricks", minX, minZ, maxX, maxZ);
                 }
+                // Cada terraço recebe um piso contínuo, sustentando o nível superior.
+                put(out, x, y + 4, z, edge ? "minecraft:cut_sandstone" : "minecraft:smooth_sandstone", minX, minZ, maxX, maxZ);
                 if (level == 0 && (x == cx - r + 1 || x == cx + r - 1 || z == cz - r + 1 || z == cz + r - 1))
                     put(out, x, y + 4, z, "minecraft:chiseled_sandstone", minX, minZ, maxX, maxZ);
-                if (level == half.length - 1 && !edge) put(out, x, y + 4, z, "minecraft:smooth_sandstone", minX, minZ, maxX, maxZ);
             }
         }
         // Escadaria frontal contínua, larga e monumental.
