@@ -14,8 +14,11 @@ public final class VerdenWorldClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         EntityRendererRegistry.register(VerdenWorldMod.CARGO_CART_ENTITY, CargoCartRenderer::new);
-        ClientPlayNetworking.registerGlobalReceiver(VerdenPanelPayload.ID, (payload, context) ->
-                context.client().setScreen(new VerdenPanelScreen(payload.data())));
+        ClientPlayNetworking.registerGlobalReceiver(VerdenPanelPayload.ID, (payload, context) -> {
+            int activeTab = context.client().currentScreen instanceof VerdenPanelScreen panel
+                    ? panel.currentTabIndex() : 0;
+            context.client().setScreen(new VerdenPanelScreen(payload.data(), activeTab));
+        });
         UseItemCallback.EVENT.register((player, world, hand) -> {
             if (!world.isClient || !player.getStackInHand(hand).isOf(VerdenWorldMod.WORLD_MAP))
                 return TypedActionResult.pass(player.getStackInHand(hand));
