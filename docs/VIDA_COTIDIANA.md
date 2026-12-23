@@ -132,3 +132,16 @@ A aba é um catálogo de referência, não uma seleção de profissão: o person
 - Banquete dos Deuses — Festim Real + Essência Vital + 2 Carnes Frescas (cozinheiro, nível mínimo 13, chance-base 50% no RPG).
 
 A receita foi cadastrada na bancada vanilla como ponte técnica. Ainda não aplica o requisito de nível nem a chance de sucesso do sistema de profissões. Isso exige uma estação de ofício e uma camada de crafting controlada pelo servidor; não deve ser simulado com XP genérico.
+
+
+## Progressão inicial dos ofícios
+
+A aba **Ofícios** agora exibe nível e experiência individual para os dez ofícios. O progresso é persistido por jogador no mundo e não exige escolher uma profissão única: o personagem pode desenvolver diferentes aptidões ao longo da vida.
+
+Nesta primeira integração, ações já ligadas de forma segura ao mundo concedem progresso:
+- Cortar troncos concede experiência de Lenhador.
+- Minerar blocos de minério concede experiência de Minerador.
+
+Os valores de XP por ação e a curva de níveis são parâmetros provisórios de gameplay do mod; não são apresentados como regras do RPG. Os demais ofícios permanecem visíveis, mas ainda não recebem XP até que suas ações, materiais e estações sejam integrados corretamente. Em particular, não atribuir XP de Caçador a abates vanilla nem XP de Pescador a qualquer captura sem cruzar espécies e regras com o catálogo.
+
+A persistência usa um estado separado do progresso das atividades, preservando a distinção entre **atividade cotidiana** e **profissão**. A implementação não concede profissão inicial nem altera a ficha inicial sem dinheiro e propriedade.
