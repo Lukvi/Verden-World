@@ -83,6 +83,18 @@ public record ResidentProfile(
             "Olá novamente. Espero que esteja aproveitando a região."
     );
 
+    /**
+     * Arquétipo de gameplay para representar as patrulhas mencionadas em
+     * Nagdaar. Não é personagem nomeado nem define uniforme ou hierarquia canônica.
+     */
+    public static final ResidentProfile NAGDAAR_PATROL = new ResidentProfile(
+            "nagdaar_patrol", "Guarda da patrulha", VerdenWorldMod.id("textures/entity/residents/local.png"),
+            "Patrulha local", "Atento e reservado", "Vigilância das ruas e do portão",
+            "Responde de forma breve e mantém atenção ao entorno.",
+            "Saudações. Estou em serviço. Mantenha-se atento ao circular pela cidade.",
+            "Você novamente. A passagem segue tranquila por aqui."
+    );
+
     /** Arquétipo original de NPC viajante; não representa personagem ou rota canônica. */
     public static final ResidentProfile TRAVELER = new ResidentProfile(
             "traveler", "Viajante", VerdenWorldMod.id("textures/entity/residents/local.png"),
@@ -114,6 +126,7 @@ public record ResidentProfile(
     public static ResidentProfile byId(String id) {
         if (id == null) return LOCAL;
         if (TRAVELER.id().equals(id)) return TRAVELER;
+        if (NAGDAAR_PATROL.id().equals(id)) return NAGDAAR_PATROL;
         if (VILLAES_TAVERN_HOST.id().equals(id)) return VILLAES_TAVERN_HOST;
         if (LOCAL.id().equals(id)) return LOCAL;
         for (ResidentProfile profile : AMBIENT_LOCALS) {
