@@ -266,19 +266,3 @@ public final class ResidentPopulationCatalog {
         return max;
     }
 }
-    public static List<Entry> entries() { return ENTRIES; }
-
-    public static List<ResidentProfile> profiles() {
-        return ENTRIES.stream().map(Entry::profile).toList();
-    }
-
-    public static List<Entry> inSettlement(String settlementId) {
-        return ENTRIES.stream().filter(entry -> entry.settlementId().equals(settlementId)).toList();
-    }
-
-    public static ResidentProfile find(String id) {
-        return ENTRIES.stream().map(Entry::profile).filter(profile -> profile.id().equals(id)).findFirst().orElse(null);
-    }
-
-    public static int size() { return ENTRIES.size(); }
-}
