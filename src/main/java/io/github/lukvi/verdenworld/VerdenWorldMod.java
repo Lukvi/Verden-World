@@ -74,6 +74,9 @@ public class VerdenWorldMod implements ModInitializer {
     public static final Item CALENDAR = new VerdenCalendarItem(new Item.Settings().maxCount(1));
     public static final Item WORLD_MAP = new VerdenMapItem(new Item.Settings().maxCount(1));
     public static final Item TRAVEL_COMPASS = new VerdenTravelCompassItem(new Item.Settings().maxCount(1));
+    /** Placa de madeira colocável e editável pelo editor nativo de placas do Minecraft. */
+    public static final Item ROAD_SIGN = new net.minecraft.item.SignItem(
+            new Item.Settings().maxCount(16), Blocks.DARK_OAK_SIGN, Blocks.DARK_OAK_WALL_SIGN);
     public static final Item GRIMOIRE = new GrimoireItem(new Item.Settings().maxCount(1));
     public static final Item CARGO_CART = new CargoCartItem(new Item.Settings().maxCount(1));
     /** Moeda física canônica de Verden; jogadores não recebem saldo inicial. */
@@ -87,6 +90,7 @@ public class VerdenWorldMod implements ModInitializer {
             .entries((context, entries) -> {
                 entries.add(WORLD_MAP);
                 entries.add(TRAVEL_COMPASS);
+                entries.add(ROAD_SIGN);
                 entries.add(GRIMOIRE);
                 entries.add(CALENDAR);
                 entries.add(CARGO_CART);
@@ -131,6 +135,7 @@ public class VerdenWorldMod implements ModInitializer {
         Registry.register(Registries.ITEM, id("calendar"), CALENDAR);
         Registry.register(Registries.ITEM, id("world_map"), WORLD_MAP);
         Registry.register(Registries.ITEM, id("travel_compass"), TRAVEL_COMPASS);
+        Registry.register(Registries.ITEM, id("road_sign"), ROAD_SIGN);
         Registry.register(Registries.ITEM, id("grimoire"), GRIMOIRE);
         Registry.register(Registries.ITEM_GROUP, id("verden"), VERDEN_GROUP);
         Registry.register(Registries.ITEM, id("cargo_cart"), CARGO_CART);
