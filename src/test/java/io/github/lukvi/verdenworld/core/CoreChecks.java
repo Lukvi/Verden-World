@@ -48,6 +48,19 @@ public class CoreChecks {
                     new DailyRoutine.Segment(10 * 60, 12 * 60, DailyRoutine.Activity.REST, null)));
         } catch (IllegalArgumentException expected) { overlapRejected = true; }
         check(overlapRejected, "agenda rejeita atividades sobrepostas");
+        check(routine.segmentAt(-1) == null, "minuto negativo normalizado para o fim do dia");
+        check(routine.activityAt(24 * 60 + 8 * 60) == DailyRoutine.Activity.WORK,
+                "agenda consulta o mesmo horário em ciclos posteriores");
+        check(routine.segments().get(0).startMinute() == 8 * 60,
+                "segmentos expostos em ordem cronológica");
+        boolean immutable = false;
+        try { routine.segments().clear(); }
+        catch (UnsupportedOperationException expected) { immutable = true; }
+        check(immutable, "lista de segmentos não pode ser alterada externamente");
+        boolean nullSegmentRejected = false;
+        try { new DailyRoutine(java.util.Arrays.asList((DailyRoutine.Segment) null)); }
+        catch (NullPointerException expected) { nullSegmentRejected = true; }
+        check(nullSegmentRejected, "agenda rejeita segmento nulo explicitamente");
 
         // 1. determinismo (duas instâncias, mesmas colunas) e limites verticais
         java.util.Random r = new java.util.Random(42);
