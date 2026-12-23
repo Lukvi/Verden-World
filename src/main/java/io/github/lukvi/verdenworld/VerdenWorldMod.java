@@ -2,6 +2,7 @@ package io.github.lukvi.verdenworld;
 
 import io.github.lukvi.verdenworld.core.Location;
 import io.github.lukvi.verdenworld.sim.Characters;
+import io.github.lukvi.verdenworld.sim.LifeSkills;
 import io.github.lukvi.verdenworld.sim.Payloads;
 import io.github.lukvi.verdenworld.sim.Residents;
 import io.github.lukvi.verdenworld.sim.SimData;
@@ -21,13 +22,12 @@ import net.minecraft.world.World;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-/** Verden-World: o continente de Verden em escala 1:1. Mod independente (não depende de nenhum outro projeto Verden). */
+/** Verden-World: o continente de Verden em escala 1:1. Mod independente. */
 public class VerdenWorldMod implements ModInitializer {
     public static final String ID = "verden_world";
     public static final Logger LOG = LoggerFactory.getLogger(ID);
     private static VerdenTerrain terrain;
 
-    /** Terreno único e imutável do mundo (carregado uma vez). */
     public static synchronized VerdenTerrain terrain() {
         if (terrain == null) {
             try { terrain = VerdenTerrain.loadFromClasspath(); }
@@ -46,6 +46,7 @@ public class VerdenWorldMod implements ModInitializer {
         Payloads.register();
         Characters.register();
         Residents.register();
+        LifeSkills.register();
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> VerdenCommands.register(dispatcher));
 
         // Mundo novo de Verden: nasce em Flerin. (Só quando o mundo ainda não tem tempo de jogo.)
@@ -53,7 +54,7 @@ public class VerdenWorldMod implements ModInitializer {
             if (world.getRegistryKey() != World.OVERWORLD || !(world.getChunkManager().getChunkGenerator() instanceof VerdenChunkGenerator)) return;
             if (world.getTime() > 20) return;
             Location flerin = terrain().byId.get("flerin");
-            int x = flerin.x + 8, z = flerin.z + 8; // ao lado do obelisco, não dentro dele
+            int x = flerin.x + 8, z = flerin.z + 8;
             int y = terrain().sample(x, z).surface + 1;
             world.setSpawnPos(new BlockPos(x, y, z), 0.0f);
             LOG.info("Spawn de Verden definido em Flerin ({}, {}, {})", x, y, z);
