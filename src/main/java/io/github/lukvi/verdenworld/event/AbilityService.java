@@ -117,7 +117,9 @@ public final class AbilityService {
         }
         AbilityInfo ability = find(equipped.get(slot));
         if (ability == null || !state.knowsAbility(player.getUuid(), ability.id())) return;
-        long now = player.getWorld().getTime();
+        // Cooldowns persistem no estado do Overworld: use o mesmo relógio
+        // para impedir que trocar de dimensão altere a duração da recuperação.
+        long now = player.getServerWorld().getServer().getOverworld().getTime();
         if (state.isAbilityOnCooldown(player.getUuid(), ability.id(), now)) {
             player.sendMessage(Text.literal("Essa habilidade ainda está se recuperando."), true);
             return;
