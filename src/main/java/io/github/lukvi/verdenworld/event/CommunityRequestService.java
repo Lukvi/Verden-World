@@ -186,8 +186,13 @@ public final class CommunityRequestService {
             if (!stack.isOf(request.item())) continue;
             int removed = Math.min(remaining, stack.getCount());
             stack.decrement(removed);
+            if (stack.isEmpty()) player.getInventory().setStack(slot, ItemStack.EMPTY);
             remaining -= removed;
         }
+        // O inventário precisa ser marcado após a remoção em lote para que
+        // sincronização e salvamento persistam a entrega do pedido.
+        if (remaining != 0) return;
+        player.getInventory().markDirty();
 
         if (!saved.completeRequest(player.getUuid(), request.id())) return;
         Location supportedRegion = VerdenWorldMod.terrain().nearestLocation(
