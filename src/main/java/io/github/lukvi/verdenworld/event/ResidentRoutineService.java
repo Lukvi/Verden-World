@@ -368,7 +368,10 @@ public final class ResidentRoutineService {
             // próxima. O aviso é local e temporariamente limitado por mundo.
             HostileEntity threat = world.getEntitiesByClass(HostileEntity.class,
                     guard.getBoundingBox().expand(18.0),
-                    hostile -> hostile.isAlive() && !hostile.isRemoved())
+                    hostile -> hostile.isAlive() && !hostile.isRemoved()
+                            && guard.canSee(hostile)
+                            && io.github.lukvi.verdenworld.core.PatrolThreatPolicy.isWithinAlertRadius(
+                                    guard.squaredDistanceTo(hostile), 18.0))
                     .stream().min(java.util.Comparator.comparingDouble(guard::squaredDistanceTo))
                     .orElse(null);
             if (threat != null) {
