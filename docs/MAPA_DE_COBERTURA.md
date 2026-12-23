@@ -24,7 +24,7 @@ Atualizado em 2026-12-23. Este documento mede a amplitude do mod, não a qualida
 | Magia e conhecimento | Referências de RPG no painel e algumas criaturas/efeitos especiais | Inicial | Sistema mágico jogável, aprendizado, fontes, custos e conteúdo fiel às obras |
 | Itens e equipamentos | Mønter, calendário, bússola com região, quadro, antídoto, placa editável e ensopado consumível/comercializável com duas receitas | Parcial | Catálogo canônico, texturas próprias e variedade de equipamentos |
 | Moradia e vida cotidiana | Casas geradas, rotinas iniciais, ajuda alimentar aos habitantes, habilidades cozy e pedidos, progressão por coleta/colheita/mineração/madeira/cuidado animal e primeiro contato social | Inicial | Comprar/alugar/construir moradia, mobiliar, cozinhar e atividades cotidianas |
-| Interface e progressão | Painel central `/verden`, abas de vida, mundo, pessoa, pedidos, cozinha e RPG | Parcial | Completar telas pendentes, feedback e integração de sistemas |
+| Interface e progressão | Painel `/verden`, códice de classes, ficha editável validada pelo servidor, perícias, HP-base e progressão por atividades | Parcial | Integrar atributos, nível, equipamento, combate e missões ao personagem |
 
 ## Diagnóstico por área
 
