@@ -318,6 +318,8 @@ assert "DiceRollPolicy.parseFirst(ability.description())" in source, "rolagem n�
 assert "player.getRandom().nextInt(sides) + 1" in source, "rolagem não usa o gerador do jogador"
 assert "target.damage(player.getDamageSources().magic(), 6.0F)" not in source, "dano fixo do raio ainda substitui o dado"
 assert "target.damage(player.getDamageSources().magic(), 8.0F)" not in source, "dano fixo da bola de fogo ainda substitui o dado"
+assert "Rolagem de dano (" in source, "resultado da rolagem não é apresentado ao jogador"
+assert "if (!target.damage(player.getDamageSources().magic(), damage)) return false;" in source, "acerto recusado ainda pode consumir Aura"
 PY
 
 # Cooldowns de habilidades compartilham o relógio persistente do Overworld.
