@@ -1,6 +1,7 @@
 package io.github.lukvi.verdenworld.core;
 
 import java.util.Objects;
+import java.util.Locale;
 
 /** Immutable world occurrence; does not invent or generate lore. */
 public record WorldEvent(String id, String title, String description, String regionId,
@@ -15,6 +16,7 @@ public record WorldEvent(String id, String title, String description, String reg
         if (title == null || title.isBlank()) throw new IllegalArgumentException("Título obrigatório");
         if (description == null || description.isBlank()) throw new IllegalArgumentException("Descrição obrigatória");
         if (regionId == null || regionId.isBlank()) throw new IllegalArgumentException("Região obrigatória");
+        regionId = regionId.trim().toLowerCase(Locale.ROOT);
         Objects.requireNonNull(category, "category");
         Objects.requireNonNull(origin, "origin");
         if (origin == Origin.CANON_REFERENCE && (sourceReference == null || sourceReference.isBlank()))
