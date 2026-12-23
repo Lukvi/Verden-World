@@ -1,0 +1,84 @@
+package io.github.lukvi.verdenworld.event;
+
+import io.github.lukvi.verdenworld.VerdenWorldMod;
+import io.github.lukvi.verdenworld.core.VerdenCalendar;
+import io.github.lukvi.verdenworld.entity.VerdenLycanthropeEntity;
+import io.github.lukvi.verdenworld.entity.VerdenResidentEntity;
+import io.github.lukvi.verdenworld.entity.ResidentProfile;
+import io.github.lukvi.verdenworld.player.PlayerProgressState;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.entity.effect.StatusEffects;
+import net.minecraft.entity.passive.VillagerEntity;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.text.Text;
+
+/**
+ * Infecção por ferimento e transformação na lua cheia.
+ * O contágio imediato e o ciclo lunar vêm dos livros; fixar o dia 14 do mês
+ * de 28 dias como lua cheia é uma adaptação de calendário para o jogo.
+ */
+public final class LycanthropyService {
+    private static final int FULL_MOON_DAY = 14;
+    private static final int AWAKENING_DURATION = 24_000;
+
+    private LycanthropyService() { }
+
+    public static void register() {
+        ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseDamage, damageTaken, blocked) -> {
+            if (damageTaken <= 0.0F || !(source.getAttacker() instanceof VerdenLycanthropeEntity)) return;
+            if (!(entity.getWorld() instanceof ServerWorld world) || !entity.isAlive()) return;
+            if (entity instanceof VerdenResidentEntity resident
+                    && !ResidentProfile.LOCAL.id().equals(resident.getProfileId())) return;
+
+            PlayerProgressState state = PlayerProgressState.get(world);
+            long day = VerdenCalendar.atWorldTicks(world.getTime()).dayOfWorld();
+            if (state.infectWithLycanthropy(entity.getUuid(), day)
+                    && entity instanceof ServerPlayerEntity player) {
+                player.sendMessage(Text.literal(
+                        "A ferida arde e pulsa. Algo estranho entrou em seu sangue; procure ajuda antes da próxima lua cheia.")
+                        .formatted(net.minecraft.util.Formatting.DARK_RED), false);
+            }
+        });
+        ServerTickEvents.END_WORLD_TICK.register(LycanthropyService::tick);
+    }
+
+    private static void tick(ServerWorld world) {
+        if (world.getTime() % 20L != 0L) return;
+        long day = VerdenCalendar.atWorldTicks(world.getTime()).dayOfWorld();
+        VerdenCalendar.Date date = VerdenCalendar.atWorldTicks(world.getTime());
+        if (date.dayOfMonth() != FULL_MOON_DAY) return;
+
+        PlayerProgressState state = PlayerProgressState.get(world);
+        for (PlayerProgressState.LycanthropyInfection infection : state.lycanthropyInfections()) {
+            if (infection.transformed() || infection.infectedDay() >= day) continue;
+            var entity = world.getEntity(infection.entityId());
+            if (!(entity instanceof LivingEntity living) || !living.isAlive()) continue;
+
+            if (living instanceof ServerPlayerEntity player) {
+                if (state.markLycanthropyTransformed(player.getUuid())) {
+                    player.addStatusEffect(new StatusEffectInstance(StatusEffects.STRENGTH, AWAKENING_DURATION, 0));
+                    player.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, AWAKENING_DURATION, 0));
+                    player.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, AWAKENING_DURATION, 0));
+                    player.sendMessage(Text.literal(
+                            "A lua cheia desperta a licantropia. Seu corpo muda, e a fera luta para assumir o controle.")
+                            .formatted(net.minecraft.util.Formatting.DARK_RED), false);
+                }
+                continue;
+            }
+
+            if (!(living instanceof VillagerEntity villager)) continue;
+            VerdenLycanthropeEntity transformed = VerdenWorldMod.LYCANTHROPE.create(world);
+            if (transformed == null) continue;
+            transformed.refreshPositionAndAngles(villager.getX(), villager.getY(), villager.getZ(),
+                    villager.getYaw(), villager.getPitch());
+            if (world.spawnEntity(transformed)) {
+                villager.remove(net.minecraft.entity.Entity.RemovalReason.DISCARDED);
+                state.clearLycanthropy(villager.getUuid());
+            }
+        }
+    }
+}
