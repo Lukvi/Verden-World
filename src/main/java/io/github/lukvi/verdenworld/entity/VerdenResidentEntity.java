@@ -32,6 +32,8 @@ public final class VerdenResidentEntity extends VillagerEntity {
     private BlockPos homeAnchor;
     private ResidentIdentity identity;
     private boolean identityEquipmentAssigned;
+    private BlockPos routineStorageCache;
+    private long routineStorageCacheUntil;
 
     public VerdenResidentEntity(EntityType<? extends VillagerEntity> type, World world) {
         super(type, world);
@@ -182,23 +184,7 @@ public final class VerdenResidentEntity extends VillagerEntity {
             return;
         }
         if (activity == DailyRoutine.Activity.SHOPPING) {
-            BlockPos nearestStorage = null;
-            double bestDistance = 36.0D;
-            BlockPos origin = getBlockPos();
-            for (int dx = -5; dx <= 5; dx++) for (int dy = -1; dy <= 2; dy++)
-                for (int dz = -5; dz <= 5; dz++) {
-                BlockPos candidate = origin.add(dx, dy, dz);
-                var state = getWorld().getBlockState(candidate);
-                if (!(state.isOf(Blocks.BARREL) || state.isOf(Blocks.CHEST)
-                        || state.isOf(Blocks.SMOKER) || state.isOf(Blocks.COMPOSTER)
-                        || state.isOf(Blocks.CARTOGRAPHY_TABLE) || state.isOf(Blocks.LOOM))) continue;
-                double distance = squaredDistanceTo(candidate.getX() + 0.5,
-                        candidate.getY() + 0.5, candidate.getZ() + 0.5);
-                if (distance < bestDistance) {
-                    bestDistance = distance;
-                    nearestStorage = candidate.toImmutable();
-                }
-            }
+            BlockPos nearestStorage = findNearbyRoutineStorage();
             if (nearestStorage != null) {
                 getLookControl().lookAt(nearestStorage.getX() + 0.5,
                         nearestStorage.getY() + 0.5, nearestStorage.getZ() + 0.5);
@@ -226,6 +212,42 @@ public final class VerdenResidentEntity extends VillagerEntity {
                     getZ() + random.nextDouble() * 4.0D - 2.0D
             );
         }
+    }
+
+    /**
+     * Reutiliza por dez segundos o armazenamento observado durante compras.
+     * A busca original inspeciona 484 posições; a posição em cache é validada
+     * antes do uso para reagir quando o jogador remove ou substitui o bloco.
+     */
+    private BlockPos findNearbyRoutineStorage() {
+        long now = getWorld().getTime();
+        if (routineStorageCache != null && now < routineStorageCacheUntil
+                && isRoutineStorage(getWorld().getBlockState(routineStorageCache))) {
+            return routineStorageCache;
+        }
+
+        routineStorageCache = null;
+        routineStorageCacheUntil = now + 200L;
+        double bestDistance = 36.0D;
+        BlockPos origin = getBlockPos();
+        for (int dx = -5; dx <= 5; dx++) for (int dy = -1; dy <= 2; dy++)
+            for (int dz = -5; dz <= 5; dz++) {
+                BlockPos candidate = origin.add(dx, dy, dz);
+                if (!isRoutineStorage(getWorld().getBlockState(candidate))) continue;
+                double distance = squaredDistanceTo(candidate.getX() + 0.5,
+                        candidate.getY() + 0.5, candidate.getZ() + 0.5);
+                if (distance < bestDistance) {
+                    bestDistance = distance;
+                    routineStorageCache = candidate.toImmutable();
+                }
+            }
+        return routineStorageCache;
+    }
+
+    private static boolean isRoutineStorage(net.minecraft.block.BlockState state) {
+        return state.isOf(Blocks.BARREL) || state.isOf(Blocks.CHEST)
+                || state.isOf(Blocks.SMOKER) || state.isOf(Blocks.COMPOSTER)
+                || state.isOf(Blocks.CARTOGRAPHY_TABLE) || state.isOf(Blocks.LOOM);
     }
 
     /**
