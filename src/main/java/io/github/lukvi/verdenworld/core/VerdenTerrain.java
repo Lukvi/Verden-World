@@ -130,7 +130,16 @@ public final class VerdenTerrain {
         double wr = smooth((rough - 35) / 50.0);
         double d = rough * ((1 - wr) * 0.5 * n + wr * (r * 1.15 - 0.3)) + 0.25 * rough * nz.fbm(x / 220.0, z / 220.0, 3)
                 + 1.3 * nz.fbm(x / 24.0, z / 24.0, 2);
-        if (cls == DESERT) d += 5.0 * Math.pow(0.5 + 0.5 * Math.sin((x * 0.8 + z * 0.6) / 46.0 + 3.0 * nz.noise(x / 700.0, z / 700.0)), 2);
+        if (cls == DESERT) {
+            // Dunas longas e assimétricas: o domínio é deformado por ruído para evitar ondulações paralelas repetitivas.
+            double warpX = x + 260.0 * nz.noise(x / 1200.0, z / 1200.0);
+            double warpZ = z + 180.0 * nz.noise(x / 1200.0 + 7.0, z / 1200.0 - 11.0);
+            double phase = (warpX * 0.8 + warpZ * 0.6) / 185.0 + 1.6 * nz.noise(x / 950.0, z / 950.0);
+            double crest = 0.5 + 0.5 * Math.sin(phase);
+            double dune = Math.pow(crest, 2.2);
+            double secondary = nz.ridged(warpX / 430.0, warpZ / 560.0, 3);
+            d += 7.5 * dune + 1.4 * (secondary - 0.5) + 0.9 * nz.fbm(x / 85.0, z / 85.0, 2);
+        }
         double h = t > 0 ? base + d * smooth(t / 4.0) + 7.0 * nz.fbm(x / 15000.0 + 3, z / 15000.0 - 8, 3) * smooth(t / 6.0) * (1 - wr) : base + d * 0.25;
 
         // --- platôs das localidades
