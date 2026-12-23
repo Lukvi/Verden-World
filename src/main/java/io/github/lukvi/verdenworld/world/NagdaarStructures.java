@@ -138,6 +138,38 @@ public final class NagdaarStructures {
         wallTower(t,west,south,minX,minZ,maxX,maxZ,out);
         wallTower(t,east,south,minX,minZ,maxX,maxZ,out);
         gatehouse(t,gateX,south,minX,minZ,maxX,maxZ,out);
+        wallWalk(t,west,east,north,south,minX,minZ,maxX,maxZ,out);
+    }
+
+    /** Passarela interna contínua: adaptação funcional/visual da muralha medieval. */
+    private static void wallWalk(VerdenTerrain t,int west,int east,int north,int south,
+                                 int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
+        for(int x=west+8;x<east-7;x++) {
+            walkTile(t,x,north+3,minX,minZ,maxX,maxZ,out);
+            walkTile(t,x,south-3,minX,minZ,maxX,maxZ,out);
+            if(Math.floorMod(x-west,48)==0) {
+                walkLantern(t,x,north+4,minX,minZ,maxX,maxZ,out);
+                walkLantern(t,x,south-4,minX,minZ,maxX,maxZ,out);
+            }
+        }
+        for(int z=north+8;z<south-7;z++) {
+            walkTile(t,west+3,z,minX,minZ,maxX,maxZ,out);
+            walkTile(t,east-3,z,minX,minZ,maxX,maxZ,out);
+            if(Math.floorMod(z-north,48)==0) {
+                walkLantern(t,west+4,z,minX,minZ,maxX,maxZ,out);
+                walkLantern(t,east-4,z,minX,minZ,maxX,maxZ,out);
+            }
+        }
+    }
+
+    private static void walkTile(VerdenTerrain t,int x,int z,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
+        Column c=t.sample(x,z); if(c.sea||c.hasWater()) return;
+        put(out,x,c.surface+14,z,"minecraft:stone_brick_slab",minX,minZ,maxX,maxZ);
+    }
+
+    private static void walkLantern(VerdenTerrain t,int x,int z,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
+        Column c=t.sample(x,z); if(c.sea||c.hasWater()) return;
+        put(out,x,c.surface+15,z,"minecraft:lantern",minX,minZ,maxX,maxZ);
     }
 
     private static void wallSection(VerdenTerrain t,int x,int z,boolean alongX,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
