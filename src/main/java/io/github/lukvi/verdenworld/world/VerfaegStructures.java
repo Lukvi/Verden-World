@@ -94,6 +94,11 @@ public final class VerfaegStructures {
                 else if(dist<=2) put(out,x,base+7,z,roof,minX,minZ,maxX,maxZ);
                 else put(out,x,base+8,z,roof,minX,minZ,maxX,maxZ);
             }
+        // Interior simples de moradia: provisões, bancada e aquecimento.
+        put(out,cx-2,base+1,cz-1,"minecraft:barrel",minX,minZ,maxX,maxZ);
+        put(out,cx+2,base+1,cz-1,"minecraft:chest",minX,minZ,maxX,maxZ);
+        put(out,cx-2,base+1,cz+2,"minecraft:crafting_table",minX,minZ,maxX,maxZ);
+        put(out,cx+2,base+1,cz+2,"minecraft:furnace",minX,minZ,maxX,maxZ);
     }
 
     private static void put(Trees.Sink out,int x,int y,int z,String id,int minX,int minZ,int maxX,int maxZ) {
