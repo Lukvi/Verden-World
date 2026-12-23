@@ -41,6 +41,35 @@ public final class SettlementRoadStructures {
                 if (column.sea || column.hasWater() || column.river || column.lake || column.beach) continue;
                 out.set(x, column.surface + 1, z, avenue ? road : sidewalk);
             }
+            streetFurniture(terrain, location, minX, minZ, maxX, maxZ, spacing, halfWidth, out);
+        }
+    }
+
+    /** Iluminação pública discreta em cruzamentos; adereço genérico de gameplay, não costume canônico. */
+    private static void streetFurniture(VerdenTerrain terrain, Location location, int minX, int minZ,
+                                        int maxX, int maxZ, int spacing, int halfWidth, Trees.Sink out) {
+        Column column = new Column();
+        for (int gx = -location.x / spacing - 1; gx <= (maxX - location.x) / spacing + 1; gx++) {
+            int ix = location.x + gx * spacing;
+            for (int gz = -location.z / spacing - 1; gz <= (maxZ - location.z) / spacing + 1; gz++) {
+                int iz = location.z + gz * spacing;
+                long hash = Trees.mix(gx, gz, location.id.hashCode() * 97L);
+                int sideX = (hash & 1) == 0 ? 1 : -1;
+                int sideZ = (hash & 2) == 0 ? 1 : -1;
+                int x = ix + sideX * (halfWidth + 3), z = iz + sideZ * (halfWidth + 3);
+                if (x < minX || x > maxX || z < minZ || z > maxZ) continue;
+                if (Math.abs(x - location.x) > (location.isCapital() ? 250 : 112)
+                        || Math.abs(z - location.z) > (location.isCapital() ? 250 : 112)) continue;
+                terrain.sample(x, z, column);
+                if (column.sea || column.hasWater() || column.river || column.lake || column.beach) continue;
+                int y = column.surface + 1;
+                String post = location.isCapital() ? "minecraft:stone_brick_wall"
+                        : "minecraft:oak_fence";
+                out.set(x, y, z, post);
+                out.set(x, y + 1, z, post);
+                out.set(x, y + 2, z, post);
+                out.set(x, y + 3, z, "minecraft:lantern");
+            }
         }
     }
 
