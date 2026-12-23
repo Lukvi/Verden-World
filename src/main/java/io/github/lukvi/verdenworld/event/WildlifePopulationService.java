@@ -96,14 +96,16 @@ public final class WildlifePopulationService {
             if (!world.getFluidState(feet).isEmpty()) continue;
 
             MobEntity animal = species.create(world);
-            if (animal == null) return;
+            if (animal == null) continue;
             animal.refreshPositionAndAngles(x + 0.5, y, z + 0.5, world.random.nextFloat() * 360.0F, 0.0F);
             if (!world.isSpaceEmpty(animal)) continue;
-            if (world.spawnEntity(animal)) {
-                VerdenWorldMod.LOG.debug("Fauna ambiente criada: {} em ({}, {}, {})",
-                        species, x, y, z);
-                spawnCompanion(world, terrain, player, species, x, z, column.mcBiome);
+            if (!world.spawnEntity(animal)) {
+                animal.discard();
+                continue;
             }
+            VerdenWorldMod.LOG.debug("Fauna ambiente criada: {} em ({}, {}, {})",
+                    species, x, y, z);
+            spawnCompanion(world, terrain, player, species, x, z, column.mcBiome);
             return;
         }
     }
@@ -143,14 +145,16 @@ public final class WildlifePopulationService {
                     || !world.getFluidState(feet).isEmpty()) continue;
 
             MobEntity companion = species.create(world);
-            if (companion == null) return;
+            if (companion == null) continue;
             companion.refreshPositionAndAngles(x + 0.5, y, z + 0.5,
                     world.random.nextFloat() * 360.0F, 0.0F);
             if (!world.isSpaceEmpty(companion)) continue;
-            if (world.spawnEntity(companion)) {
-                VerdenWorldMod.LOG.debug("Grupo de fauna ambiente: {} em ({}, {}, {})",
-                        species, x, y, z);
+            if (!world.spawnEntity(companion)) {
+                companion.discard();
+                continue;
             }
+            VerdenWorldMod.LOG.debug("Grupo de fauna ambiente: {} em ({}, {}, {})",
+                    species, x, y, z);
             return;
         }
     }
