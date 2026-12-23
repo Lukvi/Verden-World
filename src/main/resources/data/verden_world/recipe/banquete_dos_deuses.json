@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "food",
+  "ingredients": [
+    {
+      "item": "verden_world:festim_real"
+    },
+    {
+      "item": "verden_world:essencia_vital"
+    },
+    {
+      "item": "verden_world:carne_fresca"
+    },
+    {
+      "item": "verden_world:carne_fresca"
+    }
+  ],
+  "result": {
+    "id": "verden_world:banquete_dos_deuses",
+    "count": 1
+  }
+}
