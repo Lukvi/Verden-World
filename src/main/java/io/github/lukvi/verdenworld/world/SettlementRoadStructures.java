@@ -17,13 +17,11 @@ public final class SettlementRoadStructures {
         Column column = new Column();
         for (Location location : terrain.locations) {
             if (!location.isSettlement() || location.pending) continue;
-            int radius = location.isCapital() ? 250
-                    : "cidade-montanha".equals(location.kind) ? 190 : 112;
+            int radius = localRadius(location);
             if (location.x + radius < minX || location.x - radius > maxX
                     || location.z + radius < minZ || location.z - radius > maxZ) continue;
-            int spacing = location.isCapital() ? 96
-                    : "cidade-montanha".equals(location.kind) ? 80 : 72;
-            int halfWidth = location.isCapital() ? 2 : 1;
+            int spacing = streetSpacing(location);
+            int halfWidth = location.isCapital() ? 1 : 1;
             String road = roadBlock(location);
             int x0 = Math.max(minX, location.x - radius), x1 = Math.min(maxX, location.x + radius);
             int z0 = Math.max(minZ, location.z - radius), z1 = Math.min(maxZ, location.z + radius);
@@ -46,10 +44,24 @@ public final class SettlementRoadStructures {
         }
     }
 
+    /** Escala a malha pelo porte do assentamento para evitar ruas dominando vilas pequenas. */
+    private static int localRadius(Location location) {
+        if (location.isCapital()) return 210;
+        if ("cidade-montanha".equals(location.kind)) return 150;
+        return 76;
+    }
+
+    private static int streetSpacing(Location location) {
+        if (location.isCapital()) return 120;
+        if ("cidade-montanha".equals(location.kind)) return 104;
+        return 96;
+    }
+
     /** Iluminação pública discreta em cruzamentos; adereço genérico de gameplay, não costume canônico. */
     private static void streetFurniture(VerdenTerrain terrain, Location location, int minX, int minZ,
                                         int maxX, int maxZ, int spacing, int halfWidth, Trees.Sink out) {
         Column column = new Column();
+        int radius = localRadius(location);
         for (int gx = (minX - location.x) / spacing - 1; gx <= (maxX - location.x) / spacing + 1; gx++) {
             int ix = location.x + gx * spacing;
             for (int gz = (minZ - location.z) / spacing - 1; gz <= (maxZ - location.z) / spacing + 1; gz++) {
@@ -59,8 +71,6 @@ public final class SettlementRoadStructures {
                 int sideZ = (hash & 2) == 0 ? 1 : -1;
                 int x = ix + sideX * (halfWidth + 3), z = iz + sideZ * (halfWidth + 3);
                 if (x < minX || x > maxX || z < minZ || z > maxZ) continue;
-                int radius = location.isCapital() ? 250
-                        : "cidade-montanha".equals(location.kind) ? 190 : 112;
                 if (Math.abs(x - location.x) > radius || Math.abs(z - location.z) > radius) continue;
                 terrain.sample(x, z, column);
                 if (column.sea || column.hasWater() || column.river || column.lake || column.beach) continue;
