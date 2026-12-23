@@ -15,7 +15,7 @@ import net.minecraft.text.Text;
  * A miniatura é amostrada uma vez por sessão e os marcadores usam as coordenadas oficiais.
  */
 public final class VerdenMapScreen extends Screen {
-    private static final int MAP_W = 256, MAP_H = 192;
+    private static final int MAP_W = 320, MAP_H = 240;
     private static final int[] MAP_COLORS = new int[MAP_W * MAP_H];
     private static boolean mapReady;
     private final VerdenTerrain terrain;
@@ -42,16 +42,29 @@ public final class VerdenMapScreen extends Screen {
     private static synchronized void prepareMap() {
         if (mapReady) return;
         VerdenTerrain t = VerdenWorldMod.terrain();
-        Column c = new Column();
+        Column c = new Column(), east = new Column(), south = new Column();
         for (int py = 0; py < MAP_H; py++) for (int px = 0; px < MAP_W; px++) {
             double rasterX = (px + 0.5) * t.width / MAP_W;
             double rasterY = (py + 0.5) * t.height / MAP_H;
             int worldX = (int) Math.round((rasterX - t.ox) * t.bpp);
             int worldZ = (int) Math.round((rasterY - t.oy) * t.bpp);
             t.sample(worldX, worldZ, c);
-            MAP_COLORS[py * MAP_W + px] = color(c);
+            t.sample(worldX + 500, worldZ, east);
+            t.sample(worldX, worldZ + 500, south);
+            double reliefLight = 0.90 + (c.surface - east.surface) * 0.009
+                    + (c.surface - south.surface) * 0.005;
+            reliefLight = Math.max(0.66, Math.min(1.24, reliefLight));
+            MAP_COLORS[py * MAP_W + px] = shade(color(c), reliefLight);
         }
         mapReady = true;
+    }
+
+    /** Sombreamento topográfico direcional: encostas e vales ficam legíveis no atlas. */
+    private static int shade(int argb, double factor) {
+        int r = Math.min(255, (int)(((argb >> 16) & 255) * factor));
+        int g = Math.min(255, (int)(((argb >> 8) & 255) * factor));
+        int b = Math.min(255, (int)((argb & 255) * factor));
+        return 0xFF000000 | (r << 16) | (g << 8) | b;
     }
 
     private static int color(Column c) {
