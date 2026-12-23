@@ -161,9 +161,8 @@ public final class VerdenResidentEntity extends VillagerEntity {
     }
 
     public boolean canProduceWorkshopAt(long worldTick, long cooldownTicks) {
-        return lastWorkshopProductionTick == Long.MIN_VALUE
-                || (worldTick >= lastWorkshopProductionTick
-                && worldTick - lastWorkshopProductionTick >= cooldownTicks);
+        return io.github.lukvi.verdenworld.core.WorkshopCooldownPolicy.canProduce(
+                worldTick, lastWorkshopProductionTick, cooldownTicks);
     }
 
     public void markWorkshopProduction(long worldTick) {
