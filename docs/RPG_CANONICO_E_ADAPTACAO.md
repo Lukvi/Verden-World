@@ -66,6 +66,7 @@ A fórmula canônica de HP já é aplicada ao atributo de vida máxima do jogado
 ### Rolagem de dano das habilidades
 
 As habilidades ofensivas já adaptadas que possuem expressão de dano explícita no Tomo passam a rolar essa expressão em vez de usar um número fixo de dano no Minecraft. A leitura reconhece dados como `1d10` e `1d16`, além de modificadores explícitos, e rejeita expressões fora dos limites seguros. A rolagem é feita pelo gerador aleatório do jogador. Isso não cria dados para habilidades cuja descrição não informa dano; elas continuam sem adaptação ofensiva até que a regra esteja definida.
+A Bola de Fogo mantém efeitos visuais de chama, mas não aplica uma duração arbitrária de queimadura: o texto consultado informa dano `1d16`, sem especificar uma condição ou duração adicional.
 
 A habilidade **Cura individual de 2 HP por aliado** só pode ser usada em um alvo da mesma equipe que esteja ferido, restaurando exatamente 2 HP. A habilidade **Cura doenças e pragas** não é convertida em cura genérica de vida: permanece sem adaptação até existir um sistema de doenças compatível. A validação de equipe usa os times do Minecraft como ponte técnica, não como regra narrativa do cânone.
 
