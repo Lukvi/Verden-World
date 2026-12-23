@@ -16,7 +16,7 @@ public final class RegionalMarketChecks {
         System.out.println("RegionalMarketChecks: OK");
     }
     private static WorldEvent event(WorldEvent.Category category) {
-        return new WorldEvent("market_test", "Teste", "Evento de teste", "fl erin".replace(" ", ""),
+        return new WorldEvent("market_test", "Teste", "Evento de teste", "flerin",
                 category, WorldEvent.Origin.GAMEPLAY_ADAPTATION, "teste", 12, 1);
     }
     private static void check(boolean condition, String message) {
