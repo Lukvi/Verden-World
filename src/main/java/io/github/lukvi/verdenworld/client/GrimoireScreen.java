@@ -11,12 +11,12 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
 
 import java.util.ArrayList;
-import java.util.List;
+import java.util.List;\nimport java.util.Set;\nimport java.util.HashSet;
 
 /** Códice portátil de consulta: exibe fielmente habilidades registradas no Tomo. */
 public final class GrimoireScreen extends Screen {
     private static final int PANEL_W = 390;
-    private static final int PANEL_H = 286;
+    private static final int PANEL_H = 286;\n    private static Set<String> learnedAbilities = Set.of();\n    private static List<String> equippedAbilities = List.of();\n\n    public static void updateAbilityState(String data) {\n        String[] parts = data == null ? new String[0] : data.split("\\\\n", -1);\n        Set<String> learned = new HashSet<>();\n        if (parts.length > 0 && !parts[0].isBlank())\n            learned.addAll(List.of(parts[0].split(",")));\n        List<String> equipped = new ArrayList<>();\n        if (parts.length > 1) equipped.addAll(List.of(parts[1].split(",", -1)));\n        while (equipped.size() < 4) equipped.add("");\n        learnedAbilities = Set.copyOf(learned);\n        equippedAbilities = List.copyOf(equipped.subList(0, 4));\n    }
     private final RpgCanon canon = VerdenWorldMod.rpgCanon();
     private final List<RpgCanon.CharacterClass> classes = new ArrayList<>(canon.classes().values());
     private int classIndex;
