@@ -13,6 +13,8 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.hit.HitResult;
 import net.minecraft.world.RaycastContext;
@@ -112,7 +114,7 @@ public final class AbilityService {
     private static void equip(ServerPlayerEntity player, PlayerProgressState state, String abilityId, int slot) {
         if (slot < 0 || slot >= SLOT_COUNT || !state.knowsAbility(player.getUuid(), abilityId)) return;
         if (state.equipAbility(player.getUuid(), slot, abilityId, SLOT_COUNT))
-            player.sendMessage(Text.literal("Habilidade equipada no espaço " + (slot + 1) + "."), true);
+            player.sendMessage(Text.literal("Habilidade equipada no espaço " + (slot + 1) + "."));
     }
 
     private static void use(ServerPlayerEntity player, PlayerProgressState state, int slot) {
@@ -149,9 +151,18 @@ public final class AbilityService {
                     player.sendMessage(Text.literal("Não há alvo à sua frente."), true);
                     return false;
                 }
+                Vec3d start = player.getEyePos();
+                Vec3d end = target.getEyePos();
+                spawnBeam(world, start, end);
                 target.damage(player.getDamageSources().magic(), 6.0F);
+                world.spawnParticles(ParticleTypes.FLASH, target.getX(), target.getBodyY(0.55),
+                        target.getZ(), 1, 0.0, 0.0, 0.0, 0.0);
                 world.spawnParticles(ParticleTypes.END_ROD, target.getX(), target.getBodyY(0.55),
                         target.getZ(), 18, 0.25, 0.35, 0.25, 0.035);
+                world.playSound(null, player.getX(), player.getY(), player.getZ(),
+                        SoundEvents.BLOCK_BEACON_POWER_SELECT, SoundCategory.PLAYERS, 0.75F, 1.65F);
+                world.playSound(null, target.getX(), target.getY(), target.getZ(),
+                        SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.PLAYERS, 0.9F, 1.8F);
             }
             case "fireball" -> {
                 LivingEntity target = findTarget(player, 18.0);
@@ -159,17 +170,34 @@ public final class AbilityService {
                     player.sendMessage(Text.literal("Não há alvo à sua frente."), true);
                     return false;
                 }
+                Vec3d start = player.getEyePos();
+                Vec3d end = target.getEyePos();
+                spawnFireTrail(world, start, end);
                 target.damage(player.getDamageSources().magic(), 8.0F);
                 target.setOnFireFor(4);
+                world.spawnParticles(ParticleTypes.EXPLOSION, target.getX(), target.getBodyY(0.5),
+                        target.getZ(), 1, 0.0, 0.0, 0.0, 0.0);
                 world.spawnParticles(ParticleTypes.FLAME, target.getX(), target.getBodyY(0.5),
-                        target.getZ(), 28, 0.45, 0.4, 0.45, 0.06);
+                        target.getZ(), 32, 0.45, 0.4, 0.45, 0.07);
                 world.spawnParticles(ParticleTypes.LAVA, target.getX(), target.getBodyY(0.5),
-                        target.getZ(), 5, 0.25, 0.25, 0.25, 0.02);
+                        target.getZ(), 6, 0.25, 0.25, 0.25, 0.02);
+                world.playSound(null, player.getX(), player.getY(), player.getZ(),
+                        SoundEvents.ENTITY_BLAZE_SHOOT, SoundCategory.PLAYERS, 0.9F, 0.8F);
+                world.playSound(null, target.getX(), target.getY(), target.getZ(),
+                        SoundEvents.ENTITY_GENERIC_EXPLODE, SoundCategory.PLAYERS, 0.65F, 1.35F);
             }
             case "healing" -> {
                 player.heal(6.0F);
                 world.spawnParticles(ParticleTypes.HEART, player.getX(), player.getBodyY(0.7),
                         player.getZ(), 8, 0.45, 0.5, 0.45, 0.02);
+                world.spawnParticles(ParticleTypes.HAPPY_VILLAGER, player.getX(), player.getBodyY(0.55),
+                        player.getZ(), 22, 0.55, 0.7, 0.55, 0.025);
+                world.spawnParticles(ParticleTypes.END_ROD, player.getX(), player.getBodyY(0.5),
+                        player.getZ(), 12, 0.35, 0.65, 0.35, 0.015);
+                world.playSound(null, player.getX(), player.getY(), player.getZ(),
+                        SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.PLAYERS, 0.85F, 1.15F);
+                world.playSound(null, player.getX(), player.getY(), player.getZ(),
+                        SoundEvents.ENTITY_PLAYER_LEVELUP, SoundCategory.PLAYERS, 0.35F, 1.8F);
             }
             default -> {
                 player.sendMessage(Text.literal("Essa habilidade ainda não recebeu uma adaptação jogável."), true);
@@ -177,6 +205,34 @@ public final class AbilityService {
             }
         }
         return true;
+    }
+
+    private static void spawnBeam(ServerWorld world, Vec3d start, Vec3d end) {
+        double distance = start.distanceTo(end);
+        int steps = Math.max(2, (int) Math.ceil(distance * 5.0));
+        for (int i = 0; i <= steps; i++) {
+            Vec3d point = start.lerp(end, i / (double) steps);
+            world.spawnParticles(ParticleTypes.END_ROD, point.x, point.y, point.z,
+                    1, 0.015, 0.015, 0.015, 0.0);
+            if (i % 3 == 0) {
+                world.spawnParticles(ParticleTypes.ELECTRIC_SPARK, point.x, point.y, point.z,
+                        1, 0.025, 0.025, 0.025, 0.0);
+            }
+        }
+    }
+
+    private static void spawnFireTrail(ServerWorld world, Vec3d start, Vec3d end) {
+        double distance = start.distanceTo(end);
+        int steps = Math.max(2, (int) Math.ceil(distance * 2.5));
+        for (int i = 0; i <= steps; i++) {
+            Vec3d point = start.lerp(end, i / (double) steps);
+            world.spawnParticles(ParticleTypes.FLAME, point.x, point.y, point.z,
+                    2, 0.06, 0.06, 0.06, 0.015);
+            if (i % 2 == 0) {
+                world.spawnParticles(ParticleTypes.SMOKE, point.x, point.y, point.z,
+                        1, 0.035, 0.035, 0.035, 0.005);
+            }
+        }
     }
 
     private static LivingEntity findTarget(ServerPlayerEntity player, double range) {
