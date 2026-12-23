@@ -27,6 +27,10 @@ public class CoreChecks {
         check(VerdenCalendar.atDayTicks(18_000).formatted().equals("00:00"), "relógio à meia-noite");
         check(VerdenCalendar.atDayTicks(24_000).formatted().equals("06:00"), "relógio após ciclo completo");
         check(VerdenCalendar.atDayTicks(-1).formatted().equals("05:59"), "relógio com tick negativo");
+        check(VerdenCalendar.minuteOfDayAtDayTicks(0) == 6 * 60, "agenda usa relógio de Verden às 06:00");
+        check(VerdenCalendar.minuteOfDayAtDayTicks(6_000) == 12 * 60, "agenda usa relógio de Verden ao meio-dia");
+        check(VerdenCalendar.minuteOfDayAtDayTicks(18_000) == 0, "agenda usa relógio de Verden à meia-noite");
+        check(VerdenCalendar.minuteOfDayAtDayTicks(24_000) == 6 * 60, "minutos da agenda reiniciam após o ciclo");
 
         // 0b. agendas diárias: limites, lacunas, destino e rejeição de sobreposição.
         DailyRoutine routine = new DailyRoutine(java.util.List.of(
