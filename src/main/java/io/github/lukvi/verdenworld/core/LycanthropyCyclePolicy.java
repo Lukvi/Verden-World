@@ -17,6 +17,11 @@ public final class LycanthropyCyclePolicy {
         return (player || villager) && !protectedResident;
     }
 
+    /** Reaplica os bônus perto do fim para manter coerente a forma persistente. */
+    public static boolean shouldRefreshTransformationEffect(boolean transformed, int remainingTicks) {
+        return transformed && remainingTicks <= 100;
+    }
+
     private LycanthropyCyclePolicy() { }
 
     /** Primeiro dia de lua cheia estritamente posterior ao dia da infecção. */
