@@ -26,7 +26,7 @@ final class IntroductionCitySceneBuilder {
                         player.getYaw(), player.getPitch()));
         BlockPos base = base(player);
         buildStreet(world, base, stage);
-        player.teleport(world, base.getX() + .5, base.getY() + 2.0, base.getZ() + 19.5, 180.0F, 4.0F);
+        player.teleport(world, base.getX() + .5, base.getY() + 1.0, base.getZ() + 19.5, 180.0F, 4.0F);
         player.setVelocity(0, 0, 0);
         player.velocityModified = true;
     }
@@ -75,12 +75,12 @@ final class IntroductionCitySceneBuilder {
             put(w,b,x,4,z,Blocks.IRON_BARS); put(w,b,x,5,z,Blocks.SEA_LANTERN);
         }
         int carZ = stage == 0 ? -12 : 4;
-        fill(w,b,-2,2,2,carZ-3,carZ+3,Blocks.BLACK_CONCRETE);
-        fill(w,b,-2,2,3,carZ-2,carZ+2,Blocks.RED_CONCRETE);
-        fill(w,b,-1,1,4,carZ-1,carZ+1,Blocks.RED_STAINED_GLASS);
-        for(int x:new int[]{-2,2}) for(int z:new int[]{carZ-2,carZ+2}) put(w,b,x,2,z,Blocks.BLACK_CONCRETE);
-        fill(w,b,-1,1,3,carZ+3,carZ+3,Blocks.YELLOW_CONCRETE);
-        fill(w,b,-1,1,3,carZ-3,carZ-3,Blocks.REDSTONE_BLOCK);
+        fill(w,b,-2,2,1,carZ-3,carZ+3,Blocks.BLACK_CONCRETE);
+        fill(w,b,-2,2,2,carZ-2,carZ+2,Blocks.RED_CONCRETE);
+        fill(w,b,-1,1,3,carZ-1,carZ+1,Blocks.RED_STAINED_GLASS);
+        for(int x:new int[]{-2,2}) for(int z:new int[]{carZ-2,carZ+2}) put(w,b,x,1,z,Blocks.BLACK_CONCRETE);
+        fill(w,b,-1,1,2,carZ+3,carZ+3,Blocks.YELLOW_CONCRETE);
+        fill(w,b,-1,1,2,carZ-3,carZ-3,Blocks.REDSTONE_BLOCK);
         // Figura anônima em escala Minecraft. No segundo quadro, aparece caída
         // após o impacto, sem ferimentos gráficos nem identidade pré-definida.
         if(stage==0) {
