@@ -122,7 +122,7 @@ public final class NagdaarStructures {
             if(Math.abs(x-gateX)>5) wallSection(t,x,south,false,minX,minZ,maxX,maxZ,out);
         }
         for(int z=north;z<=south;z++) {
-            wallSection(t,west,z,true,minX,minZ,maxX,maxZ,out);
+            wallSection(t,west,z,false,minX,minZ,maxX,maxZ,out);
             wallSection(t,east,z,false,minX,minZ,maxX,maxZ,out);
         }
         for(int x=west+48;x<east;x+=64) {
