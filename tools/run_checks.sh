@@ -777,7 +777,8 @@ def method(name, next_name):
     end = population.index(next_name, start)
     return population[start:end]
 patrol = method("private static void spawnNagdaarPatrol", "private static void populateOne")
-ambient = method("private static void populateOne", "\n}")
+ambient_start = population.index("private static void populateOne")
+ambient = population[ambient_start:]
 for label, body in (("patrulha de Nagdaar", patrol), ("habitantes ambientais", ambient)):
     collision = body.index("if (!world.isSpaceEmpty(")
     spawn = body.index("world.spawnEntity(")
@@ -816,7 +817,8 @@ def method(name, next_name):
     end = source.index(next_name, start)
     return source[start:end]
 named = method("private static void spawnNamedResidents", "static boolean isSafeResidentGround")
-ambient = method("private static void populateOne", "\n}")
+ambient_start = source.index("private static void populateOne")
+ambient = source[ambient_start:]
 for label, body, log in (
     ("anfitriã de Villaes", named, "NPC de gameplay {} criado em Villaes"),
     ("habitante ambiental", ambient, "Habitante ambiente criado perto de {}"),
