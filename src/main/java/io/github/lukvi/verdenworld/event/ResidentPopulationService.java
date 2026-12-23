@@ -15,6 +15,8 @@ import net.minecraft.world.Heightmap;
 
 import java.util.List;
 import java.util.Locale;
+import java.util.HashSet;
+import java.util.Set;
 
 /**
  * População ambiente genérica. Até dez habitantes por localidade próxima, distribuídos por dezesseis pontos candidatos. Os habitantes são figurantes de gameplay,
@@ -45,9 +47,10 @@ public final class ResidentPopulationService {
         if (!(world.getChunkManager().getChunkGenerator() instanceof io.github.lukvi.verdenworld.world.VerdenChunkGenerator)) return;
 
         VerdenTerrain terrain = VerdenWorldMod.terrain();
+        Set<String> populatedThisTick = new HashSet<>();
         for (ServerPlayerEntity player : world.getPlayers()) {
             Location nearby = nearestSettlement(terrain, player);
-            if (nearby == null) continue;
+            if (nearby == null || !populatedThisTick.add(nearby.id)) continue;
             populateOne(world, nearby);
         }
     }
