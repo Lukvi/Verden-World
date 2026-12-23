@@ -21,10 +21,13 @@ public final class HyjnottirStructures {
                 || maxZ < loc.z - HALF - 8 || minZ > loc.z + HALF + 8) return;
 
         market(t, loc.x + 8, loc.z + 4, minX, minZ, maxX, maxZ, out);
+        // Moradias agrupadas em pequenos núcleos irregulares, próximas ao mercado.
+        // A distribuição é uma adaptação visual, não uma afirmação de cânone.
         int[][] homes = {
-            {-80,-70},{0,-95},{80,-70},{-120,-15},{120,-15},
-            {-80,70},{0,100},{80,75},{-150,-115},{0,-155},
-            {150,-115},{-155,120},{150,130},{0,160}
+            {-68,-52},{-24,-82},{34,-64},{78,-28},
+            {-92,8},{-48,42},{8,28},{64,54},
+            {-118,-108},{-12,-132},{112,-104},
+            {-142,92},{104,116},{-8,142}
         };
         for (int i=0;i<homes.length;i++) {
             int x=loc.x+homes[i][0], z=loc.z+homes[i][1];
@@ -41,21 +44,28 @@ public final class HyjnottirStructures {
 
     private static void lane(VerdenTerrain t, int cx, int cz, int minX, int minZ,
                              int maxX, int maxZ, Trees.Sink out) {
-        // Duas vias principais cruzam o mercado e conectam os bairros residenciais.
-        for (int x = Math.max(minX, cx - 165); x <= Math.min(maxX, cx + 165); x++)
-            for (int w = -1; w <= 1; w++) {
-                Column c = t.sample(x, cz + w);
-                if (!c.sea && !c.hasWater()) put(out, x, c.surface + 1, cz + w, "minecraft:gravel", minX, minZ, maxX, maxZ);
+        // Caminho principal serpenteia pelo mercado e se divide em ramais curtos.
+        windingLane(t,cx-155,cz+18,cx+158,cz+18,true,12,minX,minZ,maxX,maxZ,out);
+        windingLane(t,cx+12,cz-148,cx+12,cz+150,false,10,minX,minZ,maxX,maxZ,out);
+        windingLane(t,cx-12,cz-5,cx-132,cz-105,true,9,minX,minZ,maxX,maxZ,out);
+        windingLane(t,cx+16,cz+22,cx+130,cz-92,true,8,minX,minZ,maxX,maxZ,out);
+        windingLane(t,cx-8,cz+28,cx-128,cz+112,true,8,minX,minZ,maxX,maxZ,out);
+    }
+
+    private static void windingLane(VerdenTerrain t,int x0,int z0,int x1,int z1,boolean horizontal,
+                                    double bend,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
+        int steps=Math.max(Math.abs(x1-x0),Math.abs(z1-z0));
+        for(int i=0;i<=steps;i++) {
+            double u=i/(double)Math.max(1,steps);
+            double curve=Math.sin(u*Math.PI*2.0)*bend+Math.sin(u*Math.PI*4.0)*bend*0.22;
+            int x=(int)Math.round(x0+(x1-x0)*u+(horizontal?0:curve));
+            int z=(int)Math.round(z0+(z1-z0)*u+(horizontal?curve:0));
+            for(int w=-1;w<=1;w++) {
+                int px=x+(horizontal?0:w),pz=z+(horizontal?w:0);
+                Column c=t.sample(px,pz);
+                if(!c.sea&&!c.hasWater()) put(out,px,c.surface+1,pz,"minecraft:gravel",minX,minZ,maxX,maxZ);
             }
-        for (int z = Math.max(minZ, cz - 165); z <= Math.min(maxZ, cz + 165); z++)
-            for (int w = -1; w <= 1; w++) {
-                Column c = t.sample(cx + w, z);
-                if (!c.sea && !c.hasWater()) put(out, cx + w, c.surface + 1, z, "minecraft:gravel", minX, minZ, maxX, maxZ);
-            }
-        branch(t,cx,cz,cx-190,cz-125,minX,minZ,maxX,maxZ,out);
-        branch(t,cx,cz,cx+190,cz-120,minX,minZ,maxX,maxZ,out);
-        branch(t,cx,cz,cx-195,cz+145,minX,minZ,maxX,maxZ,out);
-        branch(t,cx,cz,cx+205,cz+150,minX,minZ,maxX,maxZ,out);
+        }
     }
 
     private static void branch(VerdenTerrain t,int x0,int z0,int x1,int z1,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
