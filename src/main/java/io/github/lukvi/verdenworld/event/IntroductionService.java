@@ -33,7 +33,8 @@ public final class IntroductionService {
         if (!(player.getServerWorld().getChunkManager().getChunkGenerator() instanceof VerdenChunkGenerator)) return;
         IntroductionProgressState state = IntroductionProgressState.get(player.getServerWorld());
         IntroductionProgressState.Progress current = state.get(player.getUuid());
-        if (current.stage() >= 99 || action.stage() != current.stage()) return;
+        if (current.stage() >= 99) return;
+        if (action.stage() != -1 && action.stage() != current.stage()) return;
 
         int next = current.stage();
         int choice = -1;
