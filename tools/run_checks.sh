@@ -832,7 +832,7 @@ def method(name, next_name):
     start = source.index(name)
     end = source.index(next_name, start)
     return source[start:end]
-named = method("private static void spawnNamedResidents", "static boolean isSafeResidentGround")
+named = method("private static void spawnNamedResidents", "private static void spawnNagdaarPatrol")
 ambient_start = source.index("private static void populateOne")
 ambient = source[ambient_start:]
 for label, body, log in (
