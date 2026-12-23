@@ -64,64 +64,67 @@ public final class ResidentRoutineService {
         if (world.getTime() % 100L != 0L) return;
         if (!(world.getChunkManager().getChunkGenerator() instanceof io.github.lukvi.verdenworld.world.VerdenChunkGenerator)) return;
         Location flerin = VerdenWorldMod.terrain().byId.get("flerin");
-        if (flerin == null) return;
-
-        int minuteOfDay = (int) ((world.getTimeOfDay() % 24000L) * DailyRoutine.MINUTES_PER_DAY / 24000L);
+        int minuteOfDay = DailyRoutine.minuteOfDay(world.getTimeOfDay());
         long worldDay = VerdenCalendar.atWorldTicks(world.getTime()).dayOfWorld();
-        var localEvents = PlayerProgressState.get(world).worldEvents()
-                .activeOn(worldDay, flerin.region.toLowerCase(java.util.Locale.ROOT));
-        String eventDestination = world.isThundering() || world.isRaining() ? "home" : null;
-        if (eventDestination == null) for (WorldEvent event : localEvents) {
-            if (event.category() == WorldEvent.Category.WEATHER) {
-                eventDestination = "home";
-                break;
-            }
-            if (event.category() == WorldEvent.Category.TRADE
-                    || event.category() == WorldEvent.Category.COMMUNITY
-                    || event.category() == WorldEvent.Category.TRAVEL
-                    || event.category() == WorldEvent.Category.DISCOVERY) {
-                eventDestination = "square";
-            }
-        }
-        Box villageArea = new Box(flerin.x - 420, world.getBottomY(), flerin.z - 360,
-                flerin.x + 420, world.getTopY(), flerin.z + 360);
-        for (VerdenResidentEntity resident : world.getEntitiesByType(VerdenWorldMod.RESIDENT,
-                villageArea, VerdenResidentEntity::isAlive)) {
-            DailyRoutine routine = switch (resident.getProfileId()) {
-                case "amalia" -> AMALIA;
-                case "tomas" -> TOMAS;
-                case "ivo" -> IVO;
-                default -> null;
-            };
-            if (routine == null) continue;
-            DailyRoutine.Segment currentSegment = routine.segmentAt(minuteOfDay);
-            String destination = eventDestination != null ? eventDestination
-                    : currentSegment == null ? null : currentSegment.destinationId();
-            DailyRoutine.Activity activity = eventDestination != null
-                    ? ("home".equals(eventDestination) ? DailyRoutine.Activity.HOME : DailyRoutine.Activity.SOCIAL)
-                    : currentSegment == null ? null : currentSegment.activity();
-            if (destination == null) continue;
 
-            int[] offset = destinationOffset(resident.getProfileId(), destination);
-            int x = flerin.x + offset[0];
-            int z = flerin.z + offset[1];
+        // A ausência de Flerin não deve suspender as rotinas das outras localidades.
+        // Cada subsistema resolve sua própria região e só depende dos chunks já carregados.
+        if (flerin != null) {
+            var localEvents = PlayerProgressState.get(world).worldEvents()
+                    .activeOn(worldDay, flerin.region.toLowerCase(java.util.Locale.ROOT));
+            String eventDestination = world.isThundering() || world.isRaining() ? "home" : null;
+            if (eventDestination == null) for (WorldEvent event : localEvents) {
+                if (event.category() == WorldEvent.Category.WEATHER) {
+                    eventDestination = "home";
+                    break;
+                }
+                if (event.category() == WorldEvent.Category.TRADE
+                        || event.category() == WorldEvent.Category.COMMUNITY
+                        || event.category() == WorldEvent.Category.TRAVEL
+                        || event.category() == WorldEvent.Category.DISCOVERY) {
+                    eventDestination = "square";
+                }
+            }
+            Box villageArea = new Box(flerin.x - 420, world.getBottomY(), flerin.z - 360,
+                    flerin.x + 420, world.getTopY(), flerin.z + 360);
+            for (VerdenResidentEntity resident : world.getEntitiesByType(VerdenWorldMod.RESIDENT,
+                    villageArea, VerdenResidentEntity::isAlive)) {
+                DailyRoutine routine = switch (resident.getProfileId()) {
+                    case "amalia" -> AMALIA;
+                    case "tomas" -> TOMAS;
+                    case "ivo" -> IVO;
+                    default -> null;
+                };
+                if (routine == null) continue;
+                DailyRoutine.Segment currentSegment = routine.segmentAt(minuteOfDay);
+                String destination = eventDestination != null ? eventDestination
+                        : currentSegment == null ? null : currentSegment.destinationId();
+                DailyRoutine.Activity activity = eventDestination != null
+                        ? ("home".equals(eventDestination) ? DailyRoutine.Activity.HOME : DailyRoutine.Activity.SOCIAL)
+                        : currentSegment == null ? null : currentSegment.activity();
+                if (destination == null) continue;
 
-            // Procura um bloco realmente caminhável perto do destino desejado.
-            // Não carrega chunks à força e não envia moradores para água, paredes,
-            // tetos baixos ou bordas sem piso.
-            BlockPos safeTarget = findWalkablePosition(world, x, z, 4);
-            if (safeTarget == null) continue;
-            x = safeTarget.getX();
-            z = safeTarget.getZ();
-            int y = safeTarget.getY();
-            double distance = resident.squaredDistanceTo(x + 0.5, y, z + 0.5);
-            String destinationKey = destination + ":" + x + ":" + z;
-            boolean destinationChanged = resident.updateRoutineDestination(destinationKey);
-            if (distance <= 4.0) {
-                resident.getNavigation().stop();
-                resident.performRoutineActivity(activity);
-            } else if (destinationChanged || resident.getNavigation().isIdle()) {
-                resident.getNavigation().startMovingTo(x + 0.5, y, z + 0.5, 0.65);
+                int[] offset = destinationOffset(resident.getProfileId(), destination);
+                int x = flerin.x + offset[0];
+                int z = flerin.z + offset[1];
+
+                // Procura um bloco realmente caminhável perto do destino desejado.
+                // Não carrega chunks à força e não envia moradores para água, paredes,
+                // tetos baixos ou bordas sem piso.
+                BlockPos safeTarget = findWalkablePosition(world, x, z, 4);
+                if (safeTarget == null) continue;
+                x = safeTarget.getX();
+                z = safeTarget.getZ();
+                int y = safeTarget.getY();
+                double distance = resident.squaredDistanceTo(x + 0.5, y, z + 0.5);
+                String destinationKey = destination + ":" + x + ":" + z;
+                boolean destinationChanged = resident.updateRoutineDestination(destinationKey);
+                if (distance <= 4.0) {
+                    resident.getNavigation().stop();
+                    resident.performRoutineActivity(activity);
+                } else if (destinationChanged || resident.getNavigation().isIdle()) {
+                    resident.getNavigation().startMovingTo(x + 0.5, y, z + 0.5, 0.65);
+                }
             }
         }
         tickAmbientResidents(world, minuteOfDay, worldDay);
