@@ -19,9 +19,9 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
- * Integração opcional com os assentos do Another Furniture sem depender de sua
- * API no classpath de compilação. Os nomes são remapeados pelo Fabric Loader;
- * os próprios blocos e a entidade de assento continuam sendo os do mod parceiro.
+ * Integração com os assentos do Another Furniture sem depender de sua API no
+ * classpath de compilação. As classes próprias usam seus nomes estáveis; os
+ * parâmetros Minecraft são resolvidos pelos tipos do runtime Fabric.
  */
 public final class AnotherFurnitureSeatCompat {
     private static final String MOD_ID = "another_furniture";
