@@ -40,6 +40,19 @@ public record ResidentProfile(
             "Ah, é você. Estava terminando um trabalho. É bom ter alguém conhecido por perto."
     );
 
+    /**
+     * NPC original de gameplay para a taverna de Villaes.
+     * Não é personagem, profissão ou biografia atribuída pelos livros.
+     */
+    public static final ResidentProfile VILLAES_TAVERN_HOST = new ResidentProfile(
+            "villaes_tavern_host", "Lina", VerdenWorldMod.id("textures/entity/residents/local.png"),
+            "Responsável pela taverna", "Prática, hospitaleira e direta",
+            "Hospedagem, comida simples e notícias de viajantes",
+            "Recebe visitantes com cordialidade e prefere informações úteis a boatos.",
+            "Olá! Pode entrar, se quiser descansar um pouco. A taverna não é grande, mas há lugar para quem chega.",
+            "Você voltou! Espero que a estrada tenha sido gentil. Quer descansar ou só conversar?"
+    );
+
     // Arquétipos de conversa para figurantes. Não criam nome, profissão, origem ou
     // história; só evitam que todos os moradores genéricos respondam da mesma forma.
     public static final ResidentProfile LOCAL_WARM = local(
@@ -101,6 +114,7 @@ public record ResidentProfile(
     public static ResidentProfile byId(String id) {
         if (id == null) return LOCAL;
         if (TRAVELER.id().equals(id)) return TRAVELER;
+        if (VILLAES_TAVERN_HOST.id().equals(id)) return VILLAES_TAVERN_HOST;
         if (LOCAL.id().equals(id)) return LOCAL;
         for (ResidentProfile profile : AMBIENT_LOCALS) {
             if (profile.id().equals(id)) return profile;
