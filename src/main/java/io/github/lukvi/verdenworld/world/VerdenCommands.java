@@ -75,7 +75,7 @@ public final class VerdenCommands {
     public static void sendPanel(ServerPlayerEntity player, int initialTab) {
         PlayerProgressState saved = PlayerProgressState.get(player.getServerWorld());
         PlayerProgress progress = saved.get(player.getUuid());
-        ServerWorld overworld = player.getServerWorld().getServer().getOverworld();
+        var overworld = player.getServerWorld().getServer().getOverworld();
         long calendarTicks = PlayerProgressState.persistentWorldTime(player.getServerWorld());
         VerdenCalendar.Date date = VerdenCalendar.atWorldTicks(calendarTicks);
         VerdenCalendar.ClockTime clock = VerdenCalendar.atDayTicks(overworld.getTimeOfDay());
