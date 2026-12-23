@@ -44,6 +44,18 @@ public final class MarketStockPolicyChecks {
         require(!MarketStockPolicy.shouldPruneEntry("flerin|minecraft:wheat|7",
                         Long.MIN_VALUE, 3),
                 "extreme negative day cannot overflow retention cutoff");
+        java.util.List<String> history = new java.util.ArrayList<>();
+        for (int day = 0; day < MarketStockPolicy.MAX_ENTRIES + 4; day++)
+            history.add("flerin|minecraft:wheat|" + day);
+        java.util.List<String> evicted = MarketStockPolicy.keysToEvict(
+                history, MarketStockPolicy.MAX_ENTRIES);
+        require(evicted.size() == 4, "history cap evicts exactly the excess");
+        require(evicted.get(0).endsWith("|0") && evicted.get(3).endsWith("|3"),
+                "history cap evicts the four oldest records first");
+        require(MarketStockPolicy.keysToEvict(history, history.size()).isEmpty(),
+                "history at the cap does not evict records");
+        require(MarketStockPolicy.keysToEvict(history, 0).size() == history.size(),
+                "zero cap evicts every record");
         System.out.println("MarketStockPolicyChecks: OK");
     }
 
