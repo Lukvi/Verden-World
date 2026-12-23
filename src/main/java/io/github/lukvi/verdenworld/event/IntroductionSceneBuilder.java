@@ -49,11 +49,11 @@ final class IntroductionSceneBuilder {
             lys = new LysCinematicEntity(VerdenWorldMod.LYS_CINEMATIC, world);
             lys.addCommandTag(tag(player));
             lys.refreshPositionAndAngles(base.getX() + 0.5, base.getY() + 1,
-                    base.getZ() - 2.5, 0.0F, 0.0F);
+                    base.getZ() - 0.5, 0.0F, 0.0F);
             world.spawnEntity(lys);
         }
         player.teleport(world, base.getX() + 0.5, base.getY() + 1.0,
-                base.getZ() + 6.5, 180.0F, 0.0F);
+                base.getZ() + 5.5, 180.0F, 0.0F);
         player.setVelocity(0, 0, 0);
         player.velocityModified = true;
         act(lys, stage);
