@@ -363,4 +363,7 @@ for path in (
     source = Path(path).read_text(encoding="utf-8")
     assert "PlayerProgressState.persistentWorldTime(" in source, f"{path} não usa o relógio persistente"
     assert ".getTime()" not in source, f"{path} ainda usa relógio local da dimensão"
+
+world_events = Path("src/main/java/io/github/lukvi/verdenworld/event/WorldEventService.java").read_text(encoding="utf-8")
+assert "PlayerProgressState.persistentWorldTime(player.getServerWorld())" in world_events, "publicação de eventos não usa o calendário persistente"
 PY
