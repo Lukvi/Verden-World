@@ -281,8 +281,8 @@ public class CoreChecks {
         }
         // 6. Interseção dos Rios é lago; mar profundo existe; montanhas passam de y=200
         t.sample(0, 0, c); check(c.lake && c.hasWater(), "Interseção dos Rios sem lago");
-        t.sample(75, 0, c); check(!c.lake, "poça da Interseção dos Rios excede a margem leste");
-        t.sample(0, 60, c); check(!c.lake, "poça da Interseção dos Rios excede a margem sul");
+        t.sample(35, 0, c); check(!c.lake, "poça da Interseção dos Rios excede a margem leste");
+        t.sample(0, 27, c); check(!c.lake, "poça da Interseção dos Rios excede a margem sul");
         t.sample(-300000, 0, c); check(c.sea && c.surface < 30, "oceano profundo ausente");
         t.sample(t.byId.get("andens_spids").x, t.byId.get("andens_spids").z, c); check(c.surface > 150, "Andens Spids baixo: " + c.surface);
         // 8. árvores: determinísticas, sem emenda entre chunks, só onde faz sentido
