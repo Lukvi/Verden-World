@@ -86,7 +86,7 @@ public class SimChecks {
                     if (checkedChunks.add(Town.key(cx, cz))) for (Town.Block b : town.chunk(cx, cz)) {
                         if (b.state().endsWith(":packed_mud") || b.state().endsWith(":mud_bricks")) townMud[0]++;
                         if (b.state().endsWith(":light_gray_concrete")) townConcrete[0]++;
-                        if (b.state().endsWith(":orange_stained_glass_pane")) townMosaic[0]++;
+                        if (b.state().startsWith("minecraft:orange_stained_glass_pane")) townMosaic[0]++;
                     }
         }
         check(townMud[0] > 0 && townMosaic[0] > 0, "moradias usam adobe/barro e janelas coloridas");
