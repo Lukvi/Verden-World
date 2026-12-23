@@ -31,6 +31,10 @@ public final class ResidentConversationService {
         int affinity = bond == null ? 0 : bond.affinity();
         String line = affinity >= 3 ? profile.familiarGreeting() : profile.firstGreeting();
         player.sendMessage(Text.literal(profile.displayName() + ": " + line), false);
+        var identity = resident.getIdentity();
+        player.sendMessage(Text.literal("Raça: " + identity.race() + "  ·  Classe: "
+                + identity.characterClass() + "  ·  Subclasse: " + identity.subclass())
+                .formatted(net.minecraft.util.Formatting.GRAY), false);
         if (affinity == 5 || affinity == 10) {
             String milestone = relationshipMilestone(profile.id(), affinity);
             if (!milestone.isEmpty()) {
