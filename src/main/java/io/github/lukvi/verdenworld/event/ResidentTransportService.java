@@ -349,6 +349,7 @@ public final class ResidentTransportService {
                 double distanceSquared = horse.squaredDistanceTo(target.getX() + 0.5,
                         target.getY(), target.getZ() + 0.5);
                 if (distanceSquared <= 9.0) {
+                    setJourneyStatus(horse, "at_local_stop");
                     Box stopArea = horse.getBoundingBox().expand(10.0, 6.0, 10.0);
                     for (VerdenPassengerCarriageEntity carriage : world.getEntitiesByClass(
                             VerdenPassengerCarriageEntity.class, stopArea, entity -> entity.isAlive())) {
@@ -356,6 +357,7 @@ public final class ResidentTransportService {
                     }
                     continue;
                 }
+                setJourneyStatus(horse, "departed");
                 horse.getNavigation().startMovingTo(target.getX() + 0.5,
                         target.getY(), target.getZ() + 0.5, 0.78);
             }
@@ -386,10 +388,12 @@ public final class ResidentTransportService {
             double dz = target.getZ() + 0.5 - boat.getZ();
             double distance = Math.sqrt(dx * dx + dz * dz);
             if (distance < 2.5) {
+                setJourneyStatus(boat, "at_local_stop");
                 boat.setVelocity(0.0, boat.getVelocity().y, 0.0);
                 servicePassengerStop(world, boat, true, step);
                 continue;
             }
+            setJourneyStatus(boat, "departed");
             boat.setVelocity(dx / distance * 0.055, boat.getVelocity().y, dz / distance * 0.055);
             boat.setYaw((float) Math.toDegrees(Math.atan2(-dx, dz)));
         }
@@ -407,6 +411,7 @@ public final class ResidentTransportService {
             if (tag.startsWith("verden_stop_serviced_")) vehicle.removeCommandTag(tag);
         }
         vehicle.addCommandTag(stopTag);
+        setJourneyStatus(vehicle, "at_local_stop");
 
         List<Entity> passengers = List.copyOf(vehicle.getPassengerList());
         Set<UUID> departed = new HashSet<>();
@@ -424,6 +429,13 @@ public final class ResidentTransportService {
                 .stream().min(java.util.Comparator.comparingDouble(vehicle::squaredDistanceTo))
                 .orElse(null);
         if (nextPassenger != null) nextPassenger.startRiding(vehicle, true);
+    }
+
+    private static void setJourneyStatus(Entity vehicle, String status) {
+        for (String tag : new HashSet<>(vehicle.getCommandTags())) {
+            if (tag.startsWith("verden_journey_status_")) vehicle.removeCommandTag(tag);
+        }
+        vehicle.addCommandTag("verden_journey_status_" + status);
     }
 
     private static int tagInt(Set<String> tags, String prefix, int fallback) {
