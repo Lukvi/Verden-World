@@ -171,7 +171,7 @@ As novas composições Veroogh, Montainezz e Jord têm verificações automatiza
 
 ### Licantropo — criatura documentada e encontro regional
 
-**Cânone observado:** em *Prelúdio e Agouro*, licantropos aparecem com pelagem escura, garras, força e velocidade predatórias e capacidade de regeneração. Há uma aparição associada ao Pântano Palusfor. O texto também mostra transformação rápida de humanos após mordida, com propagação para novas vítimas.
+**Cânone observado:** em *Prelúdio e Agouro*, licantropos aparecem com pelagem escura, garras, força e velocidade predatórias e capacidade de regeneração. Há uma aparição associada ao Pântano Palusfor. O texto descreve a licantropia como infecção transmitida quando o licantropo fere alguém. A vítima pode apresentar alterações antes da lua cheia; a transformação monstruosa ocorre quando a lua cheia chega. Um antídoto experimental pode interromper a infecção se administrado a tempo.
 
 **Agora:** foi registrada a entidade hostil `verden_world:lycanthrope`, com vida, velocidade, dano e alcance superiores aos de um lobo comum, além de regeneração gradual. O encontro é raro, noturno e restrito ao entorno do Pântano Palusfor, verificando o bioma de pântano e evitando carregar chunks.
 
