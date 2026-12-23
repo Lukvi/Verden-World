@@ -13,15 +13,12 @@ public final class AmbientRoutinePlanner {
     public static Plan plan(String profileId, int minuteOfDay,
                             boolean adverseWeather, boolean communityEvent) {
         int minute = Math.floorMod(minuteOfDay, DailyRoutine.MINUTES_PER_DAY);
-        // Clima perigoso sempre prevalece. Eventos comunitários, porém,
-        // podem ocorrer fora do expediente comum e devem convocar moradores
-        // mesmo nos horários em que normalmente estariam descansando.
-        if (adverseWeather)
+        // Clima adverso e descanso noturno prevalecem sobre eventos sociais.
+        // A agenda comunitária reúne moradores durante o período ativo do dia.
+        if (adverseWeather || minute < 360 || minute >= 1200)
             return new Plan(DailyRoutine.Activity.REST, 0, 0, true, 0.0);
         if (communityEvent)
             return new Plan(DailyRoutine.Activity.SOCIAL, 8, 14, false, 0.62);
-        if (minute < 360 || minute >= 1200)
-            return new Plan(DailyRoutine.Activity.REST, 0, 0, true, 0.0);
 
         String profile = profileId == null ? "" : profileId;
         if ("traveler".equals(profile)) {
