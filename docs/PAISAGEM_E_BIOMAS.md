@@ -21,7 +21,7 @@ Espécies, densidades, forma das copas e frequência das formações são **adap
 
 - Pântanos recebem mais samambaias, musgo, orquídeas-azuis e árvores.
 - Nadder, registrado como manguezal, recebe mangues e raízes aéreas em solo lodoso.
-- Rios e margens podem receber cana-de-açúcar apenas quando há água adjacente.
+- Rios e margens podem receber pequenos grupos de cana-de-açúcar em vez de hastes isoladas; cada planta precisa ter água realmente adjacente.
 - Lagos e áreas alagadas recebem vitórias-régias em baixa densidade.
 - Fundos marinhos podem receber algas e ervas marinhas. A cobertura aquática é gerada separadamente da vegetação terrestre para preservar a consistência das verificações do terreno.
 
