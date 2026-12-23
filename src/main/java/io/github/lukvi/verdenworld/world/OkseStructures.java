@@ -154,11 +154,11 @@ public final class OkseStructures {
         }
         // Palmeiras marcam a borda costeira sem introduzir uma espécie tropical no interior do vilarejo.
         for (int i = 0; i <= length; i += 34) {
-            int x = cx + dx * (best + 18), z = cz + dz * (best + 18);
+            int x = cx + dx * Math.max(0, best - 18), z = cz + dz * Math.max(0, best - 18);
             x += (dz == 0 ? (i - length / 2) : 0);
             z += (dx == 0 ? (i - length / 2) : 0);
             Column c = t.sample(x, z);
-            if (c.sea || c.hasWater() || c.beach) palm(x, z, c.surface + 1, minX, minZ, maxX, maxZ, out);
+            if (!c.sea && !c.hasWater()) palm(x, z, c.surface + 1, minX, minZ, maxX, maxZ, out);
         }
     }
 
