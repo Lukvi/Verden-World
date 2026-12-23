@@ -152,13 +152,17 @@ public final class VerdenTerrain {
             regionalRelief = continental * 17.0 + (ridgeField - 0.34) * 112.0 + rolling * 17.0;
         } else {
             double amplitude = cls == SWAMP || cls == MANGROVE ? 3.0
-                    : cls == DESERT || cls == BADLANDS ? 6.5
-                    : cls == PLAINS || cls == MEADOW || cls == SNOW_PLAINS ? 8.5 : 12.0;
-            // Mais relevo em escala regional: colinas e vales legíveis por quilômetros,
-            // preservando pântanos baixos e planícies abertas sem convertê-las em serras.
-            amplitude += Math.max(0.0, rough - 24.0) * 0.06;
-            regionalRelief = continental * (amplitude * 0.85) + rolling * (amplitude * 1.1)
-                    + (ridgeField - 0.5) * Math.min(16.0, rough * 0.07);
+                    : cls == DESERT || cls == BADLANDS ? 7.0
+                    : cls == PLAINS || cls == MEADOW || cls == SNOW_PLAINS ? 12.0 : 16.0;
+            // Relevo regional legível durante viagens: elevações largas, colinas intermediárias
+            // e pequenas ondulações. Pântanos continuam baixos; planícies não viram serras.
+            amplitude += Math.max(0.0, rough - 24.0) * 0.075;
+            double middleHills = nz.fbm(x / 1850.0 + 29.0, z / 1850.0 - 13.0, 3);
+            double localHills = nz.fbm(x / 620.0 - 5.0, z / 620.0 + 31.0, 2);
+            regionalRelief = continental * (amplitude * 0.95) + rolling * (amplitude * 1.2)
+                    + middleHills * (cls == SWAMP || cls == MANGROVE ? 1.2 : 5.5)
+                    + localHills * (cls == SWAMP || cls == MANGROVE ? 0.7 : 2.0)
+                    + (ridgeField - 0.5) * Math.min(18.0, rough * 0.075);
         }
         double h = t > 0
                 ? base + d * smooth(t / 4.0) + regionalRelief * smooth(t / 3.0)
