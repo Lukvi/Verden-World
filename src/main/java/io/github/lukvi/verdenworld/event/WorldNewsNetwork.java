@@ -25,6 +25,17 @@ public final class WorldNewsNetwork {
         return value == null ? "" : value.trim().toLowerCase(Locale.ROOT);
     }
 
+    /**
+     * Soma o prazo sem overflow: uma notícia extremamente antiga ou um mundo
+     * com relógio próximo do limite não pode interromper o tick de eventos.
+     */
+    public static long arrivalDay(long departureDay, int travelDays) {
+        if (departureDay < 1) throw new IllegalArgumentException("Dia de partida inválido");
+        long duration = Math.max(1L, travelDays);
+        return departureDay > Long.MAX_VALUE - duration
+                ? Long.MAX_VALUE : departureDay + duration;
+    }
+
     public static List<WorldNewsDelivery> dispatch(WorldEvent event, List<Location> locations, long departureDay) {
         if (event == null || locations == null || departureDay < 1) throw new IllegalArgumentException("Dados de viagem inválidos");
         Map<String, double[]> sums = new HashMap<>();
@@ -58,7 +69,7 @@ public final class WorldNewsNetwork {
             RegionCenter to = entry.getValue();
             double distance = Math.hypot(to.x - from.x, to.z - from.z);
             int travelDays = Math.max(1, (int) Math.ceil(distance / BLOCKS_PER_DAY));
-            long arrivalDay = Math.addExact(departureDay, travelDays);
+            long arrivalDay = arrivalDay(departureDay, travelDays);
             String carrier = (from.coastal || to.coastal) ? "navio mercante"
                     : (distance > 140_000.0 ? "viajantes de longa distância" : "caravana mercante");
             deliveries.add(new WorldNewsDelivery(event.id(), destination, arrivalDay, carrier));

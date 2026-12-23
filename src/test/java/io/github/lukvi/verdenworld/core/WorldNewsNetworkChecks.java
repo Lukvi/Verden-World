@@ -14,6 +14,18 @@ public final class WorldNewsNetworkChecks {
         WorldEvent event = new WorldEvent("market_notice", "Mercado aberto", "Aviso de teste",
                 " NORTH ", WorldEvent.Category.TRADE, WorldEvent.Origin.GAMEPLAY_ADAPTATION,
                 "teste", 20, 3);
+        check(WorldNewsNetwork.arrivalDay(Long.MAX_VALUE - 2, 8) == Long.MAX_VALUE,
+                "prazo de notícia satura sem overflow");
+        check(WorldNewsNetwork.arrivalDay(5, 0) == 6,
+                "prazo inválido mantém ao menos um dia de viagem");
+        boolean invalidDepartureRejected = false;
+        try {
+            WorldNewsNetwork.arrivalDay(0, 1);
+        } catch (IllegalArgumentException expected) {
+            invalidDepartureRejected = true;
+        }
+        check(invalidDepartureRejected, "dia de partida inválido é rejeitado");
+
         List<WorldNewsDelivery> deliveries = WorldNewsNetwork.dispatch(event, locations, 5);
         check(deliveries.size() == 2, "cada outra região recebe uma rota");
         WorldNewsDelivery south = deliveries.stream().filter(d -> d.regionId().equals("south")).findFirst().orElseThrow();
