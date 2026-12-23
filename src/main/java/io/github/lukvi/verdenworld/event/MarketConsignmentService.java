@@ -99,13 +99,24 @@ public final class MarketConsignmentService {
                             available, current, MarketStockPolicy.MAX_STOCK, remainingQuota);
                     if (transfer <= 0) continue;
 
-                    // A execução ocorre no tick do servidor: removemos os itens antes
-                    // de creditar o mesmo número ao estoque, sem manter cópia física.
-                    remove(storage.inventory(), product.item(), transfer);
+                    // Credita somente a quantidade efetivamente removida. Mesmo que
+                    // um inventário mude durante a operação, nunca criamos estoque sem
+                    // retirar a mercadoria física correspondente.
+                    int removed = remove(storage.inventory(), product.item(), transfer);
+                    if (removed <= 0) continue;
                     storage.inventory().markDirty();
-                    state.adjustMarketStock(region, product.itemId(), day, quote.stock(), transfer);
-                    transferredThisCycle.merge(cycleKey, transfer, Integer::sum);
-                    remainingQuota -= transfer;
+                    int updatedStock = state.adjustMarketStock(
+                            region, product.itemId(), day, quote.stock(), removed);
+                    int credited = updatedStock - current;
+                    if (credited < removed) {
+                        // O limite persistente pode rejeitar parte do lote; devolvemos
+                        // a diferença ao mesmo depósito para não destruir mercadorias.
+                        restore(storage.inventory(), product.item(), removed - Math.max(0, credited));
+                        storage.inventory().markDirty();
+                    }
+                    if (credited <= 0) continue;
+                    transferredThisCycle.merge(cycleKey, credited, Integer::sum);
+                    remainingQuota -= credited;
                 }
             }
         }
@@ -147,7 +158,7 @@ public final class MarketConsignmentService {
         return total;
     }
 
-    private static void remove(Inventory inventory, Item item, int amount) {
+    private static int remove(Inventory inventory, Item item, int amount) {
         int remaining = amount;
         for (int slot = 0; slot < inventory.size() && remaining > 0; slot++) {
             ItemStack stack = inventory.getStack(slot);
@@ -157,6 +168,24 @@ public final class MarketConsignmentService {
             if (stack.isEmpty()) inventory.setStack(slot, ItemStack.EMPTY);
             remaining -= removed;
         }
+        return amount - remaining;
+    }
+
+    private static void restore(Inventory inventory, Item item, int amount) {
+        int remaining = amount;
+        for (int slot = 0; slot < inventory.size() && remaining > 0; slot++) {
+            ItemStack stack = inventory.getStack(slot);
+            if (!stack.isEmpty() && !stack.isOf(item)) continue;
+            int capacity = stack.isEmpty() ? item.getMaxCount() : stack.getMaxCount() - stack.getCount();
+            int restored = Math.min(remaining, Math.max(0, capacity));
+            if (restored <= 0) continue;
+            if (stack.isEmpty()) inventory.setStack(slot, new ItemStack(item, restored));
+            else stack.increment(restored);
+            remaining -= restored;
+        }
+        // A capacidade original já comportava a quantidade removida. Se ela
+        // mudou inesperadamente, não descartamos o restante silenciosamente.
+        if (remaining > 0) inventory.offerOrDrop(new ItemStack(item, remaining));
     }
 
 }
