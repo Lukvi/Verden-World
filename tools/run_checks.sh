@@ -74,6 +74,14 @@ java -cp "$OUT" io.github.lukvi.verdenworld.core.ResidentSocialRewardPolicyCheck
 java -cp "$OUT" io.github.lukvi.verdenworld.core.TerrainDiagnosticsChecks src/main/resources/verden_world/maps
 java -cp "$OUT" io.github.lukvi.verdenworld.core.StructurePreviewDiagnosticsChecks src/main/resources/verden_world/maps
 
+# Destinos de rotina precisam compartilhar a mesma regra de piso seguro do spawn.
+python3 - <<'PY'
+from pathlib import Path
+source = Path("src/main/java/io/github/lukvi/verdenworld/event/ResidentRoutineService.java").read_text(encoding="utf-8")
+assert source.count("ResidentPopulationService.isSafeResidentGround(world, floor)") == 2, "rotinas ainda aceitam piso perigoso em algum resolvedor"
+assert "world.getBlockState(floor).isSolidBlock(world, floor)" not in source, "validação simplificada de piso reapareceu nas rotinas"
+PY
+
 # A publicação administrativa deve ignorar metadados regionais ausentes.
 python3 - <<'PY'
 from pathlib import Path
