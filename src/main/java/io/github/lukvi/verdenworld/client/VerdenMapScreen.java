@@ -155,7 +155,7 @@ public final class VerdenMapScreen extends Screen {
             if (hasDiscoverySnapshot) {
                 boolean discovered = discoveredLocationIds.contains(selected.id);
                 context.drawTextWithShadow(textRenderer,
-                        Text.literal(discovered ? "Registrada no diário de viagem" : "Ainda não visitada"),
+                        Text.translatable(discovered ? "screen.verden_world.atlas.discovery_registered" : "screen.verden_world.atlas.discovery_unknown"),
                         mapX, detailY + 24, discovered ? 0xFFB9D99A : 0xFFBFB39C);
             }
         }
