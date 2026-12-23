@@ -40,7 +40,9 @@ Atualizado em 2026-12-23. Este documento mede a amplitude do mod, não a qualida
 
 **Já existe:** Amália, Tomás e Ivo como perfis nomeados iniciais de gameplay em Flerin; Lina como NPC original de gameplay junto à taverna de Villaes; população genérica gradual em outras localidades; conversas contextuais; afinidade; marcos de diálogo; ajuda com pão; atenção social entre habitantes; viajantes genéricos; rotinas iniciais em Flerin. Os figurantes genéricos não são apenas esses três: surgem quando o jogador se aproxima de uma localidade, com limite atual de dez habitantes por localidade. Os figurantes agora recebem quatro estilos de conversa (acolhedor, discreto, curioso e cauteloso), escolhidos de forma estável por localidade e ordem de surgimento. Esses estilos não criam nomes, profissões ou histórias.
 
-**Já foi acrescentado:** ao chegar ao destino previsto na agenda, um morador em atividade de trabalho pode executar um gesto de mão; em período social, pode voltar a atenção para outro habitante próximo. Isso comunica visualmente a atividade sem conceder itens, inventário, profissão nova ou conhecimento. Eventos de clima levam os moradores para casa; eventos comunitários/comerciais direcionam a rotina à praça. Horários, pontos e gestos continuam sendo adaptações de gameplay, não cânone dos livros.\n\n**Falta:** mais perfis nomeados originais em outras localidades (sem confundi-los com personagens dos livros), aparências realmente variadas para os figurantes, interação real com objetos/estabelecimentos, aparência individual para Lina, variedade maior de ações e simulação simplificada fora de alcance.
+**Já foi acrescentado:** ao chegar ao destino previsto na agenda, um morador em atividade de trabalho pode executar um gesto de mão; em período social, pode voltar a atenção para outro habitante próximo. Isso comunica visualmente a atividade sem conceder itens, inventário, profissão nova ou conhecimento. Eventos de clima levam os moradores para casa; eventos comunitários/comerciais direcionam a rotina à praça. Horários, pontos e gestos continuam sendo adaptações de gameplay, não cânone dos livros.
+
+**Falta:** mais perfis nomeados originais em outras localidades (sem confundi-los com personagens dos livros), aparências realmente variadas para os figurantes, interação real com objetos/estabelecimentos, aparência individual para Lina, variedade maior de ações e simulação simplificada fora de alcance.
 
 **Próxima entrega pequena:** dar aparência individual a Lina e ampliar interações reais com objetos já presentes, sem atribuir profissões ou costumes canônicos sem fonte.
 
@@ -50,7 +52,7 @@ Atualizado em 2026-12-23. Este documento mede a amplitude do mod, não a qualida
 
 **Falta:** comportamentos animais mais variados, interação simples com o ambiente e revisão das espécies contra as descrições canônicas disponíveis.
 
-**Próxima entrega pequena:** em vez de aumentar a quantidade de fauna, alternar para outra área do projeto. O próximo ciclo recomendado é exploração e viagens.
+**Próxima entrega pequena:** adicionar uma interação ambiental simples e observável, sem ampliar a quantidade de animais antes de conferir a fauna canônica.
 
 ### 4. Construções e localidades — parcial
 
