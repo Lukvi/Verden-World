@@ -3,6 +3,9 @@ package io.github.lukvi.verdenworld.sim;
 import io.github.lukvi.verdenworld.core.sim.LifeSkill;
 import io.github.lukvi.verdenworld.core.sim.Profession;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.minecraft.entity.passive.RabbitEntity;
+import net.minecraft.entity.passive.WolfEntity;
 import net.minecraft.block.CropBlock;
 import net.minecraft.block.SweetBerryBushBlock;
 import net.minecraft.block.Blocks;
@@ -15,6 +18,20 @@ public final class LifeSkills {
     private LifeSkills() { }
 
     public static void register() {
+        // Fontes de caça explicitamente catalogadas: Coelho (10 XP) e Lobo (30 XP).
+        // Atribui progresso somente ao jogador responsável pelo abate; lobos domesticados não contam.
+        ServerLivingEntityEvents.AFTER_DEATH.register((entity, damageSource) -> {
+            if (!(damageSource.getAttacker() instanceof ServerPlayerEntity hunter)) return;
+            if (hunter.isCreative() || !Characters.isVerden(hunter.getServer())) return;
+            if (SimState.of(hunter.getServer()).character(hunter.getUuid()) == null) return;
+
+            int experience = entity instanceof RabbitEntity ? 10
+                    : entity instanceof WolfEntity wolf && !wolf.isTamed() ? 30 : 0;
+            if (experience > 0) {
+                ProfessionProgressState.of(hunter.getServer()).award(hunter.getUuid(), Profession.HUNTER, experience);
+            }
+        });
+
         PlayerBlockBreakEvents.AFTER.register((world, player, pos, state, blockEntity) -> {
             if (!(world instanceof ServerWorld) || !(player instanceof ServerPlayerEntity serverPlayer)) return;
             if (serverPlayer.isCreative() || !Characters.isVerden(serverPlayer.getServer())) return;
