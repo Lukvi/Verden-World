@@ -204,6 +204,10 @@ public final class ResidentRoutineService {
 
                 if (!world.getChunkManager().isChunkLoaded(targetX >> 4, targetZ >> 4)) continue;
                 int y = world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, targetX, targetZ);
+                var feet = new net.minecraft.util.math.BlockPos(targetX, y, targetZ);
+                if (!world.getBlockState(feet).isAir() || !world.getBlockState(feet.up()).isAir()
+                        || !world.getBlockState(feet.down()).isSolidBlock(world, feet.down())
+                        || !world.getFluidState(feet).isEmpty()) continue;
                 String destination = "ambient:" + activity.name() + ":" + targetX + ":" + targetZ;
                 boolean changed = resident.updateRoutineDestination(destination);
                 if (resident.squaredDistanceTo(targetX + 0.5, y, targetZ + 0.5) <= 4.0) {
