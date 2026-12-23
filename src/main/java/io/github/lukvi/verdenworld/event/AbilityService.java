@@ -4,9 +4,11 @@ import io.github.lukvi.verdenworld.VerdenWorldMod;
 import io.github.lukvi.verdenworld.core.RpgCanon;
 import io.github.lukvi.verdenworld.network.VerdenAbilityPayload;
 import io.github.lukvi.verdenworld.network.VerdenAuraPayload;
+import io.github.lukvi.verdenworld.network.VerdenAbilityStatePayload;
 import io.github.lukvi.verdenworld.player.PlayerProgressState;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -47,7 +49,7 @@ public final class AbilityService {
                     ServerPlayNetworking.send(player, new VerdenAuraPayload(state.aura(player.getUuid()), state.maxAura()));
             }
         });
-        ServerPlayNetworking.registerGlobalReceiver(VerdenAbilityPayload.ID, (payload, context) ->
+        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) ->\n                server.execute(() -> sendAbilityState(handler.player)));\n        ServerPlayNetworking.registerGlobalReceiver(VerdenAbilityPayload.ID, (payload, context) ->
                 context.server().execute(() -> handle(context.player(), payload)));
     }
 
