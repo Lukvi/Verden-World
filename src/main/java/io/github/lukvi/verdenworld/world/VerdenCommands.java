@@ -67,6 +67,11 @@ public final class VerdenCommands {
 
     /** Reenvia o snapshot depois de uma ação executada no painel. */
     public static void sendPanel(ServerPlayerEntity player) {
+        sendPanel(player, 0);
+    }
+
+    /** Abre o mesmo painel central em uma aba contextual, sem criar uma interface paralela. */
+    public static void sendPanel(ServerPlayerEntity player, int initialTab) {
         PlayerProgressState saved = PlayerProgressState.get(player.getServerWorld());
         PlayerProgress progress = saved.get(player.getUuid());
         VerdenCalendar.Date date = VerdenCalendar.atWorldTicks(player.getServerWorld().getTime());
@@ -124,7 +129,8 @@ public final class VerdenCommands {
         data.append(';').append(RegionalMarket.serialize(marketQuotes));
         data.append(';').append(CommunityRequestService.panelRegionalRequest(
                 saved, player.getUuid(), nearest.region, date.dayOfWorld()));
-        ServerPlayNetworking.send(player, new VerdenPanelPayload(data.toString()));
+        ServerPlayNetworking.send(player, new VerdenPanelPayload(data.toString(),
+                Math.max(0, Math.min(6, initialTab))));
     }
 
     private static int teleport(ServerCommandSource source, String id) {
