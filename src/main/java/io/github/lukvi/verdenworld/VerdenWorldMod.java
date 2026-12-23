@@ -2,12 +2,16 @@ package io.github.lukvi.verdenworld;
 
 import io.github.lukvi.verdenworld.core.Location;
 import io.github.lukvi.verdenworld.core.VerdenTerrain;
+import io.github.lukvi.verdenworld.item.VerdenCalendarItem;
 import io.github.lukvi.verdenworld.world.VerdenBiomeSource;
 import io.github.lukvi.verdenworld.world.VerdenChunkGenerator;
 import io.github.lukvi.verdenworld.world.VerdenCommands;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerWorldEvents;
+import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemGroups;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.server.world.ServerWorld;
@@ -21,6 +25,7 @@ import org.slf4j.LoggerFactory;
 public class VerdenWorldMod implements ModInitializer {
     public static final String ID = "verden_world";
     public static final Logger LOG = LoggerFactory.getLogger(ID);
+    public static final Item CALENDAR = new VerdenCalendarItem(new Item.Settings().maxCount(1));
     private static VerdenTerrain terrain;
 
     /** Terreno único e imutável do mundo (carregado uma vez). */
@@ -38,6 +43,8 @@ public class VerdenWorldMod implements ModInitializer {
     public void onInitialize() {
         Registry.register(Registries.CHUNK_GENERATOR, id("continent"), VerdenChunkGenerator.CODEC);
         Registry.register(Registries.BIOME_SOURCE, id("continent"), VerdenBiomeSource.CODEC);
+        Registry.register(Registries.ITEM, id("calendar"), CALENDAR);
+        ItemGroupEvents.modifyEntriesEvent(ItemGroups.TOOLS).register(entries -> entries.add(CALENDAR));
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> VerdenCommands.register(dispatcher));
 
         // Mundo novo de Verden: nasce em Flerin. (Só quando o mundo ainda não tem tempo de jogo.)
