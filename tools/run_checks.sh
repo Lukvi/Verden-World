@@ -739,6 +739,29 @@ assert "if (!isSafeResidentGround(world, floor)) continue;" in named, "a valida�
 PY
 
 
+# Immersive Furniture fornece poses de assento configuradas nos próprios móveis.
+python3 - <<'PY'
+from pathlib import Path
+compat = Path("src/main/java/io/github/lukvi/verdenworld/compat/ImmersiveFurnitureSeatCompat.java").read_text(encoding="utf-8")
+resident = Path("src/main/java/io/github/lukvi/verdenworld/entity/VerdenResidentEntity.java").read_text(encoding="utf-8")
+for required in (
+    'net.conczin.immersive_furniture.block.BaseFurnitureBlock',
+    'net.conczin.immersive_furniture.entity.SittingEntity',
+    'getClosestPose',
+    '"SITTING".equals',
+    'getSubOffsetX',
+    'getSubOffsetY',
+    'getSubOffsetZ',
+    'isChunkLoaded(cursor.getX() >> 4, cursor.getZ() >> 4)',
+    'resident.startRiding(seat, true)',
+    'resident.stopRiding()'
+):
+    assert required in compat, f"integração Immersive Furniture incompleta: {required}"
+assert 'ImmersiveFurnitureSeatCompat.trySit(this)' in resident, "rotinas não tentam usar móveis Immersive Furniture"
+assert resident.count('ImmersiveFurnitureSeatCompat.standUp(this)') >= 2, "residentes precisam liberar o assento ao trocar de destino e atividade"
+assert 'ImmersiveFurnitureSeatCompat.isSeated(this)' in resident, "rotinas não reconhecem residentes sentados no Immersive Furniture"
+PY
+
 # Patrulhas e habitantes ambientais também validam a hitbox completa.
 python3 - <<'PY'
 from pathlib import Path
