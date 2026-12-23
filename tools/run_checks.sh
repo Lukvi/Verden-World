@@ -698,3 +698,14 @@ assert road.count("ResidentPopulationService.isSafeResidentGround(world, pos)") 
 assert "private static boolean isSafeGround(" not in road, "validador local divergente não deve voltar"
 assert "static boolean isSafeResidentGround(ServerWorld world, BlockPos floor)" in population, "validador compartilhado de residentes ausente"
 PY
+
+# Viajantes só podem surgir quando a hitbox inteira estiver livre de colisões.
+python3 - <<'PY'
+from pathlib import Path
+road = Path("src/main/java/io/github/lukvi/verdenworld/event/RoadEncounterService.java").read_text(encoding="utf-8")
+position = road.index("traveler.refreshPositionAndAngles")
+collision = road.index("if (!world.isSpaceEmpty(traveler)) continue;", position)
+spawn = road.index("if (world.spawnEntity(traveler))", position)
+assert position < collision < spawn, "a hitbox completa do viajante deve ser validada antes do spawn"
+assert "if (!world.getBlockState(feet).isAir() || !world.getBlockState(head).isAir()) continue;" in road, "a validação de espaço vertical deve ser preservada"
+PY
