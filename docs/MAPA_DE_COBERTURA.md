@@ -269,3 +269,7 @@ Esta entrega complementa, sem substituir, os sistemas já existentes de habitant
 - **Aprendizado mágico:** o custo de aprender habilidades implementadas agora é cobrado em Mønters, usando o item monetário de Verden. A cobrança deixou de aceitar esmeraldas vanilla, alinhando o serviço de habilidades ao mercado regional e às recompensas comunitárias. Os valores continuam adaptações de gameplay.
 - **Ajuda a moradores:** oferecer alimento a um residente ferido agora também registra a interação no vínculo individual jogador-morador e concede 2 XP de Social, no máximo uma vez por morador por dia. A cura e o consumo do alimento continuam condicionados a um ferimento real; o limite diário evita exploração repetitiva.
 - **Limites:** não foram atribuídas novas falas, relações ou histórias canônicas aos habitantes. O vínculo e a recompensa são mecânicas originais de gameplay.
+
+## Exploração registrada e progressão
+
+A exploração agora é registrada automaticamente no servidor enquanto o jogador percorre o mundo gerado por Verden. Cada célula de 64×64 blocos só é contabilizada na primeira visita daquele jogador; a descoberta concede 3 XP de Exploração e atualiza o contador persistente exibido no painel. O sistema ignora espectadores e não registra dimensões externas ou mundos que não usem o gerador de Verden. Tamanho da célula e recompensa são adaptações de gameplay.
