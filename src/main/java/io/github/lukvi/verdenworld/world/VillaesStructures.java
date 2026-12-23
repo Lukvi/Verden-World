@@ -40,8 +40,36 @@ public final class VillaesStructures {
                 if(e==0)put(out,x+dx,base+5,z+dz,"minecraft:spruce_stairs",minX,minZ,maxX,maxZ);
                 else if(e==1)put(out,x+dx,base+6,z+dz,"minecraft:spruce_planks",minX,minZ,maxX,maxZ);
             }
+            furnishCabin(x, z, base, gx, gz, minX, minZ, maxX, maxZ, out);
             for(int dx:new int[]{-4,4})put(out,x+dx,base+1,z+6,"minecraft:barrel",minX,minZ,maxX,maxZ);
         }
+    }
+    /**
+     * Interior doméstico funcional. A distribuição do mobiliário é uma adaptação
+     * de gameplay; as cabanas de madeira e o caráter modesto do povoado vêm do livro.
+     */
+    private static void furnishCabin(int x,int z,int base,int gx,int gz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
+        int variant=Math.floorMod(gx*3+gz,3);
+        String[] beds={"minecraft:light_blue_bed","minecraft:yellow_bed","minecraft:brown_bed"};
+        String bed=beds[variant];
+        put(out,x-3,base+1,z-2,bed+"[facing=south,part=foot,occupied=false]",minX,minZ,maxX,maxZ);
+        put(out,x-3,base+1,z-1,bed+"[facing=south,part=head,occupied=false]",minX,minZ,maxX,maxZ);
+        put(out,x+3,base+1,z-2,"minecraft:chest[facing=north,type=single,waterlogged=false]",minX,minZ,maxX,maxZ);
+        put(out,x,base+4,z,"minecraft:lantern[hanging=true]",minX,minZ,maxX,maxZ);
+        if(variant==0) {
+            put(out,x+2,base+1,z+2,"minecraft:smoker[facing=north,lit=false]",minX,minZ,maxX,maxZ);
+            put(out,x,base+1,z+2,"minecraft:crafting_table",minX,minZ,maxX,maxZ);
+            put(out,x+1,base+1,z+2,"minecraft:barrel[facing=up,open=false]",minX,minZ,maxX,maxZ);
+        } else if(variant==1) {
+            put(out,x+2,base+1,z+2,"minecraft:barrel[facing=up,open=false]",minX,minZ,maxX,maxZ);
+            put(out,x+1,base+1,z+2,"minecraft:loom",minX,minZ,maxX,maxZ);
+        } else {
+            put(out,x+2,base+1,z+2,"minecraft:barrel[facing=up,open=false]",minX,minZ,maxX,maxZ);
+            put(out,x,base+1,z+2,"minecraft:crafting_table",minX,minZ,maxX,maxZ);
+        }
+        String rug=variant==0?"minecraft:light_blue_carpet":variant==1?"minecraft:yellow_carpet":"minecraft:brown_carpet";
+        put(out,x-1,base+1,z+1,rug,minX,minZ,maxX,maxZ);
+        put(out,x,base+1,z+1,rug,minX,minZ,maxX,maxZ);
     }
     private static void beachPath(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
         // Caminhos de areia compactada entre cabanas e costa, sem impor uma orientação marítima fixa.
