@@ -57,7 +57,7 @@ public final class MontainezzStructures {
                 int px = x + nx * side, pz = z + nz * side;
                 Column c = t.sample(px, pz);
                 if (!c.sea && !c.hasWater())
-                    put(out, px, c.surface + 1, pz,
+                    put(out, px, c.surface, pz,
                             Math.floorMod(px + pz, 9) == 0 ? "minecraft:polished_andesite" : "minecraft:stone_bricks",
                             minX, minZ, maxX, maxZ);
             }

@@ -15,7 +15,7 @@ import net.minecraft.text.Text;
  * A miniatura é amostrada uma vez por sessão e os marcadores usam as coordenadas oficiais.
  */
 public final class VerdenMapScreen extends Screen {
-    private static final int MAP_W = 128, MAP_H = 96;
+    private static final int MAP_W = 256, MAP_H = 192;
     private static final int[] MAP_COLORS = new int[MAP_W * MAP_H];
     private static boolean mapReady;
     private final VerdenTerrain terrain;
@@ -102,6 +102,7 @@ public final class VerdenMapScreen extends Screen {
             int x = mapX + px * scale, y = mapY + py * scale;
             context.fill(x, y, x + scale, y + scale, col);
         }
+        drawRivers(context);
         drawMarkers(context, mouseX, mouseY);
         context.fill(listX - 5, mapY - 3, width - 8, height - 12, 0xCC292B28);
         context.drawTextWithShadow(textRenderer, Text.literal("LOCALIDADES"), listX, listY - 15, 0xFFF0D9A0);
@@ -127,6 +128,32 @@ public final class VerdenMapScreen extends Screen {
         context.drawTextWithShadow(textRenderer, Text.literal("Clique numa localidade para consultar. Role a lista para ver todas."),
                 mapX, height - 14, 0xFFB9B5AA);
         super.render(context, mouseX, mouseY, delta);
+    }
+
+    /** Cursos d'água cartografados desenhados por cima do relevo para não sumirem na miniatura. */
+    private void drawRivers(DrawContext context) {
+        for (VerdenTerrain.RiverInfo river : terrain.riverInfos()) {
+            if (river.xs.length < 2) continue;
+            int color = river.pending ? 0xFF8DB7C0 : 0xFFB8E7EF;
+            for (int i = 0; i + 1 < river.xs.length; i++)
+                drawMapLine(context, mapPixelX(river.xs[i]), mapPixelY(river.zs[i]),
+                        mapPixelX(river.xs[i + 1]), mapPixelY(river.zs[i + 1]), color, river.pending ? 1 : 2);
+        }
+    }
+    private int mapPixelX(double x) { return (int)Math.round((terrain.ox+x/terrain.bpp)/terrain.width*MAP_W); }
+    private int mapPixelY(double z) { return (int)Math.round((terrain.oy+z/terrain.bpp)/terrain.height*MAP_H); }
+    private void drawMapLine(DrawContext context,int x0,int y0,int x1,int y1,int color,int thickness) {
+        int dx=Math.abs(x1-x0),sx=x0<x1?1:-1,dy=-Math.abs(y1-y0),sy=y0<y1?1:-1,error=dx+dy;
+        while(true) {
+            if(x0>=0&&x0<MAP_W&&y0>=0&&y0<MAP_H) {
+                int left=mapX+x0*scale-(thickness-1)*scale/2,top=mapY+y0*scale-(thickness-1)*scale/2;
+                context.fill(left,top,left+thickness*scale,top+thickness*scale,color);
+            }
+            if(x0==x1&&y0==y1)break;
+            int twice=2*error;
+            if(twice>=dy){error+=dy;x0+=sx;}
+            if(twice<=dx){error+=dx;y0+=sy;}
+        }
     }
 
     private void drawMarkers(DrawContext context, int mouseX, int mouseY) {

@@ -39,7 +39,7 @@ public final class OkseStructures {
                 Column c = t.sample(x, z);
                 if (c.sea || c.hasWater() || c.beach) continue;
                 String block = Math.floorMod(x + k * 13, 9) == 0 ? "minecraft:mossy_cobblestone" : "minecraft:cobblestone";
-                put(out, x, c.surface + 1, z, block, minX, minZ, maxX, maxZ);
+                put(out, x, c.surface, z, block, minX, minZ, maxX, maxZ);
             }
         }
         for (int k = -2; k <= 2; k++) {
@@ -47,7 +47,7 @@ public final class OkseStructures {
             for (int z = Math.max(minZ, cz - 165); z <= Math.min(maxZ, cz + 165); z++) {
                 Column c = t.sample(x, z);
                 if (c.sea || c.hasWater() || c.beach) continue;
-                put(out, x, c.surface + 1, z, Math.floorMod(z + k * 17, 11) == 0
+                put(out, x, c.surface, z, Math.floorMod(z + k * 17, 11) == 0
                         ? "minecraft:mossy_cobblestone" : "minecraft:cobblestone", minX, minZ, maxX, maxZ);
             }
         }
@@ -198,7 +198,7 @@ public final class OkseStructures {
                 int dx=x-cx,dz=z-cz;
                 if(dx*dx+dz*dz<1050) {
                     String paving=Math.floorMod(x*3+z,11)==0?"minecraft:mossy_cobblestone":"minecraft:cobblestone";
-                    put(out,x,col.surface + 1,z,paving,minX,minZ,maxX,maxZ);
+                    put(out,x,col.surface,z,paving,minX,minZ,maxX,maxZ);
                 }
             }
         // Bancas baixas e abertas, com produtos de viagem e carga.

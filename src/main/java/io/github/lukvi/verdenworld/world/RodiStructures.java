@@ -52,13 +52,13 @@ public final class RodiStructures {
             for(int z=Math.max(minZ,z0);z<=Math.min(maxZ,z1);z++) for(int dx=-5;dx<=5;dx++) {
                 if(Math.abs(k)==1&&Math.abs(dx)<=2) continue;
                 Column c=t.sample(x+dx,z); if(c.sea||c.hasWater()) continue;
-                put(out,x+dx,c.surface+1,z,"minecraft:stone_bricks",minX,minZ,maxX,maxZ);
+                put(out,x+dx,c.surface,z,"minecraft:stone_bricks",minX,minZ,maxX,maxZ);
             }
             int z=cz+k*58;
             for(int xx=Math.max(minX,cx-170);xx<=Math.min(maxX,cx+170);xx++) for(int dz=-5;dz<=5;dz++) {
                 if(Math.abs(k)==1&&Math.abs(dz)<=2) continue;
                 Column c=t.sample(xx,z+dz); if(c.sea||c.hasWater()) continue;
-                put(out,xx,c.surface+1,z+dz,"minecraft:stone_bricks",minX,minZ,maxX,maxZ);
+                put(out,xx,c.surface,z+dz,"minecraft:stone_bricks",minX,minZ,maxX,maxZ);
             }
         }
     }

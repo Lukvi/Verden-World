@@ -74,7 +74,7 @@ public final class JordStructures {
         int h = mix(x, z);
         String block = Math.floorMod(h, 13) == 0 ? "minecraft:mossy_cobblestone"
                 : Math.floorMod(h, 17) == 0 ? "minecraft:stone_bricks" : "minecraft:cobblestone";
-        put(out, x, c.surface + 1, z, block, minX, minZ, maxX, maxZ);
+        put(out, x, c.surface, z, block, minX, minZ, maxX, maxZ);
     }
 
     private static void lamp(VerdenTerrain t, int x, int z, int minX, int minZ,

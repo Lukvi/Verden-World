@@ -109,12 +109,10 @@ public class VerdenChunkGenerator extends ChunkGenerator {
             if (chunk.getBlockState(pos).isAir()) chunk.setBlockState(pos, treeState(id), false);
         });
         io.github.lukvi.verdenworld.core.GroundCover.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), sampledColumns, (x, y, z, id) -> {
-            pos.set(x, y, z);
-            if (chunk.getBlockState(pos).isAir()) chunk.setBlockState(pos, state(id), false);
+            placeStructureBlock(t, chunk, pos, x, y, z, id, false);
         });
         SurfaceDetails.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
-            pos.set(x, y, z);
-            if (chunk.getBlockState(pos).isAir()) chunk.setBlockState(pos, state(id), false);
+            placeStructureBlock(t, chunk, pos, x, y, z, id, false);
         });
         WaterCover.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), sampledColumns, (x, y, z, id) -> {
             pos.set(x, y, z);
@@ -134,85 +132,89 @@ public class VerdenChunkGenerator extends ChunkGenerator {
         });
         // Okse: vilarejo praiano de madeira, jardins floridos e cais, conforme o Prelúdio.
         OkseStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
-            pos.set(x, y, z);
-            if (chunk.getBlockState(pos).isAir()) chunk.setBlockState(pos, state(id), false);
+            placeStructureBlock(t, chunk, pos, x, y, z, id, false);
         });
         // Porto de Jord: cais de carga, quartel austero e pátio naval.
         PortoJordStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
-            pos.set(x, y, z);
-            if (chunk.getBlockState(pos).isAir()) chunk.setBlockState(pos, state(id), false);
+            placeStructureBlock(t, chunk, pos, x, y, z, id, false);
         });
         // Jord: capital sombria, ruas estreitas, forjas e Castelo do Crepúsculo.
         JordStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
-            pos.set(x, y, z);
-            if (chunk.getBlockState(pos).isAir()) chunk.setBlockState(pos, state(id), false);
+            placeStructureBlock(t, chunk, pos, x, y, z, id, false);
         });
         // Verfaeg: pequeno núcleo de pedra escura, campo arenoso e cerca de entrada.
         VerfaegStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
-            pos.set(x, y, z);
-            if (chunk.getBlockState(pos).isAir()) chunk.setBlockState(pos, state(id), false);
+            placeStructureBlock(t, chunk, pos, x, y, z, id, false);
         });
         // Nagdaar: cidade baixa de pedra escura e distrito rico de mansões.
         NagdaarStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
-            pos.set(x, y, z);
-            if (chunk.getBlockState(pos).isAir()) chunk.setBlockState(pos, state(id), false);
+            placeStructureBlock(t, chunk, pos, x, y, z, id, false);
         });
         // Montainezz: cidade de montanha, pequenos templos, tendas, ipês rosas e Casa da Paz.
         MontainezzStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
-            pos.set(x, y, z);
-            if (chunk.getBlockState(pos).isAir()) chunk.setBlockState(pos, state(id), false);
+            placeStructureBlock(t, chunk, pos, x, y, z, id, false);
         });
         // Geerd: povoado frio com casas de pedra, hospedaria e estrebaria.
         GeerdStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
-            pos.set(x, y, z);
-            if (chunk.getBlockState(pos).isAir()) chunk.setBlockState(pos, state(id), false);
+            placeStructureBlock(t, chunk, pos, x, y, z, id, false);
         });
         // Veroogh: capital setentrional de mármore claro, portões de bronze e luzes púrpuras.
         VerooghStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
-            pos.set(x, y, z);
-            if (chunk.getBlockState(pos).isAir()) chunk.setBlockState(pos, state(id), false);
+            placeStructureBlock(t, chunk, pos, x, y, z, id, false);
         });
         // Hyjnottir: vila de pedra desgastada e pequeno mercado improvisado, conforme o Prelúdio.
         HyjnottirStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
-            pos.set(x, y, z);
-            if (chunk.getBlockState(pos).isAir()) chunk.setBlockState(pos, state(id), false);
+            placeStructureBlock(t, chunk, pos, x, y, z, id, false);
         });
         // Hjam: casas, lojas e poço comunitário conforme a descrição do vilarejo.
         HjamStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
-            pos.set(x, y, z);
-            if (chunk.getBlockState(pos).isAir()) chunk.setBlockState(pos, state(id), false);
+            placeStructureBlock(t, chunk, pos, x, y, z, id, false);
         });
         // Hejury: pequeno vilarejo rural com casas, chaminés e carroças.
         HejuryStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
-            pos.set(x, y, z);
-            if (chunk.getBlockState(pos).isAir()) chunk.setBlockState(pos, state(id), false);
+            placeStructureBlock(t, chunk, pos, x, y, z, id, false);
         });
         // Rodi: canais estreitos, fachadas coloridas, pontes e pequenas gôndolas conforme o livro.
         RodiStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
-            pos.set(x, y, z);
-            if (chunk.getBlockState(pos).isAir() || "minecraft:water".equals(id))
-                chunk.setBlockState(pos, state(id), false);
+            placeStructureBlock(t, chunk, pos, x, y, z, id, true);
         });
         // Villaes: pequeno povoado costeiro, cabanas de madeira, cais e taverna precária.
         VillaesStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
-            pos.set(x, y, z);
-            if (chunk.getBlockState(pos).isAir()) chunk.setBlockState(pos, state(id), false);
+            placeStructureBlock(t, chunk, pos, x, y, z, id, false);
         });
         // Quadros funcionais são colocados depois da arquitetura para não serem sobrescritos por casas/canais.
         NoticeBoardStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
-            pos.set(x, y, z);
-            if (chunk.getBlockState(pos).isAir()) chunk.setBlockState(pos, state(id), false);
+            placeStructureBlock(t, chunk, pos, x, y, z, id, false);
         });
         // Detalhes de ambientação dos assentamentos: vegetação baixa, canteiros e pequenos elementos naturais.
         // São adaptações visuais genéricas e nunca substituem blocos já ocupados pela arquitetura.
         io.github.lukvi.verdenworld.core.SettlementDressing.render(t, cp.getStartX(), cp.getStartZ(),
                 cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
-                    pos.set(x, y, z);
-                    if (chunk.getBlockState(pos).isAir()) chunk.setBlockState(pos, state(id), false);
+                    placeStructureBlock(t, chunk, pos, x, y, z, id, false);
                 });
         if (markers) placeMarkers(t, chunk, cp, new Column(), pos);
         Heightmap.populateHeightmaps(chunk, java.util.EnumSet.of(Heightmap.Type.OCEAN_FLOOR_WG, Heightmap.Type.WORLD_SURFACE_WG));
         return CompletableFuture.completedFuture(chunk);
+    }
+
+    /** Pavimentação substitui o bloco superior do terreno para que ruas e calçadas fiquem niveladas. */
+    private void placeStructureBlock(VerdenTerrain terrain, Chunk chunk, BlockPos.Mutable pos,
+                                     int x, int y, int z, String id, boolean allowWater) {
+        pos.set(x,y,z);
+        BlockState existing=chunk.getBlockState(pos);
+        if(existing.isAir()||(allowWater&&"minecraft:water".equals(id))){chunk.setBlockState(pos,state(id),false);return;}
+        if(isRoadSurface(id)&&y==terrain.surfaceY(x,z)&&existing.getFluidState().isEmpty())
+            chunk.setBlockState(pos,state(id),false);
+    }
+    private static boolean isRoadSurface(String id) {
+        return switch(id) {
+            case "minecraft:dirt_path","minecraft:coarse_dirt","minecraft:gravel","minecraft:cobblestone",
+                 "minecraft:mossy_cobblestone","minecraft:mossy_stone_bricks","minecraft:stone_bricks",
+                 "minecraft:polished_andesite","minecraft:polished_diorite","minecraft:smooth_quartz",
+                 "minecraft:sandstone","minecraft:cut_sandstone","minecraft:polished_blackstone",
+                 "minecraft:deepslate_bricks","minecraft:sand" -> true;
+            default -> false;
+        };
     }
 
     /** Marcadores de depuração: um obelisco temporário em cada localidade. Ative com -Dverden.markers=true. */

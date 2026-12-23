@@ -153,7 +153,7 @@ public final class VerooghStructures {
                 int pz = z + nz * side;
                 Column c = t.sample(px, pz);
                 if (!c.sea && !c.hasWater())
-                    put(out, px, c.surface + 1, pz,
+                    put(out, px, c.surface, pz,
                             Math.floorMod(px + pz, 13) == 0 ? "minecraft:polished_diorite" : "minecraft:smooth_quartz",
                             minX, minZ, maxX, maxZ);
             }
