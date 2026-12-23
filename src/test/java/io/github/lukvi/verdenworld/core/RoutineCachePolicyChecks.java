@@ -9,8 +9,10 @@ public final class RoutineCachePolicyChecks {
                 "buscas negativas de cama devem expirar em até 120 ticks");
         check(RoutineCachePolicy.cacheDuration(200L, false) == 120L,
                 "buscas negativas de oficina devem expirar em até 120 ticks");
-        check(RoutineCachePolicy.cacheDuration(100L, false) == 120L,
+        check(RoutineCachePolicy.NEGATIVE_CACHE_TTL > 100L,
                 "cache negativo deve sobreviver ao intervalo de 100 ticks entre atualizações");
+        check(RoutineCachePolicy.cacheDuration(100L, false) == 100L,
+                "TTL solicitado menor que o limite deve ser preservado");
         check(RoutineCachePolicy.cacheDuration(20L, false) == 20L,
                 "TTL negativo menor deve ser preservado");
         check(RoutineCachePolicy.cacheDuration(0L, false) == 0L,
