@@ -365,6 +365,11 @@ public final class PlayerProgressState extends PersistentState {
                 .hasDiscovered(locationId);
     }
 
+    /** IDs das localidades descobertas, em ordem estável, para sincronizar o atlas. */
+    public String[] discoveredLocationIds(UUID playerId) {
+        return discoveredLocations.getOrDefault(playerId, LocationDiscoveryProgress.empty()).toArray();
+    }
+
     public long firstLocationDiscoveryDay(UUID playerId, String locationId) {
         return discoveredLocations.getOrDefault(playerId, LocationDiscoveryProgress.empty())
                 .firstDiscoveredDay(locationId);
