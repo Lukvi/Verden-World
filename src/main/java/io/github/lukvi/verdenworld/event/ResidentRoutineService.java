@@ -89,7 +89,9 @@ public final class ResidentRoutineService {
      */
     private static BlockPos cachedApproach(Map<UUID, CachedApproach> cache,
                                            VerdenResidentEntity resident, ServerWorld world,
-                                           String key, long ttl, java.util.function.Supplier<BlockPos> search) {
+                                           String key, long ttl,
+                                           java.util.function.Predicate<BlockPos> sourceStillValid,
+                                           java.util.function.Supplier<BlockPos> search) {
         long now = world.getTime();
         String dimension = world.getRegistryKey().getValue().toString();
         CachedApproach cached = cache.get(resident.getUuid());
@@ -97,12 +99,18 @@ public final class ResidentRoutineService {
                 && io.github.lukvi.verdenworld.core.DimensionCachePolicy.matches(cached.dimension(), dimension)
                 && cached.key().equals(key) && now < cached.expiresAt()) {
             if (cached.position() == null) return null;
-            // Mantém a altura original: camas e oficinas podem estar dentro de edifícios.
-            // Usar o heightmap aqui deslocaria o destino em cache para o telhado.
-            BlockPos validated = findWalkablePositionAtY(world,
-                    cached.position().getX(), cached.position().getY(), cached.position().getZ());
-            if (validated != null) return validated;
-            cache.remove(resident.getUuid());
+            // O ponto de aproximação pode continuar caminhável mesmo depois
+            // de a cama/oficina ser removida. Valide também a estrutura de origem.
+            if (!sourceStillValid.test(cached.position())) {
+                cache.remove(resident.getUuid());
+            } else {
+                // Mantém a altura original: camas e oficinas podem estar dentro de edifícios.
+                // Usar o heightmap aqui deslocaria o destino em cache para o telhado.
+                BlockPos validated = findWalkablePositionAtY(world,
+                        cached.position().getX(), cached.position().getY(), cached.position().getZ());
+                if (validated != null) return validated;
+                cache.remove(resident.getUuid());
+            }
         } else if (cached != null) {
             cache.remove(resident.getUuid());
         }
@@ -504,7 +512,19 @@ public final class ResidentRoutineService {
         if (anchor == null) return null;
         String cacheKey = anchor.getX() + ":" + anchor.getY() + ":" + anchor.getZ();
         return cachedApproach(BED_APPROACH_CACHE, resident, world, cacheKey, BED_CACHE_TTL,
+                approach -> hasAdjacentBed(world, approach),
                 () -> scanNearestBedApproach(world, resident, anchor));
+    }
+
+    private static boolean hasAdjacentBed(ServerWorld world, BlockPos approach) {
+        int[][] sides = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+        for (int[] side : sides) {
+            int x = approach.getX() + side[0];
+            int z = approach.getZ() + side[1];
+            if (!world.getChunkManager().isChunkLoaded(x >> 4, z >> 4)) continue;
+            if (world.getBlockState(new BlockPos(x, approach.getY(), z)).isIn(BlockTags.BEDS)) return true;
+        }
+        return false;
     }
 
     private static BlockPos scanNearestBedApproach(ServerWorld world, VerdenResidentEntity resident,
@@ -539,7 +559,19 @@ public final class ResidentRoutineService {
         if (!"amalia".equals(profile) && !"tomas".equals(profile) && !"ivo".equals(profile)) return null;
         String cacheKey = profile + ":" + targetX + ":" + targetY + ":" + targetZ;
         return cachedApproach(WORK_APPROACH_CACHE, resident, world, cacheKey, WORK_CACHE_TTL,
+                approach -> hasAdjacentWorkstation(world, profile, approach),
                 () -> scanNearestWorkstationApproach(world, resident, profile, targetX, targetY, targetZ));
+    }
+
+    private static boolean hasAdjacentWorkstation(ServerWorld world, String profile, BlockPos approach) {
+        int[][] sides = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+        for (int[] side : sides) {
+            int x = approach.getX() + side[0];
+            int z = approach.getZ() + side[1];
+            if (!world.getChunkManager().isChunkLoaded(x >> 4, z >> 4)) continue;
+            if (isWorkstationFor(profile, world.getBlockState(new BlockPos(x, approach.getY(), z)))) return true;
+        }
+        return false;
     }
 
     private static BlockPos scanNearestWorkstationApproach(ServerWorld world, VerdenResidentEntity resident,
