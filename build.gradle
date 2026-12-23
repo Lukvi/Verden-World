@@ -281,6 +281,45 @@ processResources {
                 case 'lumina_record':
                     rect(g, color(78, 83, 104), 9, 6, 14, 20); rect(g, color(173, 166, 133), 11, 8, 10, 16); rect(g, color(238, 223, 161), 14, 10, 5, 12); rect(g, color(255, 249, 208), 15, 12, 3, 8); break
             }
+
+            // Third authored art batch: distinct heraldic marks and material identities.
+            switch (key) {
+                case 'shortsword':
+                    rect(g, color(184, 194, 203), 14, 5, 4, 17); rect(g, color(231, 237, 239), 15, 7, 2, 12); rect(g, color(130, 82, 48), 12, 21, 8, 3); rect(g, gold, 14, 24, 4, 2); break
+                case 'mace':
+                    rect(g, color(130, 139, 145), 13, 8, 6, 17); rect(g, color(177, 185, 188), 8, 5, 16, 8); rect(g, color(210, 190, 129), 11, 7, 10, 3); break
+                case 'battleaxe':
+                    rect(g, color(115, 126, 132), 13, 8, 6, 18); rect(g, color(181, 190, 192), 5, 5, 9, 12); rect(g, color(181, 190, 192), 18, 5, 9, 12); rect(g, gold, 14, 12, 4, 4); break
+                case 'hand_axe':
+                    rect(g, color(117, 77, 49), 14, 10, 4, 17); rect(g, color(177, 185, 184), 8, 6, 9, 9); rect(g, color(220, 226, 217), 9, 7, 5, 2); break
+                case 'halberd':
+                    rect(g, color(118, 83, 52), 14, 4, 4, 25); rect(g, color(178, 188, 193), 10, 3, 12, 8); rect(g, color(204, 211, 215), 18, 8, 7, 11); rect(g, gold, 13, 13, 6, 2); break
+                case 'pike':
+                    rect(g, color(133, 93, 57), 14, 6, 4, 24); rect(g, color(196, 204, 207), 13, 2, 6, 8); rect(g, color(231, 235, 232), 15, 3, 2, 5); break
+                case 'rapier':
+                    rect(g, color(195, 207, 215), 15, 3, 2, 22); rect(g, color(225, 232, 235), 14, 5, 1, 16); rect(g, gold, 10, 21, 12, 2); rect(g, color(117, 75, 51), 14, 24, 4, 4); break
+                case 'sabre':
+                    rect(g, color(189, 201, 209), 15, 4, 3, 18); rect(g, color(226, 231, 226), 17, 6, 2, 12); rect(g, gold, 11, 21, 10, 2); rect(g, color(108, 61, 44), 14, 24, 4, 4); break
+                case 'flail':
+                    rect(g, color(111, 78, 51), 14, 13, 4, 14); rect(g, color(184, 191, 192), 13, 5, 6, 7); rect(g, color(151, 160, 166), 9, 3, 4, 4); rect(g, color(151, 160, 166), 19, 3, 4, 4); rect(g, gold, 14, 10, 4, 2); break
+                case 'guard_spear':
+                    rect(g, color(104, 75, 52), 14, 5, 4, 25); rect(g, color(159, 171, 176), 11, 2, 10, 7); rect(g, color(196, 204, 204), 14, 3, 4, 5); rect(g, color(160, 47, 42), 13, 24, 6, 3); break
+                case 'rune_staff':
+                    rect(g, color(93, 65, 48), 14, 9, 4, 21); rect(g, color(116, 88, 169), 10, 3, 12, 9); rect(g, color(193, 171, 238), 13, 5, 6, 5); rect(g, color(231, 218, 255), 15, 6, 2, 3); break
+                case 'traveler_tunic':
+                    rect(g, color(83, 105, 91), 8, 7, 16, 17); rect(g, color(143, 157, 130), 11, 9, 10, 12); rect(g, color(111, 73, 47), 14, 8, 4, 15); rect(g, gold, 15, 13, 2, 4); break
+                case 'traveler_trousers':
+                    rect(g, color(92, 94, 83), 9, 7, 14, 19); rect(g, color(131, 125, 103), 11, 9, 4, 14); rect(g, color(131, 125, 103), 17, 9, 4, 14); rect(g, color(76, 58, 43), 14, 8, 4, 3); break
+                case 'traveler_boots':
+                    rect(g, color(91, 57, 39), 8, 8, 7, 17); rect(g, color(91, 57, 39), 17, 8, 7, 17); rect(g, color(155, 105, 65), 9, 18, 6, 3); rect(g, color(155, 105, 65), 18, 18, 6, 3); rect(g, gold, 10, 24, 4, 2); rect(g, gold, 19, 24, 4, 2); break
+                case 'guard_coif':
+                    rect(g, color(104, 115, 122), 8, 8, 16, 14); rect(g, color(170, 181, 184), 10, 9, 12, 4); rect(g, color(54, 63, 70), 11, 16, 10, 3); rect(g, gold, 14, 6, 4, 3); break
+                case 'guard_hauberk':
+                    rect(g, color(88, 101, 111), 7, 7, 18, 18); rect(g, color(163, 173, 174), 9, 9, 14, 13); rect(g, color(61, 75, 83), 13, 10, 6, 13); rect(g, gold, 14, 14, 4, 4); break
+                case 'knight_cuirass':
+                    rect(g, color(112, 126, 139), 7, 6, 18, 19); rect(g, color(195, 204, 209), 10, 8, 12, 13); rect(g, color(44, 58, 70), 13, 9, 6, 12); rect(g, gold, 14, 12, 4, 5); rect(g, color(151, 45, 42), 13, 22, 6, 3); break
+            }
+
             g.dispose()
             javax.imageio.ImageIO.write(image, 'png', new File(textures, id + '.png'))
 
@@ -365,6 +404,28 @@ processResources {
                 case 'page_elemental_magic': cube(elements,[10,8,4],[14,12,12],0); break
                 case 'lumina_record': cube(elements,[4,5,4],[12,9,12],0); cube(elements,[6,10,3],[10,12,13],0); break
             }
+
+            // Matching raised geometry for the third illustrated equipment batch.
+            switch (key) {
+                case 'shortsword': cube(elements,[14,8,5],[18,11,7],0); cube(elements,[14,2,6],[18,4,8],0); break
+                case 'mace': cube(elements,[5,22,5],[11,29,11],0); cube(elements,[4,24,4],[12,27,12],0); break
+                case 'battleaxe': cube(elements,[2,21,5],[8,29,11],0); cube(elements,[10,21,5],[16,29,11],0); break
+                case 'hand_axe': cube(elements,[3,22,5],[8,29,11],0); break
+                case 'halberd': cube(elements,[4,25,5],[12,30,11],0); cube(elements,[12,23,5],[15,28,11],0); break
+                case 'pike': cube(elements,[6,28,6],[10,32,10],0); break
+                case 'rapier': cube(elements,[4,18,5],[12,20,11],0); cube(elements,[7,3,6],[9,5,10],0); break
+                case 'sabre': cube(elements,[4,18,5],[12,20,11],0); break
+                case 'flail': cube(elements,[5,25,5],[11,30,11],0); break
+                case 'guard_spear': cube(elements,[5,26,5],[11,30,11],0); break
+                case 'rune_staff': cube(elements,[4,23,4],[12,30,12],0); cube(elements,[6,26,3],[10,29,13],0); break
+                case 'traveler_tunic': cube(elements,[5,8,5],[11,11,11],0); break
+                case 'traveler_trousers': cube(elements,[5,7,5],[8,13,11],0); cube(elements,[8,7,5],[11,13,11],0); break
+                case 'traveler_boots': cube(elements,[4,4,5],[8,8,11],0); cube(elements,[8,4,5],[12,8,11],0); break
+                case 'guard_coif': cube(elements,[5,16,5],[11,19,11],0); break
+                case 'guard_hauberk': cube(elements,[4,8,5],[12,12,11],0); break
+                case 'knight_cuirass': cube(elements,[4,8,5],[12,12,11],0); cube(elements,[6,12,4],[10,14,12],0); break
+            }
+
             def json = [
                 textures:[layer0:'verden_world:item/'+id],
                 elements:elements,
