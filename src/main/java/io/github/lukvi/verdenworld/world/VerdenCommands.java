@@ -149,6 +149,7 @@ public final class VerdenCommands {
             }
         }
         data.append(';');
+        String[] journey = saved.recentlyDiscoveredLocations(player.getUuid(), 8);
         boolean firstJourneyEntry = true;
         for (String locationId : journey) {
             Location discovered = terrain.byId.get(locationId);
