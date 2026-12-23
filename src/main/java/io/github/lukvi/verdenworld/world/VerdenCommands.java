@@ -137,24 +137,6 @@ public final class VerdenCommands {
                 saved, player.getUuid(), nearest.region, date.dayOfWorld()));
         data.append(';').append(regionalReputation);
         data.append(';').append(saved.discoveredLocationCount(player.getUuid()));
-        var characterSheet = saved.characterSheet(player.getUuid());
-        String raceName = characterSheet.getString("race");
-        String className = characterSheet.getString("class");
-        String subclassName = characterSheet.getString("subclass");
-        var professionalSkills = characterSheet.getCompound("professional_skills");
-        int skillCount = Math.min(3, Math.max(0, professionalSkills.getInt("skill_count")));
-        StringBuilder skillSummary = new StringBuilder();
-        for (int i = 0; i < skillCount; i++) {
-            if (i > 0) skillSummary.append(" · ");
-            skillSummary.append(professionalSkills.getString("skill_" + i));
-        }
-        int baseHealth = VerdenWorldMod.rpgCanon()
-                .calculateHealth(raceName, className, 1, 0).orElse(-1);
-        data.append(';').append(raceName.replace(';', ' '))
-                .append(';').append(className.replace(';', ' '))
-                .append(';').append(subclassName.replace(';', ' '))
-                .append(';').append(skillSummary.toString().replace(';', ' '))
-                .append(';').append(baseHealth);
         String[] recentDiscoveries = saved.recentlyDiscoveredLocations(player.getUuid(), 1);
         data.append(';');
         if (recentDiscoveries.length > 0) {
@@ -186,6 +168,25 @@ public final class VerdenCommands {
             data.append(location.id);
             firstKnownLocation = false;
         }
+        data.append(';');
+        var characterSheet = saved.characterSheet(player.getUuid());
+        String raceName = characterSheet.getString("race");
+        String className = characterSheet.getString("class");
+        String subclassName = characterSheet.getString("subclass");
+        var professionalSkills = characterSheet.getCompound("professional_skills");
+        int skillCount = Math.min(3, Math.max(0, professionalSkills.getInt("skill_count")));
+        StringBuilder skillSummary = new StringBuilder();
+        for (int i = 0; i < skillCount; i++) {
+            if (i > 0) skillSummary.append(" · ");
+            skillSummary.append(professionalSkills.getString("skill_" + i));
+        }
+        int baseHealth = VerdenWorldMod.rpgCanon()
+                .calculateHealth(raceName, className, 1, 0).orElse(-1);
+        data.append(';').append(raceName.replace(';', ' '))
+                .append(';').append(className.replace(';', ' '))
+                .append(';').append(subclassName.replace(';', ' '))
+                .append(';').append(skillSummary.toString().replace(';', ' '))
+                .append(';').append(baseHealth);
         ServerPlayNetworking.send(player, new VerdenPanelPayload(data.toString(),
                 Math.max(0, Math.min(7, initialTab))));
     }
