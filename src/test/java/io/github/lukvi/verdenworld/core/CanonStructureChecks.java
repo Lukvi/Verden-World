@@ -134,12 +134,12 @@ public final class CanonStructureChecks {
                 "O pátio logístico do Porto de Jord deve usar caixotes decorativos");
 
         Map<String, Integer> noticeBoards = new HashMap<>();
-        boolean[] boardOnGround = {false};
+        boolean[] boardOnGround = {true};
         NoticeBoardStructures.render(terrain, -300000, -250000, 300000, 250000,
                 (x, y, z, block) -> {
                     noticeBoards.merge(block, 1, Integer::sum);
                     if ("verden_world:notice_board".equals(block))
-                        boardOnGround[0] |= y == terrain.sample(x, z).surface + 1;
+                        boardOnGround[0] &= y == terrain.sample(x, z).surface + 1;
                 });
         check(noticeBoards.getOrDefault("verden_world:notice_board", 0) >= 15,
                 "Quadros comunitários devem alcançar pelo menos quinze localidades");
