@@ -143,3 +143,5 @@ Este registro contabiliza entregas funcionais, recursos, integrações e verific
 
 115. A maioria dos moradores comuns permanece desarmada; viajantes e uma minoria podem portar equipamento, sem transformar a população inteira em combatentes.
 116. A licantropia só registra infecção em jogadores e aldeões elegíveis; animais e outros mobs sem transformação implementada não ocupam o estado persistente.
+117. A patrulha de Nagdaar detecta criaturas hostis próximas, interrompe temporariamente a ronda e alerta jogadores próximos com sinal sonoro/visual e mensagem localizada.
+118. Alertas da patrulha usam recarga por mundo para evitar repetição e sobreposição de avisos.
