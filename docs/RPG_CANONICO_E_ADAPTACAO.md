@@ -59,9 +59,13 @@ A aba **RPG** do painel central abre o códice de classes: percorre as 17 classe
 
 A criação/edição da ficha e a consulta do códice são fluxos distintos: consultar o Tomo não concede habilidades, não define uma classe automaticamente e não altera os limites originais.
 
+### Vida efetiva do personagem
+
+A fórmula canônica de HP já é aplicada ao atributo de vida máxima do jogador no servidor quando a ficha é salva, ao entrar no mundo e após renascer. A adaptação atual usa nível 1 e bônus de equipamento zero, preserva a proporção de vida atual quando o máximo muda e limita valores ao intervalo aceito pelo atributo do Minecraft. Raças sem CVR definido, como Nørder, permanecem no valor-base padrão do Minecraft; nenhum coeficiente é inventado. Progressão de nível e bônus de equipamento ainda não estão conectados a essa fórmula.
+
 ## Próximas implementações
 
-1. Integrar atributos, nível e equipamento à vida efetiva do personagem, preservando a exceção de raças sem CVR definido.
+1. Integrar progressão de nível e bônus de equipamento à vida efetiva, respeitando os dados canônicos e as exceções de raça.
 2. Implementar combate com dados e defesa/condições, sem substituir o sistema por dano genérico de Minecraft.
 3. Implementar habilidades mágicas e marciais a partir das descrições exatas do Tomo e do grimório, preservando usos por dia, duração, alcance e dados.
 4. Integrar missões, recompensas e progressão às atividades do mundo, sem impor uma campanha linear.
