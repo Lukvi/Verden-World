@@ -9,6 +9,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.block.Blocks;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
@@ -21,7 +22,6 @@ import net.minecraft.world.Heightmap;
  * não cria espécies ou distribuições como afirmações de cânone.
  */
 public final class WildlifePopulationService {
-    private static final int PLAYER_RADIUS = 112;
     private static final int WILDLIFE_RADIUS = 144;
     private static final int MAX_WILDLIFE_NEAR_PLAYER = 8;
     private static final int SPAWN_INTERVAL_TICKS = 600;
@@ -80,7 +80,7 @@ public final class WildlifePopulationService {
             int y = world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z);
             BlockPos feet = new BlockPos(x, y, z);
             BlockPos floor = feet.down();
-            if (!world.getBlockState(floor).isSolidBlock(world, floor)) continue;
+            if (!isSafeAnimalFloor(world, floor)) continue;
             if (!world.getFluidState(feet).isEmpty()) continue;
 
             MobEntity animal = species.create(world);
@@ -126,7 +126,7 @@ public final class WildlifePopulationService {
             int y = world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z);
             BlockPos feet = new BlockPos(x, y, z);
             BlockPos floor = feet.down();
-            if (!world.getBlockState(floor).isSolidBlock(world, floor)
+            if (!isSafeAnimalFloor(world, floor)
                     || !world.getFluidState(feet).isEmpty()) continue;
 
             MobEntity companion = species.create(world);
@@ -140,6 +140,17 @@ public final class WildlifePopulationService {
             }
             return;
         }
+    }
+
+
+    /** Evita criar animais sobre superfícies que causam dano ou queimadura. */
+    private static boolean isSafeAnimalFloor(ServerWorld world, BlockPos floor) {
+        var state = world.getBlockState(floor);
+        if (!state.isSolidBlock(world, floor)) return false;
+        return !state.isOf(Blocks.CACTUS) && !state.isOf(Blocks.MAGMA_BLOCK)
+                && !state.isOf(Blocks.CAMPFIRE) && !state.isOf(Blocks.SOUL_CAMPFIRE)
+                && !state.isOf(Blocks.FIRE) && !state.isOf(Blocks.SOUL_FIRE)
+                && !state.isOf(Blocks.WITHER_ROSE);
     }
 
     private static boolean supportsSpecies(String biome, EntityType<? extends MobEntity> species) {
