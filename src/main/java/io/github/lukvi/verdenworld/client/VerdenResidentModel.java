@@ -1,0 +1,98 @@
+package io.github.lukvi.verdenworld.client;
+
+import io.github.lukvi.verdenworld.entity.ResidentProfile;
+import io.github.lukvi.verdenworld.entity.VerdenResidentEntity;
+import net.minecraft.client.model.ModelData;
+import net.minecraft.client.model.ModelPart;
+import net.minecraft.client.model.ModelPartBuilder;
+import net.minecraft.client.model.ModelPartData;
+import net.minecraft.client.model.ModelTransform;
+import net.minecraft.client.model.TexturedModelData;
+import net.minecraft.client.render.VertexConsumer;
+import net.minecraft.client.render.entity.model.EntityModel;
+import net.minecraft.client.render.entity.model.EntityModelLayer;
+import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.util.Identifier;
+import net.minecraft.util.math.MathHelper;
+
+/**
+ * Modelo humanoide cúbico próprio dos habitantes de Verden.
+ * Usa ModelPart como base técnica, mas não instancia PlayerEntityModel nem camadas vanilla.
+ */
+public final class VerdenResidentModel extends EntityModel<VerdenResidentEntity> {
+    public static final EntityModelLayer LAYER =
+            new EntityModelLayer(Identifier.of("verden_world", "resident"), "main");
+
+    private final ModelPart root;
+    private final ModelPart head;
+    private final ModelPart body;
+    private final ModelPart rightArm;
+    private final ModelPart leftArm;
+    private final ModelPart rightLeg;
+    private final ModelPart leftLeg;
+
+    public VerdenResidentModel(ModelPart root) {
+        this.root = root;
+        this.head = root.getChild("head");
+        this.body = root.getChild("body");
+        this.rightArm = root.getChild("right_arm");
+        this.leftArm = root.getChild("left_arm");
+        this.rightLeg = root.getChild("right_leg");
+        this.leftLeg = root.getChild("left_leg");
+    }
+
+    public static TexturedModelData getTexturedModelData() {
+        ModelData data = new ModelData();
+        ModelPartData root = data.getRoot();
+
+        // Cabeça cúbica ligeiramente maior em relação ao tronco para a leitura estilizada.
+        root.addChild("head", ModelPartBuilder.create().uv(0, 0)
+                        .cuboid(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F),
+                ModelTransform.pivot(0.0F, 0.0F, 0.0F));
+        root.addChild("body", ModelPartBuilder.create().uv(16, 16)
+                        .cuboid(-4.0F, 0.0F, -2.0F, 8.0F, 12.0F, 4.0F),
+                ModelTransform.pivot(0.0F, 0.0F, 0.0F));
+        root.addChild("right_arm", ModelPartBuilder.create().uv(40, 16)
+                        .cuboid(-2.0F, -2.0F, -2.0F, 4.0F, 12.0F, 4.0F),
+                ModelTransform.pivot(-5.0F, 2.0F, 0.0F));
+        root.addChild("left_arm", ModelPartBuilder.create().uv(32, 48)
+                        .cuboid(-2.0F, -2.0F, -2.0F, 4.0F, 12.0F, 4.0F),
+                ModelTransform.pivot(5.0F, 2.0F, 0.0F));
+        root.addChild("right_leg", ModelPartBuilder.create().uv(0, 16)
+                        .cuboid(-2.0F, 0.0F, -2.0F, 4.0F, 12.0F, 4.0F),
+                ModelTransform.pivot(-1.9F, 12.0F, 0.0F));
+        root.addChild("left_leg", ModelPartBuilder.create().uv(16, 48)
+                        .cuboid(-2.0F, 0.0F, -2.0F, 4.0F, 12.0F, 4.0F),
+                ModelTransform.pivot(1.9F, 12.0F, 0.0F));
+        return TexturedModelData.of(data, 64, 64);
+    }
+
+    @Override
+    public void setAngles(VerdenResidentEntity entity, float limbAngle, float limbDistance,
+                          float animationProgress, float headYaw, float headPitch) {
+        head.yaw = headYaw * 0.017453292F;
+        head.pitch = headPitch * 0.017453292F;
+        head.roll = MathHelper.sin(animationProgress * 0.035F) * 0.018F;
+        body.yaw = MathHelper.sin(animationProgress * 0.025F) * 0.012F;
+
+        float walk = Math.min(1.0F, limbDistance);
+        rightArm.pitch = MathHelper.cos(limbAngle * 0.6662F + (float) Math.PI)
+                * 2.0F * walk * 0.5F;
+        leftArm.pitch = MathHelper.cos(limbAngle * 0.6662F)
+                * 2.0F * walk * 0.5F;
+        rightLeg.pitch = MathHelper.cos(limbAngle * 0.6662F)
+                * 1.4F * walk;
+        leftLeg.pitch = MathHelper.cos(limbAngle * 0.6662F + (float) Math.PI)
+                * 1.4F * walk;
+
+        // O gesto de atendimento é discreto e exclusivo do perfil de comerciante.
+        if (ResidentProfile.MARKET_VENDOR.id().equals(entity.getProfileId())) {
+            rightArm.pitch += MathHelper.sin(animationProgress * 0.075F) * 0.12F;
+        }
+    }
+
+    @Override
+    public void render(MatrixStack matrices, VertexConsumer vertices, int light, int overlay, int color) {
+        root.render(matrices, vertices, light, overlay, color);
+    }
+}
