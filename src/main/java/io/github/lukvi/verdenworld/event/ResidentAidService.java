@@ -43,22 +43,28 @@ public final class ResidentAidService {
         float missingHealth = resident.getMaxHealth() - resident.getHealth();
         if (missingHealth < MINIMUM_MISSING_HEALTH) return false;
 
-        resident.heal(healing);
+        // Um vínculo duradouro torna o cuidado mais eficaz, sem substituir o alimento
+        // nem criar cura gratuita. Os bônus são limitados e calculados no servidor.
+        PlayerProgressState progress = PlayerProgressState.get(player.getServerWorld());
+        PlayerProgressState.VillagerBond previous =
+                progress.villagerBond(player.getUuid(), resident.getUuid());
+        int affinity = previous == null ? 0 : previous.affinity();
+        float healingBonus = io.github.lukvi.verdenworld.core.ResidentAidPolicy.healingBonus(affinity);
+        resident.heal(healing + healingBonus);
         if (!player.getAbilities().creativeMode) offered.decrement(1);
 
         // Ajudar também é uma interação social: fortalece o vínculo uma vez por dia
         // e concede XP social sem permitir farm repetido alimentando o mesmo NPC.
-        PlayerProgressState progress = PlayerProgressState.get(player.getServerWorld());
         long day = VerdenCalendar.atWorldTicks(player.getServerWorld().getTime()).dayOfWorld();
-        PlayerProgressState.VillagerBond previous =
-                progress.villagerBond(player.getUuid(), resident.getUuid());
         boolean dailySocialReward = previous == null || day > previous.lastInteractionDay();
         progress.interactWithVillager(player.getUuid(), resident.getUuid(),
                 resident.getResidentProfile().displayName(), day);
         if (dailySocialReward) progress.earn(player.getUuid(), PlayerProgress.Skill.SOCIAL, 2);
 
-        player.sendMessage(Text.literal(resident.getResidentProfile().displayName()
-                + ": Obrigado por compartilhar sua comida. Isso ajudou bastante.")
+        String thanks = healingBonus > 0.0F
+                ? ": Obrigado por compartilhar sua comida. Nossa amizade torna esses gestos ainda mais especiais."
+                : ": Obrigado por compartilhar sua comida. Isso ajudou bastante.";
+        player.sendMessage(Text.literal(resident.getResidentProfile().displayName() + thanks)
                 .formatted(Formatting.GREEN), false);
         return true;
     }
