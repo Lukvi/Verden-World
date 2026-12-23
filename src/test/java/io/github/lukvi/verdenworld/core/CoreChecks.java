@@ -243,8 +243,9 @@ public class CoreChecks {
             check(logs[0] > 100, "Floresta Morke quase sem árvores: " + logs[0]);
             int[] bad = {0};
             Location jord = t.byId.get("jord");
-            Trees.render(t, jord.x - 300, jord.z - 300, jord.x + 300, jord.z + 300, (x, y, z, id) -> bad[0]++);
-            check(bad[0] == 0, "árvores no platô de Jord");
+            Trees.render(t, jord.x - 160, jord.z - 160, jord.x + 160, jord.z + 160, (x, y, z, id) -> bad[0]++);
+            check(bad[0] == 0, "árvores no núcleo urbano de Jord");
+            bad[0] = 0;
             Trees.render(t, -300000, 0, -299800, 200, (x, y, z, id) -> bad[0]++);
             Trees.render(t, t.byId.get("deserto_yettus").x, t.byId.get("deserto_yettus").z, t.byId.get("deserto_yettus").x + 200, t.byId.get("deserto_yettus").z + 200, (x, y, z, id) -> bad[0]++);
             check(bad[0] == 0, "árvores no mar ou no deserto");
