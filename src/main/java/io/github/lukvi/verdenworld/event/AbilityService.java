@@ -72,7 +72,7 @@ public final class AbilityService {
         String learned = state.learnedAbilities(player.getUuid()).stream().sorted()
                 .collect(java.util.stream.Collectors.joining(","));
         String equipped = String.join(",", state.equippedAbilities(player.getUuid()));
-        ServerPlayNetworking.send(player, new VerdenAbilityStatePayload(learned + "\\n" + equipped));
+        ServerPlayNetworking.send(player, new VerdenAbilityStatePayload(learned + "\n" + equipped));
     }
 
     private static void learn(ServerPlayerEntity player, PlayerProgressState state, String abilityId) {
