@@ -20,7 +20,7 @@ import java.util.List;
 /** Primeiros pedidos permanentes da comunidade; sem prazo ou penalidade por ignorá-los. */
 public final class CommunityRequestService {
     public record Request(String id, String title, String description, Item item,
-                          int amount, int emeralds, PlayerProgress.Skill skill, int experience) { }
+                          int amount, int monters, PlayerProgress.Skill skill, int experience) { }
 
     private static final List<Request> REQUESTS = List.of(
             new Request("bakery_bread", "Pães para a estalagem",
@@ -105,7 +105,7 @@ public final class CommunityRequestService {
         if (request == null) return "";
         String title = request.title().replace('~', ' ').replace('|', ' ');
         String detail = request.amount() + " " + request.item().getName().getString()
-                + " · " + request.emeralds() + " esmeraldas + " + request.experience() + " XP";
+                + " · " + request.monters() + " Mønters + " + request.experience() + " XP";
         detail = detail.replace('~', ' ').replace('|', ' ');
         return request.id() + "~" + title + "~" + detail + "~"
                 + state.isRequestCompleted(playerId, request.id());
@@ -158,10 +158,10 @@ public final class CommunityRequestService {
         }
 
         if (!saved.completeRequest(player.getUuid(), request.id())) return;
-        player.getInventory().offerOrDrop(new ItemStack(Items.EMERALD, request.emeralds()));
+        player.getInventory().offerOrDrop(new ItemStack(VerdenWorldMod.MONTER, request.monters()));
         PlayerSkillEvents.award(player.getServerWorld(), player, request.skill(), request.experience());
         player.sendMessage(Text.literal("Pedido concluído: " + request.title()
-                + "  ·  +" + request.emeralds() + " esmeraldas").formatted(net.minecraft.util.Formatting.GREEN), true);
+                + "  ·  +" + request.monters() + " Mønters").formatted(net.minecraft.util.Formatting.GREEN), true);
         VerdenCommands.sendPanel(player);
     }
 }
