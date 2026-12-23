@@ -45,7 +45,8 @@ As coordenadas são uma adaptação de gameplay, não fatos canônicos. A planta
 - **Djar:** Templo de Hórus-Rei com pórtico de colunas, nave interna, altar elevado, cobertura de arenito e torre com frestas; Praça de Djar com escadaria processional, obeliscos, espelhos d'água, bancos e luminárias; igreja decaísta com vitral geométrico, nave mobiliada, altar e campanário com sino. Os detalhes de materiais, proporções e planta interna são adaptações visuais de gameplay, não uma planta canônica.
 - **Akhen:** núcleo comercial com lojas e barracas em torno de uma praça de mercado. As bancas agora têm piso, cobertura de tecido listrado, esteios, balcões, armazenamento, água e iluminação. Parte das casas comerciais ganhou fachadas voltadas para a rua, com toldos coloridos, pilares e bancadas de ofícios diferentes (cartografia, tecelagem, ferraria e arqueria); os blocos sugerem usos visuais, ainda sem estoque ou comércio funcional.
 - **Distrito Real:** zigurate escalonado com inlays dourados e relevos de arenito nas faces dos terraços, Câmara de assembleia e quatro jardins com palmeiras estilizadas, espelhos d'água, bancos e obeliscos.
-- Ruas de arenito conectando os setores, casas de adobe reinterpretadas, mosaicos, reservatórios e pátios.
+- Malha viária hierarquizada: avenidas principais com nove blocos, ligações locais com sete, bordas em arenito cortado e luminárias periódicas nas rotas principais. O piso é gerado antes dos lotes, para que casas, templos e praças mantenham prioridade e não recebam pavimentação sobre seus interiores.
+- Casas de adobe reinterpretadas, mosaicos, reservatórios e pátios.
 - Os cinco distritos têm zonas próprias. A planta, as distâncias internas e a arquitetura detalhada continuam sendo uma primeira interpretação de gameplay.
 
 ## Pontos que exigem cuidado antes de considerar Flerin fiel
