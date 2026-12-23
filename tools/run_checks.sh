@@ -372,7 +372,8 @@ assert "getServer().getOverworld()" in panel_source and "overworld.getTimeOfDay(
 assert "VerdenCalendar.atWorldTicks(player.getServerWorld().getTime())" not in panel_source, "painel ainda lê a data da dimensão local"
 
 world_events = Path("src/main/java/io/github/lukvi/verdenworld/event/WorldEventService.java").read_text(encoding="utf-8")
-assert "PlayerProgressState.persistentWorldTime(player.getServerWorld())" in world_events, "publicação de eventos não usa o calendário persistente"
+assert "PlayerProgressState.persistentWorldTime(world)" in world_events, "publicação de eventos não usa o calendário persistente"
+assert "long worldTick = PlayerProgressState.persistentWorldTime(world);" in world_events, "eventos automáticos não usam o relógio global do Overworld"
 
 # Eventos automáticos são processados uma única vez pelo servidor usando o relógio do Overworld.
 assert "ServerTickEvents.END_SERVER_TICK.register(WorldEventService::tickAutomaticEvents)" in world_events, "eventos automáticos ainda são executados por dimensão"
