@@ -17,6 +17,8 @@ java -cp "$OUT" io.github.lukvi.verdenworld.core.SettlementDressingChecks src/ma
 java -cp "$OUT" io.github.lukvi.verdenworld.core.SettlementPocketParkChecks src/main/resources/verden_world/maps
 java -cp "$OUT" io.github.lukvi.verdenworld.core.HydrologyChecks src/main/resources/verden_world/maps
 java -cp "$OUT" io.github.lukvi.verdenworld.core.SettlementRoadChecks src/main/resources/verden_world/maps
+java -cp "$OUT" io.github.lukvi.verdenworld.core.TerrainDiagnosticsChecks src/main/resources/verden_world/maps
+java -cp "$OUT" io.github.lukvi.verdenworld.core.StructurePreviewDiagnosticsChecks src/main/resources/verden_world/maps
 
 # Valida todos os JSONs de recursos e o catálogo de receitas/objetos.
 python3 - <<'PY'
