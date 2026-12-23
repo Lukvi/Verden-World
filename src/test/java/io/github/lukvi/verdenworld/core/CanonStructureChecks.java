@@ -1,5 +1,6 @@
 package io.github.lukvi.verdenworld.core;
 
+import io.github.lukvi.verdenworld.world.JordStructures;
 import io.github.lukvi.verdenworld.world.MontainezzStructures;
 import io.github.lukvi.verdenworld.world.VerooghStructures;
 
@@ -26,6 +27,22 @@ public final class CanonStructureChecks {
                 "Veroogh precisa das luzes/estandartes púrpura");
         check(veroogh.getOrDefault("minecraft:light_blue_stained_glass_pane", 0) > 0,
                 "Veroogh precisa de janelas amplas");
+
+        Map<String, Integer> jord = new HashMap<>();
+        Location jordCapital = terrain.byId.get("jord");
+        JordStructures.render(terrain, jordCapital.x - 390, jordCapital.z - 370,
+                jordCapital.x + 390, jordCapital.z + 370,
+                (x, y, z, block) -> jord.merge(block, 1, Integer::sum));
+        check(jord.getOrDefault("minecraft:polished_blackstone_bricks", 0) > 1000,
+                "Jord precisa do Castelo do Crepúsculo em pedra negra");
+        check(jord.getOrDefault("minecraft:cobblestone", 0) > 100,
+                "Jord precisa das ruas de paralelepípedos");
+        check(jord.getOrDefault("minecraft:lantern", 0) > 0,
+                "Jord precisa das lamparinas");
+        check(jord.getOrDefault("minecraft:blast_furnace", 0) > 0,
+                "Jord precisa das forjas");
+        check(jord.getOrDefault("minecraft:gray_banner", 0) > 0,
+                "Jord precisa dos estandartes da capital");
 
         Map<String, Integer> montainezz = new HashMap<>();
         Location mountainCity = terrain.byId.get("montainezz");
