@@ -38,7 +38,8 @@ public final class VerdenNoticeBoardBlock extends Block {
                                  PlayerEntity player, BlockHitResult hit) {
         if (world.isClient) return ActionResult.SUCCESS;
         if (player instanceof ServerPlayerEntity serverPlayer) {
-            VerdenCommands.sendPanel(serverPlayer);
+            // O quadro é o ponto físico de acesso aos pedidos da comunidade.
+            VerdenCommands.sendPanel(serverPlayer, 4);
             return ActionResult.CONSUME;
         }
         return ActionResult.PASS;
