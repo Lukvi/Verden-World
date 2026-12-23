@@ -21,7 +21,7 @@ final class IntroductionSceneBuilder {
         return "verden_intro_lys_" + player.getUuid().toString().replace("-", "");
     }
 
-    private static BlockPos base(ServerPlayerEntity player) {
+    static BlockPos base(ServerPlayerEntity player) {
         int hash = player.getUuid().hashCode();
         int cellX = Math.floorMod(hash, 16);
         int cellZ = Math.floorMod(Integer.rotateLeft(hash, 11), 16);
