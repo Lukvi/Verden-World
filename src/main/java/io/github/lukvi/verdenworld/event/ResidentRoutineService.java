@@ -93,8 +93,10 @@ public final class ResidentRoutineService {
         CachedApproach cached = cache.get(resident.getUuid());
         if (cached != null && cached.key().equals(key) && now < cached.expiresAt()) {
             if (cached.position() == null) return null;
-            BlockPos validated = findWalkablePosition(world,
-                    cached.position().getX(), cached.position().getZ(), 0);
+            // Mantém a altura original: camas e oficinas podem estar dentro de edifícios.
+            // Usar o heightmap aqui deslocaria o destino em cache para o telhado.
+            BlockPos validated = findWalkablePositionAtY(world,
+                    cached.position().getX(), cached.position().getY(), cached.position().getZ());
             if (validated != null) return validated;
             cache.remove(resident.getUuid());
         } else if (cached != null) {
