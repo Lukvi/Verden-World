@@ -417,7 +417,9 @@ from pathlib import Path
 source = Path("src/main/java/io/github/lukvi/verdenworld/entity/VerdenResidentEntity.java").read_text(encoding="utf-8")
 storage = source.split("private BlockPos findNearbyRoutineStorage()", 1)[1].split("private static boolean isRoutineStorage", 1)[0]
 assert "isRoutineStorageChunkLoaded(routineStorageCache)" in storage, "cache de armazenamento não valida chunk carregado"
+assert storage.index("isRoutineStorageChunkLoaded(routineStorageCache)") < storage.index("isRoutineStorage(getWorld().getBlockState(routineStorageCache))"), "cache consulta bloco antes de validar chunk"
 assert "if (!isRoutineStorageChunkLoaded(candidate)) continue;" in storage, "busca de armazenamento não ignora chunks descarregados"
+assert storage.index("if (!isRoutineStorageChunkLoaded(candidate)) continue;") < storage.index("isRoutineStorage(getWorld().getBlockState(candidate))"), "busca consulta bloco antes de validar chunk"
 helper = source.split("private boolean isRoutineStorageChunkLoaded", 1)[1].split("private static boolean isRoutineStorage", 1)[0]
 assert "instanceof ServerWorld" in helper and "getChunkManager().isChunkLoaded" in helper, "validação não usa o estado real dos chunks do servidor"
 PY
