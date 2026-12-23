@@ -1,0 +1,18 @@
+{
+  "allow": {
+    "blocks": [
+      "*_stairs",
+      "*_slab",
+      "*_carpet",
+      "another_furniture:*_chair"
+    ],
+    "entities": []
+  },
+  "deny": {
+    "blocks": [],
+    "entities": [
+      "*"
+    ]
+  },
+  "sneakRightClickSitting": false
+}
