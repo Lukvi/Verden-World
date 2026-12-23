@@ -1,6 +1,8 @@
 package io.github.lukvi.verdenworld.event;
 
 import io.github.lukvi.verdenworld.VerdenWorldMod;
+import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import io.github.lukvi.verdenworld.core.DailyRoutine;
 import io.github.lukvi.verdenworld.core.Location;
 import io.github.lukvi.verdenworld.core.ResidentWorkCatalog;
@@ -150,16 +152,79 @@ public final class ResidentRoutineService {
             }
             default -> { x=town.x+entry.offsetX()+activity.offsetX(); z=town.z+entry.offsetZ()+activity.offsetZ(); }
         }
+        // Profissionais procuram estações de trabalho reais quando há uma por perto.
+        // O destino genérico continua como fallback para estruturas ainda sem mobiliário.
+        if (activity.animate()) {
+            BlockPos workstation = findWorkstation(world, x, z,
+                    resident.getResidentProfile().occupation(), resident.getBlockPos());
+            if (workstation != null) {
+                x = workstation.getX();
+                z = workstation.getZ();
+            }
+        }
         // Não carrega chunks à força: só navega para destinos já carregados.
         if(world.getChunkManager().getWorldChunk(x>>4,z>>4,false)==null) return;
         int y=world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES,x,z);
         if(y<=world.getBottomY()) return;
         BlockPos pos=new BlockPos(x,y,z);
-        if(!world.getBlockState(pos).isAir() || !world.getBlockState(pos.down()).isSolidBlock(world,pos.down())) return;
+        if(!world.getBlockState(pos).isAir() || !world.getBlockState(pos.up()).isAir()
+                || !world.getBlockState(pos.down()).isSolidBlock(world,pos.down())) return;
         if(resident.squaredDistanceTo(x+0.5,y,z+0.5)<=4.0) {
             resident.getNavigation().stop();
             if(activity.animate() && world.getTime()%200L==0L) resident.swingHand(Hand.MAIN_HAND);
         } else if(resident.getNavigation().isIdle()) resident.getNavigation().startMovingTo(x+0.5,y,z+0.5,0.65);
+    }
+
+    /**
+     * Localiza uma estação compatível com o ofício em um raio curto do setor de trabalho.
+     * A busca só consulta chunks carregados e exige uma posição livre ao lado do bloco.
+     */
+    private static BlockPos findWorkstation(ServerWorld world, int centerX, int centerZ,
+                                             String occupation, BlockPos residentPos) {
+        String role = occupation == null ? "" : occupation.toLowerCase(java.util.Locale.ROOT);
+        BlockPos best = null;
+        double bestScore = Double.MAX_VALUE;
+        int[][] sides = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+        for (int dx = -18; dx <= 18; dx++) for (int dz = -18; dz <= 18; dz++) {
+            int bx = centerX + dx, bz = centerZ + dz;
+            if (world.getChunkManager().getWorldChunk(bx >> 4, bz >> 4, false) == null) continue;
+            int top = world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, bx, bz);
+            if (top <= world.getBottomY()) continue;
+            BlockPos station = new BlockPos(bx, top - 1, bz);
+            if (!isWorkstation(world.getBlockState(station).getBlock(), role)) continue;
+            for (int[] side : sides) {
+                BlockPos approach = station.add(side[0], 1, side[1]);
+                if (world.getChunkManager().getWorldChunk(approach.getX() >> 4, approach.getZ() >> 4, false) == null) continue;
+                if (!world.getBlockState(approach).isAir() || !world.getBlockState(approach.up()).isAir()
+                        || !world.getBlockState(approach.down()).isSolidBlock(world, approach.down())) continue;
+                double score = residentPos.getSquaredDistance(approach) + (dx * dx + dz * dz) * 0.35;
+                if (score < bestScore) {
+                    bestScore = score;
+                    best = approach.toImmutable();
+                }
+            }
+        }
+        return best;
+    }
+
+    private static boolean isWorkstation(Block block, String role) {
+        return switch (role) {
+            case "ferreiro", "armeiro", "joalheiro" ->
+                    block == Blocks.ANVIL || block == Blocks.SMITHING_TABLE || block == Blocks.BLAST_FURNACE;
+            case "alfaiate" -> block == Blocks.LOOM;
+            case "carpinteiro" -> block == Blocks.CRAFTING_TABLE || block == Blocks.STONECUTTER;
+            case "pedreiro" -> block == Blocks.STONECUTTER || block == Blocks.MASONRY_STONECUTTER;
+            case "padeiro", "cozinheiro", "estalajadeiro" ->
+                    block == Blocks.FURNACE || block == Blocks.SMOKER || block == Blocks.CRAFTING_TABLE;
+            case "agricultor" -> block == Blocks.COMPOSTER || block == Blocks.FARMLAND;
+            case "criador de animais" -> block == Blocks.HAY_BLOCK || block == Blocks.COMPOSTER;
+            case "pescador", "mercador", "curtidor" -> block == Blocks.BARREL || block == Blocks.CAULDRON;
+            case "escriba", "bibliotecário" -> block == Blocks.LECTERN || block == Blocks.BOOKSHELF;
+            case "guarda" -> block == Blocks.GRINDSTONE || block == Blocks.IRON_BARS;
+            case "médico", "herbalista" -> block == Blocks.BREWING_STAND || block == Blocks.CAULDRON;
+            case "mensageiro" -> block == Blocks.BARREL || block == Blocks.LECTERN;
+            default -> false;
+        };
     }
 
     /** Agenda legada preservada sem alterar a população ou a geração de Flerin. */
