@@ -31,6 +31,19 @@ public final class MarketStockPolicyChecks {
                 "entries inside retention window are preserved");
         require(MarketStockPolicy.shouldPruneEntry("broken-key", 10, 3),
                 "malformed entries are safely pruned");
+        require(MarketStockPolicy.savedDay("flerin|minecraft:wheat|7") == 7L,
+                "saved day is parsed for deterministic retention");
+        require(MarketStockPolicy.savedDay("broken-key") == Long.MIN_VALUE,
+                "invalid saved day sorts before valid entries");
+        require(MarketStockPolicy.compareAge("flerin|minecraft:wheat|2",
+                        "flerin|minecraft:bread|2") < 0,
+                "same-day entries use stable key ordering");
+        require(MarketStockPolicy.compareAge("flerin|minecraft:wheat|2",
+                        "flerin|minecraft:wheat|9") < 0,
+                "older stock entries sort before newer entries");
+        require(!MarketStockPolicy.shouldPruneEntry("flerin|minecraft:wheat|7",
+                        Long.MIN_VALUE, 3),
+                "extreme negative day cannot overflow retention cutoff");
         System.out.println("MarketStockPolicyChecks: OK");
     }
 
