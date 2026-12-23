@@ -34,6 +34,11 @@ public final class TransportJourneyState extends PersistentState {
         return world.getServer().getOverworld().getPersistentStateManager().getOrCreate(TYPE, SAVE_ID);
     }
 
+    public boolean canSchedule() {
+        return journeys.size() < MAX_JOURNEYS
+                || journeys.values().stream().anyMatch(journey -> "MATERIALIZED".equals(journey.status()));
+    }
+
     public long schedule(String kind, String origin, String destination, long departureDay,
                          long arrivalDay, List<String> passengerProfileIds, Map<String, Integer> cargo) {
         if (kind == null || origin == null || destination == null || origin.equals(destination)
