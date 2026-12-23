@@ -9,7 +9,6 @@ import io.github.lukvi.verdenworld.entity.VerdenResidentEntity;
 import io.github.lukvi.verdenworld.VerdenWorldMod;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.Heightmap;
 
@@ -90,13 +89,19 @@ public final class ResidentRoutineService {
             int[] offset = destinationOffset(resident.getProfileId(), destination);
             int x = flerin.x + offset[0];
             int z = flerin.z + offset[1];
-            world.getChunk(x >> 4, z >> 4);
+
+            // Nunca force o carregamento de um chunk só para atualizar uma rotina.
+            // Se o destino ainda não estiver carregado, o morador tenta novamente
+            // na próxima atualização, quando a área estiver naturalmente disponível.
+            if (!world.getChunkManager().isChunkLoaded(x >> 4, z >> 4)) continue;
+
             int y = world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z);
-            BlockPos target = new BlockPos(x, y, z);
             double distance = resident.squaredDistanceTo(x + 0.5, y, z + 0.5);
+            String destinationKey = destination + ":" + x + ":" + z;
+            boolean destinationChanged = resident.updateRoutineDestination(destinationKey);
             if (distance <= 4.0) {
                 resident.getNavigation().stop();
-            } else if (resident.getNavigation().isIdle()) {
+            } else if (destinationChanged || resident.getNavigation().isIdle()) {
                 resident.getNavigation().startMovingTo(x + 0.5, y, z + 0.5, 0.65);
             }
         }
