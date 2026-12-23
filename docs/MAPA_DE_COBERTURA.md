@@ -88,11 +88,11 @@ Atualizado em 2026-12-23. Este documento mede a amplitude do mod, não a qualida
 
 ### 8. Magia e conhecimento — inicial
 
-**Já existe:** conteúdo de referência de classes/subclasses do RPG no painel e efeitos/entidades especiais isolados. Os ataques direcionados do sistema de habilidades agora ignoram os habitantes próprios de Verden, evitando que uma mira acidental transforme moradores neutros em alvos.
+**Já existe:** conteúdo de referência de raças, classes e subclasses do Tomo; moradores agora recebem uma identidade individual persistente composta por uma raça marcada como comum no catálogo, uma classe e uma subclasse canônicas. A conversa exibe essa identidade. Raças marcadas como escondidas não são distribuídas pela geração comum. Os ataques direcionados podem atingir qualquer criatura viva, inclusive habitantes; raio de luz e bola de fogo também colidem com blocos e podem quebrar materiais frágeis, respeitando resistência, blocos com entidade e permissão de modificação. O primeiro obstáculo bloqueia o impacto, evitando feitiços que atravessam paredes.
 
 **Falta:** um sistema mágico próprio jogável, aprendizagem, fontes de conhecimento, limites, custos, progressão e integração com itens. As regras devem vir dos livros/Tomo; lacunas precisam ser perguntadas ao autor ou marcadas como adaptação.
 
-**Próxima entrega pequena:** inventariar os elementos mágicos efetivamente documentados nas fontes do projeto antes de programar novas habilidades.
+**Próxima entrega pequena:** ampliar a consequência de ataques sem transformar toda habilidade em explosão: dano por tipo de alvo, resistência de materiais e reação social local. Conferir também a representação visual das raças antes de criar modelos ou proporções específicas.
 
 ### 9. Itens e equipamentos — parcial
 
