@@ -187,11 +187,6 @@ public class VerdenChunkGenerator extends ChunkGenerator {
             pos.set(x, y, z);
             if (chunk.getBlockState(pos).isAir()) chunk.setBlockState(pos, state(id), false);
         });
-        // Quadros funcionais nas praças e largos das localidades com arquitetura definida.
-        NoticeBoardStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
-            pos.set(x, y, z);
-            if (chunk.getBlockState(pos).isAir()) chunk.setBlockState(pos, state(id), false);
-        });
         // Rodi: canais estreitos, fachadas coloridas, pontes e pequenas gôndolas conforme o livro.
         RodiStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
             pos.set(x, y, z);
@@ -200,6 +195,11 @@ public class VerdenChunkGenerator extends ChunkGenerator {
         });
         // Villaes: pequeno povoado costeiro, cabanas de madeira, cais e taverna precária.
         VillaesStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
+            pos.set(x, y, z);
+            if (chunk.getBlockState(pos).isAir()) chunk.setBlockState(pos, state(id), false);
+        });
+        // Quadros funcionais são colocados depois da arquitetura para não serem sobrescritos por casas/canais.
+        NoticeBoardStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
             pos.set(x, y, z);
             if (chunk.getBlockState(pos).isAir()) chunk.setBlockState(pos, state(id), false);
         });
