@@ -11,7 +11,6 @@ import io.github.lukvi.verdenworld.world.VerdenCommands;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
@@ -51,28 +50,28 @@ public final class RegionalMarketTradeService {
         if (quote == null) return;
 
         int stock = state.marketStock(region.region, good.id(), day, quote.stock());
-        int unitPrice = RegionalMarket.withStock(quote, stock).priceEmeralds();
+        int unitPrice = RegionalMarket.withStock(quote, stock).priceMonters();
         if ("buy".equals(payload.action())) {
             if (stock <= 0) {
                 player.sendMessage(Text.literal("O mercado está sem estoque desse produto hoje."), true);
                 VerdenCommands.sendPanel(player);
                 return;
             }
-            if (!removeItems(player, Items.EMERALD, unitPrice)) {
-                player.sendMessage(Text.literal("Você não tem esmeraldas suficientes."), true);
+            if (!removeItems(player, VerdenWorldMod.MONTER, unitPrice)) {
+                player.sendMessage(Text.literal("Você não tem Mønters suficientes."), true);
                 return;
             }
             player.getInventory().offerOrDrop(new ItemStack(good.item(), 1));
             state.adjustMarketStock(region.region, good.id(), day, quote.stock(), -1);
             player.sendMessage(Text.literal("Compra realizada: 1 " + good.item().getName().getString()
-                    + " por " + unitPrice + " esmeraldas.").formatted(Formatting.GREEN), true);
+                    + " por " + unitPrice + " Mønters.").formatted(Formatting.GREEN), true);
         } else {
             if (!removeItems(player, good.item(), 1)) {
                 player.sendMessage(Text.literal("Você não possui esse item para vender."), true);
                 return;
             }
             int payout = Math.max(1, unitPrice - 1);
-            player.getInventory().offerOrDrop(new ItemStack(Items.EMERALD, payout));
+            player.getInventory().offerOrDrop(new ItemStack(VerdenWorldMod.MONTER, payout));
             state.adjustMarketStock(region.region, good.id(), day, quote.stock(), 1);
             player.sendMessage(Text.literal("Venda realizada: 1 " + good.item().getName().getString()
                     + " por " + payout + " esmeraldas.").formatted(Formatting.GREEN), true);
