@@ -79,6 +79,10 @@ public final class CommunityRequestService {
         for (var quote : quotes) {
             String id = "need_" + regionKey + "_" + quote.itemId().substring(quote.itemId().indexOf(':') + 1)
                     + "_w" + week;
+            if ("verden_world:travel_stew".equals(quote.itemId()) && quote.stock() <= 5)
+                return new Request(id, "Preparar ensopado para a comunidade",
+                        "O estoque de refeições prontas está baixo nesta região.", VerdenWorldMod.TRAVEL_STEW, 4, 7,
+                        PlayerProgress.Skill.COOKING, 30);
             if ("minecraft:bread".equals(quote.itemId()) && quote.stock() <= 15)
                 return new Request(id, "Reabastecer a despensa",
                         "O estoque de pão está baixo nesta região.", Items.BREAD, 6, 5,
