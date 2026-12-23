@@ -139,6 +139,6 @@ Este registro contabiliza entregas funcionais, recursos, integrações e verific
 - Os quadros e caixotes têm posições de geração configuradas; a validação automatizada verifica as posições e recursos, mas ainda falta inspeção visual em um cliente Minecraft real para confirmar o resultado em cada cidade.
 - O cilindro, o dardo, suas receitas, danos, recargas e efeitos são adaptações de gameplay inspiradas nos itens descritos nos livros.
 - Não foi criado um modelo visual novo para o Leviatã nesta rodada; a criatura continua dependendo de implementação artística e comportamental própria.
-- O build do mod foi aprovado no commit de código `47f43d204e1c03fecee94082f87b2d119577fc39`; as alterações posteriores a esse commit neste registro são documentais.
+- O build do mod foi aprovado no head `4f40748dae95dcf934e80acde13923640f5da223`, incluindo a distribuição revisada de equipamentos dos moradores.
 
 115. A maioria dos moradores comuns permanece desarmada; viajantes e uma minoria podem portar equipamento, sem transformar a população inteira em combatentes.
