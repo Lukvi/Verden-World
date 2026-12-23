@@ -31,6 +31,10 @@ public final class ResidentConversationService {
         int affinity = bond == null ? 0 : bond.affinity();
         String line = affinity >= 3 ? profile.familiarGreeting() : profile.firstGreeting();
         player.sendMessage(Text.literal(profile.displayName() + ": " + line), false);
+        if (resident.getMaxHealth() - resident.getHealth() >= 4.0F) {
+            player.sendMessage(Text.literal(profile.displayName()
+                    + ": Levei um ferimento. Se tiver um pouco de pão, ajudaria a recuperar minhas forças."), false);
+        }
 
         Location nearest = VerdenWorldMod.terrain().nearestLocation(player.getBlockX(), player.getBlockZ());
         var regionalNews = state.regionalNews(nearest.region, day, 1);
