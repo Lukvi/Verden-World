@@ -12,12 +12,23 @@ public final class AbilityEffectPolicyChecks {
         require(AbilityEffectPolicy.canApplyAllyHealing(true, 10.0F, 20.0F), "aliado ferido deve poder receber cura");
         require(!AbilityEffectPolicy.canApplyAllyHealing(false, 10.0F, 20.0F), "não aliado não deve receber cura de aliado");
         require(!AbilityEffectPolicy.canApplyAllyHealing(true, 20.0F, 20.0F), "aliado com vida cheia não deve consumir cura");
-        require(AbilityEffectPolicy.canSelectTarget(false, false), "ataques devem selecionar não aliados");
+        require(AbilityEffectPolicy.canSelectTarget(false, false), "ataques não devem tratar qualquer não aliado como aliado");
         require(!AbilityEffectPolicy.canSelectTarget(true, false), "ataques não devem selecionar aliados");
         require(AbilityEffectPolicy.canSelectTarget(true, true), "cura deve selecionar aliados");
         require(!AbilityEffectPolicy.canSelectTarget(false, true), "cura não deve selecionar não aliados");
+        require(AbilityEffectPolicy.canSelectCombatTarget(true, false, false),
+                "criaturas hostis devem ser alvos válidos");
+        require(AbilityEffectPolicy.canSelectCombatTarget(false, true, false),
+                "jogadores adversários devem ser alvos válidos");
+        require(!AbilityEffectPolicy.canSelectCombatTarget(false, false, false),
+                "animais, residentes e criaturas pacíficas não devem ser alvos ofensivos");
+        require(!AbilityEffectPolicy.canSelectCombatTarget(true, false, true),
+                "criaturas aliadas não devem ser alvos ofensivos");
+        require(!AbilityEffectPolicy.canSelectCombatTarget(false, true, true),
+                "jogadores da mesma equipe não devem ser alvos ofensivos");
         System.out.println("AbilityEffectPolicyChecks: OK");
     }
+
     private static void require(boolean condition, String message) {
         if (!condition) throw new AssertionError(message);
     }
