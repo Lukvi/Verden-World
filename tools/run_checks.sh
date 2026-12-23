@@ -343,4 +343,6 @@ assert "Mire em um aliado ferido da sua equipe." in healing, "feedback de alvo i
 assert "canSelectTarget(player.isTeammate(living), alliesOnly)" in source, "alvos não distinguem aliados de hostis"
 assert "findTarget(player, 18.0, false)" in source, "ataques não solicitam alvos hostis"
 assert "findTarget(player, 8.0, true)" in source, "cura não solicita alvos aliados"
+assert "AbilityEffectPolicy.isObstructed" in source, "seleção de alvos não verifica obstáculos na linha real de visão"
+assert "RaycastContext.ShapeType.OUTLINE" in source, "linha de visão não considera colisões dos blocos"
 PY
