@@ -29,28 +29,35 @@ public final class VerdenTravelCompassItem extends Item {
         ItemStack stack = user.getStackInHand(hand);
         if (!world.isClient) {
             VerdenTerrain terrain = VerdenWorldMod.terrain();
-            Location nearest = terrain.locations.stream()
+            java.util.List<Location> known = terrain.locations.stream()
                     .filter(location -> !location.pending)
-                    .min(Comparator.comparingDouble(location -> distanceSquared(
+                    .sorted(Comparator.comparingDouble(location -> distanceSquared(
                             location.x - user.getX(), location.z - user.getZ())))
-                    .orElse(null);
+                    .toList();
+            Location nearest = known.isEmpty() ? null : known.get(0);
+            boolean alternate = user.isSneaking() && nearest != null
+                    && distanceSquared(nearest.x - user.getX(), nearest.z - user.getZ()) < 1600.0;
+            Location destination = alternate
+                    ? known.stream().filter(location -> location != nearest).findFirst().orElse(nearest)
+                    : nearest;
 
-            if (nearest == null) {
+            if (destination == null) {
                 user.sendMessage(Text.literal("A bússola não encontrou localidades conhecidas."), false);
             } else {
-                double dx = nearest.x - user.getX();
-                double dz = nearest.z - user.getZ();
+                double dx = destination.x - user.getX();
+                double dz = destination.z - user.getZ();
                 double distance = Math.sqrt(dx * dx + dz * dz);
                 if (distance < 40.0) {
-                    user.sendMessage(Text.literal("Você está em " + nearest.name + "."), false);
+                    user.sendMessage(Text.literal("Você está em " + destination.name + "."), false);
                 } else {
                     double angle = Math.toDegrees(Math.atan2(dx, -dz));
                     int sector = Math.floorMod((int) Math.round(angle / 45.0), 8);
                     String measure = distance < 1000.0
                             ? Math.round(distance / 10.0) * 10 + " m"
                             : String.format(java.util.Locale.ROOT, "%.1f km", distance / 1000.0);
-                    user.sendMessage(Text.literal("A localidade mapeada mais próxima é "
-                            + nearest.name + ", a " + measure + " a " + DIRECTIONS[sector] + "."), false);
+                    String prefix = alternate ? "Outra localidade próxima: " : "A localidade mapeada mais próxima é ";
+                    user.sendMessage(Text.literal(prefix + destination.name + ", a " + measure
+                            + " a " + DIRECTIONS[sector] + "."), false);
                 }
             }
         }
