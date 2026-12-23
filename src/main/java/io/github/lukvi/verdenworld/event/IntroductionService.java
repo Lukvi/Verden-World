@@ -2,6 +2,7 @@ package io.github.lukvi.verdenworld.event;
 
 import io.github.lukvi.verdenworld.network.VerdenIntroductionActionPayload;
 import io.github.lukvi.verdenworld.network.VerdenIntroductionPayload;
+import io.github.lukvi.verdenworld.network.VerdenIdentitySubmitPayload;
 import io.github.lukvi.verdenworld.player.IntroductionProgressState;
 import io.github.lukvi.verdenworld.world.VerdenChunkGenerator;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
@@ -27,6 +28,21 @@ public final class IntroductionService {
 
         ServerPlayNetworking.registerGlobalReceiver(VerdenIntroductionActionPayload.ID, (payload, context) ->
                 context.server().execute(() -> advance(context.player(), payload)));
+        ServerPlayNetworking.registerGlobalReceiver(VerdenIdentitySubmitPayload.ID, (payload, context) ->
+                context.server().execute(() -> saveIdentity(context.player(), payload.characterName())));
+    }
+
+    private static void saveIdentity(ServerPlayerEntity player, String rawName) {
+        if (!(player.getServerWorld().getChunkManager().getChunkGenerator() instanceof VerdenChunkGenerator)) return;
+        if (rawName == null || rawName.isBlank() || rawName.length() > 32) return;
+        String name = rawName.strip().replaceAll("[\\p{Cntrl}]", "");
+        if (name.isBlank() || name.length() > 32) return;
+        IntroductionProgressState state = IntroductionProgressState.get(player.getServerWorld());
+        if (state.get(player.getUuid()).stage() != 7) return;
+        state.setCharacterName(player.getUuid(), name);
+        state.set(player.getUuid(), 99, -1);
+        ServerPlayNetworking.send(player, new VerdenIntroductionPayload(99, -1));
+        player.sendMessage(Text.literal("Identidade salva. Bem-vindo a Verden, " + name + "!"), false);
     }
 
     private static void advance(ServerPlayerEntity player, VerdenIntroductionActionPayload action) {
@@ -46,7 +62,7 @@ public final class IntroductionService {
             next++;
         } else if (action.stage() >= 0 && action.stage() <= 6 && action.choice() == -1) {
             next++;
-            if (next == 7) next = 99;
+            if (next == 7) next = 7;
         } else {
             return;
         }
