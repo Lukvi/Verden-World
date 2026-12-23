@@ -636,8 +636,7 @@ public final class AbilityService {
                         case "Bardo|Bardo Tamborista|Cura Melódica",
                              "Sacerdote|Sacerdote da Luz|Cura em Massa",
                              "Monge|Monge da Névoa|Transe Curativo" -> { effect = "mass_heal"; aura = 20; cooldown = 2400; }
-                        case "Druida|Druida Verdeal|Enredamento",
-                             "Druida|Druida Pele de Árvore|Rugido Ensurdecedor" -> { effect = "nature_roots"; aura = 18; cooldown = 900; }
+                        case "Druida|Druida Verdeal|Enredamento" -> { effect = "nature_roots"; aura = 18; cooldown = 900; }
                         case "Caçador|Caçador Rastreador|Rastreador Instintivo",
                              "Druida|Druida Feral|Olfato Aguçado" -> { effect = "tracking_sense"; aura = 12; cooldown = 600; }
                         case "Caçador|Caçador Rastreador|Passos Leves",
