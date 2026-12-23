@@ -11,7 +11,7 @@ Este catálogo separa o que está explicitamente descrito em *Prelúdio e Agouro
 | Pandarinos | Povo com aparência de panda, postura ereta; Yonjii é um indivíduo nomeado | Representação racial existe no sistema de identidade; modelo e NPC nomeado não implementados |
 | Tauren | Povo de grande estatura e chifres; Jason Thorne é um indivíduo nomeado | Representação racial existe no sistema de identidade; modelo e NPC nomeado não implementados |
 | Elfos | Povo longevo; o texto descreve um elfo submetido a uma coroa que drena vitalidade | Representação racial existe no sistema de identidade; aparência e coroa ainda não implementadas |
-| Anões | Trabalhadores mineiros descritos em uma mina subterrânea | Ainda sem modelo/rotina próprios |
+| Anões | Trabalhadores mineiros descritos em uma mina subterrânea | Ainda sem modelo/rotina próprios; cristal luminoso de âmbar adicionável à construção |
 | Dragão de névoa | Forma dracônica formada por névoas em uma cena mágica | Aparição/conjuração narrativa; não registrar como espécie natural sem evidência adicional |
 | Gárgulas | Esculturas em telhados de edifícios de Jord | Elemento arquitetônico; não registrar como mob |
 
@@ -42,7 +42,7 @@ A existência de um personagem nos livros não define automaticamente onde ele d
 | Dardos do mecanismo do punho de Dan | Item registrado; mecanismo ainda não implementado |
 | Lumina | Arma registrada; técnica especial não implementada |
 | A Virtuosa | Arma registrada; Runa da Fúria não implementada |
-| Pó de fada luminoso | Item registrado; uso na lamparina ainda não implementado |
+| Pó de fada luminoso | Item registrado; lamparina colocável e luminosa adicionada como adaptação visual/de construção |
 | Caderno de couro negro | Item narrativo registrado; permanece sem interação |
 | Adaga de lâmina curva | Arma registrada com atributos básicos adaptados |
 | Binky, cavalo nomeado | Ferramenta criativa invoca um cavalo chamado Binky; não fixa estábulo nem local de surgimento |
@@ -62,3 +62,9 @@ A existência de um personagem nos livros não define automaticamente onde ele d
 ## Regra de fidelidade
 
 Quando o livro descreve uma criatura, objeto ou personagem, registrar primeiro a evidência. Quando o jogo exigir números, receitas, frequências, modelos provisórios ou rotinas que o livro não determina, identificar isso como adaptação de gameplay. Não fixar coordenadas ou spawns de personagens em locais não confirmados.
+
+
+## Blocos de ambiente adicionados
+
+- **Lamparina de pó de fada:** bloco colocável com luz própria, inspirado na lamparina da oficina secreta de Dan. A intensidade e a colocação como bloco são adaptação de gameplay; não há receita canônica atribuída.
+- **Cristal luminoso de âmbar:** bloco decorativo luminoso para reproduzir a iluminação mágica descrita na mina subterrânea. Não gera em minas automaticamente e não define a localização da mina.
