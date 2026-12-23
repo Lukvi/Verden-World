@@ -15,7 +15,6 @@ public final class FlerinStructures {
 
     private static final int CITY_HALF_X = 360;
     private static final int CITY_HALF_Z = 300;
-    private static final int HOUSE_GRID = 42;
 
     public static void render(VerdenTerrain terrain, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
         Location flerin = terrain.byId.get("flerin");
@@ -320,19 +319,6 @@ public final class FlerinStructures {
         for (int dx = -4; dx <= 4; dx++) for (int dz = -4; dz <= 4; dz++)
             if (Math.abs(dx) == 4 || Math.abs(dz) == 4)
                 put(out, tx + dx, base + 35, tz + dz, "minecraft:chiseled_sandstone", minX, minZ, maxX, maxZ);
-    }
-
-    private static void houses(VerdenTerrain t, int cx, int cz, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
-        for (int gx = -7; gx <= 7; gx++) for (int gz = -7; gz <= 7; gz++) {
-            int hash = mix(gx, gz);
-            if ((hash & 3) == 0) continue;
-            int hx = cx + gx * HOUSE_GRID + Math.floorMod(hash, 9) - 4;
-            int hz = cz + gz * HOUSE_GRID + Math.floorMod(hash >>> 4, 9) - 4;
-            if (Math.hypot(hx - cx, hz - cz) < 92) continue;
-            int w = 9 + Math.floorMod(hash >>> 8, 5), d = 9 + Math.floorMod(hash >>> 12, 5);
-            if (maxX < hx - w / 2 - 2 || minX > hx + w / 2 + 2 || maxZ < hz - d / 2 - 2 || minZ > hz + d / 2 + 2) continue;
-            house(t, hx, hz, w, d, hash, minX, minZ, maxX, maxZ, out);
-        }
     }
 
     private static void house(VerdenTerrain t, int cx, int cz, int width, int depth, int hash, int style,
