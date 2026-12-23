@@ -21,8 +21,9 @@ public final class MarketStockPolicy {
         if (key == null || key.isBlank() || key.length() > 192 || stock < 0 || stock > MAX_STOCK)
             return false;
         int first = key.indexOf('|');
+        int second = first < 0 ? -1 : key.indexOf('|', first + 1);
         int last = key.lastIndexOf('|');
-        if (first <= 0 || last <= first + 1 || first == last || last == key.length() - 1)
+        if (first <= 0 || second <= first + 1 || second != last || last == key.length() - 1)
             return false;
         try {
             return Long.parseLong(key.substring(last + 1)) >= 0L;
