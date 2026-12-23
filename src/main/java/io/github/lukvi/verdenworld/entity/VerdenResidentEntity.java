@@ -16,6 +16,7 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import io.github.lukvi.verdenworld.compat.AnotherFurnitureSeatCompat;
+import io.github.lukvi.verdenworld.compat.HandcraftedSeatCompat;
 import io.github.lukvi.verdenworld.event.ResidentConversationService;
 import io.github.lukvi.verdenworld.event.ResidentAidService;
 import io.github.lukvi.verdenworld.core.DailyRoutine;
@@ -147,6 +148,7 @@ public final class VerdenResidentEntity extends VillagerEntity {
         // Sem isso, um residente montado permaneceria preso à cadeira e nunca
         // alcançaria a distância necessária para executar a próxima atividade.
         AnotherFurnitureSeatCompat.standUp(this);
+        HandcraftedSeatCompat.standUp(this);
         routineDestination = destinationKey;
         getNavigation().stop();
         return true;
@@ -208,11 +210,13 @@ public final class VerdenResidentEntity extends VillagerEntity {
                 || activity == DailyRoutine.Activity.SOCIAL;
         if (!maySit) {
             AnotherFurnitureSeatCompat.standUp(this);
-        } else if (AnotherFurnitureSeatCompat.isSeated(this)) {
+        } else if (AnotherFurnitureSeatCompat.isSeated(this)
+                || HandcraftedSeatCompat.isSeated(this)) {
             return;
         }
         if (random.nextInt(3) != 0) return;
-        if (maySit && AnotherFurnitureSeatCompat.trySit(this)) return;
+        if (maySit && (AnotherFurnitureSeatCompat.trySit(this)
+                || HandcraftedSeatCompat.trySit(this))) return;
 
         if (activity == DailyRoutine.Activity.WORK) {
             // Gesto simples de trabalho: não inventa profissão nem ferramenta.
