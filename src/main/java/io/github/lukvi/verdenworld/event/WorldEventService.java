@@ -156,7 +156,9 @@ public final class WorldEventService {
             boolean added = saved.addWorldEvent(event);
             if (added) {
                 long publishedDay = VerdenCalendar.atWorldTicks(player.getServerWorld().getTime()).dayOfWorld();
-                saved.addWorldNewsDeliveries(WorldNewsNetwork.dispatch(event, VerdenWorldMod.terrain().locations, publishedDay));
+                saved.addWorldNewsDeliveries(WorldNewsNetwork.dispatch(event,
+                        VerdenWorldMod.terrain().locations,
+                        WorldNewsNetwork.departureDay(publishedDay, startDay)));
             }
             if (!added) {
                 player.sendMessage(Text.literal("Não foi possível registrar o aviso; o calendário pode estar cheio."), true);

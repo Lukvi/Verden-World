@@ -14,6 +14,18 @@ public final class WorldNewsNetworkChecks {
         WorldEvent event = new WorldEvent("market_notice", "Mercado aberto", "Aviso de teste",
                 " NORTH ", WorldEvent.Category.TRADE, WorldEvent.Origin.GAMEPLAY_ADAPTATION,
                 "teste", 20, 3);
+        check(WorldNewsNetwork.departureDay(5, 12) == 12,
+                "notícias de evento futuro só partem quando ele começa");
+        check(WorldNewsNetwork.departureDay(12, 5) == 12,
+                "evento já iniciado pode ser noticiado imediatamente");
+        boolean invalidPublicationRejected = false;
+        try {
+            WorldNewsNetwork.departureDay(0, 1);
+        } catch (IllegalArgumentException expected) {
+            invalidPublicationRejected = true;
+        }
+        check(invalidPublicationRejected, "dia de publicação inválido é rejeitado");
+
         check(WorldNewsNetwork.arrivalDay(Long.MAX_VALUE - 2, 8) == Long.MAX_VALUE,
                 "prazo de notícia satura sem overflow");
         check(WorldNewsNetwork.arrivalDay(5, 0) == 6,

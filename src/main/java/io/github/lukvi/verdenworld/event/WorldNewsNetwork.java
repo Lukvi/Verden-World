@@ -29,6 +29,17 @@ public final class WorldNewsNetwork {
      * Soma o prazo sem overflow: uma notícia extremamente antiga ou um mundo
      * com relógio próximo do limite não pode interromper o tick de eventos.
      */
+    /**
+     * Notícias sobre eventos futuros só começam a viajar quando o evento
+     * efetivamente começa. Eventos já iniciados podem ser noticiados no dia
+     * da publicação administrativa.
+     */
+    public static long departureDay(long publishedDay, long eventStartDay) {
+        if (publishedDay < 1 || eventStartDay < 1)
+            throw new IllegalArgumentException("Dia de publicação ou início inválido");
+        return Math.max(publishedDay, eventStartDay);
+    }
+
     public static long arrivalDay(long departureDay, int travelDays) {
         if (departureDay < 1) throw new IllegalArgumentException("Dia de partida inválido");
         long duration = Math.max(1L, travelDays);
