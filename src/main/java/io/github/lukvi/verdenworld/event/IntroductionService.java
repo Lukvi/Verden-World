@@ -37,6 +37,9 @@ public final class IntroductionService {
                 player.setCustomNameVisible(true);
             }
             IntroductionProgressState.Progress progress = savedState.get(player.getUuid());
+            if (progress.stage() >= 2 && progress.stage() < 99) {
+                IntroductionSceneBuilder.prepare(player, progress.stage());
+            }
             if (progress.stage() < 99) {
                 ServerPlayNetworking.send(player,
                         new VerdenIntroductionPayload(progress.stage(), progress.choice()));
@@ -56,6 +59,7 @@ public final class IntroductionService {
         if (name.isBlank() || name.length() > 32) return;
         IntroductionProgressState state = IntroductionProgressState.get(player.getServerWorld());
         if (state.get(player.getUuid()).stage() != 7) return;
+        IntroductionSceneBuilder.finish(player);
         state.setCharacterName(player.getUuid(), name);
         player.setCustomName(Text.literal(name));
         player.setCustomNameVisible(true);
@@ -75,6 +79,7 @@ public final class IntroductionService {
         int next = current.stage();
         int choice = -1;
         if (action.stage() == -1) {
+            IntroductionSceneBuilder.finish(player);
             next = 99; // Pular é uma escolha explícita do jogador.
         } else if (action.stage() == 2 || action.stage() == 4) {
             if (action.choice() < 0 || action.choice() > 3) return;
@@ -88,6 +93,7 @@ public final class IntroductionService {
         }
 
         state.set(player.getUuid(), next, choice);
+        if (next >= 2 && next < 99) IntroductionSceneBuilder.prepare(player, next);
         if (next >= 99) {
             player.setInvulnerable(player.isCreative() || player.isSpectator());
             ServerPlayNetworking.send(player, new VerdenIntroductionPayload(99, -1));
