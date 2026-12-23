@@ -6,6 +6,15 @@ public final class MarketConsignmentPolicy {
 
     private MarketConsignmentPolicy() { }
 
+    /** Exige identificação explícita para não consumir baús comuns do jogador. */
+    public static boolean isConsignmentContainer(String customName) {
+        if (customName == null || customName.isBlank()) return false;
+        String normalized = java.text.Normalizer.normalize(customName.trim(),
+                java.text.Normalizer.Form.NFD).replaceAll("\\p{M}", "")
+                .toLowerCase(java.util.Locale.ROOT);
+        return normalized.equals("consignacao") || normalized.equals("consignacao de verden");
+    }
+
     public static int transferCount(int availableItems, int currentStock, int maximumStock) {
         return transferCount(availableItems, currentStock, maximumStock, MAX_UNITS_PER_ITEM_PER_CYCLE);
     }
