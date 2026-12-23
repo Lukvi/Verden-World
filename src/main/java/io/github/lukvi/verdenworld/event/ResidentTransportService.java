@@ -360,7 +360,7 @@ public final class ResidentTransportService {
                         && entity.getCommandTags().contains("verden_journey_materialized_vehicle"))
                 .stream().findFirst().orElse(null);
         if (existingVehicle != null) {
-            ensureJourneyPassenger(world, journey, existingVehicle, new BlockPos(destination.x, 63, destination.z));
+            ensureJourneyPassenger(world, journey, existingVehicle, existingVehicle.getBlockPos());
             return true;
         }
 
