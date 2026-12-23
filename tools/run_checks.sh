@@ -97,5 +97,16 @@ assert png_header[:8] == bytes([137, 80, 78, 71, 13, 10, 26, 10]), "textura de L
 texture_width = int.from_bytes(png_header[16:20], "big")
 texture_height = int.from_bytes(png_header[20:24], "big")
 assert (texture_width, texture_height) == (128, 128), "atlas de Lys deve permanecer em 128x128"
+# Os itens próprios usam um atlas pixel-art dedicado, não ícones vanilla.
+item_ids = ["calendar","world_map","travel_compass","road_sign","grimoire","cargo_cart","monter","travel_stew","lycanthropy_antidote","lumina","virtuosa","pressure_cylinder","explosive_dart","healing_potion","military_ration","ferticilios_potion","fairy_dust","black_leather_notebook","curved_dagger","binky_summon","vitality_draining_crown"]
+atlas = resources / "assets/verden_world/textures/item/verden_items.png"
+assert atlas.is_file(), "atlas de ícones próprios ausente"
+header = atlas.read_bytes()[:24]
+assert header[:8] == bytes([137, 80, 78, 71, 13, 10, 26, 10]), "atlas de itens não é PNG"
+assert (int.from_bytes(header[16:20], "big"), int.from_bytes(header[20:24], "big")) == (224, 96), "atlas de itens fora da dimensão 224x96"
+for item_id in item_ids:
+    model = json.loads((resources / f"assets/verden_world/models/item/{item_id}.json").read_text(encoding="utf-8"))
+    assert model["textures"]["layer0"] == "verden_world:item/verden_items", f"ícone próprio ausente: {item_id}"
+    assert len(model["elements"]) == 1, f"modelo de ícone inválido: {item_id}"
 print(f"ResourceChecks: {len(json_files)} JSONs válidos; 10 receitas; rig de Lys ({len(bone_names)} ossos/{cube_count} cubos), animações e textura conferidos; caixote, traduções e mixins OK.")
 PY
