@@ -188,6 +188,16 @@ public final class VerdenResidentEntity extends VillagerEntity {
         }
     }
 
+    /**
+     * Permite conduzir um residente com guia para acomodá-lo em cadeiras
+     * compatíveis do Another Furniture. O uso é voluntário e controlado pelo
+     * jogador; a IA não escolhe assentos automaticamente nesta etapa.
+     */
+    @Override
+    public boolean canBeLeashed() {
+        return true;
+    }
+
     @Override
     public ActionResult interactMob(PlayerEntity player, Hand hand) {
         if (!getWorld().isClient && player instanceof ServerPlayerEntity serverPlayer) {
