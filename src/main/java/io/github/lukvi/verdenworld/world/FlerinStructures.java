@@ -414,7 +414,7 @@ public final class FlerinStructures {
                 put(out, ox + dx, t.sample(ox, oz).surface + 1, oz + dz, "minecraft:cut_sandstone", minX, minZ, maxX, maxZ);
             int oy = t.sample(ox, oz).surface + 2;
             for (int y = oy; y <= oy + 7; y++)
-                put(out, ox, y, oz, y == oy + 7 ? "minecraft:gold_block" : "minecraft:chiseled_sandstone",
+                put(out, ox, y, oz, y == oy + 7 ? "minecraft:yellow_terracotta" : "minecraft:chiseled_sandstone",
                         minX, minZ, maxX, maxZ);
         }
 
@@ -745,7 +745,7 @@ public final class FlerinStructures {
                 put(out, x, base + 1, z, "minecraft:smooth_sandstone", minX, minZ, maxX, maxZ);
         for (int x = cx - 3; x <= cx + 3; x++) {
             put(out, x, base + 2, cz - 13, "minecraft:chiseled_sandstone", minX, minZ, maxX, maxZ);
-            if (Math.abs(x - cx) == 3) put(out, x, base + 3, cz - 13, "minecraft:gold_block", minX, minZ, maxX, maxZ);
+            if (Math.abs(x - cx) == 3) put(out, x, base + 3, cz - 13, "minecraft:yellow_terracotta", minX, minZ, maxX, maxZ);
         }
         put(out, cx, base + 3, cz - 13, "minecraft:chiseled_sandstone", minX, minZ, maxX, maxZ);
 
@@ -775,7 +775,7 @@ public final class FlerinStructures {
         for (int dx = -4; dx <= 4; dx++) for (int dz = -4; dz <= 4; dz++)
             if (Math.abs(dx) == 4 || Math.abs(dz) == 4)
                 put(out, tx + dx, base + 35, tz + dz, "minecraft:chiseled_sandstone", minX, minZ, maxX, maxZ);
-        put(out, tx, base + 36, tz, "minecraft:gold_block", minX, minZ, maxX, maxZ);
+        put(out, tx, base + 36, tz, "minecraft:yellow_terracotta", minX, minZ, maxX, maxZ);
     }
 
     private static void house(VerdenTerrain t, int cx, int cz, int width, int depth, int hash, int style,
