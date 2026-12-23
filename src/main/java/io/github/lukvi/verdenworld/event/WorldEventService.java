@@ -55,7 +55,7 @@ public final class WorldEventService {
 
         String normalizedRegion = region.toLowerCase(Locale.ROOT);
         boolean knownRegion = VerdenWorldMod.terrain().byId.values().stream()
-                .map(Location::region)
+                .map(location -> location.region)
                 .anyMatch(candidate -> candidate.equalsIgnoreCase(normalizedRegion));
         if (!knownRegion) {
             player.sendMessage(Text.literal("Região não reconhecida pelo mapa de Verden."), true);
