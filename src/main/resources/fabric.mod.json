@@ -22,7 +22,10 @@
     "fabricloader": ">=0.16.0",
     "minecraft": "~1.21.1",
     "java": ">=21",
-    "fabric-api": "*"
+    "fabric-api": "*",
+    "handcrafted": "*",
+    "another_furniture": "*",
+    "immersive_furniture": "*"
   },
   "mixins": [
     "verden_world.mixins.json"
