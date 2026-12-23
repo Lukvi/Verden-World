@@ -166,23 +166,34 @@ assert crate_model["textures"]["all"] == "verden_world:block/wooden_crate", "cai
 assert crate_model["textures"]["particle"] == "verden_world:block/wooden_crate", "partícula do caixote não usa textura própria"
 crate_item = json.loads((resources / "assets/verden_world/models/item/wooden_crate.json").read_text(encoding="utf-8"))
 assert crate_item["parent"] == "verden_world:block/wooden_crate", "item do caixote não reutiliza o modelo próprio"
-# Todos os perfis de NPC devem usar skins do mod, inclusive comerciantes e figurantes.
-vendor_skin = resources / "assets/verden_world/textures/entity/residents/market_vendor.png"
-assert vendor_skin.is_file(), "skin pixel-art do mercador ausente"
-verify_rgba_png(vendor_skin, (64, 64))
-vendor_header = vendor_skin.read_bytes()[:24]
-assert vendor_header[:8] == bytes([137, 80, 78, 71, 13, 10, 26, 10]), "skin do mercador não é PNG"
-assert (int.from_bytes(vendor_header[16:20], "big"), int.from_bytes(vendor_header[20:24], "big")) == (64, 64), "skin do mercador deve ser 64x64"
-profile_source = (Path("src/main/java/io/github/lukvi/verdenworld/entity/ResidentProfile.java")).read_text(encoding="utf-8")
-assert '"textures/entity/residents/market_vendor.png"' in profile_source, "perfil do mercador não aponta para sua skin"
-renderer_source = (Path("src/main/java/io/github/lukvi/verdenworld/client/VerdenResidentRenderer.java")).read_text(encoding="utf-8")
+# Todos os perfis de residentes usam texturas próprias RGBA 64x64, incluindo o fallback local.
+resident_skins = ["amalia", "tomas", "ivo", "local", "market_vendor"]
+for skin_name in resident_skins:
+    skin = resources / f"assets/verden_world/textures/entity/residents/{skin_name}.png"
+    assert skin.is_file(), f"skin de residente ausente: {skin_name}"
+    verify_rgba_png(skin, (64, 64))
+profile_source = Path("src/main/java/io/github/lukvi/verdenworld/entity/ResidentProfile.java").read_text(encoding="utf-8")
+for skin_name in resident_skins:
+    assert f"textures/entity/residents/{skin_name}.png" in profile_source, f"perfil não aponta para a skin {skin_name}"
+renderer_source = Path("src/main/java/io/github/lukvi/verdenworld/client/VerdenResidentRenderer.java").read_text(encoding="utf-8")
 assert "entity.getResidentProfile().skin()" in renderer_source, "renderer não utiliza a skin do perfil"
-assert "DefaultSkinHelper" not in renderer_source, "renderer ainda substitui NPCs por skin vanilla"
+assert "DefaultSkinHelper" not in renderer_source and "PlayerEntityModel" not in renderer_source, "residentes ainda dependem de aparência vanilla"
 resident_model_source = Path("src/main/java/io/github/lukvi/verdenworld/client/VerdenResidentModel.java").read_text(encoding="utf-8")
-assert "extends EntityModel<VerdenResidentEntity>" in resident_model_source, "modelo cúbico próprio de residentes ausente"
-assert "ModelPartBuilder" in resident_model_source and "PlayerEntityModel" not in renderer_source, "residentes ainda dependem do modelo vanilla"
+assert "extends EntityModel<VerdenResidentEntity>" in resident_model_source and "ModelPartBuilder" in resident_model_source, "modelo cúbico próprio de residentes ausente"
+
+# O licantropo usa geometria e textura próprias, não o lobo vanilla como aparência final.
+lycan_skin = resources / "assets/verden_world/textures/entity/lycanthrope.png"
+assert lycan_skin.is_file(), "textura pixel-art do licantropo ausente"
+verify_rgba_png(lycan_skin, (64, 64))
+lycan_model_source = Path("src/main/java/io/github/lukvi/verdenworld/client/VerdenLycanthropeModel.java").read_text(encoding="utf-8")
+lycan_renderer_source = Path("src/main/java/io/github/lukvi/verdenworld/client/VerdenLycanthropeRenderer.java").read_text(encoding="utf-8")
+assert "extends EntityModel<VerdenLycanthropeEntity>" in lycan_model_source and "ModelPartBuilder" in lycan_model_source, "modelo cúbico próprio do licantropo ausente"
+assert "VerdenLycanthropeModel" in lycan_renderer_source and "WolfEntityModel" not in lycan_renderer_source, "renderer ainda usa modelo de lobo vanilla"
+assert "textures/entity/lycanthrope.png" in lycan_renderer_source and "Identifier.ofVanilla" not in lycan_renderer_source, "renderer não usa a textura própria do licantropo"
+
 client_source = Path("src/main/java/io/github/lukvi/verdenworld/client/VerdenWorldClient.java").read_text(encoding="utf-8")
-assert "EntityModelLayerRegistry.registerModelLayer(VerdenResidentModel.LAYER" in client_source, "camada do modelo próprio não foi registrada"
+assert "EntityModelLayerRegistry.registerModelLayer(VerdenResidentModel.LAYER" in client_source, "camada do modelo próprio de residentes não foi registrada"
+assert "EntityModelLayerRegistry.registerModelLayer(VerdenLycanthropeModel.LAYER" in client_source, "camada do modelo próprio do licantropo não foi registrada"
 for item_id in item_ids:
     model = json.loads((resources / f"assets/verden_world/models/item/{item_id}.json").read_text(encoding="utf-8"))
     assert model["textures"]["layer0"] == "verden_world:item/verden_items", f"ícone próprio ausente: {item_id}"
