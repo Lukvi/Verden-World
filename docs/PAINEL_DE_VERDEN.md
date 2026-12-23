@@ -18,7 +18,7 @@ Os primeiros pedidos são permanentes, individuais e sem prazo. Cada um só pode
 
 - 8 pães para a estalagem: 6 Mønters e 35 XP de culinária.
 - 16 trigos para Flerin: 5 Mønters e 30 XP de agricultura.
-- 12 toras de carvalho para as casas: 5 esmeraldas e 30 XP de silvicultura.
+- 12 toras de carvalho para as casas: 5 Mønters e 30 XP de silvicultura.
 
 O servidor envia ao cliente um retrato dos dados persistentes do jogador por payload Fabric S2C. A tela não pausa o mundo. O Atlas retorna ao painel ao ser fechado. O comando administrativo `/verden tp <local>` continua disponível apenas para operadores, como ferramenta de teste de localidades.
 
