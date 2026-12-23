@@ -18,8 +18,7 @@ public final class ForestFloor {
             int radius = 1 + (int) ((h >>> 32) & 1);
             if (dx * dx + dz * dz <= radius * radius
                     && ((h >>> 20) & 0xFFFF) / 65536.0 < 0.16) {
-                long grain = Trees.mix(x, z, h);
-                return ((grain >>> 42) & 3) == 0 ? "minecraft:gravel" : "minecraft:coarse_dirt";
+                return "minecraft:gravel";
             }
             return original;
         }
