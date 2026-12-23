@@ -34,6 +34,15 @@ public final class SettlementRoadChecks {
             throw new AssertionError("a malha de Villaes está excessivamente densa: " + roads.size() + " blocos");
         long lamps = roads.values().stream().filter(id -> id.equals("minecraft:lantern")).count();
         if (lamps < 1) throw new AssertionError("os cruzamentos precisam receber iluminação pública");
+        if (SettlementRoadStructures.firstGridIndex(-1, 0, 120) != -1
+                || SettlementRoadStructures.firstGridIndex(-120, 0, 120) != -1
+                || SettlementRoadStructures.firstGridIndex(-121, 0, 120) != -2
+                || SettlementRoadStructures.firstGridIndex(121, 0, 120) != 1)
+            throw new AssertionError("a iluminação dos cruzamentos deve manter a malha em coordenadas negativas");
+        boolean rejectedSpacing = false;
+        try { SettlementRoadStructures.firstGridIndex(0, 0, 0); }
+        catch (IllegalArgumentException expected) { rejectedSpacing = true; }
+        if (!rejectedSpacing) throw new AssertionError("espaçamento inválido deve ser rejeitado");
         int regionalLinks = RegionalRoadStructures.connectionCount(terrain);
         if (regionalLinks < 3) throw new AssertionError("as localidades precisam de ligações regionais, conexões encontradas: " + regionalLinks);
         System.out.println("SettlementRoadChecks: escala compacta, ruas locais e ligações regionais OK (" + paths + " ruas; " + regionalLinks + " ligações).");
