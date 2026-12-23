@@ -71,10 +71,14 @@ public final class RoadEncounterService {
     }
 
     private static boolean nearSettlement(VerdenTerrain terrain, ServerPlayerEntity player) {
+        return nearSettlement(terrain, player.getX(), player.getZ());
+    }
+
+    private static boolean nearSettlement(VerdenTerrain terrain, double x, double z) {
         for (Location location : terrain.locations) {
-            if (io.github.lukvi.verdenworld.core.SettlementClearancePolicy.blocksEncounter(
+            if (io.github.lukvi.verdenworld.core.SettlementClearancePolicy.blocksEncounterAt(
                     location.pending, location.isSettlement(), location.x, location.z,
-                    player.getX(), player.getZ(), SETTLEMENT_CLEARANCE)) return true;
+                    x, z, SETTLEMENT_CLEARANCE)) return true;
         }
         return false;
     }
@@ -92,6 +96,9 @@ public final class RoadEncounterService {
             // acampamento sem ocupar a faixa de passagem.
             double roadDistance = RegionalRoadStructures.distanceToRoad(terrain, x + 0.5, z + 0.5);
             if (roadDistance < 6.0D || roadDistance > 12.0D) continue;
+            // O jogador pode estar longe da cidade enquanto o offset escolhido cai
+            // dentro dela; valide o local efetivo antes de criar entidade ou acampamento.
+            if (nearSettlement(terrain, x + 0.5, z + 0.5)) continue;
 
             int y = world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z);
             BlockPos feet = new BlockPos(x, y, z);
