@@ -15,7 +15,7 @@ final class IntroductionCitySceneBuilder {
     private static final Map<UUID, Long> START_TICKS = new ConcurrentHashMap<>();
     private static final Map<UUID, Integer> LAST_CAR_Z = new ConcurrentHashMap<>();
     private IntroductionCitySceneBuilder() { }
-    private static BlockPos base(ServerPlayerEntity player) {
+    static BlockPos base(ServerPlayerEntity player) {
         int hash = player.getUuid().hashCode();
         int cx = Math.floorMod(hash, 16), cz = Math.floorMod(Integer.rotateLeft(hash, 11), 16);
         BlockPos spawn = player.getServerWorld().getSpawnPos();
@@ -96,7 +96,7 @@ final class IntroductionCitySceneBuilder {
             put(w,b,x,2,z,Blocks.IRON_BLOCK); put(w,b,x,3,z,Blocks.IRON_BARS);
             put(w,b,x,4,z,Blocks.IRON_BARS); put(w,b,x,5,z,Blocks.SEA_LANTERN);
         }
-        buildCar(w,b,stage == 0 ? -12 : 4);
+        buildCar(w,b,stage == 0 ? -12 : 16);
         // Figura anônima em escala Minecraft. No segundo quadro, aparece caída
         // após o impacto, sem ferimentos gráficos nem identidade pré-definida.
         if(stage==0) {
