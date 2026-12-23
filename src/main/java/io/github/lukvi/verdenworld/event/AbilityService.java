@@ -194,7 +194,7 @@ public final class AbilityService {
         switch (ability.effect()) {
             case "light_ray", "fireball", "dark_fire", "elemental_lightning",
                     "wind_punch", "nature_roots", "earth_control", "lifesteal",
-                    "life_drain", "soul_steal", "priest_attack", "offensive_notes" -> {
+                    "life_drain", "soul_steal", "priest_attack", "priest_drain", "offensive_notes" -> {
                 target = findTarget(player, 18.0);
                 if (target == null) {
                     player.sendMessage(Text.literal("Não há alvo à sua frente."), true);
@@ -202,7 +202,7 @@ public final class AbilityService {
                 }
                 int sides = switch (ability.effect()) {
                     case "offensive_notes" -> 10;
-                    case "earth_control", "priest_attack" -> 12;
+                    case "earth_control", "priest_attack", "priest_drain" -> 12;
                     default -> 16;
                 };
                 damage = rollDamage(world, sides);
@@ -244,7 +244,6 @@ public final class AbilityService {
                                 target.getZ(), 24, 0.4, 0.35, 0.4, 0.08);
                         Vec3d push = player.getRotationVec(1.0F).normalize().multiply(1.15);
                         target.addVelocity(push.x, 0.28, push.z);
-                        target.velocityModified = true;
                     }
                     case "nature_roots" -> {
                         world.spawnParticles(ParticleTypes.HAPPY_VILLAGER, target.getX(), target.getY(),
@@ -252,11 +251,10 @@ public final class AbilityService {
                         target.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 80, 3));
                     }
                     case "earth_control" -> {
-                        world.spawnParticles(ParticleTypes.BLOCK, target.getX(), target.getY(),
-                                target.getZ(), 28, 0.5, 0.3, 0.5,
-                                net.minecraft.block.Blocks.DIRT.getDefaultState());
+                        world.spawnParticles(ParticleTypes.CLOUD, target.getX(), target.getY(),
+                                target.getZ(), 28, 0.5, 0.3, 0.5, 0.025);
                     }
-                    case "lifesteal", "life_drain", "soul_steal" -> {
+                    case "lifesteal", "life_drain", "soul_steal", "priest_drain" -> {
                         world.spawnParticles(ParticleTypes.SOUL, target.getX(), target.getBodyY(0.5),
                                 target.getZ(), 20, 0.3, 0.4, 0.3, 0.025);
                     }
@@ -275,7 +273,7 @@ public final class AbilityService {
                 }
                 target.damage(player.getDamageSources().magic(), damage);
                 if (ability.effect().equals("lifesteal") || ability.effect().equals("life_drain")
-                        || ability.effect().equals("soul_steal"))
+                        || ability.effect().equals("soul_steal") || ability.effect().equals("priest_drain"))
                     player.heal(damage);
                 world.spawnParticles(ParticleTypes.CRIT, target.getX(), target.getBodyY(0.55),
                         target.getZ(), 10, 0.25, 0.3, 0.25, 0.12);
@@ -284,7 +282,8 @@ public final class AbilityService {
             }
             case "healing" -> {
                 ServerPlayerEntity ally = world.getPlayers().stream()
-                        .filter(candidate -> candidate.isAlive() && candidate.squaredDistanceTo(player) <= 64.0)
+                        .filter(candidate -> candidate != player && candidate.isAlive()
+                                && candidate.squaredDistanceTo(player) <= 64.0)
                         .min(Comparator.comparingDouble(player::squaredDistanceTo)).orElse(player);
                 ally.heal(2.0F);
                 world.spawnParticles(ParticleTypes.HEART, ally.getX(), ally.getBodyY(0.7), ally.getZ(),
@@ -404,7 +403,7 @@ public final class AbilityService {
                              "Bruxo|Bruxo Ceifador|Roubo de Alma",
                              "Sacerdote|Sacerdote Sombrio|Magia" -> { effect = "lifesteal"; aura = 20; cooldown = 90; }
                         case "Sacerdote|Sacerdote Sombrio|Cura" -> { effect = "healing"; aura = 12; cooldown = 100; }
-                        case "Druida|Druida Verdeal|Cura Verdeal" -> { effect = "green_heal"; aura = 20; cooldown = 200; }
+                        case "Druida|Druida Verdeal|Cura Verdeal" -> { effect = "green_heal"; aura = 20; cooldown = 12000; }
                         case "Bardo|Bardo Banjista|Notas Ofensivas",
                              "Bardo|Bardo Flautista|Notas Ofensivas" -> { effect = "offensive_notes"; aura = 12; cooldown = 50; }
                         case "Bardo|Bardo Tamborista|Tambores Tempestuosos" -> { effect = "elemental_lightning"; aura = 18; cooldown = 80; }
