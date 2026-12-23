@@ -12,6 +12,17 @@ public class CoreChecks {
         VerdenTerrain t2 = VerdenTerrain.loadFromDir(Path.of(a[0]));
         Column c = new Column(), d = new Column();
 
+        // 0. calendário: meses de 28 dias, limites exatos e tempo negativo defensivo.
+        check(VerdenCalendar.atWorldTicks(0).dayOfWorld() == 1
+                && VerdenCalendar.atWorldTicks(0).monthNumber() == 1
+                && VerdenCalendar.atWorldTicks(0).dayOfMonth() == 1, "data inicial do calendário");
+        check(VerdenCalendar.atWorldTicks(27L * VerdenCalendar.TICKS_PER_DAY).dayOfMonth() == 28,
+                "último dia do mês");
+        VerdenCalendar.Date nextMonth = VerdenCalendar.atWorldTicks(28L * VerdenCalendar.TICKS_PER_DAY);
+        check(nextMonth.monthNumber() == 2 && nextMonth.dayOfMonth() == 1 && nextMonth.dayOfWorld() == 29,
+                "transição entre meses");
+        check(VerdenCalendar.atWorldTicks(-1).dayOfWorld() == 1, "tempo negativo do calendário");
+
         // 1. determinismo (duas instâncias, mesmas colunas) e limites verticais
         java.util.Random r = new java.util.Random(42);
         double ext = 250000;
