@@ -2,16 +2,24 @@
 
 Primeira entrega de arte 3D criada para GeckoLib 4 / Minecraft 1.21.1.
 
-- `geo/cinematic/lys.geo.json`: geometria e rig.
+- `geo/cinematic/lys.geo.json`: geometria cúbica e rig articulado.
 - `animations/cinematic/lys.animation.json`: seis clips de atuação.
 - `textures/cinematic/lys/lys_base.png`: atlas RGBA 128×128.
-- Direção visual: figura adulta, silhueta elegante, tranças longas, olhos âmbar, traje branco e prateado com pérolas.
-- Ossos: root, body, head, braços, tranças e painéis de saia.
-- Animações: idle, speaking, welcome, explain, empathy e farewell.
+- Direção visual: figura adulta, silhueta elegante, cabelo longo, olhos âmbar, traje branco e prateado com pérolas.
+
+## Regra visual obrigatória: Minecraft
+
+A personagem deve parecer um modelo 3D que pertence ao Minecraft, não uma pessoa realista importada para o jogo.
+
+- Construção por volumes geométricos cúbicos e planos articulados, com silhueta legível à distância.
+- Proporções estilizadas compatíveis com entidades de Minecraft; evitar anatomia hiper-realista, pele/poros realistas, fios individuais simulados ou materiais PBR fotográficos.
+- Texturas pintadas em atlas, com leitura limpa no tamanho em que a entidade aparece no jogo. O acabamento pode ser detalhado, mas precisa continuar estilizado e coerente com o mundo.
+- Cabelo, mangas, saia, diadema e joias são volumes/peças do modelo; movimento vem de ossos e animações GeckoLib, não de simulação realista.
+- A cinematografia pode usar enquadramentos, movimentos de câmera, iluminação e composição elaborados sem mudar a linguagem visual Minecraft do personagem e dos cenários.
 
 ## Estado honesto
 
-Este é um primeiro modelo de produção estilizado com volumes cúbicos refinados, materiais texturizados e rig articulado. É um asset 3D real, não uma imagem conceitual, mas ainda não alcança o acabamento realista estilizado final. Próximas passagens: refinamento facial e de mãos, roupas com melhor silhueta, UVs dedicadas, arquivo-fonte editável, renderer e inspeção dentro do Minecraft.
+Este é um primeiro modelo de produção estilizado com volumes cúbicos refinados, materiais texturizados e rig articulado. É um asset 3D real, não uma imagem conceitual, mas ainda é um blockout detalhado e não o acabamento final. Próximas passagens: refinamento facial e das mãos dentro da linguagem Minecraft, roupas com silhueta mais clara, UVs dedicadas, arquivo-fonte editável, integração na cena e inspeção dentro do jogo.
 
 A aparência é uma proposta original desta adaptação e não estabelece cânone dos livros. Não há voz, lip-sync fonético ou atuação facial avançada nesta entrega.
 
