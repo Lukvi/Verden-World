@@ -82,3 +82,13 @@ O mod reporta no log quais complementos opcionais foram detectados no ambiente. 
 - A câmera cinematográfica, a direção dos planos, o controle de cena e a sincronização de áudio serão código próprio do Verden-World; GeckoLib não substitui esses sistemas.
 - Não distribuir JARs de bibliotecas dentro do repositório. O manifesto/modpack deve apontar para a página oficial e respeitar a licença.
 - Referências técnicas: [instalação oficial do GeckoLib](https://github.com/bernie-g/geckolib/wiki/Installation-%28Geckolib4%29) e [criação de modelos no Blockbench](https://github.com/bernie-g/geckolib/wiki/Making-Your-Models-%28Blockbench%29).
+
+
+## 9. Integração de assentos — Immersive Furniture
+
+- Os residentes procuram móveis próximos cuja classe base seja `BaseFurnitureBlock` e consultam a pose configurada em `FurnitureData`.
+- Apenas poses `SITTING` são usadas; camas e poses de descanso deitado não são tratadas como cadeiras.
+- A integração cria a entidade `SittingEntity` oficial do Immersive Furniture, respeitando rotação, dimensões e offsets do móvel, inclusive os deslocamentos de `FurnitureOffsetHolder`.
+- A busca só consulta blocos em chunks já carregados. Um móvel ocupado não recebe outro residente; ao mudar de atividade, o morador desmonta e a entidade auxiliar do parceiro se limpa no tick seguinte.
+- A API é resolvida em runtime por reflexão, sem dependência de compilação. Incompatibilidades são registradas uma vez e não impedem o funcionamento das integrações Another Furniture e Handcrafted.
+- A integração foi baseada na API Fabric 1.21.1 do projeto parceiro; ainda requer validação em cliente Minecraft para confirmar posições e orientação de móveis reais.
