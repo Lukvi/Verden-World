@@ -31,12 +31,10 @@ public final class ResidentWorkshopService {
                 resident.getProfileId(), station.id());
         if (recipe == null || !resident.canProduceWorkshopAt(now, recipe.cooldownTicks())) return false;
 
-        Inventory storage = findStorage(world, station.position());
-        if (storage == null) return false;
+        Inventory storage = station.storage();
         Item input = item(recipe.inputItemId());
         Item output = item(recipe.outputItemId());
-        if (input == null || output == null || !hasItems(storage, input, recipe.inputCount())
-                || !canFit(storage, output, recipe.outputCount())) return false;
+        if (input == null || output == null) return false;
 
         removeItems(storage, input, recipe.inputCount());
         insertItems(storage, output, recipe.outputCount());
@@ -45,7 +43,7 @@ public final class ResidentWorkshopService {
         return true;
     }
 
-    private record Station(BlockPos position, String id) { }
+    private record Station(BlockPos position, String id, Inventory storage) { }
 
     private static Station findStation(ServerWorld world, VerdenResidentEntity resident) {
         Station best = null;
@@ -57,12 +55,25 @@ public final class ResidentWorkshopService {
                 cursor.set(origin.getX() + dx, origin.getY() + dy, origin.getZ() + dz);
                 if (!world.getChunkManager().isChunkLoaded(cursor.getX() >> 4, cursor.getZ() >> 4)) continue;
                 String id = stationId(world, cursor);
-                if (id == null || WorkshopProductionPolicy.recipe(resident.getProfileId(), id) == null) continue;
+                if (id == null) continue;
+                WorkshopProductionPolicy.Recipe recipe = WorkshopProductionPolicy.recipe(
+                        resident.getProfileId(), id);
+                if (recipe == null) continue;
+                Item input = item(recipe.inputItemId());
+                Item output = item(recipe.outputItemId());
+                if (input == null || output == null) continue;
+
+                // Só considera a estação utilizável quando existe um armazenamento
+                // próximo com todos os insumos e espaço para a saída. Assim, uma
+                // oficina vazia não bloqueia outra oficina funcional ao lado.
+                Inventory storage = findStorage(world, cursor, input, recipe.inputCount(),
+                        output, recipe.outputCount());
+                if (storage == null) continue;
                 double distance = resident.squaredDistanceTo(cursor.getX() + 0.5,
                         cursor.getY() + 0.5, cursor.getZ() + 0.5);
                 if (distance < bestDistance) {
                     bestDistance = distance;
-                    best = new Station(cursor.toImmutable(), id);
+                    best = new Station(cursor.toImmutable(), id, storage);
                 }
             }
         return best;
@@ -80,7 +91,8 @@ public final class ResidentWorkshopService {
         return null;
     }
 
-    private static Inventory findStorage(ServerWorld world, BlockPos station) {
+    private static Inventory findStorage(ServerWorld world, BlockPos station,
+                                          Item input, int inputCount, Item output, int outputCount) {
         Inventory best = null;
         double bestDistance = Double.MAX_VALUE;
         Mutable cursor = new Mutable();
@@ -91,7 +103,9 @@ public final class ResidentWorkshopService {
                 var state = world.getBlockState(cursor);
                 if (!state.isOf(Blocks.CHEST) && !state.isOf(Blocks.BARREL)) continue;
                 BlockEntity blockEntity = world.getBlockEntity(cursor);
-                if (!(blockEntity instanceof Inventory inventory)) continue;
+                if (!(blockEntity instanceof Inventory inventory)
+                        || !hasItems(inventory, input, inputCount)
+                        || !canFit(inventory, output, outputCount)) continue;
                 double distance = cursor.getSquaredDistance(station);
                 if (distance < bestDistance) {
                     bestDistance = distance;
