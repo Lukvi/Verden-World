@@ -5,6 +5,7 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
+import org.lwjgl.glfw.GLFW;
 
 /**
  * Cutscene ilustrada com composição cinematográfica, movimento de câmera simulado,
@@ -368,6 +369,46 @@ public final class VerdenIntroductionScreen extends Screen {
             }
         }
         return true;
+    }
+
+    /** Controles equivalentes por teclado para escolhas, avanço e opções de acessibilidade. */
+    @Override public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (waiting) return true;
+        if (stage <= 1 && keyCode == GLFW.GLFW_KEY_F) {
+            fastText = !fastText;
+            return true;
+        }
+        if (stage <= 1 && keyCode == GLFW.GLFW_KEY_R) {
+            reducedFlashes = !reducedFlashes;
+            return true;
+        }
+        if (keyCode == GLFW.GLFW_KEY_ESCAPE) return true;
+        if (keyCode == GLFW.GLFW_KEY_S) {
+            waiting = true;
+            ClientPlayNetworking.send(new VerdenIntroductionActionPayload(-1, -1));
+            return true;
+        }
+        if (stage == 2 || stage == 4) {
+            int selected = switch (keyCode) {
+                case GLFW.GLFW_KEY_1, GLFW.GLFW_KEY_KP_1 -> 0;
+                case GLFW.GLFW_KEY_2, GLFW.GLFW_KEY_KP_2 -> 1;
+                case GLFW.GLFW_KEY_3, GLFW.GLFW_KEY_KP_3 -> 2;
+                case GLFW.GLFW_KEY_4, GLFW.GLFW_KEY_KP_4 -> 3;
+                default -> -1;
+            };
+            if (selected >= 0) {
+                waiting = true;
+                ClientPlayNetworking.send(new VerdenIntroductionActionPayload(stage, selected));
+                return true;
+            }
+        }
+        if (keyCode == GLFW.GLFW_KEY_ENTER || keyCode == GLFW.GLFW_KEY_KP_ENTER
+                || keyCode == GLFW.GLFW_KEY_SPACE) {
+            waiting = true;
+            ClientPlayNetworking.send(new VerdenIntroductionActionPayload(stage, -1));
+            return true;
+        }
+        return super.keyPressed(keyCode, scanCode, modifiers);
     }
 
     @Override public boolean shouldPause() { return false; }
