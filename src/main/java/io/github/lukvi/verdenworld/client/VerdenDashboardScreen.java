@@ -25,12 +25,14 @@ public final class VerdenDashboardScreen extends Screen {
     @Override
     protected void init() {
         int left = width / 2 - 150;
-        addDrawableChild(ButtonWidget.builder(Text.literal("Minha vida"), button -> tab = 0)
-                .dimensions(left, 48, 96, 20).build());
-        addDrawableChild(ButtonWidget.builder(Text.literal("O mundo"), button -> tab = 1)
-                .dimensions(left + 102, 48, 96, 20).build());
-        addDrawableChild(ButtonWidget.builder(Text.literal("Personagem"), button -> tab = 2)
-                .dimensions(left + 204, 48, 96, 20).build());
+        addDrawableChild(ButtonWidget.builder(Text.literal("Vida"), button -> tab = 0)
+                .dimensions(left, 48, 72, 20).build());
+        addDrawableChild(ButtonWidget.builder(Text.literal("Mundo"), button -> tab = 1)
+                .dimensions(left + 76, 48, 72, 20).build());
+        addDrawableChild(ButtonWidget.builder(Text.literal("Pessoa"), button -> tab = 2)
+                .dimensions(left + 152, 48, 72, 20).build());
+        addDrawableChild(ButtonWidget.builder(Text.literal("Cozinha"), button -> tab = 3)
+                .dimensions(left + 228, 48, 72, 20).build());
 
         if (!data.has("hasCharacter") || !data.get("hasCharacter").getAsBoolean()) {
             addDrawableChild(ButtonWidget.builder(Text.literal("Criar personagem"), button -> {
@@ -53,7 +55,8 @@ public final class VerdenDashboardScreen extends Screen {
         int x = left + 18, y = 82, maxWidth = 284;
         if (tab == 0) renderLife(context, x, y, maxWidth);
         else if (tab == 1) renderWorld(context, x, y, maxWidth);
-        else renderCharacter(context, x, y, maxWidth);
+        else if (tab == 2) renderCharacter(context, x, y, maxWidth);
+        else renderKitchen(context, x, y, maxWidth);
     }
 
     private void renderLife(DrawContext context, int x, int y, int maxWidth) {
@@ -79,6 +82,27 @@ public final class VerdenDashboardScreen extends Screen {
         context.drawTextWithShadow(textRenderer, Text.literal("Data: " + value("date", "indisponível")), x, y + 62, 0xFFFFFF);
         context.drawTextWithShadow(textRenderer, Text.literal("Coordenadas: " + value("x", "?") + ", " + value("y", "?") + ", " + value("z", "?")), x, y + 84, 0xAEB8AE);
         drawWrapped(context, "Este painel será o ponto de acesso ao mapa, aos moradores, aos lugares e às opções de viagem.", x, y + 118, maxWidth, 0xAEB8AE);
+    }
+
+    private void renderKitchen(DrawContext context, int x, int y, int maxWidth) {
+        context.drawTextWithShadow(textRenderer, Text.literal("Caderno de cozinha"), x, y, 0xE7D9B8);
+        String[][] recipes = {
+                {"Carne Assada", "Carne Fresca + Sal Grosso"},
+                {"Peixe Grelhado", "Peixe Jhœt + Sal Grosso"},
+                {"Sopa de Ervas", "2 Ervas Comuns + Água Pura"},
+                {"Pão Rústico", "2 Farinhas + Água Pura"},
+                {"Caldo de Raiz Doce", "2 Plantas Fermentáveis + Água Pura + Sal Grosso"},
+                {"Ensopado de Caça", "2 Carnes Frescas + Erva Comum + Água Pura"},
+                {"Torta de Peixe", "Peixe Dėll Ænder + 2 Farinhas + Sal Grosso"},
+                {"Chá de Ervas", "2 Ervas Comuns + Água Pura"},
+                {"Infusão de Cogumelo", "2 Cogumelos Comuns + Água Pura"}
+        };
+        int line = y + 22;
+        for (String[] recipe : recipes) {
+            context.drawTextWithShadow(textRenderer, Text.literal(recipe[0]), x, line, 0xFFFFFF);
+            context.drawTextWithShadow(textRenderer, Text.literal(recipe[1]), x + 8, line + 11, 0xAEB8AE);
+            line += 29;
+        }
     }
 
     private void renderCharacter(DrawContext context, int x, int y, int maxWidth) {
