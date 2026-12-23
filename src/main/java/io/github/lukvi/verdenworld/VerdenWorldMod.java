@@ -24,6 +24,7 @@ import io.github.lukvi.verdenworld.item.LycanthropyAntidoteItem;
 import io.github.lukvi.verdenworld.item.VerdenMapItem;
 import io.github.lukvi.verdenworld.item.VerdenTravelCompassItem;
 import io.github.lukvi.verdenworld.item.GrimoireItem;
+import io.github.lukvi.verdenworld.item.VerdenHealingPotionItem;
 import net.minecraft.item.SwordItem;
 import net.minecraft.item.ToolMaterials;
 import io.github.lukvi.verdenworld.entity.VerdenCargoCartEntity;
@@ -100,6 +101,12 @@ public class VerdenWorldMod implements ModInitializer {
     public static final Item PRESSURE_CYLINDER = new Item(new Item.Settings().maxCount(16));
     /** Dardo explosivo associado ao mecanismo do punho esquerdo de Dan. */
     public static final Item EXPLOSIVE_DART = new Item(new Item.Settings().maxCount(16));
+    /** Poção vermelha de cura leve descrita no encontro inicial de Trinity e Dan. */
+    public static final Item HEALING_POTION = new VerdenHealingPotionItem(new Item.Settings().maxCount(16));
+    /** Ração militar carregada por Caesar durante a expedição. */
+    public static final Item MILITARY_RATION = new Item(new Item.Settings().food(
+            new net.minecraft.component.type.FoodComponent.Builder().nutrition(6)
+                    .saturationModifier(0.6f).build()).maxCount(16));
     public static final Block NOTICE_BOARD = new VerdenNoticeBoardBlock(Block.Settings.copy(Blocks.SPRUCE_PLANKS).strength(2.0f));
     public static final Item NOTICE_BOARD_ITEM = new BlockItem(NOTICE_BOARD, new Item.Settings());
     public static final ItemGroup VERDEN_GROUP = FabricItemGroup.builder()
@@ -119,6 +126,8 @@ public class VerdenWorldMod implements ModInitializer {
                 entries.add(VIRTUOSA);
                 entries.add(PRESSURE_CYLINDER);
                 entries.add(EXPLOSIVE_DART);
+                entries.add(HEALING_POTION);
+                entries.add(MILITARY_RATION);
                 entries.add(NOTICE_BOARD_ITEM);
             }).build();
     public static final EntityType<VerdenCargoCartEntity> CARGO_CART_ENTITY = EntityType.Builder
@@ -169,6 +178,8 @@ public class VerdenWorldMod implements ModInitializer {
         Registry.register(Registries.ITEM, id("virtuosa"), VIRTUOSA);
         Registry.register(Registries.ITEM, id("pressure_cylinder"), PRESSURE_CYLINDER);
         Registry.register(Registries.ITEM, id("explosive_dart"), EXPLOSIVE_DART);
+        Registry.register(Registries.ITEM, id("healing_potion"), HEALING_POTION);
+        Registry.register(Registries.ITEM, id("military_ration"), MILITARY_RATION);
         Registry.register(Registries.BLOCK, id("notice_board"), NOTICE_BOARD);
         Registry.register(Registries.ITEM, id("notice_board"), NOTICE_BOARD_ITEM);
         Registry.register(Registries.ENTITY_TYPE, id("cargo_cart"), CARGO_CART_ENTITY);
