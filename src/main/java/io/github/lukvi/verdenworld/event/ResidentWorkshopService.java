@@ -1,0 +1,159 @@
+package io.github.lukvi.verdenworld.event;
+
+import io.github.lukvi.verdenworld.core.WorkshopProductionPolicy;
+import io.github.lukvi.verdenworld.entity.VerdenResidentEntity;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.inventory.Inventory;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.BlockPos.Mutable;
+
+/**
+ * Produção física de pequena escala: o morador precisa estar junto à sua oficina
+ * e a um baú/barril próximo. Entradas são consumidas e saídas ficam no inventário.
+ */
+public final class ResidentWorkshopService {
+    private ResidentWorkshopService() { }
+
+    public static boolean tryProduce(ServerWorld world, VerdenResidentEntity resident) {
+        if (resident == null || !resident.isAlive() || resident.isRemoved()) return false;
+        Station station = findStation(world, resident);
+        if (station == null) return false;
+        WorkshopProductionPolicy.Recipe recipe = WorkshopProductionPolicy.recipe(
+                resident.getProfileId(), station.id());
+        if (recipe == null || !resident.canProduceWorkshopAt(world.getTime(), recipe.cooldownTicks())) return false;
+
+        Inventory storage = findStorage(world, station.position());
+        if (storage == null) return false;
+        Item input = item(recipe.inputItemId());
+        Item output = item(recipe.outputItemId());
+        if (input == null || output == null || !hasItems(storage, input, recipe.inputCount())
+                || !canFit(storage, output, recipe.outputCount())) return false;
+
+        removeItems(storage, input, recipe.inputCount());
+        insertItems(storage, output, recipe.outputCount());
+        storage.markDirty();
+        resident.markWorkshopProduction(world.getTime());
+        return true;
+    }
+
+    private record Station(BlockPos position, String id) { }
+
+    private static Station findStation(ServerWorld world, VerdenResidentEntity resident) {
+        Station best = null;
+        double bestDistance = Double.MAX_VALUE;
+        BlockPos origin = resident.getBlockPos();
+        Mutable cursor = new Mutable();
+        for (int dx = -3; dx <= 3; dx++) for (int dy = -2; dy <= 2; dy++)
+            for (int dz = -3; dz <= 3; dz++) {
+                cursor.set(origin.getX() + dx, origin.getY() + dy, origin.getZ() + dz);
+                if (!world.getChunkManager().isChunkLoaded(cursor.getX() >> 4, cursor.getZ() >> 4)) continue;
+                String id = stationId(world, cursor);
+                if (id == null) continue;
+                double distance = resident.squaredDistanceTo(cursor.getX() + 0.5,
+                        cursor.getY() + 0.5, cursor.getZ() + 0.5);
+                if (distance < bestDistance) {
+                    bestDistance = distance;
+                    best = new Station(cursor.toImmutable(), id);
+                }
+            }
+        return best;
+    }
+
+    private static String stationId(ServerWorld world, BlockPos pos) {
+        var state = world.getBlockState(pos);
+        if (state.isOf(Blocks.FURNACE)) return "minecraft:furnace";
+        if (state.isOf(Blocks.SMOKER)) return "minecraft:smoker";
+        if (state.isOf(Blocks.BLAST_FURNACE)) return "minecraft:blast_furnace";
+        if (state.isOf(Blocks.COMPOSTER)) return "minecraft:composter";
+        if (state.isOf(Blocks.CRAFTING_TABLE)) return "minecraft:crafting_table";
+        if (state.isOf(Blocks.STONECUTTER)) return "minecraft:stonecutter";
+        if (state.isOf(Blocks.LOOM)) return "minecraft:loom";
+        return null;
+    }
+
+    private static Inventory findStorage(ServerWorld world, BlockPos station) {
+        Inventory best = null;
+        double bestDistance = Double.MAX_VALUE;
+        Mutable cursor = new Mutable();
+        for (int dx = -3; dx <= 3; dx++) for (int dy = -2; dy <= 2; dy++)
+            for (int dz = -3; dz <= 3; dz++) {
+                cursor.set(station.getX() + dx, station.getY() + dy, station.getZ() + dz);
+                if (!world.getChunkManager().isChunkLoaded(cursor.getX() >> 4, cursor.getZ() >> 4)) continue;
+                var state = world.getBlockState(cursor);
+                if (!state.isOf(Blocks.CHEST) && !state.isOf(Blocks.BARREL)) continue;
+                BlockEntity blockEntity = world.getBlockEntity(cursor);
+                if (!(blockEntity instanceof Inventory inventory)) continue;
+                double distance = cursor.getSquaredDistance(station);
+                if (distance < bestDistance) {
+                    bestDistance = distance;
+                    best = inventory;
+                }
+            }
+        return best;
+    }
+
+    private static Item item(String id) {
+        return switch (id) {
+            case "minecraft:wheat" -> Items.WHEAT;
+            case "minecraft:bread" -> Items.BREAD;
+            case "minecraft:wheat_seeds" -> Items.WHEAT_SEEDS;
+            case "minecraft:bone_meal" -> Items.BONE_MEAL;
+            case "minecraft:oak_log" -> Items.OAK_LOG;
+            case "minecraft:oak_planks" -> Items.OAK_PLANKS;
+            default -> null;
+        };
+    }
+
+    private static boolean hasItems(Inventory inventory, Item item, int amount) {
+        int available = 0;
+        for (int slot = 0; slot < inventory.size(); slot++) {
+            ItemStack stack = inventory.getStack(slot);
+            if (stack.isOf(item)) available += stack.getCount();
+        }
+        return available >= amount;
+    }
+
+    private static boolean canFit(Inventory inventory, Item item, int amount) {
+        int capacity = 0;
+        for (int slot = 0; slot < inventory.size(); slot++) {
+            ItemStack stack = inventory.getStack(slot);
+            if (stack.isEmpty()) capacity += item.getMaxCount();
+            else if (stack.isOf(item)) capacity += stack.getMaxCount() - stack.getCount();
+            if (capacity >= amount) return true;
+        }
+        return false;
+    }
+
+    private static void removeItems(Inventory inventory, Item item, int amount) {
+        int remaining = amount;
+        for (int slot = 0; slot < inventory.size() && remaining > 0; slot++) {
+            ItemStack stack = inventory.getStack(slot);
+            if (!stack.isOf(item)) continue;
+            int removed = Math.min(remaining, stack.getCount());
+            stack.decrement(removed);
+            if (stack.isEmpty()) inventory.setStack(slot, ItemStack.EMPTY);
+            remaining -= removed;
+        }
+    }
+
+    private static void insertItems(Inventory inventory, Item item, int amount) {
+        int remaining = amount;
+        for (int slot = 0; slot < inventory.size() && remaining > 0; slot++) {
+            ItemStack stack = inventory.getStack(slot);
+            if (stack.isEmpty()) {
+                int inserted = Math.min(remaining, item.getMaxCount());
+                inventory.setStack(slot, new ItemStack(item, inserted));
+                remaining -= inserted;
+            } else if (stack.isOf(item) && stack.getCount() < stack.getMaxCount()) {
+                int inserted = Math.min(remaining, stack.getMaxCount() - stack.getCount());
+                stack.increment(inserted);
+                remaining -= inserted;
+            }
+        }
+    }
+}
