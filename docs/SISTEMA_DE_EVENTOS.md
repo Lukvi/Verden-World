@@ -44,3 +44,12 @@ A cada virada de dia, o servidor processa no máximo uma tentativa de acontecime
 
 
 A escassez semanal de cenouras, frango assado, couro ou caixotes também pode gerar pedidos comunitários de reposição. Esses pedidos usam itens já fabricáveis/negociáveis, concedem Mønters e XP da habilidade relacionada e permanecem opcionais, sem prazo ou penalidade.
+
+### Encontros físicos nas estradas
+
+Os encontros com viajantes usam a malha determinística de estradas regionais já criada pelo worldgen. O ponto de surgimento precisa estar em terreno seguro, em chunk previamente carregado e no acostamento: entre 6 e 12 blocos do eixo da estrada. Isso evita materializar viajantes em clareiras aleatórias e mantém livre a faixa principal de passagem para carroças e outros viajantes.
+
+O acampamento pequeno continua sendo ambientação temporária de gameplay; não estabelece postos, rotas históricas ou hábitos canônicos. A escolha da estrada reutiliza as ligações terrestres já calculadas pelo gerador e não cria nem carrega chunks adicionais. A proximidade é calculada pela distância ao segmento de estrada mais próximo.
+
+A rotina dos viajantes e os diálogos permanecem conteúdo original de gameplay. A presença física deles não significa que uma caravana comercial completa já percorra a rede: carroças com física terrestre e comboios comerciais ainda são etapas futuras.
+
