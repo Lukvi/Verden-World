@@ -62,6 +62,8 @@ Atualizado em 2026-12-23. Esta auditoria compara o texto de *Verden Af — Prel�
 
 Amália, Tomás e Ivo são perfis originais criados para dar vida à primeira vila. Não são personagens dos livros. O código agora declara isso explicitamente em `ResidentProfile`; seus diálogos e ocupações devem permanecer conteúdo original opcional, nunca ser apresentados como fatos do cânone.
 
+**Rotinas e desempenho:** os três perfis têm agendas diárias de gameplay e podem reagir a eventos locais, como clima ruim ou dias de comércio. As agendas, horários, destinos e ocupações são provisórios e não canônicos. A rotina agora evita forçar o carregamento de chunks apenas para consultar um destino; quando a área não está carregada, a tentativa fica para a próxima atualização. Cada habitante também persiste o último destino e só recalcula o caminho quando ele muda ou quando a navegação termina. Isso reduz interrupções e trabalho repetido, sem teletransportar os NPCs.
+
 ## Divergências e lacunas que continuam abertas
 
 ### Flerin
