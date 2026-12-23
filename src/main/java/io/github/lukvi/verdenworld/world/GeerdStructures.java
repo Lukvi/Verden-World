@@ -163,6 +163,12 @@ public final class GeerdStructures {
             else if(dist<=2) put(out,x,base+7,z,"minecraft:spruce_planks",minX,minZ,maxX,maxZ);
             else put(out,x,base+8,z,"minecraft:snow_block",minX,minZ,maxX,maxZ);
         }
+        // Interior doméstico compacto: armazenamento, preparo de alimentos e luz.
+        put(out,cx-2,base+1,cz,"minecraft:barrel",minX,minZ,maxX,maxZ);
+        put(out,cx+2,base+1,cz,"minecraft:furnace",minX,minZ,maxX,maxZ);
+        put(out,cx,base+1,cz+2,"minecraft:crafting_table",minX,minZ,maxX,maxZ);
+        put(out,cx,base+1,cz-2,"minecraft:chest",minX,minZ,maxX,maxZ);
+        put(out,cx,base+4,cz,"minecraft:lantern",minX,minZ,maxX,maxZ);
     }
 
     private static void inn(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
@@ -193,7 +199,7 @@ public final class GeerdStructures {
     private static void stable(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
         Column c=t.sample(cx,cz); if(c.sea||c.hasWater()) return;
         int base=c.surface+1;
-        for(int x=Math.max(minX,cx-10);x<=Math.min(maxX,cx+10);x++) for(int z=Math.max(minZ,cz-7);z<=Math.min(maxZ,cz+7);z++) {
+        for(int x=Math.max(minX,cx-13);x<=Math.min(maxX,cx+13);x++) for(int z=Math.max(minZ,cz-9);z<=Math.min(maxZ,cz+9);z++) {
             boolean edge=x==cx-13||x==cx+13||z==cz-9||z==cz+9;
             if(edge) for(int y=1;y<=4;y++) put(out,x,base+y,z,"minecraft:spruce_fence",minX,minZ,maxX,maxZ);
             if(z==cz-9||z==cz+9) put(out,x,base+5,z,"minecraft:spruce_planks",minX,minZ,maxX,maxZ);
