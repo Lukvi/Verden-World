@@ -20,6 +20,7 @@ import io.github.lukvi.verdenworld.network.VerdenCharacterSheetSubmitPayload;
 import io.github.lukvi.verdenworld.network.VerdenCharacterSheetOpenPayload;
 import io.github.lukvi.verdenworld.network.VerdenRequestPayload;
 import io.github.lukvi.verdenworld.network.VerdenAbilityPayload;
+import io.github.lukvi.verdenworld.network.VerdenAuraPayload;
 import io.github.lukvi.verdenworld.world.VerdenBiomeSource;
 import io.github.lukvi.verdenworld.world.VerdenChunkGenerator;
 import io.github.lukvi.verdenworld.world.VerdenCommands;
@@ -106,6 +107,7 @@ public class VerdenWorldMod implements ModInitializer {
         FabricDefaultAttributeRegistry.register(RESIDENT, MobEntity.createMobAttributes());
         PayloadTypeRegistry.playS2C().register(VerdenPanelPayload.ID, VerdenPanelPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(VerdenCharacterSheetPayload.ID, VerdenCharacterSheetPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(VerdenAuraPayload.ID, VerdenAuraPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(VerdenCharacterSheetSubmitPayload.ID, VerdenCharacterSheetSubmitPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(VerdenCharacterSheetOpenPayload.ID, VerdenCharacterSheetOpenPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(VerdenRequestPayload.ID, VerdenRequestPayload.CODEC);
