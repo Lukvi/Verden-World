@@ -434,6 +434,11 @@ consumption = source[start:end]
 assert "if (stack.isEmpty()) player.getInventory().setStack(slot, ItemStack.EMPTY);" in consumption, "slots vazios da entrega não são normalizados"
 assert "if (remaining != 0) return;" in consumption, "entrega parcial não é interrompida"
 assert "player.getInventory().markDirty();" in consumption, "inventário não é marcado como alterado após a entrega"
+assert "inventoryBefore" in consumption, "entrega não captura estado anterior do inventário"
+assert "restoreInventory(player, inventoryBefore);" in consumption, "falha na conclusão não restaura os itens"
+restore = source.split("private static void restoreInventory", 1)[1].split("\\n    }", 1)[0]
+assert "setStack(slot, snapshot.get(slot).copy())" in restore, "rollback não restaura os slots originais"
+assert "player.getInventory().markDirty();" in restore, "rollback não sincroniza o inventário restaurado"
 PY\n
 # Consignação credita apenas itens realmente removidos e devolve excedentes não aceitos.
 python3 - <<'PY'
