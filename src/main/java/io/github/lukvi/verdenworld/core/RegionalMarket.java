@@ -51,6 +51,15 @@ public final class RegionalMarket {
         return List.copyOf(quotes);
     }
 
+    /** Recalcula a cotação quando compras e vendas alteram o estoque intradiário. */
+    public static MarketQuote withStock(MarketQuote baseline, int currentStock) {
+        int stock = Math.max(0, currentStock);
+        int shortage = Math.max(0, baseline.stock() - stock);
+        int surplus = Math.max(0, stock - baseline.stock());
+        int price = baseline.priceEmeralds() + shortage / 5 - surplus / 5;
+        return new MarketQuote(baseline.itemId(), baseline.label(), stock, Math.max(1, price));
+    }
+
     public static String serialize(List<MarketQuote> quotes) {
         StringBuilder out = new StringBuilder();
         for (int i = 0; i < quotes.size(); i++) {
