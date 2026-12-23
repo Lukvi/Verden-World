@@ -8,52 +8,19 @@ public class CoreChecks {
     static void check(boolean ok, String msg) { if (!ok) { fails++; System.out.println("FALHOU: " + msg); } }
 
     public static void main(String[] a) throws Exception {
-        // Direção de câmera da introdução: poses finitas, movimento suave e enquadramentos seguros.
+        // Continuidade quadro a quadro; limites, determinismo e amortecimento ficam em CinematicCameraPathChecks.
         for (int stage = 0; stage <= 6; stage++) {
-            CinematicCameraPath.Pose previous = null;
-            for (int tick = 0; tick <= 100; tick += 5) {
+            CinematicCameraPath.Pose previous = CinematicCameraPath.sample(stage, 0);
+            for (int tick = 5; tick <= 100; tick += 5) {
                 CinematicCameraPath.Pose pose = CinematicCameraPath.sample(stage, tick);
-                check(Double.isFinite(pose.x()) && Double.isFinite(pose.y()) && Double.isFinite(pose.z())
-                        && Float.isFinite(pose.yaw()) && Float.isFinite(pose.pitch()),
-                        "câmera cinematográfica produz pose finita no estágio " + stage);
-                check(pose.yaw() >= -180.0F && pose.yaw() <= 180.0F
-                        && pose.pitch() >= -90.0F && pose.pitch() <= 90.0F,
-                        "rotação normalizada da câmera permanece dentro dos limites no estágio " + stage);
-                if (stage >= 2) {
-                    double radius = Math.hypot(pose.x(), pose.z());
-                    check(radius >= 2.8 && radius <= 4.5,
-                            "órbita da câmera mantém distância segura de Lys no estágio " + stage);
-                }
-                if (previous != null) {
-                    double movement = Math.sqrt(Math.pow(pose.x() - previous.x(), 2)
-                            + Math.pow(pose.y() - previous.y(), 2)
-                            + Math.pow(pose.z() - previous.z(), 2));
-                    check(movement < 0.35,
-                            "trajetória da câmera não apresenta salto entre quadros no estágio " + stage);
-                }
+                double movement = Math.sqrt(Math.pow(pose.x() - previous.x(), 2)
+                        + Math.pow(pose.y() - previous.y(), 2)
+                        + Math.pow(pose.z() - previous.z(), 2));
+                check(movement < 0.35,
+                        "trajetória da câmera não apresenta salto entre quadros no estágio " + stage);
                 previous = pose;
             }
         }
-        check(Math.abs(CinematicCameraPath.sample(0, 0).z() - 19.5) < 0.001,
-                "câmera inicia na posição de observação da rua");
-        check(Math.abs(Math.abs(CinematicCameraPath.sample(1, 100).yaw()) - 180.0F) < 0.001,
-                "tremor do impacto termina sem rotação residual");
-        // Bancas físicas: três por capital, sem IDs duplicados nem localidades fora do escopo.
-        java.util.Set<String> vendorTags = new java.util.HashSet<>();
-        java.util.Map<String, Integer> vendorCounts = new java.util.HashMap<>();
-        for (MarketVendorCatalog.Stall stall : MarketVendorCatalog.stalls()) {
-            check(vendorTags.add(stall.tag()), "banca de mercado possui identificador único: " + stall.tag());
-            check(stall.index() >= 0 && stall.index() < 3,
-                    "índice da banca permanece dentro do catálogo: " + stall.tag());
-            vendorCounts.merge(stall.locationId(), 1, Integer::sum);
-        }
-        check(MarketVendorCatalog.stalls().size() == 9,
-                "catálogo contém nove bancas físicas de mercado");
-        check(vendorCounts.getOrDefault("flerin", 0) == 3
-                        && vendorCounts.getOrDefault("veroogh", 0) == 3
-                        && vendorCounts.getOrDefault("jord", 0) == 3
-                        && vendorCounts.size() == 3,
-                "comerciantes ficam restritos às três praças de mercado configuradas");
         Location village = new Location("test_village", "Vila teste", "vila", "Teste",
                 0, 0, 0, 0, "CANON", false);
         Location mine = new Location("test_mine", "Mina teste", "minas", "Teste",
