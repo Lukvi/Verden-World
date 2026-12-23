@@ -24,10 +24,9 @@ public final class HyjnottirStructures {
         // Moradias agrupadas em pequenos núcleos irregulares, próximas ao mercado.
         // A distribuição é uma adaptação visual, não uma afirmação de cânone.
         int[][] homes = {
-            {-68,-52},{-24,-82},{34,-64},{78,-28},
-            {-92,8},{-48,42},{8,28},{64,54},
-            {-118,-108},{-12,-132},{112,-104},
-            {-142,92},{104,116},{-8,142}
+            {-96,-52},{-58,-88},{-8,-92},{48,-82},{92,-42},
+            {-104,4},{-58,38},{-8,48},{48,52},{94,18},
+            {-88,82},{-34,96},{34,92},{86,82}
         };
         for (int i=0;i<homes.length;i++) {
             int x=loc.x+homes[i][0], z=loc.z+homes[i][1];
@@ -37,19 +36,24 @@ public final class HyjnottirStructures {
         // adaptações de gameplay, não estabelecimentos nomeados no texto.
         serviceBuilding(t,loc.x+47,loc.z+2,0,minX,minZ,maxX,maxZ,out); // casa de refeições/hospedaria
         serviceBuilding(t,loc.x-45,loc.z+2,1,minX,minZ,maxX,maxZ,out); // loja de mantimentos
-        outbuilding(t,loc.x-176,loc.z-120,minX,minZ,maxX,maxZ,out);
-        outbuilding(t,loc.x+176,loc.z+142,minX,minZ,maxX,maxZ,out);
+        outbuilding(t,loc.x-126,loc.z-92,minX,minZ,maxX,maxZ,out);
+        outbuilding(t,loc.x+128,loc.z+112,minX,minZ,maxX,maxZ,out);
         lane(t, loc.x, loc.z, minX, minZ, maxX, maxZ, out);
     }
 
     private static void lane(VerdenTerrain t, int cx, int cz, int minX, int minZ,
                              int maxX, int maxZ, Trees.Sink out) {
-        // Caminho principal serpenteia pelo mercado e se divide em ramais curtos.
-        windingLane(t,cx-155,cz+18,cx+158,cz+18,true,12,minX,minZ,maxX,maxZ,out);
-        windingLane(t,cx+12,cz-148,cx+12,cz+150,false,10,minX,minZ,maxX,maxZ,out);
-        windingLane(t,cx-12,cz-5,cx-132,cz-105,true,9,minX,minZ,maxX,maxZ,out);
-        windingLane(t,cx+16,cz+22,cx+130,cz-92,true,8,minX,minZ,maxX,maxZ,out);
-        windingLane(t,cx-8,cz+28,cx-128,cz+112,true,8,minX,minZ,maxX,maxZ,out);
+        // Pequeno circuito em torno do mercado, com ruas secundárias curtas.
+        windingLane(t,cx-112,cz-62,cx-54,cz-112,true,9,minX,minZ,maxX,maxZ,out);
+        windingLane(t,cx-54,cz-112,cx+58,cz-108,true,8,minX,minZ,maxX,maxZ,out);
+        windingLane(t,cx+58,cz-108,cx+116,cz-48,false,8,minX,minZ,maxX,maxZ,out);
+        windingLane(t,cx+116,cz-48,cx+108,cz+62,false,9,minX,minZ,maxX,maxZ,out);
+        windingLane(t,cx+108,cz+62,cx+42,cz+112,true,8,minX,minZ,maxX,maxZ,out);
+        windingLane(t,cx+42,cz+112,cx-72,cz+108,true,8,minX,minZ,maxX,maxZ,out);
+        windingLane(t,cx-72,cz+108,cx-120,cz+38,false,8,minX,minZ,maxX,maxZ,out);
+        windingLane(t,cx-120,cz+38,cx-112,cz-62,false,8,minX,minZ,maxX,maxZ,out);
+        windingLane(t,cx-28,cz-8,cx-76,cz-56,true,5,minX,minZ,maxX,maxZ,out);
+        windingLane(t,cx+28,cz+14,cx+72,cz+66,true,5,minX,minZ,maxX,maxZ,out);
     }
 
     private static void windingLane(VerdenTerrain t,int x0,int z0,int x1,int z1,boolean horizontal,
