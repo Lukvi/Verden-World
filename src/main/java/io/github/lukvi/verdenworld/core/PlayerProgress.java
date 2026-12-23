@@ -54,8 +54,11 @@ public final class PlayerProgress {
         if (experience < 0L) throw new IllegalArgumentException("XP não pode ser negativo");
         if (experience == 0L) return this;
 
+        SkillProgress current = skill(skill);
+        SkillProgress updated = current.addingExperience(experience);
+        if (updated == current) return this;
         EnumMap<Skill, SkillProgress> next = new EnumMap<>(skills);
-        next.put(skill, skill(skill).addingExperience(experience));
+        next.put(skill, updated);
         return new PlayerProgress(next);
     }
 
