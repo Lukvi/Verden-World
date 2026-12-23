@@ -66,6 +66,7 @@ public final class PlayerProgressState extends PersistentState {
     public void saveCharacterSheet(UUID playerId, String race, String characterClass,
                                    String subclass, List<String> professionalSkills) {
         NbtCompound sheet = new NbtCompound();
+        sheet.putInt("schema_version", 1);
         sheet.putString("race", race);
         sheet.putString("class", characterClass);
         sheet.putString("subclass", subclass);
