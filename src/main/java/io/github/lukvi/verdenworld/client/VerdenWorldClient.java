@@ -7,6 +7,7 @@ import io.github.lukvi.verdenworld.network.VerdenCharacterSheetPayload;
 import io.github.lukvi.verdenworld.network.VerdenAbilityPayload;
 import io.github.lukvi.verdenworld.network.VerdenAuraPayload;
 import io.github.lukvi.verdenworld.network.VerdenAbilityStatePayload;
+import io.github.lukvi.verdenworld.network.VerdenCombatActionPayload;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.text.Text;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -24,6 +25,7 @@ import net.minecraft.util.TypedActionResult;
 /** Registros exclusivamente visuais do cliente. */
 public final class VerdenWorldClient implements ClientModInitializer {
     private static final KeyBinding[] ABILITY_KEYS = new KeyBinding[4];
+    private static KeyBinding dodgeKey;
     private static volatile int currentAura = 100;
     private static volatile int maximumAura = 100;
     @Override
@@ -36,8 +38,13 @@ public final class VerdenWorldClient implements ClientModInitializer {
                     "key.verden_world.ability_" + (i + 1), InputUtil.Type.KEYSYM, keyCodes[i],
                     "category.verden_world"));
         }
+        dodgeKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.verden_world.dodge", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_G,
+                "category.verden_world"));
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (client.player == null || client.world == null) return;
+            if (dodgeKey.wasPressed())
+                ClientPlayNetworking.send(new VerdenCombatActionPayload("dodge"));
             for (int i = 0; i < ABILITY_KEYS.length; i++) {
                 while (ABILITY_KEYS[i].wasPressed())
                     ClientPlayNetworking.send(new VerdenAbilityPayload("use", "", i));

@@ -7,6 +7,7 @@ import io.github.lukvi.verdenworld.event.CommunityRequestService;
 import io.github.lukvi.verdenworld.event.CharacterSheetService;
 import io.github.lukvi.verdenworld.event.AbilityService;
 import io.github.lukvi.verdenworld.event.WeaponCombatService;
+import io.github.lukvi.verdenworld.event.DodgeService;
 import io.github.lukvi.verdenworld.event.ResidentSpawnService;
 import io.github.lukvi.verdenworld.event.ResidentRoutineService;
 import io.github.lukvi.verdenworld.entity.VerdenResidentEntity;
@@ -27,6 +28,7 @@ import io.github.lukvi.verdenworld.network.VerdenRequestPayload;
 import io.github.lukvi.verdenworld.network.VerdenAbilityPayload;
 import io.github.lukvi.verdenworld.network.VerdenAuraPayload;
 import io.github.lukvi.verdenworld.network.VerdenAbilityStatePayload;
+import io.github.lukvi.verdenworld.network.VerdenCombatActionPayload;
 import io.github.lukvi.verdenworld.world.VerdenBiomeSource;
 import io.github.lukvi.verdenworld.world.VerdenChunkGenerator;
 import io.github.lukvi.verdenworld.world.VerdenCommands;
@@ -165,10 +167,12 @@ public class VerdenWorldMod implements ModInitializer {
         PayloadTypeRegistry.playC2S().register(VerdenCharacterSheetOpenPayload.ID, VerdenCharacterSheetOpenPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(VerdenRequestPayload.ID, VerdenRequestPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(VerdenAbilityPayload.ID, VerdenAbilityPayload.CODEC);
+        PayloadTypeRegistry.playC2S().register(VerdenCombatActionPayload.ID, VerdenCombatActionPayload.CODEC);
         CommunityRequestService.register();
         CharacterSheetService.register();
         AbilityService.register();
         WeaponCombatService.register();
+        DodgeService.register();
         ResidentRoutineService.register();
 
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> VerdenCommands.register(dispatcher));
