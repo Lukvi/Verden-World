@@ -172,16 +172,17 @@ public final class AbilityService {
                 world.playSound(null, target.getBlockPos(), net.minecraft.sound.SoundEvents.ENTITY_BLAZE_SHOOT,
                         net.minecraft.sound.SoundCategory.PLAYERS, 0.85F, 0.8F);
             }
-            case "healing" -> {
-                if (!io.github.lukvi.verdenworld.core.AbilityEffectPolicy.canApplyHealing(
-                        player.getHealth(), player.getMaxHealth())) {
-                    player.sendMessage(Text.literal("Sua vida já está completa."), true);
+            case "healing_ally" -> {
+                LivingEntity target = findTarget(player, 8.0);
+                if (target == null || !io.github.lukvi.verdenworld.core.AbilityEffectPolicy
+                        .canApplyAllyHealing(player.isTeammate(target), target.getHealth(), target.getMaxHealth())) {
+                    player.sendMessage(Text.literal("Mire em um aliado ferido da sua equipe."), true);
                     return false;
                 }
-                player.heal(6.0F);
-                world.spawnParticles(ParticleTypes.HEART, player.getX(), player.getBodyY(0.7),
-                        player.getZ(), 8, 0.45, 0.5, 0.45, 0.02);
-                world.playSound(null, player.getBlockPos(), net.minecraft.sound.SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME,
+                target.heal(2.0F);
+                world.spawnParticles(ParticleTypes.HEART, target.getX(), target.getBodyY(0.7),
+                        target.getZ(), 6, 0.35, 0.4, 0.35, 0.02);
+                world.playSound(null, target.getBlockPos(), net.minecraft.sound.SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME,
                         net.minecraft.sound.SoundCategory.PLAYERS, 0.8F, 1.0F);
             }
             default -> {
@@ -266,7 +267,8 @@ public final class AbilityService {
                         case "Bola de Fogo" -> new AbilityInfo(key, characterClass.name(), subclass.name(),
                                 ability.name(), ability.description(), 7, 22, 80, "fireball");
                         case "Cura" -> new AbilityInfo(key, characterClass.name(), subclass.name(),
-                                ability.name(), ability.description(), 6, 18, 100, "healing");
+                                ability.name(), ability.description(), 6, 18, 100,
+                                ability.description().contains("2 HP por aliado") ? "healing_ally" : "unimplemented");
                         default -> new AbilityInfo(key, characterClass.name(), subclass.name(),
                                 ability.name(), ability.description(), 5, 15, 60, "unimplemented");
                     };
