@@ -81,6 +81,21 @@ final class IntroductionCitySceneBuilder {
         for(int x:new int[]{-2,2}) for(int z:new int[]{carZ-2,carZ+2}) put(w,b,x,2,z,Blocks.BLACK_CONCRETE);
         fill(w,b,-1,1,3,carZ+3,carZ+3,Blocks.YELLOW_CONCRETE);
         fill(w,b,-1,1,3,carZ-3,carZ-3,Blocks.REDSTONE_BLOCK);
+        // Figura anônima em escala Minecraft. No segundo quadro, aparece caída
+        // após o impacto, sem ferimentos gráficos nem identidade pré-definida.
+        if(stage==0) {
+            put(w,b,-4,3,2,Blocks.TERRACOTTA);
+            put(w,b,-4,2,2,Blocks.BLUE_CONCRETE);
+            put(w,b,-4,1,2,Blocks.BLACK_CONCRETE);
+            put(w,b,-5,2,2,Blocks.BLUE_CONCRETE);
+            put(w,b,-3,2,2,Blocks.BLUE_CONCRETE);
+        } else {
+            put(w,b,-5,1,5,Blocks.TERRACOTTA);
+            put(w,b,-4,1,5,Blocks.BLUE_CONCRETE);
+            put(w,b,-3,1,5,Blocks.BLUE_CONCRETE);
+            put(w,b,-2,1,5,Blocks.BLACK_CONCRETE);
+            put(w,b,-1,1,5,Blocks.BLACK_CONCRETE);
+        }
         if(stage==1) {
             fill(w,b,-6,6,2,6,6,Blocks.BLACK_CONCRETE);
             fill(w,b,-4,4,3,7,7,Blocks.GRAY_CONCRETE);
