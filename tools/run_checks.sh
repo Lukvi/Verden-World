@@ -277,3 +277,13 @@ for item_id in item_ids:
     assert len(model["elements"]) == 1, f"modelo de ícone inválido: {item_id}"
 print(f"ResourceChecks: {len(json_files)} JSONs válidos; 10 receitas; rig de Lys ({len(bone_names)} ossos/{cube_count} cubos), animações e textura conferidos; caixote, traduções e mixins OK.")
 PY
+
+# A introdução sempre libera o cenário e Lys, mesmo sem ponto de retorno persistido.
+python3 - <<'PY'
+from pathlib import Path
+source = Path("src/main/java/io/github/lukvi/verdenworld/event/IntroductionSceneBuilder.java").read_text(encoding="utf-8")
+finish = source.split("static void finish(ServerPlayerEntity player)", 1)[1].split("private static void act", 1)[0]
+assert "if (point == null) return;" not in finish, "limpeza da introdução ainda depende do ponto de retorno"
+assert finish.index("getEntitiesByClass") < finish.index("if (point != null)"), "Lys deve ser removida antes do teleporte opcional"
+assert finish.index("clearHall(world, base)") < finish.index("if (point != null)"), "salão deve ser limpo antes do teleporte opcional"
+PY
