@@ -161,7 +161,6 @@ public final class OkseStructures {
             }
         }
         // Plataforma de carga transversal na ponta do cais.
-        int endX = cx + dx * length, endZ = cz + dz * length;
         for (int along = -8; along <= 8; along++) for (int across = -6; across <= 6; across++) {
             int px = endX + (dx == 0 ? across : along);
             int pz = endZ + (dz == 0 ? across : along);
