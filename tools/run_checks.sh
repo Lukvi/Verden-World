@@ -407,6 +407,6 @@ assert "approach -> hasAdjacentBed(world, approach)" in bed, "cache de cama não
 work = source.split("private static BlockPos findNearestWorkstationApproach", 1)[1].split("private static BlockPos scanNearestWorkstationApproach", 1)[0]
 assert "approach -> hasAdjacentWorkstation(world, profile, approach)" in work, "cache de oficina não valida a estação original"
 for method in ("hasAdjacentBed", "hasAdjacentWorkstation"):
-    body = source.split("private static boolean " + method, 1)[1].split("\\n    }", 1)[0]
+    body = source.split("private static boolean " + method, 1)[1].split("\n    }", 1)[0]
     assert "isChunkLoaded" in body, f"{method} não protege a busca de chunks descarregados"
 PY
