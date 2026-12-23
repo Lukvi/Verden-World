@@ -31,6 +31,7 @@ public final class VerdenResidentEntity extends VillagerEntity {
             VerdenResidentEntity.class, TrackedDataHandlerRegistry.STRING);
     private String routineDestination = "";
     private BlockPos homeAnchor;
+    private String homeAnchorDimension;
     private long lastWorkshopProductionTick = Long.MIN_VALUE;
     private long travelerDepartureTick = Long.MAX_VALUE;
     private ResidentIdentity identity;
@@ -151,15 +152,25 @@ public final class VerdenResidentEntity extends VillagerEntity {
 
     /** Endereço físico de referência do morador; persiste entre sessões e não força chunks. */
     public BlockPos getHomeAnchor() {
-        return homeAnchor == null ? null : homeAnchor.toImmutable();
+        if (homeAnchor == null) return null;
+        String currentDimension = getWorld().getRegistryKey().getValue().toString();
+        if (homeAnchorDimension == null || !homeAnchorDimension.equals(currentDimension)) {
+            clearHomeAnchor();
+            return null;
+        }
+        return homeAnchor.toImmutable();
     }
 
     public void setHomeAnchor(BlockPos position) {
-        if (position != null) homeAnchor = position.toImmutable();
+        if (position != null) {
+            homeAnchor = position.toImmutable();
+            homeAnchorDimension = getWorld().getRegistryKey().getValue().toString();
+        }
     }
 
     public void clearHomeAnchor() {
         homeAnchor = null;
+        homeAnchorDimension = null;
     }
 
     /** Agenda a partida de um viajante de encontro, sem afetar moradores permanentes. */
@@ -334,10 +345,12 @@ public final class VerdenResidentEntity extends VillagerEntity {
         nbt.putString("verden_routine_destination", routineDestination);
         nbt.putLong("verden_last_workshop_production", lastWorkshopProductionTick);
         nbt.putLong("verden_traveler_departure", travelerDepartureTick);
-        if (homeAnchor != null) {
-            nbt.putInt("verden_home_x", homeAnchor.getX());
-            nbt.putInt("verden_home_y", homeAnchor.getY());
-            nbt.putInt("verden_home_z", homeAnchor.getZ());
+        BlockPos savedHome = getHomeAnchor();
+        if (savedHome != null) {
+            nbt.putInt("verden_home_x", savedHome.getX());
+            nbt.putInt("verden_home_y", savedHome.getY());
+            nbt.putInt("verden_home_z", savedHome.getZ());
+            nbt.putString("verden_home_dimension", homeAnchorDimension);
         }
         ResidentIdentity savedIdentity = getIdentity();
         nbt.putString("verden_race", savedIdentity.race());
@@ -365,6 +378,12 @@ public final class VerdenResidentEntity extends VillagerEntity {
                 && nbt.contains("verden_home_z")
                 ? new BlockPos(nbt.getInt("verden_home_x"), nbt.getInt("verden_home_y"),
                         nbt.getInt("verden_home_z")) : null;
+        // Saves antigos não registravam a dimensão: preservamos o endereço
+        // no mundo em que o residente foi carregado. Novos saves nunca cruzam dimensões.
+        homeAnchorDimension = homeAnchor == null ? null
+                : nbt.contains("verden_home_dimension") ? nbt.getString("verden_home_dimension")
+                : getWorld().getRegistryKey().getValue().toString();
+        getHomeAnchor();
         if (nbt.contains("verden_race") && nbt.contains("verden_class") && nbt.contains("verden_subclass")) {
             identity = new ResidentIdentity(nbt.getString("verden_race"),
                     nbt.getString("verden_class"), nbt.getString("verden_subclass"));
