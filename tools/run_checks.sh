@@ -184,7 +184,7 @@ assert "extends EntityModel<VerdenResidentEntity>" in resident_model_source and 
 # O licantropo usa geometria e textura próprias, não o lobo vanilla como aparência final.
 lycan_skin = resources / "assets/verden_world/textures/entity/lycanthrope.png"
 assert lycan_skin.is_file(), "textura pixel-art do licantropo ausente"
-verify_rgba_png(lycan_skin, (64, 64))
+verify_rgba_png(lycan_skin, (128, 128))
 lycan_model_source = Path("src/main/java/io/github/lukvi/verdenworld/client/VerdenLycanthropeModel.java").read_text(encoding="utf-8")
 lycan_renderer_source = Path("src/main/java/io/github/lukvi/verdenworld/client/VerdenLycanthropeRenderer.java").read_text(encoding="utf-8")
 assert "extends EntityModel<VerdenLycanthropeEntity>" in lycan_model_source and "ModelPartBuilder" in lycan_model_source, "modelo cúbico próprio do licantropo ausente"
