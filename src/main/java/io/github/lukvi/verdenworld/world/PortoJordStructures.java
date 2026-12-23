@@ -22,6 +22,7 @@ public final class PortoJordStructures {
         stores(t, loc.x + 55, loc.z + 48, minX, minZ, maxX, maxZ, out);
         dock(t, loc.x, loc.z, minX, minZ, maxX, maxZ, out);
         yard(t, loc.x - 8, loc.z - 5, minX, minZ, maxX, maxZ, out);
+        cargoHandling(t, loc.x + 92, loc.z + 4, minX, minZ, maxX, maxZ, out);
     }
 
     private static void barracks(VerdenTerrain t, int cx, int cz, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
@@ -88,7 +89,12 @@ public final class PortoJordStructures {
             Column c = t.sample(x, z);
             int y = c.sea ? VerdenTerrain.SEA + 1 : c.surface + 1;
             String deck = i % 4 == 0 ? "minecraft:dark_oak_planks" : "minecraft:oak_planks";
-            put(out, x, y, z, deck, minX, minZ, maxX, maxZ);
+            // Cais principal com cinco blocos de largura para circulação e carga.
+            for (int across = -2; across <= 2; across++) {
+                int px = x + (bz == 0 ? 0 : across);
+                int pz = z + (bx == 0 ? 0 : across);
+                put(out, px, y, pz, deck, minX, minZ, maxX, maxZ);
+            }
             if (i % 10 == 0) {
                 for (int side : new int[]{-2, 2}) {
                     int px = x + (bz == 0 ? 0 : side), pz = z + (bx == 0 ? 0 : side);
@@ -117,6 +123,36 @@ public final class PortoJordStructures {
             if (!p.sea && !p.hasWater())
                 put(out, cx + dx, p.surface + 1, cz + dz, "minecraft:gravel", minX, minZ, maxX, maxZ);
         }
+    }
+
+    /** Pátio logístico aberto: pilhas de carga, pontos de amarração e guincho manual. */
+    private static void cargoHandling(VerdenTerrain t, int cx, int cz, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
+        Column c = t.sample(cx, cz);
+        if (c.sea || c.hasWater()) return;
+        int base = c.surface + 1;
+        for (int dx = -15; dx <= 15; dx++) for (int dz = -12; dz <= 12; dz++) {
+            if (Math.abs(dx) == 15 || Math.abs(dz) == 12)
+                put(out, cx + dx, base, cz + dz, "minecraft:coarse_dirt", minX, minZ, maxX, maxZ);
+        }
+        int[][] stacks = {{-9,-6},{-3,-6},{5,-6},{10,5},{-8,6},{2,6}};
+        for (int i = 0; i < stacks.length; i++) {
+            int x = cx + stacks[i][0], z = cz + stacks[i][1];
+            String block = i % 2 == 0 ? "minecraft:barrel" : "minecraft:chest";
+            put(out, x, base + 1, z, block, minX, minZ, maxX, maxZ);
+            put(out, x + 1, base + 1, z, "minecraft:barrel", minX, minZ, maxX, maxZ);
+            if (i % 3 == 0) put(out, x, base + 2, z, "minecraft:barrel", minX, minZ, maxX, maxZ);
+        }
+        for (int dx : new int[]{-13, 13}) for (int dz : new int[]{-9, 0, 9}) {
+            put(out, cx + dx, base + 1, cz + dz, "minecraft:oak_fence", minX, minZ, maxX, maxZ);
+            put(out, cx + dx, base + 2, cz + dz, "minecraft:chain", minX, minZ, maxX, maxZ);
+        }
+        // Estrutura simples de içamento manual junto ao pátio.
+        for (int dx : new int[]{-5, 5}) for (int y = 1; y <= 7; y++)
+            put(out, cx + dx, base + y, cz, "minecraft:spruce_log", minX, minZ, maxX, maxZ);
+        for (int dx = -5; dx <= 5; dx++)
+            put(out, cx + dx, base + 7, cz, "minecraft:spruce_log", minX, minZ, maxX, maxZ);
+        put(out, cx, base + 6, cz, "minecraft:chain", minX, minZ, maxX, maxZ);
+        put(out, cx, base + 5, cz, "minecraft:lantern", minX, minZ, maxX, maxZ);
     }
 
     private static void put(Trees.Sink out, int x, int y, int z, String id, int minX, int minZ, int maxX, int maxZ) {
