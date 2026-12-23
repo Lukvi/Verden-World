@@ -29,23 +29,9 @@ public final class NoticeBoardStructures {
         if (x < minX || x > maxX || z < minZ || z > maxZ) return;
         Column column = terrain.sample(x, z);
         if (column.sea || column.hasWater()) return;
-        int base = column.surface + 1;
-        // Pernas, moldura e painel; madeira escura contrasta sem virar monumento.
-        for (int y = 0; y <= 2; y++) {
-            out.set(x - 2, base + y, z, "minecraft:spruce_log");
-            out.set(x + 2, base + y, z, "minecraft:spruce_log");
-        }
-        for (int dx2 = -3; dx2 <= 3; dx2++) {
-            out.set(x + dx2, base + 3, z, "minecraft:dark_oak_planks");
-            out.set(x + dx2, base + 6, z, "minecraft:dark_oak_planks");
-        }
-        for (int y = 4; y <= 5; y++) {
-            out.set(x - 3, base + y, z, "minecraft:dark_oak_planks");
-            out.set(x + 3, base + y, z, "minecraft:dark_oak_planks");
-            for (int dx2 = -2; dx2 <= 2; dx2++)
-                out.set(x + dx2, base + y, z, "minecraft:spruce_planks");
-        }
-        out.set(x, base + 7, z, "minecraft:lantern");
-        out.set(x, base + 3, z - 1, "verden_world:notice_board");
+        int base = column.surface + ("flerin".equals(id) ? 1 : 2);
+        out.set(x, base, z, "verden_world:notice_board");
+        // Um ponto de luz discreto identifica o quadro à noite sem criar um marco monumental.
+        out.set(x, base + 2, z - 1, "minecraft:lantern");
     }
 }
