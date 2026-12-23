@@ -40,13 +40,13 @@ src/main/resources/assets/verden_world/
       en_us.json
 ```
 
-Arquivos de autoria ficam em uma pasta de produção fora de `src/main/resources`, preservando `.bbmodel`, arquivos Blender, fontes de áudio, sessões de gravação e notas de exportação. Os nomes acima são alvos de organização; assets ainda não foram criados.
+As fontes primárias de autoria e entrega ficam versionadas diretamente em `src/main/resources`: geometria e animações em JSON, texturas em PNG e áudio original em OGG. Arquivos intermediários externos são opcionais e nunca são necessários para compilar, instalar ou jogar. A criação e a integração devem poder ser feitas editando os próprios arquivos do projeto, sem Blockbench ou Blender.
 
 ## Entregáveis por personagem
 
 ### Lys — prioridade máxima
 
-- [ ] Projeto editável Blockbench (`.bbmodel`).
+- [x] Geometria e rig editáveis diretamente no JSON GeckoLib versionado no repositório.
 - [ ] Geometria exportada para GeckoLib.
 - [ ] Textura base PNG.
 - [ ] Textura emissiva PNG, se usada.
@@ -116,8 +116,8 @@ Nenhum desses materiais precisa estar pronto para iniciar a prova técnica. O au
 - [x] Seis animações iniciais (`animations/cinematic/lys.animation.json`).
 - [x] Rig inicial com cabeça, tronco, braços, tranças e saia.
 - [x] Entidade e renderer GeckoLib registrados no mod.
-- [ ] Projeto-fonte Blockbench editável.
+- [x] Fonte primária da geometria e das animações disponível em JSON no próprio repositório.
 - [ ] Refinamento facial, mãos e acabamento de tecido.
 - [ ] Prova visual em cliente e ajuste de proporções.
 
-O autor não precisa instalar ferramentas nem editar arquivos para a produção avançar. Blockbench/Blender são ferramentas internas de autoria e podem ser usados pela equipe de desenvolvimento; o teste dentro do Minecraft será solicitado apenas quando houver build de teste.
+O autor não precisa instalar ferramentas gráficas. A produção dos modelos, texturas e animações deve continuar diretamente nos arquivos JSON/PNG/OGG do repositório; Blockbench e Blender não fazem parte do fluxo obrigatório nem são dependências do projeto. O teste dentro do Minecraft será solicitado apenas quando houver build de teste.
