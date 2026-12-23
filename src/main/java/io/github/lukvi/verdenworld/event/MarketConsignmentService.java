@@ -18,6 +18,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.Nameable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.BlockPos.Mutable;
 import net.minecraft.world.World;
@@ -119,8 +120,9 @@ public final class MarketConsignmentService {
                 if (!block.isOf(Blocks.CHEST) && !block.isOf(Blocks.BARREL)) continue;
                 BlockEntity entity = world.getBlockEntity(cursor);
                 if (!(entity instanceof Inventory inventory)
+                        || !(entity instanceof Nameable nameable)
                         || !MarketConsignmentPolicy.isConsignmentContainer(
-                                entity.getDisplayName().getString())
+                                nameable.getCustomName() == null ? null : nameable.getCustomName().getString())
                         || !containsConsignableProduct(inventory)) continue;
                 found.add(new StorageAt(cursor.toImmutable(), inventory));
             }
