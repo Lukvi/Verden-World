@@ -75,29 +75,37 @@ public final class City {
             if (town.occupied(x + ox, z + oz) || water.at(x + ox, z + oz)) return;
         long h = Math.floorMod((gx * 73856093L) ^ (gz * 19349663L), 1_000_003L);
         int y = surface.applyAsInt((x1 + x2) / 2 + ox, (z1 + z2) / 2 + oz);
-        int floors = d == District.LOROS ? 1 + (int) (h % 3) : d == District.REAL ? 2 : d == District.AKHEN ? 1 + (int) (h % 2) : h % 5 == 0 ? 2 : 1;
-        if (d == District.AKHEN && h % 7 == 0) { square(x1, z1, x2, z2, y, out); return; }
+        if (d == District.AKHEN) {
+            if (h % 7 == 0) square(x1, z1, x2, z2, y, out);
+            else bazaar(x1, z1, x2, z2, y, h, out);
+            return;
+        }
+        int floors = d == District.LOROS ? 1 + (int) (h % 3) : d == District.REAL ? 2 : d == District.DJAR && h % 3 == 0 ? 2 : h % 5 == 0 ? 2 : 1;
         String wall = switch (d) {
             case LOROS -> h % 3 == 0 ? "packed_mud" : "mud_bricks";
+            case DJAR -> h % 3 == 0 ? "smooth_sandstone" : "cut_sandstone";
             case REAL -> "cut_sandstone";
-            default -> h % 4 == 0 ? "cut_sandstone" : "mud_bricks";     // maioria em adobe
+            default -> h % 4 == 0 ? "cut_sandstone" : "mud_bricks";
         };
         int top = y + floors * 4;
         for (int x = x1; x <= x2; x++) for (int z = z1; z <= z2; z++) {
             boolean edge = x == x1 || x == x2 || z == z1 || z == z2;
             for (int yy = y - 3; yy <= y; yy++) out.set(x, yy, z, "sandstone");
             for (int yy = y + 1; yy < top; yy++) out.set(x, yy, z, edge ? wall : (yy - y) % 4 == 0 ? "spruce_planks" : "air");
-            out.set(x, top, z, edge && d == District.REAL ? "gold_block" : "mud_bricks");
+            out.set(x, top, z, edge && d == District.REAL && (x == x1 || x == x2) && (z == z1 || z == z2) ? "gold_block" : d == District.DJAR ? "cut_sandstone" : "mud_bricks");
             for (int yy = top + 1; yy <= top + 3; yy++) out.set(x, yy, z, "air");
         }
         int mx = (x1 + x2) / 2, mz = (z1 + z2) / 2;
         for (int f = 0; f < floors; f++) {
             int wy = y + 2 + f * 4;
             if (d == District.LOROS) {
-                // Lóros: aberturas simples e gradeadas nas moradias mais humildes.
                 out.set(mx, wy, z1, "iron_bars[east=true,west=true]");
+            } else if (d == District.DJAR) {
+                out.set(mx, wy, z1, "blue_stained_glass_pane[east=true,west=true]");
+                out.set(mx - 1, wy, z1, "chiseled_sandstone");
+                out.set(mx + 1, wy, z1, "chiseled_sandstone");
+                out.set(mx, wy + 1, z1, "cut_sandstone");
             } else {
-                // Mosaicos coloridos nas janelas: adaptação visual do detalhe descrito nos livros.
                 String glass = (h + f) % 2 == 0 ? "orange_stained_glass_pane[east=true,west=true]" : "cyan_stained_glass_pane[east=true,west=true]";
                 out.set(mx, wy, z1, glass);
                 out.set(mx - 1, wy, z1, "orange_terracotta");
