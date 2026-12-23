@@ -8,12 +8,26 @@ public final class GroundCover {
 
     /** Desenha a planta (no máximo uma por coluna, em y = superfície+1) de cada coluna da janela. */
     public static void render(VerdenTerrain t, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
-        Column c = new Column();
+        render(t, minX, minZ, maxX, maxZ, null, out);
+    }
+
+    /**
+     * Variante para o gerador de chunks: reutiliza as 256 colunas já calculadas durante a geração do terreno.
+     * O array é indexado por (x - minX) * 16 + (z - minZ), evitando uma segunda amostragem cara do mesmo chunk.
+     */
+    public static void render(VerdenTerrain t, int minX, int minZ, int maxX, int maxZ, Column[] sampledColumns, Trees.Sink out) {
+        Column temporary = sampledColumns == null ? new Column() : null;
         for (int x = minX; x <= maxX; x++) for (int z = minZ; z <= maxZ; z++) {
             long h = Trees.mix(x, z, 7);
             double r = ((h >>> 11) & 0xFFFF) / 65536.0;
-            if (r > 0.45) continue; // maior densidade usada abaixo; evita amostrar o terreno à toa
-            t.sample(x, z, c);
+            if (r > 0.45) continue;
+            Column c;
+            if (sampledColumns == null) {
+                t.sample(x, z, temporary);
+                c = temporary;
+            } else {
+                c = sampledColumns[(x - minX) * 16 + (z - minZ)];
+            }
             if (c.sea || c.hasWater() || c.surface + 1 >= VerdenTerrain.MAX_Y) continue;
             String id = pick(c, r, h);
             if (id != null) out.set(x, c.surface + 1, z, id);
