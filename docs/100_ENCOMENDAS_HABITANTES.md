@@ -12,9 +12,9 @@ Esta rodada adiciona 100 trocas distintas, utilizáveis ao interagir com os habi
 
 | Habitante | Ofícios | Encomendas |
 |---|---|---:|
-| Amália | Padaria, peixaria e ervas | 30 |
-| Tomás | Colheita, criação e caça | 30 |
-| Ivo | Carpintaria, pedreira, ferraria e escrita | 40 |
+| Amália | Padaria, cozinha e ervas | 30 |
+| Tomás | Colheita, criação e coleta de campo | 30 |
+| Ivo | Carpintaria, pedreira, ferragens e materiais de obra | 40 |
 | **Total** | | **100** |
 
 ## Amália — cozinha, pesca e ervas
@@ -115,16 +115,16 @@ Esta rodada adiciona 100 trocas distintas, utilizáveis ao interagir com os habi
 - **Pó de redstone**: entregar 8x redstone → receber 2x lamp_oil (+7 XP em crafting).
 - **Fragmentos de ametista**: entregar 6x amethyst_shard → receber 1x arcane_shard (+8 XP em crafting).
 - **Quartzo do Nether**: entregar 8x quartz → receber 1x rune_staff (+9 XP em crafting).
-- **Papel para registros**: entregar 16x paper → receber 4x blank_parchment (+6 XP em crafting).
-- **Livros usados**: entregar 4x book → receber 1x map_case (+7 XP em crafting).
-- **Bússolas**: entregar 1x compass → receber 8x trail_marker (+8 XP em exploration).
-- **Relógios**: entregar 1x clock → receber 2x lamp_oil (+7 XP em exploration).
-- **Mapas antigos**: entregar 1x map → receber 2x traveler_rope (+7 XP em exploration).
-- **Lunetas**: entregar 1x spyglass → receber 2x field_rations (+8 XP em exploration).
-- **Lanternas**: entregar 4x lantern → receber 2x campfire_kit (+7 XP em crafting).
-- **Tochas**: entregar 32x torch → receber 2x charcoal_pouch (+6 XP em crafting).
-- **Laços de condução**: entregar 4x lead → receber 2x traveler_rope (+6 XP em animal_care).
-- **Selas**: entregar 1x saddle → receber 1x cargo_cart (+9 XP em crafting).
+- **Tábuas de carvalho para obras**: entregar 32x oak_planks → receber 2x campfire_kit (+6 XP em crafting).
+- **Tábuas de abeto para obras**: entregar 32x spruce_planks → receber 2x traveler_rope (+6 XP em crafting).
+- **Tábuas de bétula para obras**: entregar 32x birch_planks → receber 4x trail_marker (+6 XP em crafting).
+- **Tábuas de madeira tropical**: entregar 24x jungle_planks → receber 1x map_case (+6 XP em crafting).
+- **Tábuas de acácia**: entregar 24x acacia_planks → receber 3x charcoal_pouch (+6 XP em crafting).
+- **Tábuas de carvalho escuro**: entregar 24x dark_oak_planks → receber 1x repair_kit (+7 XP em crafting).
+- **Tábuas de mangue**: entregar 24x mangrove_planks → receber 1x field_repair_kit (+7 XP em crafting).
+- **Tábuas de cerejeira**: entregar 24x cherry_planks → receber 2x leather_pouch (+6 XP em crafting).
+- **Feixes de gravetos**: entregar 32x stick → receber 1x woodcutter_axe (+8 XP em woodcutting).
+- **Escadas de obra**: entregar 8x ladder → receber 1x cargo_cart (+8 XP em crafting).
 
 ## Regras de equilíbrio
 

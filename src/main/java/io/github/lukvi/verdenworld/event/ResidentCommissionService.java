@@ -121,16 +121,16 @@ public final class ResidentCommissionService {
             offer("ivo", "ferraria_redstone", "Pó de redstone", Items.REDSTONE, 8, VerdenWorldMod.LAMP_OIL, 2, PlayerProgress.Skill.CRAFTING, 7),
             offer("ivo", "ferraria_ametista", "Fragmentos de ametista", Items.AMETHYST_SHARD, 6, VerdenWorldMod.ARCANE_SHARD, 1, PlayerProgress.Skill.CRAFTING, 8),
             offer("ivo", "ferraria_quartzo", "Quartzo do Nether", Items.QUARTZ, 8, VerdenWorldMod.RUNE_STAFF, 1, PlayerProgress.Skill.CRAFTING, 9),
-            offer("ivo", "escriba_papel", "Papel para registros", Items.PAPER, 16, VerdenWorldMod.BLANK_PARCHMENT, 4, PlayerProgress.Skill.CRAFTING, 6),
-            offer("ivo", "escriba_livros", "Livros usados", Items.BOOK, 4, VerdenWorldMod.MAP_CASE, 1, PlayerProgress.Skill.CRAFTING, 7),
-            offer("ivo", "escriba_bussola", "Bússolas", Items.COMPASS, 1, VerdenWorldMod.TRAIL_MARKER, 8, PlayerProgress.Skill.EXPLORATION, 8),
-            offer("ivo", "escriba_relogio", "Relógios", Items.CLOCK, 1, VerdenWorldMod.LAMP_OIL, 2, PlayerProgress.Skill.EXPLORATION, 7),
-            offer("ivo", "escriba_mapa", "Mapas antigos", Items.MAP, 1, VerdenWorldMod.TRAVELER_ROPE, 2, PlayerProgress.Skill.EXPLORATION, 7),
-            offer("ivo", "escriba_luneta", "Lunetas", Items.SPYGLASS, 1, VerdenWorldMod.FIELD_RATIONS, 2, PlayerProgress.Skill.EXPLORATION, 8),
-            offer("ivo", "escriba_lanternas", "Lanternas", Items.LANTERN, 4, VerdenWorldMod.CAMPFIRE_KIT, 2, PlayerProgress.Skill.CRAFTING, 7),
-            offer("ivo", "escriba_tochas", "Tochas", Items.TORCH, 32, VerdenWorldMod.CHARCOAL_POUCH, 2, PlayerProgress.Skill.CRAFTING, 6),
-            offer("ivo", "escriba_laco", "Laços de condução", Items.LEAD, 4, VerdenWorldMod.TRAVELER_ROPE, 2, PlayerProgress.Skill.ANIMAL_CARE, 6),
-            offer("ivo", "escriba_sela", "Selas", Items.SADDLE, 1, VerdenWorldMod.CARGO_CART, 1, PlayerProgress.Skill.CRAFTING, 9)
+            offer("ivo", "obra_tabuas_carvalho", "Tábuas de carvalho para obras", Items.OAK_PLANKS, 32, VerdenWorldMod.CAMPFIRE_KIT, 2, PlayerProgress.Skill.CRAFTING, 6),
+            offer("ivo", "obra_tabuas_abeto", "Tábuas de abeto para obras", Items.SPRUCE_PLANKS, 32, VerdenWorldMod.TRAVELER_ROPE, 2, PlayerProgress.Skill.CRAFTING, 6),
+            offer("ivo", "obra_tabuas_betula", "Tábuas de bétula para obras", Items.BIRCH_PLANKS, 32, VerdenWorldMod.TRAIL_MARKER, 4, PlayerProgress.Skill.CRAFTING, 6),
+            offer("ivo", "obra_tabuas_selva", "Tábuas de madeira tropical", Items.JUNGLE_PLANKS, 24, VerdenWorldMod.MAP_CASE, 1, PlayerProgress.Skill.CRAFTING, 6),
+            offer("ivo", "obra_tabuas_acacia", "Tábuas de acácia", Items.ACACIA_PLANKS, 24, VerdenWorldMod.CHARCOAL_POUCH, 3, PlayerProgress.Skill.CRAFTING, 6),
+            offer("ivo", "obra_tabuas_carvalho_escuro", "Tábuas de carvalho escuro", Items.DARK_OAK_PLANKS, 24, VerdenWorldMod.REPAIR_KIT, 1, PlayerProgress.Skill.CRAFTING, 7),
+            offer("ivo", "obra_tabuas_mangue", "Tábuas de mangue", Items.MANGROVE_PLANKS, 24, VerdenWorldMod.FIELD_REPAIR_KIT, 1, PlayerProgress.Skill.CRAFTING, 7),
+            offer("ivo", "obra_tabuas_cerejeira", "Tábuas de cerejeira", Items.CHERRY_PLANKS, 24, VerdenWorldMod.LEATHER_POUCH, 2, PlayerProgress.Skill.CRAFTING, 6),
+            offer("ivo", "obra_gravetos", "Feixes de gravetos", Items.STICK, 32, VerdenWorldMod.WOODCUTTER_AXE, 1, PlayerProgress.Skill.WOODCUTTING, 8),
+            offer("ivo", "obra_escadas", "Escadas de obra", Items.LADDER, 8, VerdenWorldMod.CARGO_CART, 1, PlayerProgress.Skill.CRAFTING, 8)
     );
 
     private ResidentCommissionService() { }
