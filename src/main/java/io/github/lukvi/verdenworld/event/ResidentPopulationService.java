@@ -49,7 +49,7 @@ public final class ResidentPopulationService {
                 Box localArea = player.getBoundingBox().expand(RESIDENT_RADIUS, 24.0, RESIDENT_RADIUS);
                 int activeNearby = world.getEntitiesByType(VerdenWorldMod.RESIDENT, localArea,
                         VerdenResidentEntity::isAlive).size();
-                int cap = SettlementDemographics.activeNpcCap(settlement.kind());
+                int cap = SettlementDemographics.activeNpcCap(settlement.kind);
                 if (activeNearby >= cap) continue;
 
                 List<Entry> candidates = ResidentPopulationCatalog.nearbyInSettlement(
