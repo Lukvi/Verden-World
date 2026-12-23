@@ -143,6 +143,10 @@ public final class VerdenResidentEntity extends VillagerEntity {
      */
     public boolean updateRoutineDestination(String destinationKey) {
         if (destinationKey == null || destinationKey.equals(routineDestination)) return false;
+        // A troca de agenda precisa liberar assentos antes de a IA tentar caminhar.
+        // Sem isso, um residente montado permaneceria preso à cadeira e nunca
+        // alcançaria a distância necessária para executar a próxima atividade.
+        AnotherFurnitureSeatCompat.standUp(this);
         routineDestination = destinationKey;
         getNavigation().stop();
         return true;
