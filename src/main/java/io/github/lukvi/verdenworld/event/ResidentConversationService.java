@@ -72,13 +72,16 @@ public final class ResidentConversationService {
         }
 
         Location nearest = VerdenWorldMod.terrain().nearestLocation(player.getBlockX(), player.getBlockZ());
-        var regionalNews = state.regionalNews(nearest.region, day, 1);
-        if (!regionalNews.isEmpty()) {
-            PlayerProgressState.RegionalNews news = regionalNews.get(0);
-            String rumor = "moradores locais".equals(news.carrier())
-                    ? "Também ouvi falar de " + news.event().title() + "."
-                    : "Chegou notícia por " + news.carrier() + ": " + news.event().title() + ".";
-            player.sendMessage(Text.literal(profile.displayName() + ": " + rumor), false);
+        // Mundos ainda sem localidades carregadas não devem interromper a conversa.
+        if (nearest != null) {
+            var regionalNews = state.regionalNews(nearest.region, day, 1);
+            if (!regionalNews.isEmpty()) {
+                PlayerProgressState.RegionalNews news = regionalNews.get(0);
+                String rumor = "moradores locais".equals(news.carrier())
+                        ? "Também ouvi falar de " + news.event().title() + "."
+                        : "Chegou notícia por " + news.carrier() + ": " + news.event().title() + ".";
+                player.sendMessage(Text.literal(profile.displayName() + ": " + rumor), false);
+            }
         }
     }
 
