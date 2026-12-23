@@ -586,3 +586,15 @@ method = source[start:end]
 assert "AnotherFurnitureSeatCompat.standUp(this);" in method, "mudança de destino pode deixar o residente preso ao assento"
 assert method.index("AnotherFurnitureSeatCompat.standUp(this);") < method.index("getNavigation().stop();"), "residente deve desmontar antes de reiniciar a navegação"
 PY
+
+# Controles de acessibilidade da introdução permanecem disponíveis em todas as etapas.
+python3 - <<'PY'
+from pathlib import Path
+screen = Path("src/main/java/io/github/lukvi/verdenworld/client/VerdenIntroductionScreen.java").read_text(encoding="utf-8")
+assert 'drawButton(g, width - 194, 12, 82, 18, fastText ? "Texto rápido" : "Texto normal"' in screen, "controle de velocidade do texto ausente"
+assert 'drawButton(g, width - 106, 12, 94, 18, reducedFlashes ? "Flash reduzido" : "Flash normal"' in screen, "controle de flashes ausente"
+assert "if (stage <= 1 && mouseY >= 12" not in screen, "acessibilidade não pode desaparecer depois da cena urbana"
+assert "if (stage <= 1 && keyCode == GLFW.GLFW_KEY_F)" not in screen, "atalho de texto rápido deve funcionar durante toda a introdução"
+assert "if (stage <= 1 && keyCode == GLFW.GLFW_KEY_R)" not in screen, "atalho de flashes reduzidos deve funcionar durante toda a introdução"
+assert '"1–4: escolher  ·  F: texto  ·  R: flashes  ·  S: pular"' in screen, "escolhas não informam atalhos de acessibilidade"
+PY
