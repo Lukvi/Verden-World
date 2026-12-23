@@ -2,6 +2,7 @@ package io.github.lukvi.verdenworld.event;
 
 import io.github.lukvi.verdenworld.VerdenWorldMod;
 import io.github.lukvi.verdenworld.core.VerdenCalendar;
+import io.github.lukvi.verdenworld.core.LycanthropyCyclePolicy;
 import io.github.lukvi.verdenworld.entity.VerdenLycanthropeEntity;
 import io.github.lukvi.verdenworld.entity.VerdenResidentEntity;
 import io.github.lukvi.verdenworld.entity.ResidentProfile;
@@ -22,7 +23,6 @@ import net.minecraft.text.Text;
  * de 28 dias como lua cheia é uma adaptação de calendário para o jogo.
  */
 public final class LycanthropyService {
-    private static final int FULL_MOON_DAY = 14;
     private static final int AWAKENING_DURATION = 24_000;
 
     private LycanthropyService() { }
@@ -46,13 +46,6 @@ public final class LycanthropyService {
         ServerTickEvents.END_WORLD_TICK.register(LycanthropyService::tick);
     }
 
-    private static long nextFullMoonDay(long infectedDay) {
-        long monthStart = ((Math.max(1L, infectedDay) - 1L) / VerdenCalendar.DAYS_PER_MONTH)
-                * VerdenCalendar.DAYS_PER_MONTH;
-        long nextMoon = monthStart + FULL_MOON_DAY;
-        return infectedDay >= nextMoon ? nextMoon + VerdenCalendar.DAYS_PER_MONTH : nextMoon;
-    }
-
     private static void tick(ServerWorld world) {
         if (world.getTime() % 20L != 0L) return;
         long day = VerdenCalendar.atWorldTicks(world.getTime()).dayOfWorld();
@@ -63,8 +56,7 @@ public final class LycanthropyService {
         if (world.getTime() % VerdenCalendar.TICKS_PER_DAY == 0L) {
             for (PlayerProgressState.LycanthropyInfection infection : state.lycanthropyInfections()) {
                 if (infection.transformed()) continue;
-                long fullMoonDay = nextFullMoonDay(infection.infectedDay());
-                long daysUntilMoon = fullMoonDay - day;
+                long daysUntilMoon = LycanthropyCyclePolicy.daysUntilFullMoon(infection.infectedDay(), day);
                 if (daysUntilMoon < 1L || daysUntilMoon > 3L) continue;
                 var symptomatic = world.getEntity(infection.entityId());
                 if (symptomatic instanceof ServerPlayerEntity player) {
@@ -75,7 +67,7 @@ public final class LycanthropyService {
         }
 
         for (PlayerProgressState.LycanthropyInfection infection : state.lycanthropyInfections()) {
-            if (infection.transformed() || day < nextFullMoonDay(infection.infectedDay())) continue;
+            if (infection.transformed() || !LycanthropyCyclePolicy.isDue(infection.infectedDay(), day)) continue;
             var entity = world.getEntity(infection.entityId());
             if (!(entity instanceof LivingEntity living) || !living.isAlive()) continue;
 
