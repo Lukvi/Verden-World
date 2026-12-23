@@ -20,7 +20,8 @@ public final class VerfaegStructures {
                 || maxZ < loc.z - HALF - 8 || minZ > loc.z + HALF + 8) return;
         perimeter(t, loc.x, loc.z, minX, minZ, maxX, maxZ, out);
         square(t, loc.x, loc.z, minX, minZ, maxX, maxZ, out);
-        sandyField(t, loc.x - 94, loc.z + 88, minX, minZ, maxX, maxZ, out);
+        sandyField(t, loc.x - 82, loc.z + 76, minX, minZ, maxX, maxZ, out);
+        streets(t, loc.x, loc.z, minX, minZ, maxX, maxZ, out);
         houses(t, loc.x, loc.z, minX, minZ, maxX, maxZ, out);
     }
 
@@ -67,8 +68,34 @@ public final class VerfaegStructures {
             }
     }
 
+    private static void streets(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
+        // Ruas de terra estreitas ligam a praça a dois pequenos agrupamentos residenciais.
+        lane(t,cx-10,cz-12,cx-58,cz-64,minX,minZ,maxX,maxZ,out);
+        lane(t,cx+10,cz-12,cx+56,cz-62,minX,minZ,maxX,maxZ,out);
+        lane(t,cx-10,cz+12,cx-62,cz+54,minX,minZ,maxX,maxZ,out);
+        lane(t,cx+10,cz+12,cx+58,cz+62,minX,minZ,maxX,maxZ,out);
+        lane(t,cx-62,cz-64,cx+56,cz-62,minX,minZ,maxX,maxZ,out);
+        lane(t,cx-62,cz+54,cx+58,cz+62,minX,minZ,maxX,maxZ,out);
+    }
+
+    private static void lane(VerdenTerrain t,int x0,int z0,int x1,int z1,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
+        int steps=Math.max(Math.abs(x1-x0),Math.abs(z1-z0));
+        double dx=x1-x0,dz=z1-z0,length=Math.max(1.0,Math.hypot(dx,dz));
+        for(int i=0;i<=steps;i++) {
+            double u=i/(double)Math.max(1,steps);
+            double drift=Math.sin(Math.PI*u)*5.0;
+            int x=(int)Math.round(x0+dx*u-(dz/length)*drift);
+            int z=(int)Math.round(z0+dz*u+(dx/length)*drift);
+            for(int w=-1;w<=1;w++) {
+                int px=(int)Math.round(x-(dz/length)*w),pz=(int)Math.round(z+(dx/length)*w);
+                Column col=t.sample(px,pz);
+                if(!col.sea&&!col.hasWater()) put(out,px,col.surface+1,pz,"minecraft:coarse_dirt",minX,minZ,maxX,maxZ);
+            }
+        }
+    }
+
     private static void houses(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
-        int[][] lots={{-48,-45},{0,-55},{48,-42},{-55,8},{55,10},{-42,52},{12,55},{48,50}};
+        int[][] lots={{-58,-66},{-18,-78},{42,-66},{72,-24},{-72,4},{-34,44},{20,58},{66,54},{-18,82}};
         for(int i=0;i<lots.length;i++) {
             int x=cx+lots[i][0],z=cz+lots[i][1];
             house(t,x,z,11+(i%3)*2,10+(i%2)*2,i,minX,minZ,maxX,maxZ,out);
