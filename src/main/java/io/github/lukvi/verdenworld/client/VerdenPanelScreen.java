@@ -410,6 +410,8 @@ public final class VerdenPanelScreen extends Screen {
             case ANIMAL_CARE -> "Cuidado animal";
             case EXPLORATION -> "Exploração";
             case SOCIAL -> "Socialização";
+            case COMBAT -> "Combate";
+            case DEFENSE -> "Defesa";
         };
     }
 

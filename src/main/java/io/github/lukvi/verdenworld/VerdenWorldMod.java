@@ -10,9 +10,12 @@ import io.github.lukvi.verdenworld.event.WeaponCombatService;
 import io.github.lukvi.verdenworld.event.DodgeService;
 import io.github.lukvi.verdenworld.event.ShieldParryService;
 import io.github.lukvi.verdenworld.event.EnemyCombatService;
+import io.github.lukvi.verdenworld.event.PlayerCombatSkillEvents;
 import io.github.lukvi.verdenworld.event.ResidentSpawnService;
 import io.github.lukvi.verdenworld.event.ResidentRoutineService;
 import io.github.lukvi.verdenworld.event.ResidentPopulationService;
+import io.github.lukvi.verdenworld.event.ResidentTransportService;
+import io.github.lukvi.verdenworld.event.RegionalEconomyService;
 import io.github.lukvi.verdenworld.entity.VerdenResidentEntity;
 import io.github.lukvi.verdenworld.entity.VerdenMagicProjectileEntity;
 import io.github.lukvi.verdenworld.entity.VerdenLycanthropeEntity;
@@ -22,9 +25,18 @@ import io.github.lukvi.verdenworld.item.GrimoireItem;
 import io.github.lukvi.verdenworld.item.KnowledgePageItem;
 import io.github.lukvi.verdenworld.item.LoreRecordItem;
 import io.github.lukvi.verdenworld.entity.VerdenCargoCartEntity;
+import io.github.lukvi.verdenworld.entity.VerdenPassengerCarriageEntity;
+import io.github.lukvi.verdenworld.entity.VerdenSailingBoatEntity;
+import io.github.lukvi.verdenworld.entity.VerdenMerchantShipEntity;
 import io.github.lukvi.verdenworld.item.CargoCartItem;
 import io.github.lukvi.verdenworld.item.VerdenWeaponFactory;
 import io.github.lukvi.verdenworld.item.VerdenFoodFactory;
+import io.github.lukvi.verdenworld.item.FishingBaitItem;
+import io.github.lukvi.verdenworld.item.HerbalBundleItem;
+import io.github.lukvi.verdenworld.item.RoughClothItem;
+import io.github.lukvi.verdenworld.item.HerbalTeaItem;
+import io.github.lukvi.verdenworld.item.TravelerRopeItem;
+import io.github.lukvi.verdenworld.item.DeployableUtilityItem;
 import io.github.lukvi.verdenworld.network.VerdenPanelPayload;
 import io.github.lukvi.verdenworld.network.VerdenCharacterSheetPayload;
 import io.github.lukvi.verdenworld.network.VerdenCharacterSheetSubmitPayload;
@@ -42,9 +54,13 @@ import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerWorldEvents;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
+import net.fabricmc.fabric.api.registry.FuelRegistry;
+import net.fabricmc.fabric.api.registry.CompostingChanceRegistry;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.minecraft.item.Item;
+import net.minecraft.item.BlockItem;
+import net.minecraft.block.Blocks;
 import net.minecraft.item.ShieldItem;
 import net.minecraft.item.ItemGroup;
 import net.minecraft.item.ItemStack;
@@ -104,20 +120,20 @@ public class VerdenWorldMod implements ModInitializer {
     public static final Item PUMPKIN_SOUP = VerdenFoodFactory.create(8, 0.8f);
     public static final Item DRIED_BERRIES = VerdenFoodFactory.create(4, 0.5f);
     public static final Item LINEN_BANDAGE = new io.github.lukvi.verdenworld.item.HealingSupplyItem(new Item.Settings().maxCount(16));
-    public static final Item HERBAL_BUNDLE = new Item(new Item.Settings());
-    public static final Item ROUGH_CLOTH = new Item(new Item.Settings());
+    public static final Item HERBAL_BUNDLE = new HerbalBundleItem(new Item.Settings().maxCount(16));
+    public static final Item ROUGH_CLOTH = new RoughClothItem(new Item.Settings().maxCount(32));
     public static final Item LEATHER_POUCH = new Item(new Item.Settings());
     public static final Item CHARCOAL_POUCH = new Item(new Item.Settings());
-    public static final Item CAMPFIRE_KIT = new Item(new Item.Settings());
-    public static final Item FISHING_BAIT = new Item(new Item.Settings());
+    public static final Item CAMPFIRE_KIT = new DeployableUtilityItem(Blocks.CAMPFIRE, new Item.Settings().maxCount(16));
+    public static final Item FISHING_BAIT = new FishingBaitItem(new Item.Settings().maxCount(32), 1200, 0);
     public static final Item REPAIR_KIT = new io.github.lukvi.verdenworld.item.RepairKitItem(new Item.Settings().maxCount(16));
     public static final Item BLANK_PARCHMENT = new Item(new Item.Settings());
     public static final Item LAMP_OIL = new Item(new Item.Settings());
-    public static final Item HERB_TEA = VerdenFoodFactory.create(4, 0.6f);
+    public static final Item HERB_TEA = new HerbalTeaItem(new Item.Settings().maxCount(16));
     public static final Item FISH_CHOWDER = VerdenFoodFactory.create(8, 0.8f);
     public static final Item BERRY_PORRIDGE = VerdenFoodFactory.create(6, 0.7f);
-    public static final Item TRAVELER_ROPE = new Item(new Item.Settings().maxCount(16));
-    public static final Item TRAIL_MARKER = new Item(new Item.Settings().maxCount(64));
+    public static final Item TRAVELER_ROPE = new TravelerRopeItem(new Item.Settings().maxCount(16));
+    public static final Item TRAIL_MARKER = new DeployableUtilityItem(Blocks.LANTERN, new Item.Settings().maxCount(16));
     public static final Item MAP_CASE = new Item(new Item.Settings().maxCount(1));
     public static final Item HUNTER_KNIFE = VerdenWeaponFactory.create("hunter_knife", 4, -2.0, 320);
     public static final Item WOODCUTTER_AXE = VerdenWeaponFactory.create("woodcutter_axe", 5, -3.0, 480);
@@ -126,7 +142,7 @@ public class VerdenWorldMod implements ModInitializer {
             new Item.Settings().maxCount(16), 8.0F);
     public static final Item FIELD_REPAIR_KIT = new io.github.lukvi.verdenworld.item.RepairKitItem(
             new Item.Settings().maxCount(16), 160);
-    public static final Item BAIT_BOX = new Item(new Item.Settings().maxCount(16));
+    public static final Item BAIT_BOX = new FishingBaitItem(new Item.Settings().maxCount(16), 3600, 1);
     public static final Item FIELD_RATIONS = VerdenFoodFactory.create(8, 0.8f);
     public static final Item ROOT_VEGETABLE_PIE = VerdenFoodFactory.create(8, 0.8f);
     public static final Item TRAVELERS_TEA = VerdenFoodFactory.create(5, 0.6f);
@@ -309,6 +325,18 @@ public class VerdenWorldMod implements ModInitializer {
             .create(VerdenCargoCartEntity::new, SpawnGroup.MISC)
             .dimensions(1.8F, 0.8F).maxTrackingRange(10).trackingTickInterval(3)
             .build("verden_world:cargo_cart");
+    public static final EntityType<VerdenPassengerCarriageEntity> PASSENGER_CARRIAGE_ENTITY = EntityType.Builder
+            .create(VerdenPassengerCarriageEntity::new, SpawnGroup.MISC)
+            .dimensions(2.8F, 1.8F).maxTrackingRange(12).trackingTickInterval(3)
+            .build("verden_world:passenger_carriage");
+    public static final EntityType<VerdenSailingBoatEntity> SAILING_BOAT_ENTITY = EntityType.Builder
+            .create(VerdenSailingBoatEntity::new, SpawnGroup.MISC)
+            .dimensions(1.8F, 1.0F).maxTrackingRange(16).trackingTickInterval(3)
+            .build("verden_world:sailing_boat");
+    public static final EntityType<VerdenMerchantShipEntity> MERCHANT_SHIP_ENTITY = EntityType.Builder
+            .create(VerdenMerchantShipEntity::new, SpawnGroup.MISC)
+            .dimensions(4.6F, 2.2F).maxTrackingRange(24).trackingTickInterval(3)
+            .build("verden_world:merchant_ship");
     public static final EntityType<VerdenMagicProjectileEntity> MAGIC_PROJECTILE = EntityType.Builder
             .create(VerdenMagicProjectileEntity::new, SpawnGroup.MISC)
             .dimensions(0.25F, 0.25F).maxTrackingRange(64).trackingTickInterval(1)
@@ -381,6 +409,19 @@ public class VerdenWorldMod implements ModInitializer {
         Registry.register(Registries.ITEM, id("repair_kit"), REPAIR_KIT);
         Registry.register(Registries.ITEM, id("blank_parchment"), BLANK_PARCHMENT);
         Registry.register(Registries.ITEM, id("lamp_oil"), LAMP_OIL);
+        // Recursos de iluminação e forja também alimentam fornalhas.
+        FuelRegistry.INSTANCE.add(LAMP_OIL, 400);
+        FuelRegistry.INSTANCE.add(CHARCOAL_POUCH, 1600);
+        // Restos vegetais e provisões orgânicas podem virar adubo no compostor.
+        // Chances seguem a qualidade/quantidade de matéria vegetal de cada item.
+        CompostingChanceRegistry.INSTANCE.add(HERBAL_BUNDLE, 0.85F);
+        CompostingChanceRegistry.INSTANCE.add(DRIED_BERRIES, 0.30F);
+        CompostingChanceRegistry.INSTANCE.add(ROASTED_ROOTS, 0.50F);
+        CompostingChanceRegistry.INSTANCE.add(HONEYED_CARROTS, 0.50F);
+        CompostingChanceRegistry.INSTANCE.add(PUMPKIN_SOUP, 0.65F);
+        CompostingChanceRegistry.INSTANCE.add(WILD_BERRY_TART, 0.65F);
+        CompostingChanceRegistry.INSTANCE.add(APPLE_PRESERVES, 0.50F);
+        CompostingChanceRegistry.INSTANCE.add(BERRY_PORRIDGE, 0.50F);
         Registry.register(Registries.ITEM, id("herb_tea"), HERB_TEA);
         Registry.register(Registries.ITEM, id("fish_chowder"), FISH_CHOWDER);
         Registry.register(Registries.ITEM, id("berry_porridge"), BERRY_PORRIDGE);
@@ -449,6 +490,9 @@ public class VerdenWorldMod implements ModInitializer {
         Registry.register(Registries.ITEM, id("konge_sealed_letter"), KONGE_SEALED_LETTER);
         Registry.register(Registries.ITEM, id("ferticilios_potion"), FERTICILIOS_POTION);
         Registry.register(Registries.ENTITY_TYPE, id("cargo_cart"), CARGO_CART_ENTITY);
+        Registry.register(Registries.ENTITY_TYPE, id("passenger_carriage"), PASSENGER_CARRIAGE_ENTITY);
+        Registry.register(Registries.ENTITY_TYPE, id("sailing_boat"), SAILING_BOAT_ENTITY);
+        Registry.register(Registries.ENTITY_TYPE, id("merchant_ship"), MERCHANT_SHIP_ENTITY);
         Registry.register(Registries.ENTITY_TYPE, id("resident"), RESIDENT);
         Registry.register(Registries.ENTITY_TYPE, id("magic_projectile"), MAGIC_PROJECTILE);
         Registry.register(Registries.ENTITY_TYPE, id("lycanthrope"), LYCANTHROPE);
@@ -470,8 +514,11 @@ public class VerdenWorldMod implements ModInitializer {
         DodgeService.register();
         ShieldParryService.register();
         EnemyCombatService.register();
+        PlayerCombatSkillEvents.register();
         ResidentRoutineService.register();
         ResidentPopulationService.register();
+        ResidentTransportService.register();
+        RegionalEconomyService.register();
 
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> VerdenCommands.register(dispatcher));
 
