@@ -127,6 +127,11 @@ assert 'Text.translatable("message.verden_world.market_full")' in trade_source
 assert "DataComponentTypes.CUSTOM_DATA" in trade_source
 assert "removeOneForSale" in trade_source
 assert "sold.acquisitionPrice()" in trade_source
+assert "MarketAccessPolicy.isMarketDimension(dimensionId)" in trade_source, "negociação fora do Overworld não foi bloqueada"
+assert "region == null || !MarketAccessPolicy.isWithinStall" in trade_source, "localidade nula não foi protegida"
+assert "message.verden_world.market_overworld_only" in trade_source, "mensagem de dimensão do mercado ausente"
+market_access_policy = Path("src/main/java/io/github/lukvi/verdenworld/core/MarketAccessPolicy.java").read_text(encoding="utf-8")
+assert 'return "minecraft:overworld".equals(dimensionId)' in market_access_policy, "política dimensional do mercado incorreta"
 
 
 mod = json.loads((resources / "fabric.mod.json").read_text(encoding="utf-8"))
