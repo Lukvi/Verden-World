@@ -66,7 +66,7 @@ Amália, Tomás e Ivo são perfis originais criados para dar vida à primeira vi
 
 **População ambiente:** localidades não pendentes recebem habitantes genéricos de forma gradual quando um jogador está por perto. O sistema respeita chunks já carregados, verifica espaço seguro para surgir e limita a população local a seis entidades residentes, incluindo os moradores nomeados de Flerin. Esses figurantes não recebem nome próprio, profissão, origem, história ou costumes específicos; são uma camada de presença cotidiana e não acrescentam cânone. A geração é feita durante o jogo e não altera retroativamente chunks antigos.
 
-**Vínculos sociais:** a interação direta com um morador agora é registrada no estado persistente do jogador. O primeiro contato cria o vínculo e interações em dias diferentes aumentam a afinidade; repetir a conversa no mesmo dia não concede progresso adicional. Isso corrige a ligação que faltava entre o diálogo e o sistema de relações já existente. Os níveis de afinidade e o ritmo de progressão são mecânicas de gameplay, não relações canônicas dos livros.
+**Vínculos sociais:** a interação direta com um morador agora é registrada no estado persistente do jogador. O primeiro contato cria o vínculo e interações em dias diferentes aumentam a afinidade; repetir a conversa no mesmo dia não concede progresso adicional. Isso corrige a ligação que faltava entre o diálogo e o sistema de relações já existente. Uma interação válida por morador e por dia também concede 1 XP de Socialização. Os níveis de afinidade, o XP e o ritmo de progressão são mecânicas de gameplay, não relações canônicas dos livros.
 
 ## Divergências e lacunas que continuam abertas
 
