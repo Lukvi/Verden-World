@@ -115,6 +115,9 @@ public final class RoadEncounterService {
             traveler.setCustomNameVisible(false);
             traveler.refreshPositionAndAngles(x + 0.5, y, z + 0.5,
                     world.random.nextFloat() * 360.0F, 0.0F);
+            // A checagem de pés/cabeça não cobre a largura e a altura reais
+            // da entidade; rejeita galhos, paredes e outros obstáculos no AABB.
+            if (!world.isSpaceEmpty(traveler)) continue;
             if (world.spawnEntity(traveler)) {
                 boolean campBuilt = buildSmallRoadsideCamp(world, x, y, z);
                 VerdenWorldMod.LOG.debug("Encontro de estrada: viajante apareceu em ({}, {}, {}); acampamento={}",
