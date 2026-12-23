@@ -136,6 +136,7 @@ public final class VerdenCommands {
         data.append(';').append(CommunityRequestService.panelRegionalRequest(
                 saved, player.getUuid(), nearest.region, date.dayOfWorld()));
         data.append(';').append(regionalReputation);
+        data.append(';').append(saved.discoveredLocationCount(player.getUuid()));
         ServerPlayNetworking.send(player, new VerdenPanelPayload(data.toString(),
                 Math.max(0, Math.min(6, initialTab))));
     }
