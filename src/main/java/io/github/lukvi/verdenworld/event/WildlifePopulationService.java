@@ -60,7 +60,9 @@ public final class WildlifePopulationService {
         EntityType<?> type = entity.getType();
         return type == EntityType.RABBIT || type == EntityType.FOX
                 || type == EntityType.WOLF || type == EntityType.GOAT
-                || type == EntityType.FROG;
+                || type == EntityType.FROG || type == EntityType.PIG
+                || type == EntityType.CHICKEN || type == EntityType.SHEEP
+                || type == EntityType.HORSE;
     }
 
     private static void spawnOne(ServerWorld world, VerdenTerrain terrain, ServerPlayerEntity player) {
