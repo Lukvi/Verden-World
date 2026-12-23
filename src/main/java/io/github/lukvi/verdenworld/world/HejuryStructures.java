@@ -13,21 +13,35 @@ import io.github.lukvi.verdenworld.core.VerdenTerrain;
  */
 public final class HejuryStructures {
     private HejuryStructures() { }
-    private static final int HALF = 155;
+    private static final int HALF = 275;
 
     public static void render(VerdenTerrain t, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
         Location loc = t.byId.get("hejury");
         if (loc == null || maxX < loc.x - HALF - 8 || minX > loc.x + HALF + 8
                 || maxZ < loc.z - HALF - 8 || minZ > loc.z + HALF + 8) return;
         paths(t, loc.x, loc.z, minX, minZ, maxX, maxZ, out);
-        int[][] lots = {{-75,-72},{-10,-91},{68,-63},{-91,28},{-18,64},{72,55},{26,112}};
+        // Núcleo e bairros rurais periféricos: a vila ocupa uma área de algumas centenas de metros.
+        // Os lotes são irregulares para evitar uma malha urbana artificial.
+        int[][] lots = {
+            {-75,-72},{-10,-91},{68,-63},{-91,28},{-18,64},{72,55},{26,112},
+            {-165,-150},{-105,-176},{-20,-198},{76,-166},{154,-128},
+            {-205,-55},{-145,-5},{-88,125},{-155,170},{-62,202},
+            {38,184},{125,145},{198,82},{175,8},{135,-62},
+            {-228,82},{-210,150},{-8,250},{92,236},{225,174}
+        };
         for (int i=0;i<lots.length;i++) {
             int x=loc.x+lots[i][0], z=loc.z+lots[i][1];
             house(t,x,z,15+(i%3)*2,13+(i%2)*2,i,minX,minZ,maxX,maxZ,out);
         }
         cart(t,loc.x+43,loc.z+10,minX,minZ,maxX,maxZ,out);
         cart(t,loc.x-48,loc.z+92,minX,minZ,maxX,maxZ,out);
+        cart(t,loc.x+165,loc.z-118,minX,minZ,maxX,maxZ,out);
+        cart(t,loc.x-178,loc.z+148,minX,minZ,maxX,maxZ,out);
         well(t,loc.x+8,loc.z+9,minX,minZ,maxX,maxZ,out);
+        well(t,loc.x-146,loc.z+136,minX,minZ,maxX,maxZ,out);
+        // Pequenos anexos de trabalho espalhados junto às moradias.
+        shed(t,loc.x+112,loc.z+116,minX,minZ,maxX,maxZ,out);
+        shed(t,loc.x-184,loc.z-102,minX,minZ,maxX,maxZ,out);
     }
 
     private static void paths(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
@@ -38,6 +52,20 @@ public final class HejuryStructures {
         for(int z=Math.max(minZ,cz-HALF);z<=Math.min(maxZ,cz+HALF);z++) {
             Column c=t.sample(cx,z);
             if(!c.sea&&!c.hasWater()) put(out,cx,c.surface+1,z,"minecraft:dirt_path",minX,minZ,maxX,maxZ);
+        }
+        // Ramificações para ligar os lotes mais afastados ao caminho central.
+        branch(t,cx,cz,cx-175,cz-120,minX,minZ,maxX,maxZ,out);
+        branch(t,cx,cz,cx+175,cz-105,minX,minZ,maxX,maxZ,out);
+        branch(t,cx,cz,cx-165,cz+155,minX,minZ,maxX,maxZ,out);
+        branch(t,cx,cz,cx+190,cz+135,minX,minZ,maxX,maxZ,out);
+    }
+
+    private static void branch(VerdenTerrain t,int x0,int z0,int x1,int z1,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
+        int steps=Math.max(Math.abs(x1-x0),Math.abs(z1-z0));
+        for(int i=0;i<=steps;i++) {
+            int x=x0+(x1-x0)*i/steps, z=z0+(z1-z0)*i/steps;
+            Column c=t.sample(x,z);
+            if(!c.sea&&!c.hasWater()) put(out,x,c.surface+1,z,"minecraft:dirt_path",minX,minZ,maxX,maxZ);
         }
     }
 
@@ -64,6 +92,18 @@ public final class HejuryStructures {
         put(out,chimneyX,base+8,chimneyZ,"minecraft:campfire",minX,minZ,maxX,maxZ);
         put(out,cx-w/2-1,base+1,cz+2,"minecraft:composter",minX,minZ,maxX,maxZ);
         put(out,cx+w/2+1,base+1,cz+2,"minecraft:barrel",minX,minZ,maxX,maxZ);
+    }
+
+    private static void shed(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
+        Column c=t.sample(cx,cz); if(c.sea||c.hasWater()) return;
+        int y=c.surface+1;
+        for(int x=-3;x<=3;x++) for(int z=-3;z<=3;z++) {
+            if(Math.abs(x)==3||Math.abs(z)==3) put(out,cx+x,y+1,cz+z,"minecraft:spruce_planks",minX,minZ,maxX,maxZ);
+            if(Math.abs(x)==3||Math.abs(z)==3) put(out,cx+x,y+3,cz+z,"minecraft:spruce_stairs",minX,minZ,maxX,maxZ);
+        }
+        for(int x=-2;x<=2;x++) for(int z=-2;z<=2;z++) put(out,cx+x,y+4,cz+z,"minecraft:spruce_planks",minX,minZ,maxX,maxZ);
+        put(out,cx,y+1,cz,"minecraft:barrel",minX,minZ,maxX,maxZ);
+        put(out,cx+1,y+1,cz,"minecraft:hay_block",minX,minZ,maxX,maxZ);
     }
 
     private static void cart(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
