@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "verden_world:linen_bandage"
+    },
+    {
+      "item": "verden_world:herbal_bundle"
+    },
+    {
+      "item": "minecraft:honey_bottle"
+    }
+  ],
+  "result": {
+    "id": "verden_world:herbal_compress",
+    "count": 2
+  }
+}

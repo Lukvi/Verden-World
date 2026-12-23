@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "verden_world:fishing_bait"
+    },
+    {
+      "item": "verden_world:fishing_bait"
+    },
+    {
+      "item": "minecraft:chest"
+    }
+  ],
+  "result": {
+    "id": "verden_world:bait_box",
+    "count": 1
+  }
+}

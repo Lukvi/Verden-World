@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [ "BEB", "WSW", " W " ],
+  "key": {
+    "B": { "item": "minecraft:sweet_berries" },
+    "E": { "item": "minecraft:egg" },
+    "W": { "item": "minecraft:wheat" },
+    "S": { "item": "minecraft:sugar" }
+  },
+  "result": { "id": "verden_world:wild_berry_tart", "count": 1 }
+}

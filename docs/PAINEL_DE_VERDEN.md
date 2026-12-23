@@ -1,0 +1,49 @@
+# Painel de Verden
+
+O comando de jogador `/verden` abre uma interface única, sem espalhar subcomandos de consulta pelo jogo.
+
+## Abas
+
+- **Início:** resumo da jornada, calendário e localidade mais próxima.
+- **Vida:** níveis, barras de progresso e bônus de maestria das dez habilidades de atividade do mod (camada cozy, separada das regras de classe do RPG de mesa). Cada habilidade recebe +1 XP por recompensa nos níveis 3, 6 e 9 (até +3 XP).
+- **Mundo:** região mais próxima, distância, áreas descobertas e atalho para o Atlas.
+- **Pessoa:** nome, coordenadas, moradores conhecidos e os quatro vínculos mais próximos, com nível de afinidade.
+- **Pedidos:** três tarefas comunitárias iniciais, com entrega de itens, recompensas em esmeraldas e experiência na habilidade correspondente.
+- **Cozinha:** caderno reservado para receitas descobertas.
+
+## Pedidos comunitários
+
+Os primeiros pedidos são permanentes, individuais e sem prazo. Cada um só pode ser concluído uma vez por jogador. A entrega é validada e consumida no servidor; itens não são removidos se o jogador não possuir a quantidade exigida. As conclusões são salvas no estado persistente do mundo.
+
+- 8 pães para a estalagem: 6 esmeraldas e 35 XP de culinária.
+- 16 trigos para Flerin: 5 esmeraldas e 30 XP de agricultura.
+- 12 toras de carvalho para as casas: 5 esmeraldas e 30 XP de silvicultura.
+
+O servidor envia ao cliente um retrato dos dados persistentes do jogador por payload Fabric S2C. A tela não pausa o mundo. O Atlas retorna ao painel ao ser fechado. O comando administrativo `/verden tp <local>` continua disponível apenas para operadores, como ferramenta de teste de localidades.
+
+Os pedidos são uma primeira base de tarefas da comunidade, não um sistema de prazo diário nem uma promessa de moradores individuais com diálogos próprios.
+
+
+## Relações com moradores
+
+Ao interagir com um aldeão, o jogador registra o primeiro encontro e recebe a experiência social inicial. Voltar a conversar com o mesmo morador em dias diferentes do mundo aumenta a afinidade em um ponto por dia; interações repetidas no mesmo dia não acumulam pontos. Os vínculos são individuais por jogador e persistem no mundo, incluindo o nome personalizado do aldeão (ou sua posição como identificação, quando ele não tem nome), a afinidade e o último dia de interação.
+
+Faixas exibidas no painel: Conhecido (1–2), Amigo (3–6), Próximo (7–13) e Confidente (14+). A aba Pessoa mostra os quatro moradores com maior afinidade. Presentes, missões pessoais e diálogos ainda não fazem parte desta primeira versão.
+
+
+## Habitantes com aparência de jogadores
+
+Flerin recebe três moradores iniciais persistentes: **Amália**, **Tomás** e **Ivo**. Eles usam uma entidade própria baseada na IA social e na navegação de aldeões, mas são renderizados com o modelo humanoide de jogador do Minecraft e skins individuais em formato 64×64. Os nomes e perfis permanecem associados à entidade quando o mundo é salvo e carregado.
+
+Cada perfil mantém dados separados da aparência: ocupação, temperamento, interesses, estilo de conversa e falas próprias. Ao interagir, o morador responde com uma saudação coerente com sua personalidade; quando a afinidade cresce, passa a usar uma fala de reencontro. Isso cria uma base para rotinas, preferências, diálogos ramificados, memória por jogador e relações pessoais. A afinidade atual continua sendo individual por jogador e reaproveita o registro persistente da aba Pessoa.
+
+As primeiras rotinas diárias também estão implementadas: Amália alterna entre o ponto de trabalho da padaria, a praça e sua casa; Tomás visita os campos, descansa e passa pela praça; Ivo segue para a oficina, encontra os moradores na praça e retorna para casa. Os horários usam o relógio do mundo e os habitantes caminham até os destinos usando navegação. Os pontos de trabalho são aproximações de gameplay dentro da planta experimental de Flerin, não coordenadas canônicas. Os três perfis e suas ocupações são conteúdo inicial de gameplay, não afirmações sobre personagens do cânone literário. A primeira implementação ainda usa a navegação, agenda e interação vanilla de aldeões; árvores de diálogo com escolhas, memória de assuntos já conversados, animações exclusivas, roupas por estação e rotinas personalizadas serão desenvolvidos depois. O modelo atual usa a silhueta clássica de jogador; suporte a braços slim pode ser acrescentado como variação de perfil.
+
+
+## Ficha de personagem e equipamento
+
+A primeira abertura do Atlas deverá encaminhar o jogador à criação da ficha antes de mostrar o mapa. A ficha será individual e persistente, com nome, raça, classe, subclasse e até três perícias profissionais, validadas pelo servidor. O cálculo de HP seguirá a fórmula documentada no Tomo quando os dados necessários existirem; raças sem CVR definido não receberão um valor inventado.
+
+**Equipamento é livre no Minecraft.** Raça, classe e subclasse não restringem armas, proteções, ferramentas ou instrumentos. As listas de equipamento do catálogo de RPG servem apenas como referência temática para a criação de itens. A ficha define identidade e habilidades, não permissões de inventário.
+
+A implementação da tela de criação e do salvamento da ficha ainda está pendente; esta seção registra o comportamento esperado, não uma funcionalidade já disponível.

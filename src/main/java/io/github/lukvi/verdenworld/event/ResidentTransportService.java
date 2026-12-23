@@ -1,0 +1,407 @@
+package io.github.lukvi.verdenworld.event;
+
+import io.github.lukvi.verdenworld.VerdenWorldMod;
+import io.github.lukvi.verdenworld.core.TransportCatalog;
+import io.github.lukvi.verdenworld.core.CargoSlotPlanner;
+import io.github.lukvi.verdenworld.core.RegionalProduction;
+import io.github.lukvi.verdenworld.entity.ResidentPopulationCatalog;
+import io.github.lukvi.verdenworld.entity.ResidentPopulationCatalog.Entry;
+import io.github.lukvi.verdenworld.entity.VerdenCargoCartEntity;
+import io.github.lukvi.verdenworld.entity.VerdenMerchantShipEntity;
+import io.github.lukvi.verdenworld.entity.VerdenPassengerCarriageEntity;
+import io.github.lukvi.verdenworld.entity.VerdenResidentEntity;
+import io.github.lukvi.verdenworld.entity.VerdenSailingBoatEntity;
+import io.github.lukvi.verdenworld.player.RegionalEconomyState;
+import io.github.lukvi.verdenworld.world.VerdenChunkGenerator;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.vehicle.BoatEntity;
+import net.minecraft.entity.vehicle.ChestBoatEntity;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.registry.Registries;
+import net.minecraft.util.Identifier;
+import net.minecraft.entity.passive.HorseEntity;
+import net.minecraft.registry.tag.FluidTags;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.text.Text;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
+import net.minecraft.world.Heightmap;
+
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+
+/**
+ * Materializa veículos de moradores próximos aos jogadores.
+ * Rotas locais são adaptações; a busca usa somente chunks carregados.
+ */
+public final class ResidentTransportService {
+    private static final String HORSE_TAG = "verden_npc_vehicle_horse";
+    private static final String CART_TAG = "verden_npc_caravan_cart";
+    private static final String WATERCRAFT_TAG = "verden_npc_watercraft";
+    private static final String ORIGIN_X_PREFIX = "verden_origin_x_";
+    private static final String ORIGIN_Z_PREFIX = "verden_origin_z_";
+    private static final int MAX_VEHICLES_NEAR_PLAYER = 3;
+    private static final int[][] ROUTE = {{16, 0}, {0, 16}, {-16, 0}, {0, -16}};
+    private static final Map<String, Entry> ENTRY_BY_ID = indexEntries();
+
+    private ResidentTransportService() { }
+
+    public static void register() {
+        ServerTickEvents.END_WORLD_TICK.register(ResidentTransportService::tick);
+    }
+
+    private static Map<String, Entry> indexEntries() {
+        Map<String, Entry> entries = new HashMap<>();
+        for (Entry entry : ResidentPopulationCatalog.entries()) entries.put(entry.profile().id(), entry);
+        return Map.copyOf(entries);
+    }
+
+    private static void tick(ServerWorld world) {
+        if (world.getTime() % 80L != 0L
+                || !(world.getChunkManager().getChunkGenerator() instanceof VerdenChunkGenerator)) return;
+        tickLoadedCaravans(world);
+        tickLoadedWatercraft(world);
+        tickPhysicalManifests(world);
+
+        for (ServerPlayerEntity player : world.getPlayers()) {
+            Box activeArea = player.getBoundingBox().expand(128.0, 40.0, 128.0);
+            int active = world.getEntitiesByType(EntityType.HORSE, activeArea,
+                    horse -> horse.isAlive() && horse.getCommandTags().contains(HORSE_TAG)).size();
+            active += world.getEntitiesByClass(VerdenSailingBoatEntity.class, activeArea, entity -> entity.isAlive()).size();
+            active += world.getEntitiesByClass(VerdenMerchantShipEntity.class, activeArea, entity -> entity.isAlive()).size();
+            active += world.getEntitiesByClass(VerdenPassengerCarriageEntity.class, activeArea, entity -> entity.isAlive()).size();
+            if (active >= MAX_VEHICLES_NEAR_PLAYER) continue;
+
+            Box residentArea = player.getBoundingBox().expand(40.0, 24.0, 40.0);
+            List<VerdenResidentEntity> residents = world.getEntitiesByType(
+                    VerdenWorldMod.RESIDENT, residentArea,
+                    resident -> resident.isAlive() && !resident.hasVehicle());
+            for (VerdenResidentEntity resident : residents) {
+                if (active >= MAX_VEHICLES_NEAR_PLAYER) break;
+                Entry entry = ENTRY_BY_ID.get(resident.getProfileId());
+                if (entry == null) continue;
+                TransportCatalog.Kind kind = TransportCatalog.forOccupation(
+                        resident.getResidentProfile().occupation());
+                if (kind == null || hasNearbyVehicle(world, resident)) continue;
+                if (spawnVehicle(world, resident, kind, entry)) active++;
+            }
+        }
+    }
+
+    private static boolean hasNearbyVehicle(ServerWorld world, VerdenResidentEntity resident) {
+        Box area = resident.getBoundingBox().expand(72.0, 24.0, 72.0);
+        if (!world.getEntitiesByType(EntityType.HORSE, area,
+                horse -> horse.isAlive() && horse.getCommandTags().contains(HORSE_TAG)).isEmpty()) return true;
+        if (!world.getEntitiesByClass(VerdenPassengerCarriageEntity.class, area, entity -> entity.isAlive()).isEmpty())
+            return true;
+        if (!world.getEntitiesByClass(VerdenSailingBoatEntity.class, area, entity -> entity.isAlive()).isEmpty())
+            return true;
+        return !world.getEntitiesByClass(VerdenMerchantShipEntity.class, area, entity -> entity.isAlive()).isEmpty();
+    }
+
+    private static boolean spawnVehicle(ServerWorld world, VerdenResidentEntity driver,
+                                        TransportCatalog.Kind kind, Entry entry) {
+        if (kind == TransportCatalog.Kind.SMALL_SAILBOAT || kind == TransportCatalog.Kind.MERCHANT_SHIP)
+            return spawnWatercraft(world, driver, kind, entry);
+
+        BlockPos spawn = findSafeGround(world, driver.getBlockPos().getX() + 2,
+                driver.getBlockPos().getZ() + 1, 5);
+        if (spawn == null) return false;
+        HorseEntity horse = EntityType.HORSE.create(world);
+        if (horse == null) return false;
+        horse.refreshPositionAndAngles(spawn.getX() + 0.5, spawn.getY(),
+                spawn.getZ() + 0.5, driver.getYaw(), 0.0F);
+        horse.setTame(true);
+        horse.setPersistent();
+        horse.addCommandTag(HORSE_TAG);
+        horse.addCommandTag("verden_route_" + entry.settlementId());
+        horse.addCommandTag(ORIGIN_X_PREFIX + spawn.getX());
+        horse.addCommandTag(ORIGIN_Z_PREFIX + spawn.getZ());
+        horse.setCustomName(Text.literal("Montaria de viagem"));
+        horse.setCustomNameVisible(false);
+        if (!world.isSpaceEmpty(horse) || !world.spawnEntity(horse)) return false;
+
+        ChestBoatEntity vehicle = null;
+        if (kind == TransportCatalog.Kind.CARGO_CART) {
+            VerdenCargoCartEntity cart = VerdenWorldMod.CARGO_CART_ENTITY.create(world);
+            vehicle = cart;
+            if (vehicle != null) {
+                vehicle.addCommandTag("verden_cargo_cart");
+                vehicle.addCommandTag(CART_TAG);
+                vehicle.addCommandTag("verden_route_" + entry.settlementId());
+                vehicle.setCustomName(Text.literal("Carroça de carga"));
+            }
+        } else if (kind == TransportCatalog.Kind.CARRIAGE) {
+            VerdenPassengerCarriageEntity carriage = VerdenWorldMod.PASSENGER_CARRIAGE_ENTITY.create(world);
+            vehicle = carriage;
+            if (vehicle != null) {
+                vehicle.addCommandTag("verden_passenger_carriage");
+                vehicle.addCommandTag(CART_TAG);
+                vehicle.addCommandTag("verden_route_" + entry.settlementId());
+                vehicle.setCustomName(Text.literal("Carruagem de passageiros"));
+            }
+        }
+        if (vehicle != null) {
+            vehicle.setPosition(horse.getX(), horse.getY(), horse.getZ() + 2.2);
+            vehicle.setCustomNameVisible(false);
+            if (!world.isSpaceEmpty(vehicle) || !world.spawnEntity(vehicle)) {
+                horse.discard();
+                return false;
+            }
+            vehicle.attachLeash(horse, true);
+            loadPhysicalCargo(world, vehicle, entry, kind);
+            if (kind == TransportCatalog.Kind.CARRIAGE) {
+                spawnCarriageTeamHorse(world, horse, spawn, entry);
+                attachNearbyPassenger(world, driver, vehicle, 18.0);
+            }
+        }
+
+        if (!driver.startRiding(horse, true)) {
+            if (vehicle != null) vehicle.discard();
+            horse.discard();
+            return false;
+        }
+        return true;
+    }
+
+    private static void spawnCarriageTeamHorse(ServerWorld world, HorseEntity lead,
+                                                BlockPos origin, Entry entry) {
+        HorseEntity team = EntityType.HORSE.create(world);
+        if (team == null) return;
+        team.refreshPositionAndAngles(origin.getX() + 1.5, origin.getY(),
+                origin.getZ() - 0.5, lead.getYaw(), 0.0F);
+        team.setTame(true);
+        team.setPersistent();
+        team.addCommandTag("verden_carriage_team_horse");
+        team.addCommandTag("verden_route_" + entry.settlementId());
+        team.setCustomName(Text.literal("Cavalo de parelha"));
+        team.setCustomNameVisible(false);
+        if (world.isSpaceEmpty(team) && world.spawnEntity(team)) team.attachLeash(lead, true);
+    }
+
+    private static boolean spawnWatercraft(ServerWorld world, VerdenResidentEntity captain,
+                                           TransportCatalog.Kind kind, Entry entry) {
+        BlockPos water = findWaterSurface(world, captain.getBlockPos(), 28);
+        if (water == null) return false;
+        BoatEntity boat = kind == TransportCatalog.Kind.SMALL_SAILBOAT
+                ? VerdenWorldMod.SAILING_BOAT_ENTITY.create(world)
+                : VerdenWorldMod.MERCHANT_SHIP_ENTITY.create(world);
+        if (boat == null) return false;
+        boat.refreshPositionAndAngles(water.getX() + 0.5, water.getY(), water.getZ() + 0.5,
+                captain.getYaw(), 0.0F);
+        boat.addCommandTag(WATERCRAFT_TAG);
+        boat.addCommandTag("verden_route_" + entry.settlementId());
+        boat.addCommandTag(ORIGIN_X_PREFIX + water.getX());
+        boat.addCommandTag(ORIGIN_Z_PREFIX + water.getZ());
+        boat.setCustomName(Text.literal(kind == TransportCatalog.Kind.MERCHANT_SHIP
+                ? "Navio mercante" : "Barco à vela"));
+        boat.setCustomNameVisible(false);
+        if (!world.isSpaceEmpty(boat) || !world.spawnEntity(boat)) return false;
+        if (boat instanceof ChestBoatEntity chestBoat) loadPhysicalCargo(world, chestBoat, entry, kind);
+        if (!captain.startRiding(boat, true)) {
+            boat.discard();
+            return false;
+        }
+        if (kind == TransportCatalog.Kind.MERCHANT_SHIP)
+            attachNearbyPassenger(world, captain, boat, 20.0);
+        return true;
+    }
+
+    /**
+     * Carrega mercadorias reais no inventário persistente do veículo e debita o estoque local.
+     * O jogador pode abrir o porão/baú e retirar ou reorganizar a carga.
+     */
+    private static void loadPhysicalCargo(ServerWorld world, ChestBoatEntity vehicle,
+                                          Entry entry, TransportCatalog.Kind kind) {
+        if (vehicle.getCommandTags().contains("verden_manifest_loaded")) return;
+        RegionalEconomyState economy = RegionalEconomyState.get(world);
+        List<String> preferred = switch (kind) {
+            case CARGO_CART -> List.of(RegionalProduction.WHEAT, RegionalProduction.OAK_LOG,
+                    RegionalProduction.BREAD, RegionalProduction.CARROT, RegionalProduction.LEATHER);
+            case CARRIAGE -> List.of(RegionalProduction.BREAD, RegionalProduction.COOKED_CHICKEN,
+                    RegionalProduction.TRAVEL_STEW, RegionalProduction.LEATHER);
+            case SMALL_SAILBOAT -> List.of(RegionalProduction.COD, RegionalProduction.BREAD,
+                    RegionalProduction.TRAVEL_STEW, RegionalProduction.OAK_LOG);
+            case MERCHANT_SHIP -> RegionalProduction.TRADE_GOODS;
+            default -> List.of();
+        };
+        boolean[] occupied = new boolean[vehicle.size()];
+        Map<String, Integer> stock = new HashMap<>();
+        for (int slot = 0; slot < vehicle.size(); slot++) {
+            occupied[slot] = !vehicle.getStack(slot).isEmpty();
+        }
+        for (String itemId : preferred) stock.put(itemId, economy.stock(entry.settlementId(), itemId));
+
+        int loaded = 0;
+        for (CargoSlotPlanner.Allocation allocation
+                : CargoSlotPlanner.plan(preferred, stock, occupied, 16)) {
+            Identifier identifier = Identifier.tryParse(allocation.itemId());
+            if (identifier == null) continue;
+            Item item = Registries.ITEM.get(identifier);
+            if (item == net.minecraft.item.Items.AIR) continue;
+            if (!vehicle.getStack(allocation.slot()).isEmpty()) continue;
+            vehicle.setStack(allocation.slot(), new ItemStack(item, allocation.quantity()));
+            economy.apply(entry.settlementId(), allocation.itemId(), -allocation.quantity());
+            loaded++;
+        }
+        if (loaded > 0) {
+            vehicle.addCommandTag("verden_manifest_loaded");
+            vehicle.addCommandTag("verden_manifest_from_" + entry.settlementId());
+            vehicle.markDirty();
+        }
+    }
+
+    /** Revisa veículos ativos e carrega seus porões quando a economia local acumula mercadorias. */
+    private static void tickPhysicalManifests(ServerWorld world) {
+        for (ServerPlayerEntity player : world.getPlayers()) {
+            Box area = player.getBoundingBox().expand(160.0, 48.0, 160.0);
+            for (VerdenCargoCartEntity cart : world.getEntitiesByClass(
+                    VerdenCargoCartEntity.class, area, entity -> entity.isAlive()))
+                tryLoadManifest(world, cart, TransportCatalog.Kind.CARGO_CART);
+            for (VerdenPassengerCarriageEntity carriage : world.getEntitiesByClass(
+                    VerdenPassengerCarriageEntity.class, area, entity -> entity.isAlive()))
+                tryLoadManifest(world, carriage, TransportCatalog.Kind.CARRIAGE);
+            for (VerdenSailingBoatEntity boat : world.getEntitiesByClass(
+                    VerdenSailingBoatEntity.class, area, entity -> entity.isAlive()))
+                tryLoadManifest(world, boat, TransportCatalog.Kind.SMALL_SAILBOAT);
+            for (VerdenMerchantShipEntity ship : world.getEntitiesByClass(
+                    VerdenMerchantShipEntity.class, area, entity -> entity.isAlive()))
+                tryLoadManifest(world, ship, TransportCatalog.Kind.MERCHANT_SHIP);
+        }
+    }
+
+    private static void tryLoadManifest(ServerWorld world, ChestBoatEntity vehicle, TransportCatalog.Kind kind) {
+        if (vehicle.getCommandTags().contains("verden_manifest_loaded")) return;
+        String settlementId = null;
+        for (String tag : vehicle.getCommandTags()) {
+            if (tag.startsWith("verden_route_")) {
+                settlementId = tag.substring("verden_route_".length());
+                break;
+            }
+        }
+        if (settlementId == null) return;
+        Entry source = ResidentPopulationCatalog.inSettlement(settlementId).stream().findFirst().orElse(null);
+        if (source != null) loadPhysicalCargo(world, vehicle, source, kind);
+    }
+
+    private static void attachNearbyPassenger(ServerWorld world, VerdenResidentEntity captain,
+                                              BoatEntity vehicle, double radius) {
+        Box area = captain.getBoundingBox().expand(radius, 12.0, radius);
+        VerdenResidentEntity crew = world.getEntitiesByType(VerdenWorldMod.RESIDENT, area,
+                        resident -> resident.isAlive() && resident != captain && !resident.hasVehicle())
+                .stream().min(java.util.Comparator.comparingDouble(captain::squaredDistanceTo)).orElse(null);
+        if (crew != null) crew.startRiding(vehicle, true);
+    }
+
+    private static void tickLoadedCaravans(ServerWorld world) {
+        Set<UUID> visited = new HashSet<>();
+        for (ServerPlayerEntity player : world.getPlayers()) {
+            Box area = player.getBoundingBox().expand(160.0, 48.0, 160.0);
+            for (HorseEntity horse : world.getEntitiesByType(EntityType.HORSE, area,
+                    candidate -> candidate.isAlive() && candidate.getCommandTags().contains(HORSE_TAG))) {
+                if (!visited.add(horse.getUuid()) || !horse.getNavigation().isIdle()) continue;
+                int originX = tagInt(horse.getCommandTags(), ORIGIN_X_PREFIX, horse.getBlockPos().getX());
+                int originZ = tagInt(horse.getCommandTags(), ORIGIN_Z_PREFIX, horse.getBlockPos().getZ());
+                int step = (int) ((world.getTime() / 400L) % ROUTE.length);
+                BlockPos target = findSafeGround(world, originX + ROUTE[step][0],
+                        originZ + ROUTE[step][1], 5);
+                if (target == null || horse.squaredDistanceTo(target.getX() + 0.5,
+                        target.getY(), target.getZ() + 0.5) <= 9.0) continue;
+                horse.getNavigation().startMovingTo(target.getX() + 0.5,
+                        target.getY(), target.getZ() + 0.5, 0.78);
+            }
+        }
+    }
+
+    /** Pequenos circuitos demonstrativos em água carregada; não representam rotas canônicas. */
+    private static void tickLoadedWatercraft(ServerWorld world) {
+        for (ServerPlayerEntity player : world.getPlayers()) {
+            Box area = player.getBoundingBox().expand(160.0, 48.0, 160.0);
+            tickBoatsInArea(world, area, world.getEntitiesByClass(
+                    VerdenSailingBoatEntity.class, area, boat -> boat.isAlive()));
+            tickBoatsInArea(world, area, world.getEntitiesByClass(
+                    VerdenMerchantShipEntity.class, area, boat -> boat.isAlive()));
+        }
+    }
+
+    private static void tickBoatsInArea(ServerWorld world, Box area, List<? extends BoatEntity> boats) {
+        for (BoatEntity boat : boats) {
+            if (!boat.getCommandTags().contains(WATERCRAFT_TAG)) continue;
+            int originX = tagInt(boat.getCommandTags(), ORIGIN_X_PREFIX, boat.getBlockPos().getX());
+            int originZ = tagInt(boat.getCommandTags(), ORIGIN_Z_PREFIX, boat.getBlockPos().getZ());
+            int step = (int) ((world.getTime() / 1200L) % ROUTE.length);
+            BlockPos target = findWaterSurface(world,
+                    new BlockPos(originX + ROUTE[step][0], boat.getBlockPos().getY(), originZ + ROUTE[step][1]), 8);
+            if (target == null) continue;
+            double dx = target.getX() + 0.5 - boat.getX();
+            double dz = target.getZ() + 0.5 - boat.getZ();
+            double distance = Math.sqrt(dx * dx + dz * dz);
+            if (distance < 2.5) {
+                boat.setVelocity(0.0, boat.getVelocity().y, 0.0);
+                continue;
+            }
+            boat.setVelocity(dx / distance * 0.055, boat.getVelocity().y, dz / distance * 0.055);
+            boat.setYaw((float) Math.toDegrees(Math.atan2(-dx, dz)));
+        }
+    }
+
+    private static int tagInt(Set<String> tags, String prefix, int fallback) {
+        for (String tag : tags) {
+            if (!tag.startsWith(prefix)) continue;
+            try { return Integer.parseInt(tag.substring(prefix.length())); }
+            catch (NumberFormatException ignored) { return fallback; }
+        }
+        return fallback;
+    }
+
+    /** Busca água somente em chunks carregados; a embarcação não força geração de terreno. */
+    private static BlockPos findWaterSurface(ServerWorld world, BlockPos center, int radius) {
+        BlockPos best = null;
+        double bestDistance = Double.MAX_VALUE;
+        for (int dx = -radius; dx <= radius; dx++) {
+            for (int dz = -radius; dz <= radius; dz++) {
+                if (dx * dx + dz * dz > radius * radius) continue;
+                int x = center.getX() + dx, z = center.getZ() + dz;
+                if (world.getChunkManager().getWorldChunk(x >> 4, z >> 4, false) == null) continue;
+                for (int dy = -8; dy <= 8; dy++) {
+                    BlockPos pos = new BlockPos(x, center.getY() + dy, z);
+                    if (!world.getFluidState(pos).isIn(FluidTags.WATER)
+                            || !world.getFluidState(pos.up()).isEmpty()) continue;
+                    double distance = dx * dx + dz * dz + dy * dy * 2.0;
+                    if (distance < bestDistance) {
+                        best = pos;
+                        bestDistance = distance;
+                    }
+                }
+            }
+        }
+        return best;
+    }
+
+    /** Busca apenas em chunks carregados; nunca força geração ou carregamento. */
+    private static BlockPos findSafeGround(ServerWorld world, int centerX, int centerZ, int radius) {
+        for (int distance = 0; distance <= radius; distance++) {
+            for (int dx = -distance; dx <= distance; dx++) {
+                for (int dz = -distance; dz <= distance; dz++) {
+                    if (Math.max(Math.abs(dx), Math.abs(dz)) != distance) continue;
+                    int x = centerX + dx, z = centerZ + dz;
+                    if (world.getChunkManager().getWorldChunk(x >> 4, z >> 4, false) == null) continue;
+                    int y = world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z);
+                    if (y <= world.getBottomY()) continue;
+                    BlockPos feet = new BlockPos(x, y, z);
+                    if (!world.getBlockState(feet).isAir() || !world.getBlockState(feet.up()).isAir()
+                            || !world.getBlockState(feet.down()).isSolidBlock(world, feet.down())) continue;
+                    return feet;
+                }
+            }
+        }
+        return null;
+    }
+}
