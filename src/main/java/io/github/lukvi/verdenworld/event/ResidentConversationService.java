@@ -31,6 +31,12 @@ public final class ResidentConversationService {
         int affinity = bond == null ? 0 : bond.affinity();
         String line = affinity >= 3 ? profile.familiarGreeting() : profile.firstGreeting();
         player.sendMessage(Text.literal(profile.displayName() + ": " + line), false);
+        if (affinity == 5 || affinity == 10) {
+            String milestone = relationshipMilestone(profile.id(), affinity);
+            if (!milestone.isEmpty()) {
+                player.sendMessage(Text.literal(profile.displayName() + ": " + milestone), false);
+            }
+        }
         String observation = localObservation(player.getServerWorld().isThundering(),
                 player.getServerWorld().isRaining(),
                 player.getServerWorld().getTimeOfDay());
@@ -51,6 +57,30 @@ public final class ResidentConversationService {
                     : "Chegou notícia por " + news.carrier() + ": " + news.event().title() + ".";
             player.sendMessage(Text.literal(profile.displayName() + ": " + rumor), false);
         }
+    }
+
+    /**
+     * Marcos de afinidade são conteúdo original de gameplay dos perfis iniciais.
+     * Não representam relações ou falas de personagens canônicos dos livros.
+     */
+    private static String relationshipMilestone(String profileId, int affinity) {
+        if (affinity == 5) {
+            return switch (profileId) {
+                case "amalia" -> "Já consigo reconhecer seus passos. É bom quando alguém conhecido aparece.";
+                case "tomas" -> "Acho que já podemos nos considerar bons conhecidos! Sempre tenho uma história para contar.";
+                case "ivo" -> "Você voltou algumas vezes. Gosto de quem valoriza um trabalho bem-feito.";
+                default -> "É bom encontrar alguém conhecido por aqui.";
+            };
+        }
+        if (affinity == 10) {
+            return switch (profileId) {
+                case "amalia" -> "Você já faz parte dos rostos que espero encontrar por aqui. Obrigada pela companhia.";
+                case "tomas" -> "Se precisar de uma mão, pode falar comigo. Já nos conhecemos há um bom tempo!";
+                case "ivo" -> "Não costumo dizer isso, mas confio em você. Obrigado por continuar voltando.";
+                default -> "Nossa conversa já virou parte dos meus dias. Obrigado pela companhia.";
+            };
+        }
+        return "";
     }
 
     /**
