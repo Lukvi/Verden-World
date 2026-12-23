@@ -12,6 +12,9 @@ import io.github.lukvi.verdenworld.event.ResidentRoutineService;
 import io.github.lukvi.verdenworld.event.ResidentPopulationService;
 import io.github.lukvi.verdenworld.event.WildlifePopulationService;
 import io.github.lukvi.verdenworld.event.RoadEncounterService;
+import io.github.lukvi.verdenworld.event.LycanthropeEncounterService;
+import io.github.lukvi.verdenworld.entity.VerdenLycanthropeEntity;
+import net.minecraft.entity.attribute.EntityAttributes;
 import io.github.lukvi.verdenworld.event.WorldEventService;
 import io.github.lukvi.verdenworld.event.RegionalMarketTradeService;
 import io.github.lukvi.verdenworld.entity.VerdenResidentEntity;
@@ -91,6 +94,10 @@ public class VerdenWorldMod implements ModInitializer {
             .create(VerdenCargoCartEntity::new, SpawnGroup.MISC)
             .dimensions(1.8F, 0.8F).maxTrackingRange(10).trackingTickInterval(3)
             .build("verden_world:cargo_cart");
+    public static final EntityType<VerdenLycanthropeEntity> LYCANTHROPE = EntityType.Builder
+            .create(VerdenLycanthropeEntity::new, SpawnGroup.MONSTER)
+            .dimensions(0.9F, 1.3F).maxTrackingRange(48).trackingTickInterval(2)
+            .build("verden_world:lycanthrope");
     public static final EntityType<VerdenResidentEntity> RESIDENT = EntityType.Builder
             .create(VerdenResidentEntity::new, SpawnGroup.CREATURE)
             .dimensions(0.6F, 1.95F).maxTrackingRange(48).trackingTickInterval(2)
@@ -128,7 +135,13 @@ public class VerdenWorldMod implements ModInitializer {
         Registry.register(Registries.ITEM, id("notice_board"), NOTICE_BOARD_ITEM);
         Registry.register(Registries.ENTITY_TYPE, id("cargo_cart"), CARGO_CART_ENTITY);
         Registry.register(Registries.ENTITY_TYPE, id("resident"), RESIDENT);
+        Registry.register(Registries.ENTITY_TYPE, id("lycanthrope"), LYCANTHROPE);
         FabricDefaultAttributeRegistry.register(RESIDENT, MobEntity.createMobAttributes());
+        FabricDefaultAttributeRegistry.register(LYCANTHROPE, MobEntity.createMobAttributes()
+                .add(EntityAttributes.MAX_HEALTH, 34.0)
+                .add(EntityAttributes.MOVEMENT_SPEED, 0.36)
+                .add(EntityAttributes.ATTACK_DAMAGE, 7.0)
+                .add(EntityAttributes.FOLLOW_RANGE, 28.0));
         PayloadTypeRegistry.playS2C().register(VerdenPanelPayload.ID, VerdenPanelPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(VerdenCharacterSheetPayload.ID, VerdenCharacterSheetPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(VerdenAuraPayload.ID, VerdenAuraPayload.CODEC);
@@ -145,6 +158,7 @@ public class VerdenWorldMod implements ModInitializer {
         ResidentPopulationService.register();
         WildlifePopulationService.register();
         RoadEncounterService.register();
+        LycanthropeEncounterService.register();
         WorldEventService.register();
         RegionalMarketTradeService.register();
 
