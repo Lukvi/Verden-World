@@ -190,6 +190,15 @@ public final class CommunityRequestService {
         }
 
         if (!saved.completeRequest(player.getUuid(), request.id())) return;
+        Location supportedRegion = VerdenWorldMod.terrain().nearestLocation(
+                player.getBlockX(), player.getBlockZ());
+        if (supportedRegion != null) {
+            int reputation = saved.earnRegionalReputation(player.getUuid(), supportedRegion.region,
+                    io.github.lukvi.verdenworld.core.RegionalReputationPolicy.REQUEST_REWARD);
+            player.sendMessage(Text.literal("Reputação em " + supportedRegion.region + ": +"
+                    + io.github.lukvi.verdenworld.core.RegionalReputationPolicy.REQUEST_REWARD
+                    + " (" + reputation + "/100).").formatted(net.minecraft.util.Formatting.AQUA), false);
+        }
         player.getInventory().offerOrDrop(new ItemStack(VerdenWorldMod.MONTER, request.monters()));
         PlayerSkillEvents.award(player.getServerWorld(), player, request.skill(), request.experience());
         player.sendMessage(Text.literal("Pedido concluído: " + request.title()
