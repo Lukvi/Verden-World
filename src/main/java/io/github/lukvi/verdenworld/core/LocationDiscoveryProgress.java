@@ -33,7 +33,7 @@ public final class LocationDiscoveryProgress {
     }
 
     public boolean hasDiscovered(String locationId) {
-        return discovered.contains(locationId);
+        return LocationDiscoveryPolicy.isValidLocationId(locationId) && discovered.contains(locationId);
     }
 
     public LocationDiscoveryProgress discovering(String locationId) {
