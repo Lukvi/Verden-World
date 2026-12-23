@@ -1,6 +1,7 @@
 package io.github.lukvi.verdenworld.event;
 
 import io.github.lukvi.verdenworld.entity.VerdenResidentEntity;
+import io.github.lukvi.verdenworld.VerdenWorldMod;
 import io.github.lukvi.verdenworld.core.PlayerProgress;
 import io.github.lukvi.verdenworld.core.VerdenCalendar;
 import io.github.lukvi.verdenworld.player.PlayerProgressState;
@@ -30,7 +31,10 @@ public final class ResidentAidService {
             Map.entry(Items.COOKED_SALMON, 7.0F),
             Map.entry(Items.BAKED_POTATO, 4.0F),
             Map.entry(Items.APPLE, 3.0F),
-            Map.entry(Items.CARROT, 2.0F)
+            Map.entry(Items.CARROT, 2.0F),
+            // Refeições próprias do mod também podem ser compartilhadas com moradores feridos.
+            Map.entry(VerdenWorldMod.TRAVEL_STEW, 8.0F),
+            Map.entry(VerdenWorldMod.MILITARY_RATION, 5.0F)
     );
 
     private ResidentAidService() { }
