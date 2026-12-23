@@ -26,6 +26,7 @@ java -cp "$OUT" io.github.lukvi.verdenworld.core.CinematicCameraPathChecks
 # A lista de bancas deve permanecer estável e sem coordenadas repetidas.
 java -cp "$OUT" io.github.lukvi.verdenworld.core.MarketVendorCatalogChecks
 java -cp "$OUT" io.github.lukvi.verdenworld.core.DailyRoutineChecks
+java -cp "$OUT" io.github.lukvi.verdenworld.core.RoutineCachePolicyChecks
 java -cp "$OUT" io.github.lukvi.verdenworld.core.WalkableTargetResolverChecks
 java -cp "$OUT" io.github.lukvi.verdenworld.core.GuardAlertPolicyChecks
 java -cp "$OUT" io.github.lukvi.verdenworld.core.PatrolThreatPolicyChecks
