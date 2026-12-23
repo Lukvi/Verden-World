@@ -36,7 +36,7 @@ public final class TransportItinerary {
             if (origin.equals(destination)) continue;
             SettlementRoutePlanner.Plan route = SettlementRoutePlanner.plan(origin, destination, positions);
             if (!route.isReachable() || route.legs().isEmpty()
-                    || !allowed.contains(route.legs().get(0).mode())) continue;
+                    || route.legs().stream().anyMatch(leg -> !allowed.contains(leg.mode()))) continue;
             RegionalTradeNetwork.Mode mode = route.legs().get(0).mode();
             long days = Math.max(1L, (long) Math.ceil(route.travelCost() / 60000.0));
             candidates.add(new Itinerary(origin, destination, route.nextSettlement(), mode,
