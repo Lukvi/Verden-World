@@ -5,6 +5,7 @@ import net.minecraft.client.render.entity.EntityRendererFactory;
 import net.minecraft.client.render.entity.MobEntityRenderer;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.PlayerEntityModel;
+import net.minecraft.client.util.DefaultSkinHelper;
 import net.minecraft.util.Identifier;
 
 /** Modelo humanoide de jogador, com a textura pertencente ao perfil do morador. */
@@ -15,6 +16,10 @@ public final class VerdenResidentRenderer extends MobEntityRenderer<VerdenReside
 
     @Override
     public Identifier getTexture(VerdenResidentEntity entity) {
+        String profileId = entity.getProfileId();
+        if ("local".equals(profileId) || "traveler".equals(profileId)) {
+            return DefaultSkinHelper.getTexture(entity.getUuid());
+        }
         return entity.getResidentProfile().skin();
     }
 }
