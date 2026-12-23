@@ -33,6 +33,7 @@
   "block.verden_world.wooden_crate": "Caixote de madeira",
   "entity.verden_world.lys_cinematic": "Lys (cinematográfica)",
   "message.verden_world.guard_alert": "A patrulha avistou uma criatura hostil nas proximidades.",
+  "message.verden_world.guard_alert_lycanthrope": "A patrulha identificou um licantropo nas proximidades.",
   "screen.verden_world.atlas.discovery_registered": "Registrada no diário de viagem",
   "screen.verden_world.atlas.discovery_unknown": "Ainda não visitada"
 }
