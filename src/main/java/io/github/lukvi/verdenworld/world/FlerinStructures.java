@@ -589,6 +589,66 @@ public final class FlerinStructures {
         }
     }
 
+    /**
+     * Vielas estreitas de paralelepípedos em Lóros. O percurso sinuoso é uma
+     * adaptação de gameplay; o pavimento e a relação com o portão oeste seguem o livro.
+     */
+    private static void lorosAlleys(VerdenTerrain t, int gateX, int gateZ, int cx, int cz,
+                                    int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
+        int[][][] routes = {
+                {{gateX + 4, gateZ}, {gateX + 32, gateZ - 3}, {cx - 36, cz + 4}, {cx, cz}},
+                {{cx, cz}, {cx + 28, cz - 18}, {cx + 55, cz - 12}, {cx + 88, cz + 8}},
+                {{cx - 8, cz + 8}, {cx + 12, cz + 38}, {cx + 42, cz + 52}, {cx + 76, cz + 88}},
+                {{cx - 12, cz - 10}, {cx + 8, cz - 42}, {cx + 36, cz - 66}, {cx + 72, cz - 82}}
+        };
+        for (int[][] route : routes) for (int segment = 0; segment < route.length - 1; segment++) {
+            int x1 = route[segment][0], z1 = route[segment][1];
+            int x2 = route[segment + 1][0], z2 = route[segment + 1][1];
+            int steps = Math.max(1, (int) Math.ceil(Math.hypot(x2 - x1, z2 - z1)));
+            double dx = x2 - x1, dz = z2 - z1, length = Math.hypot(dx, dz);
+            double px = -dz / length, pz = dx / length;
+            for (int i = 0; i <= steps; i++) {
+                double f = i / (double) steps;
+                int x = (int) Math.round(x1 + dx * f), z = (int) Math.round(z1 + dz * f);
+                for (int side = -1; side <= 1; side++) {
+                    int ax = x + (int) Math.round(px * side), az = z + (int) Math.round(pz * side);
+                    if (ax < minX || ax > maxX || az < minZ || az > maxZ) continue;
+                    Column ground = t.sample(ax, az);
+                    if (ground.sea || ground.hasWater()) continue;
+                    String paving = side == 0 ? "minecraft:cobblestone" : "minecraft:mossy_cobblestone";
+                    put(out, ax, ground.surface, az, paving, minX, minZ, maxX, maxZ);
+                }
+            }
+        }
+    }
+
+    /** Pequena praça entre as casas, com a fonte antiga descrita no capítulo de Lóros. */
+    private static void lorosSquare(VerdenTerrain t, int cx, int cz,
+                                    int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
+        for (int dx = -9; dx <= 9; dx++) for (int dz = -8; dz <= 8; dz++) {
+            int x = cx + dx, z = cz + dz;
+            if (x < minX || x > maxX || z < minZ || z > maxZ) continue;
+            Column ground = t.sample(x, z);
+            if (ground.sea || ground.hasWater()) continue;
+            boolean edge = Math.abs(dx) == 9 || Math.abs(dz) == 8;
+            put(out, x, ground.surface, z, edge ? "minecraft:mossy_cobblestone" : "minecraft:cobblestone",
+                    minX, minZ, maxX, maxZ);
+        }
+        Column center = t.sample(cx, cz);
+        if (center.sea || center.hasWater()) return;
+        int base = center.surface + 1;
+        for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) {
+            boolean rim = Math.abs(dx) == 2 || Math.abs(dz) == 2;
+            put(out, cx + dx, base, cz + dz, rim ? "minecraft:mossy_cobblestone" : "minecraft:water",
+                    minX, minZ, maxX, maxZ);
+        }
+        for (int dx : new int[]{-2, 2}) for (int dz : new int[]{-2, 2}) {
+            put(out, cx + dx, base + 1, cz + dz, "minecraft:mossy_cobblestone", minX, minZ, maxX, maxZ);
+            put(out, cx + dx, base + 2, cz + dz, "minecraft:mossy_cobblestone", minX, minZ, maxX, maxZ);
+        }
+        put(out, cx, base + 1, cz, "minecraft:water", minX, minZ, maxX, maxZ);
+    }
+
     private static void districtHouses(VerdenTerrain t, int cx, int cz, int halfX, int halfZ, int spacing, int style,
                                         int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
         int nx = Math.max(1, (halfX * 2) / spacing), nz = Math.max(1, (halfZ * 2) / spacing);
