@@ -84,11 +84,11 @@ Atualizado em 2026-12-23. Este documento mede a amplitude do mod, não a qualida
 
 ### 7. Sociedade e segurança — inicial
 
-**Já existe:** relações sociais individuais, contexto de algumas localidades, estruturas de guarda/barracas em composições específicas e entidades hostis pontuais.
+**Já existe:** relações sociais individuais, contexto de algumas localidades, estruturas de guarda/barracas em composições específicas e entidades hostis pontuais. A patrulha de Nagdaar percorre pontos próximos ao portão, interrompe a ronda ao detectar uma criatura hostil num raio curto e emite um aviso sonoro/visual localizado, com recarga global para evitar alertas repetidos. Essa reação é uma adaptação de gameplay e não define leis ou hierarquias canônicas.
 
-**Falta:** patrulhas, resposta a ameaças, reputação local, regras de acesso, facções e relações entre localidades. Não criar leis, hierarquias ou facções como cânone sem referência.
+**Falta:** resposta efetiva das patrulhas às ameaças (o alerta atual não inicia combate), reputação local, regras de acesso, facções e relações entre localidades. Não criar leis, hierarquias ou facções como cânone sem referência.
 
-**Próxima entrega pequena:** uma patrulha funcional e localizada em um lugar cuja presença de guardas seja sustentada pelas fontes, começando por comportamento simples e sem sistema político inventado.
+**Próxima entrega pequena:** dar consequência segura ao alerta de Nagdaar sem transformar moradores comuns em combatentes nem inventar um sistema político.
 
 ### 8. Magia e conhecimento — inicial
 
