@@ -27,7 +27,8 @@ public final class CargoCartRenderer extends EntityRenderer<VerdenCargoCartEntit
                        MatrixStack matrices, VertexConsumerProvider vertices, int light) {
         matrices.push();
         matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180.0F - yaw));
-        matrices.translate(0.0F, -1.25F, 0.0F);
+        matrices.scale(-1.0F, -1.0F, 1.0F);
+        matrices.translate(0.0F, -1.5F, 0.0F);
         model.animate(entity, tickDelta);
         model.render(matrices, vertices.getBuffer(RenderLayer.getEntityCutout(TEXTURE)),
                 light, OverlayTexture.DEFAULT_UV);
