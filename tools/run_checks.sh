@@ -54,6 +54,15 @@ mixins = json.loads((resources / "verden_world.mixins.json").read_text(encoding=
 assert "io.github.lukvi.verdenworld.VerdenProgressionMod" in mod["entrypoints"]["main"]
 assert "FishingBobberMixin" in mixins["mixins"] and "ItemCraftedMixin" in mixins["mixins"]
 
+# Protege a recuperação da introdução contra regressões de integração.
+intro_service = Path("src/main/java/io/github/lukvi/verdenworld/event/IntroductionService.java").read_text(encoding="utf-8")
+commands_source = Path("src/main/java/io/github/lukvi/verdenworld/world/VerdenCommands.java").read_text(encoding="utf-8")
+assert "resetIntroduction(ServerPlayerEntity player)" in intro_service
+assert 'CommandManager.literal("intro")' in commands_source
+assert 'CommandManager.literal("reset")' in commands_source
+assert "IntroductionCitySceneBuilder.clear(player)" in intro_service
+assert "IntroductionSceneBuilder.finish(player)" in intro_service
+
 # Valida o modelo cinematográfico de Lys como asset cúbico de escala Minecraft.
 geo_path = resources / "assets/verden_world/geo/cinematic/lys.geo.json"
 anim_path = resources / "assets/verden_world/animations/cinematic/lys.animation.json"
