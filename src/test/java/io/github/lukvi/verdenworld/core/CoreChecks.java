@@ -28,6 +28,27 @@ public class CoreChecks {
         check(VerdenCalendar.atDayTicks(24_000).formatted().equals("06:00"), "relógio após ciclo completo");
         check(VerdenCalendar.atDayTicks(-1).formatted().equals("05:59"), "relógio com tick negativo");
 
+        // 0b. agendas diárias: limites, lacunas, destino e rejeição de sobreposição.
+        DailyRoutine routine = new DailyRoutine(java.util.List.of(
+                new DailyRoutine.Segment(8 * 60, 12 * 60, DailyRoutine.Activity.WORK, "oficina"),
+                new DailyRoutine.Segment(13 * 60, 17 * 60, DailyRoutine.Activity.SHOPPING, "mercado"),
+                new DailyRoutine.Segment(18 * 60, 20 * 60, DailyRoutine.Activity.SOCIAL, "taverna")));
+        check(routine.activityAt(7 * 60 + 59) == null, "agenda sem atividade antes do primeiro compromisso");
+        check(routine.activityAt(8 * 60) == DailyRoutine.Activity.WORK, "início inclusivo da atividade");
+        check(routine.activityAt(12 * 60) == null, "fim exclusivo e intervalo livre da agenda");
+        check("mercado".equals(routine.destinationAt(13 * 60 + 30)), "destino da atividade");
+        check(routine.activityAt(17 * 60) == null, "fim exclusivo do segundo compromisso");
+        check(routine.activityAt(18 * 60) == DailyRoutine.Activity.SOCIAL, "atividade social à noite");
+        check(routine.activityAt(24 * 60 + 8 * 60) == DailyRoutine.Activity.WORK, "agenda cíclica após 24 horas");
+        check(DailyRoutine.empty().activityAt(600) == null, "agenda vazia não inventa atividade");
+        boolean overlapRejected = false;
+        try {
+            new DailyRoutine(java.util.List.of(
+                    new DailyRoutine.Segment(8 * 60, 11 * 60, DailyRoutine.Activity.WORK, null),
+                    new DailyRoutine.Segment(10 * 60, 12 * 60, DailyRoutine.Activity.REST, null)));
+        } catch (IllegalArgumentException expected) { overlapRejected = true; }
+        check(overlapRejected, "agenda rejeita atividades sobrepostas");
+
         // 1. determinismo (duas instâncias, mesmas colunas) e limites verticais
         java.util.Random r = new java.util.Random(42);
         double ext = 250000;
