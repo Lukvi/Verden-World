@@ -2,6 +2,7 @@ package io.github.lukvi.verdenworld.event;
 
 import io.github.lukvi.verdenworld.VerdenWorldMod;
 import io.github.lukvi.verdenworld.core.WorldEvent;
+import io.github.lukvi.verdenworld.core.VerdenCalendar;
 import io.github.lukvi.verdenworld.network.WorldEventCreatePayload;
 import io.github.lukvi.verdenworld.player.PlayerProgressState;
 import io.github.lukvi.verdenworld.world.VerdenCommands;
@@ -67,7 +68,12 @@ public final class WorldEventService {
             WorldEvent event = new WorldEvent(id, title, title, normalizedRegion,
                     WorldEvent.Category.WORLD_NOTICE, WorldEvent.Origin.GAMEPLAY_ADAPTATION,
                     "Publicado pelo painel administrativo", startDay, duration);
-            boolean added = PlayerProgressState.get(player.getServerWorld()).addWorldEvent(event);
+            PlayerProgressState saved = PlayerProgressState.get(player.getServerWorld());
+            boolean added = saved.addWorldEvent(event);
+            if (added) {
+                long publishedDay = VerdenCalendar.atWorldTicks(player.getServerWorld().getTime()).dayOfWorld();
+                saved.addWorldNewsDeliveries(WorldNewsNetwork.dispatch(event, VerdenWorldMod.terrain().locations, publishedDay));
+            }
             if (!added) {
                 player.sendMessage(Text.literal("Não foi possível registrar o aviso; o calendário pode estar cheio."), true);
             } else {
