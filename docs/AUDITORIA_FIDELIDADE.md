@@ -40,15 +40,23 @@ Atualizado em 2026-12-23. Esta auditoria compara o texto de *Verden Af — Prel�
 
 **Adaptação:** planta dos bairros, posição do castelo, mercado, quartel e forjas. A heráldica exata de Jord e a escultura individual das gárgulas ainda precisam de assets próprios.
 
+### Nagdaar — capital murada
+
+**Cânone observado:** a capital é protegida por muralhas e portão metálico, com patrulhas; a cidade baixa é escura e empobrecida, feita de casas de pedra, ruelas escuras e telhados cobertos de musgo e fuligem. O distrito rico contrasta com mansões imponentes e ruas bem cuidadas.
+
+**Agora:** `NagdaarStructures` amplia o bairro baixo para formar um tecido mais contínuo de casas pequenas, becos e travessas. A muralha medieval monumental de pedra, ameias, torres e portão permanece como elemento dominante; o distrito abastado conserva lotes mais amplos e mansões de pedra escura.
+
+**Adaptação:** o traçado exato da muralha, a posição dos bairros, a distribuição de casas e mansões e a geometria do portão são composição de gameplay. Musgo e fuligem são representados por manchas de blocos sobre os telhados, não por uma cobertura uniforme.
+
 ### 4. Montainezz — cidade montanhosa
 
 **Cânone observado:** cidade no extremo noroeste, entre montanhas imponentes; neblina, ruas de pedra, tendas em torno de pequenos templos, ipês rosas abundantes nas montanhas, druidas e monges em meditação; Casa da Paz no alto das montanhas; Academia de Discípulos do Norte; Salão da Alvorada como enfermaria com iluminação suave de cristal.
 
 **Antes:** a localidade existia no mapa, mas não tinha composição urbana própria no gerador.
 
-**Agora:** `MontainezzStructures` gera caminhos de pedra, pequenos templos, tendas, cerejeiras como representação provisória dos ipês rosas, Academia, enfermaria e Casa da Paz em área mais elevada.
+**Agora:** `MontainezzStructures` gera caminhos de pedra, pequenos templos com tendas, bosques de cerejeiras como representação provisória dos ipês rosas, Academia, Salão da Alvorada e Casa da Paz em terraço elevado. Os edifícios receberam telhados em níveis, beirais, pórticos e escadarias para quebrar a aparência de caixas retangulares. O Salão da Alvorada ganhou janelas azuladas que deixam visível a iluminação de cristal.
 
-**Adaptação:** posição exata dos edifícios, caminhos, tendas e bosques. Cerejeiras são uma substituição visual de gameplay para a espécie de ipê descrita; não significam que a árvore canônica seja uma cerejeira.
+**Adaptação:** posição exata dos edifícios, caminhos, tendas e bosques; telhados em níveis, pórticos e escadarias são soluções visuais para o jogo, não plantas arquitetônicas descritas no livro. Cerejeiras são uma substituição visual de gameplay para a espécie de ipê descrita; não significam que a árvore canônica seja uma cerejeira.
 
 ### 5. Habitantes iniciais
 
