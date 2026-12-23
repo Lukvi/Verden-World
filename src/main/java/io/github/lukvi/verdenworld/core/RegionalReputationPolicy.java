@@ -32,7 +32,11 @@ public final class RegionalReputationPolicy {
      */
     public static int salePrice(int basePrice, int reputation) {
         if (basePrice <= 0) return 1;
-        return Math.max(1, basePrice - 1 + discount(reputation));
+        // A reputação melhora a oferta de venda, mas nunca pode permitir
+        // comprar e revender o mesmo bem com lucro garantido.
+        int purchaseCeiling = purchasePrice(basePrice, reputation);
+        int vendorOffer = Math.max(1, basePrice / 2 + discount(reputation));
+        return Math.min(purchaseCeiling, vendorOffer);
     }
 
     private static int clamp(int reputation) {
