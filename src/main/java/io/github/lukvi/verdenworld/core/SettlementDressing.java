@@ -64,7 +64,7 @@ public final class SettlementDressing {
     /** A ambientação acompanha o porte do núcleo, em vez de criar um anel vegetal uniforme. */
     private static int localRadius(Location location) {
         if (location.isCapital()) return 190;
-        if (\"cidade-montanha\".equals(location.kind)) return 135;
+        if ("cidade-montanha".equals(location.kind)) return 135;
         return 68;
     }
 
