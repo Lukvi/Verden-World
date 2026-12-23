@@ -17,7 +17,7 @@ public final class TransportJourneyState extends PersistentState {
             new Type<>(TransportJourneyState::new, TransportJourneyState::fromNbt, null);
 
     public record Journey(long id, String kind, String origin, String destination,
-                          long departureDay, long arrivalDay, String status,
+                          long departureDay, long arrivalDay, String status, String passengerProfileId,
                           Map<String, Integer> cargo) {
         public Journey { cargo = Map.copyOf(cargo); }
     }
@@ -30,7 +30,7 @@ public final class TransportJourneyState extends PersistentState {
     }
 
     public long schedule(String kind, String origin, String destination, long departureDay,
-                         long arrivalDay, Map<String, Integer> cargo) {
+                         long arrivalDay, String passengerProfileId, Map<String, Integer> cargo) {
         if (kind == null || origin == null || destination == null || origin.equals(destination)
                 || departureDay < 1 || arrivalDay <= departureDay) return 0L;
         long id = nextId++;
@@ -40,7 +40,7 @@ public final class TransportJourneyState extends PersistentState {
                 safeCargo.put(item, Math.min(4096, count));
         });
         journeys.put(id, new Journey(id, kind, origin, destination, departureDay,
-                arrivalDay, "IN_TRANSIT", safeCargo));
+                arrivalDay, "IN_TRANSIT", passengerProfileId == null ? "" : passengerProfileId, safeCargo));
         markDirty();
         return id;
     }
@@ -52,7 +52,7 @@ public final class TransportJourneyState extends PersistentState {
             Journey journey = entry.getValue();
             if (!"IN_TRANSIT".equals(journey.status()) || journey.arrivalDay() > day) continue;
             journeys.put(entry.getKey(), new Journey(journey.id(), journey.kind(), journey.origin(),
-                    journey.destination(), journey.departureDay(), journey.arrivalDay(), "ARRIVED", journey.cargo()));
+                    journey.destination(), journey.departureDay(), journey.arrivalDay(), "ARRIVED", journey.passengerProfileId(), journey.cargo()));
             arrived++;
         }
         if (arrived > 0) markDirty();
@@ -71,7 +71,7 @@ public final class TransportJourneyState extends PersistentState {
         Journey journey = journeys.get(id);
         if (journey == null || !"ARRIVED".equals(journey.status())) return;
         journeys.put(id, new Journey(journey.id(), journey.kind(), journey.origin(), journey.destination(),
-                journey.departureDay(), journey.arrivalDay(), "MATERIALIZED", journey.cargo()));
+                journey.departureDay(), journey.arrivalDay(), "MATERIALIZED", journey.passengerProfileId(), journey.cargo()));
         markDirty();
     }
 
@@ -93,6 +93,7 @@ public final class TransportJourneyState extends PersistentState {
             long id = entry.getLong("id");
             String kind = entry.getString("kind"), origin = entry.getString("origin");
             String destination = entry.getString("destination"), status = entry.getString("status");
+            String passengerProfileId = entry.getString("passenger_profile");
             long departure = entry.getLong("departure_day"), arrival = entry.getLong("arrival_day");
             if (id <= 0 || kind.isBlank() || origin.isBlank() || destination.isBlank()
                     || departure < 1 || arrival <= departure
@@ -103,7 +104,7 @@ public final class TransportJourneyState extends PersistentState {
                 int amount = goods.getInt(item);
                 if (amount > 0) cargo.put(item, Math.min(4096, amount));
             }
-            state.journeys.put(id, new Journey(id, kind, origin, destination, departure, arrival, status, cargo));
+            state.journeys.put(id, new Journey(id, kind, origin, destination, departure, arrival, status, passengerProfileId, cargo));
             state.nextId = Math.max(state.nextId, id + 1);
         }
         return state;
@@ -123,6 +124,7 @@ public final class TransportJourneyState extends PersistentState {
             entry.putLong("departure_day", journey.departureDay());
             entry.putLong("arrival_day", journey.arrivalDay());
             entry.putString("status", journey.status());
+            entry.putString("passenger_profile", journey.passengerProfileId());
             NbtCompound cargo = new NbtCompound();
             journey.cargo().forEach(cargo::putInt);
             entry.put("cargo", cargo);
