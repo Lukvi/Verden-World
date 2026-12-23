@@ -22,7 +22,7 @@ import java.util.Locale;
  * Só tenta povoar localidades próximas de jogadores e chunks já carregados.
  */
 public final class ResidentPopulationService {
-    private static final int PLAYER_RADIUS = 112;
+    private static final int PLAYER_RADIUS = 260;
     private static final int POPULATION_RADIUS = 96;
     private static final int MAX_RESIDENTS_PER_LOCALITY = 10;
     private static final int[][] SPAWN_OFFSETS = {
