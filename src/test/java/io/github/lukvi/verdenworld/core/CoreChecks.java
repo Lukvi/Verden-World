@@ -78,6 +78,11 @@ public class CoreChecks {
         check(population.find("habitante_teste_a").orElse(null) == profileA, "consulta de perfil por ID");
         check(population.residentsOf("flerin").size() == 2, "consulta de residentes por localidade");
         check(population.workersAt("flerin_oficina").size() == 1, "consulta de trabalhadores por local de trabalho");
+        boolean residentIndexImmutable = false;
+        try { population.residentsOf("flerin").clear(); }
+        catch (UnsupportedOperationException expected) { residentIndexImmutable = true; }
+        check(residentIndexImmutable, "índice de residentes não pode ser alterado externamente");
+        check(population.workersAt("localidade_inexistente").isEmpty(), "índice sem trabalhadores retorna lista vazia");
         check(population.residentsOf("localidade_inexistente").isEmpty(), "localidade sem moradores retorna lista vazia");
         boolean duplicateIdRejected = false;
         try { population.with(profileA); }
