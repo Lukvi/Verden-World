@@ -4,5 +4,10 @@
   "item.verden_world.cargo_cart": "Cargo Cart",
   "item.verden_world.world_map": "Verden Atlas",
   "itemGroup.verden_world.verden": "Verden",
-  "item.verden_world.grimoire": "Grimoire of Verden"
+  "item.verden_world.grimoire": "Grimoire of Verden",
+  "category.verden_world": "Verden",
+  "key.verden_world.ability_1": "Use ability slot 1",
+  "key.verden_world.ability_2": "Use ability slot 2",
+  "key.verden_world.ability_3": "Use ability slot 3",
+  "key.verden_world.ability_4": "Use ability slot 4"
 }
