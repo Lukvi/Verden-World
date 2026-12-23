@@ -7,8 +7,14 @@ public final class MarketConsignmentPolicy {
     private MarketConsignmentPolicy() { }
 
     public static int transferCount(int availableItems, int currentStock, int maximumStock) {
-        if (availableItems <= 0 || maximumStock <= 0) return 0;
+        return transferCount(availableItems, currentStock, maximumStock, MAX_UNITS_PER_ITEM_PER_CYCLE);
+    }
+
+    /** Limita o total transferido para a região/produto durante o ciclo atual. */
+    public static int transferCount(int availableItems, int currentStock, int maximumStock,
+                                    int remainingCycleBudget) {
+        if (availableItems <= 0 || maximumStock <= 0 || remainingCycleBudget <= 0) return 0;
         int capacity = Math.max(0, maximumStock - Math.max(0, currentStock));
-        return Math.min(MAX_UNITS_PER_ITEM_PER_CYCLE, Math.min(availableItems, capacity));
+        return Math.min(remainingCycleBudget, Math.min(availableItems, capacity));
     }
 }
