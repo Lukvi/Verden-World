@@ -81,3 +81,13 @@ Os nomes e combinações de ingredientes vêm do catálogo do VerdenSite. Os val
 - Estação culinária própria (fogão, panela, forno ou fogueira com receitas compostas).
 - Profissões, níveis de profissão, chance de sucesso e progressão de receitas conforme o sistema do site.
 - Modelos e texturas autorais dos itens.
+
+
+## Primeira coleta no mundo
+
+- Quebrar flores, grama, samambaias, arbustos secos e cogumelos concede experiência de Coleta (desde que o jogador tenha personagem e esteja em um mundo Verden).
+- Plantas silvestres podem fornecer Erva Comum; cogumelos podem fornecer Cogumelo Comum; arbustos de frutas maduras podem fornecer Planta Fermentável.
+- As chances de obtenção são deliberadamente baixas nesta primeira versão para evitar transformar qualquer passeio em uma fonte abundante de ingredientes.
+- Colheitas cultivadas maduras continuam concedendo experiência de Agricultura, sem confundir plantio com coleta silvestre.
+
+Estes são pontos de partida de gameplay. A distribuição definitiva deverá respeitar biomas, regiões e a flora descrita nos livros e no guia de Verden, em vez de espalhar os mesmos ingredientes uniformemente pelo mapa.
