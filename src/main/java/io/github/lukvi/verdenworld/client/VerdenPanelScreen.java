@@ -404,14 +404,16 @@ public final class VerdenPanelScreen extends Screen {
         heading(context, "Caderno de cozinha", "Receitas e descobertas culinárias.");
         context.drawTextWithShadow(textRenderer, Text.literal("Ensopado de viagem"),
                 left + 22, top + 112, 0xFFFFE4AD);
-        context.drawTextWithShadow(textRenderer, Text.literal("Base: tigela + carne assada + cenoura + batata"),
+        context.drawTextWithShadow(textRenderer, Text.literal("Base: tigela + ingrediente principal + cenoura + batata."),
                 left + 22, top + 130, 0xFFF0E5CE);
-        context.drawTextWithShadow(textRenderer, Text.literal("Variações: bovina, porco, frango, coelho, carneiro, salmão ou legumes."),
+        context.drawTextWithShadow(textRenderer, Text.literal("Proteínas: boi, frango, coelho, porco, carneiro e salmão."),
                 left + 22, top + 148, 0xFFF0E5CE);
-        context.drawTextWithShadow(textRenderer, Text.literal("Receitas de gameplay · preparo na bancada de trabalho"),
-                left + 22, top + 166, 0xFFBFB39C);
-        context.drawTextWithShadow(textRenderer, Text.literal("O ensopado pode ser levado ao mercado regional."),
+        context.drawTextWithShadow(textRenderer, Text.literal("Opção vegetal: beterraba, cenoura e batata."),
+                left + 22, top + 166, 0xFFF0E5CE);
+        context.drawTextWithShadow(textRenderer, Text.literal("Receitas de gameplay · preparo na bancada de trabalho."),
                 left + 22, top + 184, 0xFFBFB39C);
+        context.drawTextWithShadow(textRenderer, Text.literal("O ensopado pode ser levado ao mercado regional."),
+                left + 22, top + 202, 0xFFBFB39C);
     }
 
     private void drawAction(DrawContext context, int x, int y, int w, int h,
