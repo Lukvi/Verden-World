@@ -2,7 +2,6 @@ package io.github.lukvi.verdenworld.event;
 
 import io.github.lukvi.verdenworld.VerdenWorldMod;
 import io.github.lukvi.verdenworld.core.WorldEvent;
-import io.github.lukvi.verdenworld.core.Location;
 import io.github.lukvi.verdenworld.core.VerdenCalendar;
 import io.github.lukvi.verdenworld.network.WorldEventCreatePayload;
 import io.github.lukvi.verdenworld.player.PlayerProgressState;
@@ -45,14 +44,16 @@ public final class WorldEventService {
 
         // Em média, um acontecimento a cada cinco dias; alguns dias permanecem tranquilos.
         if (world.random.nextInt(5) != 0) return;
-        List<Location> locations = VerdenWorldMod.terrain().locations.stream()
+        List<String> regions = VerdenWorldMod.terrain().locations.stream()
                 .filter(location -> !location.pending && location.region != null
                         && !location.region.isBlank())
-                .toList();
-        if (locations.isEmpty()) return;
+                .map(location -> location.region.trim().toLowerCase(Locale.ROOT))
+                .distinct().sorted().toList();
+        if (regions.isEmpty()) return;
 
-        Location location = locations.get(world.random.nextInt(locations.size()));
-        String region = location.region.trim().toLowerCase(Locale.ROOT);
+        // Sorteio por região, não por quantidade de localidades cadastradas:
+        // regiões com mais assentamentos não recebem peso artificial.
+        String region = regions.get(world.random.nextInt(regions.size()));
         String regionKey = region.replaceAll("[^a-z0-9]+", "_")
                 .replaceAll("^_+|_+$", "");
         WorldEvent.Category category = switch (world.random.nextInt(4)) {
