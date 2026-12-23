@@ -132,6 +132,13 @@ public class VerdenWorldMod implements ModInitializer {
     public static final Item HEALING_BALM = new io.github.lukvi.verdenworld.item.HealingSupplyItem(
             new Item.Settings().maxCount(16), 6.0F);
 
+    public static final EntityType<VerdenLycanthropeEntity> LYCANTHROPE = EntityType.Builder
+            .create(VerdenLycanthropeEntity::new, SpawnGroup.MONSTER)
+            .dimensions(0.85F, 2.25F).maxTrackingRange(10).trackingTickInterval(2)
+            .build("verden_world:lycanthrope");
+    public static final Item LYCANTHROPE_SPAWN_EGG = new net.minecraft.item.SpawnEggItem(
+            LYCANTHROPE, 0x3B302D, 0xB49A82, new Item.Settings());
+
 
     public static final ItemGroup VERDEN_GROUP = FabricItemGroup.builder()
             .displayName(Text.translatable("itemGroup.verden_world.verden"))
@@ -208,12 +215,6 @@ public class VerdenWorldMod implements ModInitializer {
             .create(VerdenResidentEntity::new, SpawnGroup.CREATURE)
             .dimensions(0.6F, 1.95F).maxTrackingRange(48).trackingTickInterval(2)
             .build("verden_world:resident");
-    public static final EntityType<VerdenLycanthropeEntity> LYCANTHROPE = EntityType.Builder
-            .create(VerdenLycanthropeEntity::new, SpawnGroup.MONSTER)
-            .dimensions(0.85F, 2.25F).maxTrackingRange(10).trackingTickInterval(2)
-            .build("verden_world:lycanthrope");
-    public static final Item LYCANTHROPE_SPAWN_EGG = new net.minecraft.item.SpawnEggItem(
-            LYCANTHROPE, 0x3B302D, 0xB49A82, new Item.Settings());
     private static VerdenTerrain terrain;
     private static RpgCanon rpgCanon;
 
