@@ -22,8 +22,6 @@ import java.util.List;
  * Recompensas e raios são adaptações de gameplay, não fatos canônicos.
  */
 public final class ExplorationService {
-    private static final int EXPERIENCE_PER_AREA = 3;
-    private static final int EXPERIENCE_PER_LOCATION = 10;
 
     private ExplorationService() { }
 
@@ -43,7 +41,7 @@ public final class ExplorationService {
 
             boolean newArea = state.discoverArea(player.getUuid(), player.getBlockX(), player.getBlockZ());
             if (newArea) PlayerSkillEvents.award(
-                    world, player, PlayerProgress.Skill.EXPLORATION, EXPERIENCE_PER_AREA);
+                    world, player, PlayerProgress.Skill.EXPLORATION, LocationDiscoveryPolicy.EXPERIENCE_PER_AREA);
 
             List<String> newLocations = new ArrayList<>();
             for (Location location : locations) {
@@ -51,17 +49,20 @@ public final class ExplorationService {
                         location, player.getBlockX(), player.getBlockZ())) continue;
                 if (!state.discoverLocation(player.getUuid(), location.id)) continue;
                 PlayerSkillEvents.award(world, player,
-                        PlayerProgress.Skill.EXPLORATION, EXPERIENCE_PER_LOCATION);
+                        PlayerProgress.Skill.EXPLORATION, LocationDiscoveryPolicy.EXPERIENCE_PER_LOCATION);
                 newLocations.add(location.name);
             }
 
             if (!newLocations.isEmpty()) {
                 String names = String.join(", ", newLocations);
+                int totalExperience = LocationDiscoveryPolicy.totalExperience(newArea, newLocations.size());
+                String areaNote = newArea ? " (inclui área nova)" : "";
                 player.sendMessage(Text.literal("Novo local descoberto: " + names
-                        + "  ·  +" + (newLocations.size() * EXPERIENCE_PER_LOCATION)
-                        + " XP Exploração").formatted(Formatting.GOLD), true);
+                        + "  ·  +" + totalExperience + " XP Exploração" + areaNote)
+                        .formatted(Formatting.GOLD), true);
             } else if (newArea) {
-                player.sendMessage(Text.literal("Nova área explorada  ·  +" + EXPERIENCE_PER_AREA
+                player.sendMessage(Text.literal("Nova área explorada  ·  +"
+                        + LocationDiscoveryPolicy.EXPERIENCE_PER_AREA
                         + " XP Exploração").formatted(Formatting.GOLD), true);
             }
         }
