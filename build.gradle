@@ -267,7 +267,7 @@ processResources {
                     fixed:[rotation:[0,180,0],scale:[0.75,0.75,0.75]]
                 ]
             ]
-            model.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(json)) + System.lineSeparator()
+            if (key.contains('spawn_egg')) {\n                model.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson([parent:'minecraft:item/template_spawn_egg', textures:[layer0:'verden_world:item/'+id]])) + System.lineSeparator()\n            } else {\n                model.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(json)) + System.lineSeparator()\n            }
         }
     }
 }
