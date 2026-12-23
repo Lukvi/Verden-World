@@ -382,9 +382,16 @@ public final class ResidentRoutineService {
      */
     private static BlockPos discoverHomeAnchor(ServerWorld world, VerdenResidentEntity resident) {
         BlockPos existing = resident.getHomeAnchor();
-        if (existing != null) return existing;
-
         long now = world.getTime();
+        if (existing != null) {
+            if (!world.getChunkManager().isChunkLoaded(existing.getX() >> 4, existing.getZ() >> 4)
+                    || world.getBlockState(existing).isIn(BlockTags.BEDS)) return existing;
+            // Se a cama foi removida, o endereço pode ser redescoberto sem
+            // manter o morador preso a uma posição residencial obsoleta.
+            resident.clearHomeAnchor();
+            HOME_DISCOVERY_CACHE.remove(resident.getUuid());
+            BED_APPROACH_CACHE.remove(resident.getUuid());
+        }
         CachedApproach cached = HOME_DISCOVERY_CACHE.get(resident.getUuid());
         if (cached != null && now < cached.expiresAt()) {
             BlockPos position = cached.position();
