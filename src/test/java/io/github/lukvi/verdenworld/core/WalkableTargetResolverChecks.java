@@ -26,8 +26,29 @@ public final class WalkableTargetResolverChecks {
         check(deterministic != null && deterministic.x() == -1 && deterministic.z() == 0,
                 "empates devem ser resolvidos de forma determinística");
         check(visited.size() <= 25, "busca deve permanecer limitada");
+
+        Set<String> upperBoundary = new HashSet<>();
+        var upper = WalkableTargetResolver.nearest(Integer.MAX_VALUE, 0, 2, (x, z) -> {
+            upperBoundary.add(x + ":" + z);
+            return true;
+        });
+        check(upper != null && upper.x() == Integer.MAX_VALUE && upper.z() == 0,
+                "busca no limite superior deve preservar o destino original");
+        check(upperBoundary.stream().noneMatch(value -> value.startsWith("-")),
+                "overflow no limite superior não pode visitar coordenadas negativas");
+
+        Set<String> lowerBoundary = new HashSet<>();
+        var lower = WalkableTargetResolver.nearest(Integer.MIN_VALUE, 0, 2, (x, z) -> {
+            lowerBoundary.add(x + ":" + z);
+            return true;
+        });
+        check(lower != null && lower.x() == Integer.MIN_VALUE && lower.z() == 0,
+                "busca no limite inferior deve preservar o destino original");
+        check(lowerBoundary.stream().noneMatch(value -> value.startsWith("0:")),
+                "overflow no limite inferior não pode visitar coordenadas positivas");
+
         expectFailure(() -> WalkableTargetResolver.nearest(0, 0, 33, (x, z) -> true));
-        System.out.println("WalkableTargetResolverChecks: distância, limites e determinismo OK.");
+        System.out.println("WalkableTargetResolverChecks: distância, limites, overflow e determinismo OK.");
     }
     private static void expectFailure(Runnable action) {
         try { action.run(); } catch (IllegalArgumentException expected) { return; }
