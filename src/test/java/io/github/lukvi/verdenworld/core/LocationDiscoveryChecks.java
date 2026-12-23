@@ -17,6 +17,10 @@ public final class LocationDiscoveryChecks {
                 "distância diagonal respeita o círculo, não o quadrado");
         check(LocationDiscoveryPolicy.isWithinDiscoveryRange(capital, 1_000, -2_000),
                 "centro cartográfico é descoberto");
+        check(LocationDiscoveryPolicy.totalExperience(false, 1) == 10
+                        && LocationDiscoveryPolicy.totalExperience(true, 1) == 13
+                        && LocationDiscoveryPolicy.totalExperience(true, 0) == 3,
+                "recompensa informa a soma de localidade e área quando ambas são descobertas");
         Location point = new Location("templo", "Templo", "templo", "Centro",
                 -400, 800, 0, 0, "CANON", false);
         check(LocationDiscoveryPolicy.discoveryRadius(point) == LocationDiscoveryPolicy.MIN_DISCOVERY_RADIUS,
@@ -50,6 +54,8 @@ public final class LocationDiscoveryChecks {
                 "restauração remove IDs inválidos e duplicados");
         check(LocationDiscoveryProgress.fromLocationIds(null) == empty,
                 "dados ausentes restauram estado vazio");
+        check(LocationDiscoveryProgress.fromLocationIds(new String[]{null, "flerin"}).hasDiscovered("flerin"),
+                "IDs nulos não interrompem a recuperação");
 
         String[] oversized = new String[LocationDiscoveryProgress.MAX_DISCOVERED_LOCATIONS + 32];
         for (int i = 0; i < oversized.length; i++) oversized[i] = String.format(java.util.Locale.ROOT, "poi_%04d", i);
