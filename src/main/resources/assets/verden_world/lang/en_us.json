@@ -12,4 +12,9 @@
   "key.verden_world.ability_4": "Use ability slot 4",
   "item.verden_world.lycanthrope_spawn_egg": "Lycanthrope Spawn Egg",
   "entity.verden_world.lycanthrope": "Lycanthrope"
+,
+  "item.verden_world.farmer_stew": "Farmer's Stew",
+  "item.verden_world.herb_roasted_fish": "Herb-Roasted Fish",
+  "item.verden_world.honey_oat_bread": "Honey Oat Bread",
+  "item.verden_world.wild_berry_tart": "Wild Berry Tart"
 }
