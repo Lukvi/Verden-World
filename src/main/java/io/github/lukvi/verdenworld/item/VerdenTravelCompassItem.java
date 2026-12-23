@@ -12,7 +12,6 @@ import net.minecraft.util.TypedActionResult;
 import net.minecraft.world.World;
 
 import java.util.Comparator;
-import java.util.List;
 
 /** Instrumento de orientação que consulta as localidades do atlas, sem teleporte. */
 public final class VerdenTravelCompassItem extends Item {
