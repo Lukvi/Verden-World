@@ -4,6 +4,7 @@ import io.github.lukvi.verdenworld.core.PlayerProgress;
 import io.github.lukvi.verdenworld.core.RpgCanon;
 import io.github.lukvi.verdenworld.core.SkillProgress;
 import io.github.lukvi.verdenworld.network.VerdenRequestPayload;
+import io.github.lukvi.verdenworld.network.VerdenCharacterSheetOpenPayload;
 import java.util.Locale;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.DrawContext;
@@ -187,7 +188,8 @@ public final class VerdenPanelScreen extends Screen {
                 left + 22, top + 125, 0xFFD0C5B1);
         context.drawTextWithShadow(textRenderer, Text.literal("Moradores conhecidos: " + knownVillagers),
                 left + 22, top + 142, 0xFFD0C5B1);
-        context.drawTextWithShadow(textRenderer, Text.literal("Laços da comunidade"), left + 22, top + 163, 0xFFFFD98E);
+        drawAction(context, left + 22, top + 151, 132, 18, "Editar ficha RPG", -1, -1);
+        context.drawTextWithShadow(textRenderer, Text.literal("Laços da comunidade"), left + 164, top + 163, 0xFFFFD98E);
         if (relationships.length == 0) {
             context.drawTextWithShadow(textRenderer, Text.literal("Ainda não conhece nenhum morador de perto."),
                     left + 22, top + 180, 0xFFBFB39C);
@@ -366,6 +368,11 @@ public final class VerdenPanelScreen extends Screen {
                 activeTab = Tab.values()[index];
                 return true;
             }
+        }
+        if (activeTab == Tab.PERSON && mouseX >= left + 22 && mouseX <= left + 154
+                && mouseY >= top + 151 && mouseY <= top + 170) {
+            ClientPlayNetworking.send(new VerdenCharacterSheetOpenPayload());
+            return true;
         }
         if (activeTab == Tab.WORLD && mouseX >= left + 22 && mouseX <= left + 134
                 && mouseY >= top + 170 && mouseY <= top + 190) {
