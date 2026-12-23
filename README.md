@@ -1,8 +1,8 @@
 # Verden-World
 
-O continente de **Verden** em escala **1:1** para Minecraft (Fabric 1.21.1). Projeto independente: só o mundo, sem sistemas de RPG.
+O projeto **Verden-World** pretende transformar Verden em um mundo jogável e persistente para Minecraft (Fabric 1.21.1): mapa em escala 1:1, habitantes, sociedade, profissões, economia, itens e outros conteúdos dos livros. O mundo deve existir independentemente do jogador, que começa livre para construir sua própria vida.
 
-**Versão 0.1 — validação geográfica.** Continente completo (relevo, oceanos, rios, lagos, biomas, árvores por bioma, regiões naturais) e as 58 localidades posicionadas, cada uma marcada por um obelisco provisório. Cidades ainda não construídas.
+**Estado atual: versão 0.1 — fundação geográfica.** O gerador já contempla relevo, oceanos, rios, lagos, biomas, árvores por bioma e as 58 localidades posicionadas. As localidades ainda usam obeliscos provisórios; construções, habitantes, economia, profissões e conteúdo canônico jogável ainda serão desenvolvidos. Consulte [Visão e roteiro](docs/VISAO_E_ROTEIRO.md).
 
 ## Escala e coordenadas
 - 1 bloco = 1 m; 400 blocos por pixel do mapa colorido (provisório). Continente ≈ 345 × 300 km; mundo todo ≈ 546 × 410 km.
