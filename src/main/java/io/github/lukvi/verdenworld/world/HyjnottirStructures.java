@@ -13,7 +13,7 @@ import io.github.lukvi.verdenworld.core.VerdenTerrain;
 public final class HyjnottirStructures {
     private HyjnottirStructures() { }
 
-    private static final int HALF = 260;
+    private static final int HALF = 190;
 
     public static void render(VerdenTerrain t, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
         Location loc = t.byId.get("hyjnottir");
@@ -22,16 +22,13 @@ public final class HyjnottirStructures {
 
         market(t, loc.x + 8, loc.z + 4, minX, minZ, maxX, maxZ, out);
         int[][] homes = {
-            {-58,-42},{63,-48},{-72,48},{68,58},{-5,-112},
-            {-128,-96},{-154,-28},{-132,62},{-98,128},{-35,158},
-            {45,148},{118,112},{158,48},{142,-38},{112,-112},
-            {28,-166},{-62,-188},{-168,-158},{205,-88},{218,12},
-            {204,112},{-212,108},{-218,22},{-202,-72},{-108,208},
-            {8,222},{116,205}
+            {-80,-70},{0,-95},{80,-70},{-120,-15},{120,-15},
+            {-80,70},{0,100},{80,75},{-150,-115},{0,-155},
+            {150,-115},{-155,120},{150,130},{0,160}
         };
         for (int i=0;i<homes.length;i++) {
             int x=loc.x+homes[i][0], z=loc.z+homes[i][1];
-            house(t,x,z,16+(i%4)*2,14+(i%3)*2,i,minX,minZ,maxX,maxZ,out);
+            house(t,x,z,10+(i%3)*2,9+(i%3),i,minX,minZ,maxX,maxZ,out);
         }
         // Equipamentos coletivos em torno do mercado: serviços permanentes são
         // adaptações de gameplay, não estabelecimentos nomeados no texto.
@@ -44,16 +41,17 @@ public final class HyjnottirStructures {
 
     private static void lane(VerdenTerrain t, int cx, int cz, int minX, int minZ,
                              int maxX, int maxZ, Trees.Sink out) {
-        for (int x = Math.max(minX, cx - 5); x <= Math.min(maxX, cx + 5); x++) {
-            Column c = t.sample(x, cz);
-            if (!c.sea && !c.hasWater())
-                put(out, x, c.surface + 1, cz, "minecraft:gravel", minX, minZ, maxX, maxZ);
-        }
-        for (int z = Math.max(minZ, cz - 5); z <= Math.min(maxZ, cz + 5); z++) {
-            Column c = t.sample(cx, z);
-            if (!c.sea && !c.hasWater())
-                put(out, cx, c.surface + 1, z, "minecraft:gravel", minX, minZ, maxX, maxZ);
-        }
+        // Duas vias principais cruzam o mercado e conectam os bairros residenciais.
+        for (int x = Math.max(minX, cx - 165); x <= Math.min(maxX, cx + 165); x++)
+            for (int w = -1; w <= 1; w++) {
+                Column c = t.sample(x, cz + w);
+                if (!c.sea && !c.hasWater()) put(out, x, c.surface + 1, cz + w, "minecraft:gravel", minX, minZ, maxX, maxZ);
+            }
+        for (int z = Math.max(minZ, cz - 165); z <= Math.min(maxZ, cz + 165); z++)
+            for (int w = -1; w <= 1; w++) {
+                Column c = t.sample(cx + w, z);
+                if (!c.sea && !c.hasWater()) put(out, cx + w, c.surface + 1, z, "minecraft:gravel", minX, minZ, maxX, maxZ);
+            }
         branch(t,cx,cz,cx-190,cz-125,minX,minZ,maxX,maxZ,out);
         branch(t,cx,cz,cx+190,cz-120,minX,minZ,maxX,maxZ,out);
         branch(t,cx,cz,cx-195,cz+145,minX,minZ,maxX,maxZ,out);
@@ -94,7 +92,7 @@ public final class HyjnottirStructures {
                 else put(out, x, base + 7, z, "minecraft:spruce_slab", minX, minZ, maxX, maxZ);
             }
         }
-        // Chaminé simples, com fogo visível acima do telhado.
+        // Interior compacto com armazenamento e postos de trabalho básicos.\n        put(out,cx,base+1,cz,"minecraft:barrel",minX,minZ,maxX,maxZ);\n        put(out,cx+2,base+1,cz,"minecraft:crafting_table",minX,minZ,maxX,maxZ);\n        put(out,cx-2,base+1,cz,"minecraft:furnace",minX,minZ,maxX,maxZ);\n        put(out,cx,base+1,cz+2,"minecraft:chest",minX,minZ,maxX,maxZ);\n        // Chaminé simples, com fogo visível acima do telhado.
         for (int y = 1; y <= 6; y++)
             put(out, cx + w / 2 - 3, base + y, cz - d / 2 + 3,
                     "minecraft:stone_bricks", minX, minZ, maxX, maxZ);
