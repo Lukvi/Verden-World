@@ -19,6 +19,8 @@ public final class GroundCover {
     /** Reutiliza as 256 colunas já amostradas pelo gerador de chunks. */
     public static void render(VerdenTerrain t, int minX, int minZ, int maxX, int maxZ,
                               Column[] sampledColumns, Trees.Sink out) {
+        // Manchas floridas são desenhadas primeiro; a cobertura individual completa os espaços livres.
+        renderFlowerPatches(t, minX, minZ, maxX, maxZ, out);
         Column temporary = sampledColumns == null ? new Column() : null;
         for (int x = minX; x <= maxX; x++) for (int z = minZ; z <= maxZ; z++) {
             long h = Trees.mix(x, z, 7);
@@ -38,6 +40,39 @@ public final class GroundCover {
             if (id != null) out.set(x, c.surface + 1, z, id);
         }
         renderMushroomPatches(t, minX, minZ, maxX, maxZ, out);
+    }
+
+    /**
+     * Manchas floridas de escala natural, ancoradas em células do mapa para permanecerem idênticas
+     * quando a área é gerada em chunks separados. Frequência e paletas são adaptações visuais.
+     */
+    private static void renderFlowerPatches(VerdenTerrain t, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
+        int cell = 19, reach = 5;
+        int gx0 = Math.floorDiv(minX - reach, cell), gx1 = Math.floorDiv(maxX + reach, cell);
+        int gz0 = Math.floorDiv(minZ - reach, cell), gz1 = Math.floorDiv(maxZ + reach, cell);
+        Column c = new Column();
+        for (int gx = gx0; gx <= gx1; gx++) for (int gz = gz0; gz <= gz1; gz++) {
+            long h = Trees.mix(gx, gz, 1307);
+            int cx = gx * cell + 5 + Math.floorMod((int) (h >>> 8), cell - 10);
+            int cz = gz * cell + 5 + Math.floorMod((int) (h >>> 14), cell - 10);
+            t.sample(cx, cz, c);
+            int biome = c.biomeClass;
+            double chance = biome == VerdenTerrain.MEADOW ? 0.34
+                    : biome == VerdenTerrain.PLAINS ? 0.15
+                    : biome == VerdenTerrain.FOREST_GRON || biome == VerdenTerrain.FOREST_VERLAAF ? 0.10 : 0.0;
+            if (chance == 0.0 || ((h >>> 22) & 0xFFFF) / 65536.0 >= chance) continue;
+            int count = 5 + (int) ((h >>> 38) & 7);
+            for (int i = 0; i < count; i++) {
+                int x = cx + (int) ((h >>> (i * 5 % 48)) & 7) - 3;
+                int z = cz + (int) ((h >>> ((i * 7 + 11) % 48)) & 7) - 3;
+                if (x < minX || x > maxX || z < minZ || z > maxZ) continue;
+                t.sample(x, z, c);
+                if (c.sea || c.hasWater() || c.flat > 0.12
+                        || c.biomeClass != biome || !"minecraft:grass_block".equals(c.topBlock)) continue;
+                long flowerSeed = Trees.mix(x, z, h + i);
+                out.set(x, c.surface + 1, z, flower(flowerSeed, biome));
+            }
+        }
     }
 
     /** Pequenos agrupamentos de cogumelos em sub-bosques úmidos; células globais evitam emendas entre chunks. */
