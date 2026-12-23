@@ -361,7 +361,7 @@ public final class VerdenIntroductionScreen extends Screen {
         if (stage == 2 || stage == 4) {
             for (int i = 0; i < 4; i++) {
                 int x = 36 + (i % 2) * ((width - 92) / 2);
-                int y = panelTop + 78 + (i / 2) * 23;
+                int y = panelTop + 118 + (i / 2) * 23;
                 if (mouseX >= x && mouseX <= x + (width - 112) / 2 && mouseY >= y && mouseY <= y + 21) {
                     waiting = true;
                     ClientPlayNetworking.send(new VerdenIntroductionActionPayload(stage, i));
