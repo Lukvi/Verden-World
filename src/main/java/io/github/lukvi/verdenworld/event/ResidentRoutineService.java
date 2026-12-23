@@ -69,7 +69,7 @@ public final class ResidentRoutineService {
             segment(1200, 1440, DailyRoutine.Activity.REST, "tavern")
     ));
 
-    private record CachedApproach(String key, BlockPos position, long expiresAt) { }
+    private record CachedApproach(String key, String dimension, BlockPos position, long expiresAt) { }
     private static final int MAX_CACHED_APPROACHES = 512;
     private static final long BED_CACHE_TTL = 600L;
     private static final long WORK_CACHE_TTL = 200L;
@@ -90,8 +90,11 @@ public final class ResidentRoutineService {
                                            VerdenResidentEntity resident, ServerWorld world,
                                            String key, long ttl, java.util.function.Supplier<BlockPos> search) {
         long now = world.getTime();
+        String dimension = world.getRegistryKey().getValue().toString();
         CachedApproach cached = cache.get(resident.getUuid());
-        if (cached != null && cached.key().equals(key) && now < cached.expiresAt()) {
+        if (cached != null
+                && io.github.lukvi.verdenworld.core.DimensionCachePolicy.matches(cached.dimension(), dimension)
+                && cached.key().equals(key) && now < cached.expiresAt()) {
             if (cached.position() == null) return null;
             // Mantém a altura original: camas e oficinas podem estar dentro de edifícios.
             // Usar o heightmap aqui deslocaria o destino em cache para o telhado.
@@ -104,7 +107,7 @@ public final class ResidentRoutineService {
         }
 
         BlockPos result = search.get();
-        cache.put(resident.getUuid(), new CachedApproach(key,
+        cache.put(resident.getUuid(), new CachedApproach(key, dimension,
                 result == null ? null : result.toImmutable(), now + ttl));
         while (cache.size() > MAX_CACHED_APPROACHES) {
             UUID eldest = cache.keySet().iterator().next();
@@ -440,8 +443,11 @@ public final class ResidentRoutineService {
             HOME_DISCOVERY_CACHE.remove(resident.getUuid());
             BED_APPROACH_CACHE.remove(resident.getUuid());
         }
+        String dimension = world.getRegistryKey().getValue().toString();
         CachedApproach cached = HOME_DISCOVERY_CACHE.get(resident.getUuid());
-        if (cached != null && now < cached.expiresAt()) {
+        if (cached != null
+                && io.github.lukvi.verdenworld.core.DimensionCachePolicy.matches(cached.dimension(), dimension)
+                && now < cached.expiresAt()) {
             BlockPos position = cached.position();
             if (position == null) return null;
             if (world.getChunkManager().isChunkLoaded(position.getX() >> 4, position.getZ() >> 4)
@@ -475,7 +481,7 @@ public final class ResidentRoutineService {
             }
 
         HOME_DISCOVERY_CACHE.put(resident.getUuid(),
-                new CachedApproach("ambient_home", nearest, now + BED_CACHE_TTL));
+                new CachedApproach("ambient_home", dimension, nearest, now + BED_CACHE_TTL));
         while (HOME_DISCOVERY_CACHE.size() > MAX_CACHED_APPROACHES) {
             UUID eldest = HOME_DISCOVERY_CACHE.keySet().iterator().next();
             HOME_DISCOVERY_CACHE.remove(eldest);
