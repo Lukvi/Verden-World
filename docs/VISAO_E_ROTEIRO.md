@@ -25,7 +25,7 @@ A versão inicial concentra-se na fundação geográfica: terreno determinístic
 ### 1. Personagem e persistência
 - Criação livre de nome e aparência.
 - Início em Flerin, sem dinheiro, profissão ou propriedade.
-- Calendário do mundo baseado no tempo total salvo pelo Minecraft; meses mecânicos de 28 dias, sem atribuir nomes ou duração de ano não confirmados. Comando atual: `/verden calendario`.
+- Calendário do mundo baseado no tempo total salvo pelo Minecraft; meses mecânicos de 28 dias, sem atribuir nomes ou duração de ano não confirmados. Comando atual: `/verden calendario`, que também mostra o horário de 24 horas convertido do ciclo diário do Minecraft.
 - Dados persistentes próprios do jogador e do mundo, preparados para futuras relações, inventário, moradia e ocupações.
 - Não impor uma origem ou biografia que o jogador não escolheu.
 
