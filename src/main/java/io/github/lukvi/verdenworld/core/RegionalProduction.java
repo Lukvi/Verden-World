@@ -42,7 +42,7 @@ public final class RegionalProduction {
         produce(net, COOKED_CHICKEN, cooks + animalKeepers, 9);
         produce(net, TRAVEL_STEW, cooks, 12);
 
-        int dailyDemand = Math.max(1, population / 120);
+        int dailyDemand = population == 0 ? 0 : Math.max(1, population / 120);
         consume(net, BREAD, dailyDemand);
         consume(net, WHEAT, dailyDemand / 3);
         consume(net, CARROT, dailyDemand / 3);
