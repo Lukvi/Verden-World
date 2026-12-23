@@ -140,3 +140,5 @@ Este registro contabiliza entregas funcionais, recursos, integrações e verific
 - O cilindro, o dardo, suas receitas, danos, recargas e efeitos são adaptações de gameplay inspiradas nos itens descritos nos livros.
 - Não foi criado um modelo visual novo para o Leviatã nesta rodada; a criatura continua dependendo de implementação artística e comportamental própria.
 - O build do mod foi aprovado no commit de código `47f43d204e1c03fecee94082f87b2d119577fc39`; as alterações posteriores a esse commit neste registro são documentais.
+
+115. A maioria dos moradores comuns permanece desarmada; viajantes e uma minoria podem portar equipamento, sem transformar a população inteira em combatentes.
