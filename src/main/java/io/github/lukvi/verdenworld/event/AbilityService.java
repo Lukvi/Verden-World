@@ -226,9 +226,18 @@ public final class AbilityService {
 )
                 .stream().map(entity -> (LivingEntity) entity)
                 .filter(entity -> {
-                    Vec3d direction = entity.getEyePos().subtract(player.getEyePos()).normalize();
-                    return look.dotProduct(direction) > 0.88
-                            && player.getEyePos().distanceTo(entity.getEyePos()) <= range;
+                    Vec3d start = player.getEyePos();
+                    Vec3d end = entity.getEyePos();
+                    Vec3d direction = end.subtract(start);
+                    double distance = direction.length();
+                    if (distance <= 1.0E-4) return false;
+                    Vec3d normalized = direction.normalize();
+                    if (look.dotProduct(normalized) <= 0.88 || distance > range) return false;
+                    BlockHitResult sight = player.getWorld().raycast(new RaycastContext(start, end,
+                            RaycastContext.ShapeType.OUTLINE, RaycastContext.FluidHandling.NONE, player));
+                    return sight.getType() != HitResult.Type.BLOCK
+                            || !io.github.lukvi.verdenworld.core.AbilityEffectPolicy.isObstructed(
+                                    start.distanceTo(sight.getPos()), distance);
                 })
                 .min(Comparator.comparingDouble(player::squaredDistanceTo)).orElse(null);
     }
