@@ -6,126 +6,226 @@ import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
 
-/** Introdução cinematográfica jogável: cidade, transição, encontro com Lys e despedida. */
+/**
+ * Cutscene ilustrada com composição cinematográfica, movimento de câmera simulado,
+ * iluminação em camadas, partículas, texto progressivo e escolhas acessíveis.
+ */
 public final class VerdenIntroductionScreen extends Screen {
-    private static final int PANEL_HEIGHT = 112;
+    private static final int PANEL_HEIGHT = 150;
     private final int stage;
     private final int choice;
+    private int age;
     private boolean waiting;
 
     public VerdenIntroductionScreen(int stage, int choice) {
-        super(Text.literal("Uma segunda vida"));
+        super(Text.literal("Verden — Uma segunda vida"));
         this.stage = stage;
         this.choice = choice;
     }
 
-    @Override
-    public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        renderBackdrop(context);
-        if (stage <= 1) renderModernScene(context);
-        else renderWhiteHall(context);
+    @Override public void tick() {
+        super.tick();
+        age++;
+    }
 
+    @Override public void render(DrawContext context, int mouseX, int mouseY, float delta) {
+        float t = age + delta;
+        if (stage <= 1) renderCity(context, t);
+        else renderHall(context, t);
+        drawCinematicBars(context);
+        renderDialogue(context, mouseX, mouseY);
+        super.render(context, mouseX, mouseY, delta);
+    }
+
+    private void drawCinematicBars(DrawContext context) {
+        int bar = Math.max(12, height / 16);
+        context.fill(0, 0, width, bar, 0xE9000000);
+        context.fill(0, height - bar, width, height, 0xE9000000);
+        context.fill(0, bar, width, bar + 1, 0x33E8D7B2);
+        context.fill(0, height - bar - 1, width, height - bar, 0x33E8D7B2);
+    }
+
+    private void renderCity(DrawContext g, float t) {
+        g.fillGradient(0, 0, width, height, stage == 0 ? 0xFF526A80 : 0xFF25354A, 0xFF101722);
+        int horizon = (int)(height * 0.59f);
+        // Céu em camadas: luz urbana distante e nuvens alongadas.
+        g.fillGradient(0, 0, width, horizon, stage == 0 ? 0xFF74899A : 0xFF28364A, 0xFF34465A);
+        for (int i = 0; i < 6; i++) {
+            int x = Math.floorMod(i * 173 + (int)(t * (stage == 0 ? 0.12f : 0.3f)), width + 180) - 90;
+            int y = 42 + i * 19;
+            g.fill(x, y, x + 95 + i * 12, y + 3, 0x228EABB8);
+            g.fill(x + 20, y + 5, x + 125, y + 7, 0x168EABB8);
+        }
+        // Fachadas com profundidade e janelas acesas.
+        for (int i = 0; i < 12; i++) {
+            int baseX = i * (width / 10) - width / 12;
+            int drift = (int)(Math.sin(t * 0.006 + i) * (stage == 0 ? 2 : 5));
+            int x = baseX + drift;
+            int w = width / 11 + 12;
+            int h = height / 5 + Math.floorMod(i * 37, Math.max(50, height / 3));
+            int top = horizon - h;
+            int facade = (i % 2 == 0) ? 0xFF263544 : 0xFF1D2B39;
+            g.fill(x, top, x + w, horizon + 10, facade);
+            g.fill(x, top, x + w, top + 4, 0xFF66727B);
+            g.fill(x + 4, top + 4, x + 7, horizon, 0x33202A35);
+            for (int wy = top + 13; wy < horizon - 8; wy += 22) {
+                for (int wx = x + 10; wx < x + w - 7; wx += 17) {
+                    int light = ((wx + wy + i) % 3 == 0) ? 0xFFD9C69A : 0xFF71818B;
+                    g.fill(wx, wy, wx + 7, wy + 11, stage == 0 ? light : 0xFF46515D);
+                }
+            }
+        }
+        // Rua em perspectiva.
+        g.fill(0, horizon, width, height, 0xFF252B31);
+        g.fill(width / 2 - 2, horizon, width / 2 + 2, height, 0xFFB7B4A8);
+        g.fill(width / 2 - 1, horizon + 42, width / 2 + 1, height, 0xFFDAD2B8);
+        g.fill(width / 2 - width / 3, horizon + 2, width / 2 + width / 3, horizon + 5, 0xFF424A50);
+        for (int i = 0; i < 7; i++) {
+            int y = horizon + 24 + i * 34;
+            int half = 3 + i * 8;
+            g.fill(width / 2 - half, y, width / 2 + half, y + 2 + i / 2, 0x667C8589);
+        }
+        // Silhuetas distantes de pedestres.
+        for (int i = 0; i < 5; i++) {
+            int px = width / 2 - 120 + i * 58 + (int)Math.sin(t * .025 + i) * 5;
+            int py = horizon + 18 + (i % 2) * 14;
+            g.fill(px - 3, py - 12, px + 3, py - 6, 0xFF111820);
+            g.fill(px - 4, py - 6, px + 4, py + 7, 0xFF111820);
+            g.fill(px - 3, py + 7, px - 1, py + 14, 0xFF111820);
+            g.fill(px + 1, py + 7, px + 3, py + 14, 0xFF111820);
+        }
+        if (stage == 0) {
+            // Protagonista em primeiro plano, sem impor gênero ou aparência.
+            int bob = (int)Math.sin(t * .12f) * 2;
+            int px = width / 2, py = (int)(height * .72f) + bob;
+            g.fill(px - 9, py - 34, px + 9, py - 16, 0xFF121820);
+            g.fill(px - 13, py - 16, px + 13, py + 25, 0xFF17212A);
+            g.fill(px - 11, py + 22, px - 5, py + 47, 0xFF10171D);
+            g.fill(px + 5, py + 22, px + 11, py + 47, 0xFF10171D);
+            g.fill(px - 19, py - 12, px - 13, py + 18, 0xFF17212A);
+            g.fill(px + 13, py - 12, px + 19, py + 18, 0xFF17212A);
+            // Reflexos da cidade no asfalto.
+            for (int i = 0; i < 8; i++) {
+                int x = Math.floorMod(i * 131 + (int)(t * .35f), width);
+                g.fill(x, horizon + 40 + i * 12, x + 18 + i * 2, horizon + 42 + i * 12, 0x337E9AA8);
+            }
+        } else {
+            // Faróis avançam em direção à câmera; o clarão é uma transição, não uma cena gráfica.
+            float approach = Math.min(1f, t / 80f);
+            int carY = horizon + 25 + (int)(approach * (height * .25f));
+            int carW = 38 + (int)(approach * width * .18f);
+            int carH = 15 + (int)(approach * 35);
+            int cx = width / 2 + (int)(Math.sin(t * .04f) * 9);
+            g.fill(cx - carW / 2, carY, cx + carW / 2, carY + carH, 0xFF111923);
+            g.fill(cx - carW / 2 + 4, carY + 3, cx + carW / 2 - 4, carY + carH / 2, 0xFF354653);
+            g.fill(cx - carW / 2, carY + carH - 5, cx - carW / 2 + 8, carY + carH, 0xFFB84D36);
+            g.fill(cx + carW / 2 - 8, carY + carH - 5, cx + carW / 2, carY + carH, 0xFFB84D36);
+            int glow = 0x44FFF1C4;
+            g.fill(cx - carW / 2 - 28, carY + carH / 3, cx - carW / 2 + 9, carY + carH / 3 + 12, glow);
+            g.fill(cx + carW / 2 - 9, carY + carH / 3, cx + carW / 2 + 28, carY + carH / 3 + 12, glow);
+            int flash = Math.max(0, Math.min(150, (int)(Math.sin(t * .055f) * 80 + t * 1.2f)));
+            g.fill(0, 0, width, height, (Math.min(190, flash) << 24) | 0x00FFF1D6);
+            if (t > 75) g.fill(0, 0, width, height, Math.min(255, (int)((t - 75) * 7)) << 24 | 0x00FFFFFF);
+        }
+        // Vinheta discreta para conduzir o olhar ao centro.
+        g.fill(0, 0, width, 12, 0x22000000);
+        g.fill(0, height - 16, width, height, 0x33000000);
+    }
+
+    private void renderHall(DrawContext g, float t) {
+        g.fillGradient(0, 0, width, height, 0xFFFFFEF7, 0xFFB9C7D2);
+        int horizon = (int)(height * .68f);
+        // Claridade central pulsante e raios verticais.
+        int pulse = 24 + (int)(Math.sin(t * .035f) * 12);
+        int cx = width / 2;
+        g.fill(cx - width / 3, 0, cx + width / 3, horizon, 0x18FFFFFF);
+        for (int i = 0; i < 13; i++) {
+            int x = i * width / 12;
+            int alpha = 12 + Math.floorMod(i * 11 + (int)t, 18);
+            g.fill(x, 0, x + 2, horizon, (alpha << 24) | 0x00FFFFFF);
+        }
+        // Colunas altas e bases em perspectiva.
+        for (int i = 0; i < 8; i++) {
+            int x = 18 + i * Math.max(1, (width - 36) / 7);
+            int colW = Math.max(12, width / 48);
+            int top = 35 + Math.abs(i - 4) * 9;
+            g.fill(x - 7, top - 5, x + colW + 7, top + 3, 0x99FFFFFF);
+            g.fill(x, top, x + colW, horizon - 12, 0x66FFFFFF);
+            g.fill(x - 5, horizon - 14, x + colW + 5, horizon - 6, 0x99FFFFFF);
+            g.fill(x + 3, top + 4, x + 5, horizon - 18, 0x33A3B4C2);
+        }
+        // Arcos sugeridos por linhas sobrepostas.
+        for (int i = 0; i < 5; i++) {
+            int y = 58 + i * 17;
+            g.fill(width / 8, y, width * 7 / 8, y + 2, 0x22FFFFFF);
+        }
+        // Piso de mármore com linhas convergindo ao centro.
+        g.fill(0, horizon, width, height, 0x44FFFFFF);
+        for (int i = 0; i < 9; i++) {
+            int y = horizon + 8 + i * 22;
+            g.fill(0, y, width, y + 1, 0x33879BAA);
+        }
+        for (int i = 0; i < 9; i++) {
+            int x = i * width / 8;
+            g.fill(cx + (x - cx) / 5, horizon, x, height, 0x22879BAA);
+        }
+        // Lys é sugerida como presença de luz, sem estabelecer aparência física canônica.
+        int ly = horizon - 100 + (int)(Math.sin(t * .025f) * 3);
+        int aura = 0x22FFFFFF;
+        g.fill(cx - 92, ly - 85, cx + 92, ly + 115, aura);
+        g.fill(cx - 66, ly - 72, cx + 66, ly + 90, 0x33FFFFFF);
+        g.fill(cx - 26, ly - 82, cx + 26, ly - 50, 0xAAFFFFFF);
+        g.fill(cx - 35, ly - 48, cx + 35, ly + 44, 0x66FFFFFF);
+        g.fill(cx - 54, ly - 18, cx + 54, ly + 2, 0x33FFF7D6);
+        g.fill(cx - 28, ly + 42, cx - 8, ly + 100, 0x44FFFFFF);
+        g.fill(cx + 8, ly + 42, cx + 28, ly + 100, 0x44FFFFFF);
+        for (int i = 0; i < 26; i++) {
+            int px = Math.floorMod(i * 97 + (int)(t * (0.4f + (i % 4) * .18f)), width);
+            int py = Math.floorMod(i * 53 - (int)(t * (0.5f + (i % 3) * .2f)), Math.max(1, horizon));
+            int size = i % 4 == 0 ? 3 : 1;
+            g.fill(px, py, px + size, py + size, 0x99FFFFFF);
+        }
+        // Reflexo luminoso suave sob a presença.
+        g.fill(cx - 100, horizon - 4, cx + 100, horizon + 2, 0x22FFFFFF);
+        g.fill(0, 0, width, height, 0x0AFFFFFF);
+    }
+
+    private void renderDialogue(DrawContext g, int mouseX, int mouseY) {
         int panelTop = height - PANEL_HEIGHT - 18;
-        context.fill(18, panelTop, width - 18, height - 18, 0xE9151720);
-        context.fill(18, panelTop, width - 18, panelTop + 2, 0xFFE3C78B);
-
+        g.fill(18, panelTop + 4, width - 18, height - 18, 0xE9151720);
+        g.fill(18, panelTop, width - 18, panelTop + 3, 0xFFE3C78B);
+        g.fill(18, panelTop + 3, 22, height - 18, 0xAA9A7545);
         String heading = switch (stage) {
             case 0 -> "UM DIA COMUM";
             case 1 -> "O ÚLTIMO INSTANTE";
-            case 2, 3 -> "UM LUGAR QUE NÃO DEVERIA EXISTIR";
+            case 2, 3 -> "O SALÃO DE LYS";
             case 4, 5 -> "UMA PROPOSTA";
             case 6 -> "UMA NOVA JORNADA";
             default -> "VERDEN";
         };
-        context.drawTextWithShadow(textRenderer, Text.literal(heading),
-                34, panelTop + 12, 0xFFFFDFA2);
-
-        String narrative = narrative();
-        drawWrapped(context, narrative, 34, panelTop + 31, width - 68, 3, 12, 0xFFF0EEE8);
+        g.drawTextWithShadow(textRenderer, Text.literal(heading), 36, panelTop + 14, 0xFFFFDFA2);
+        String full = narrative();
+        int visible = Math.min(full.length(), Math.max(1, age / 2 + 1));
+        String shown = full.substring(0, visible);
+        drawWrapped(g, shown, 36, panelTop + 34, width - 72, 3, 12, 0xFFF0EEE8);
 
         if (stage == 2) {
-            drawChoice(context, 0, "Onde estou?", panelTop, mouseX, mouseY);
-            drawChoice(context, 1, "Quem é você?", panelTop, mouseX, mouseY);
-            drawChoice(context, 2, "Eu morri?", panelTop, mouseX, mouseY);
-            drawChoice(context, 3, "Isso é um sonho?", panelTop, mouseX, mouseY);
+            drawChoice(g, 0, "Onde estou?", panelTop, mouseX, mouseY);
+            drawChoice(g, 1, "Quem é você?", panelTop, mouseX, mouseY);
+            drawChoice(g, 2, "Eu morri?", panelTop, mouseX, mouseY);
+            drawChoice(g, 3, "Isso é um sonho?", panelTop, mouseX, mouseY);
         } else if (stage == 4) {
-            drawChoice(context, 0, "Conte sobre o mundo.", panelTop, mouseX, mouseY);
-            drawChoice(context, 1, "E quanto à magia?", panelTop, mouseX, mouseY);
-            drawChoice(context, 2, "Posso viver em paz?", panelTop, mouseX, mouseY);
-            drawChoice(context, 3, "E se eu morrer de novo?", panelTop, mouseX, mouseY);
+            drawChoice(g, 0, "Conte sobre o mundo.", panelTop, mouseX, mouseY);
+            drawChoice(g, 1, "E quanto à magia?", panelTop, mouseX, mouseY);
+            drawChoice(g, 2, "Posso viver em paz?", panelTop, mouseX, mouseY);
+            drawChoice(g, 3, "E se eu morrer de novo?", panelTop, mouseX, mouseY);
         } else {
-            String button = stage == 6 ? "Começar minha jornada" : stage == 0 ? "Continuar" :
+            String label = stage == 6 ? "Escolher meu nome" : stage == 0 ? "Continuar" :
                     stage == 1 ? "Abrir os olhos" : "Continuar";
-            drawButton(context, width - 190, height - 48, 154, 22, button, mouseX, mouseY);
+            drawButton(g, width - 198, height - 48, 162, 22, label, mouseX, mouseY);
         }
-
-        if (stage < 99) {
-            drawButton(context, 30, 18, 92, 20, "Pular cena", mouseX, mouseY);
-        }
-        if (waiting) {
-            context.drawCenteredTextWithShadow(textRenderer, Text.literal("…"),
-                    width / 2, height - 14, 0xFFFFFFFF);
-        }
-        super.render(context, mouseX, mouseY, delta);
-    }
-
-    private void renderBackdrop(DrawContext context) {
-        if (stage <= 1) {
-            context.fillGradient(0, 0, width, height, 0xFF182A3A, 0xFF080B12);
-        } else {
-            context.fillGradient(0, 0, width, height, 0xFFF4EBDD, 0xFFB9C6D1);
-        }
-    }
-
-    private void renderModernScene(DrawContext context) {
-        int horizon = height / 2 + 12;
-        context.fill(0, horizon, width, height, stage == 0 ? 0xFF30333B : 0xFF151923);
-        int buildingColor = stage == 0 ? 0xFF202A38 : 0xFF101722;
-        for (int i = 0; i < 9; i++) {
-            int x = i * (width / 8) - 20;
-            int w = width / 9 + 12;
-            int h = 70 + Math.floorMod(i * 47, Math.max(80, height / 3));
-            context.fill(x, horizon - h, x + w, horizon, buildingColor);
-            for (int row = 0; row < 3; row++) {
-                for (int col = 0; col < 2; col++) {
-                    int wx = x + 9 + col * 18;
-                    int wy = horizon - h + 12 + row * 22;
-                    context.fill(wx, wy, wx + 7, wy + 9, stage == 0 ? 0xFFB6A47C : 0xFF59616C);
-                }
-            }
-        }
-        context.fill(width / 2 - 2, horizon + 18, width / 2 + 2, height, 0xFFB7B5AE);
-        context.fill(width / 2 - 1, horizon + 52, width / 2 + 1, height, 0xFFDDD7C7);
-        if (stage == 0) {
-            // Silhueta simples do protagonista; aparência permanece livre para o jogador.
-            int px = width / 2 - 8, py = horizon - 2;
-            context.fill(px - 5, py - 24, px + 5, py - 14, 0xFF171820);
-            context.fill(px - 7, py - 13, px + 7, py + 12, 0xFF171820);
-            context.fill(px - 6, py + 11, px - 1, py + 30, 0xFF171820);
-            context.fill(px + 1, py + 11, px + 6, py + 30, 0xFF171820);
-        } else {
-            context.fill(width / 2 - 150, horizon - 30, width / 2 + 150, horizon + 30, 0x44FFFFFF);
-            context.fill(width / 2 - 80, horizon - 10, width / 2 + 80, horizon + 10, 0x99E6E9F0);
-            context.fill(0, 0, width, height, 0x553D4961);
-        }
-    }
-
-    private void renderWhiteHall(DrawContext context) {
-        context.fill(0, 0, width, height, 0x22FFFFFF);
-        int floor = height - PANEL_HEIGHT - 26;
-        context.fill(0, floor - 24, width, floor + 12, 0x33FFFFFF);
-        for (int i = 0; i < 7; i++) {
-            int x = 30 + i * Math.max(1, (width - 60) / 6);
-            context.fill(x, 46, x + 22, floor - 20, 0x55FFFFFF);
-            context.fill(x - 5, 42, x + 27, 49, 0x77FFFFFF);
-            context.fill(x - 5, floor - 24, x + 27, floor - 16, 0x77FFFFFF);
-        }
-        // Representação luminosa simbólica, sem fixar aparência física canônica para Lys.
-        int cx = width / 2, cy = Math.max(100, floor / 2);
-        context.fill(cx - 22, cy - 50, cx + 22, cy + 18, 0x33FFFFFF);
-        context.fill(cx - 12, cy - 65, cx + 12, cy - 43, 0x66FFFFFF);
-        context.fill(cx - 40, cy - 42, cx + 40, cy - 30, 0x22FFFFFF);
-        context.fill(cx - 58, cy + 20, cx + 58, cy + 25, 0x22FFFFFF);
+        if (stage < 99) drawButton(g, 30, 18, 92, 20, "Pular cena", mouseX, mouseY);
+        if (waiting) g.drawCenteredTextWithShadow(textRenderer, Text.literal("…"), width / 2, height - 14, 0xFFFFFFFF);
     }
 
     private String narrative() {
@@ -151,45 +251,40 @@ public final class VerdenIntroductionScreen extends Screen {
         };
     }
 
-    private void drawChoice(DrawContext context, int index, String label, int panelTop, int mouseX, int mouseY) {
-        int col = index % 2;
-        int row = index / 2;
-        int x = 34 + col * ((width - 86) / 2);
-        int y = panelTop + 72 + row * 24;
-        drawButton(context, x, y, (width - 104) / 2, 20, label, mouseX, mouseY);
+    private void drawChoice(DrawContext g, int index, String label, int panelTop, int mouseX, int mouseY) {
+        int col = index % 2, row = index / 2;
+        int x = 36 + col * ((width - 92) / 2);
+        int y = panelTop + 88 + row * 25;
+        drawButton(g, x, y, (width - 112) / 2, 21, label, mouseX, mouseY);
     }
 
-    private void drawButton(DrawContext context, int x, int y, int w, int h,
-                            String label, int mouseX, int mouseY) {
-        boolean hovered = mouseX >= x && mouseX <= x + w && mouseY >= y && mouseY <= y + h;
-        context.fill(x, y, x + w, y + h, hovered ? 0xFF79613F : 0xFF514637);
-        context.fill(x, y, x + w, y + 1, 0xFFE3C78B);
-        context.drawCenteredTextWithShadow(textRenderer, Text.literal(label),
-                x + w / 2, y + (h - 8) / 2, 0xFFFFF1D4);
+    private void drawButton(DrawContext g, int x, int y, int w, int h, String label, int mouseX, int mouseY) {
+        boolean hover = mouseX >= x && mouseX <= x + w && mouseY >= y && mouseY <= y + h;
+        g.fill(x, y, x + w, y + h, hover ? 0xFF806544 : 0xFF514637);
+        g.fill(x, y, x + w, y + 1, 0xFFE3C78B);
+        g.fill(x, y + h - 1, x + w, y + h, 0xFF30271C);
+        g.drawCenteredTextWithShadow(textRenderer, Text.literal(label), x + w / 2, y + (h - 8) / 2, 0xFFFFF1D4);
     }
 
-    private void drawWrapped(DrawContext context, String value, int x, int y, int maxWidth,
+    private void drawWrapped(DrawContext g, String value, int x, int y, int maxWidth,
                              int maxLines, int lineHeight, int color) {
         StringBuilder line = new StringBuilder();
         int lines = 0;
         for (String word : value.split("\\s+")) {
             String candidate = line.isEmpty() ? word : line + " " + word;
             if (textRenderer.getWidth(candidate) <= maxWidth) {
-                line.setLength(0);
-                line.append(candidate);
+                line.setLength(0); line.append(candidate);
             } else {
                 if (lines >= maxLines) break;
-                context.drawTextWithShadow(textRenderer, Text.literal(line.toString()), x, y + lines++ * lineHeight, color);
-                line.setLength(0);
-                line.append(word);
+                g.drawTextWithShadow(textRenderer, Text.literal(line.toString()), x, y + lines++ * lineHeight, color);
+                line.setLength(0); line.append(word);
             }
         }
         if (!line.isEmpty() && lines < maxLines)
-            context.drawTextWithShadow(textRenderer, Text.literal(line.toString()), x, y + lines * lineHeight, color);
+            g.drawTextWithShadow(textRenderer, Text.literal(line.toString()), x, y + lines * lineHeight, color);
     }
 
-    @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    @Override public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (button != 0 || waiting) return true;
         if (mouseX >= 30 && mouseX <= 122 && mouseY >= 18 && mouseY <= 38) {
             waiting = true;
@@ -199,19 +294,17 @@ public final class VerdenIntroductionScreen extends Screen {
         int panelTop = height - PANEL_HEIGHT - 18;
         if (stage == 2 || stage == 4) {
             for (int i = 0; i < 4; i++) {
-                int col = i % 2, row = i / 2;
-                int x = 34 + col * ((width - 86) / 2);
-                int y = panelTop + 72 + row * 24;
-                if (mouseX >= x && mouseX <= x + (width - 104) / 2
-                        && mouseY >= y && mouseY <= y + 20) {
+                int x = 36 + (i % 2) * ((width - 92) / 2);
+                int y = panelTop + 88 + (i / 2) * 25;
+                if (mouseX >= x && mouseX <= x + (width - 112) / 2 && mouseY >= y && mouseY <= y + 21) {
                     waiting = true;
                     ClientPlayNetworking.send(new VerdenIntroductionActionPayload(stage, i));
                     return true;
                 }
             }
         } else {
-            int x = width - 190, y = height - 48;
-            if (mouseX >= x && mouseX <= x + 154 && mouseY >= y && mouseY <= y + 22) {
+            int x = width - 198, y = height - 48;
+            if (mouseX >= x && mouseX <= x + 162 && mouseY >= y && mouseY <= y + 22) {
                 waiting = true;
                 ClientPlayNetworking.send(new VerdenIntroductionActionPayload(stage, -1));
                 return true;
