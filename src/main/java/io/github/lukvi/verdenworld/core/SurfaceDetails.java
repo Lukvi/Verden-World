@@ -22,7 +22,7 @@ public final class SurfaceDetails {
         for (int gx = gx0; gx <= gx1; gx++) for (int gz = gz0; gz <= gz1; gz++) {
             long h = Trees.mix(gx, gz, 1901);
             if (((h >>> 20) & 0xFFFF) / 65536.0 > 0.18) continue;
-            int x = gx * cell + Math.floorMod((int) (h >>> 8), cell), z = gz * cell + Math.floorMod((int) (h >>> 14), cell);
+            int x = gx * cell + 6 + Math.floorMod((int) (h >>> 8), cell - 12), z = gz * cell + 6 + Math.floorMod((int) (h >>> 14), cell - 12);
             int baseRadius = 2 + (int) ((h >>> 32) & 3), height = 10 + (int) ((h >>> 40) & 15);
             if (x < minX - baseRadius || x > maxX + baseRadius || z < minZ - baseRadius || z > maxZ + baseRadius) continue;
             for (int dx = -baseRadius; dx <= baseRadius; dx++) for (int dz = -baseRadius; dz <= baseRadius; dz++) {
@@ -51,7 +51,7 @@ public final class SurfaceDetails {
         for (int gx = gx0; gx <= gx1; gx++) for (int gz = gz0; gz <= gz1; gz++) {
             long h = Trees.mix(gx, gz, 2701);
             if (((h >>> 20) & 0xFFFF) / 65536.0 > 0.20) continue;
-            int x = gx * cell + Math.floorMod((int) (h >>> 8), cell), z = gz * cell + Math.floorMod((int) (h >>> 14), cell);
+            int x = gx * cell + 4 + Math.floorMod((int) (h >>> 8), cell - 8), z = gz * cell + 4 + Math.floorMod((int) (h >>> 14), cell - 8);
             int baseRadius = 1 + (int) ((h >>> 32) & 2), height = 13 + (int) ((h >>> 40) & 23);
             if (x < minX - baseRadius || x > maxX + baseRadius || z < minZ - baseRadius || z > maxZ + baseRadius) continue;
             for (int dx = -baseRadius; dx <= baseRadius; dx++) for (int dz = -baseRadius; dz <= baseRadius; dz++) {
@@ -85,8 +85,8 @@ public final class SurfaceDetails {
         for (int gx = x0; gx <= x1; gx++) for (int gz = z0; gz <= z1; gz++) {
             long h = Trees.mix(gx, gz, 991);
             if (((h >>> 20) & 0xFFFF) / 65536.0 > 0.20) continue;
-            int x = gx * cell + (int) ((h >>> 8) & 7);
-            int z = gz * cell + (int) ((h >>> 12) & 7);
+            int x = gx * cell + 2 + (int) ((h >>> 8) & 3);
+            int z = gz * cell + 2 + (int) ((h >>> 12) & 3);
             if (x < minX || x > maxX || z < minZ || z > maxZ) continue;
             t.sample(x, z, c);
             if (c.sea || c.hasWater() || c.flat > 0.25
