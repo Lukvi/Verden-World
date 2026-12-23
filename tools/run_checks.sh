@@ -226,6 +226,12 @@ assert 'nbt.contains("verden_home_dimension")' in resident_entity_source, "leitu
 assert "getHomeAnchor();" in resident_entity_source, "validação dimensional do endereço residencial ausente"
 assert "homeAnchorDimension = getWorld().getRegistryKey().getValue().toString()" in resident_entity_source, "novo endereço não registra sua dimensão"
 
+# Oficinas respeitam limites por inventário e validação de cada slot.
+workshop_source = Path("src/main/java/io/github/lukvi/verdenworld/event/ResidentWorkshopService.java").read_text(encoding="utf-8")
+assert "inventory.getMaxCountPerStack()" in workshop_source, "limite por pilha do inventário ignorado"
+assert workshop_source.count("inventory.isValid(slot, probe)") >= 2, "validação de slots não cobre entrada e saída"
+assert "Math.min(item.getMaxCount(), inventoryLimit)" in workshop_source, "capacidade de saída não respeita o limite do item"
+
 # O licantropo usa geometria e textura próprias, não o lobo vanilla como aparência final.
 lycan_skin = resources / "assets/verden_world/textures/entity/lycanthrope.png"
 assert lycan_skin.is_file(), "textura pixel-art do licantropo ausente"
