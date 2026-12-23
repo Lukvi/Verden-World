@@ -3,7 +3,6 @@ package io.github.lukvi.verdenworld.compat;
 import io.github.lukvi.verdenworld.VerdenWorldMod;
 import io.github.lukvi.verdenworld.entity.VerdenResidentEntity;
 import net.fabricmc.loader.api.FabricLoader;
-import net.fabricmc.loader.api.MappingResolver;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.server.world.ServerWorld;
@@ -117,11 +116,11 @@ public final class AnotherFurnitureSeatCompat {
         if (!FabricLoader.getInstance().isModLoaded(MOD_ID)) return;
 
         try {
-            MappingResolver mappings = FabricLoader.getInstance().getMappingResolver();
-            String entityName = mappings.mapClassName("named", SEAT_ENTITY_NAME);
-            String blockName = mappings.mapClassName("named", SEAT_BLOCK_NAME);
-            seatEntityClass = Class.forName(entityName);
-            seatBlockClass = Class.forName(blockName);
+            // Classes próprias do mod parceiro mantêm seus nomes no remapeamento
+            // Fabric. Os tipos Minecraft dos parâmetros usam as classes já
+            // remapeadas do runtime, evitando depender do namespace "named".
+            seatEntityClass = Class.forName(SEAT_ENTITY_NAME);
+            seatBlockClass = Class.forName(SEAT_BLOCK_NAME);
             seatConstructor = seatEntityClass.getConstructor(World.class, BlockPos.class);
             isSittableMethod = seatBlockClass.getMethod("isSittable", BlockState.class);
             isSeatBlockedMethod = seatBlockClass.getMethod("isSeatBlocked", World.class, BlockPos.class);
