@@ -68,7 +68,8 @@ public final class SettlementDressing {
         return 68;
     }
 
-    private static void plantPatch(int x, int z, int y, long hash,\n                                   int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
+    private static void plantPatch(int x, int z, int y, long hash,
+                                   int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
         int variant = (int) ((hash >>> 40) & 7);
         String plant = switch (variant) {
             case 0 -> "minecraft:short_grass";
