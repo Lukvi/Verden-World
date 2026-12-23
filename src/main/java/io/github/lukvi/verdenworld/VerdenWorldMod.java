@@ -1,5 +1,6 @@
 package io.github.lukvi.verdenworld;
 
+import io.github.lukvi.verdenworld.block.VerdenNoticeBoardBlock;
 import io.github.lukvi.verdenworld.core.Location;
 import io.github.lukvi.verdenworld.core.RpgCanon;
 import io.github.lukvi.verdenworld.core.VerdenTerrain;
@@ -33,6 +34,9 @@ import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
+import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemGroup;
 import net.minecraft.item.ItemStack;
@@ -60,6 +64,8 @@ public class VerdenWorldMod implements ModInitializer {
     public static final Item WORLD_MAP = new VerdenMapItem(new Item.Settings().maxCount(1));
     public static final Item GRIMOIRE = new GrimoireItem(new Item.Settings().maxCount(1));
     public static final Item CARGO_CART = new CargoCartItem(new Item.Settings().maxCount(1));
+    public static final Block NOTICE_BOARD = new VerdenNoticeBoardBlock(Block.Settings.copy(Blocks.SPRUCE_PLANKS).strength(2.0f));
+    public static final Item NOTICE_BOARD_ITEM = new BlockItem(NOTICE_BOARD, new Item.Settings());
     public static final ItemGroup VERDEN_GROUP = FabricItemGroup.builder()
             .displayName(Text.translatable("itemGroup.verden_world.verden"))
             .icon(() -> new ItemStack(WORLD_MAP))
@@ -68,6 +74,7 @@ public class VerdenWorldMod implements ModInitializer {
                 entries.add(GRIMOIRE);
                 entries.add(CALENDAR);
                 entries.add(CARGO_CART);
+                entries.add(NOTICE_BOARD_ITEM);
             }).build();
     public static final EntityType<VerdenCargoCartEntity> CARGO_CART_ENTITY = EntityType.Builder
             .create(VerdenCargoCartEntity::new, SpawnGroup.MISC)
@@ -104,6 +111,8 @@ public class VerdenWorldMod implements ModInitializer {
         Registry.register(Registries.ITEM, id("grimoire"), GRIMOIRE);
         Registry.register(Registries.ITEM_GROUP, id("verden"), VERDEN_GROUP);
         Registry.register(Registries.ITEM, id("cargo_cart"), CARGO_CART);
+        Registry.register(Registries.BLOCK, id("notice_board"), NOTICE_BOARD);
+        Registry.register(Registries.ITEM, id("notice_board"), NOTICE_BOARD_ITEM);
         Registry.register(Registries.ENTITY_TYPE, id("cargo_cart"), CARGO_CART_ENTITY);
         Registry.register(Registries.ENTITY_TYPE, id("resident"), RESIDENT);
         FabricDefaultAttributeRegistry.register(RESIDENT, MobEntity.createMobAttributes());
