@@ -181,7 +181,10 @@ public final class ResidentRoutineService {
         String id = resident.getProfileId();
         WorkstationCache cached = WORKSTATION_CACHE.get(id);
         if (cached != null && cached.phase() == activity.phase() && cached.expiresAt() > world.getTime()) {
-            return cached.approach();
+            BlockPos target = cached.approach();
+            if (target == null || world.getChunkManager().getWorldChunk(
+                    target.getX() >> 4, target.getZ() >> 4, false) != null) return target;
+            return null;
         }
         BlockPos found = findWorkstation(world, centerX, centerZ,
                 resident.getResidentProfile().occupation(), resident.getBlockPos());
