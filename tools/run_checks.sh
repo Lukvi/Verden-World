@@ -27,7 +27,7 @@ for path in json_files:
 
 recipes = resources / "data/verden_world/recipe"
 stew_recipes = sorted(recipes.glob("travel_stew*.json"))
-assert len(stew_recipes) == 8, f"esperadas 8 variações de ensopado, encontradas {len(stew_recipes)}"
+assert len(stew_recipes) == 10, f"esperadas 10 variações de ensopado, encontradas {len(stew_recipes)}"
 for path in stew_recipes:
     data = json.loads(path.read_text(encoding="utf-8"))
     assert data["result"]["id"] == "verden_world:travel_stew", path
@@ -53,5 +53,5 @@ mod = json.loads((resources / "fabric.mod.json").read_text(encoding="utf-8"))
 mixins = json.loads((resources / "verden_world.mixins.json").read_text(encoding="utf-8"))
 assert "io.github.lukvi.verdenworld.VerdenProgressionMod" in mod["entrypoints"]["main"]
 assert "FishingBobberMixin" in mixins["mixins"] and "ItemCraftedMixin" in mixins["mixins"]
-print(f"ResourceChecks: {len(json_files)} JSONs válidos; 8 receitas de ensopado; caixote, traduções e mixins conferidos.")
+print(f"ResourceChecks: {len(json_files)} JSONs válidos; 10 receitas de ensopado; caixote, traduções e mixins conferidos.")
 PY
