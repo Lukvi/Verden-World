@@ -10,6 +10,7 @@ import net.minecraft.block.FlowerBlock;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
+import net.minecraft.util.Formatting;
 
 /** Concede experiência discreta por atividades cotidianas realizadas pelo jogador. */
 public final class PlayerSkillEvents {
@@ -28,8 +29,8 @@ public final class PlayerSkillEvents {
             SkillProgress updated = saved.earn(player.getUuid(), skill, experience);
 
             if (updated.level() > previousLevel) {
-                player.sendMessage(Text.literal("§a" + displayName(skill)
-                        + " evoluiu para o nível " + updated.level() + "!"), true);
+                player.sendMessage(Text.literal(displayName(skill)
+                        + " evoluiu para o nível " + updated.level() + "!").formatted(Formatting.GREEN), true);
             }
         });
     }
