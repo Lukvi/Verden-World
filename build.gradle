@@ -246,6 +246,41 @@ processResources {
                 case 'casthiel_tablet_first':
                     rect(g, color(111, 91, 68), 10, 8, 12, 16); rect(g, gold, 14, 10, 4, 2); rect(g, gold, 12, 14, 2, 7); rect(g, gold, 18, 14, 2, 7); rect(g, color(44, 38, 32), 14, 17, 4, 3); break
             }
+            // Second hand-detailed set: distinct spell glyphs, relic seals and material accents.
+            switch (key) {
+                case 'rishnuu_grimoire':
+                    rect(g, color(48, 83, 66), 11, 8, 11, 15); rect(g, color(180, 203, 147), 14, 10, 5, 11); rect(g, color(31, 50, 42), 15, 12, 3, 7); rect(g, gold, 12, 6, 9, 2); break
+                case 'enchanted_notebook':
+                    rect(g, color(63, 81, 110), 10, 7, 13, 18); rect(g, color(159, 193, 218), 12, 9, 9, 13); rect(g, color(73, 108, 153), 14, 12, 5, 7); rect(g, hi, 15, 13, 2, 5); break
+                case 'casthiel_tablet_second':
+                    rect(g, color(91, 81, 69), 9, 6, 14, 20); rect(g, color(181, 150, 103), 11, 8, 10, 16); rect(g, color(48, 40, 34), 13, 11, 6, 10); rect(g, gold, 14, 13, 4, 2); rect(g, gold, 15, 16, 2, 4); break
+                case 'arcane_shard':
+                    rect(g, color(94, 64, 167), 11, 5, 10, 19); rect(g, color(181, 147, 238), 13, 7, 4, 13); rect(g, color(228, 212, 255), 14, 8, 2, 6); rect(g, color(59, 41, 111), 17, 17, 3, 5); break
+                case 'ferticilios_potion':
+                    rect(g, color(78, 126, 57), 11, 13, 10, 10); rect(g, color(158, 195, 94), 12, 15, 5, 6); rect(g, color(210, 222, 137), 13, 16, 2, 3); rect(g, color(92, 68, 41), 13, 5, 6, 3); break
+                case 'healing_balm':
+                    rect(g, color(145, 83, 65), 10, 14, 12, 9); rect(g, color(192, 132, 103), 12, 15, 8, 6); rect(g, color(118, 154, 86), 14, 10, 5, 5); rect(g, hi, 15, 11, 2, 3); break
+                case 'page_dark_flames':
+                    rect(g, color(70, 39, 93), 12, 11, 8, 10); rect(g, color(146, 63, 173), 14, 8, 5, 12); rect(g, color(224, 98, 67), 15, 12, 3, 8); rect(g, color(255, 177, 91), 16, 15, 2, 4); break
+                case 'page_green_healing':
+                    rect(g, color(64, 122, 69), 14, 10, 5, 12); rect(g, color(112, 174, 87), 10, 12, 7, 5); rect(g, color(112, 174, 87), 16, 15, 7, 5); rect(g, color(205, 226, 151), 15, 12, 2, 7); break
+                case 'page_earth_control':
+                    rect(g, color(111, 77, 48), 10, 16, 13, 6); rect(g, color(151, 111, 66), 12, 12, 9, 6); rect(g, color(196, 157, 94), 14, 9, 5, 5); rect(g, color(85, 105, 61), 13, 21, 7, 2); break
+                case 'page_shadow_magic':
+                    rect(g, color(43, 48, 73), 10, 11, 13, 11); rect(g, color(84, 83, 133), 13, 8, 7, 13); rect(g, color(169, 157, 208), 15, 11, 3, 7); rect(g, color(31, 34, 53), 16, 17, 5, 4); break
+                case 'page_storm_drums':
+                    rect(g, color(85, 95, 111), 10, 13, 12, 9); rect(g, color(178, 189, 198), 11, 14, 10, 2); rect(g, color(227, 206, 127), 14, 7, 3, 7); rect(g, color(227, 206, 127), 18, 9, 2, 5); break
+                case 'page_life_drain':
+                    rect(g, color(91, 48, 82), 12, 8, 8, 14); rect(g, color(161, 57, 91), 14, 11, 4, 8); rect(g, color(220, 102, 115), 15, 13, 2, 4); rect(g, color(51, 44, 66), 10, 19, 12, 3); break
+                case 'page_soul_steal':
+                    rect(g, color(73, 67, 105), 13, 8, 7, 14); rect(g, color(164, 157, 206), 14, 10, 4, 9); rect(g, color(222, 218, 240), 15, 12, 2, 5); rect(g, color(50, 45, 77), 11, 19, 10, 3); break
+                case 'page_windy_fist':
+                    rect(g, color(122, 165, 179), 9, 13, 13, 3); rect(g, color(186, 221, 224), 13, 9, 7, 4); rect(g, color(186, 221, 224), 14, 16, 8, 3); rect(g, color(232, 244, 233), 16, 11, 3, 6); break
+                case 'page_elemental_magic':
+                    rect(g, color(85, 111, 152), 11, 9, 10, 13); rect(g, color(214, 118, 66), 12, 10, 4, 5); rect(g, color(92, 165, 203), 17, 10, 4, 5); rect(g, color(130, 178, 99), 12, 17, 4, 4); rect(g, color(204, 197, 162), 17, 17, 4, 4); break
+                case 'lumina_record':
+                    rect(g, color(78, 83, 104), 9, 6, 14, 20); rect(g, color(173, 166, 133), 11, 8, 10, 16); rect(g, color(238, 223, 161), 14, 10, 5, 12); rect(g, color(255, 249, 208), 15, 12, 3, 8); break
+            }
             g.dispose()
             javax.imageio.ImageIO.write(image, 'png', new File(textures, id + '.png'))
 
@@ -311,6 +346,24 @@ processResources {
                 case 'apple_preserves': cube(elements,[6,8,4],[10,11,12],0); break
                 case 'silver_heart_pendant': cube(elements,[9,8,4],[13,12,12],0); break
                 case 'casthiel_tablet_first': cube(elements,[10,8,4],[12,12,12],0); cube(elements,[20,8,4],[22,12,12],0); break
+            }
+            switch (key) {
+                case 'rishnuu_grimoire': cube(elements,[5,6,4],[11,10,12],0); cube(elements,[7,8,3],[9,10,13],0); break
+                case 'enchanted_notebook': cube(elements,[5,7,4],[11,9,12],0); cube(elements,[7,8,3],[9,10,13],0); break
+                case 'casthiel_tablet_second': cube(elements,[4,5,4],[12,9,12],0); cube(elements,[6,10,3],[10,12,13],0); break
+                case 'arcane_shard': cube(elements,[6,8,4],[10,12,12],0); cube(elements,[7,11,3],[9,14,13],0); break
+                case 'ferticilios_potion': cube(elements,[6,8,4],[10,10,12],0); cube(elements,[7,10,3],[9,12,13],0); break
+                case 'healing_balm': cube(elements,[6,7,4],[10,9,12],0); break
+                case 'page_dark_flames': cube(elements,[10,8,4],[14,12,12],0); break
+                case 'page_green_healing': cube(elements,[10,8,4],[14,12,12],0); break
+                case 'page_earth_control': cube(elements,[10,8,4],[14,12,12],0); break
+                case 'page_shadow_magic': cube(elements,[10,8,4],[14,12,12],0); break
+                case 'page_storm_drums': cube(elements,[10,8,4],[14,12,12],0); break
+                case 'page_life_drain': cube(elements,[10,8,4],[14,12,12],0); break
+                case 'page_soul_steal': cube(elements,[10,8,4],[14,12,12],0); break
+                case 'page_windy_fist': cube(elements,[10,8,4],[14,12,12],0); break
+                case 'page_elemental_magic': cube(elements,[10,8,4],[14,12,12],0); break
+                case 'lumina_record': cube(elements,[4,5,4],[12,9,12],0); cube(elements,[6,10,3],[10,12,13],0); break
             }
             def json = [
                 textures:[layer0:'verden_world:item/'+id],
