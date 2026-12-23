@@ -99,8 +99,8 @@ public final class VerdenCommands {
         var activeLocalEvents = saved.worldEvents().activeOn(date.dayOfWorld(), nearest.region.toLowerCase(java.util.Locale.ROOT));
         var marketQuotes = RegionalMarket.snapshot(nearest.region, date.dayOfWorld(), activeLocalEvents).stream()
                 .map(quote -> new MarketQuote(quote.itemId(), quote.label(),
-                        saved.marketStock(nearest.region, quote.itemId(), date.dayOfWorld(), quote.stock()),
-                        quote.priceEmeralds())).toList();
+                        RegionalMarket.withStock(quote,
+                        saved.marketStock(nearest.region, quote.itemId(), date.dayOfWorld(), quote.stock())).priceEmeralds())).toList();
         data.append(';').append(RegionalMarket.serialize(marketQuotes));
         data.append(';').append(CommunityRequestService.panelRegionalRequest(
                 saved, player.getUuid(), nearest.region, date.dayOfWorld()));
