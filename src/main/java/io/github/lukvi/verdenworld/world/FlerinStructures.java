@@ -240,6 +240,10 @@ public final class FlerinStructures {
             put(out, cx + dx, base + 1, cz - 5, "minecraft:sandstone_stairs", minX, minZ, maxX, maxZ);
             put(out, cx + dx, base + 1, cz + 5, "minecraft:sandstone_stairs", minX, minZ, maxX, maxZ);
         }
+        for (int dx : new int[]{-6, 6}) for (int dz : new int[]{-6, 6}) {
+            put(out, cx + dx, base + 3, cz + dz, "minecraft:cut_sandstone", minX, minZ, maxX, maxZ);
+            put(out, cx + dx, base + 4, cz + dz, "minecraft:lantern", minX, minZ, maxX, maxZ);
+        }
     }
 
     private static void oasisPalm(VerdenTerrain t, int x, int z, int base, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
@@ -455,8 +459,10 @@ public final class FlerinStructures {
             for (int x = Math.max(minX, x0); x <= Math.min(maxX, x1); x++)
                 for (int z = Math.max(minZ, z0); z <= Math.min(maxZ, z1); z++) {
                     boolean edge = x == x0 || x == x1 || z == z0 || z == z1;
-                    if (!edge) put(out, x, base + wallHeight, z, "minecraft:smooth_sandstone", minX, minZ, maxX, maxZ);
-                    else for (int dy = wallHeight + 1; dy <= wallHeight + 4; dy++) {
+                    if (!edge) {
+                        put(out, x, base + wallHeight, z, "minecraft:smooth_sandstone", minX, minZ, maxX, maxZ);
+                        put(out, x, base + wallHeight + 4, z, "minecraft:smooth_sandstone", minX, minZ, maxX, maxZ);
+                    } else for (int dy = wallHeight + 1; dy <= wallHeight + 4; dy++) {
                         boolean window = dy == wallHeight + 2 && ((z == z0 || z == z1) && Math.abs(x - cx) <= 1
                                 || (x == x0 || x == x1) && Math.abs(z - cz) <= 1);
                         put(out, x, base + dy, z, window ? mosaic : (dy == wallHeight + 4 ? "minecraft:cut_sandstone" : adobe),
