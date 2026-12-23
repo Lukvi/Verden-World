@@ -1,12 +1,7 @@
 {
-  "parent": "minecraft:block/cube",
+  "parent": "minecraft:block/cube_all",
   "textures": {
-    "particle": "minecraft:block/barrel_side",
-    "down": "minecraft:block/barrel_top",
-    "up": "minecraft:block/barrel_top",
-    "north": "minecraft:block/barrel_side",
-    "south": "minecraft:block/barrel_side",
-    "east": "minecraft:block/barrel_side",
-    "west": "minecraft:block/barrel_side"
+    "all": "verden_world:block/wooden_crate",
+    "particle": "verden_world:block/wooden_crate"
   }
 }
