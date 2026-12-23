@@ -93,8 +93,8 @@ A primeira leva de objetos específicos dos livros foi registrada como conteúdo
 
 - **Lumina:** espada associada a Trinity e à técnica Vindheed. No Minecraft, usa atributos-base de espada de diamante como adaptação de combate; não recebe automaticamente um ataque mágico ou a habilidade Vindheed.
 - **A Virtuosa:** espada rúnica de Hethephéres, com atributos-base de espada de ferro como adaptação. A Runa da Fúria não é concedida pelo simples ato de possuir/equipar a arma.
-- **Cilindro de pressão de Dan:** item representativo dos cilindros de vapor/gás pressurizado usados em seu equipamento mecânico.
-- **Dardo explosivo de Dan:** item representativo da munição disparada pelo mecanismo no punho esquerdo.
+- **Cilindro de pressão de Dan:** item representativo dos cilindros de vapor/gás pressurizado usados em seu equipamento mecânico. Como adaptação de gameplay, é consumível e libera um impulso de pressão em área, empurrando entidades próximas sem destruir blocos. Possui receita própria e intervalo de recarga.
+- **Dardo explosivo de Dan:** item representativo da munição disparada pelo mecanismo no punho esquerdo. Como adaptação de gameplay, funciona como ataque de curto alcance: causa dano direto e pequeno dano em área; ao atingir blocos, só quebra materiais frágeis e permitidos, protegendo inventários/entidades de bloco e respeitando a permissão de construção. Possui receita própria.
 
 Os quatro itens são registrados e aparecem no grupo criativo de Verden, mas **não possuem receita, não são entregues ao jogador no início e não são distribuídos aleatoriamente**. Isso evita transformar equipamento de personagens específicos em loot comum. Os modelos atuais reutilizam ícones vanilla como placeholders visuais; arte própria, efeitos especiais e obtenção narrativa ainda faltam.
 
