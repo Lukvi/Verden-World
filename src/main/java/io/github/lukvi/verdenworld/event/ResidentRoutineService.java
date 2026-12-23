@@ -83,7 +83,12 @@ public final class ResidentRoutineService {
                 default -> null;
             };
             if (routine == null) continue;
-            String destination = eventDestination != null ? eventDestination : routine.destinationAt(minuteOfDay);
+            DailyRoutine.Segment currentSegment = routine.segmentAt(minuteOfDay);
+            String destination = eventDestination != null ? eventDestination
+                    : currentSegment == null ? null : currentSegment.destinationId();
+            DailyRoutine.Activity activity = eventDestination != null
+                    ? ("home".equals(eventDestination) ? DailyRoutine.Activity.HOME : DailyRoutine.Activity.SOCIAL)
+                    : currentSegment == null ? null : currentSegment.activity();
             if (destination == null) continue;
 
             int[] offset = destinationOffset(resident.getProfileId(), destination);
@@ -101,6 +106,7 @@ public final class ResidentRoutineService {
             boolean destinationChanged = resident.updateRoutineDestination(destinationKey);
             if (distance <= 4.0) {
                 resident.getNavigation().stop();
+                resident.performRoutineActivity(activity);
             } else if (destinationChanged || resident.getNavigation().isIdle()) {
                 resident.getNavigation().startMovingTo(x + 0.5, y, z + 0.5, 0.65);
             }
