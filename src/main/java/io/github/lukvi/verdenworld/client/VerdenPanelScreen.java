@@ -232,8 +232,10 @@ public final class VerdenPanelScreen extends Screen {
     /** Diário compacto alimentado pelo histórico persistente de primeiras visitas. */
     private void renderJourney(DrawContext context) {
         heading(context, "Diário de viagem", "Localidades que você já descobriu em Verden.");
+        String journalSummary = discoveredLocations + " localidades registradas";
+        if (journeyEntries.length > 8) journalSummary += " · 8 mais recentes";
         context.drawTextWithShadow(textRenderer,
-                Text.literal(discoveredLocations + " localidades registradas · primeiras visitas"),
+                Text.literal(journalSummary),
                 left + 22, top + 108, 0xFFD0C5B1);
         if (journeyEntries.length == 0) {
             context.drawTextWithShadow(textRenderer,
@@ -261,11 +263,6 @@ public final class VerdenPanelScreen extends Screen {
             String dateLabel = textRenderer.trimToWidth(date, 112);
             context.drawTextWithShadow(textRenderer, Text.literal(dateLabel),
                     left + PANEL_W - 24 - textRenderer.getWidth(dateLabel), y, 0xFFBFB39C);
-        }
-        if (journeyEntries.length > visible) {
-            context.drawTextWithShadow(textRenderer,
-                    Text.literal("Mostrando as " + visible + " descobertas mais recentes."),
-                    left + 22, top + 239, 0xFFBFB39C);
         }
     }
 
