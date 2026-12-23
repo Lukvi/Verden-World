@@ -9,6 +9,7 @@ import io.github.lukvi.verdenworld.world.VillaesStructures;
 import io.github.lukvi.verdenworld.world.MontainezzStructures;
 import io.github.lukvi.verdenworld.world.VerooghStructures;
 import io.github.lukvi.verdenworld.world.NagdaarStructures;
+import io.github.lukvi.verdenworld.world.PortoJordStructures;
 
 import java.nio.file.Path;
 import java.util.HashMap;
@@ -61,6 +62,8 @@ public final class CanonStructureChecks {
                 "O mercado de Jord precisa de uma banca de cartografia");
         check(jord.getOrDefault("minecraft:fletching_table", 0) > 0,
                 "O mercado de Jord precisa de uma banca de artigos de arqueiro");
+        check(jord.getOrDefault("verden_world:wooden_crate", 0) > 0,
+                "O mercado de Jord deve usar caixotes decorativos");
 
         Map<String, Integer> montainezz = new HashMap<>();
         Location mountainCity = terrain.byId.get("montainezz");
@@ -100,6 +103,8 @@ public final class CanonStructureChecks {
                 "Lóros precisa manter vielas estreitas de paralelepípedos");
         check(flerin.getOrDefault("minecraft:mossy_cobblestone", 0) > 20,
                 "Lóros precisa da praça antiga com fonte e pedra envelhecida");
+        check(flerin.getOrDefault("verden_world:wooden_crate", 0) > 0,
+                "As bancas de Flerin devem usar caixotes decorativos");
 
         Map<String, Integer> rodi = new HashMap<>();
         Location canalCity = terrain.byId.get("rodi");
@@ -118,6 +123,14 @@ public final class CanonStructureChecks {
                         + rodi.getOrDefault("minecraft:orange_terracotta", 0)
                         + rodi.getOrDefault("minecraft:yellow_terracotta", 0) > 0,
                 "Rodi precisa de fachadas coloridas");
+
+        Map<String, Integer> portoJord = new HashMap<>();
+        Location harbor = terrain.byId.get("porto_jord");
+        PortoJordStructures.render(terrain, harbor.x - 190, harbor.z - 190,
+                harbor.x + 190, harbor.z + 190,
+                (x, y, z, block) -> portoJord.merge(block, 1, Integer::sum));
+        check(portoJord.getOrDefault("verden_world:wooden_crate", 0) > 0,
+                "O pátio logístico do Porto de Jord deve usar caixotes decorativos");
 
         Map<String, Integer> villaes = new HashMap<>();
         Location coastalVillage = terrain.byId.get("villaes");
