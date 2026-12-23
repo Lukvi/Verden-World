@@ -132,7 +132,7 @@ A lamparina de pó de fada também recebeu uma receita de fabricação de gamepl
 
 O **Ensopado de viagem** agora possui oito receitas alternativas de bancada: carne bovina, frango, coelho, porco, carneiro ou salmão cozidos, além de uma versão de legumes. As versões com proteína combinam tigela, proteína, cenoura e batata; a versão vegetal usa beterraba, cenoura e batata. As variações produzem o mesmo item; são opções de conveniência culinária, não pratos ou receitas atribuídos aos livros. O caderno de cozinha do painel /verden apresenta os ingredientes e informa que o ensopado também pode ser negociado no mercado regional.
 
-O painel regional agora oferece oito mercadorias (trigo, pão, madeira, peixe, ensopado, cenoura, frango assado e couro), com compra e venda em duas páginas de cinco linhas no máximo. Preços, estoque e disponibilidade são sistemas de gameplay.
+O painel regional agora oferece nove mercadorias (trigo, pão, madeira, peixe, ensopado, cenoura, frango assado, couro e caixote), com compra e venda em duas páginas de cinco linhas no máximo. Preços, estoque e disponibilidade são sistemas de gameplay.
 
 
 ## Integração de economia com habilidades
@@ -160,4 +160,4 @@ Os valores são adaptações de gameplay. A exploração permanece em serviço s
 
 ## Objetos decorativos e expansão de atividades
 
-O **Caixote de madeira** é um bloco decorativo de gameplay, fabricável com tábuas. Não tem inventário nem representa um móvel ou objeto citado nos livros. O ensopado de viagem ganhou receitas de porco, carneiro, salmão e legumes; são variações de conveniência, não receitas canônicas. O mercado passou a negociar também cenouras, frango assado e couro, com paginação no painel para acessar todas as oito mercadorias.
+O **Caixote de madeira** é um bloco decorativo de gameplay, fabricável com tábuas. Não tem inventário nem representa um móvel ou objeto citado nos livros. O ensopado de viagem ganhou receitas de porco, carneiro, salmão e legumes; são variações de conveniência, não receitas canônicas. O mercado passou a negociar também cenouras, frango assado, couro e caixotes, com paginação no painel para acessar todas as nove mercadorias. Caixotes decorativos também aparecem junto aos quadros comunitários e em áreas de comércio/armazenamento de Flerin, Jord e Porto de Jord.
