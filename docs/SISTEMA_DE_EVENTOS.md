@@ -13,7 +13,7 @@ Cada ocorrência declara a origem:
 - `CANON_REFERENCE`: exige referência verificável aos livros, atlas ou outra fonte canônica.
 - `GAMEPLAY_ADAPTATION`: conteúdo criado para o simulador, sem ser apresentado como fato literário.
 
-O núcleo não gera eventos automaticamente. Não foram adicionados festivais, costumes, feiras ou acontecimentos regionais sem referência ou decisão explícita de design.
+O núcleo agora gera acontecimentos leves e raros de forma autônoma: em cada dia do mundo há uma chance de 1 em 5 de surgir uma ocorrência de gameplay numa localidade não pendente. As categorias possíveis são comunidade, comércio, viagem e descoberta. Esses textos são adaptações genéricas, não festivais, costumes ou fatos históricos canônicos. O dia processado fica persistido para impedir duplicatas após reinício. Ocorrências encerradas há mais de 28 dias são removidas junto de suas rotas de notícia, mantendo o armazenamento limitado.
 
 ## Categorias
 `COMMUNITY`, `TRADE`, `TRAVEL`, `DISCOVERY`, `WORLD_NOTICE` e `WEATHER` são categorias técnicas, não afirmações de que cada localidade pratica determinado costume.
@@ -30,3 +30,8 @@ A aba Mundo apresenta cotações simplificadas de trigo, pão, madeira e peixe. 
 O formulário administrativo permite escolher entre comunidade, comércio, viagem, descoberta, clima e aviso geral. Eventos ativos também podem gerar um pedido comunitário temporário na aba Pedidos: comércio solicita madeira para cargas, eventos comunitários pedem pão, mau tempo mobiliza ajuda à colheita, viagens demandam provisões e descobertas podem pedir tochas. Os pedidos não têm prazo nem penalidade e só podem ser concluídos enquanto o acontecimento correspondente estiver ativo.
 
 As rotinas de Amália, Tomás e Ivo reagem a acontecimentos ativos em Flerin: comércio, comunidade, viagem e descoberta os levam ao largo; mau tempo os recolhe em casa. Horários e reações são adaptações de gameplay.
+
+
+### Acontecimentos espontâneos — primeira camada
+
+A cada virada de dia, o servidor processa no máximo uma tentativa de acontecimento espontâneo. Em média, a chance de 1/5 produz um evento, com duração de dois dias, associado a uma região de uma localidade válida. Os eventos podem gerar pedidos regionais já existentes e suas notícias percorrem os prazos da rede de circulação. Não alteram clima real, não criam entidades de caravanas e não afirmam fatos dos livros. A janela de retenção elimina eventos encerrados há mais de 28 dias e suas entregas; o marcador do último dia processado é persistente.
