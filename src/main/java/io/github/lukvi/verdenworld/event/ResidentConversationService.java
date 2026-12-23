@@ -27,12 +27,11 @@ public final class ResidentConversationService {
                 state.villagerBond(player.getUuid(), resident.getUuid());
         boolean firstMeeting = state.interactWithVillager(player.getUuid(), resident.getUuid(),
                 resident.getResidentProfile().displayName(), day);
-        if (firstMeeting) {
+        int experience = io.github.lukvi.verdenworld.core.ResidentSocialRewardPolicy.experience(
+                firstMeeting, previous == null ? day : previous.lastInteractionDay(), day);
+        if (experience > 0) {
             PlayerSkillEvents.award(player.getServerWorld(), player,
-                    io.github.lukvi.verdenworld.core.PlayerProgress.Skill.SOCIAL, 8);
-        } else if (previous != null && day > previous.lastInteractionDay()) {
-            PlayerSkillEvents.award(player.getServerWorld(), player,
-                    io.github.lukvi.verdenworld.core.PlayerProgress.Skill.SOCIAL, 2);
+                    io.github.lukvi.verdenworld.core.PlayerProgress.Skill.SOCIAL, experience);
         }
         return previous;
     }
