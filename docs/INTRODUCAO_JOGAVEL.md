@@ -19,6 +19,7 @@ A abertura isekai é uma adaptação narrativa do mod. A vida cotidiana moderna,
 - Na rua, a trajetória mantém o veículo no campo de visão. Na transição, o tremor é amortecido. No salão, a câmera percorre pequenos arcos de aproximação e afastamento ao redor de Lys, com interpolação suave e enquadramento do rosto/tronco.
 - O diálogo aparece progressivamente em uma faixa legível sobre o mundo 3D. O texto também funciona como legenda visual das falas; não há voz sincronizada nesta versão.
 - O jogador pode alternar entre texto normal e rápido, reduzir a intensidade do clarão e pular a introdução.
+- Os mesmos controles estão disponíveis por teclado: `Enter`/`Espaço` avança, `1`–`4` escolhe opções de diálogo, `S` pula a cena, `F` alterna a velocidade do texto e `R` reduz os flashes. `Esc` não fecha a sequência acidentalmente.
 - O servidor valida os estágios e as escolhas. A cena não pausa o mundo nem interfere na introdução de outro jogador.
 
 ## Funcionamento técnico e segurança
