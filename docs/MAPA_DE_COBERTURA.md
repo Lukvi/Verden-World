@@ -327,3 +327,8 @@ Villaes recebeu seis cabanas reposicionadas em dois lados de um eixo de acesso, 
 ### Manutenção dos bônus da forma bestial
 
 A forma transformada é persistente no estado atual do sistema. Para que os bônus de força, velocidade e resistência não expirem enquanto a aparência continua ativa, o servidor os renova quando restam 100 ticks ou menos. A renovação é executada junto à atualização periódica do estado visual; não é feita a cada tick.
+
+
+### Precisão da percepção de patrulha
+
+O alerta de Nagdaar agora exige linha de visão e distância euclidiana de até 18 blocos. Isso evita que a forma cúbica da consulta inclua ameaças nos cantos do volume ou atrás de paredes. O raio e a regra de visibilidade são adaptações de gameplay.
