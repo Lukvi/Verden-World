@@ -53,6 +53,7 @@ Espécies, densidades, forma das copas e frequência das formações são **adap
 4. Árvores e formações naturais não devem invadir platôs de cidades.
 5. O relevo cartográfico e a posição das localidades não podem ser alterados por esta camada decorativa.
 6. Manchas floridas precisam permanecer determinísticas e limitadas a terreno seco com cobertura de grama.
+7. O sub-bosque recebe variações localizadas de solo (podzol, terra grossa, lama e musgo) conforme a classe de bioma. São manchas superficiais determinísticas; não alteram a altura nem o raster geográfico.
 6. A inspeção visual dentro do Minecraft continua obrigatória: a compilação não substitui a avaliação de escala, densidade, silhueta e beleza.
 
 ## Estado
