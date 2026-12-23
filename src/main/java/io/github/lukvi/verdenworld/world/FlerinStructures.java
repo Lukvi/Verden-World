@@ -585,6 +585,7 @@ public final class FlerinStructures {
                 for (int dy = 1; dy <= 3; dy++) put(out, x0 + dx, y + dy, z0 + dz, "minecraft:oak_fence", minX, minZ, maxX, maxZ);
             // Balcão, armazenamento e água para os comerciantes.
             for (int dx = -2; dx <= 2; dx++) put(out, x0 + dx, y + 1, z0 + 2, "minecraft:barrel", minX, minZ, maxX, maxZ);
+            if (i % 2 == 0) put(out, x0 - 3, y + 1, z0 - 2, "verden_world:wooden_crate", minX, minZ, maxX, maxZ);
             put(out, x0, y + 1, z0 - 2, "minecraft:water_cauldron[level=3]", minX, minZ, maxX, maxZ);
             put(out, x0 + 2, y + 1, z0 - 2, "minecraft:composter", minX, minZ, maxX, maxZ);
             put(out, x0, y + 3, z0, "minecraft:lantern[hanging=true]", minX, minZ, maxX, maxZ);
