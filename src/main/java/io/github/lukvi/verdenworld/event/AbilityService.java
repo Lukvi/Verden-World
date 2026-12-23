@@ -73,14 +73,17 @@ public final class AbilityService {
         sendAbilityState(player);
     }
 
-    private static void sendAbilityState(ServerPlayerEntity player) {
+    public static void sendAbilityState(ServerPlayerEntity player) {
         PlayerProgressState state = PlayerProgressState.get(player.getServerWorld());
         String learned = state.learnedAbilities(player.getUuid()).stream().sorted()
                 .collect(java.util.stream.Collectors.joining(","));
         String equipped = String.join(",", state.equippedAbilities(player.getUuid()));
         String pages = state.pageLearnedAbilities(player.getUuid()).stream().sorted()
                 .collect(java.util.stream.Collectors.joining(","));
-        ServerPlayNetworking.send(player, new VerdenAbilityStatePayload(learned + ";" + equipped + ";" + pages));
+        String lore = state.discoveredLore(player.getUuid()).stream().sorted()
+                .collect(java.util.stream.Collectors.joining(","));
+        ServerPlayNetworking.send(player, new VerdenAbilityStatePayload(
+                learned + ";" + equipped + ";" + pages + ";" + lore));
     }
 
     private static void learn(ServerPlayerEntity player, PlayerProgressState state, String abilityId) {

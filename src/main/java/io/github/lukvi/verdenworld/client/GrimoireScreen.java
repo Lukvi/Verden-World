@@ -22,9 +22,10 @@ public final class GrimoireScreen extends Screen {
     private static Set<String> learnedAbilities = Set.of();
     private static List<String> equippedAbilities = List.of();
     private static Set<String> pageLearnedAbilities = Set.of();
+    private static Set<String> discoveredLore = Set.of();
 
     public static void updateAbilityState(String data) {
-        String[] parts = data == null ? new String[0] : data.split(";", 3);
+        String[] parts = data == null ? new String[0] : data.split(";", 4);
         Set<String> learned = new HashSet<>();
         if (parts.length > 0 && !parts[0].isBlank())
             learned.addAll(List.of(parts[0].split(",")));
@@ -37,6 +38,9 @@ public final class GrimoireScreen extends Screen {
         if (parts.length > 2 && !parts[2].isBlank())
             fromPages.addAll(List.of(parts[2].split(",")));
         pageLearnedAbilities = Set.copyOf(fromPages);
+        Set<String> lore = new HashSet<>();
+        if (parts.length > 3 && !parts[3].isBlank()) lore.addAll(List.of(parts[3].split(",")));
+        discoveredLore = Set.copyOf(lore);
     }
     private final RpgCanon canon = VerdenWorldMod.rpgCanon();
     private final List<RpgCanon.CharacterClass> classes = new ArrayList<>(canon.classes().values());
@@ -138,41 +142,66 @@ public final class GrimoireScreen extends Screen {
     }
 
     private void renderJournal(DrawContext context) {
-        List<String> entries = new ArrayList<>(learnedAbilities);
-        entries.sort(String::compareTo);
+        List<String> abilities = new ArrayList<>(learnedAbilities);
+        abilities.sort(String::compareTo);
+        List<String> relics = new ArrayList<>(discoveredLore);
+        relics.sort(String::compareTo);
         context.drawTextWithShadow(textRenderer,
-                Text.literal("REGISTROS DE CONHECIMENTO · " + entries.size() + " assimiladas"),
+                Text.literal("CADERNO PESSOAL · " + (abilities.size() + relics.size()) + " descobertas"),
                 left + 18, top + 88, 0xFFFFD98E);
         context.drawTextWithShadow(textRenderer,
-                Text.literal("Cada descoberta permanece registrada neste caderno."),
+                Text.literal("Conhecimentos e vestígios que você encontrou em Verden."),
                 left + 18, top + 105, 0xFFD8C9A8);
-        if (entries.isEmpty()) {
-            context.drawTextWithShadow(textRenderer,
-                    Text.literal("Ainda não há conhecimentos registrados."),
-                    left + 18, top + 143, 0xFFE5DDCC);
-            context.drawTextWithShadow(textRenderer,
-                    Text.literal("Estude no Grimório ou encontre páginas pelo mundo."),
-                    left + 18, top + 160, 0xFFBFB39C);
-            return;
+        context.drawTextWithShadow(textRenderer, Text.literal("HABILIDADES ASSIMILADAS"),
+                left + 18, top + 126, 0xFFFFD98E);
+        if (abilities.isEmpty()) {
+            context.drawTextWithShadow(textRenderer, Text.literal("Nenhuma habilidade registrada."),
+                    left + 22, top + 143, 0xFFBFB39C);
+        } else {
+            int visible = Math.min(4, abilities.size());
+            for (int i = 0; i < visible; i++) {
+                String id = abilities.get(i);
+                int y = top + 143 + i * 17;
+                String source = pageLearnedAbilities.contains(id) ? "PÁGINA" : "ESTUDO";
+                context.fill(left + 15, y - 3, left + PANEL_W - 15, y + 13, 0xFF403529);
+                context.drawTextWithShadow(textRenderer,
+                        Text.literal(textRenderer.trimToWidth(resolveAbilityName(id), 245)),
+                        left + 22, y, 0xFFF0E5CE);
+                context.drawTextWithShadow(textRenderer, Text.literal(source),
+                        left + PANEL_W - 22 - textRenderer.getWidth(source), y,
+                        pageLearnedAbilities.contains(id) ? 0xFF9FE0C0 : 0xFFFFD98E);
+            }
+            if (abilities.size() > 4)
+                context.drawTextWithShadow(textRenderer, Text.literal("+" + (abilities.size() - 4) + " outras"),
+                        left + 22, top + 211, 0xFFBFB39C);
         }
-        int visible = Math.min(8, entries.size());
-        for (int i = 0; i < visible; i++) {
-            String id = entries.get(i);
-            int y = top + 130 + i * 18;
-            context.fill(left + 15, y - 3, left + PANEL_W - 15, y + 13, 0xFF403529);
-            String source = pageLearnedAbilities.contains(id) ? "PÁGINA" : "ESTUDO";
-            context.drawTextWithShadow(textRenderer,
-                    Text.literal(textRenderer.trimToWidth(resolveAbilityName(id), 245)),
-                    left + 22, y, 0xFFF0E5CE);
-            context.drawTextWithShadow(textRenderer, Text.literal(source),
-                    left + PANEL_W - 22 - textRenderer.getWidth(source), y,
-                    pageLearnedAbilities.contains(id) ? 0xFF9FE0C0 : 0xFFFFD98E);
+        context.drawTextWithShadow(textRenderer, Text.literal("RELÍQUIAS E MEMÓRIAS"),
+                left + 18, top + 226, 0xFFFFD98E);
+        if (relics.isEmpty()) {
+            context.drawTextWithShadow(textRenderer, Text.literal("Ainda não há relíquias catalogadas."),
+                    left + 22, top + 244, 0xFFBFB39C);
+        } else {
+            int visible = Math.min(2, relics.size());
+            for (int i = 0; i < visible; i++) {
+                String id = relics.get(i);
+                int y = top + 244 + i * 17;
+                context.fill(left + 15, y - 3, left + PANEL_W - 15, y + 13, 0xFF403529);
+                context.drawTextWithShadow(textRenderer,
+                        Text.literal(textRenderer.trimToWidth(loreTitle(id), PANEL_W - 48)),
+                        left + 22, y, 0xFFE2D0A2);
+            }
+            if (relics.size() > 2)
+                context.drawTextWithShadow(textRenderer, Text.literal("+" + (relics.size() - 2) + " outros vestígios"),
+                        left + 22, top + 278, 0xFFBFB39C);
         }
-        if (entries.size() > visible) {
-            context.drawTextWithShadow(textRenderer,
-                    Text.literal("+" + (entries.size() - visible) + " outros registros"),
-                    left + 20, top + 278, 0xFFBFB39C);
-        }
+    }
+
+    private String loreTitle(String id) {
+        return switch (id) {
+            case "casthiel_tablet_first" -> "Tabuleta de Casthiel · Primeiro registro";
+            case "casthiel_tablet_second" -> "Tabuleta de Casthiel · Continuação";
+            default -> id;
+        };
     }
 
     private String resolveAbilityName(String id) {
