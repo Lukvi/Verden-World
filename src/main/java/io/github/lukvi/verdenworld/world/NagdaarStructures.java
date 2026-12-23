@@ -48,7 +48,7 @@ public final class NagdaarStructures {
             }
             int dist=Math.min(Math.min(x-x0,x1-x),Math.min(z-z0,z1-z));
             if(dist<=1) put(out,x,base+7,z,"minecraft:deepslate_tiles",minX,minZ,maxX,maxZ);
-            else if(dist==2) put(out,x,base+8,z,"minecraft:deepslate_tiles",minX,minZ,maxX,maxZ);
+            else put(out,x,base+8,z,"minecraft:deepslate_tiles",minX,minZ,maxX,maxZ);
         }
         // Manchas irregulares de musgo e fuligem nos telhados.
         for(int dx=-w/2+2;dx<w/2-1;dx+=4) {
@@ -84,7 +84,7 @@ public final class NagdaarStructures {
             }
             int dist=Math.min(Math.min(x-x0,x1-x),Math.min(z-z0,z1-z));
             if(dist<=2) put(out,x,base+11,z,"minecraft:deepslate_tiles",minX,minZ,maxX,maxZ);
-            else if(dist<=4) put(out,x,base+12,z,"minecraft:deepslate_tiles",minX,minZ,maxX,maxZ);
+            else put(out,x,base+12,z,"minecraft:deepslate_tiles",minX,minZ,maxX,maxZ);
         }
         for(int dx:new int[]{-w/2+3,w/2-3}) for(int dz:new int[]{-d/2+3,d/2-3}) {
             put(out,cx+dx,base+1,cz+dz,"minecraft:lantern",minX,minZ,maxX,maxZ);
