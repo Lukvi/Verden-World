@@ -103,6 +103,8 @@ public final class VerdenPanelScreen extends Screen {
             case "Frango assado" -> "minecraft:cooked_chicken";
             case "Couro" -> "minecraft:leather";
             case "Caixote" -> "verden_world:wooden_crate";
+            case "Farinha de osso" -> "minecraft:bone_meal";
+            case "Tábuas" -> "minecraft:oak_planks";
             default -> "";
         };
     }
@@ -248,7 +250,8 @@ public final class VerdenPanelScreen extends Screen {
             int i = index;
             String[] quote = marketQuotes[i].split("~", -1);
             if (quote.length < 3) continue;
-            int y = top + 188 + i * 10;
+            int row = i - start;
+            int y = top + 188 + row * 10;
             String line = quote[0] + " · " + quote[1] + " un. · " + quote[2] + " Mønters";
             context.drawTextWithShadow(textRenderer, Text.literal(textRenderer.trimToWidth(line, 205)),
                     left + 22, y + 3, 0xFFD0C5B1);
