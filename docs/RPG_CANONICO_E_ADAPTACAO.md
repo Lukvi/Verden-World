@@ -63,6 +63,10 @@ A criação/edição da ficha e a consulta do códice são fluxos distintos: con
 
 A fórmula canônica de HP já é aplicada ao atributo de vida máxima do jogador no servidor quando a ficha é salva, ao entrar no mundo e após renascer. A adaptação atual usa nível 1 e bônus de equipamento zero, preserva a proporção de vida atual quando o máximo muda e limita valores ao intervalo aceito pelo atributo do Minecraft. Raças sem CVR definido, como Nørder, permanecem no valor-base padrão do Minecraft; nenhum coeficiente é inventado. Progressão de nível e bônus de equipamento ainda não estão conectados a essa fórmula.
 
+### Rolagem de dano das habilidades
+
+As habilidades ofensivas já adaptadas que possuem expressão de dano explícita no Tomo passam a rolar essa expressão em vez de usar um número fixo de dano no Minecraft. A leitura reconhece dados como `1d10` e `1d16`, além de modificadores explícitos, e rejeita expressões fora dos limites seguros. A rolagem é feita pelo gerador aleatório do jogador. Isso não cria dados para habilidades cuja descrição não informa dano; elas continuam sem adaptação ofensiva até que a regra esteja definida.
+
 ## Próximas implementações
 
 1. Integrar progressão de nível e bônus de equipamento à vida efetiva, respeitando os dados canônicos e as exceções de raça.
