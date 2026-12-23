@@ -40,6 +40,7 @@ public final class VerdenPanelScreen extends Screen {
     private final long[] experience = new long[PlayerProgress.Skill.values().length];
     private int completedRequests;
     private final String[] relationships;
+    private final String[] localEvents;
     private final RpgCanon rpgCanon = RpgCanon.load();
     private int selectedRpgClass;
     private String selectedRpgSubclass;
@@ -74,6 +75,7 @@ public final class VerdenPanelScreen extends Screen {
         }
         completedRequests = (int) number(fields, 12, 0L);
         relationships = field(fields, 13, "").isBlank() ? new String[0] : fields[13].split("\\|");
+        localEvents = field(fields, 14, "").isBlank() ? new String[0] : fields[14].split("\\|");
     }
 
     public int currentTabIndex() { return activeTab.ordinal(); }
@@ -146,6 +148,26 @@ public final class VerdenPanelScreen extends Screen {
         context.drawTextWithShadow(textRenderer,
                 Text.literal(exploredAreas + " áreas descobertas   ·   " + knownVillagers + " moradores conhecidos"),
                 left + 22, top + 176, 0xFFBFB39C);
+
+        context.drawTextWithShadow(textRenderer, Text.literal("Agenda local"), left + 22, top + 196, 0xFFFFD98E);
+        if (localEvents.length == 0) {
+            context.drawTextWithShadow(textRenderer, Text.literal("Nenhum aviso anunciado nesta região."),
+                    left + 22, top + 211, 0xFFBFB39C);
+        } else {
+            for (int i = 0; i < Math.min(localEvents.length, 2); i++) {
+                String[] parts = localEvents[i].split("~", -1);
+                String title = parts.length > 0 ? parts[0] : "Acontecimento";
+                long startDay = 1L;
+                boolean active = false;
+                try { if (parts.length > 1) startDay = Long.parseLong(parts[1]); }
+                catch (NumberFormatException ignored) { }
+                if (parts.length > 3) active = parts[3].equals("A");
+                String prefix = active ? "Em andamento · " : "Dia " + startDay + " · ";
+                String line = textRenderer.trimToWidth(prefix + title, PANEL_W - 48);
+                context.drawTextWithShadow(textRenderer, Text.literal(line),
+                        left + 22, top + 211 + i * 12, active ? 0xFFB7D69D : 0xFFD0C5B1);
+            }
+        }
     }
 
     private void renderLife(DrawContext context) {
