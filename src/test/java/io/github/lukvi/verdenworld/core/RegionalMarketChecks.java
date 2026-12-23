@@ -6,6 +6,9 @@ import java.util.List;
 public final class RegionalMarketChecks {
     public static void main(String[] args) {
         var normal = RegionalMarket.snapshot("Flerin", 12, List.of());
+        check(normal.size() == 5, "painel recebe cinco mercadorias regionais");
+        check(normal.stream().map(MarketQuote::itemId).distinct().count() == 5,
+                "cada mercadoria tem identificador único");
         var trade = RegionalMarket.snapshot("Flerin", 12, List.of(event(WorldEvent.Category.TRADE)));
         var weather = RegionalMarket.snapshot("Flerin", 12, List.of(event(WorldEvent.Category.WEATHER)));
         check(trade.get(0).stock() == normal.get(0).stock() + 8, "feira aumenta oferta de trigo");
