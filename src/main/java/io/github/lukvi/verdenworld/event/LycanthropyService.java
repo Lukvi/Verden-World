@@ -46,15 +46,36 @@ public final class LycanthropyService {
         ServerTickEvents.END_WORLD_TICK.register(LycanthropyService::tick);
     }
 
+    private static long nextFullMoonDay(long infectedDay) {
+        long monthStart = ((Math.max(1L, infectedDay) - 1L) / VerdenCalendar.DAYS_PER_MONTH)
+                * VerdenCalendar.DAYS_PER_MONTH;
+        long nextMoon = monthStart + FULL_MOON_DAY;
+        return infectedDay >= nextMoon ? nextMoon + VerdenCalendar.DAYS_PER_MONTH : nextMoon;
+    }
+
     private static void tick(ServerWorld world) {
         if (world.getTime() % 20L != 0L) return;
         long day = VerdenCalendar.atWorldTicks(world.getTime()).dayOfWorld();
-        VerdenCalendar.Date date = VerdenCalendar.atWorldTicks(world.getTime());
-        if (date.dayOfMonth() != FULL_MOON_DAY) return;
-
         PlayerProgressState state = PlayerProgressState.get(world);
+
+        // Sintomas nos três dias que antecedem a lua cheia: dor de cabeça e tontura,
+        // conforme o relato de Trinity. É uma representação leve de gameplay.
+        if (world.getTime() % VerdenCalendar.TICKS_PER_DAY == 0L) {
+            for (PlayerProgressState.LycanthropyInfection infection : state.lycanthropyInfections()) {
+                if (infection.transformed()) continue;
+                long fullMoonDay = nextFullMoonDay(infection.infectedDay());
+                long daysUntilMoon = fullMoonDay - day;
+                if (daysUntilMoon < 1L || daysUntilMoon > 3L) continue;
+                var symptomatic = world.getEntity(infection.entityId());
+                if (symptomatic instanceof ServerPlayerEntity player) {
+                    player.sendMessage(Text.literal("Uma dor de cabeça persistente e tontura acompanham a aproximação da lua cheia.")
+                            .formatted(net.minecraft.util.Formatting.DARK_RED), false);
+                }
+            }
+        }
+
         for (PlayerProgressState.LycanthropyInfection infection : state.lycanthropyInfections()) {
-            if (infection.transformed() || infection.infectedDay() >= day) continue;
+            if (infection.transformed() || day < nextFullMoonDay(infection.infectedDay())) continue;
             var entity = world.getEntity(infection.entityId());
             if (!(entity instanceof LivingEntity living) || !living.isAlive()) continue;
 
