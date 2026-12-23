@@ -212,13 +212,13 @@ public class CoreChecks {
             check(marine || !c.sea, "localidade no mar: " + l.id + " (costa " + c.coastPx + ")");
             if (l.targetY > 0) check(Math.abs(c.surface - l.targetY) <= 1, "platô de " + l.id + " fora do alvo: " + c.surface + " vs " + l.targetY);
         }
-        // 4. capitais: platô plano e seco num raio de 2 km
+        // 4. capitais: núcleo urbano plano e seco, sem nivelar quilômetros de paisagem ao redor.
         for (Location l : t.locations) if (l.isCapital()) {
             int min = 999, max = -999;
-            for (int dx = -2000; dx <= 2000; dx += 100) for (int dz = -2000; dz <= 2000; dz += 100) {
-                t.sample(l.x + dx, l.z + dz, c); min = Math.min(min, c.surface); max = Math.max(max, c.surface); check(!c.hasWater(), "água dentro do platô de " + l.id);
+            for (int dx = -350; dx <= 350; dx += 50) for (int dz = -350; dz <= 350; dz += 50) {
+                t.sample(l.x + dx, l.z + dz, c); min = Math.min(min, c.surface); max = Math.max(max, c.surface); check(!c.hasWater(), "água dentro do núcleo urbano de " + l.id);
             }
-            check(max - min <= 2, "capital " + l.id + " não é plana: " + min + ".." + max);
+            check(max - min <= 2, "núcleo urbano de " + l.id + " não é plano: " + min + ".." + max);
         }
         // 5. rios definitivos têm água no meio do curso
         for (VerdenTerrain.RiverInfo rv : t.riverInfos()) {
