@@ -34,7 +34,7 @@ O item **Grimório de Verden** já pode ser fabricado com livro, fragmento de am
 - O servidor valida ficha, habilidade disponível, experiência e aprendizado; o custo só é pago quando o aprendizado é confirmado.
 - As habilidades ainda precisam ser equipadas em um dos quatro espaços para serem usadas.
 - A receita é uma adaptação de crafting do Minecraft, não uma receita canônica dos livros.
-- Aprendizado com Mestres, páginas encontradas no mundo, categorias de domínio do grimório e economia de Mønters continuam como próximas etapas.
+- O estudo por páginas consumíveis já existe para Raio de Luz e Bola de Fogo; a distribuição dessas páginas em baús, estruturas e recompensas ainda será configurada. Categorias de domínio e economia de Mønters continuam como próximas etapas.
 
 ## Criação de personagem e ficha
 
@@ -93,5 +93,6 @@ Os danos e a cura acima são valores de conversão para Minecraft; não substitu
 - As outras habilidades canônicas aparecem no grimório, mas ficam marcadas como **em adaptação** e não podem ser aprendidas até receberem um efeito funcional.
 - A validação, o consumo de Aura e a aplicação dos efeitos são feitos no servidor.
 - Os feitiços ainda são resolvidos instantaneamente: o rastro visual representa o percurso, mas não é um projétil físico que possa ser interceptado.
-- O aprendizado com NPCs/Mestres e por páginas encontradas no mundo ainda não está implementado; o sistema atual é estudo individual no grimório. Também faltam economia própria de Mønters, progressão/recuperação mais elaborada e efeitos específicos para as demais habilidades.
+- Páginas de Conhecimento para Raio de Luz (Feiticeiro Evocador) e Bola de Fogo (Mago Vulcânico) podem ser estudadas diretamente no mundo: o servidor confere a ficha, impede aprendizado duplicado e consome a página somente após o sucesso. Elas estão disponíveis no grupo criativo para teste; ainda não foram distribuídas em baús ou estruturas. O estudo pelo grimório continua disponível mediante níveis de experiência.
+- O aprendizado com NPCs/Mestres ainda não está implementado. Também faltam economia própria de Mønters, progressão/recuperação mais elaborada e efeitos específicos para as demais habilidades.
 - Equipamentos continuam livres: nenhuma classe bloqueia o uso de armas, armaduras ou ferramentas.

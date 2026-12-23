@@ -113,6 +113,42 @@ public final class AbilityService {
                 .formatted(net.minecraft.util.Formatting.GREEN), true);
     }
 
+    /**
+     * Estuda uma página consumível. A página é validada no servidor e só é consumida
+     * depois que a habilidade canônica e a ficha do personagem forem confirmadas.
+     */
+    public static boolean studyFromPage(ServerPlayerEntity player, String abilityId,
+                                        net.minecraft.item.ItemStack page) {
+        if (page == null || page.isEmpty()) return false;
+        AbilityInfo ability = find(abilityId);
+        if (ability == null || ability.effect().equals("unimplemented")) {
+            player.sendMessage(Text.literal("Esta página ainda não contém um conhecimento utilizável."), true);
+            return false;
+        }
+        PlayerProgressState state = PlayerProgressState.get(player.getServerWorld());
+        if (state.knowsAbility(player.getUuid(), abilityId)) {
+            player.sendMessage(Text.literal("Você já assimilou o conhecimento desta página."), true);
+            return false;
+        }
+        var sheet = state.characterSheet(player.getUuid());
+        if (!sheet.getString("class").equals(ability.characterClass())
+                || !sheet.getString("subclass").equals(ability.subclass())) {
+            player.sendMessage(Text.literal("Seu caminho atual não permite compreender esta página."), true);
+            return false;
+        }
+        if (!state.learnAbility(player.getUuid(), abilityId)) return false;
+        if (!player.getAbilities().creativeMode) page.decrement(1);
+        player.sendMessage(Text.literal("A página se desfaz em partículas. Conhecimento assimilado: "
+                + ability.name()).formatted(net.minecraft.util.Formatting.GREEN), true);
+        player.getServerWorld().spawnParticles(ParticleTypes.ENCHANT,
+                player.getX(), player.getBodyY(0.65), player.getZ(),
+                24, 0.45, 0.55, 0.45, 0.6);
+        player.getServerWorld().playSound(null, player.getX(), player.getY(), player.getZ(),
+                SoundEvents.BLOCK_ENCHANTMENT_TABLE_USE, SoundCategory.PLAYERS, 0.8F, 1.2F);
+        sendAbilityState(player);
+        return true;
+    }
+
     private static void equip(ServerPlayerEntity player, PlayerProgressState state, String abilityId, int slot) {
         if (slot < 0 || slot >= SLOT_COUNT || !state.knowsAbility(player.getUuid(), abilityId)) return;
         if (state.equipAbility(player.getUuid(), slot, abilityId, SLOT_COUNT))
