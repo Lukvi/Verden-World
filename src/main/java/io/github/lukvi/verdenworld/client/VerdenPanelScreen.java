@@ -100,6 +100,7 @@ public final class VerdenPanelScreen extends Screen {
             case "Cenoura" -> "minecraft:carrot";
             case "Frango assado" -> "minecraft:cooked_chicken";
             case "Couro" -> "minecraft:leather";
+            case "Caixote" -> "verden_world:wooden_crate";
             default -> "";
         };
     }
