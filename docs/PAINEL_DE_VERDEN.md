@@ -51,4 +51,4 @@ A implementação da tela de criação e do salvamento da ficha ainda está pend
 
 ## Agenda local
 
-A tela Início consulta os acontecimentos persistentes do mundo e exibe apenas os que pertencem à região da localidade mais próxima. Ocorrências ativas são destacadas; futuras mostram o dia de início. A ausência de anúncios é mostrada explicitamente. A consulta usa o payload existente do painel, sem criar comandos ou uma segunda interface. Consulte [Sistema de acontecimentos](SISTEMA_DE_EVENTOS.md).
+A tela Início consulta os acontecimentos persistentes do mundo e exibe apenas os que pertencem à região da localidade mais próxima. Ocorrências ativas são destacadas; futuras mostram o dia de início. A ausência de anúncios é mostrada explicitamente. Operadores podem abrir o formulário Novo aviso na mesma tela para publicar uma adaptação de gameplay; o servidor valida os campos. A consulta e a publicação usam o fluxo do painel, sem criar comandos ou uma segunda interface. Consulte [Sistema de acontecimentos](SISTEMA_DE_EVENTOS.md).
