@@ -59,8 +59,6 @@ public final class ResidentPopulationCatalog {
             {-18,-12}, {-6,-20}, {9,-18}, {20,-8}, {22,8},
             {10,20}, {-8,21}, {-21,10}, {-14,2}, {2,8}
     };
-    private static final List<Entry> ENTRIES = build();
-
     private ResidentPopulationCatalog() { }
 
     private record SettlementSpec(String id, String name, String kind) { }
@@ -123,12 +121,13 @@ public final class ResidentPopulationCatalog {
             int population = settlement.id().equals("flerin")
                     ? 10 : io.github.lukvi.verdenworld.core.SettlementDemographics.populationForKind(settlement.kind());
             for (int person = 0; person < population; person++) {
-                boolean legacy = town < LEGACY_IDS.length && person < 10;
+                int legacyTown = java.util.Arrays.asList(LEGACY_IDS).indexOf(settlement.id());
+                boolean legacy = legacyTown >= 0 && person < 10;
                 String id = "resident_" + settlement.id() + "_"
                         + (person < 10 ? String.format(java.util.Locale.ROOT, "%02d", person + 1)
                         : String.format(java.util.Locale.ROOT, "%04d", person + 1));
-                String name = legacy ? NAMES[town][person] : generatedName(town, person);
-                String occupation = legacy ? OCCUPATIONS[town][person] : generatedOccupation(settlement.kind(), person);
+                String name = legacy ? NAMES[legacyTown][person] : generatedName(town, person);
+                String occupation = legacy ? OCCUPATIONS[legacyTown][person] : generatedOccupation(settlement.kind(), person);
                 String skinName = switch (Math.floorMod(person + town, 3)) {
                     case 0 -> "amalia";
                     case 1 -> "tomas";
