@@ -26,6 +26,15 @@ public final class DailyRoutineChecks {
         if (routine.segmentAt(1500) != routine.segmentAt(60))
             throw new AssertionError("consulta fora do intervalo diário não normaliza corretamente");
 
+        if (DailyRoutine.minuteOfDay(0L) != 0
+                || DailyRoutine.minuteOfDay(6000L) != 360
+                || DailyRoutine.minuteOfDay(12000L) != 720
+                || DailyRoutine.minuteOfDay(23999L) != 1439
+                || DailyRoutine.minuteOfDay(24000L) != 0
+                || DailyRoutine.minuteOfDay(-1L) != 1439
+                || DailyRoutine.minuteOfDay(48000L + 6000L) != 360)
+            throw new AssertionError("conversão do relógio Minecraft deve normalizar ciclos positivos e negativos");
+
         if (DailyRoutine.empty().segmentAt(600) != null)
             throw new AssertionError("agenda vazia deveria retornar null");
 
