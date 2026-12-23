@@ -1,35 +1,43 @@
 # Itens de RPG e objetos dos livros
 
-Este catálogo organiza a primeira leva de equipamento para o Minecraft a partir das restrições de armas e proteção do Tomo de Classes do VerdenSite. Ele é uma base de implementação, não uma lista de itens mágicos universais.
+Este catálogo reúne famílias de equipamento e objetos de Verden para ampliar o inventário do Minecraft. As referências do RPG de mesa ajudam a identificar a estética e os tipos de itens, mas **não serão convertidas em restrições de equipamento**.
 
-## Famílias de equipamento confirmadas no Tomo
+## Regra fundamental de equipamento no Minecraft
 
-- **Armas corpo a corpo:** adagas, machados de uma mão, espadas curtas e longas, espadas, lanças e martelos.
-- **Armas à distância:** arcos e flechas, bestas e armas de fogo com pólvora (estas últimas aparecem nas restrições de subclasses de Pirata).
+- Qualquer personagem pode usar qualquer arma, proteção, ferramenta ou instrumento.
+- Raça, classe e subclasse não bloqueiam itens, não exigem proficiência para equipar e não impedem combinações diferentes.
+- As descrições de armas e proteções no catálogo do RPG são referências de ambientação, não regras de permissão.
+- Instrumentos mágicos e focos podem ter habilidades especiais próprias, mas não são obrigatórios para equipar ou jogar.
+
+## Famílias de itens para o inventário
+
+- **Armas corpo a corpo:** adagas, machados, espadas curtas e longas, espadas, lanças e martelos.
+- **Armas à distância:** arcos, flechas, bestas e armas de fogo com pólvora.
 - **Defesa:** escudos, armaduras leves e pesadas, vestes e vestes de couro.
-- **Focos e instrumentos:** cajados, varinhas, banjo mágico, flauta mágica, tambor mágico, cartas de baralho, livros de magia, papiros e pena de escritura.
-- **Materiais associados:** pólvora e tinta de sangue mágico (descrita na restrição de Forfatter).
+- **Focos e instrumentos:** cajados, varinhas, banjo, flauta, tambor, cartas de baralho, livros de magia, papiros e pena de escritura.
+- **Materiais e ferramentas:** pólvora, componentes de escrita e materiais de fabricação associados a esses itens.
 
-A presença de uma família na lista não significa que todos os exemplares sejam mágicos. Os instrumentos dos Bardos são obrigatórios para as respectivas subclasses; seus efeitos vêm das habilidades listadas no Tomo.
+Essas famílias não são exclusivas de nenhuma classe. A aparência, receitas, durabilidade e efeitos dos itens serão implementados no Minecraft; os efeitos mágicos só serão atribuídos quando houver fundamento nas habilidades ou nos livros.
 
 ## Objetos nomeados e artefatos narrativos
 
-- **Lumina:** espada ligada a Vindheed; manter como arma nomeada e específica, não como item inicial genérico.
-- **Espada rúnica:** referência de uso específico; não presumir que qualquer jogador possa gravar ou ativar runas.
-- **Tabuletas de Casthiel:** relíquias de exploração e lore, não equipamento comum.
+- **Lumina:** espada ligada a Vindheed. É uma arma nomeada que pode aparecer como descoberta narrativa.
+- **Espada rúnica:** referência a equipamento específico; não presumir que qualquer runa ou efeito possa ser reproduzido sem fonte.
+- **Tabuletas de Casthiel:** relíquias de exploração e lore, que podem ser encontradas em ruínas, igrejas ou locais ligados à história.
 
-## Como isso entra no jogo
+## Criação de personagem e ficha
 
-1. A primeira abertura do mapa deve iniciar a criação da ficha: nome, raça, classe, subclasse compatível e até três perícias profissionais.
-2. A seleção será validada no servidor e persistida por jogador. Fechar o mapa durante a criação não deve apagar escolhas já confirmadas.
-3. A ficha exibirá CAC, CVR quando definido, HP calculado pela fórmula do Tomo, perícias escolhidas, equipamento permitido e habilidades da subclasse.
-4. O inventário ganhará os itens de equipamento em etapas, começando por famílias comuns e instrumentos obrigatórios. A ficha não deve entregar automaticamente todo o equipamento de uma classe sem regra de início confirmada.
-5. Itens nomeados dos livros e relíquias serão introduzidos em locais, missões ou eventos narrativos adequados, sem transformar objetos de personagens em equipamento genérico.
+1. A primeira abertura do mapa deve iniciar a criação da ficha antes de liberar o atlas.
+2. A ficha inclui nome, raça, classe, subclasse e até três perícias profissionais.
+3. A seleção será validada no servidor e persistida por jogador.
+4. A ficha exibirá os atributos conhecidos no Tomo, incluindo CAC, CVR quando definido e HP calculado pela fórmula publicada.
+5. Equipamento fica livre: o jogador pode equipar qualquer item independentemente da ficha.
+6. Fechar a tela durante a criação não deve apagar escolhas já confirmadas.
 
 ## Fronteira de cânone
 
-- **Cânone confirmado:** famílias de armas/proteções, instrumentos obrigatórios e focos citados nas restrições das subclasses do Tomo.
-- **Adaptação Minecraft:** modelos, receitas, durabilidade, animações, interface, forma de equipar e integração com o inventário.
-- **Conteúdo específico de personagem/lore:** Lumina, espada rúnica e tabuletas de Casthiel permanecem especiais; não devem ser distribuídas como itens comuns.
+- **Referências do RPG:** nomes de classes, habilidades, famílias de equipamento e descrições preservadas no catálogo.
+- **Adaptação Minecraft:** modelos, receitas, durabilidade, animações, interface, combate e integração com inventário.
+- **Conteúdo específico de personagem/lore:** Lumina, espadas rúnicas e tabuletas permanecem objetos especiais, mas podem ser obtidos conforme a progressão narrativa.
 
 Fonte estrutural: `Lukvi/VerdenSite/dados.js`, seção `CLASSES`, commit `cee4fd8ddbe661c76d5c245089f2db9f0361c843`. Consulte também `RPG_CANONICO_E_ADAPTACAO.md`.
