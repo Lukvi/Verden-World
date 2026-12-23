@@ -88,7 +88,8 @@ public final class VerdenCommands {
 
     private static int skills(ServerCommandSource src) throws CommandSyntaxException {
         ServerPlayerEntity player = src.getPlayerOrThrow();
-        PlayerProgress progress = PlayerProgressState.get(src.getWorld()).get(player.getUuid());
+        PlayerProgressState saved = PlayerProgressState.get(src.getWorld());
+        PlayerProgress progress = saved.get(player.getUuid());
         StringBuilder message = new StringBuilder("Habilidades do personagem\\n");
         for (PlayerProgress.Skill skill : PlayerProgress.Skill.values()) {
             SkillProgress value = progress.skill(skill);
@@ -101,6 +102,8 @@ public final class VerdenCommands {
             }
             message.append('\\n');
         }
+        message.append("\\nÁreas descobertas: ").append(saved.exploration(player.getUuid()).discoveredAreas());
+        message.append("\\nAldeões conhecidos: ").append(saved.knownVillagerCount(player.getUuid()));
         src.sendFeedback(() -> Text.literal(message.toString()), false);
         return progress.developedSkills();
     }
