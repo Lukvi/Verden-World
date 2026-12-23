@@ -24,6 +24,7 @@ public final class VerdenResidentEntity extends VillagerEntity {
     private static final TrackedData<String> PROFILE_ID = DataTracker.registerData(
             VerdenResidentEntity.class, TrackedDataHandlerRegistry.STRING);
     private String routineDestination = "";
+    private ResidentIdentity identity;
 
     public VerdenResidentEntity(EntityType<? extends VillagerEntity> type, World world) {
         super(type, world);
@@ -39,6 +40,7 @@ public final class VerdenResidentEntity extends VillagerEntity {
         dataTracker.set(PROFILE_ID, profile.id());
         setCustomName(net.minecraft.text.Text.literal(profile.displayName()));
         setCustomNameVisible(true);
+        if (identity == null) identity = ResidentIdentity.generate(getUuid());
         setPersistent();
     }
 
@@ -121,7 +123,7 @@ public final class VerdenResidentEntity extends VillagerEntity {
     public void writeCustomDataToNbt(NbtCompound nbt) {
         super.writeCustomDataToNbt(nbt);
         nbt.putString("verden_resident_profile", getProfileId());
-        nbt.putString("verden_routine_destination", routineDestination);
+        nbt.putString("verden_routine_destination", routineDestination);\n        ResidentIdentity savedIdentity = getIdentity();\n        nbt.putString("verden_race", savedIdentity.race());\n        nbt.putString("verden_class", savedIdentity.characterClass());\n        nbt.putString("verden_subclass", savedIdentity.subclass());
     }
 
     @Override
@@ -130,6 +132,6 @@ public final class VerdenResidentEntity extends VillagerEntity {
         if (nbt.contains("verden_resident_profile")) {
             dataTracker.set(PROFILE_ID, nbt.getString("verden_resident_profile"));
         }
-        routineDestination = nbt.getString("verden_routine_destination");
+        routineDestination = nbt.getString("verden_routine_destination");\n        if (nbt.contains("verden_race") && nbt.contains("verden_class") && nbt.contains("verden_subclass")) {\n            identity = new ResidentIdentity(nbt.getString("verden_race"),\n                    nbt.getString("verden_class"), nbt.getString("verden_subclass"));\n        } else {\n            identity = ResidentIdentity.generate(getUuid());\n        }
     }
 }
