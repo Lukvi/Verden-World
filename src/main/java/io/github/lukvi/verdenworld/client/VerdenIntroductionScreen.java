@@ -16,6 +16,8 @@ public final class VerdenIntroductionScreen extends Screen {
     private final int choice;
     private int age;
     private boolean waiting;
+    private static boolean fastText;
+    private static boolean reducedFlashes;
 
     public VerdenIntroductionScreen(int stage, int choice) {
         super(Text.literal("Verden — Uma segunda vida"));
@@ -32,6 +34,11 @@ public final class VerdenIntroductionScreen extends Screen {
         float t = age + delta;
         if (stage <= 1) renderCity(context, t);
         else renderHall(context, t);
+        if (age < 18) {
+            int alpha = Math.max(0, 210 - age * 12);
+            int tint = stage <= 1 ? 0x00000000 : 0x00FFFFFF;
+            context.fill(0, 0, width, height, (alpha << 24) | tint);
+        }
         drawCinematicBars(context);
         renderDialogue(context, mouseX, mouseY);
         super.render(context, mouseX, mouseY, delta);
@@ -95,6 +102,16 @@ public final class VerdenIntroductionScreen extends Screen {
             g.fill(px + 1, py + 7, px + 3, py + 14, 0xFF111820);
         }
         if (stage == 0) {
+            // Vitrine de livraria e cartaz de exposição medieval: pequeno detalhe da vida anterior.
+            int sx = width - 132, sy = horizon - 74;
+            g.fill(sx - 5, sy - 5, sx + 92, sy + 62, 0xFF17212A);
+            g.fill(sx, sy, sx + 87, sy + 57, 0xFF9A8060);
+            g.fill(sx + 5, sy + 5, sx + 82, sy + 52, 0xFF263746);
+            g.fill(sx + 22, sy + 24, sx + 65, sy + 46, 0xFFB6A47C);
+            g.fill(sx + 31, sy + 11, sx + 56, sy + 25, 0xFFD5C6A1);
+            g.fill(sx + 36, sy + 4, sx + 51, sy + 14, 0xFFD5C6A1);
+            g.fill(sx + 39, sy + 32, sx + 46, sy + 46, 0xFF34485A);
+            g.fill(sx + 10, sy + 48, sx + 77, sy + 51, 0xFFDFC99C);
             // Protagonista em primeiro plano, sem impor gênero ou aparência.
             int bob = (int)Math.sin(t * .12f) * 2;
             int px = width / 2, py = (int)(height * .72f) + bob;
@@ -124,6 +141,7 @@ public final class VerdenIntroductionScreen extends Screen {
             g.fill(cx - carW / 2 - 28, carY + carH / 3, cx - carW / 2 + 9, carY + carH / 3 + 12, glow);
             g.fill(cx + carW / 2 - 9, carY + carH / 3, cx + carW / 2 + 28, carY + carH / 3 + 12, glow);
             int flash = Math.max(0, Math.min(150, (int)(Math.sin(t * .055f) * 80 + t * 1.2f)));
+            if (reducedFlashes) flash = flash / 4;
             g.fill(0, 0, width, height, (Math.min(190, flash) << 24) | 0x00FFF1D6);
             if (t > 75) g.fill(0, 0, width, height, Math.min(255, (int)((t - 75) * 7)) << 24 | 0x00FFFFFF);
         }
@@ -205,7 +223,7 @@ public final class VerdenIntroductionScreen extends Screen {
         };
         g.drawTextWithShadow(textRenderer, Text.literal(heading), 36, panelTop + 14, 0xFFFFDFA2);
         String full = narrative();
-        int visible = Math.min(full.length(), Math.max(1, age / 2 + 1));
+        int visible = Math.min(full.length(), Math.max(1, age / (fastText ? 1 : 2) + 1));
         String shown = full.substring(0, visible);
         drawWrapped(g, shown, 36, panelTop + 34, width - 72, 3, 12, 0xFFF0EEE8);
 
@@ -225,6 +243,8 @@ public final class VerdenIntroductionScreen extends Screen {
             drawButton(g, width - 198, height - 48, 162, 22, label, mouseX, mouseY);
         }
         if (stage < 99) drawButton(g, 30, 18, 92, 20, "Pular cena", mouseX, mouseY);
+        drawButton(g, width - 222, 18, 94, 20, fastText ? "Texto: rápido" : "Texto: normal", mouseX, mouseY);
+        drawButton(g, width - 122, 18, 104, 20, reducedFlashes ? "Flash reduzido" : "Flash normal", mouseX, mouseY);
         if (waiting) g.drawCenteredTextWithShadow(textRenderer, Text.literal("…"), width / 2, height - 14, 0xFFFFFFFF);
     }
 
@@ -286,6 +306,14 @@ public final class VerdenIntroductionScreen extends Screen {
 
     @Override public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (button != 0 || waiting) return true;
+        if (mouseY >= 18 && mouseY <= 38 && mouseX >= width - 222 && mouseX <= width - 128) {
+            fastText = !fastText;
+            return true;
+        }
+        if (mouseY >= 18 && mouseY <= 38 && mouseX >= width - 122 && mouseX <= width - 18) {
+            reducedFlashes = !reducedFlashes;
+            return true;
+        }
         if (mouseX >= 30 && mouseX <= 122 && mouseY >= 18 && mouseY <= 38) {
             waiting = true;
             ClientPlayNetworking.send(new VerdenIntroductionActionPayload(-1, -1));
