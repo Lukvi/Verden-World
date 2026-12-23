@@ -75,7 +75,7 @@ public final class RegionalDiscoveryService {
             new Site("caverna_frajorn", "Caverna Frajorn", Items.DIAMOND, 1, 30),
             new Site("andens_spids", "Andens Spids", Items.SNOW_BLOCK, 8, 28),
             new Site("porto_jord", "Porto de Jord", Items.BARREL, 2, 22),
-            new Site("ilha_frajorn", "Ilha da Caverna Frajorn", Items.PRISMARINE_BRICKS, 4, 22)
+            new Site("hyjnottir", "Hyjnottir — povoado do Oeste", Items.COOKED_MUTTON, 2, 18)
     );
 
     private RegionalDiscoveryService() { }
