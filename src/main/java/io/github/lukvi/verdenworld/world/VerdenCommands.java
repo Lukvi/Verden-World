@@ -9,6 +9,7 @@ import io.github.lukvi.verdenworld.core.PlayerProgress;
 import io.github.lukvi.verdenworld.core.VerdenCalendar;
 import io.github.lukvi.verdenworld.core.VerdenTerrain;
 import io.github.lukvi.verdenworld.core.WorldEvent;
+import io.github.lukvi.verdenworld.core.RegionalMarket;
 import io.github.lukvi.verdenworld.event.CommunityRequestService;
 import io.github.lukvi.verdenworld.network.VerdenPanelPayload;
 import io.github.lukvi.verdenworld.player.PlayerProgressState;
@@ -94,6 +95,11 @@ public final class VerdenCommands {
                     .append('~').append(safeCarrier);
         }
         data.append(';').append(date.dayOfWorld()).append(';').append(player.hasPermissionLevel(2));
+        var activeLocalEvents = saved.worldEvents().activeOn(date.dayOfWorld(), nearest.region);
+        data.append(';').append(RegionalMarket.serialize(
+                RegionalMarket.snapshot(nearest.region, date.dayOfWorld(), activeLocalEvents)));
+        data.append(';').append(CommunityRequestService.panelRegionalRequest(
+                saved, player.getUuid(), nearest.region, date.dayOfWorld()));
         ServerPlayNetworking.send(player, new VerdenPanelPayload(data.toString()));
     }
 
