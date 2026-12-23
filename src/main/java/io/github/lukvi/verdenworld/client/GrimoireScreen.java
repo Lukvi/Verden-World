@@ -164,8 +164,9 @@ public final class GrimoireScreen extends Screen {
             context.drawTextWithShadow(textRenderer,
                     Text.literal(textRenderer.trimToWidth(resolveAbilityName(id), 245)),
                     left + 22, y, 0xFFF0E5CE);
-            context.drawRightAlignedTextWithShadow(textRenderer, Text.literal(source),
-                    left + PANEL_W - 22, y, pageLearnedAbilities.contains(id) ? 0xFF9FE0C0 : 0xFFFFD98E);
+            context.drawTextWithShadow(textRenderer, Text.literal(source),
+                    left + PANEL_W - 22 - textRenderer.getWidth(source), y,
+                    pageLearnedAbilities.contains(id) ? 0xFF9FE0C0 : 0xFFFFD98E);
         }
         if (entries.size() > visible) {
             context.drawTextWithShadow(textRenderer,
