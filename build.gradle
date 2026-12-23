@@ -31,3 +31,72 @@ java {
     targetCompatibility = JavaVersion.VERSION_21
     withSourcesJar()
 }
+
+import java.awt.Color
+import java.awt.Graphics2D
+import java.awt.image.BufferedImage
+import javax.imageio.ImageIO
+
+// Every Verden item receives its own locally generated pixel-art icon.
+// No minecraft:item texture is used as a fallback or as a borrowed placeholder.
+processResources {
+    doLast {
+        File root = destinationDir
+        File models = new File(root, 'assets/verden_world/models/item')
+        File textures = new File(root, 'assets/verden_world/textures/item')
+        textures.mkdirs()
+        if (models.exists()) {
+            models.listFiles()?.findAll { it.name.endsWith('.json') }?.each { model ->
+                String id = model.name.substring(0, model.name.length() - 5)
+                int hash = id.hashCode()
+                Color dark = new Color(35 + Math.floorMod(hash, 35), 25 + Math.floorMod(hash >> 5, 30), 35 + Math.floorMod(hash >> 10, 35))
+                Color main = new Color(75 + Math.floorMod(hash >> 2, 130), 65 + Math.floorMod(hash >> 9, 120), 55 + Math.floorMod(hash >> 15, 130))
+                Color light = new Color(Math.min(255, main.red + 65), Math.min(255, main.green + 65), Math.min(255, main.blue + 65))
+                BufferedImage image = new BufferedImage(32, 32, BufferedImage.TYPE_INT_ARGB)
+                Graphics2D g = image.createGraphics()
+                g.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING, java.awt.RenderingHints.VALUE_ANTIALIAS_OFF)
+                g.setColor(new Color(0, 0, 0, 0)); g.fillRect(0, 0, 32, 32)
+                // Hand-pixelled shadow and bevelled silhouette.
+                g.setColor(new Color(12, 10, 14, 170)); g.fillRect(7, 8, 19, 19)
+                String lower = id.toLowerCase(Locale.ROOT)
+                boolean weapon = lower.matches('.*(sword|dagger|knife|axe|spear|pike|halberd|mace|hammer|flail|rapier|sabre|staff).*')
+                boolean round = lower.matches('.*(potion|juice|oil|tea|balm|shard|heart|pendant).*')
+                boolean paper = lower.matches('.*(page|parchment|letter|manuscript|record|tablet|map|calendar|notebook|grimoire).*')
+                boolean food = lower.matches('.*(stew|bread|tart|pie|fish|berries|berry|cookies|toast|carrots|soup|rations|preserves|porridge|roots).*')
+                boolean armor = lower.matches('.*(helm|hood|tunic|trousers|boots|greaves|cuirass|sabatons|hauberk|coif|chausses|shield|buckler).*')
+                g.setColor(dark)
+                if (weapon) {
+                    g.fillRect(14, 3, 4, 21); g.fillRect(10, 7, 12, 3); g.fillRect(12, 23, 8, 4); g.fillRect(14, 27, 4, 3)
+                    g.setColor(main); g.fillRect(15, 4, 2, 17); g.fillRect(11, 8, 10, 1)
+                    g.setColor(light); g.fillRect(15, 5, 1, 14); g.fillRect(13, 24, 6, 1)
+                } else if (paper) {
+                    g.fillRect(6, 4, 20, 25); g.setColor(main); g.fillRect(8, 3, 17, 24); g.setColor(light); g.fillRect(9, 4, 13, 2)
+                    g.setColor(dark); g.fillRect(11, 11, 11, 2); g.fillRect(11, 16, 9, 2); g.fillRect(11, 21, 11, 2)
+                    g.setColor(light); g.fillRect(22, 23, 3, 3)
+                } else if (round) {
+                    g.fillRect(12, 3, 8, 4); g.fillRect(10, 7, 12, 19); g.fillRect(12, 26, 8, 3)
+                    g.setColor(main); g.fillRect(13, 8, 6, 16); g.setColor(light); g.fillRect(13, 9, 2, 9); g.fillRect(16, 19, 4, 4)
+                } else if (food) {
+                    g.fillRect(5, 13, 22, 12); g.fillRect(8, 25, 16, 3); g.setColor(main); g.fillRect(7, 12, 18, 10)
+                    g.setColor(light); g.fillRect(9, 13, 12, 3); g.setColor(dark); g.fillRect(10, 18, 3, 3); g.fillRect(17, 16, 4, 3)
+                } else if (armor) {
+                    g.fillRect(9, 4, 14, 4); g.fillRect(6, 8, 20, 13); g.fillRect(9, 21, 5, 7); g.fillRect(18, 21, 5, 7)
+                    g.setColor(main); g.fillRect(9, 8, 14, 12); g.setColor(light); g.fillRect(11, 9, 4, 8); g.setColor(dark); g.fillRect(16, 11, 4, 6)
+                } else {
+                    // Distinctive crafted object silhouette with an item-specific inset sigil.
+                    g.fillRect(7, 7, 18, 18); g.setColor(main); g.fillRect(9, 5, 14, 20); g.fillRect(6, 10, 20, 10)
+                    g.setColor(light); g.fillRect(10, 6, 4, 4); g.fillRect(11, 11, 10, 2)
+                    g.setColor(dark); g.fillRect(13 + Math.floorMod(hash, 5), 15, 5, 6)
+                }
+                // Unique identifying pixels make same-category items visually distinguishable.
+                g.setColor(light)
+                g.fillRect(4 + Math.floorMod(hash, 24), 3 + Math.floorMod(hash >> 4, 5), 2, 2)
+                g.fillRect(4 + Math.floorMod(hash >> 8, 24), 26 + Math.floorMod(hash >> 12, 4), 2, 2)
+                g.dispose()
+                ImageIO.write(image, 'png', new File(textures, id + '.png'))
+                String parent = weapon ? 'minecraft:item/handheld' : 'minecraft:item/generated'
+                model.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson([parent: parent, textures: [layer0: 'verden_world:item/' + id]])) + System.lineSeparator()
+            }
+        }
+    }
+}
