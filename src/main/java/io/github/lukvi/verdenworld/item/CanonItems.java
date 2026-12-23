@@ -48,7 +48,7 @@ public final class CanonItems {
     public static final Item CALDO_DE_RAIZ_DOCE = food("caldo_de_raiz_doce", 6, 0.7f);
     public static final Item ENSOPADO_DE_CACA = food("ensopado_de_caca", 8, 0.8f);
     public static final Item TORTA_DE_PEIXE = food("torta_de_peixe", 8, 0.8f);
-    public static final Item CHA_DE_ERBAS = food("cha_de_erbas", 3, 0.4f);
+    public static final Item CHA_DE_ERVAS = food("cha_de_ervas", 3, 0.4f);
     public static final Item INFUSAO_DE_COGUMELO = food("infusao_de_cogumelo", 4, 0.5f);
 
     public static void register() {
@@ -61,7 +61,7 @@ public final class CanonItems {
             entries.add(OKDRE_PIXINIL); entries.add(OKDRE_TURINGUI); entries.add(OKDRE_QUINRONEM); entries.add(PEIXE_WAERALHIQUINTUS);
             entries.add(CARNE_ASSADA); entries.add(PEIXE_GRELHADO); entries.add(SOPA_DE_ERVAS); entries.add(PAO_RUSTICO);
             entries.add(CALDO_DE_RAIZ_DOCE); entries.add(ENSOPADO_DE_CACA); entries.add(TORTA_DE_PEIXE);
-            entries.add(CHA_DE_ERBAS); entries.add(INFUSAO_DE_COGUMELO);
+            entries.add(CHA_DE_ERVAS); entries.add(INFUSAO_DE_COGUMELO);
         });
     }
 }
