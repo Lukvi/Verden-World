@@ -58,6 +58,18 @@ public final class NorthernLandmarksStructures {
                 }
             }
         }
+        // Pisos internos em intervalos regulares; o vazio central preserva o poço do elevador.
+        for (int floorY = 8; floorY <= 56; floorY += 8) {
+            for (int dx = -11; dx <= 11; dx++) for (int dz = -11; dz <= 11; dz++) {
+                if (Math.abs(dx) <= 2 && Math.abs(dz) <= 2) continue;
+                String floor = Math.floorMod(dx + dz + floorY, 5) == 0
+                        ? "minecraft:polished_deepslate" : "minecraft:deepslate_tiles";
+                put(out, loc.x + dx, base + floorY, loc.z + dz, floor, minX, minZ, maxX, maxZ);
+            }
+            // Aberturas laterais estreitas deixam espaço para circulação entre os níveis.
+            for (int step = 0; step < 4; step++)
+                put(out, loc.x - 10 + step, base + floorY, loc.z + 9, "minecraft:air", minX, minZ, maxX, maxZ);
+        }
         // Quatro torretas e ameias no coroamento.
         for (int sx : new int[]{-10, 10}) for (int sz : new int[]{-10, 10}) {
             for (int y = 48; y <= 72; y++) for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) {
