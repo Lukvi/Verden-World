@@ -10,6 +10,7 @@ import io.github.lukvi.verdenworld.world.MontainezzStructures;
 import io.github.lukvi.verdenworld.world.VerooghStructures;
 import io.github.lukvi.verdenworld.world.NagdaarStructures;
 import io.github.lukvi.verdenworld.world.PortoJordStructures;
+import io.github.lukvi.verdenworld.world.NoticeBoardStructures;
 
 import java.nio.file.Path;
 import java.util.HashMap;
@@ -131,6 +132,14 @@ public final class CanonStructureChecks {
                 (x, y, z, block) -> portoJord.merge(block, 1, Integer::sum));
         check(portoJord.getOrDefault("verden_world:wooden_crate", 0) > 0,
                 "O pátio logístico do Porto de Jord deve usar caixotes decorativos");
+
+        Map<String, Integer> noticeBoards = new HashMap<>();
+        NoticeBoardStructures.render(terrain, -300000, -250000, 300000, 250000,
+                (x, y, z, block) -> noticeBoards.merge(block, 1, Integer::sum));
+        check(noticeBoards.getOrDefault("verden_world:notice_board", 0) >= 15,
+                "Quadros comunitários devem alcançar pelo menos quinze localidades");
+        check(noticeBoards.getOrDefault("verden_world:wooden_crate", 0) >= 15,
+                "Quadros comunitários devem receber um caixote de suprimentos");
 
         Map<String, Integer> villaes = new HashMap<>();
         Location coastalVillage = terrain.byId.get("villaes");
