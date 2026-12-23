@@ -76,6 +76,33 @@ public final class StructurePreview {
         ImageIO.write(img,"png",out.resolve(id+".png").toFile());
         System.out.println(id+": "+voxels.size()+" colunas arquitetônicas; "+size+"x"+size);
     }
+    private static void renderReliefOverview(VerdenTerrain t,Path out)throws Exception {
+        // Visão continental em 800 m/pixel: evidencia cadeias, planaltos, vales e costas.
+        int w=(t.width+1)/2,h=(t.height+1)/2;
+        BufferedImage img=new BufferedImage(w,h,BufferedImage.TYPE_INT_RGB);
+        Column c=new Column();
+        for(int py=0;py<h;py++) for(int px=0;px<w;px++) {
+            int mapX=px*2,mapY=py*2;
+            int x=(int)Math.round((mapX+0.5-t.ox)*t.bpp);
+            int z=(int)Math.round((mapY+0.5-t.oy)*t.bpp);
+            t.sample(x,z,c);
+            int rgb;
+            if(c.hasWater()||c.sea) {
+                int depth=Math.max(0,63-c.surface);
+                rgb=depth>35?0x173e61:depth>15?0x245b80:0x397fae;
+            } else if(c.surface<69) rgb=0xc6b17a;
+            else if(c.surface<95) rgb=0x7eaa68;
+            else if(c.surface<125) rgb=0x65945d;
+            else if(c.surface<155) rgb=0x8a9a69;
+            else if(c.surface<190) rgb=0x9a9b91;
+            else if(c.surface<225) rgb=0xb5b8b4;
+            else rgb=0xe1e6e8;
+            double shade=1.0+Math.max(-0.22,Math.min(0.22,(c.surface- t.sample(x-800,z).surface)*0.012));
+            img.setRGB(px,py,shade(rgb,shade));
+        }
+        ImageIO.write(img,"png",out.resolve("verden-relief-overview.png").toFile());
+        System.out.println("verden-relief-overview: "+w+"x"+h+" a 800 m/pixel");
+    }
     private static int shade(int rgb,double factor) {
         int r=(int)Math.max(0,Math.min(255,((rgb>>16)&255)*factor));
         int g=(int)Math.max(0,Math.min(255,((rgb>>8)&255)*factor));
@@ -98,5 +125,6 @@ public final class StructurePreview {
             {"montainezz","260"},{"geerd","220"},{"hyjnottir","220"},{"hejury","220"},{"okse","250"},
             {"verfaeg","220"},{"hjam","220"}};
         for(String[] target:targets)render(t,target[0],Integer.parseInt(target[1]),out);
+        renderReliefOverview(t,out);
     }
 }
