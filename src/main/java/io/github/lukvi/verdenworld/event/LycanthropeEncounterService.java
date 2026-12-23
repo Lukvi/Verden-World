@@ -21,6 +21,7 @@ import net.minecraft.world.Heightmap;
 public final class LycanthropeEncounterService {
     private static final int CHECK_INTERVAL = 1200;
     private static final int REGION_RADIUS = 420;
+    private static final String[] CANONICAL_HUNTING_GROUNDS = {"pantano_palusfor", "campos_malditos"};
     private static final int PLAYER_RADIUS = 160;
     private static final int MAX_NEAR_PLAYER = 2;
     private static final int[][] OFFSETS = {
@@ -40,11 +41,16 @@ public final class LycanthropeEncounterService {
         long time = world.getTimeOfDay() % 24000L;
         if (time < 13000L || time > 23000L) return;
 
-        Location palusfor = VerdenWorldMod.terrain().byId.get("pantano_palusfor");
-        if (palusfor == null || palusfor.pending) return;
+        var huntingGrounds = java.util.Arrays.stream(CANONICAL_HUNTING_GROUNDS)
+                .map(id -> VerdenWorldMod.terrain().byId.get(id))
+                .filter(location -> location != null && !location.pending)
+                .toList();
+        if (huntingGrounds.isEmpty()) return;
         for (ServerPlayerEntity player : world.getPlayers()) {
-            if (distanceSquared(player.getX(), player.getZ(), palusfor.x, palusfor.z)
-                    > (double) REGION_RADIUS * REGION_RADIUS) continue;
+            boolean nearCanonicalGround = huntingGrounds.stream().anyMatch(location ->
+                    distanceSquared(player.getX(), player.getZ(), location.x, location.z)
+                            <= (double) REGION_RADIUS * REGION_RADIUS);
+            if (!nearCanonicalGround) continue;
             if (countNearby(world, player) >= MAX_NEAR_PLAYER) continue;
             if (world.random.nextInt(5) != 0) continue;
             spawnOne(world, player);
@@ -67,8 +73,13 @@ public final class LycanthropeEncounterService {
             if (!world.getChunkManager().isChunkLoaded(x >> 4, z >> 4)) continue;
 
             var column = terrain.sample(x, z);
-            if (!"minecraft:swamp".equals(column.mcBiome)
-                    && !"minecraft:mangrove_swamp".equals(column.mcBiome)) continue;
+            boolean suitableBiome = "minecraft:swamp".equals(column.mcBiome)
+                    || "minecraft:mangrove_swamp".equals(column.mcBiome)
+                    || "minecraft:plains".equals(column.mcBiome)
+                    || "minecraft:forest".equals(column.mcBiome)
+                    || "minecraft:dark_forest".equals(column.mcBiome)
+                    || "minecraft:meadow".equals(column.mcBiome);
+            if (!suitableBiome) continue;
 
             int y = world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z);
             BlockPos feet = new BlockPos(x, y, z);
