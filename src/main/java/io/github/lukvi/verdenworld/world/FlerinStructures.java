@@ -83,7 +83,13 @@ public final class FlerinStructures {
             for (int x = x0; x <= x1; x++) for (int z = z0; z <= z1; z++) {
                 boolean edge = x == cx - r || x == cx + r || z == cz - r || z == cz + r;
                 if (edge) {
-                    for (int dy = 0; dy < 5; dy++) put(out, x, y + dy, z, dy == 0 || dy == 4 ? "minecraft:cut_sandstone" : "minecraft:mud_bricks", minX, minZ, maxX, maxZ);
+                    for (int dy = 0; dy < 5; dy++) {
+                        // A escadaria encontra uma entrada central em cada terraço.
+                        boolean entrance = z == cz + r && Math.abs(x - cx) <= 3 && dy < 4;
+                        if (!entrance) put(out, x, y + dy, z,
+                                dy == 0 || dy == 4 ? "minecraft:cut_sandstone" : "minecraft:mud_bricks",
+                                minX, minZ, maxX, maxZ);
+                    }
                 }
                 // Cada terraço recebe um piso contínuo, sustentando o nível superior.
                 put(out, x, y + 4, z, edge ? "minecraft:cut_sandstone" : "minecraft:smooth_sandstone", minX, minZ, maxX, maxZ);
