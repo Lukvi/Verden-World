@@ -47,6 +47,7 @@ public final class VerdenPanelScreen extends Screen {
     private final String[] marketQuotes;
     private final String[] regionalRequest;
     private final int regionalReputation;
+    private final int discoveredLocations;
     private final RpgCanon rpgCanon = RpgCanon.load();
     private int selectedRpgClass;
     private String selectedRpgSubclass;
@@ -88,6 +89,7 @@ public final class VerdenPanelScreen extends Screen {
         marketQuotes = field(fields, 17, "").isBlank() ? new String[0] : fields[17].split("\\|");
         regionalRequest = field(fields, 18, "").isBlank() ? new String[0] : fields[18].split("~", -1);
         regionalReputation = (int) number(fields, 19, 0L);
+        discoveredLocations = (int) number(fields, 20, 0L);
     }
 
     public int currentTabIndex() { return activeTab.ordinal(); }
@@ -177,8 +179,10 @@ public final class VerdenPanelScreen extends Screen {
                 left + 22, top + 130, 0xFFF0E5CE);
         context.drawTextWithShadow(textRenderer, Text.literal("Você está em " + nearestName + " — " + nearestRegion),
                 left + 22, top + 158, 0xFFF0E5CE);
+        String journeySummary = exploredAreas + " áreas exploradas   ·   " + discoveredLocations
+                + " localidades descobertas   ·   " + knownVillagers + " moradores conhecidos";
         context.drawTextWithShadow(textRenderer,
-                Text.literal(exploredAreas + " áreas descobertas   ·   " + knownVillagers + " moradores conhecidos"),
+                Text.literal(textRenderer.trimToWidth(journeySummary, PANEL_W - 48)),
                 left + 22, top + 176, 0xFFBFB39C);
 
         context.drawTextWithShadow(textRenderer, Text.literal("Agenda local"), left + 22, top + 196, 0xFFFFD98E);
