@@ -12,6 +12,13 @@ public final class MarketVendorCatalogChecks {
                 || !MarketVendorCatalog.isOpenAt(24 * 60 + 360)
                 || MarketVendorCatalog.isOpenAt(-1))
             throw new AssertionError("horário comercial deve respeitar abertura inclusiva, fechamento exclusivo e dias cíclicos");
+        if (!MarketVendorCatalog.shouldUpdateAttention(0)
+                || !MarketVendorCatalog.shouldUpdateAttention(20)
+                || MarketVendorCatalog.shouldUpdateAttention(21)
+                || !MarketVendorCatalog.shouldRefreshStalls(100)
+                || MarketVendorCatalog.shouldRefreshStalls(120)
+                || !MarketVendorCatalog.shouldRefreshStalls(-100))
+            throw new AssertionError("atenção deve atualizar a cada 20 ticks e bancas a cada 100 ticks");
         if (stalls.size() != 9)
             throw new AssertionError("esperadas nove bancas, encontradas " + stalls.size());
         Set<String> tags = new HashSet<>();
