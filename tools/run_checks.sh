@@ -28,6 +28,18 @@ java -cp "$OUT" io.github.lukvi.verdenworld.core.CinematicCameraPathChecks
 java -cp "$OUT" io.github.lukvi.verdenworld.core.MarketVendorCatalogChecks
 java -cp "$OUT" io.github.lukvi.verdenworld.core.DailyRoutineChecks
 java -cp "$OUT" io.github.lukvi.verdenworld.core.RoutineCachePolicyChecks
+# A cama real deve ser considerada mesmo quando o waypoint genérico da agenda é inválido.
+python3 - <<'PY'
+from pathlib import Path
+source = Path("src/main/java/io/github/lukvi/verdenworld/event/ResidentRoutineService.java").read_text(encoding="utf-8")
+tick_start = source.index("private static void tick(ServerWorld world)")
+search_start = source.index("BlockPos safeTarget = findWalkablePosition(world, x, z, 4);", tick_start)
+search_end = source.index("x = safeTarget.getX();", search_start)
+decision = source[search_start:search_end]
+bed_search = decision.index("findNearestBedApproach(world, resident)")
+null_guard = decision.index("if (safeTarget == null) continue;")
+assert bed_search < null_guard, "waypoint genérico ainda impede a busca por uma cama real"
+PY
 java -cp "$OUT" io.github.lukvi.verdenworld.core.WalkableTargetResolverChecks
 java -cp "$OUT" io.github.lukvi.verdenworld.core.GuardAlertPolicyChecks
 java -cp "$OUT" io.github.lukvi.verdenworld.core.PatrolThreatPolicyChecks
