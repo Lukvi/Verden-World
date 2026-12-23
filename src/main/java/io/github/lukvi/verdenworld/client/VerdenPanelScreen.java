@@ -43,6 +43,8 @@ public final class VerdenPanelScreen extends Screen {
     private final String[] localEvents;
     private final long worldDay;
     private final boolean canManageEvents;
+    private final String[] marketQuotes;
+    private final String[] regionalRequest;
     private final RpgCanon rpgCanon = RpgCanon.load();
     private int selectedRpgClass;
     private String selectedRpgSubclass;
@@ -80,6 +82,8 @@ public final class VerdenPanelScreen extends Screen {
         localEvents = field(fields, 14, "").isBlank() ? new String[0] : fields[14].split("\\|");
         worldDay = number(fields, 15, 1L);
         canManageEvents = Boolean.parseBoolean(field(fields, 16, "false"));
+        marketQuotes = field(fields, 17, "").isBlank() ? new String[0] : fields[17].split("\\|");
+        regionalRequest = field(fields, 18, "").isBlank() ? new String[0] : fields[18].split("~", -1);
     }
 
     public int currentTabIndex() { return activeTab.ordinal(); }
@@ -208,6 +212,15 @@ public final class VerdenPanelScreen extends Screen {
         drawAction(context, left + 22, top + 170, 112, 20, "Abrir atlas", mouseX, mouseY);
         context.drawTextWithShadow(textRenderer, Text.literal("Áreas descobertas: " + exploredAreas),
                 left + 150, top + 176, 0xFFD0C5B1);
+        context.drawTextWithShadow(textRenderer, Text.literal("Mercado regional · estoque / preço"),
+                left + 22, top + 199, 0xFFFFD98E);
+        for (int i = 0; i < Math.min(3, marketQuotes.length); i++) {
+            String[] quote = marketQuotes[i].split("~", -1);
+            if (quote.length < 3) continue;
+            String line = quote[0] + "  ·  " + quote[1] + " un.  ·  " + quote[2] + " esmeraldas";
+            context.drawTextWithShadow(textRenderer, Text.literal(textRenderer.trimToWidth(line, PANEL_W - 48)),
+                    left + 22, top + 211 + i * 11, 0xFFD0C5B1);
+        }
     }
 
     private void renderPerson(DrawContext context) {
@@ -246,15 +259,26 @@ public final class VerdenPanelScreen extends Screen {
     }
 
     private void renderRequests(DrawContext context, int mouseX, int mouseY) {
-        heading(context, "Pedidos da comunidade", "Ajude no seu ritmo. Nenhum pedido tem prazo ou penalidade.");
+        heading(context, "Pedidos da comunidade", "Ajude no seu ritmo. Pedidos locais acompanham os acontecimentos.");
         for (int i = 0; i < REQUEST_IDS.length; i++) {
-            int y = top + 108 + i * 39;
+            int y = top + 105 + i * 32;
             boolean complete = (completedRequests & (1 << i)) != 0;
-            context.fill(left + 15, y - 5, left + PANEL_W - 15, y + 31, 0xFF373229);
+            context.fill(left + 15, y - 4, left + PANEL_W - 15, y + 27, 0xFF373229);
             context.drawTextWithShadow(textRenderer, Text.literal(REQUEST_TITLES[i]),
                     left + 23, y, complete ? 0xFF9CB78A : 0xFFFFE4AD);
             context.drawTextWithShadow(textRenderer, Text.literal(REQUEST_DETAILS[i]),
-                    left + 23, y + 13, 0xFFD0C5B1);
+                    left + 23, y + 12, 0xFFD0C5B1);
+            drawAction(context, left + PANEL_W - 105, y + 3, 82, 20,
+                    complete ? "Concluído" : "Entregar", mouseX, mouseY, complete);
+        }
+        if (regionalRequest.length >= 4) {
+            int y = top + 205;
+            boolean complete = Boolean.parseBoolean(regionalRequest[3]);
+            context.fill(left + 15, y - 4, left + PANEL_W - 15, y + 27, 0xFF403729);
+            context.drawTextWithShadow(textRenderer, Text.literal("Necessidade local · " + regionalRequest[1]),
+                    left + 23, y, complete ? 0xFF9CB78A : 0xFFFFD98E);
+            context.drawTextWithShadow(textRenderer, Text.literal(regionalRequest[2]),
+                    left + 23, y + 12, 0xFFD0C5B1);
             drawAction(context, left + PANEL_W - 105, y + 3, 82, 20,
                     complete ? "Concluído" : "Entregar", mouseX, mouseY, complete);
         }
@@ -468,11 +492,19 @@ public final class VerdenPanelScreen extends Screen {
         }
         if (activeTab == Tab.REQUESTS) {
             for (int i = 0; i < REQUEST_IDS.length; i++) {
-                int y = top + 108 + i * 39;
+                int y = top + 105 + i * 32;
                 if ((completedRequests & (1 << i)) == 0
                         && mouseX >= left + PANEL_W - 105 && mouseX <= left + PANEL_W - 23
                         && mouseY >= y + 3 && mouseY <= y + 23) {
                     ClientPlayNetworking.send(new VerdenRequestPayload(REQUEST_IDS[i]));
+                    return true;
+                }
+            }
+            if (regionalRequest.length >= 4 && !Boolean.parseBoolean(regionalRequest[3])) {
+                int y = top + 205;
+                if (mouseX >= left + PANEL_W - 105 && mouseX <= left + PANEL_W - 23
+                        && mouseY >= y + 3 && mouseY <= y + 23) {
+                    ClientPlayNetworking.send(new VerdenRequestPayload(regionalRequest[0]));
                     return true;
                 }
             }
