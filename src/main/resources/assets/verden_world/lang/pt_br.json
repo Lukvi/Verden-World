@@ -15,5 +15,9 @@
   "key.verden_world.ability_4": "Usar habilidade do slot 4",
   "item.verden_world.travel_compass": "Bússola de localidades",
   "item.verden_world.road_sign": "Placa direcional de estrada",
-  "item.verden_world.lycanthropy_antidote": "Antídoto experimental de Franklin"
+  "item.verden_world.lycanthropy_antidote": "Antídoto experimental de Franklin",
+  "item.verden_world.lumina": "Lumina",
+  "item.verden_world.virtuosa": "A Virtuosa",
+  "item.verden_world.pressure_cylinder": "Cilindro de pressão de Dan",
+  "item.verden_world.explosive_dart": "Dardo explosivo de Dan"
 }
