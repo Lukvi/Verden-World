@@ -149,7 +149,9 @@ public final class VerdenDashboardScreen extends Screen {
     private void renderCharacter(DrawContext context, int x, int y, int maxWidth) {
         context.drawTextWithShadow(textRenderer, Text.literal("Sua ficha"), x, y, 0xE7D9B8);
         drawWrapped(context, value("character", "Personagem ainda não criado."), x, y + 24, maxWidth, 0xFFFFFF);
-        drawWrapped(context, "Você começa sem dinheiro, profissão ou propriedade. O restante da sua história será construído em Verden.", x, y + 100, maxWidth, 0xAEB8AE);
+        context.drawTextWithShadow(textRenderer, Text.literal("Saldo: " + value("money", "0") + " moedas"), x, y + 58, 0xD5C49C);
+        context.drawTextWithShadow(textRenderer, Text.literal("Imóveis: " + value("properties", "0")), x, y + 76, 0xD5C49C);
+        drawWrapped(context, "Você começa sem dinheiro, profissão ou propriedade. O saldo e os imóveis serão atualizados quando os sistemas de economia e moradia forem implementados.", x, y + 108, maxWidth, 0xAEB8AE);
     }
 
     private void drawWrapped(DrawContext context, String value, int x, int y, int maxWidth, int color) {
