@@ -1,40 +1,40 @@
-# Introdução jogável — Verden: Uma Segunda Vida
+# Introdução cinematográfica — Verden: Uma Segunda Vida
 
-Status: primeira implementação funcional em desenvolvimento.
+## Fluxo implementado
 
-## Fluxo atual
-
-1. **Cidade moderna:** cena ilustrada em tela cheia, com uma silhueta neutra do jogador e texto narrativo.
-2. **Acidente:** transição escurecida e não gráfica; não há representação de ferimentos.
-3. **Despertar:** o jogador encontra um salão branco e uma representação luminosa simbólica de Lys.
+1. **Cidade moderna:** skyline urbano em camadas, fachadas e janelas iluminadas, rua em perspectiva, pedestres estilizados e silhueta neutra do protagonista.
+2. **Acidente:** veículo se aproxima com faróis e movimento de câmera simulado; a transição usa clarão, sem ferimentos ou violência gráfica.
+3. **Salão branco:** composição de mármore, colunas, arcos, luz volumétrica estilizada, partículas e uma presença luminosa simbólica de Lys.
 4. **Primeira conversa:** quatro perguntas possíveis, com respostas diferentes.
 5. **Apresentação de Verden:** Lys apresenta o mundo e oferece quatro assuntos para o jogador perguntar.
-6. **Despedida:** Lys deseja boas-vindas e o jogador retorna ao mundo.
+6. **Despedida:** Lys convida o jogador a escolher o próprio caminho.
+7. **Identidade livre:** o jogador escolhe um nome de personagem; a aparência acompanha a skin atual do Minecraft.
 
-A personalidade de Lys nesta cena é gentil. O diálogo mistura leveza, humor discreto e seriedade, sem tratar a morte do personagem como piada.
+A personalidade de Lys é gentil. A conversa mistura leveza, humor discreto e seriedade. O diálogo não transforma a morte em piada nem obriga o jogador a aceitar uma missão heroica.
 
 ## Funcionamento técnico
 
-- A cena abre apenas em mundos cujo gerador é o VerdenChunkGenerator.
-- O progresso é individual por UUID e persistido em IntroductionProgressState, no estado persistente do Overworld.
-- O servidor valida cada avanço e cada escolha; o cliente não pode marcar arbitrariamente a introdução como concluída.
-- O jogador pode pular a cena. A opção é explícita e o progresso fica concluído.
-- Sair do servidor no meio da introdução permite retomá-la no estágio salvo.
-- A tela não pausa o servidor, portanto não interrompe a sessão de outros jogadores.
-- A antiga abertura automática da ficha RPG foi removida do evento de entrada. A ficha RPG continua disponível pelo fluxo próprio, mas não é usada como criador de personagem obrigatório.
+- A introdução abre somente em mundos que usam VerdenChunkGenerator.
+- O progresso individual é salvo por UUID no estado persistente do Overworld.
+- O jogador pode retomar a cena ao reconectar; o servidor valida cada avanço e cada escolha.
+- O jogador fica imóvel e invulnerável durante a sequência, sem pausar o servidor ou interromper outros jogadores.
+- Há opção de pular a cena.
+- O nome escolhido é salvo, aplicado ao nome exibido sobre o personagem e usado no cabeçalho do painel /verden.
+- A criação não impõe raça, classe, profissão, origem, biografia ou história.
+- O jogador pode usar sua skin normal do Minecraft para definir a aparência.
 
-## Limites desta primeira etapa
+## Limites honestos desta versão
 
-- A cidade e o salão são cenários 2D estilizados desenhados pela interface; ainda não são ambientes 3D com câmera livre.
-- Ainda não há animações de personagem, áudio, trilha sonora ou sincronização labial.
-- A representação luminosa de Lys é deliberadamente simbólica; não define sua aparência canônica.
-- A introdução termina no spawn normal de Verden. A criação de identidade visual livre (nome/aparência) precisa de uma etapa própria; a ficha RPG atual não deve ser usada como substituta, pois contém escolhas de raça/classe/perícias.
-- A morte, o salão de recepção e a travessia entre mundos são elementos narrativos novos desta adaptação do mod, não fatos estabelecidos pelos livros Prelúdio e Agouro.
+- É uma cutscene 2D estilizada e animada dentro da interface do Minecraft, não uma cena 3D com câmera livre e modelos renderizados no mundo.
+- A cidade, o veículo e o salão são ilustrações procedurais desenhadas por código; não são cenários físicos exploráveis.
+- Ainda não há trilha musical ou efeitos sonoros originais, voz de Lys, sincronização labial, ajuste de velocidade do texto ou editor de skin dentro do mod.
+- O editor de aparência é delegado à skin do perfil Minecraft; o mod não altera a skin da conta.
+- A introdução termina no spawn configurado de Verden, em Flerin. Não cria uma nova origem, propriedade ou emprego.
+- A morte, o salão de recepção e a travessia entre mundos são elementos narrativos desta adaptação do mod, não fatos estabelecidos nos livros Prelúdio e Agouro. A presença luminosa não define a aparência canônica de Lys.
 
-## Próximas etapas
+## Próximos refinamentos possíveis
 
-1. Compilar e validar o fluxo no Minecraft 1.21.1.
-2. Criar a etapa de identidade livre sem profissão, origem ou história obrigatória.
-3. Substituir as cenas ilustradas por cenários 3D/câmera cinematográfica.
-4. Adicionar efeitos sonoros, música original, legendas e opção de velocidade de texto.
-5. Adicionar pré-visualização e personalização de aparência, respeitando o sistema de skins do Minecraft.
+- Cenários 3D com câmera cinematográfica e personagens animados.
+- Pacote de áudio original com música por ato e efeitos ambientais.
+- Configurações de acessibilidade para velocidade de texto, legendas e reduzir flashes.
+- Pré-visualização do avatar e atalho para abrir as opções de skin do Minecraft.
