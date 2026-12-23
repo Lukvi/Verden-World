@@ -48,6 +48,7 @@ import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerWorldEvents;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
+import net.fabricmc.fabric.api.registry.FuelRegistry;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.minecraft.item.Item;
@@ -401,6 +402,9 @@ public class VerdenWorldMod implements ModInitializer {
         Registry.register(Registries.ITEM, id("repair_kit"), REPAIR_KIT);
         Registry.register(Registries.ITEM, id("blank_parchment"), BLANK_PARCHMENT);
         Registry.register(Registries.ITEM, id("lamp_oil"), LAMP_OIL);
+        // Recursos de iluminação e forja também alimentam fornalhas.
+        FuelRegistry.INSTANCE.add(LAMP_OIL, 400);
+        FuelRegistry.INSTANCE.add(CHARCOAL_POUCH, 1600);
         Registry.register(Registries.ITEM, id("herb_tea"), HERB_TEA);
         Registry.register(Registries.ITEM, id("fish_chowder"), FISH_CHOWDER);
         Registry.register(Registries.ITEM, id("berry_porridge"), BERRY_PORRIDGE);
