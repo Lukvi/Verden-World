@@ -41,7 +41,7 @@ public final class StructurePreviewDiagnostics {
             if (location == null) continue;
             Map<Long, Cell> cells = capture(terrain, location, preview);
             Path image = output.resolve("cidade-" + preview.id + ".svg");
-            Stats stats = writePreview(image, preview, location, cells);
+            Stats stats = writePreview(terrain, image, preview, location, cells);
             index.append("## ").append(preview.name).append("\n\n")
                     .append("- Células ocupadas: ").append(stats.occupied).append(".\n")
                     .append("- Construções/elementos: ").append(stats.buildings).append(" células.\n")
@@ -80,7 +80,7 @@ public final class StructurePreviewDiagnostics {
 
     private record Stats(int occupied, int buildings, int roads, int parks, int roadComponents, String quadrants) { }
 
-    private static Stats writePreview(Path file, Preview preview, Location location, Map<Long, Cell> cells) throws Exception {
+    private static Stats writePreview(VerdenTerrain terrain, Path file, Preview preview, Location location, Map<Long, Cell> cells) throws Exception {
         final int scale = 2;
         int width = preview.radiusX * 2 / scale + 1, height = preview.radiusZ * 2 / scale + 1;
         StringBuilder svg = new StringBuilder(Math.max(32_000, cells.size() * 90));
@@ -147,6 +147,22 @@ public final class StructurePreviewDiagnostics {
                 || id.contains("poppy") || id.contains("grass") || id.contains("fern")
                 || id.contains("lantern") || id.contains("oak_stairs") || id.contains("oak_fence")
                 || id.contains("azalea") || id.contains("leaves");
+    }
+
+    private static String terrainColor(Column c) {
+        if (c.sea) return "#315c79";
+        if (c.hasWater() || c.river || c.lake) return "#4b91ad";
+        return switch (c.biomeClass) {
+            case VerdenTerrain.DESERT -> "#c9b06f";
+            case VerdenTerrain.BADLANDS -> "#a96d4d";
+            case VerdenTerrain.SNOW_PLAINS, VerdenTerrain.SNOW_TAIGA, VerdenTerrain.ICE_SPIKES -> "#cbd8d8";
+            case VerdenTerrain.MOUNTAIN -> c.surface > 170 ? "#aeb4b5" : "#777e72";
+            case VerdenTerrain.SWAMP, VerdenTerrain.MANGROVE -> "#526c50";
+            case VerdenTerrain.FOREST_BROTTUS, VerdenTerrain.FOREST_MORKE, VerdenTerrain.FOREST_GRON,
+                    VerdenTerrain.FOREST_KARTOFFEL, VerdenTerrain.FOREST_VERLAAF, VerdenTerrain.JUNGLE -> "#47734f";
+            case VerdenTerrain.TAIGA -> "#587d69";
+            default -> "#8b9b68";
+        };
     }
 
     private static String buildingColor(String id) {
