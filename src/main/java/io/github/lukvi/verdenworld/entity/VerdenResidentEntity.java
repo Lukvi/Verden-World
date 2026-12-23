@@ -147,8 +147,10 @@ public final class VerdenResidentEntity extends VillagerEntity {
      * conhecimento: apenas comunica a atividade atual por animação/atenção.
      */
     public void performRoutineActivity(DailyRoutine.Activity activity) {
-        if (getWorld().isClient || activity == null || !isAlive()
-                || age % 100 != 0 || random.nextInt(3) != 0) return;
+        // O serviço de rotinas já chama este método em intervalos de 100 ticks.
+        // Não sincronizar com age % 100: entidades criadas em fases diferentes
+        // poderiam nunca coincidir com o relógio global e perder todas as ações.
+        if (getWorld().isClient || activity == null || !isAlive() || random.nextInt(3) != 0) return;
 
         if (activity == DailyRoutine.Activity.WORK) {
             // Gesto simples de trabalho: não inventa profissão nem ferramenta.
