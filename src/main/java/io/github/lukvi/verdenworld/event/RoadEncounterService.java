@@ -105,7 +105,7 @@ public final class RoadEncounterService {
             BlockPos head = feet.up();
             BlockPos floor = feet.down();
             if (!world.getBlockState(feet).isAir() || !world.getBlockState(head).isAir()) continue;
-            if (!isSafeGround(world, floor)) continue;
+            if (!ResidentPopulationService.isSafeResidentGround(world, floor)) continue;
             if (!world.getFluidState(feet).isEmpty() || !world.getFluidState(head).isEmpty()) continue;
 
             VerdenResidentEntity traveler = VerdenWorldMod.RESIDENT.create(world);
@@ -122,14 +122,6 @@ public final class RoadEncounterService {
             }
             return;
         }
-    }
-
-    private static boolean isSafeGround(ServerWorld world, BlockPos pos) {
-        var state = world.getBlockState(pos);
-        return state.isSolidBlock(world, pos) && !state.isOf(Blocks.CACTUS)
-                && !state.isOf(Blocks.MAGMA_BLOCK) && !state.isOf(Blocks.CAMPFIRE)
-                && !state.isOf(Blocks.SOUL_CAMPFIRE) && !state.isOf(Blocks.FIRE)
-                && !state.isOf(Blocks.SOUL_FIRE) && !state.isOf(Blocks.WITHER_ROSE);
     }
 
     /**
@@ -154,7 +146,7 @@ public final class RoadEncounterService {
             if (!world.getBlockState(pos).isAir() || !world.getFluidState(pos).isEmpty()) return false;
         }
         for (BlockPos pos : floorPositions) {
-            if (!isSafeGround(world, pos)) return false;
+            if (!ResidentPopulationService.isSafeResidentGround(world, pos)) return false;
         }
 
         // Três paletas simples e duas orientações dão variedade sem ampliar
