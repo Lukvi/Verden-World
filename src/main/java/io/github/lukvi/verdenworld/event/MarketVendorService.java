@@ -1,7 +1,6 @@
 package io.github.lukvi.verdenworld.event;
 
 import io.github.lukvi.verdenworld.VerdenWorldMod;
-import io.github.lukvi.verdenworld.core.DailyRoutine;
 import io.github.lukvi.verdenworld.core.Location;
 import io.github.lukvi.verdenworld.core.MarketVendorCatalog;
 import io.github.lukvi.verdenworld.entity.ResidentProfile;
@@ -53,7 +52,7 @@ public final class MarketVendorService {
         if (world.getRegistryKey() != World.OVERWORLD || world.getTime() % 100L != 0L
                 || !(world.getChunkManager().getChunkGenerator() instanceof VerdenChunkGenerator)) return;
         int minuteOfDay = (int) (Math.floorMod(world.getTimeOfDay(), 24000L)
-                * DailyRoutine.MINUTES_PER_DAY / 24000L);
+                * MarketVendorCatalog.MINUTES_PER_DAY / 24000L);
         boolean marketOpen = MarketVendorCatalog.isOpenAt(minuteOfDay);
 
         for (MarketVendorCatalog.Stall stall : MarketVendorCatalog.stalls()) {
