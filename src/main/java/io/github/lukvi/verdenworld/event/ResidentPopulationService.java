@@ -19,7 +19,7 @@ import java.util.List;
 
 /**
  * Mantém milhares de perfis virtuais e materializa apenas moradores próximos.
- * Flerin permanece sob responsabilidade do trabalho paralelo de sua localidade.
+ * Todas as localidades habitadas, inclusive Flerin, participam da ativação.
  */
 public final class ResidentPopulationService {
     private static final double RESIDENT_RADIUS = 88.0;

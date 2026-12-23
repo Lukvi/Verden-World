@@ -1,6 +1,8 @@
 package io.github.lukvi.verdenworld.event;
 
 import io.github.lukvi.verdenworld.entity.ResidentProfile;
+import io.github.lukvi.verdenworld.entity.ResidentHouseholdCatalog;
+import io.github.lukvi.verdenworld.core.HouseholdActivityCatalog;
 import io.github.lukvi.verdenworld.entity.VerdenResidentEntity;
 import io.github.lukvi.verdenworld.player.PlayerProgressState;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -19,5 +21,11 @@ public final class ResidentConversationService {
         long day = Math.floorDiv(player.getServerWorld().getTimeOfDay(), 24000L);
         String topic = ResidentAmbientDialogue.forDay(profile.id(), player, day);
         player.sendMessage(Text.literal(profile.displayName() + ": " + topic), false);
+        ResidentHouseholdCatalog.Household home = ResidentHouseholdCatalog.forResident(profile.id());
+        if (home != null) {
+            player.sendMessage(Text.literal(profile.displayName() + ": " + home.summaryFor(profile.id())), false);
+            var chore = HouseholdActivityCatalog.forResident(profile.occupation(), day, 0);
+            if (chore != null) player.sendMessage(Text.literal(profile.displayName() + ": Em casa, hoje vou " + chore.action().toLowerCase(java.util.Locale.ROOT) + "."), false);
+        }
     }
 }
