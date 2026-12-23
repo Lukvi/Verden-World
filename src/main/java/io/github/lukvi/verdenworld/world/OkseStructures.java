@@ -33,10 +33,12 @@ public final class OkseStructures {
 
     private static void streets(VerdenTerrain t, int cx, int cz, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
         // Duas ruas costeiras sinuosas e becos curtos substituem a grade ortogonal.
-        curvedStreet(t,cx-158,cz-24,cx+158,cz-24,true,13,minX,minZ,maxX,maxZ,out);
-        curvedStreet(t,cx-18,cz-158,cx-18,cz+158,false,11,minX,minZ,maxX,maxZ,out);
-        curvedStreet(t,cx-18,cz-24,cx-112,cz+112,true,8,minX,minZ,maxX,maxZ,out);
-        curvedStreet(t,cx-18,cz-24,cx+118,cz+104,true,9,minX,minZ,maxX,maxZ,out);
+        curvedStreet(t,cx-158,cz-24,cx+158,cz-24,true,22,minX,minZ,maxX,maxZ,out);
+        // A malha acompanha os agrupamentos residenciais e converge para o largo,
+        // sem o antigo cruzamento em quatro braços que cortava a vila ao meio.
+        curvedStreet(t,cx-158,cz+74,cx-18,cz-24,false,18,minX,minZ,maxX,maxZ,out);
+        curvedStreet(t,cx-18,cz-24,cx+118,cz+104,true,17,minX,minZ,maxX,maxZ,out);
+        curvedStreet(t,cx+54,cz-24,cx+142,cz+82,false,12,minX,minZ,maxX,maxZ,out);
     }
 
     private static void curvedStreet(VerdenTerrain t,int x0,int z0,int x1,int z1,boolean horizontal,
