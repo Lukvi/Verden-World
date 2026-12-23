@@ -9,6 +9,8 @@ import io.github.lukvi.verdenworld.player.PlayerProgressState;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.mob.Hostile;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.block.BlockState;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.HitResult;
@@ -214,8 +216,13 @@ public final class AbilityService {
         Box search = player.getBoundingBox().stretch(look.multiply(range)).expand(1.4);
         return player.getWorld().getOtherEntities(player, search,
                         entity -> entity instanceof LivingEntity living && living.isAlive() && !living.isSpectator()
-                                && io.github.lukvi.verdenworld.core.AbilityEffectPolicy
-                                        .canSelectTarget(player.isTeammate(living), alliesOnly)
+                                && (alliesOnly
+                                        ? io.github.lukvi.verdenworld.core.AbilityEffectPolicy
+                                                .canSelectTarget(player.isTeammate(living), true)
+                                        : io.github.lukvi.verdenworld.core.AbilityEffectPolicy
+                                                .canSelectCombatTarget(living instanceof Hostile,
+                                                        living instanceof PlayerEntity,
+                                                        player.isTeammate(living)))
 )
                 .stream().map(entity -> (LivingEntity) entity)
                 .filter(entity -> {
