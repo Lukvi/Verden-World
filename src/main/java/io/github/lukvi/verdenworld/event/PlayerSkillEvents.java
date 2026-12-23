@@ -3,10 +3,8 @@ package io.github.lukvi.verdenworld.event;
 import io.github.lukvi.verdenworld.core.PlayerProgress;
 import io.github.lukvi.verdenworld.core.SkillProgress;
 import io.github.lukvi.verdenworld.player.PlayerProgressState;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.CropBlock;
 import net.minecraft.block.FlowerBlock;
@@ -18,25 +16,18 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Formatting;
-import net.minecraft.world.World;
-import net.minecraft.util.math.Vec3d;
 
-import java.util.HashMap;
-import java.util.Map;
-import java.util.UUID;
 
 /** Concede experiência discreta por atividades cotidianas realizadas pelo jogador. */
 public final class PlayerSkillEvents {
-    private static final Map<UUID, Vec3d> LAST_POSITIONS = new HashMap<>();
-
     private PlayerSkillEvents() { }
 
     public static void register() {
         PlayerBlockBreakEvents.AFTER.register((world, player, pos, state, blockEntity) -> {
-            if (!(world instanceof ServerWorld serverWorld) || player.isCreative() || player.isSpectator()) return;
+            if (!(world instanceof ServerWorld serverWorld) || !(player instanceof ServerPlayerEntity serverPlayer)
+                    || player.isCreative() || player.isSpectator()) return;
             PlayerProgress.Skill skill = skillFor(state);
-            if (skill != null) award(serverWorld, player instanceof ServerPlayerEntity p ? p : null,
-                    skill, experienceFor(skill));
+            if (skill != null) award(serverWorld, serverPlayer, skill, experienceFor(skill));
         });
 
         UseEntityCallback.EVENT.register((player, world, hand, entity, hitResult) -> {
@@ -61,29 +52,7 @@ public final class PlayerSkillEvents {
             return ActionResult.PASS;
         });
 
-        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) ->
-                LAST_POSITIONS.remove(handler.player.getUuid()));
 
-        ServerTickEvents.END_WORLD_TICK.register(world -> {
-            if (!world.getRegistryKey().equals(World.OVERWORLD)) return;
-            PlayerProgressState saved = PlayerProgressState.get(world);
-            for (ServerPlayerEntity player : world.getPlayers()) {
-                if (player.isCreative() || player.isSpectator() || !player.isAlive()) continue;
-
-                Vec3d current = player.getPos();
-                Vec3d previous = LAST_POSITIONS.put(player.getUuid(), current);
-                // Teleportes e comandos de viagem não contam como exploração a pé.
-                if (previous != null && current.squaredDistanceTo(previous) > 128.0 * 128.0) {
-                    // Marca o destino como conhecido sem conceder XP, evitando recompensa no tick seguinte.
-                    saved.discoverArea(player.getUuid(), player.getBlockX(), player.getBlockZ());
-                    continue;
-                }
-
-                if (saved.discoverArea(player.getUuid(), player.getBlockX(), player.getBlockZ())) {
-                    award(world, player, PlayerProgress.Skill.EXPLORATION, 5);
-                }
-            }
-        });
     }
 
     public static void award(ServerWorld world, ServerPlayerEntity player,
