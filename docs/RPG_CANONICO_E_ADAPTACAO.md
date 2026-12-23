@@ -55,14 +55,16 @@ Qualquer custo universal de mana, árvore de talentos adicional, progressão de 
 
 ## Interface já integrada
 
-A aba **RPG** do painel central abre o códice de classes: percorre as 17 classes, mostra CAC, resumo, subclasses, armas/proteção e as habilidades descritas no Tomo. A consulta é somente leitura; não atribui classe nem libera poderes automaticamente.
+A aba **RPG** do painel central abre o códice de classes: percorre as 17 classes, mostra CAC, resumo, subclasses, armas/proteção e as habilidades descritas no Tomo. A tela **Ficha de personagem**, aberta pela aba Pessoa, permite selecionar raça, classe, subclasse e até três perícias profissionais; o servidor valida as escolhas contra o catálogo canônico e persiste a ficha. A aba Pessoa também apresenta a ficha salva, as perícias e o HP-base de nível 1 quando o CVR está definido. A fórmula não é aplicada a raças sem CVR canônico, como Nørder.
 
-## Próxima implementação
+A criação/edição da ficha e a consulta do códice são fluxos distintos: consultar o Tomo não concede habilidades, não define uma classe automaticamente e não altera os limites originais.
 
-1. Criar a ficha do jogador no painel central, com raça, classe, subclasse e até três perícias.
-2. Calcular vida a partir de CVR, CAC, nível e equipamento quando todos os dados necessários existirem.
-3. Implementar combate com dados e defesa/condições, sem substituir o sistema por dano genérico de Minecraft.
-4. Implementar habilidades mágicas e marciais a partir das descrições exatas do Tomo e do grimório, preservando usos por dia, duração, alcance e dados.
+## Próximas implementações
+
+1. Integrar atributos, nível e equipamento à vida efetiva do personagem, preservando a exceção de raças sem CVR definido.
+2. Implementar combate com dados e defesa/condições, sem substituir o sistema por dano genérico de Minecraft.
+3. Implementar habilidades mágicas e marciais a partir das descrições exatas do Tomo e do grimório, preservando usos por dia, duração, alcance e dados.
+4. Integrar missões, recompensas e progressão às atividades do mundo, sem impor uma campanha linear.
 5. Adaptar manifestações dos livros como conteúdo de personagens/itens específicos, sem transformar exceções narrativas em poderes universais.
 
 ## Cuidado com adaptações de outros protótipos
