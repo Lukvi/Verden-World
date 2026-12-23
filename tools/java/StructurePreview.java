@@ -54,6 +54,9 @@ public final class StructurePreview {
         HyjnottirStructures.render(t,minX,minZ,maxX,maxZ,sink);
         HjamStructures.render(t,minX,minZ,maxX,maxZ,sink);
         HejuryStructures.render(t,minX,minZ,maxX,maxZ,sink);
+        NorthernLandmarksStructures.render(t,minX,minZ,maxX,maxZ,sink);
+        IntersectionStructures.render(t,minX,minZ,maxX,maxZ,sink);
+        RoadNetworkStructures.render(t,minX,minZ,maxX,maxZ,sink);
     }
     private static long voxelKey(int x,int y,int z) {
         return (((long)x & 0x3ffffffL) << 38) | (((long)y & 0xfffL) << 26) | ((long)z & 0x3ffffffL);
@@ -198,9 +201,9 @@ public final class StructurePreview {
     public static void main(String[] args)throws Exception{
         VerdenTerrain t=VerdenTerrain.loadFromDir(Path.of(args[0]));
         Path out=Path.of(args[1]);Files.createDirectories(out);
-        String[][] targets={{"nagdaar","340"},{"porto_jord","250"},{"flerin","420"},{"veroogh","420"},
-            {"montainezz","260"},{"geerd","220"},{"hyjnottir","220"},{"hejury","220"},{"okse","250"},
-            {"verfaeg","220"},{"hjam","220"}};
+        String[][] targets={{"nagdaar","340"},{"porto_jord","320"},{"flerin","420"},{"veroogh","420"},
+            {"montainezz","300"},{"geerd","220"},{"hyjnottir","220"},{"hejury","220"},{"okse","250"},
+            {"verfaeg","220"},{"hjam","220"},{"intersecao_rios","260"},{"muzaloth","180"},{"templo_casthiel","180"}};
         for(String[] target:targets)render(t,target[0],Integer.parseInt(target[1]),out);
         renderReliefOverview(t,out);
     }
