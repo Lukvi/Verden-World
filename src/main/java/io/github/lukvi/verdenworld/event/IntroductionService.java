@@ -30,8 +30,13 @@ public final class IntroductionService {
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> server.execute(() -> {
             ServerPlayerEntity player = handler.player;
             if (!(player.getServerWorld().getChunkManager().getChunkGenerator() instanceof VerdenChunkGenerator)) return;
-            IntroductionProgressState.Progress progress =
-                    IntroductionProgressState.get(player.getServerWorld()).get(player.getUuid());
+            IntroductionProgressState savedState = IntroductionProgressState.get(player.getServerWorld());
+            String savedName = savedState.characterName(player.getUuid());
+            if (!savedName.isBlank()) {
+                player.setCustomName(Text.literal(savedName));
+                player.setCustomNameVisible(true);
+            }
+            IntroductionProgressState.Progress progress = savedState.get(player.getUuid());
             if (progress.stage() < 99) {
                 ServerPlayNetworking.send(player,
                         new VerdenIntroductionPayload(progress.stage(), progress.choice()));
@@ -52,6 +57,8 @@ public final class IntroductionService {
         IntroductionProgressState state = IntroductionProgressState.get(player.getServerWorld());
         if (state.get(player.getUuid()).stage() != 7) return;
         state.setCharacterName(player.getUuid(), name);
+        player.setCustomName(Text.literal(name));
+        player.setCustomNameVisible(true);
         state.set(player.getUuid(), 99, -1);
         player.setInvulnerable(player.isCreative() || player.isSpectator());
         ServerPlayNetworking.send(player, new VerdenIntroductionPayload(99, -1));
