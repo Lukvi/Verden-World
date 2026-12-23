@@ -166,5 +166,5 @@ Este registro contabiliza entregas funcionais, recursos, integrações e verific
 130. Moradores também podem usar cadeiras do Handcrafted por meio da interface `SittableBlock` e da entidade `Seat` do próprio mod.
 131. Assentos Handcrafted verificam ocupação, espaço livre, chunks carregados e limpam a entidade corretamente se a montagem falhar.
 
-132. A abertura urbana da introdução volta a renderizar sua composição animada antes do diálogo; as etapas do salão preservam o mundo 3D.
+132. A introdução mantém rua e salão como cenários 3D no mundo Minecraft; a tela de diálogo não redesenha cenários 2D por cima deles.
 133. Rotinas que deixam descanso, permanência doméstica ou convivência desmontam tanto de assentos Another Furniture quanto Handcrafted; testes de regressão protegem as duas integrações.
