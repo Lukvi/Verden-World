@@ -81,6 +81,7 @@ Os nomes e combinações de ingredientes vêm do catálogo do VerdenSite. Os val
 - Estação culinária própria (fogão, panela, forno ou fogueira com receitas compostas).
 - Profissões, níveis de profissão, chance de sucesso e progressão de receitas conforme o sistema do site.
 - Modelos e texturas autorais dos itens.
+- Conferência da lista de peixes e dos seus habitats contra a fonte de pescaria completa; não atribuir espécies a rios, lagos ou mares por suposição.
 
 
 ## Primeira coleta no mundo
@@ -91,3 +92,8 @@ Os nomes e combinações de ingredientes vêm do catálogo do VerdenSite. Os val
 - Colheitas cultivadas maduras continuam concedendo experiência de Agricultura, sem confundir plantio com coleta silvestre.
 
 Estes são pontos de partida de gameplay. A distribuição definitiva deverá respeitar biomas, regiões e a flora descrita nos livros e no guia de Verden, em vez de espalhar os mesmos ingredientes uniformemente pelo mapa.
+
+
+## Revisão de fidelidade — coleta
+
+Foi removida a geração automática de Erva Comum, Cogumelo Comum e Planta Fermentável a partir de flores, gramíneas, cogumelos vanilla e arbustos de frutas do Minecraft. Essa associação não estava comprovada por fonte de Verden. A experiência de Coleta permanece como uma métrica provisória de atividade, mas os itens canônicos aguardam fontes botânicas e geográficas confirmadas.
