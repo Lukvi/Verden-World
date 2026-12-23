@@ -135,7 +135,7 @@ public final class RoadNetworkStructures {
                 put(out, cx - 2, base + 1, cz, "minecraft:spruce_stairs[facing=east]", minX, minZ, maxX, maxZ);
                 put(out, cx + 2, base + 1, cz, "minecraft:spruce_stairs[facing=west]", minX, minZ, maxX, maxZ);
                 put(out, cx, base + 1, cz + 2, "minecraft:barrel", minX, minZ, maxX, maxZ);
-                put(out, cx, base + 4, cz, "minecraft:lantern", minX, minZ, maxX, maxZ);
+                put(out, cx, base + 4, cz, "minecraft:lantern[hanging=true]", minX, minZ, maxX, maxZ);
                 put(out, cx, base + 1, cz - 4, "minecraft:oak_sign[rotation=8]", minX, minZ, maxX, maxZ);
             }
         }
