@@ -1,6 +1,7 @@
 package io.github.lukvi.verdenworld.event;
 
 import io.github.lukvi.verdenworld.core.DailyRoutine;
+import io.github.lukvi.verdenworld.core.GuardAlertPolicy;
 import io.github.lukvi.verdenworld.core.Location;
 import io.github.lukvi.verdenworld.core.VerdenCalendar;
 import io.github.lukvi.verdenworld.core.WorkshopProductionPolicy;
@@ -14,6 +15,12 @@ import io.github.lukvi.verdenworld.VerdenWorldMod;
 import io.github.lukvi.verdenworld.event.ResidentWorkshopService;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.entity.mob.HostileEntity;
+import net.minecraft.particle.ParticleTypes;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvents;
+import net.minecraft.text.Text;
+import java.util.WeakHashMap;
 import net.minecraft.block.Blocks;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.util.math.Box;
@@ -67,6 +74,8 @@ public final class ResidentRoutineService {
     private static final Map<UUID, CachedApproach> BED_APPROACH_CACHE = new LinkedHashMap<>(64, 0.75F, true);
     private static final Map<UUID, CachedApproach> WORK_APPROACH_CACHE = new LinkedHashMap<>(64, 0.75F, true);
     private static final Map<UUID, CachedApproach> HOME_DISCOVERY_CACHE = new LinkedHashMap<>(64, 0.75F, true);
+    /** Recarga global por mundo para impedir que vários guardas disparem o mesmo aviso. */
+    private static final Map<ServerWorld, Long> NAGDAAR_ALERT_COOLDOWNS = new WeakHashMap<>();
 
     private ResidentRoutineService() { }
 
@@ -355,6 +364,32 @@ public final class ResidentRoutineService {
         for (VerdenResidentEntity guard : world.getEntitiesByType(VerdenWorldMod.RESIDENT, area,
                 candidate -> candidate.isAlive()
                         && "nagdaar_patrol".equals(candidate.getProfileId()))) {
+            // A patrulha interrompe o percurso quando identifica uma ameaça
+            // próxima. O aviso é local e temporariamente limitado por mundo.
+            HostileEntity threat = world.getEntitiesByClass(HostileEntity.class,
+                    guard.getBoundingBox().expand(18.0),
+                    hostile -> hostile.isAlive() && !hostile.isRemoved())
+                    .stream().min(java.util.Comparator.comparingDouble(guard::squaredDistanceTo))
+                    .orElse(null);
+            if (threat != null) {
+                guard.getNavigation().stop();
+                guard.getLookControl().lookAt(threat, 30.0F, 30.0F);
+                long now = world.getTime();
+                long lastAlert = NAGDAAR_ALERT_COOLDOWNS.getOrDefault(world, Long.MIN_VALUE);
+                if (GuardAlertPolicy.shouldAlert(now, lastAlert, 1200L)) {
+                    NAGDAAR_ALERT_COOLDOWNS.put(world, now);
+                    world.playSound(null, guard.getBlockPos(), SoundEvents.BLOCK_BELL_USE,
+                            SoundCategory.NEUTRAL, 0.8F, 1.0F);
+                    world.spawnParticles(ParticleTypes.ANGRY_VILLAGER, guard.getX(),
+                            guard.getY() + 2.1, guard.getZ(), 3, 0.25, 0.15, 0.25, 0.01);
+                    for (var player : world.getPlayers()) {
+                        if (!player.isSpectator() && player.squaredDistanceTo(guard) <= 36.0 * 36.0) {
+                            player.sendMessage(Text.translatable("message.verden_world.guard_alert"), true);
+                        }
+                    }
+                }
+                continue;
+            }
             int waypoint = world.isThundering() || world.isRaining() ? 0
                     : Math.floorMod((int) (world.getTime() / 600L)
                             + Math.floorMod(guard.getUuid().hashCode(), route.length), route.length);
