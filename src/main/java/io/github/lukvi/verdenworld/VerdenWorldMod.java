@@ -121,6 +121,12 @@ public class VerdenWorldMod implements ModInitializer {
     public static final Item MILITARY_RATION = new Item(new Item.Settings().food(
             new net.minecraft.component.type.FoodComponent.Builder().nutrition(6)
                     .saturationModifier(0.6f).build()).maxCount(16));
+    /** Lamparina inspirada na cena em que Dan ilumina a oficina secreta com pó de fada. */
+    public static final Block FAIRY_LAMP = new Block(Block.Settings.copy(Blocks.LANTERN).luminance(state -> 15).strength(1.0F));
+    /** Cristal luminoso inspirado nos veios de âmbar que iluminam a mina dos anões. */
+    public static final Block AMBER_CRYSTAL = new Block(Block.Settings.copy(Blocks.OCHRE_FROGLIGHT).luminance(state -> 12).strength(1.5F));
+    public static final Item FAIRY_LAMP_ITEM = new BlockItem(FAIRY_LAMP, new Item.Settings());
+    public static final Item AMBER_CRYSTAL_ITEM = new BlockItem(AMBER_CRYSTAL, new Item.Settings());
     public static final Block NOTICE_BOARD = new VerdenNoticeBoardBlock(Block.Settings.copy(Blocks.SPRUCE_PLANKS).strength(2.0f));
     public static final Item NOTICE_BOARD_ITEM = new BlockItem(NOTICE_BOARD, new Item.Settings());
     public static final ItemGroup VERDEN_GROUP = FabricItemGroup.builder()
@@ -149,6 +155,8 @@ public class VerdenWorldMod implements ModInitializer {
                 entries.add(BINKY_SUMMON);
                 entries.add(VITALITY_DRAINING_CROWN);
                 entries.add(NOTICE_BOARD_ITEM);
+                entries.add(FAIRY_LAMP_ITEM);
+                entries.add(AMBER_CRYSTAL_ITEM);
             }).build();
     public static final EntityType<VerdenCargoCartEntity> CARGO_CART_ENTITY = EntityType.Builder
             .create(VerdenCargoCartEntity::new, SpawnGroup.MISC)
@@ -207,6 +215,10 @@ public class VerdenWorldMod implements ModInitializer {
         Registry.register(Registries.ITEM, id("binky_summon"), BINKY_SUMMON);
         Registry.register(Registries.ITEM, id("vitality_draining_crown"), VITALITY_DRAINING_CROWN);
         Registry.register(Registries.BLOCK, id("notice_board"), NOTICE_BOARD);
+        Registry.register(Registries.BLOCK, id("fairy_lamp"), FAIRY_LAMP);
+        Registry.register(Registries.ITEM, id("fairy_lamp"), FAIRY_LAMP_ITEM);
+        Registry.register(Registries.BLOCK, id("amber_crystal"), AMBER_CRYSTAL);
+        Registry.register(Registries.ITEM, id("amber_crystal"), AMBER_CRYSTAL_ITEM);
         Registry.register(Registries.ITEM, id("notice_board"), NOTICE_BOARD_ITEM);
         Registry.register(Registries.ENTITY_TYPE, id("cargo_cart"), CARGO_CART_ENTITY);
         Registry.register(Registries.ENTITY_TYPE, id("resident"), RESIDENT);
