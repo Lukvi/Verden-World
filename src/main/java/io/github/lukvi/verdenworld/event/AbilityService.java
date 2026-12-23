@@ -166,7 +166,6 @@ public final class AbilityService {
                 float damage = rollCanonicalDamage(ability, player);
                 if (damage <= 0.0F) return false;
                 if (!target.damage(player.getDamageSources().magic(), damage)) return false;
-                target.setOnFireFor(4);
                 world.spawnParticles(ParticleTypes.FLAME, target.getX(), target.getBodyY(0.5),
                         target.getZ(), 28, 0.45, 0.4, 0.45, 0.06);
                 world.spawnParticles(ParticleTypes.LAVA, target.getX(), target.getBodyY(0.5),
