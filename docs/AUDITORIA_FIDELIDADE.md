@@ -72,6 +72,12 @@ Amália, Tomás e Ivo são perfis originais criados para dar vida à primeira vi
 
 **Vínculos sociais:** a interação direta com um morador agora é registrada no estado persistente do jogador. O primeiro contato cria o vínculo e interações em dias diferentes aumentam a afinidade; repetir a conversa no mesmo dia não concede progresso adicional. Isso corrige a ligação que faltava entre o diálogo e o sistema de relações já existente. Uma interação válida por morador e por dia também concede 1 XP de Socialização. Os níveis de afinidade, o XP e o ritmo de progressão são mecânicas de gameplay, não relações canônicas dos livros.
 
+### 8. Marcos de afinidade nas conversas
+
+**Adaptação de gameplay:** os perfis originais de Amália, Tomás e Ivo agora têm falas próprias quando a afinidade com o jogador alcança os marcos 5 e 10. As falas são exibidas no momento em que o marco é atingido, não em toda conversa posterior. Habitantes genéricos recebem uma resposta neutra. A progressão continua limitada a uma interação por morador por dia.
+
+**Limite de fidelidade:** nomes, personalidades, falas e marcos são conteúdo original do mod. Não são diálogos, relações ou acontecimentos atribuídos aos personagens dos livros. Os valores 5 e 10 são parâmetros de gameplay, não medidas canônicas de amizade.
+
 ### 7. Conversas contextuais — clima e período do dia
 
 **Adaptação de gameplay:** as conversas com habitantes agora podem incluir uma observação curta sobre o ambiente imediato. Tempestades e chuva recebem comentários próprios; em tempo seco, o diálogo pode variar entre manhã e noite. A observação é complementar à saudação, aos vínculos sociais, aos ferimentos e aos rumores regionais.
