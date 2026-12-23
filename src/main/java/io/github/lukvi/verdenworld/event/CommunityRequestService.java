@@ -51,7 +51,7 @@ public final class CommunityRequestService {
             String regionKey = region.toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9]+", "_")
                     .replaceAll("^_+|_+$", "");
             String id = "regional_" + regionKey + "_" + event.id();
-            return switch (event.category()) {
+            Request request = switch (event.category()) {
                 case TRADE -> new Request(id, "Preparar carga para os mercadores",
                         "Os comerciantes precisam de madeira para organizar as cargas.", Items.OAK_LOG, 10, 8,
                         PlayerProgress.Skill.WOODCUTTING, 35);
@@ -69,6 +69,7 @@ public final class CommunityRequestService {
                         PlayerProgress.Skill.EXPLORATION, 30);
                 default -> null;
             };
+            if (request != null) return request;
         }
         return null;
     }
