@@ -45,7 +45,7 @@ public final class GeerdStructures {
                 int dx=x-cx,dz=z-cz;
                 if(dx*dx/2+dz*dz<900) {
                     Column col=t.sample(x,z);
-                    if(!col.sea&&!col.hasWater()) put(out,x,col.surface+1,""+z,"minecraft:stone_bricks",minX,minZ,maxX,maxZ);
+                    if(!col.sea&&!col.hasWater()) put(out,x,col.surface+1,z,"minecraft:stone_bricks",minX,minZ,maxX,maxZ);
                 }
             }
         // bancos de madeira e um pequeno marco de pedra, sem monumentalidade.
