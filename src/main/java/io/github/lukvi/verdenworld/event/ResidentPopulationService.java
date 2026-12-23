@@ -29,7 +29,9 @@ public final class ResidentPopulationService {
             {-34, -18}, {-18, 31}, {27, -29}, {38, 16},
             {-48, 8}, {9, 48}, {51, -4}, {-8, -49},
             {-66, -32}, {-59, 42}, {63, 38}, {72, -18},
-            {-27, 72}, {31, 69}, {-76, 5}, {5, -75}
+            {-27, 72}, {31, 69}, {-76, 5}, {5, -75},
+            {-88, -18}, {-82, 58}, {84, 22}, {19, 88},
+            {-12, -88}, {91, -42}, {-91, 39}, {47, -86}
     };
 
     private ResidentPopulationService() { }
@@ -148,7 +150,7 @@ public final class ResidentPopulationService {
             BlockPos head = feet.up();
             BlockPos floor = feet.down();
             if (!world.getBlockState(feet).isAir() || !world.getBlockState(head).isAir()) continue;
-            if (!world.getBlockState(floor).isSolidBlock(world, floor)) continue;
+            if (!isSafeResidentGround(world, floor)) continue;
             if (!world.getFluidState(feet).isEmpty() || !world.getFluidState(head).isEmpty()) continue;
 
             VerdenResidentEntity resident = VerdenWorldMod.RESIDENT.create(world);
@@ -162,6 +164,7 @@ public final class ResidentPopulationService {
             resident.setCustomNameVisible(false);
             resident.refreshPositionAndAngles(x + 0.5, y, z + 0.5,
                     (float) Math.floorMod(location.id.hashCode() * 31 + residents.size() * 47, 360), 0.0F);
+            if (!world.isSpaceEmpty(resident)) continue;
             if (world.spawnEntity(resident)) {
                 VerdenWorldMod.LOG.debug("Habitante ambiente criado perto de {} em ({}, {}, {})",
                         location.name, x, y, z);
