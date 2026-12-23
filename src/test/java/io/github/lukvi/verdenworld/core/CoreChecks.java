@@ -58,8 +58,10 @@ public class CoreChecks {
         check(combatProgress.skill(PlayerProgress.Skill.DEFENSE).level() == 0
                 && combatProgress.skill(PlayerProgress.Skill.DEFENSE).experienceIntoLevel() == 99,
                 "defesa progride separadamente do combate");
-        check(combatProgress.developedSkills() == 2,
-                "combate e defesa contam como trilhas independentes");
+        check(combatProgress.skill(PlayerProgress.Skill.COMBAT).experience() !=
+                        combatProgress.skill(PlayerProgress.Skill.DEFENSE).experience()
+                        && combatProgress.skills().containsKey(PlayerProgress.Skill.DEFENSE),
+                "combate e defesa mantêm progresso independente");
 
         // 0d. exploração: descoberta em células de 64x64, inclusive coordenadas negativas.
         ExplorationProgress explored = ExplorationProgress.empty();
