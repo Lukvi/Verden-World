@@ -59,7 +59,7 @@ public class CoreChecks {
         check(firstArea.discoveredAreas() == 1,
                 "registro anterior de exploração permanece imutável");
         ExplorationProgress negativeArea = nextArea.discovering(-1, -1);
-        check(negativeArea.hasVisited(-64, -64) && !negativeArea.hasVisited(0, 0),
+        check(negativeArea.hasVisited(-64, -64) && !negativeArea.hasVisited(-1, 0),
                 "células negativas usam divisão de piso correta");
         ExplorationProgress restored = ExplorationProgress.fromVisitedCells(negativeArea.toLongArray());
         check(restored.discoveredAreas() == negativeArea.discoveredAreas()
