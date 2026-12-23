@@ -109,3 +109,26 @@ Foram acrescentados dois preparos de nível mais alto, mantendo a cadeia de ingr
 - Festim Real (cozinheiro, nível mínimo 10): 1 Ensopado de Caça, 1 Torta de Peixe e 1 Pão Rústico.
 
 Os itens estão registrados e as receitas estão disponíveis na bancada vanilla nesta fase técnica. Os níveis mínimos do RPG ainda não são impostos pelo Minecraft; a bancada dedicada e o sistema de profissões devem assumir esse controle numa etapa posterior.
+
+
+## Catálogo de ofícios consultado no VerdenSite
+
+O painel único ganhou uma aba informativa **Ofícios**, com os dez ofícios identificados no catálogo atual de `profissoes-dados.js`:
+- Lenhador
+- Caçador
+- Herborista
+- Minerador
+- Pescador
+- Ferreiro
+- Cozinheiro
+- Escriba
+- Joalheiro
+- Alquimista
+
+A aba é um catálogo de referência, não uma seleção de profissão: o personagem continua começando sem profissão, conforme a proposta de jogo. Os quatro indicadores de atividade já existentes (Agricultura, Culinária, Pesca e Coleta) não foram renomeados artificialmente como profissões, pois são conceitos diferentes no projeto.
+
+### Receita final da cadeia de banquetes
+
+- Banquete dos Deuses — Festim Real + Essência Vital + 2 Carnes Frescas (cozinheiro, nível mínimo 13, chance-base 50% no RPG).
+
+A receita foi cadastrada na bancada vanilla como ponte técnica. Ainda não aplica o requisito de nível nem a chance de sucesso do sistema de profissões. Isso exige uma estação de ofício e uma camada de crafting controlada pelo servidor; não deve ser simulado com XP genérico.
