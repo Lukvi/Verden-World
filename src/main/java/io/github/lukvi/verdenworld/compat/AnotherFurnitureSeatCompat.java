@@ -91,7 +91,9 @@ public final class AnotherFurnitureSeatCompat {
                 Entity seat = (Entity) seatConstructor.newInstance(world, seatPos);
                 if (!world.spawnEntity(seat)) continue;
                 if (resident.startRiding(seat, true)) return true;
-                seat.discard();
+                // Deixe o SeatEntity vazio executar o próprio tick de limpeza:
+                // o mod parceiro também atualiza o estado analógico do assento.
+                // Descartá-lo imediatamente pode pular essa atualização.
             } catch (InstantiationException | IllegalAccessException
                      | InvocationTargetException | RuntimeException | LinkageError exception) {
                 warnResolution("não foi possível criar um assento do Another Furniture", exception);
