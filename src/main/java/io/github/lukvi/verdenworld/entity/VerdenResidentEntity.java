@@ -47,7 +47,7 @@ public final class VerdenResidentEntity extends VillagerEntity {
     }
 
     @Override
-    protected ActionResult interactMob(PlayerEntity player, Hand hand) {
+    public ActionResult interactMob(PlayerEntity player, Hand hand) {
         if (!getWorld().isClient && player instanceof ServerPlayerEntity serverPlayer) {
             ResidentConversationService.begin(serverPlayer, this);
         }
