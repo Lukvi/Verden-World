@@ -92,6 +92,9 @@ public final class VerdenMapScreen extends Screen {
     }
 
     @Override
+    public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) { }
+
+    @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
         context.fill(0, 0, width, height, 0xF0181B1B);
         context.drawCenteredTextWithShadow(textRenderer, Text.literal("ATLAS DE VERDEN"), width / 2, 12, 0xFFF0D9A0);

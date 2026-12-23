@@ -12,11 +12,15 @@ import net.minecraft.text.Text;
 public final class CharacterIdentityScreen extends Screen {
     private TextFieldWidget nameField;
     private final String initialName;
+    private boolean previousHudHidden;
     public CharacterIdentityScreen(String initialName) {
         super(Text.literal("Sua identidade em Verden"));
         this.initialName = initialName == null ? "" : initialName;
     }
     @Override protected void init() {
+        super.init();
+        previousHudHidden = client.options.hudHidden;
+        client.options.hudHidden = true;
         int center = width / 2;
         nameField = new TextFieldWidget(textRenderer, center - 130, height / 2 - 5, 260, 22,
                 Text.literal("Nome do personagem"));
@@ -29,6 +33,11 @@ public final class CharacterIdentityScreen extends Screen {
             if (!value.isBlank()) ClientPlayNetworking.send(new VerdenIdentitySubmitPayload(value));
         }).dimensions(center - 90, height / 2 + 32, 180, 24).build());
         setInitialFocus(nameField);
+    }
+    @Override public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) { }
+    @Override public void removed() {
+        if (client != null) client.options.hudHidden = previousHudHidden;
+        super.removed();
     }
     @Override public void render(DrawContext context, int mouseX, int mouseY, float delta) {
         context.fillGradient(0, 0, width, height, 0xFF202B36, 0xFF090D13);

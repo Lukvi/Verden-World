@@ -126,6 +126,9 @@ public final class VerdenPanelScreen extends Screen {
     }
 
     @Override
+    public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) { }
+
+    @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
         context.fill(0, 0, width, height, 0xA8000000);
         context.fill(left - 3, top - 3, left + PANEL_W + 3, top + PANEL_H + 3, 0xFF171511);
