@@ -1,0 +1,100 @@
+package io.github.lukvi.verdenworld.event;
+
+import io.github.lukvi.verdenworld.VerdenWorldMod;
+import io.github.lukvi.verdenworld.core.Location;
+import io.github.lukvi.verdenworld.core.MarketQuote;
+import io.github.lukvi.verdenworld.core.RegionalMarket;
+import io.github.lukvi.verdenworld.core.VerdenCalendar;
+import io.github.lukvi.verdenworld.network.MarketTradePayload;
+import io.github.lukvi.verdenworld.player.PlayerProgressState;
+import io.github.lukvi.verdenworld.world.VerdenCommands;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.text.Text;
+import net.minecraft.util.Formatting;
+
+import java.util.List;
+
+/** Executa transações unitárias com validação integral no servidor e estoque persistente por região/dia. */
+public final class RegionalMarketTradeService {
+    private record Good(String id, Item item) { }
+    private static final List<Good> GOODS = List.of(
+            new Good("minecraft:wheat", Items.WHEAT),
+            new Good("minecraft:bread", Items.BREAD),
+            new Good("minecraft:oak_log", Items.OAK_LOG),
+            new Good("minecraft:cod", Items.COD)
+    );
+
+    private RegionalMarketTradeService() { }
+
+    public static void register() {
+        ServerPlayNetworking.registerGlobalReceiver(MarketTradePayload.ID, (payload, context) ->
+                context.server().execute(() -> trade(context.player(), payload)));
+    }
+
+    private static void trade(ServerPlayerEntity player, MarketTradePayload payload) {
+        if (payload == null || payload.itemId() == null || payload.itemId().length() > 48) return;
+        Good good = GOODS.stream().filter(candidate -> candidate.id().equals(payload.itemId()))
+                .findFirst().orElse(null);
+        if (good == null || (!"buy".equals(payload.action()) && !"sell".equals(payload.action()))) return;
+
+        Location region = VerdenWorldMod.terrain().nearestLocation(player.getBlockX(), player.getBlockZ());
+        long day = VerdenCalendar.atWorldTicks(player.getServerWorld().getTime()).dayOfWorld();
+        PlayerProgressState state = PlayerProgressState.get(player.getServerWorld());
+        List<MarketQuote> quotes = RegionalMarket.snapshot(region.region, day,
+                state.worldEvents().activeOn(day, region.region.toLowerCase(java.util.Locale.ROOT)));
+        MarketQuote quote = quotes.stream().filter(candidate -> candidate.itemId().equals(good.id()))
+                .findFirst().orElse(null);
+        if (quote == null) return;
+
+        int stock = state.marketStock(region.region, good.id(), day, quote.stock());
+        int unitPrice = quote.priceEmeralds();
+        if ("buy".equals(payload.action())) {
+            if (stock <= 0) {
+                player.sendMessage(Text.literal("O mercado está sem estoque desse produto hoje."), true);
+                VerdenCommands.sendPanel(player);
+                return;
+            }
+            if (!removeItems(player, Items.EMERALD, unitPrice)) {
+                player.sendMessage(Text.literal("Você não tem esmeraldas suficientes."), true);
+                return;
+            }
+            player.getInventory().offerOrDrop(new ItemStack(good.item(), 1));
+            state.adjustMarketStock(region.region, good.id(), day, quote.stock(), -1);
+            player.sendMessage(Text.literal("Compra realizada: 1 " + good.item().getName().getString()
+                    + " por " + unitPrice + " esmeraldas.").formatted(Formatting.GREEN), true);
+        } else {
+            if (!removeItems(player, good.item(), 1)) {
+                player.sendMessage(Text.literal("Você não possui esse item para vender."), true);
+                return;
+            }
+            int payout = Math.max(1, unitPrice - 1);
+            player.getInventory().offerOrDrop(new ItemStack(Items.EMERALD, payout));
+            state.adjustMarketStock(region.region, good.id(), day, quote.stock(), 1);
+            player.sendMessage(Text.literal("Venda realizada: 1 " + good.item().getName().getString()
+                    + " por " + payout + " esmeraldas.").formatted(Formatting.GREEN), true);
+        }
+        VerdenCommands.sendPanel(player);
+    }
+
+    private static boolean removeItems(ServerPlayerEntity player, Item item, int amount) {
+        int available = 0;
+        for (int slot = 0; slot < player.getInventory().size(); slot++) {
+            ItemStack stack = player.getInventory().getStack(slot);
+            if (stack.isOf(item)) available += stack.getCount();
+        }
+        if (available < amount) return false;
+        int remaining = amount;
+        for (int slot = 0; slot < player.getInventory().size() && remaining > 0; slot++) {
+            ItemStack stack = player.getInventory().getStack(slot);
+            if (!stack.isOf(item)) continue;
+            int removed = Math.min(remaining, stack.getCount());
+            stack.decrement(removed);
+            remaining -= removed;
+        }
+        return remaining == 0;
+    }
+}
