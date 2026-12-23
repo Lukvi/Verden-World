@@ -14,6 +14,7 @@ import net.minecraft.world.World;
 
 import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -35,6 +36,8 @@ public final class AnotherFurnitureSeatCompat {
     private static Constructor<?> seatConstructor;
     private static Class<?> seatEntityClass;
     private static Class<?> seatBlockClass;
+    private static Method isSittableMethod;
+    private static Method isSeatBlockedMethod;
     private static boolean resolutionWarningLogged;
 
     private AnotherFurnitureSeatCompat() { }
@@ -69,10 +72,9 @@ public final class AnotherFurnitureSeatCompat {
                 if (!world.getChunkManager().isChunkLoaded(cursor.getX() >> 4, cursor.getZ() >> 4)) continue;
                 BlockPos seatPos = cursor.toImmutable();
                 BlockState state = world.getBlockState(seatPos);
-                if (!seatBlockClass.isInstance(state.getBlock())) continue;
-
-                BlockPos above = seatPos.up();
-                if (!world.getBlockState(above).getCollisionShape(world, above).isEmpty()) continue;
+                if (!seatBlockClass.isInstance(state.getBlock())
+                        || !isSittable(state.getBlock(), state)
+                        || isSeatBlocked(world, seatPos)) continue;
                 double distance = resident.squaredDistanceTo(seatPos.getX() + 0.5,
                         seatPos.getY() + 0.35, seatPos.getZ() + 0.5);
                 if (distance <= SEARCH_RADIUS_SQUARED) candidates.add(seatPos);
@@ -121,12 +123,34 @@ public final class AnotherFurnitureSeatCompat {
             seatEntityClass = Class.forName(entityName);
             seatBlockClass = Class.forName(blockName);
             seatConstructor = seatEntityClass.getConstructor(World.class, BlockPos.class);
+            isSittableMethod = seatBlockClass.getMethod("isSittable", BlockState.class);
+            isSeatBlockedMethod = seatBlockClass.getMethod("isSeatBlocked", World.class, BlockPos.class);
         } catch (ReflectiveOperationException | RuntimeException | LinkageError exception) {
             warnResolution("API de assentos incompatível; moradores continuarão sem sentar automaticamente",
                     exception);
             seatConstructor = null;
             seatEntityClass = null;
             seatBlockClass = null;
+            isSittableMethod = null;
+            isSeatBlockedMethod = null;
+        }
+    }
+
+    private static boolean isSittable(Object block, BlockState state) {
+        try {
+            return Boolean.TRUE.equals(isSittableMethod.invoke(block, state));
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError exception) {
+            warnResolution("não foi possível validar o estado do assento", exception);
+            return false;
+        }
+    }
+
+    private static boolean isSeatBlocked(World world, BlockPos pos) {
+        try {
+            return Boolean.TRUE.equals(isSeatBlockedMethod.invoke(null, world, pos));
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError exception) {
+            warnResolution("não foi possível validar o espaço acima do assento", exception);
+            return true;
         }
     }
 
