@@ -92,7 +92,7 @@ public final class AnotherFurnitureSeatCompat {
                 if (resident.startRiding(seat, true)) return true;
                 seat.discard();
             } catch (InstantiationException | IllegalAccessException
-                     | InvocationTargetException exception) {
+                     | InvocationTargetException | RuntimeException | LinkageError exception) {
                 warnResolution("não foi possível criar um assento do Another Furniture", exception);
                 return false;
             }
@@ -121,7 +121,7 @@ public final class AnotherFurnitureSeatCompat {
             seatEntityClass = Class.forName(entityName);
             seatBlockClass = Class.forName(blockName);
             seatConstructor = seatEntityClass.getConstructor(World.class, BlockPos.class);
-        } catch (ReflectiveOperationException | RuntimeException exception) {
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError exception) {
             warnResolution("API de assentos incompatível; moradores continuarão sem sentar automaticamente",
                     exception);
             seatConstructor = null;
@@ -130,7 +130,7 @@ public final class AnotherFurnitureSeatCompat {
         }
     }
 
-    private static void warnResolution(String message, Exception exception) {
+    private static void warnResolution(String message, Throwable exception) {
         if (resolutionWarningLogged) return;
         resolutionWarningLogged = true;
         VerdenWorldMod.LOG.warn("{}: {}", message, exception.toString());
