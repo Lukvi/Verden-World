@@ -30,5 +30,6 @@
   "item.verden_world.curved_dagger": "Adaga de lâmina curva",
   "item.verden_world.binky_summon": "Binky (invocação criativa)",
   "item.verden_world.vitality_draining_crown": "Coroa drenadora de vitalidade",
-  "block.verden_world.wooden_crate": "Caixote de madeira"
+  "block.verden_world.wooden_crate": "Caixote de madeira",
+  "entity.verden_world.lys_cinematic": "Lys (cinematográfica)"
 }
