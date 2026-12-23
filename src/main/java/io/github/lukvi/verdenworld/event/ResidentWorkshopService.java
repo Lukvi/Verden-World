@@ -2,6 +2,7 @@ package io.github.lukvi.verdenworld.event;
 
 import io.github.lukvi.verdenworld.core.WorkshopProductionPolicy;
 import io.github.lukvi.verdenworld.core.WorkshopStoragePolicy;
+import io.github.lukvi.verdenworld.core.WorkshopSearchPolicy;
 import io.github.lukvi.verdenworld.entity.VerdenResidentEntity;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
@@ -18,6 +19,15 @@ import net.minecraft.util.math.BlockPos.Mutable;
  * e a um baú/barril próximo. Entradas são consumidas e saídas ficam no inventário.
  */
 public final class ResidentWorkshopService {
+    private static final long FAILED_SEARCH_RETRY_TICKS = 100L;
+    private static final int MAX_FAILED_SEARCH_CACHE = 512;
+    private static final Map<UUID, Long> LAST_FAILED_SEARCH_TICKS = new LinkedHashMap<>(64, 0.75F, true) {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<UUID, Long> eldest) {
+            return size() > MAX_FAILED_SEARCH_CACHE;
+        }
+    };
+
     private ResidentWorkshopService() { }
 
     public static boolean tryProduce(ServerWorld world, VerdenResidentEntity resident) {
@@ -26,8 +36,16 @@ public final class ResidentWorkshopService {
         long minimumCooldown = WorkshopProductionPolicy.minimumCooldownTicks(resident.getProfileId());
         if (minimumCooldown == Long.MAX_VALUE
                 || !resident.canProduceWorkshopAt(now, minimumCooldown)) return false;
+        UUID residentId = resident.getUuid();
+        long lastFailedSearch = LAST_FAILED_SEARCH_TICKS.getOrDefault(residentId, Long.MIN_VALUE);
+        if (!WorkshopSearchPolicy.shouldSearch(now, lastFailedSearch, FAILED_SEARCH_RETRY_TICKS)) return false;
+
         Station station = findStation(world, resident);
-        if (station == null) return false;
+        if (station == null) {
+            LAST_FAILED_SEARCH_TICKS.put(residentId, now);
+            return false;
+        }
+        LAST_FAILED_SEARCH_TICKS.remove(residentId);
         WorkshopProductionPolicy.Recipe recipe = WorkshopProductionPolicy.recipe(
                 resident.getProfileId(), station.id());
         if (recipe == null || !resident.canProduceWorkshopAt(now, recipe.cooldownTicks())) return false;
