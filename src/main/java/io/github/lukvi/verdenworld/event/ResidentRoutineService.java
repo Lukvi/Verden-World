@@ -4,6 +4,8 @@ import io.github.lukvi.verdenworld.VerdenWorldMod;
 import io.github.lukvi.verdenworld.core.DailyRoutine;
 import io.github.lukvi.verdenworld.core.Location;
 import io.github.lukvi.verdenworld.core.ResidentWorkCatalog;
+import io.github.lukvi.verdenworld.core.HouseholdActivityCatalog;
+import io.github.lukvi.verdenworld.entity.ResidentHouseholdCatalog;
 import io.github.lukvi.verdenworld.core.ResidentWorkCatalog.WorkActivity;
 import io.github.lukvi.verdenworld.entity.ResidentPopulationCatalog;
 import io.github.lukvi.verdenworld.entity.ResidentPopulationCatalog.Entry;
@@ -42,7 +44,7 @@ public final class ResidentRoutineService {
     private static Map<String,Entry> indexPopulation() {
         Map<String,Entry> map=new HashMap<>();
         for (Entry e:ResidentPopulationCatalog.entries())
-            if (!"flerin".equals(e.settlementId())) map.put(e.profile().id(),e);
+            map.put(e.profile().id(),e);
         return Map.copyOf(map);
     }
 
@@ -64,9 +66,32 @@ public final class ResidentRoutineService {
                 Entry entry=ENTRY_BY_ID.get(resident.getProfileId());
                 if (entry==null || !entry.settlementId().equals(id)) continue;
                 WorkActivity activity=ResidentWorkCatalog.activityFor(resident.getResidentProfile().occupation(),phase);
-                if (activity!=null) moveToActivity(world,resident,entry,town,activity);
+                if (phase == 4) {
+                    moveToHousehold(world, resident, town, world.getTimeOfDay() / 24000L);
+                } else if (activity!=null) moveToActivity(world,resident,entry,town,activity);
             }
         }
+    }
+
+    private static void moveToHousehold(ServerWorld world, VerdenResidentEntity resident, Location town, long day) {
+        ResidentHouseholdCatalog.Household home = ResidentHouseholdCatalog.forResident(resident.getProfileId());
+        if (home == null) return;
+        int memberIndex = home.members().stream().filter(member -> member.residentId().equals(resident.getProfileId()))
+                .mapToInt(ResidentHouseholdCatalog.Member::memberIndex).findFirst().orElse(0);
+        HouseholdActivityCatalog.Activity chore = HouseholdActivityCatalog.forResident(
+                resident.getResidentProfile().occupation(), day, memberIndex);
+        int[][] offsets = {{-1,-1},{1,-1},{-1,1},{1,1}};
+        int[] offset = offsets[Math.floorMod(memberIndex, offsets.length)];
+        int x = town.x + home.centerX() + offset[0], z = town.z + home.centerZ() + offset[1];
+        if (world.getChunkManager().getWorldChunk(x >> 4, z >> 4, false) == null) return;
+        int y = world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z);
+        if (y <= world.getBottomY()) return;
+        BlockPos pos = new BlockPos(x, y, z);
+        if (!world.getBlockState(pos).isAir() || !world.getBlockState(pos.down()).isSolidBlock(world, pos.down())) return;
+        if (resident.squaredDistanceTo(x + 0.5, y, z + 0.5) <= 4.0) {
+            resident.getNavigation().stop();
+            if (chore != null && world.getTime() % 200L == 0L) resident.swingHand(Hand.MAIN_HAND);
+        } else if (resident.getNavigation().isIdle()) resident.getNavigation().startMovingTo(x + 0.5, y, z + 0.5, 0.65);
     }
 
     private static void moveToActivity(ServerWorld world,VerdenResidentEntity resident,Entry entry,

@@ -118,8 +118,7 @@ public final class ResidentPopulationCatalog {
         List<Entry> entries = new ArrayList<>();
         for (int town = 0; town < SETTLEMENTS.size(); town++) {
             SettlementSpec settlement = SETTLEMENTS.get(town);
-            int population = settlement.id().equals("flerin")
-                    ? 10 : io.github.lukvi.verdenworld.core.SettlementDemographics.populationForKind(settlement.kind());
+            int population = io.github.lukvi.verdenworld.core.SettlementDemographics.populationForKind(settlement.kind());
             for (int person = 0; person < population; person++) {
                 int legacyTown = java.util.Arrays.asList(LEGACY_IDS).indexOf(settlement.id());
                 boolean legacy = legacyTown >= 0 && person < 10;
@@ -251,12 +250,18 @@ public final class ResidentPopulationCatalog {
                 .sum();
     }
     public static List<String> activeSettlementIds() {
-        return SETTLEMENTS.stream().map(SettlementSpec::id).filter(id -> !id.equals("flerin")).toList();
+        return SETTLEMENTS.stream().map(SettlementSpec::id).toList();
+    }
+    public static String kindForSettlement(String id) {
+        return SETTLEMENTS.stream().filter(settlement -> settlement.id().equals(id))
+                .findFirst().map(SettlementSpec::kind).orElse("sem povoamento");
+    }
+    public static int worldPopulation() {
+        return SETTLEMENTS.stream().mapToInt(settlement -> io.github.lukvi.verdenworld.core.SettlementDemographics.populationForKind(settlement.kind())).sum();
     }
     public static int populationForSettlement(String id) {
         return SETTLEMENTS.stream().filter(settlement -> settlement.id().equals(id))
-                .findFirst().map(settlement -> settlement.id().equals("flerin") ? 10
-                        : io.github.lukvi.verdenworld.core.SettlementDemographics.populationForKind(settlement.kind()))
+                .findFirst().map(settlement -> io.github.lukvi.verdenworld.core.SettlementDemographics.populationForKind(settlement.kind()))
                 .orElse(0);
     }
     public static int settlementRadius(String id) {

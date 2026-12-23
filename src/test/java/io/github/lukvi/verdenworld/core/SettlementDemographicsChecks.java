@@ -23,6 +23,7 @@ public final class SettlementDemographicsChecks {
         kinds.put("jord", "capital");
         kinds.put("nagdaar", "capital");
         kinds.put("veroogh", "capital");
+        kinds.put("flerin", "capital");
         kinds.put("montainezz", "cidade-montanha");
         for (int i = 0; i < 9; i++) kinds.put("vila_" + i, "vila");
         kinds.put("okse", "vila-porto");
@@ -36,8 +37,9 @@ public final class SettlementDemographicsChecks {
         kinds.put("ost_sirener", "ilha-cidade");
         kinds.put("grandeza", "vila-militar");
         kinds.put("muros_terror", "fortaleza");
-        require(SettlementDemographics.totalPopulation(kinds) == 7578,
-                "população de gameplay das localidades fora de Flerin deve ser 7.578");
+        require(SettlementDemographics.totalPopulation(kinds) == 8978,
+                "população de gameplay das localidades incluindo Flerin deve ser 8.978");
+        require(SettlementDemographics.householdsForKind("capital") == 420, "capital deve ter 420 lares");
         require(SettlementDemographics.populationForKind("floresta") == 0,
                 "acidentes geográficos não devem gerar moradores urbanos");
         System.out.println("SettlementDemographicsChecks: OK");

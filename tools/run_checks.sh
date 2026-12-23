@@ -4,9 +4,11 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 OUT=build/classes; mkdir -p "$OUT"
 CORE_SOURCES=$(find src/main/java/io/github/lukvi/verdenworld/core -maxdepth 1 -name '*.java' ! -name 'RpgCanon.java' -print)
-javac -d "$OUT" $CORE_SOURCES src/main/java/io/github/lukvi/verdenworld/world/*Structures.java src/test/java/io/github/lukvi/verdenworld/core/CoreChecks.java src/test/java/io/github/lukvi/verdenworld/core/FlerinChecks.java src/test/java/io/github/lukvi/verdenworld/core/SettlementDemographicsChecks.java src/test/java/io/github/lukvi/verdenworld/core/ResidentWorkCatalogChecks.java
+javac -d "$OUT" $CORE_SOURCES src/main/java/io/github/lukvi/verdenworld/world/*Structures.java src/test/java/io/github/lukvi/verdenworld/core/CoreChecks.java src/test/java/io/github/lukvi/verdenworld/core/FlerinChecks.java src/test/java/io/github/lukvi/verdenworld/core/SettlementDemographicsChecks.java src/test/java/io/github/lukvi/verdenworld/core/ResidentWorkCatalogChecks.java src/test/java/io/github/lukvi/verdenworld/core/HouseholdGroupingChecks.java src/test/java/io/github/lukvi/verdenworld/core/HouseholdActivityCatalogChecks.java
 java -cp "$OUT" io.github.lukvi.verdenworld.core.CoreChecks src/main/resources/verden_world/maps
 java -cp "$OUT" io.github.lukvi.verdenworld.core.FlerinChecks src/main/resources/verden_world/maps
 
 java -cp "$OUT" io.github.lukvi.verdenworld.core.SettlementDemographicsChecks
 java -cp "$OUT" io.github.lukvi.verdenworld.core.ResidentWorkCatalogChecks
+java -cp "$OUT" io.github.lukvi.verdenworld.core.HouseholdGroupingChecks
+java -cp "$OUT" io.github.lukvi.verdenworld.core.HouseholdActivityCatalogChecks
