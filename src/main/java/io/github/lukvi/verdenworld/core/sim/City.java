@@ -144,7 +144,7 @@ public final class City {
             for (int dx = 0; dx <= 3; dx++) for (int dz = 0; dz <= 3; dz++) out.set(sx + dx, y + 3, sz + dz, cloth[i] + "_wool");
             out.set(sx + 1, y + 1, sz + 2, "barrel[facing=up]");
             out.set(sx + 2, y + 1, sz + 2, "composter");
-            out.set(sx + 1, y + 4, sz + 1, "lantern[hanging=true]");
+            out.set(sx + 1, y + 2, sz + 1, "lantern[hanging=true]");
         }
     }
 
@@ -164,8 +164,8 @@ public final class City {
         String[] awning = seed % 2 == 0 ? new String[]{"orange_wool", "yellow_wool"} : new String[]{"red_wool", "white_wool"};
         for (int x = x1 + 1; x < x2; x++) for (int z = z2 + 1; z <= z2 + 3; z++) out.set(x, y + 4, z, awning[Math.floorMod(x - x1, awning.length)]);
         for (int x : new int[]{x1 + 1, x2 - 1}) {
-            for (int yy = y + 1; yy <= y + 3; yy++) out.set(x, yy, z2 + 2, "acacia_fence");
-            out.set(x, y + 5, z2 + 2, "lantern[hanging=true]");
+            for (int yy = y + 1; yy <= y + 2; yy++) out.set(x, yy, z2 + 2, "acacia_fence");
+            out.set(x, y + 3, z2 + 2, "lantern[hanging=true]");
             out.set(x, y + 1, z2 - 1, "barrel[facing=up]");
             out.set(x, y + 1, z2 - 2, "composter");
         }
@@ -175,7 +175,7 @@ public final class City {
         }
         out.set(mid, y + 1, z2, "acacia_door[facing=north,half=lower]");
         out.set(mid, y + 2, z2, "acacia_door[facing=north,half=upper]");
-        out.set(x1 + 1, top + 2, z1 + 1, "lantern[hanging=true]");
+        out.set(x1 + 1, top, z1 + 1, "lantern[hanging=true]");
     }
     /** Muralha de 6 blocos de espessura em volta da cidade; portões ao norte, oeste e leste. */
     private void wall(int x, int z, Sink out) {
