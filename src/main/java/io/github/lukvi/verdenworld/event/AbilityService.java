@@ -148,7 +148,7 @@ public final class AbilityService {
                 }
                 float damage = rollCanonicalDamage(ability, player);
                 if (damage <= 0.0F) return false;
-                target.damage(player.getDamageSources().magic(), damage);
+                if (!target.damage(player.getDamageSources().magic(), damage)) return false;
                 world.spawnParticles(ParticleTypes.END_ROD, target.getX(), target.getBodyY(0.55),
                         target.getZ(), 18, 0.25, 0.35, 0.25, 0.035);
                 world.playSound(null, target.getBlockPos(), net.minecraft.sound.SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME,
@@ -163,7 +163,7 @@ public final class AbilityService {
                 }
                 float damage = rollCanonicalDamage(ability, player);
                 if (damage <= 0.0F) return false;
-                target.damage(player.getDamageSources().magic(), damage);
+                if (!target.damage(player.getDamageSources().magic(), damage)) return false;
                 target.setOnFireFor(4);
                 world.spawnParticles(ParticleTypes.FLAME, target.getX(), target.getBodyY(0.5),
                         target.getZ(), 28, 0.45, 0.4, 0.45, 0.06);
@@ -199,7 +199,14 @@ public final class AbilityService {
             player.sendMessage(Text.literal("A descrição canônica desta habilidade não contém uma rolagem de dano reconhecida."), true);
             return 0.0F;
         }
-        return DiceRollPolicy.roll(expression.get(), sides -> player.getRandom().nextInt(sides) + 1);
+        DiceRollPolicy.Expression dice = expression.get();
+        int result = DiceRollPolicy.roll(dice, sides -> player.getRandom().nextInt(sides) + 1);
+        String notation = dice.dice() + "d" + dice.sides()
+                + (dice.modifier() > 0 ? "+" + dice.modifier()
+                : dice.modifier() < 0 ? Integer.toString(dice.modifier()) : "");
+        player.sendMessage(Text.literal("Rolagem de dano (" + notation + "): " + result)
+                .formatted(net.minecraft.util.Formatting.GOLD), false);
+        return result;
     }
 
     private static LivingEntity findTarget(ServerPlayerEntity player, double range) {
