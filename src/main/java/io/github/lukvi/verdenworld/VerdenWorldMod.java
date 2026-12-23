@@ -10,6 +10,7 @@ import io.github.lukvi.verdenworld.event.ResidentRoutineService;
 import io.github.lukvi.verdenworld.entity.VerdenResidentEntity;
 import io.github.lukvi.verdenworld.item.VerdenCalendarItem;
 import io.github.lukvi.verdenworld.item.VerdenMapItem;
+import io.github.lukvi.verdenworld.item.GrimoireItem;
 import io.github.lukvi.verdenworld.entity.VerdenCargoCartEntity;
 import io.github.lukvi.verdenworld.item.CargoCartItem;
 import io.github.lukvi.verdenworld.network.VerdenPanelPayload;
@@ -52,12 +53,14 @@ public class VerdenWorldMod implements ModInitializer {
     public static final Logger LOG = LoggerFactory.getLogger(ID);
     public static final Item CALENDAR = new VerdenCalendarItem(new Item.Settings().maxCount(1));
     public static final Item WORLD_MAP = new VerdenMapItem(new Item.Settings().maxCount(1));
+    public static final Item GRIMOIRE = new GrimoireItem(new Item.Settings().maxCount(1));
     public static final Item CARGO_CART = new CargoCartItem(new Item.Settings().maxCount(1));
     public static final ItemGroup VERDEN_GROUP = FabricItemGroup.builder()
             .displayName(Text.translatable("itemGroup.verden_world.verden"))
             .icon(() -> new ItemStack(WORLD_MAP))
             .entries((context, entries) -> {
                 entries.add(WORLD_MAP);
+                entries.add(GRIMOIRE);
                 entries.add(CALENDAR);
                 entries.add(CARGO_CART);
             }).build();
@@ -93,6 +96,7 @@ public class VerdenWorldMod implements ModInitializer {
         Registry.register(Registries.BIOME_SOURCE, id("continent"), VerdenBiomeSource.CODEC);
         Registry.register(Registries.ITEM, id("calendar"), CALENDAR);
         Registry.register(Registries.ITEM, id("world_map"), WORLD_MAP);
+        Registry.register(Registries.ITEM, id("grimoire"), GRIMOIRE);
         Registry.register(Registries.ITEM_GROUP, id("verden"), VERDEN_GROUP);
         Registry.register(Registries.ITEM, id("cargo_cart"), CARGO_CART);
         Registry.register(Registries.ENTITY_TYPE, id("cargo_cart"), CARGO_CART_ENTITY);
