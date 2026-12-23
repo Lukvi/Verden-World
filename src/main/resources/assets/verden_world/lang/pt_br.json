@@ -31,5 +31,6 @@
   "item.verden_world.binky_summon": "Binky (invocação criativa)",
   "item.verden_world.vitality_draining_crown": "Coroa drenadora de vitalidade",
   "block.verden_world.wooden_crate": "Caixote de madeira",
-  "entity.verden_world.lys_cinematic": "Lys (cinematográfica)"
+  "entity.verden_world.lys_cinematic": "Lys (cinematográfica)",
+  "message.verden_world.guard_alert": "A patrulha avistou uma criatura hostil nas proximidades."
 }
