@@ -482,9 +482,12 @@ public final class FlerinStructures {
         double length = Math.hypot(dx, dz);
         int steps = Math.max(1, (int) Math.ceil(length));
         double px = -dz / length, pz = dx / length;
+        double bend = Math.min(24.0, length * 0.035) * ((mix(x1 + x2, z1 + z2) & 1) == 0 ? 1 : -1);
         for (int i = 0; i <= steps; i++) {
             double f = i / (double) steps;
-            int x = (int) Math.round(x1 + dx * f), z = (int) Math.round(z1 + dz * f);
+            double drift = Math.sin(Math.PI * f) * bend + Math.sin(Math.PI * 2.0 * f) * bend * 0.16;
+            int x = (int) Math.round(x1 + dx * f + px * drift);
+            int z = (int) Math.round(z1 + dz * f + pz * drift);
             for (int side = -halfWidth; side <= halfWidth; side++) {
                 int rx = x + (int) Math.round(px * side), rz = z + (int) Math.round(pz * side);
                 if (rx < minX || rx > maxX || rz < minZ || rz > maxZ) continue;
@@ -544,21 +547,34 @@ public final class FlerinStructures {
 
     private static void districtHouses(VerdenTerrain t, int cx, int cz, int halfX, int halfZ, int spacing, int style,
                                         int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
-        int nx = Math.max(1, (halfX * 2) / spacing), nz = Math.max(1, (halfZ * 2) / spacing);
-        for (int ix = -nx / 2; ix <= nx / 2; ix++) for (int iz = -nz / 2; iz <= nz / 2; iz++) {
+        // Lotes em células desencontradas e com deslocamento amplo: o bairro deixa de
+        // parecer uma planilha e passa a formar pequenos agrupamentos com vielas irregulares.
+        int nx = Math.max(1, (halfX * 2 - 24) / spacing);
+        int nz = Math.max(1, (halfZ * 2 - 24) / spacing);
+        for (int ix = 0; ix <= nx; ix++) for (int iz = 0; iz <= nz; iz++) {
             int hash = mix(ix + style * 97, iz - style * 131);
-            if (Math.floorMod(hash, style == 0 ? 7 : 5) == 0) continue;
-            int jitter = style == 0 ? 3 : 7;
-            int hx = cx + ix * spacing + Math.floorMod(hash, jitter * 2 + 1) - jitter;
-            int hz = cz + iz * spacing + Math.floorMod(hash >>> 5, jitter * 2 + 1) - jitter;
-            // Reservar os grandes espaços públicos para evitar casas atravessando templos e mercados.
-            if (style == 1 && ((Math.abs(hx - (cx - 48)) < 17 && Math.abs(hz - (cz + 30)) < 15)
-                    || (Math.abs(hx - (cx + 48)) < 17 && Math.abs(hz - (cz + 30)) < 15))) continue;
-            if (style == 2 && ((Math.abs(hx - (cx - 8)) < 34 && Math.abs(hz - (cz - 8)) < 27)
-                    || (Math.abs(hx - (cx + 70)) < 23 && Math.abs(hz - (cz + 15)) < 20))) continue;
-            if (style == 3 && Math.abs(hx - cx) < 38 && Math.abs(hz - cz) < 38) continue;
+            int skip = style == 0 ? 5 : 4;
+            if (Math.floorMod(hash, skip) == 0) continue;
+            double stagger = (iz & 1) == 0 ? 0.0 : spacing * 0.38;
+            int jitterX = Math.max(3, spacing * 34 / 100);
+            int jitterZ = Math.max(3, spacing * 32 / 100);
+            int hx = cx - halfX + 12 + ix * spacing + (int) Math.round(stagger)
+                    + Math.floorMod(hash, jitterX * 2 + 1) - jitterX;
+            int hz = cz - halfZ + 12 + iz * spacing
+                    + Math.floorMod(hash >>> 5, jitterZ * 2 + 1) - jitterZ;
+            if (hx < cx - halfX + 5 || hx > cx + halfX - 5
+                    || hz < cz - halfZ + 5 || hz > cz + halfZ - 5) continue;
+
+            // Reservar largos vacíos para las construcciones públicas y plazas de cada distrito.
+            if (style == 1 && ((Math.abs(hx - (cx - 48)) < 20 && Math.abs(hz - (cz + 30)) < 18)
+                    || (Math.abs(hx - (cx + 48)) < 20 && Math.abs(hz - (cz + 30)) < 18))) continue;
+            if (style == 2 && ((Math.abs(hx - (cx - 8)) < 38 && Math.abs(hz - (cz - 8)) < 31)
+                    || (Math.abs(hx - (cx + 70)) < 27 && Math.abs(hz - (cz + 15)) < 24))) continue;
+            if (style == 3 && Math.abs(hx - cx) < 42 && Math.abs(hz - cz) < 42) continue;
+
             int width = style == 0 ? 7 + Math.floorMod(hash >>> 8, 4) : 10 + Math.floorMod(hash >>> 8, 7);
             int depth = style == 0 ? 7 + Math.floorMod(hash >>> 12, 4) : 9 + Math.floorMod(hash >>> 12, 6);
+            if ((hash & 8) != 0) { int swap = width; width = depth; depth = swap; }
             if (maxX < hx - width - 3 || minX > hx + width + 3 || maxZ < hz - depth - 3 || minZ > hz + depth + 3) continue;
             house(t, hx, hz, width, depth, hash, style, minX, minZ, maxX, maxZ, out);
         }
