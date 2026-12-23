@@ -211,7 +211,7 @@ public final class VerdenPanelScreen extends Screen {
         }
         if (activeTab == Tab.WORLD && mouseX >= left + 22 && mouseX <= left + 134
                 && mouseY >= top + 170 && mouseY <= top + 190) {
-            if (client != null) client.setScreen(new VerdenMapScreen());
+            if (client != null) client.setScreen(new VerdenMapScreen(this));
             return true;
         }
         return super.mouseClicked(mouseX, mouseY, button);
