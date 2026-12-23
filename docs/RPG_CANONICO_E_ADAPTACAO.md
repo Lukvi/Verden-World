@@ -1,0 +1,62 @@
+# RPG de Verden — cânone e adaptação para Minecraft
+
+## Fontes consultadas
+
+- [VerdenSite — Tomo de Raças e Classes](https://github.com/Lukvi/VerdenSite/blob/main/dados.js): fonte mecânica atual de raças, classes, subclasses, habilidades e perícias.
+- [Gerador de Fichas Verden RPG](https://github.com/Lukvi/GeradorDeFichasVerdenRPG/blob/main/script.js): confirma o formato da ficha (identidade, raça, até três perícias, classe, subclasse, facção e árvore genealógica) e a seleção de subclasses vinculada à classe.
+- [Verden — livros](https://github.com/Lukvi/verden-livros): fonte narrativa para manifestações mágicas e técnicas de combate.
+- [VerdenFightGame — referência de poderes](https://github.com/Lukvi/VerdenFightGame/blob/main/GDD/References/Powers-Reference.md): inventário de poderes observados nos livros, com distinção explícita entre canônico, adaptação e ponto ainda não confirmado.
+- [VerdenSite — combate e ficha do jogador](https://github.com/Lukvi/VerdenSite): uso de dados, vida, armas, defesas, grimório e condições.
+
+## Catálogo fiel importado
+
+O arquivo `src/main/resources/data/verden_world/rpg/canon.json` contém uma cópia estruturada dos dados atuais de `RACAS`, `CLASSES` e `PERICIAS` do Tomo.
+
+- 11 entradas de raça, incluindo as raças marcadas como escondidas.
+- 17 classes e 45 subclasses, com restrições de equipamento, descrições e habilidades.
+- Perícias e atributo-chave correspondente.
+- Textos originais das habilidades preservados, incluindo dados de dano, duração e usos diários.
+
+Não substituir nomes ou habilidades por arquétipos genéricos. Em especial, manter as diferenças entre Mago, Bruxo, Feiticeiro, Druida, Xamã, Sacerdote, Paladino, Bardo, Cartomante, Golemante e Forfatter.
+
+## Regras de ficha que a adaptação deve respeitar
+
+- A ficha relaciona raça, classe e subclasse; a lista de subclasses depende da classe escolhida.
+- A ficha permite selecionar até três perícias.
+- A regra documentada de sinergia concede +2 ao resultado final no Discord quando duas ou mais perícias escolhidas compartilham o mesmo atributo-chave.
+- A fórmula registrada para vida é `HP = CVR × CAC + bônus de equipamento + nível do personagem × 5`.
+- A raça Nørder não tem `CVR` definido nos dados atuais. Não inventar esse coeficiente nem calcular HP por essa fórmula para Nørder até que o cânone o defina.
+- O sistema do grimório classifica habilidades em Iniciais, Médios, Avançados e Outras; habilidades podem ser aprendidas com Mønters ou concedidas pelo Mestre.
+- O catálogo de combate trabalha com dados de dano, vida, armas, escudos/defesas e condições. A adaptação deve preservar os dados e limites que cada habilidade já descreve.
+
+## Magia e combate nos livros
+
+Os livros são a autoridade para decidir como um poder se manifesta no mundo; o Tomo e as fichas são a autoridade para as regras jogáveis. Não presumir que todo personagem com classe mágica manifesta todos os poderes, nem que todo fenômeno sobrenatural é uma escola universal de magia.
+
+Exemplos narrativos que devem permanecer distintos:
+- Vanessa manifesta a Névoa Carmesim pelas mãos; Luke ainda não sabe se possui magia no sangue.
+- Trinity manifesta clarividência e controle de água; Vindheed é uma técnica associada à espada Lumina.
+- Razor manifesta energia e sombras.
+- Dan usa dispositivos mecânicos de vapor/gás e armas integradas; não deve ser convertido em mago.
+- Hethephéres usa uma espada rúnica; a Runa da Fúria é uma habilidade da arma/personagem, não um elemento genérico.
+
+Esses exemplos não autorizam atribuir automaticamente tais poderes ao jogador. São referências de mundo e de personagens.
+
+## Política de implementação no mod
+
+### Cânone confirmado
+Dados copiados do Tomo, das fichas e manifestações observadas nos livros. Podem ser implementados respeitando texto, requisitos, limites e identidade.
+
+### Adaptação Minecraft
+Controles, teclas, animações, efeitos visuais, cooldowns técnicos, integração com atributos e comportamento de mobs. Devem reproduzir o efeito da regra original, sem alterar seu significado.
+
+### A definir pelo cânone / Mestre
+Qualquer custo universal de mana, árvore de talentos adicional, progressão de subclasses, requisito de desbloqueio ou habilidade que não esteja descrita nas fontes. Não introduzir como regra oficial sem confirmação.
+
+## Próxima implementação
+
+1. Criar a ficha do jogador no painel central, com raça, classe, subclasse e até três perícias.
+2. Calcular vida a partir de CVR, CAC, nível e equipamento quando todos os dados necessários existirem.
+3. Implementar combate com dados e defesa/condições, sem substituir o sistema por dano genérico de Minecraft.
+4. Implementar habilidades mágicas e marciais a partir das descrições exatas do Tomo e do grimório, preservando usos por dia, duração, alcance e dados.
+5. Adaptar manifestações dos livros como conteúdo de personagens/itens específicos, sem transformar exceções narrativas em poderes universais.
