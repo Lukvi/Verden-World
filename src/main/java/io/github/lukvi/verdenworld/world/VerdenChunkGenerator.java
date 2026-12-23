@@ -119,6 +119,11 @@ public class VerdenChunkGenerator extends ChunkGenerator {
             // A primeira estrutura que ocupa o espaço prevalece: ruas não cortam casas e jardins não apagam edifícios.
             if (chunk.getBlockState(pos).isAir()) chunk.setBlockState(pos, state(id), false);
         });
+        // Okse: vilarejo praiano de madeira, jardins floridos e cais, conforme o Prelúdio.
+        OkseStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
+            pos.set(x, y, z);
+            if (chunk.getBlockState(pos).isAir()) chunk.setBlockState(pos, state(id), false);
+        });
         if (markers) placeMarkers(t, chunk, cp, new Column(), pos);
         Heightmap.populateHeightmaps(chunk, java.util.EnumSet.of(Heightmap.Type.OCEAN_FLOOR_WG, Heightmap.Type.WORLD_SURFACE_WG));
         return CompletableFuture.completedFuture(chunk);
