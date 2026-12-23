@@ -11,7 +11,11 @@ public final class VerooghStructures {
   road(t,x-230,z-125,x+220,z-125,9,ax,az,bx,bz,o);road(t,x-235,z+185,x+225,z+185,9,ax,az,bx,bz,o);
   plaza(t,x,z+40,52,ax,az,bx,bz,o);plaza(t,x-210,z-125,28,ax,az,bx,bz,o);plaza(t,x+210,z+185,28,ax,az,bx,bz,o);
   palace(t,x,z-205,ax,az,bx,bz,o);
-  district(t,x-225,z-15,ax,az,bx,bz,o);district(t,x+225,z-15,ax,az,bx,bz,o);district(t,x-210,z+230,ax,az,bx,bz,o);district(t,x+215,z+230,ax,az,bx,bz,o);\n  // Ruas locais ligam os quarteirões sem prolongar a cruz principal por toda a capital.\n  road(t,x-300,z-15,x-145,z-15,7,ax,az,bx,bz,o);road(t,x+145,z-15,x+300,z-15,7,ax,az,bx,bz,o);\n  road(t,x-300,z+230,x-135,z+230,7,ax,az,bx,bz,o);road(t,x+135,z+230,x+300,z+230,7,ax,az,bx,bz,o);\n  road(t,x-225,z-90,x-225,z+95,7,ax,az,bx,bz,o);road(t,x+225,z-90,x+225,z+95,7,ax,az,bx,bz,o);
+  district(t,x-225,z-15,ax,az,bx,bz,o);district(t,x+225,z-15,ax,az,bx,bz,o);district(t,x-210,z+230,ax,az,bx,bz,o);district(t,x+215,z+230,ax,az,bx,bz,o);
+  // Ruas locais ligam os quarteirões sem prolongar a cruz principal por toda a capital.
+  road(t,x-300,z-15,x-145,z-15,7,ax,az,bx,bz,o);road(t,x+145,z-15,x+300,z-15,7,ax,az,bx,bz,o);
+  road(t,x-300,z+230,x-135,z+230,7,ax,az,bx,bz,o);road(t,x+135,z+230,x+300,z+230,7,ax,az,bx,bz,o);
+  road(t,x-225,z-90,x-225,z+95,7,ax,az,bx,bz,o);road(t,x+225,z-90,x+225,z+95,7,ax,az,bx,bz,o);
   fountain(t,x,z+40,ax,az,bx,bz,o);fountain(t,x-210,z-125,ax,az,bx,bz,o);fountain(t,x+210,z+185,ax,az,bx,bz,o);
  }
  private static void walls(VerdenTerrain t,int x,int z,int ax,int az,int bx,int bz,Trees.Sink o){int w=x-RX,e=x+RX,n=z-RZ,s=z+RZ;for(int xx=Math.max(ax,w);xx<=Math.min(bx,e);xx++){if(n>=az&&n<=bz&&Math.abs(xx-x)>15)wall(t,xx,n,ax,az,bx,bz,o);if(s>=az&&s<=bz&&Math.abs(xx-x)>15)wall(t,xx,s,ax,az,bx,bz,o);}for(int zz=Math.max(az,n);zz<=Math.min(bz,s);zz++){if(w>=ax&&w<=bx&&Math.abs(zz-z)>15)wall(t,w,zz,ax,az,bx,bz,o);if(e>=ax&&e<=bx&&Math.abs(zz-z)>15)wall(t,e,zz,ax,az,bx,bz,o);}for(int dx:new int[]{-15,15}){tower(t,x+dx,n+2,ax,az,bx,bz,o);tower(t,x+dx,s-2,ax,az,bx,bz,o);}for(int dz:new int[]{-15,15}){tower(t,w+2,z+dz,ax,az,bx,bz,o);tower(t,e-2,z+dz,ax,az,bx,bz,o);}}

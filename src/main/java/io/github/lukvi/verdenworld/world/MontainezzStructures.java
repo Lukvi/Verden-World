@@ -10,7 +10,8 @@ public final class MontainezzStructures {
   path(t,x-175,z+105,x-80,z+45,4,ax,az,bx,bz,o);path(t,x-80,z+45,x+18,z+12,4,ax,az,bx,bz,o);
   path(t,x+18,z+12,x+105,z-48,4,ax,az,bx,bz,o);path(t,x+105,z-48,x+150,z-145,3,ax,az,bx,bz,o);
   path(t,x-80,z+45,x-120,z-65,3,ax,az,bx,bz,o);path(t,x-120,z-65,x-32,z-150,3,ax,az,bx,bz,o);
-  path(t,x+18,z+12,x+88,z+115,3,ax,az,bx,bz,o);\n  path(t,x+88,z+115,x+125,z+150,3,ax,az,bx,bz,o);path(t,x-80,z+45,x-170,z+145,3,ax,az,bx,bz,o);
+  path(t,x+18,z+12,x+88,z+115,3,ax,az,bx,bz,o);
+  path(t,x+88,z+115,x+125,z+150,3,ax,az,bx,bz,o);path(t,x-80,z+45,x-170,z+145,3,ax,az,bx,bz,o);
   temple(t,x-80,z+45,9,8,ax,az,bx,bz,o);temple(t,x+18,z+12,7,7,ax,az,bx,bz,o);
   tents(t,x-125,z+95,ax,az,bx,bz,o);tents(t,x+82,z+74,ax,az,bx,bz,o);
   garden(t,x-120,z-65,ax,az,bx,bz,o);
@@ -19,7 +20,10 @@ public final class MontainezzStructures {
   building(t,x+150,z-145,17,13,10,"minecraft:quartz_block","minecraft:calcite",ax,az,bx,bz,o);
   for(int dx:new int[]{-12,12})for(int dz:new int[]{-8,8})put(o,x+150+dx,t.surfaceY(x+150+dx,z-145+dz)+12,z-145+dz,"minecraft:quartz_pillar",ax,az,bx,bz);
   path(t,x-175,z-175,x-130,z-125,3,ax,az,bx,bz,o);building(t,x-175,z-175,10,8,7,"minecraft:stone_bricks","minecraft:polished_andesite",ax,az,bx,bz,o);
-  house(t,x-170,z+145,ax,az,bx,bz,o);house(t,x-8,z+115,ax,az,bx,bz,o);house(t,x+125,z+150,ax,az,bx,bz,o);\n  // Pequenos núcleos residenciais de apoio aos caminhos, sem transformar a cidade montanhosa numa malha urbana.\n  house(t,x-205,z+75,ax,az,bx,bz,o);house(t,x+112,z+42,ax,az,bx,bz,o);house(t,x-48,z-205,ax,az,bx,bz,o);\n  temple(t,x+88,z+115,6,6,ax,az,bx,bz,o);
+  house(t,x-170,z+145,ax,az,bx,bz,o);house(t,x-8,z+115,ax,az,bx,bz,o);house(t,x+125,z+150,ax,az,bx,bz,o);
+  // Pequenos núcleos residenciais de apoio aos caminhos, sem transformar a cidade montanhosa numa malha urbana.
+  house(t,x-205,z+75,ax,az,bx,bz,o);house(t,x+112,z+42,ax,az,bx,bz,o);house(t,x-48,z-205,ax,az,bx,bz,o);
+  temple(t,x+88,z+115,6,6,ax,az,bx,bz,o);
   trees(t,x,z,ax,az,bx,bz,o);
  }
  private static void path(VerdenTerrain t,int x0,int z0,int x1,int z1,int w,int ax,int az,int bx,int bz,Trees.Sink o){
