@@ -65,7 +65,7 @@ public final class WildlifePopulationService {
                 || type == EntityType.WOLF || type == EntityType.GOAT
                 || type == EntityType.FROG || type == EntityType.PIG
                 || type == EntityType.CHICKEN || type == EntityType.SHEEP
-                || type == EntityType.HORSE;
+                || type == EntityType.HORSE || type == EntityType.COW;
     }
 
     private static void spawnOne(ServerWorld world, VerdenTerrain terrain, ServerPlayerEntity player) {
@@ -111,7 +111,8 @@ public final class WildlifePopulationService {
         if (world.random.nextBoolean()) return;
         if (species != EntityType.RABBIT && species != EntityType.GOAT
                 && species != EntityType.PIG && species != EntityType.CHICKEN
-                && species != EntityType.SHEEP && species != EntityType.HORSE) return;
+                && species != EntityType.SHEEP && species != EntityType.HORSE
+                && species != EntityType.COW) return;
         if (countNearbyWildlife(world, player) >= MAX_WILDLIFE_NEAR_PLAYER) return;
 
         int[][] groupOffsets = {{4, 2}, {-4, 2}, {2, -4}, {-3, -4},
@@ -185,25 +186,25 @@ public final class WildlifePopulationService {
             case "minecraft:forest", "minecraft:flower_forest", "minecraft:birch_forest",
                     "minecraft:old_growth_birch_forest", "minecraft:dark_forest" -> switch (variation) {
                         case 0 -> EntityType.FOX;
-                        case 1 -> EntityType.PIG;
-                        case 2 -> EntityType.CHICKEN;
+                        case 1 -> EntityType.COW;
+                        case 2 -> EntityType.PIG;
                         default -> EntityType.RABBIT;
                     };
             case "minecraft:jungle", "minecraft:sparse_jungle", "minecraft:bamboo_jungle" ->
-                    variation == 0 ? EntityType.PIG : EntityType.CHICKEN;
+                    variation == 0 ? EntityType.PIG : variation == 1 ? EntityType.CHICKEN : EntityType.COW;
             case "minecraft:plains", "minecraft:sunflower_plains" -> switch (variation) {
                 case 0 -> EntityType.SHEEP;
                 case 1 -> EntityType.CHICKEN;
                 case 2 -> EntityType.HORSE;
-                default -> EntityType.RABBIT;
+                default -> EntityType.COW;
             };
             case "minecraft:meadow" -> switch (variation) {
                 case 0 -> EntityType.SHEEP;
                 case 1 -> EntityType.HORSE;
-                default -> EntityType.RABBIT;
+                default -> EntityType.COW;
             };
             case "minecraft:savanna", "minecraft:savanna_plateau" ->
-                    variation == 0 ? EntityType.HORSE : EntityType.CHICKEN;
+                    variation == 0 ? EntityType.HORSE : variation == 1 ? EntityType.CHICKEN : EntityType.COW;
             default -> null;
         };
     }
