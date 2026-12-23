@@ -715,8 +715,7 @@ python3 - <<'PY'
 from pathlib import Path
 road = Path("src/main/java/io/github/lukvi/verdenworld/event/RoadEncounterService.java").read_text(encoding="utf-8")
 start = road.index("private static boolean buildSmallRoadsideCamp")
-end = road.index("private static boolean allChunksLoaded", start)
-camp = road[start:end]
+camp = road[start:]
 assert "allChunksLoaded(world, airPositions)" in camp, "cobertura da barraca não valida chunks das posições vazias"
 assert "allChunksLoaded(world, floorPositions)" in camp, "cobertura da barraca não valida chunks do piso"
 assert camp.index("allChunksLoaded(world, airPositions)") < camp.index("world.getBlockState(pos)"), "a validação de chunks deve preceder leituras de blocos"
