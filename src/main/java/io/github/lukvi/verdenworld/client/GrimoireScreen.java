@@ -78,7 +78,7 @@ public final class GrimoireScreen extends Screen {
             RpgCanon.Ability ability = abilities.get(abilityIndex);
             context.drawTextWithShadow(textRenderer, Text.literal(ability.name()),
                     left + 18, top + 196, 0xFFF0E5CE);
-            drawWrapped(context, ability.description(), left + 18, top + 211, PANEL_W - 36, 4, 11, 0xFFE5DDCC);
+            drawWrapped(context, ability.description(), left + 18, top + 211, PANEL_W - 36, 2, 11, 0xFFE5DDCC);
         }
 
         if (!abilities.isEmpty()) {
