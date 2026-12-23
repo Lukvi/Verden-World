@@ -55,9 +55,11 @@ public final class SettlementRoadStructures {
     }
 
     private static int streetSpacing(Location location) {
-        if (location.isCapital()) return 120;
-        if ("cidade-montanha".equals(location.kind)) return 104;
-        return 128;
+        // O espaçamento acompanha o raio urbano: a malha de vilas pequenas
+        // precisa de mais de uma rua transversal para formar quarteirões.
+        if (location.isCapital()) return 100;
+        if ("cidade-montanha".equals(location.kind)) return 72;
+        return 48;
     }
 
     /** Iluminação pública discreta em cruzamentos; adereço genérico de gameplay, não costume canônico. */
