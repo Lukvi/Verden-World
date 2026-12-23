@@ -553,7 +553,7 @@ assert "int y = panelTop + 118 + (i / 2) * 23;" in intro, "áreas de clique das 
 PY
 
 # Residentes usam o SeatEntity oficial do Another Furniture apenas em descanso/social,
-# com remapeamento Fabric e sem dependência de compilação obrigatória.
+# com classes do runtime Fabric e sem dependência de compilação obrigatória.
 python3 - <<'PY'
 from pathlib import Path
 compat = Path("src/main/java/io/github/lukvi/verdenworld/compat/AnotherFurnitureSeatCompat.java").read_text(encoding="utf-8")
@@ -562,8 +562,7 @@ build = Path("build.gradle").read_text(encoding="utf-8")
 assert 'isModLoaded(MOD_ID)' in compat, "integração deve ser opcional"
 assert 'Class.forName(SEAT_ENTITY_NAME)' in compat, "entidade pública do mod parceiro deve ser resolvida sem namespace Minecraft inventado"
 assert 'Class.forName(SEAT_BLOCK_NAME)' in compat, "bloco público do mod parceiro deve ser resolvido sem namespace Minecraft inventado"
-assert 'getConstructor(World.class, BlockPos.class)' in compat, "parâmetros Minecraft devem usar os tipos do runtime Fabric"
-assert 'getConstructor(World.class, BlockPos.class)' in compat, "construtor do assento deve corresponder à API 1.21.1"
+assert 'getConstructor(World.class, BlockPos.class)' in compat, "construtor do assento deve corresponder à API 1.21.1 e aos tipos do runtime Fabric"
 assert 'isChunkLoaded(cursor.getX() >> 4, cursor.getZ() >> 4)' in compat, "busca não pode carregar chunks"
 assert compat.index('isChunkLoaded(cursor.getX() >> 4, cursor.getZ() >> 4)') < compat.index('world.getBlockState(seatPos)'), "chunk deve ser validado antes de ler o bloco"
 assert 'seatBlockClass.isInstance(state.getBlock())' in compat, "somente assentos reais do mod parceiro são elegíveis"
@@ -575,4 +574,15 @@ assert 'catch (ReflectiveOperationException | RuntimeException | LinkageError ex
 assert 'AnotherFurnitureSeatCompat.trySit(this)' in resident, "rotina não tenta sentar"
 assert 'AnotherFurnitureSeatCompat.standUp(this)' in resident, "morador não libera o assento ao sair da rotina"
 assert 'another_furniture' not in build, "integração não pode exigir API de compilação do mod parceiro"
+PY
+
+# Mudança de destino libera o assento antes de reiniciar a navegação do residente.
+python3 - <<'PY'
+from pathlib import Path
+source = Path("src/main/java/io/github/lukvi/verdenworld/entity/VerdenResidentEntity.java").read_text(encoding="utf-8")
+start = source.index("public boolean updateRoutineDestination")
+end = source.index("public String getRoutineDestination", start)
+method = source[start:end]
+assert "AnotherFurnitureSeatCompat.standUp(this);" in method, "mudança de destino pode deixar o residente preso ao assento"
+assert method.index("AnotherFurnitureSeatCompat.standUp(this);") < method.index("getNavigation().stop();"), "residente deve desmontar antes de reiniciar a navegação"
 PY
