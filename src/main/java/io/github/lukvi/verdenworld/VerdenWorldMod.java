@@ -2,11 +2,13 @@ package io.github.lukvi.verdenworld;
 
 import io.github.lukvi.verdenworld.core.Location;
 import io.github.lukvi.verdenworld.core.VerdenTerrain;
+import io.github.lukvi.verdenworld.event.CommunityRequestService;
 import io.github.lukvi.verdenworld.item.VerdenCalendarItem;
 import io.github.lukvi.verdenworld.item.VerdenMapItem;
 import io.github.lukvi.verdenworld.entity.VerdenCargoCartEntity;
 import io.github.lukvi.verdenworld.item.CargoCartItem;
 import io.github.lukvi.verdenworld.network.VerdenPanelPayload;
+import io.github.lukvi.verdenworld.network.VerdenRequestPayload;
 import io.github.lukvi.verdenworld.world.VerdenBiomeSource;
 import io.github.lukvi.verdenworld.world.VerdenChunkGenerator;
 import io.github.lukvi.verdenworld.world.VerdenCommands;
@@ -55,7 +57,6 @@ public class VerdenWorldMod implements ModInitializer {
             .build("verden_world:cargo_cart");
     private static VerdenTerrain terrain;
 
-    /** Terreno único e imutável do mundo (carregado uma vez). */
     public static synchronized VerdenTerrain terrain() {
         if (terrain == null) {
             try { terrain = VerdenTerrain.loadFromClasspath(); }
@@ -76,10 +77,11 @@ public class VerdenWorldMod implements ModInitializer {
         Registry.register(Registries.ITEM, id("cargo_cart"), CARGO_CART);
         Registry.register(Registries.ENTITY_TYPE, id("cargo_cart"), CARGO_CART_ENTITY);
         PayloadTypeRegistry.playS2C().register(VerdenPanelPayload.ID, VerdenPanelPayload.CODEC);
+        PayloadTypeRegistry.playC2S().register(VerdenRequestPayload.ID, VerdenRequestPayload.CODEC);
+        CommunityRequestService.register();
 
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> VerdenCommands.register(dispatcher));
 
-        // Com uma guia na mão, clicar no cavalo engata a carroça de carga mais próxima.
         UseEntityCallback.EVENT.register((player, world, hand, target, hit) -> {
             if (world.isClient || !(target instanceof AbstractHorseEntity horse)
                     || !player.getStackInHand(hand).isOf(Items.LEAD)) return ActionResult.PASS;
@@ -92,7 +94,6 @@ public class VerdenWorldMod implements ModInitializer {
             return ActionResult.SUCCESS;
         });
 
-        // Mundo novo de Verden: nasce em Flerin. (Só quando o mundo ainda não tem tempo de jogo.)
         ServerWorldEvents.LOAD.register((server, world) -> {
             if (world.getRegistryKey() != World.OVERWORLD || !(world.getChunkManager().getChunkGenerator() instanceof VerdenChunkGenerator)) return;
             if (world.getTime() > 20) return;
@@ -101,7 +102,6 @@ public class VerdenWorldMod implements ModInitializer {
                 LOG.error("Localidade inicial 'flerin' não foi encontrada nos dados do mundo.");
                 return;
             }
-            // Flerin agora possui uma praça pavimentada no ponto central; o spawn fica um bloco acima dela.
             int y = terrain().sample(flerin.x, flerin.z).surface + 2;
             world.setSpawnPos(new BlockPos(flerin.x, y, flerin.z), 0.0f);
             LOG.info("Spawn de Verden definido em Flerin ({}, {}, {})", flerin.x, y, flerin.z);
