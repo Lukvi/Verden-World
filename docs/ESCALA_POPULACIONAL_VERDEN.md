@@ -28,7 +28,7 @@ Hyjnottir, Hejury, Okse, Suttbahr, Verfaeg, Villaes, Rodi, Hjam, Juttok, Oerr,
 Cambehy, Torre de Merlim, Muzaloth, Minas de Yettus, Maariz, Ost Sirener, Grandeza,
 Muros de Terror e Porto de Jord.
 
-A soma inicial dessas localidades é de **7.598 habitantes virtuais**. Flerin não entra
+A soma inicial dessas localidades é de **7.578 habitantes virtuais**. Flerin não entra
 nesta expansão para não interferir no trabalho paralelo dedicado à cidade. Os três
 moradores iniciais de Flerin continuam sob o sistema já existente.
 

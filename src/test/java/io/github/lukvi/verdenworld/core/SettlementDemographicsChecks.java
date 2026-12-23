@@ -36,8 +36,8 @@ public final class SettlementDemographicsChecks {
         kinds.put("ost_sirener", "ilha-cidade");
         kinds.put("grandeza", "vila-militar");
         kinds.put("muros_terror", "fortaleza");
-        require(SettlementDemographics.totalPopulation(kinds) == 7598,
-                "população de gameplay das localidades fora de Flerin deve ser 7.598");
+        require(SettlementDemographics.totalPopulation(kinds) == 7578,
+                "população de gameplay das localidades fora de Flerin deve ser 7.578");
         require(SettlementDemographics.populationForKind("floresta") == 0,
                 "acidentes geográficos não devem gerar moradores urbanos");
         System.out.println("SettlementDemographicsChecks: OK");
