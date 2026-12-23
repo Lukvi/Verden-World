@@ -108,6 +108,44 @@ public class CoreChecks {
         catch (IllegalArgumentException expected) { invalidLocationIdRejected = true; }
         check(invalidLocationIdRejected, "perfil rejeita ID de localidade inválido");
 
+        // 0d. simulação temporal: projeção sob demanda, sem entidades ou deslocamentos inventados.
+        DailyRoutine simulationRoutine = new DailyRoutine(java.util.List.of(
+                new DailyRoutine.Segment(6 * 60, 8 * 60, DailyRoutine.Activity.HOME, null),
+                new DailyRoutine.Segment(8 * 60, 12 * 60, DailyRoutine.Activity.WORK, null),
+                new DailyRoutine.Segment(12 * 60, 13 * 60, DailyRoutine.Activity.SHOPPING, "mercado"),
+                new DailyRoutine.Segment(18 * 60, 20 * 60, DailyRoutine.Activity.SOCIAL, "praca")));
+        InhabitantProfile simulationProfile = new InhabitantProfile(
+                "simulado", "Habitante Simulado", "casa_teste", "oficina_teste", simulationRoutine);
+        PopulationDirectory simulationPopulation = PopulationDirectory.empty().with(simulationProfile).with(profileB);
+        PopulationSimulation.InhabitantState homeState = PopulationSimulation.stateAt(simulationProfile, 7 * 60);
+        check(homeState.activity() == DailyRoutine.Activity.HOME && "casa_teste".equals(homeState.locationId()),
+                "atividade HOME usa residência cadastrada");
+        PopulationSimulation.InhabitantState workState = PopulationSimulation.stateAt(simulationProfile, 9 * 60);
+        check(workState.activity() == DailyRoutine.Activity.WORK && "oficina_teste".equals(workState.locationId()),
+                "atividade WORK usa local de trabalho cadastrado");
+        PopulationSimulation.InhabitantState shoppingState = PopulationSimulation.stateAt(simulationProfile, 12 * 60 + 20);
+        check(shoppingState.activity() == DailyRoutine.Activity.SHOPPING && "mercado".equals(shoppingState.locationId()),
+                "destino explícito prevalece na atividade");
+        PopulationSimulation.InhabitantState gapState = PopulationSimulation.stateAt(simulationProfile, 15 * 60);
+        check(gapState.activity() == null && gapState.locationId() == null,
+                "lacuna de agenda não inventa atividade nem localização");
+        PopulationSimulation.InhabitantState socialState = PopulationSimulation.stateAt(simulationProfile, 19 * 60);
+        check(socialState.activity() == DailyRoutine.Activity.SOCIAL && "praca".equals(socialState.locationId()),
+                "atividade social respeita destino explícito");
+        check(PopulationSimulation.stateAt(simulationProfile, 31 * 60).minuteOfDay() == 7 * 60,
+                "projeção normaliza horários além de 24 horas");
+        java.util.Map<String, PopulationSimulation.InhabitantState> snapshot =
+                PopulationSimulation.snapshot(simulationPopulation, 2_000L); // 08:00
+        check(snapshot.size() == 2, "snapshot inclui todos os perfis registrados");
+        check(snapshot.get("simulado").activity() == DailyRoutine.Activity.WORK,
+                "snapshot converte o relógio Minecraft para o horário da agenda");
+        check(PopulationSimulation.residentsSnapshot(simulationPopulation, "flerin", 2_000L).size() == 1,
+                "snapshot local filtra pela residência");
+        boolean snapshotImmutable = false;
+        try { snapshot.clear(); }
+        catch (UnsupportedOperationException expected) { snapshotImmutable = true; }
+        check(snapshotImmutable, "snapshot não pode ser alterado externamente");
+
         // 1. determinismo (duas instâncias, mesmas colunas) e limites verticais
         java.util.Random r = new java.util.Random(42);
         double ext = 250000;
