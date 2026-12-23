@@ -847,3 +847,25 @@ for label, body, log in (
     tail = body[close + 1:]
     assert "return;" not in tail, f"{label}: não deve haver retorno incondicional após falha de spawn"
 PY
+
+# Fauna ambiente tenta outros pontos quando a entidade não pode ser criada ou inserida.
+python3 - <<'PY'
+from pathlib import Path
+source = Path("src/main/java/io/github/lukvi/verdenworld/event/WildlifePopulationService.java").read_text(encoding="utf-8")
+one_start = source.index("private static void spawnOne")
+one_end = source.index("private static void spawnCompanion", one_start)
+one = source[one_start:one_end]
+comp_start = one_end
+comp_end = source.index("private static boolean isSafeAnimalFloor", comp_start)
+companion = source[comp_start:comp_end]
+for label, body, entity in (("fauna principal", one, "animal"), ("companheiro", companion, "companion")):
+    assert f"if ({entity} == null) continue;" in body, f"{label}: criação nula deve tentar outro ponto"
+    failure = f"if (!world.spawnEntity({entity}))"
+    assert failure in body, f"{label}: resultado do spawn deve ser tratado explicitamente"
+    failed = body.index(failure)
+    discard = body.index(f"{entity}.discard();", failed)
+    retry = body.index("continue;", discard)
+    success = body.index('VerdenWorldMod.LOG.debug(', retry)
+    finish = body.index("return;", success)
+    assert failed < discard < retry < success < finish, f"{label}: falha deve descartar entidade e tentar outro ponto"
+PY
