@@ -748,7 +748,7 @@ def method(name, next_name):
     end = population.index(next_name, start)
     return population[start:end]
 patrol = method("private static void spawnNagdaarPatrol", "private static void populateOne")
-ambient = method("private static void populateOne", "\\n}")
+ambient = method("private static void populateOne", "\n}")
 for label, body in (("patrulha de Nagdaar", patrol), ("habitantes ambientais", ambient)):
     collision = body.index("if (!world.isSpaceEmpty(")
     spawn = body.index("world.spawnEntity(")
