@@ -84,7 +84,7 @@ public final class RegionalRoadStructures {
                     (int) Math.round(e.az + (e.bz - e.az) * t), c);
             if (!c.sea) land++;
         }
-        return land >= Math.ceil((steps + 1) * 0.92);
+        return land >= Math.ceil((steps + 1) * 0.995);
     }
 
     private static void drawClipped(VerdenTerrain terrain, Edge e, int minX, int minZ,
@@ -111,10 +111,9 @@ public final class RegionalRoadStructures {
             for (int w = -HALF_WIDTH; w <= HALF_WIDTH; w++) {
                 int rx = x + px * w, rz = z + pz * w;
                 if (rx < minX || rx > maxX || rz < minZ || rz > maxZ) continue;
-                Column side = new Column();
-                terrain.sample(rx, rz, side);
-                if (side.sea && !bridge) continue;
-                int roadY = bridge ? y : side.surface + 1;
+                terrain.sample(rx, rz, col);
+                if (col.sea && !bridge) continue;
+                int roadY = bridge ? y : col.surface + 1;
                 out.set(rx, roadY, rz, block);
             }
         }
