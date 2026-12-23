@@ -14,6 +14,17 @@ public final class RegionalRoadChecks {
         if (RegionalRoadStructures.connectionCount(terrain) < 3)
             throw new AssertionError("a rede regional precisa manter ligações terrestres");
 
+        RegionalRoadStructures.Edge sampleEdge = RegionalRoadStructures.edges(terrain).get(0);
+        double midpointX = (sampleEdge.ax + sampleEdge.bx) * 0.5D;
+        double midpointZ = (sampleEdge.az + sampleEdge.bz) * 0.5D;
+        double onRoadDistance = RegionalRoadStructures.distanceToRoad(terrain, midpointX, midpointZ);
+        if (onRoadDistance > 0.01D)
+            throw new AssertionError("o eixo de uma estrada deve ter distância zero: " + onRoadDistance);
+        double remoteDistance = RegionalRoadStructures.distanceToRoad(
+                terrain, midpointX + 100_000.0D, midpointZ + 100_000.0D);
+        if (remoteDistance < 100.0D)
+            throw new AssertionError("ponto remoto não pode ser classificado como acostamento: " + remoteDistance);
+
         Column column = new Column();
         for (RegionalRoadStructures.Edge edge : RegionalRoadStructures.edges(terrain)) {
             int steps = Math.max(1, (int) Math.ceil(edge.distance));
