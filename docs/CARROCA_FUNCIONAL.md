@@ -2,11 +2,15 @@
 
 ## O que já funciona nesta etapa
 
-- O item **Carroça de carga** pode ser colocado no mundo.
+- O item **Carroça de carga** pode ser colocado no mundo sobre o bloco clicado; a posição é validada para impedir que a entidade apareça dentro de blocos ocupados.
 - A entidade usa o inventário persistente de 27 espaços de um veículo de armazenamento vanilla.
 - O inventário abre com interação e é salvo pelo próprio sistema de entidades do Minecraft.
 - Para engatar: deixe a carroça próxima de um cavalo e clique no cavalo segurando uma guia. O mod transfere a guia para a carroça, usando o sistema de engate/leash já existente no Minecraft.
 - A guia pode ser desengatada pelo comportamento padrão do veículo.
+
+## Segurança de posicionamento
+
+A colocação usa o topo do bloco clicado mesmo quando o jogador interage pela lateral. Antes de criar a entidade, o mod verifica se o espaço está livre; se estiver bloqueado, a colocação falha sem consumir o item.
 
 ## Limitação visual e física conhecida
 
