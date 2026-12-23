@@ -1,6 +1,7 @@
 package io.github.lukvi.verdenworld.core;
 
 import io.github.lukvi.verdenworld.world.SettlementRoadStructures;
+import io.github.lukvi.verdenworld.world.RegionalRoadStructures;
 import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
@@ -21,6 +22,8 @@ public final class SettlementRoadChecks {
                 (x, y, z, id) -> roads.put(x + "," + y + "," + z, id));
         long paths = roads.values().stream().filter(id -> id.equals("minecraft:dirt_path")).count();
         if (paths < 100) throw new AssertionError("Villaes precisa de ruas locais conectadas, blocos encontrados: " + paths);
-        System.out.println("SettlementRoadChecks: escala compacta e ruas locais OK (" + paths + " blocos).");
+        int regionalLinks = RegionalRoadStructures.connectionCount(terrain);
+        if (regionalLinks < 3) throw new AssertionError("as localidades precisam de ligações regionais, conexões encontradas: " + regionalLinks);
+        System.out.println("SettlementRoadChecks: escala compacta, ruas locais e ligações regionais OK (" + paths + " ruas; " + regionalLinks + " ligações).");
     }
 }
