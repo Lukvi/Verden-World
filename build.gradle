@@ -320,6 +320,58 @@ processResources {
                     rect(g, color(112, 126, 139), 7, 6, 18, 19); rect(g, color(195, 204, 209), 10, 8, 12, 13); rect(g, color(44, 58, 70), 13, 9, 6, 12); rect(g, gold, 14, 12, 4, 5); rect(g, color(151, 45, 42), 13, 22, 6, 3); break
             }
 
+
+            // Fourth authored art batch: remaining armor, travel tools and field supplies.
+            switch (key) {
+                case 'guard_chausses':
+                    rect(g, color(73, 84, 92), 9, 7, 14, 18); rect(g, color(151, 164, 169), 10, 9, 4, 13); rect(g, color(151, 164, 169), 18, 9, 4, 13); rect(g, color(49, 58, 66), 14, 9, 4, 14); rect(g, gold, 14, 5, 4, 3); break
+                case 'guard_greaves':
+                    rect(g, color(91, 104, 111), 8, 7, 7, 18); rect(g, color(91, 104, 111), 17, 7, 7, 18); rect(g, color(174, 184, 187), 9, 9, 5, 11); rect(g, color(174, 184, 187), 18, 9, 5, 11); rect(g, color(55, 65, 71), 9, 22, 5, 3); rect(g, color(55, 65, 71), 18, 22, 5, 3); break
+                case 'knight_greaves':
+                    rect(g, color(94, 108, 122), 8, 6, 7, 19); rect(g, color(94, 108, 122), 17, 6, 7, 19); rect(g, color(199, 210, 217), 9, 8, 5, 13); rect(g, color(199, 210, 217), 18, 8, 5, 13); rect(g, gold, 10, 14, 3, 3); rect(g, gold, 19, 14, 3, 3); break
+                case 'knight_sabatons':
+                    rect(g, color(100, 113, 126), 7, 12, 9, 11); rect(g, color(100, 113, 126), 16, 12, 9, 11); rect(g, color(205, 214, 219), 8, 13, 7, 5); rect(g, color(205, 214, 219), 17, 13, 7, 5); rect(g, color(61, 72, 83), 7, 21, 9, 4); rect(g, color(61, 72, 83), 16, 21, 9, 4); break
+                case 'hunter_knife':
+                    rect(g, color(177, 190, 194), 14, 5, 4, 15); rect(g, color(225, 232, 224), 15, 7, 2, 10); rect(g, color(111, 72, 47), 12, 20, 8, 4); rect(g, color(194, 146, 83), 14, 22, 4, 2); break
+                case 'smith_hammer':
+                    rect(g, color(103, 72, 49), 14, 11, 4, 17); rect(g, color(105, 119, 129), 7, 5, 18, 8); rect(g, color(183, 193, 198), 9, 6, 6, 5); rect(g, color(63, 75, 85), 19, 6, 4, 5); break
+                case 'repair_kit':
+                    rect(g, color(112, 75, 47), 7, 10, 18, 14); rect(g, color(177, 125, 74), 9, 12, 14, 9); rect(g, color(75, 91, 76), 14, 13, 4, 7); rect(g, gold, 11, 9, 10, 2); rect(g, hi, 15, 14, 2, 5); break
+                case 'field_repair_kit':
+                    rect(g, color(86, 92, 78), 6, 10, 20, 14); rect(g, color(155, 139, 99), 8, 12, 16, 9); rect(g, color(73, 79, 70), 14, 12, 4, 10); rect(g, gold, 11, 9, 10, 2); rect(g, color(195, 204, 177), 15, 14, 2, 5); break
+                case 'fishing_bait':
+                    rect(g, color(105, 72, 45), 9, 11, 14, 12); rect(g, color(184, 133, 79), 11, 13, 10, 8); rect(g, color(105, 144, 75), 12, 14, 3, 3); rect(g, color(209, 175, 111), 17, 16, 3, 3); rect(g, color(76, 57, 42), 14, 8, 4, 3); break
+                case 'bait_box':
+                    rect(g, color(82, 64, 48), 7, 10, 18, 14); rect(g, color(160, 119, 74), 9, 12, 14, 10); rect(g, color(68, 85, 68), 11, 14, 4, 5); rect(g, color(198, 157, 93), 17, 14, 4, 5); rect(g, gold, 14, 9, 4, 2); break
+                case 'map_case':
+                    rect(g, color(99, 67, 42), 9, 5, 14, 22); rect(g, color(184, 151, 101), 11, 7, 10, 18); rect(g, color(75, 111, 99), 13, 10, 6, 12); rect(g, gold, 14, 8, 4, 2); rect(g, color(225, 207, 153), 15, 13, 2, 7); break
+                case 'traveler_rope':
+                    rect(g, color(132, 99, 61), 8, 9, 16, 4); rect(g, color(190, 151, 95), 8, 13, 4, 11); rect(g, color(190, 151, 95), 20, 13, 4, 11); rect(g, color(151, 111, 68), 11, 22, 10, 4); rect(g, hi, 10, 10, 12, 1); break
+                case 'lamp_oil':
+                    rect(g, color(94, 111, 72), 11, 13, 10, 11); rect(g, color(177, 151, 77), 12, 15, 8, 7); rect(g, color(230, 202, 112), 13, 16, 5, 4); rect(g, color(87, 63, 39), 13, 8, 6, 5); rect(g, gold, 14, 7, 4, 2); break
+                case 'herbal_bundle':
+                    rect(g, color(66, 112, 65), 8, 10, 6, 13); rect(g, color(93, 145, 77), 13, 7, 7, 16); rect(g, color(121, 166, 89), 18, 11, 6, 12); rect(g, color(155, 112, 64), 10, 21, 13, 3); rect(g, gold, 14, 19, 4, 2); break
+                case 'leather_pouch':
+                    rect(g, color(91, 57, 39), 8, 10, 16, 14); rect(g, color(155, 100, 60), 10, 12, 12, 10); rect(g, color(88, 58, 42), 12, 8, 8, 4); rect(g, gold, 14, 15, 4, 4); rect(g, hi, 11, 13, 2, 6); break
+                case 'charcoal_pouch':
+                    rect(g, color(54, 52, 48), 8, 10, 16, 14); rect(g, color(93, 88, 77), 10, 12, 12, 10); rect(g, color(43, 42, 39), 12, 8, 8, 4); rect(g, color(179, 111, 57), 14, 15, 4, 4); rect(g, color(35, 35, 34), 11, 13, 2, 6); break
+                case 'field_rations':
+                    rect(g, color(103, 76, 48), 6, 13, 20, 11); rect(g, color(192, 151, 91), 8, 15, 16, 7); rect(g, color(126, 143, 79), 10, 16, 5, 4); rect(g, color(173, 93, 57), 17, 16, 5, 4); rect(g, gold, 14, 11, 4, 2); break
+                case 'travel_stew':
+                    rect(g, color(76, 65, 54), 7, 17, 18, 8); rect(g, color(154, 93, 53), 9, 13, 14, 8); rect(g, color(208, 151, 74), 11, 14, 5, 3); rect(g, color(91, 130, 65), 17, 15, 4, 3); rect(g, hi, 12, 12, 7, 1); break
+                case 'herb_tea':
+                    rect(g, color(111, 79, 48), 10, 14, 12, 9); rect(g, color(166, 127, 68), 11, 15, 10, 6); rect(g, color(96, 133, 71), 13, 16, 4, 3); rect(g, color(220, 188, 111), 14, 10, 4, 4); break
+                case 'trail_marker':
+                    rect(g, color(101, 67, 42), 14, 5, 4, 22); rect(g, color(170, 54, 45), 7, 7, 18, 7); rect(g, color(230, 209, 157), 9, 9, 14, 3); rect(g, gold, 14, 23, 4, 3); break
+                case 'blank_parchment':
+                    rect(g, color(135, 103, 66), 7, 6, 18, 21); rect(g, color(225, 207, 159), 9, 8, 14, 17); rect(g, color(161, 117, 73), 11, 12, 10, 1); rect(g, color(161, 117, 73), 11, 16, 8, 1); rect(g, color(161, 117, 73), 11, 20, 9, 1); break
+                case 'campfire_kit':
+                    rect(g, color(105, 68, 43), 7, 19, 18, 5); rect(g, color(165, 111, 63), 9, 16, 14, 4); rect(g, color(206, 87, 42), 12, 8, 8, 10); rect(g, color(243, 177, 66), 14, 7, 4, 9); rect(g, color(255, 225, 135), 15, 10, 2, 5); break
+                case 'wild_berry_tart':
+                    rect(g, color(133, 79, 49), 7, 17, 18, 8); rect(g, color(218, 174, 104), 9, 14, 14, 8); rect(g, color(123, 45, 78), 11, 12, 4, 4); rect(g, color(154, 56, 91), 16, 11, 4, 5); rect(g, hi, 13, 13, 2, 2); break
+                case 'smoked_trout':
+                    rect(g, color(112, 84, 68), 6, 13, 20, 8); rect(g, color(182, 137, 94), 9, 14, 14, 5); rect(g, color(93, 111, 117), 7, 15, 4, 3); rect(g, color(207, 173, 129), 12, 15, 8, 2); rect(g, color(62, 66, 68), 22, 14, 3, 4); break
+            }
             g.dispose()
             javax.imageio.ImageIO.write(image, 'png', new File(textures, id + '.png'))
 
@@ -424,6 +476,35 @@ processResources {
                 case 'guard_coif': cube(elements,[5,16,5],[11,19,11],0); break
                 case 'guard_hauberk': cube(elements,[4,8,5],[12,12,11],0); break
                 case 'knight_cuirass': cube(elements,[4,8,5],[12,12,11],0); cube(elements,[6,12,4],[10,14,12],0); break
+            }
+
+
+            // Individual raised forms for the fourth equipment and supplies batch.
+            switch (key) {
+                case 'guard_chausses': cube(elements,[5,7,5],[8,14,11],0); cube(elements,[8,7,5],[11,14,11],0); break
+                case 'guard_greaves': cube(elements,[4,5,5],[8,10,11],0); cube(elements,[8,5,5],[12,10,11],0); break
+                case 'knight_greaves': cube(elements,[4,6,5],[8,12,11],0); cube(elements,[8,6,5],[12,12,11],0); break
+                case 'knight_sabatons': cube(elements,[3,5,5],[8,9,12],0); cube(elements,[8,5,5],[13,9,12],0); break
+                case 'hunter_knife': cube(elements,[5,18,5],[11,21,11],0); cube(elements,[7,3,6],[9,5,10],0); break
+                case 'smith_hammer': cube(elements,[4,22,5],[12,28,11],0); cube(elements,[6,24,4],[10,26,12],0); break
+                case 'repair_kit': cube(elements,[5,5,5],[11,8,11],0); cube(elements,[7,8,4],[9,10,12],0); break
+                case 'field_repair_kit': cube(elements,[4,5,5],[12,8,11],0); cube(elements,[7,8,4],[9,10,12],0); break
+                case 'fishing_bait': cube(elements,[6,7,5],[10,10,11],0); break
+                case 'bait_box': cube(elements,[4,6,5],[12,9,11],0); break
+                case 'map_case': cube(elements,[5,5,5],[11,8,11],0); cube(elements,[7,9,4],[9,11,12],0); break
+                case 'traveler_rope': cube(elements,[5,8,5],[11,11,11],0); break
+                case 'lamp_oil': cube(elements,[6,7,5],[10,10,11],0); cube(elements,[7,10,6],[9,12,10],0); break
+                case 'herbal_bundle': cube(elements,[5,7,5],[11,10,11],0); break
+                case 'leather_pouch': cube(elements,[5,7,5],[11,10,11],0); break
+                case 'charcoal_pouch': cube(elements,[5,7,5],[11,10,11],0); break
+                case 'field_rations': cube(elements,[4,7,5],[12,10,11],0); break
+                case 'travel_stew': cube(elements,[5,8,5],[11,11,11],0); break
+                case 'herb_tea': cube(elements,[6,7,5],[10,10,11],0); break
+                case 'trail_marker': cube(elements,[5,8,5],[11,11,11],0); break
+                case 'blank_parchment': cube(elements,[4,6,5],[12,9,11],0); break
+                case 'campfire_kit': cube(elements,[4,5,5],[12,8,11],0); break
+                case 'wild_berry_tart': cube(elements,[4,7,5],[12,10,11],0); break
+                case 'smoked_trout': cube(elements,[4,8,5],[12,11,11],0); break
             }
 
             def json = [

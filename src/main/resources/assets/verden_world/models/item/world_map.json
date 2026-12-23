@@ -1,6 +1,0 @@
-{
-  "parent": "minecraft:item/filled_map",
-  "textures": {
-    "layer0": "minecraft:item/filled_map"
-  }
-}

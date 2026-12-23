@@ -1,8 +1,0 @@
-{
-  "type": "minecraft:crafting_shapeless",
-  "ingredients": [
-    { "item": "minecraft:bread" },
-    { "item": "minecraft:honey_bottle" }
-  ],
-  "result": { "id": "verden_world:honey_oat_bread", "count": 1 }
-}
