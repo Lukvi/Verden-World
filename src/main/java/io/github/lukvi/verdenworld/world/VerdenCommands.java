@@ -80,7 +80,7 @@ public final class VerdenCommands {
             data.append(safeName).append('~').append(bond.affinity());
         }
         data.append(';');
-        var localEvents = saved.worldEvents().upcomingFrom(date.dayOfWorld(), nearest.region, 3);
+        var localEvents = saved.worldEvents().upcomingFrom(date.dayOfWorld(), nearest.region.toLowerCase(java.util.Locale.ROOT), 3);
         for (int i = 0; i < localEvents.size(); i++) {
             if (i > 0) data.append('|');
             WorldEvent event = localEvents.get(i);
