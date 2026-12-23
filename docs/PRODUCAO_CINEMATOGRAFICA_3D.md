@@ -2,28 +2,36 @@
 
 ## Regra visual
 
-Toda a abertura 3D deve parecer parte do Minecraft. Modelos feitos com geometria cúbica, proporções estilizadas, texturas pintadas e animações articuladas. A qualidade deve vir da composição, direção de câmera, iluminação, atuação e cenários — não de transformar personagens em humanos hiper-realistas.
+A abertura deve parecer parte do Minecraft: volumes cúbicos, proporções estilizadas, texturas pintadas, materiais legíveis e animações articuladas. A qualidade vem da composição, atuação, câmera, iluminação e ritmo — não de anatomia hiper-realista. A produção deve criar e integrar os arquivos diretamente ao repositório; Blockbench e Blender não são dependências nem etapas obrigatórias.
 
 ## Estado implementado
 
-- A cidade moderna e o acidente já são cenários 3D temporários construídos com blocos nativos; o carro e a figura anônima são composições cúbicas de blocos.
-- O encontro no salão já usa cenário tridimensional construído com blocos nativos do Minecraft.
-- Lys é uma entidade 3D GeckoLib, com textura branca/prateada e animações de boas-vindas, fala, explicação, empatia e despedida.
-- A interface de diálogo fica sobre o mundo renderizado, em vez de substituir o salão por uma imagem.
-- O servidor controla os estágios e escolhas; o progresso e a posição anterior do jogador são persistidos.
-- A sala é construída numa área elevada reservada por jogador, removida ao terminar/pular a cena, e o jogador retorna à posição original.
-- A criação de identidade continua livre: nome escolhido pelo jogador e aparência herdada da skin escolhida no Minecraft; sem classe, profissão, origem, dinheiro ou propriedade iniciais.
+- A rua moderna e o acidente são cenários 3D temporários construídos por código com blocos Minecraft.
+- O carro percorre a rua por atualizações determinísticas de sua composição cúbica; a figura do protagonista ainda é uma representação simples.
+- O salão branco é um set tridimensional isolado por jogador, com piso, colunas, arcos, claraboia e iluminação.
+- Lys é uma entidade 3D GeckoLib com geometria cúbica, textura própria e animações de boas-vindas, fala, explicação, empatia e despedida.
+- A interface de diálogo fica sobre o mundo renderizado, sem substituir o salão por uma imagem.
+- A câmera é dirigida individualmente pelo servidor usando a perspectiva do jogador: acompanha a rua, aplica tremor amortecido na transição e percorre enquadramentos orbitais suaves no salão.
+- O servidor controla estágios e escolhas; progresso e posição anterior são persistidos.
+- Ao concluir ou pular, o cenário temporário e a entidade de Lys são removidos e o jogador retorna à posição original.
 
 ## Limites atuais
 
-A integração do salão é a primeira prova funcional de cena 3D, não a cutscene final. A câmera ainda usa a perspectiva do jogador, sem planos com keyframes; o carro e a figura do acidente ainda são montagens estáticas de blocos; não há áudio, voz, lip-sync ou atuação facial avançada. A aparência de Lys continua sendo uma proposta visual desta adaptação até inspeção e aprovação no jogo.
+A câmera usa trajetórias interpoladas por estágio, não um editor geral de keyframes nem uma entidade de câmera separada. O veículo e o protagonista ainda não são entidades articuladas. O modelo de Lys tem rig e animações iniciais, mas ainda precisa de revisão facial, mãos, tecidos e inspeção em cliente real. Não há trilha, efeitos sonoros originais, voz ou sincronização labial. A redução do clarão e a velocidade do texto já estão disponíveis.
 
 ## Próximas entregas
 
-1. Substituir o carro e a figura montados com blocos por entidades 3D articuladas, mantendo a estética Minecraft.
-2. Criar câmera cinematográfica com planos, curvas de movimento e restauração segura da visão do jogador.
-3. Refinar o modelo Minecraft de Lys: rosto, mãos, mangas, cabelo e expressões.
-4. Adicionar legendas temporizadas, efeitos sonoros e trilha original; a voz será decidida depois.
-5. Validar multiplayer, reconexão, pular cena, limpeza do cenário e desempenho em cliente real.
+1. Dar ao protagonista e aos pedestres modelos 3D cúbicos articulados, sem impor aparência ou gênero ao personagem do jogador.
+2. Substituir o carro estático do momento de impacto por uma entidade 3D com rodas, faróis e movimento controlado.
+3. Refinar rosto, mãos, mangas, cabelo e expressões de Lys diretamente nos arquivos do projeto.
+4. Criar áudio original em OGG e integrar mixagem, legendas temporizadas e controles de volume quando os recursos de áudio estiverem prontos.
+5. Validar multiplayer, reconexão, pular cena, limpeza dos sets, desempenho e restauração da câmera em cliente Minecraft real.
 
-O autor não precisa instalar ferramentas de modelagem para jogar ou receber os builds. Blockbench/Blender são opcionais para inspeção ou edição pessoal dos assets.
+## Produção direta de assets
+
+- Geometria GeckoLib em JSON versionado no repositório.
+- Texturas próprias em PNG, com atlas e resolução adequados à escala Minecraft.
+- Animações GeckoLib em JSON com nomes estáveis.
+- Áudio original em OGG quando produzido; não substituir áudio original por sons vanilla e não incluir material de terceiros sem licença.
+- Validadores automatizados verificam estrutura do rig, nomes de ossos, animações, dimensões das texturas e presença dos recursos.
+- Nenhuma ferramenta gráfica externa é exigida para criar, compilar, instalar ou jogar o mod.
