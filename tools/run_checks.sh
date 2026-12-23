@@ -69,6 +69,15 @@ assert 'CommandManager.literal("reset")' in commands_source
 assert "IntroductionCitySceneBuilder.clear(player)" in intro_service
 assert "IntroductionSceneBuilder.finish(player)" in intro_service
 
+# A limpeza do carro da introdução deve devolver todo o volume temporário ao ar.
+city_scene = Path("src/main/java/io/github/lukvi/verdenworld/event/IntroductionCitySceneBuilder.java").read_text(encoding="utf-8")
+car_cleanup_start = city_scene.index("private static void clearCar(")
+car_cleanup_end = city_scene.index("\\n    private static void clear(", car_cleanup_start)
+car_cleanup = city_scene[car_cleanup_start:car_cleanup_end]
+assert "Blocks.GRAY_CONCRETE" not in car_cleanup, "a limpeza do carro não pode deixar plataformas no asfalto"
+assert car_cleanup.count("Blocks.AIR") >= 3, "a limpeza deve remover carroceria, rodas e acessórios nos três níveis"
+assert "carZ-3,carZ+3" in car_cleanup, "a limpeza deve cobrir todo o comprimento do veículo"
+
 # Valida o modelo cinematográfico de Lys como asset cúbico de escala Minecraft.
 geo_path = resources / "assets/verden_world/geo/cinematic/lys.geo.json"
 anim_path = resources / "assets/verden_world/animations/cinematic/lys.animation.json"
