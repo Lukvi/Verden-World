@@ -249,12 +249,12 @@ public final class VerdenTerrain {
             int depth = SEA - s; boolean frozen = cold > 0.5;
             if (frozen) c.mcBiome = depth >= 30 ? "minecraft:deep_frozen_ocean" : "minecraft:frozen_ocean";
             else c.mcBiome = depth >= 30 ? "minecraft:deep_ocean" : "minecraft:ocean";
-            c.topBlock = depth < 22 ? "minecraft:sand" : ((nz.noise(tx / 60.0, tz / 60.0) > 0.2) ? "minecraft:clay" : "minecraft:gravel");
+            c.topBlock = depth < 22 ? "minecraft:sand" : ((nz.noise(x / 60.0, z / 60.0) > 0.2) ? "minecraft:clay" : "minecraft:gravel");
             c.fillerBlock = depth < 22 ? "minecraft:sand" : "minecraft:gravel"; c.fillerDepth = 3; return;
         }
         if (c.river && c.water != Column.NO_WATER && s < c.water) {
             c.mcBiome = cold > 0.5 ? "minecraft:frozen_river" : "minecraft:river";
-            c.topBlock = nz.noise(tx / 45.0, tz / 45.0) > 0.1 ? "minecraft:gravel" : "minecraft:sand"; c.fillerBlock = "minecraft:sand"; c.fillerDepth = 3; return;
+            c.topBlock = nz.noise(x / 45.0, z / 45.0) > 0.1 ? "minecraft:gravel" : "minecraft:sand"; c.fillerBlock = "minecraft:sand"; c.fillerDepth = 3; return;
         }
         c.mcBiome = mcBiome[cls]; c.topBlock = topBlock[cls]; c.fillerBlock = fillerBlock[cls]; c.fillerDepth = 4;
         if (cls == MOUNTAIN) {
