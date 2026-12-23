@@ -21,6 +21,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeSet;
 import java.util.UUID;
 
 /** Progresso persistente dos jogadores, guardado uma vez no estado do Overworld. */
@@ -453,10 +454,19 @@ public final class PlayerProgressState extends PersistentState {
             }
         }
         NbtCompound savedMarketStocks = nbt.getCompound("market_stocks");
+        TreeSet<String> retainedMarketKeys = new TreeSet<>(MarketStockPolicy::compareAge);
         for (String key : savedMarketStocks.getKeys()) {
-            if (state.marketStocks.size() >= MarketStockPolicy.MAX_ENTRIES) break;
             int stock = savedMarketStocks.getInt(key);
-            if (MarketStockPolicy.isValidSavedEntry(key, stock)) state.marketStocks.put(key, stock);
+            if (!MarketStockPolicy.isValidSavedEntry(key, stock)) continue;
+            String oldest = retainedMarketKeys.isEmpty() ? null : retainedMarketKeys.first();
+            if (!MarketStockPolicy.shouldKeepCandidate(key, oldest, retainedMarketKeys.size(),
+                    MarketStockPolicy.MAX_ENTRIES)) continue;
+            if (retainedMarketKeys.size() >= MarketStockPolicy.MAX_ENTRIES) {
+                String evicted = retainedMarketKeys.pollFirst();
+                state.marketStocks.remove(evicted);
+            }
+            retainedMarketKeys.add(key);
+            state.marketStocks.put(key, stock);
         }
         NbtCompound savedPlayers = nbt.getCompound("players");
         for (String playerKey : savedPlayers.getKeys()) {
