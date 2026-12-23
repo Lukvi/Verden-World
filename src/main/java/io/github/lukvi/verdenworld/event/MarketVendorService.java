@@ -40,6 +40,13 @@ public final class MarketVendorService {
             }
             if (world.isClient) return ActionResult.SUCCESS;
             if (player instanceof ServerPlayerEntity serverPlayer) {
+                long dayTime = Math.floorMod(world.getTimeOfDay(), 24000L);
+                int minuteOfDay = (int) (dayTime * MarketVendorCatalog.MINUTES_PER_DAY / 24000L);
+                if (!MarketVendorCatalog.isOpenAt(minuteOfDay)) {
+                    serverPlayer.sendMessage(Text.literal(
+                            "A banca está fechada. O mercado retorna às 06:00."), true);
+                    return ActionResult.SUCCESS;
+                }
                 serverPlayer.sendMessage(Text.literal(
                         ResidentProfile.MARKET_VENDOR.firstGreeting()), false);
                 VerdenCommands.sendPanel(serverPlayer, 2);
