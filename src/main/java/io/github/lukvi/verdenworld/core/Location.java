@@ -14,4 +14,13 @@ public final class Location {
     }
     public int targetY() { return targetY; }
     public boolean isCapital() { return "capital".equals(kind); }
+
+    /** Tipos de ponto que podem manter população residente ou trabalhadores locais. */
+    public boolean isSettlement() {
+        return switch (kind) {
+            case "capital", "cidade-montanha", "vila", "vila-porto",
+                    "vila-militar", "ilha-vila", "ilha-cidade", "minas" -> true;
+            default -> false;
+        };
+    }
 }
