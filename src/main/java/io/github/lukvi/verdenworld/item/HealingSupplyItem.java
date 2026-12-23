@@ -9,8 +9,15 @@ import net.minecraft.world.World;
 
 /** Atadura de uso rápido: recupera uma pequena quantidade de vida. */
 public final class HealingSupplyItem extends Item {
+    private final float healingAmount;
+
     public HealingSupplyItem(Settings settings) {
+        this(settings, 4.0F);
+    }
+
+    public HealingSupplyItem(Settings settings, float healingAmount) {
         super(settings);
+        this.healingAmount = Math.max(0.0F, healingAmount);
     }
 
     @Override
@@ -20,7 +27,7 @@ public final class HealingSupplyItem extends Item {
             return TypedActionResult.fail(stack);
         }
         if (!world.isClient) {
-            user.heal(4.0F);
+            user.heal(healingAmount);
             if (!user.getAbilities().creativeMode) stack.decrement(1);
         }
         return TypedActionResult.success(stack, world.isClient);

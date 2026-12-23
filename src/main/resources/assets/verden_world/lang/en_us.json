@@ -35,5 +35,17 @@
   "item.verden_world.fishing_bait": "Fishing Bait",
   "item.verden_world.repair_kit": "Repair Kit",
   "item.verden_world.blank_parchment": "Blank Parchment",
-  "item.verden_world.lamp_oil": "Lamp Oil"
+  "item.verden_world.lamp_oil": "Lamp Oil",
+  "item.verden_world.herb_tea": "Herbal Tea",
+  "item.verden_world.fish_chowder": "Fish Chowder",
+  "item.verden_world.berry_porridge": "Wild Berry Porridge",
+  "item.verden_world.traveler_rope": "Traveler's Rope",
+  "item.verden_world.trail_marker": "Trail Marker",
+  "item.verden_world.map_case": "Map Case",
+  "item.verden_world.hunter_knife": "Hunter's Knife",
+  "item.verden_world.woodcutter_axe": "Woodcutter's Axe",
+  "item.verden_world.guard_spear": "Guard Spear",
+  "item.verden_world.herbal_compress": "Herbal Compress",
+  "item.verden_world.field_repair_kit": "Field Repair Kit",
+  "item.verden_world.bait_box": "Bait Box"
 }

@@ -112,6 +112,21 @@ public class VerdenWorldMod implements ModInitializer {
     public static final Item REPAIR_KIT = new io.github.lukvi.verdenworld.item.RepairKitItem(new Item.Settings().maxCount(16));
     public static final Item BLANK_PARCHMENT = new Item(new Item.Settings());
     public static final Item LAMP_OIL = new Item(new Item.Settings());
+    public static final Item HERB_TEA = VerdenFoodFactory.create(4, 0.6f);
+    public static final Item FISH_CHOWDER = VerdenFoodFactory.create(8, 0.8f);
+    public static final Item BERRY_PORRIDGE = VerdenFoodFactory.create(6, 0.7f);
+    public static final Item TRAVELER_ROPE = new Item(new Item.Settings().maxCount(16));
+    public static final Item TRAIL_MARKER = new Item(new Item.Settings().maxCount(64));
+    public static final Item MAP_CASE = new Item(new Item.Settings().maxCount(1));
+    public static final Item HUNTER_KNIFE = VerdenWeaponFactory.create("hunter_knife", 4, -2.0, 320);
+    public static final Item WOODCUTTER_AXE = VerdenWeaponFactory.create("woodcutter_axe", 5, -3.0, 480);
+    public static final Item GUARD_SPEAR = VerdenWeaponFactory.create("guard_spear", 4.5, -2.6, 400);
+    public static final Item HERBAL_COMPRESS = new io.github.lukvi.verdenworld.item.HealingSupplyItem(
+            new Item.Settings().maxCount(16), 8.0F);
+    public static final Item FIELD_REPAIR_KIT = new io.github.lukvi.verdenworld.item.RepairKitItem(
+            new Item.Settings().maxCount(16), 160);
+    public static final Item BAIT_BOX = new Item(new Item.Settings().maxCount(16));
+
     public static final ItemGroup VERDEN_GROUP = FabricItemGroup.builder()
             .displayName(Text.translatable("itemGroup.verden_world.verden"))
             .icon(() -> new ItemStack(WORLD_MAP))
@@ -157,6 +172,19 @@ public class VerdenWorldMod implements ModInitializer {
                 entries.add(REPAIR_KIT);
                 entries.add(BLANK_PARCHMENT);
                 entries.add(LAMP_OIL);
+                entries.add(HERB_TEA);
+                entries.add(FISH_CHOWDER);
+                entries.add(BERRY_PORRIDGE);
+                entries.add(TRAVELER_ROPE);
+                entries.add(TRAIL_MARKER);
+                entries.add(MAP_CASE);
+                entries.add(HUNTER_KNIFE);
+                entries.add(WOODCUTTER_AXE);
+                entries.add(GUARD_SPEAR);
+                entries.add(HERBAL_COMPRESS);
+                entries.add(FIELD_REPAIR_KIT);
+                entries.add(BAIT_BOX);
+
             }).build();
     public static final EntityType<VerdenCargoCartEntity> CARGO_CART_ENTITY = EntityType.Builder
             .create(VerdenCargoCartEntity::new, SpawnGroup.MISC)
@@ -240,6 +268,19 @@ public class VerdenWorldMod implements ModInitializer {
         Registry.register(Registries.ITEM, id("repair_kit"), REPAIR_KIT);
         Registry.register(Registries.ITEM, id("blank_parchment"), BLANK_PARCHMENT);
         Registry.register(Registries.ITEM, id("lamp_oil"), LAMP_OIL);
+        Registry.register(Registries.ITEM, id("herb_tea"), HERB_TEA);
+        Registry.register(Registries.ITEM, id("fish_chowder"), FISH_CHOWDER);
+        Registry.register(Registries.ITEM, id("berry_porridge"), BERRY_PORRIDGE);
+        Registry.register(Registries.ITEM, id("traveler_rope"), TRAVELER_ROPE);
+        Registry.register(Registries.ITEM, id("trail_marker"), TRAIL_MARKER);
+        Registry.register(Registries.ITEM, id("map_case"), MAP_CASE);
+        Registry.register(Registries.ITEM, id("hunter_knife"), HUNTER_KNIFE);
+        Registry.register(Registries.ITEM, id("woodcutter_axe"), WOODCUTTER_AXE);
+        Registry.register(Registries.ITEM, id("guard_spear"), GUARD_SPEAR);
+        Registry.register(Registries.ITEM, id("herbal_compress"), HERBAL_COMPRESS);
+        Registry.register(Registries.ITEM, id("field_repair_kit"), FIELD_REPAIR_KIT);
+        Registry.register(Registries.ITEM, id("bait_box"), BAIT_BOX);
+
         Registry.register(Registries.ENTITY_TYPE, id("cargo_cart"), CARGO_CART_ENTITY);
         Registry.register(Registries.ENTITY_TYPE, id("resident"), RESIDENT);
         Registry.register(Registries.ENTITY_TYPE, id("magic_projectile"), MAGIC_PROJECTILE);

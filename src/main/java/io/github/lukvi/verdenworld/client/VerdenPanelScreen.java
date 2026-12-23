@@ -25,7 +25,9 @@ public final class VerdenPanelScreen extends Screen {
             "healers_supplies", "toolmakers_repairs", "roadside_camps",
             "anglers_bait", "pumpkin_supper", "carpenter_stock",
             "stone_path", "stable_leather", "flower_gathering",
-            "cheese_toast_supply", "honey_carrots", "cloth_for_sewing", "lamp_oil_stock", "apple_basket"
+            "cheese_toast_supply", "honey_carrots", "cloth_for_sewing", "lamp_oil_stock", "apple_basket",
+            "tea_service", "fish_chowder", "berry_porridge", "rope_stock", "trail_markers",
+            "map_case_stock", "herbal_compress_stock", "field_repair_stock", "bait_box_stock", "hunter_knives"
     };
     private static final String[] REQUEST_TITLES = {
             "Pães para a estalagem", "Colheita para Flerin", "Lenha para as casas",
@@ -34,7 +36,10 @@ public final class VerdenPanelScreen extends Screen {
             "Iscas para os pescadores", "Sopa para a noite", "Madeira para a oficina",
             "Reparos nos caminhos", "Material para os arreios", "Flores para a praça",
             "Lanche para os trabalhadores", "Colheita adocicada", "Tecido para costura",
-            "Óleo para as lamparinas", "Maçãs recém-colhidas"
+            "Óleo para as lamparinas", "Maçãs recém-colhidas",
+            "Chá para a sala comum", "Refeição dos pescadores", "Desjejum de frutas",
+            "Cordas para as trilhas", "Sinalização de caminhos", "Estojos para mapas",
+            "Compressas de ervas", "Reparos de campo", "Caixas de iscas", "Lâminas para patrulha"
     };
     private static final String[] REQUEST_DETAILS = {
             "8 pães · 6 esmeraldas + 35 XP culinária",
@@ -56,7 +61,17 @@ public final class VerdenPanelScreen extends Screen {
             "4 porções · 5 esmeraldas + 30 XP agricultura",
             "8 tecidos · 6 esmeraldas + 35 XP artesanato",
             "6 óleos · 5 esmeraldas + 30 XP artesanato",
-            "12 maçãs · 4 esmeraldas + 25 XP coleta"
+            "12 maçãs · 4 esmeraldas + 25 XP coleta",
+            "4 chás · 5 esmeraldas + 30 XP culinária",
+            "4 caldos · 6 esmeraldas + 35 XP culinária",
+            "4 mingaus · 5 esmeraldas + 30 XP culinária",
+            "8 cordas · 6 esmeraldas + 35 XP artesanato",
+            "12 marcadores · 5 esmeraldas + 35 XP exploração",
+            "2 estojos · 7 esmeraldas + 40 XP artesanato",
+            "3 compressas · 8 esmeraldas + 45 XP artesanato",
+            "2 kits reforçados · 9 esmeraldas + 45 XP artesanato",
+            "4 caixas · 5 esmeraldas + 30 XP pesca",
+            "1 faca · 8 esmeraldas + 45 XP artesanato"
     };
     private final String playerName;
     private final long month;

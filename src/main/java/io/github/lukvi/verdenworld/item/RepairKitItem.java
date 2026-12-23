@@ -9,8 +9,15 @@ import net.minecraft.world.World;
 
 /** Kit portátil que restaura durabilidade de um item segurado na outra mão. */
 public final class RepairKitItem extends Item {
+    private final int repairAmount;
+
     public RepairKitItem(Settings settings) {
+        this(settings, 80);
+    }
+
+    public RepairKitItem(Settings settings, int repairAmount) {
         super(settings);
+        this.repairAmount = Math.max(1, repairAmount);
     }
 
     @Override
@@ -22,7 +29,7 @@ public final class RepairKitItem extends Item {
             return TypedActionResult.fail(kit);
         }
         if (!world.isClient) {
-            target.setDamage(Math.max(0, target.getDamage() - 80));
+            target.setDamage(Math.max(0, target.getDamage() - repairAmount));
             if (!user.getAbilities().creativeMode) kit.decrement(1);
         }
         return TypedActionResult.success(kit, world.isClient);

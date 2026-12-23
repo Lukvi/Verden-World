@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "verden_world:repair_kit"
+    },
+    {
+      "item": "minecraft:iron_ingot"
+    },
+    {
+      "item": "verden_world:rough_cloth"
+    }
+  ],
+  "result": {
+    "id": "verden_world:field_repair_kit",
+    "count": 2
+  }
+}
