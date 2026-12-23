@@ -50,9 +50,19 @@ public record ResidentProfile(
             "Olá novamente. Espero que esteja aproveitando a região."
     );
 
+    /** Arquétipo original de NPC viajante; não representa personagem ou rota canônica. */
+    public static final ResidentProfile TRAVELER = new ResidentProfile(
+            "traveler", "Viajante", VerdenWorldMod.id("textures/entity/residents/local.png"),
+            "Em viagem", "Cauteloso e curioso", "Estradas, hospedagem e notícias",
+            "Conversa sobre deslocamentos e pergunta pelas condições das rotas, sem afirmar fatos fixos do mundo.",
+            "Saudações. Estou de passagem. Como estão as estradas por aqui?",
+            "Você de novo! Encontrou alguma rota interessante desde a última vez?"
+    );
+
     private static final ResidentProfile[] STARTING_RESIDENTS = {AMALIA, TOMAS, IVO};
 
     public static ResidentProfile byId(String id) {
+        if (TRAVELER.id().equals(id)) return TRAVELER;
         if (LOCAL.id().equals(id) || (id != null && id.startsWith("local_"))) return LOCAL;
         for (ResidentProfile profile : STARTING_RESIDENTS) {
             if (profile.id().equals(id)) return profile;
