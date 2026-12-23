@@ -5,6 +5,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import io.github.lukvi.verdenworld.core.DailyRoutine;
 import io.github.lukvi.verdenworld.core.CommunityEventCalendar;
+import io.github.lukvi.verdenworld.core.CommunityActivityCatalog;
 import io.github.lukvi.verdenworld.core.Location;
 import io.github.lukvi.verdenworld.core.ResidentWorkCatalog;
 import io.github.lukvi.verdenworld.core.HouseholdActivityCatalog;
@@ -83,6 +84,14 @@ public final class ResidentRoutineService {
                     WorkActivity gathering = new WorkActivity(resident.getResidentProfile().occupation(), phase,
                             communityEvent.activity(), communityEvent.destination(), 0, 0, true);
                     moveToActivity(world,resident,entry,town,gathering);
+                } else if (phase == 2) {
+                    CommunityActivityCatalog.Activity daily = CommunityActivityCatalog.forResident(
+                            resident.getProfileId(), resident.getResidentProfile().occupation(), day);
+                    int spreadX = Math.floorMod(daily.rotationIndex(), 7) - 3;
+                    int spreadZ = Math.floorMod(daily.rotationIndex() / 7, 7) - 3;
+                    WorkActivity community = new WorkActivity(resident.getResidentProfile().occupation(), phase,
+                            daily.description(), daily.destination(), spreadX, spreadZ, true);
+                    moveToActivity(world,resident,entry,town,community);
                 } else if (phase == 4) {
                     moveToHousehold(world, resident, town, day);
                 } else if (activity!=null) moveToActivity(world,resident,entry,town,activity);
@@ -176,6 +185,16 @@ public final class ResidentRoutineService {
             case "patrol" -> {
                 int d=Math.floorMod(resident.getProfileId().hashCode(),4), step=18+Math.floorMod((int)(world.getTime()/100L),4)*8;
                 x=town.x+(d==0?step:d==1?-step:0); z=town.z+(d==2?step:d==3?-step:0);
+            }
+            case "workshop", "stable", "farm", "kitchen", "warehouse", "clinic", "school",
+                    "library", "archive", "observatory", "museum", "temple", "garden", "greenhouse",
+                    "river", "road", "trail", "cave", "camp", "overlook", "ruins", "mountain_pass",
+                    "training_yard", "wall", "gate", "armory", "arena", "outpost", "bridge",
+                    "archery_range", "arcane_hall", "training_circle", "map_room", "scribe",
+                    "caravan", "port", "guard_post" -> {
+                int anchor = activity.destination().hashCode();
+                x = town.x + Math.floorMod(anchor, 49) - 24 + activity.offsetX();
+                z = town.z + Math.floorMod(anchor / 31, 49) - 24 + activity.offsetZ();
             }
             default -> { x=town.x+entry.offsetX()+activity.offsetX(); z=town.z+entry.offsetZ()+activity.offsetZ(); }
         }
