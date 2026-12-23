@@ -4,7 +4,8 @@
       "*_stairs",
       "*_slab",
       "*_carpet",
-      "another_furniture:*_chair"
+      "another_furniture:*_chair",
+      "verden_world:wooden_crate"
     ],
     "entities": []
   },
