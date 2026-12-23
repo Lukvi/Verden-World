@@ -355,9 +355,12 @@ public final class ResidentTransportService {
         String journeyTag = "verden_journey_id_" + journey.id();
         Box destinationArea = new Box(destination.x - 48, -64, destination.z - 48,
                 destination.x + 48, 320, destination.z + 48);
+        boolean passengerShouldRideHorse = kind == TransportCatalog.Kind.CARGO_CART
+                || kind == TransportCatalog.Kind.CARRIAGE;
         Entity existingVehicle = world.getOtherEntities(null, destinationArea,
                 entity -> entity.getCommandTags().contains(journeyTag)
-                        && entity.getCommandTags().contains("verden_journey_materialized_vehicle"))
+                        && entity.getCommandTags().contains("verden_journey_materialized_vehicle")
+                        && (!passengerShouldRideHorse || entity instanceof HorseEntity))
                 .stream().findFirst().orElse(null);
         if (existingVehicle != null) {
             return ensureJourneyPassenger(world, journey, existingVehicle, existingVehicle.getBlockPos());
