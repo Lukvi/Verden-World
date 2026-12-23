@@ -18,11 +18,11 @@ Atualizado em 2026-12-23. Este documento mede a amplitude do mod, não a qualida
 | Habitantes e relações | Moradores nomeados e genéricos, viajantes, conversas, afinidade, ajuda e atenção social | Parcial | Vida autônoma mais ampla, atividades variadas e persistência/simulação distante |
 | Natureza e ecossistemas | Vegetação por bioma, fauna vanilla regional limitada e pequenos grupos ocasionais de espécies passivas | Parcial | Comportamentos animais mais variados, interação com o ambiente e conferência da fauna canônica |
 | Construções e localidades | Composições iniciais de várias cidades e vilas, além de alguns espaços públicos | Parcial; validação pendente | Interiores funcionais, serviços e inspeção visual de cada localidade |
-| Exploração e viagens | Atlas, bússola de localidades, encontros de viajantes e acampamento simples | Parcial | Estradas reconhecíveis, placas direcionais, transporte e circulação física entre regiões |
+| Exploração e viagens | Atlas, bússola, viajantes, acampamento e placa direcional editável | Parcial | Estradas reconhecíveis/conectadas, distribuição automática de placas, transporte e circulação física entre regiões |
 | Acontecimentos e missões | Calendário, avisos regionais, notícias em trânsito e pedidos comunitários | Parcial | Eventos espontâneos do mundo, consequências e variedade de atividades |
 | Sociedade e segurança | Relações individuais, alguns espaços de guarda e contexto regional | Inicial | Patrulhas, leis, facções, reputação e conflitos sistêmicos |
 | Magia e conhecimento | Referências de RPG no painel e algumas criaturas/efeitos especiais | Inicial | Sistema mágico jogável, aprendizado, fontes, custos e conteúdo fiel às obras |
-| Itens e equipamentos | Mønter, calendário, bússola, quadro de avisos e antídoto experimental | Parcial | Catálogo canônico, identidade visual própria e variedade de equipamentos |
+| Itens e equipamentos | Mønter, calendário, bússola, quadro, antídoto, placa editável e ensopado consumível | Parcial | Catálogo canônico, texturas próprias e variedade de equipamentos |
 | Moradia e vida cotidiana | Casas geradas, rotinas iniciais, habilidades cozy e pedidos | Inicial | Comprar/alugar/construir moradia, mobiliar, cozinhar e atividades cotidianas |
 | Interface e progressão | Painel central `/verden`, abas de vida, mundo, pessoa, pedidos, cozinha e RPG | Parcial | Completar telas pendentes, feedback e integração de sistemas |
 
@@ -142,3 +142,8 @@ A primeira melhoria de Natureza foi entregue: pequenos grupos ocasionais para al
 - “Base presente” não significa concluído, equilibrado ou visualmente aprovado.
 - A compilação/CI valida código, não beleza, diversão ou fidelidade visual.
 - A inspeção no Minecraft continua necessária para estruturas, paisagem, navegação e comportamento em jogo.
+
+
+## Entrega recente — interiores domésticos em Villaes
+
+As cabanas costeiras agora recebem interiores modestos e utilizáveis: camas, baús, iluminação, tapetes e variações de mobiliário, incluindo defumador, bancada, tear e barris. O arranjo é uma adaptação de gameplay; a fonte confirma cabanas de madeira simples, mas não define seus interiores. A nova verificação automatizada é executada no CI junto das demais checagens de estruturas. Isso melhora a cobertura de moradia sem impor uma casa inicial ao jogador ou alterar chunks antigos.
