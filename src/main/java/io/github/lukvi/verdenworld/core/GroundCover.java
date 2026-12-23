@@ -37,6 +37,35 @@ public final class GroundCover {
             String id = pick(c, r, h);
             if (id != null) out.set(x, c.surface + 1, z, id);
         }
+        renderMushroomPatches(t, minX, minZ, maxX, maxZ, out);
+    }
+
+    /** Pequenos agrupamentos de cogumelos em sub-bosques úmidos; células globais evitam emendas entre chunks. */
+    private static void renderMushroomPatches(VerdenTerrain t, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
+        int cell = 13, reach = 2;
+        int gx0 = Math.floorDiv(minX - reach, cell), gx1 = Math.floorDiv(maxX + reach, cell);
+        int gz0 = Math.floorDiv(minZ - reach, cell), gz1 = Math.floorDiv(maxZ + reach, cell);
+        Column c = new Column();
+        for (int gx = gx0; gx <= gx1; gx++) for (int gz = gz0; gz <= gz1; gz++) {
+            long h = Trees.mix(gx, gz, 883);
+            if (((h >>> 18) & 0xFFFF) / 65536.0 > 0.12) continue;
+            int cx = gx * cell + 3 + Math.floorMod((int) (h >>> 8), cell - 6);
+            int cz = gz * cell + 3 + Math.floorMod((int) (h >>> 14), cell - 6);
+            for (int i = 0; i < 4; i++) {
+                int x = cx + (int) ((h >>> (24 + i * 5)) & 3) - 1;
+                int z = cz + (int) ((h >>> (40 + i * 5)) & 3) - 1;
+                if (x < minX || x > maxX || z < minZ || z > maxZ) continue;
+                t.sample(x, z, c);
+                int b = c.biomeClass;
+                boolean forest = b == VerdenTerrain.FOREST_MORKE || b == VerdenTerrain.FOREST_GRON
+                        || b == VerdenTerrain.FOREST_BROTTUS || b == VerdenTerrain.SWAMP;
+                if (!forest || c.sea || c.hasWater() || c.flat > 0.12
+                        || !"minecraft:grass_block".equals(c.topBlock)) continue;
+                String mushroom = ((h >>> (52 - i)) & 1) == 0
+                        ? "minecraft:brown_mushroom" : "minecraft:red_mushroom";
+                out.set(x, c.surface + 1, z, mushroom);
+            }
+        }
     }
 
     private static String pick(Column c, double r, long h) {
@@ -45,14 +74,14 @@ public final class GroundCover {
             case VerdenTerrain.PLAINS:
                 return grass ? (r < 0.29 ? "minecraft:short_grass" : r < 0.345 ? flower(h, c.biomeClass) : null) : null;
             case VerdenTerrain.MEADOW:
-                return grass ? (r < 0.34 ? "minecraft:short_grass" : r < 0.43 ? flower(h) : null) : null;
+                return grass ? (r < 0.34 ? "minecraft:short_grass" : r < 0.43 ? flower(h, c.biomeClass) : null) : null;
             case VerdenTerrain.FOREST_BROTTUS:
             case VerdenTerrain.FOREST_GRON:
             case VerdenTerrain.FOREST_VERLAAF:
                 return grass ? (r < 0.23 ? "minecraft:short_grass"
                         : r < 0.34 ? "minecraft:fern"
                         : r < 0.37 ? "minecraft:moss_carpet"
-                        : r < 0.405 ? flower(h)
+                        : r < 0.405 ? flower(h, c.biomeClass)
                         : r < 0.412 ? mushroom(h) : null) : null;
             case VerdenTerrain.FOREST_MORKE:
                 return grass ? (r < 0.17 ? "minecraft:short_grass"
