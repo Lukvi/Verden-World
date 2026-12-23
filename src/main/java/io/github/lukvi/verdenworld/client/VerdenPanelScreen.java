@@ -140,7 +140,7 @@ public final class VerdenPanelScreen extends Screen {
     }
 
     private void renderLife(DrawContext context) {
-        heading(context, "Vida e habilidades", "Você evolui fazendo o que gosta. Não existem classes obrigatórias.");
+        heading(context, "Vida e habilidades", "Maestria nos níveis 3, 6 e 9: +1 XP por atividade em cada marco.");
         PlayerProgress.Skill[] skills = PlayerProgress.Skill.values();
         for (int i = 0; i < skills.length; i++) {
             SkillProgress progress = new SkillProgress(experience[i]);
@@ -150,8 +150,8 @@ public final class VerdenPanelScreen extends Screen {
             int y = top + 106 + row * 20;
             context.drawTextWithShadow(textRenderer, Text.literal(skillName(skills[i])),
                     x, y, 0xFFE5DDCC);
-            context.drawTextWithShadow(textRenderer, Text.literal("Nv. " + progress.level()),
-                    x + 112, y, 0xFFFFD98E);
+            context.drawTextWithShadow(textRenderer, Text.literal("Nv. " + progress.level() + "  +" + progress.masteryBonus() + " XP"),
+                    x + 82, y, 0xFFFFD98E);
             int barY = y + 11;
             context.fill(x, barY, x + 146, barY + 4, 0xFF514A3D);
             int fill = (int) Math.round(146 * progress.progressToNextLevel());
