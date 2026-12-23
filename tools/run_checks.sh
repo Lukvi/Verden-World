@@ -592,6 +592,17 @@ assert "AnotherFurnitureSeatCompat.standUp(this);" in method, "mudança de desti
 assert method.index("AnotherFurnitureSeatCompat.standUp(this);") < method.index("getNavigation().stop();"), "residente deve desmontar antes de reiniciar a navegação"
 PY
 
+
+# Comerciantes usam a mesma validação de piso seguro que os demais residentes.
+python3 - <<'PY'
+from pathlib import Path
+population = Path("src/main/java/io/github/lukvi/verdenworld/event/ResidentPopulationService.java").read_text(encoding="utf-8")
+vendors = Path("src/main/java/io/github/lukvi/verdenworld/event/MarketVendorService.java").read_text(encoding="utf-8")
+assert "static boolean isSafeResidentGround(ServerWorld world, BlockPos floor)" in population, "validação compartilhada de piso seguro ausente"
+assert "!ResidentPopulationService.isSafeResidentGround(world, floor)" in vendors, "comerciantes podem surgir em piso perigoso"
+assert "isSolidBlock(world, floor)" not in vendors, "comerciante não deve usar validação simplificada de piso"
+PY
+
 # Controles de acessibilidade da introdução permanecem disponíveis em todas as etapas.
 python3 - <<'PY'
 from pathlib import Path
