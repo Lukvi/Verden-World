@@ -15,6 +15,12 @@ public final class MarketConsignmentPolicy {
         return normalized.equals("consignacao") || normalized.equals("consignacao de verden");
     }
 
+    /** Normaliza a chave regional antes de consultar eventos e cotações. */
+    public static String normalizeRegion(String region) {
+        if (region == null || region.isBlank()) return null;
+        return region.trim().toLowerCase(java.util.Locale.ROOT);
+    }
+
     public static int transferCount(int availableItems, int currentStock, int maximumStock) {
         return transferCount(availableItems, currentStock, maximumStock, MAX_UNITS_PER_ITEM_PER_CYCLE);
     }
