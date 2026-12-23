@@ -153,7 +153,7 @@ public final class CommunityRequestService {
                 VerdenCommands.sendPanel(player);
                 return;
             }
-            long day = VerdenCalendar.atWorldTicks(player.getServerWorld().getTime()).dayOfWorld();
+            long day = VerdenCalendar.atWorldTicks(PlayerProgressState.persistentWorldTime(player.getServerWorld())).dayOfWorld();
             Request regional = regionalRequest(nearest.region, day, saved);
             if (regional == null || !regional.id().equals(requestId)) {
                 player.sendMessage(Text.literal("Esse pedido não está mais disponível nesta região. Atualize o painel para ver os pedidos atuais."), true);
@@ -204,7 +204,7 @@ public final class CommunityRequestService {
         player.sendMessage(Text.literal("Pedido concluído: " + request.title()
                 + "  ·  +" + request.monters() + " Mønters").formatted(net.minecraft.util.Formatting.GREEN), true);
         recognizeNearbyResidents(player, saved, VerdenCalendar.atWorldTicks(
-                player.getServerWorld().getTime()).dayOfWorld());
+                PlayerProgressState.persistentWorldTime(player.getServerWorld())).dayOfWorld());
         VerdenCommands.sendPanel(player);
     }
 
