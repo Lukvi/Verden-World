@@ -20,6 +20,15 @@ public final class NoticeBoardStructures {
         place(terrain, "hejury", 15, -10, minX, minZ, maxX, maxZ, out);
         place(terrain, "hyjnottir", 0, 0, minX, minZ, maxX, maxZ, out);
         place(terrain, "porto_jord", 110, 0, minX, minZ, maxX, maxZ, out);
+        place(terrain, "jord", -145, 105, minX, minZ, maxX, maxZ, out);
+        place(terrain, "nagdaar", 0, 0, minX, minZ, maxX, maxZ, out);
+        place(terrain, "veroogh", 0, 0, minX, minZ, maxX, maxZ, out);
+        place(terrain, "montainezz", 20, 15, minX, minZ, maxX, maxZ, out);
+        place(terrain, "suttbahr", 18, 12, minX, minZ, maxX, maxZ, out);
+        place(terrain, "verfaeg", 0, 0, minX, minZ, maxX, maxZ, out);
+        place(terrain, "villaes", 10, 8, minX, minZ, maxX, maxZ, out);
+        place(terrain, "rodi", 18, 10, minX, minZ, maxX, maxZ, out);
+        place(terrain, "juttok", 0, 0, minX, minZ, maxX, maxZ, out);
     }
 
     private static void place(VerdenTerrain terrain, String id, int dx, int dz,
