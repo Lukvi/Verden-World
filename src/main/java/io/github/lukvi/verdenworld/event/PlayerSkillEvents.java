@@ -8,10 +8,10 @@ import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.CropBlock;
-import net.minecraft.block.FlowerBlock;
 import net.minecraft.entity.passive.AnimalEntity;
 import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.registry.tag.BlockTags;
+import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
@@ -27,7 +27,7 @@ public final class PlayerSkillEvents {
         PlayerBlockBreakEvents.AFTER.register((world, player, pos, state, blockEntity) -> {
             if (!(world instanceof ServerWorld serverWorld) || !(player instanceof ServerPlayerEntity serverPlayer)
                     || player.isCreative() || player.isSpectator()) return;
-            PlayerProgress.Skill skill = skillFor(state);
+            PlayerProgress.Skill skill = skillFor(state, player);
             if (skill != null) award(serverWorld, serverPlayer, skill, experienceFor(skill));
         });
 
@@ -83,12 +83,14 @@ public final class PlayerSkillEvents {
         }
     }
 
-    private static PlayerProgress.Skill skillFor(BlockState state) {
+    private static PlayerProgress.Skill skillFor(BlockState state, net.minecraft.entity.player.PlayerEntity player) {
         if (state.getBlock() instanceof CropBlock crop && crop.isMature(state))
             return PlayerProgress.Skill.FARMING;
         if (state.isIn(BlockTags.LOGS)) return PlayerProgress.Skill.WOODCUTTING;
-        if (state.isIn(BlockTags.PICKAXE_MINEABLE)) return PlayerProgress.Skill.MINING;
-        if (state.isIn(BlockTags.LEAVES) || state.getBlock() instanceof FlowerBlock)
+        if (state.isIn(BlockTags.PICKAXE_MINEABLE)
+                && (player.getMainHandStack().isIn(ItemTags.PICKAXES)
+                || player.getOffHandStack().isIn(ItemTags.PICKAXES))) return PlayerProgress.Skill.MINING;
+        if (state.isIn(BlockTags.LEAVES) || state.isIn(BlockTags.FLOWERS))
             return PlayerProgress.Skill.FORAGING;
         return null;
     }
