@@ -5,7 +5,7 @@ O comando de jogador `/verden` abre uma interface única, sem espalhar subcomand
 ## Abas
 
 - **Início:** resumo da jornada, calendário e localidade mais próxima.
-- **Vida:** níveis e barras de progresso das dez habilidades.
+- **Vida:** níveis, barras de progresso e bônus de maestria das dez habilidades. Cada habilidade recebe +1 XP por recompensa nos níveis 3, 6 e 9 (até +3 XP).
 - **Mundo:** região mais próxima, distância, áreas descobertas e atalho para o Atlas.
 - **Pessoa:** nome, coordenadas, moradores conhecidos e os quatro vínculos mais próximos, com nível de afinidade.
 - **Pedidos:** três tarefas comunitárias iniciais, com entrega de itens, recompensas em esmeraldas e experiência na habilidade correspondente.
