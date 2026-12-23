@@ -70,7 +70,7 @@ public final class TerrainDiagnostics {
             if (dry < samples * 0.9) issues.add("núcleo com água/terreno alagado (" + percent(dry / (double) samples) + " seco)");
             if (meanSlope > 0.22) issues.add("declividade média elevada (" + percent(meanSlope) + ")");
             if (maxY - minY > 18) issues.add("variação de altitude alta (" + (maxY - minY) + " blocos)");
-            if (location.targetY() > 0 && plateauRatio < 0.55) issues.add("platô pouco presente (" + percent(plateauRatio) + " das amostras)");
+            if (location.targetY() > 0 && plateauRatio < 0.30) issues.add("platô pouco presente (" + percent(plateauRatio) + " das amostras)");
             if (nearest != null && nearestDistance > 38_000) issues.add("isolamento regional: vizinho mais próximo a " + km(nearestDistance) + " km");
             String severity = issues.isEmpty() ? "OK" : issues.size() >= 3 ? "ALTO" : "REVISAR";
             result.add(new Finding(location, nearestDistance / 1000.0, nearest == null ? "" : nearest.name,
