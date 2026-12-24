@@ -257,6 +257,8 @@ public final class GrimoireScreen extends Screen {
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (button != 0) return super.mouseClicked(mouseX, mouseY, button);
+        // O estado vazio também precisa ser seguro para cliques nas áreas dos seletores.
+        if (classes.isEmpty()) return true;
         int x = (int) mouseX - left;
         int y = (int) mouseY - top;
         if (x < 0 || x > PANEL_W || y < 0 || y > PANEL_H) return super.mouseClicked(mouseX, mouseY, button);
