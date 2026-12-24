@@ -8,10 +8,10 @@ public final class AtlasNavigationPolicyChecks {
         check(origin.x() == 160 && origin.y() == 120, "origem cartográfica");
         AtlasNavigationPolicy.MapPoint east = AtlasNavigationPolicy.mapPoint(
                 100, 0, 160, 120, 10, 320, 240, 320, 240);
-        check(east.x() == 161 && east.y() == 120, "posição a leste");
+        check(east.x() == 170 && east.y() == 120, "posição a leste");
         AtlasNavigationPolicy.MapPoint west = AtlasNavigationPolicy.mapPoint(
                 -100, 0, 160, 120, 10, 320, 240, 320, 240);
-        check(west.x() == 159 && west.y() == 120, "posição a oeste");
+        check(west.x() == 150 && west.y() == 120, "posição a oeste");
         AtlasNavigationPolicy.MapPoint outside = AtlasNavigationPolicy.mapPoint(
                 100_000, 0, 160, 120, 10, 320, 240, 320, 240);
         check(outside.x() > 320, "posições fora do raster não são projetadas falsamente na borda");
