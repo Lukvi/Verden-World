@@ -49,10 +49,8 @@ public final class WorldNewsNetwork {
 
     public static List<WorldNewsDelivery> dispatch(WorldEvent event, List<Location> locations, long departureDay) {
         if (event == null || locations == null || departureDay < 1) throw new IllegalArgumentException("Dados de viagem inválidos");
-        // A rede nunca pode transportar informação antes do acontecimento existir.
-        departureDay = departureDay(departureDay, event.startDay());
-        // A rede nunca antecipa o início do acontecimento, mesmo que um chamador
-        // passe por engano o dia de publicação de um evento futuro.
+        // A rede nunca transporta informação antes do acontecimento existir,
+        // mesmo que um chamador passe por engano o dia de publicação.
         long effectiveDepartureDay = departureDay(departureDay, event.startDay());
         Map<String, double[]> sums = new HashMap<>();
         Map<String, Boolean> coastal = new HashMap<>();
