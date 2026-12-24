@@ -31,12 +31,20 @@ final class IntroductionCitySceneBuilder {
         // A região só pode ser reivindicada quando está vazia. A posse persistida
         // permite reconstruir a cena após reconexão sem confundir seus próprios blocos
         // com construções que já existiam antes da introdução.
-        if (!state.ownsCityScene(playerId) && !isRegionEmpty(world, base)) {
-            player.sendMessage(Text.literal("A área reservada à cena inicial está ocupada; ela não será sobrescrita."), false);
-            return;
-        }
         boolean newlyClaimed = !state.ownsCityScene(playerId);
+        if (newlyClaimed) {
+            // Migração segura de introduções iniciadas antes do marcador persistente:
+            // só reconhece a cena antiga se houver blocos da paleta e nenhum bloco
+            // alheio ou block entity na região previamente reservada.
+            boolean legacyScene = state.returnPoint(playerId) != null && isExistingScene(world, base);
+            if (legacyScene) newlyClaimed = false;
+            else if (!isRegionEmpty(world, base)) {
+                player.sendMessage(Text.literal("A área reservada à cena inicial está ocupada; ela não será sobrescrita."), false);
+                return;
+            }
+        }
         if (newlyClaimed) state.setCitySceneOwned(playerId, true);
+        else if (!state.ownsCityScene(playerId)) state.setCitySceneOwned(playerId, true);
         if (state.returnPoint(playerId) == null) state.setReturnPoint(playerId,
                 new IntroductionProgressState.ReturnPoint(player.getX(), player.getY(), player.getZ(),
                         player.getYaw(), player.getPitch()));
@@ -67,6 +75,20 @@ final class IntroductionCitySceneBuilder {
         if (!state.ownsCityScene(playerId)) return;
         clear(player.getServerWorld(), base(player));
         state.setCitySceneOwned(playerId, false);
+    }
+
+    private static boolean isExistingScene(ServerWorld world, BlockPos base) {
+        boolean foundSceneBlock = false;
+        for (int x = -27; x <= 27; x++) for (int z = -26; z <= 26; z++)
+            for (int y = 0; y <= 22; y++) {
+                BlockPos pos = base.add(x, y, z);
+                if (world.getBlockEntity(pos) != null) return false;
+                var block = world.getBlockState(pos).getBlock();
+                if (block == Blocks.AIR) continue;
+                if (!isSceneBlock(block)) return false;
+                foundSceneBlock = true;
+            }
+        return foundSceneBlock;
     }
 
     private static boolean isRegionEmpty(ServerWorld world, BlockPos base) {
