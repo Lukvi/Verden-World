@@ -27,15 +27,27 @@ public final class RegionalRoadChecks {
 
         Column column = new Column();
         for (RegionalRoadStructures.Edge edge : RegionalRoadStructures.edges(terrain)) {
+            int riverRun = 0;
             int steps = Math.max(1, (int) Math.ceil(edge.distance));
             for (int i = 0; i <= steps; i++) {
                 double t = i / (double) steps;
                 int x = (int) Math.round(edge.ax + (edge.bx - edge.ax) * t);
                 int z = (int) Math.round(edge.az + (edge.bz - edge.az) * t);
                 terrain.sample(x, z, column);
-                if (column.sea)
-                    throw new AssertionError("ligação regional atravessa mar aberto: " + edge.a.id
+                if (column.sea || column.lake)
+                    throw new AssertionError("ligação regional atravessa mar/lago: " + edge.a.id
                             + " -> " + edge.b.id + " em " + x + "," + z);
+                if (column.river && column.hasWater()) {
+                    riverRun++;
+                    if (riverRun > RegionalRoadStructures.MAX_RIVER_BRIDGE_SPAN)
+                        throw new AssertionError("ponte regional excede o limite de água contínua: "
+                                + edge.a.id + " -> " + edge.b.id + " (" + riverRun + " blocos)");
+                } else {
+                    if (column.hasWater())
+                        throw new AssertionError("ligação regional atravessa água sem rio identificado: "
+                                + edge.a.id + " -> " + edge.b.id + " em " + x + "," + z);
+                    riverRun = 0;
+                }
             }
         }
 
