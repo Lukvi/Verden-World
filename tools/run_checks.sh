@@ -1010,9 +1010,13 @@ for path in (model_path, item_path, state_path):
     assert path.is_file(), f"asset ausente: {path}"
 import json
 model = json.loads(model_path.read_text(encoding="utf-8"))
-assert model.get("elements") and model["textures"].get("0") == "verden_world:block/fairy_lamp"
+assert model.get("elements"), "modelo próprio precisa conter cuboides"
+assert model["textures"].get("metal") == "verden_world:block/street_lamp_metal"
+assert model["textures"].get("glass") == "verden_world:block/street_lamp_glass"
+assert Path("src/main/resources/assets/verden_world/textures/block/street_lamp_metal.png").is_file()
+assert Path("src/main/resources/assets/verden_world/textures/block/street_lamp_glass.png").is_file()
 assert "minecraft:block/lantern" not in str(model), "poste próprio não pode herdar o modelo vanilla"
-# A forma física deve reproduzir cada cuboide visível, inclusive o braço lateral.
+# A forma física deve reproduzir cada cuboide visível do modelo.
 for element in model["elements"]:
     bounds = element["from"] + element["to"]
     def coordinate(value):
