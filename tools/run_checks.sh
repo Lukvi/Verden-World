@@ -1920,7 +1920,10 @@ for color in ("teal", "ochre", "cream", "copper", "hairLight"):
     assert f"int {color} =" in texture, f"paleta de Lina sem {color}"
 assert '"villaes_tavern_host", "Lina", VerdenWorldMod.id("textures/entity/residents/lina_procedural")' in profile
 assert "LinaTexture.register();" in client
-assert client.index("LinaTexture.register();") < client.index("EntityRendererRegistry.register(VerdenWorldMod.RESIDENT")
+assert "ClientLifecycleEvents.CLIENT_STARTED.register(client -> {" in client, "texturas devem aguardar o cliente iniciar"
+texture_startup = client.split("ClientLifecycleEvents.CLIENT_STARTED.register(client -> {", 1)[1].split("});", 1)[0]
+for registration in ("NagdaarPatrolTexture.register();", "MarketVendorTexture.register();", "LinaTexture.register();", "TavernTableTexture.register();", "TavernStoolTexture.register();"):
+    assert registration in texture_startup, f"registro OpenGL fora do evento seguro: {registration}"
 assert "boolean tavernHost = ResidentProfile.VILLAES_TAVERN_HOST.id().equals(entity.getProfileId());" in model
 assert "vendorCap.visible = vendor || tavernHost;" in model
 assert "vendorApron.visible = vendor || tavernHost;" in model
