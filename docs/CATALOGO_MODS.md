@@ -151,3 +151,19 @@ Fontes CC0 aprovadas para avaliação, licenças, formatos, limitações de conv
 - **Plano de compatibilidade:** adaptar o Verden-World, não o Towns and Towers. Detectar presença de `t_and_t`, evitar que o Verden duplique ou sobreponha estruturas equivalentes, revisar tags/biomas e oferecer configuração para restringir os structure sets do complemento quando tecnicamente possível.
 - **Risco:** as estruturas de Towns and Towers são geradas pelo próprio mod e podem competir com vilas, localidades e composição regional de Verden. Por isso, somente perfil e mundo descartáveis até validar geração, densidade, localização, desempenho e convivência com estruturas próprias.
 - **Estado:** arquivo inspecionado; dependência identificada; licença conferida; mod documentado como opcional. Compatibilidade em jogo ainda não validada. Não declarado como dependência obrigatória e não ativado no save principal.
+
+
+## 14. Estradas orgânicas — Country Roads 1.0.0-beta.22 (avaliação prioritária)
+
+- Versão identificada: **Country Roads 1.0.0-beta.22 para Fabric/Quilt, Minecraft 1.21.1**. Arquivo publicado em 18/12/2026: [página oficial do arquivo no CurseForge](https://www.curseforge.com/minecraft/mc-mods/country-roads/files/10417578).
+- O projeto declara compatibilidade com **Towns and Towers** e com outros geradores de vilas. Suas estradas acompanham vales, rios e relevo, usando pontes, túneis, passarelas, placas, iluminação e caminhos secundários.
+- **Integração técnica especialmente útil:** o mod oferece tags de estruturas configuráveis por datapack:
+  - `countryroads:villages`: identifica estruturas que devem ser tratadas como assentamentos e receber conexão viária.
+  - `countryroads:not_villages`: exclui estruturas que não devem ser tratadas como vilas.
+  - `countryroads:destinations`: permite criar ramificações até estruturas de interesse, como torres, masmorras e postos.
+- Também permite substituir definições JSON de adereços de beira de estrada por datapack. O Verden pode criar definições próprias do zero, usando seus blocos e materiais, sem copiar arquivos do mod.
+- **Licença:** a página classifica a licença como personalizada e o repositório oficial declara “All rights reserved”. Portanto, não redistribuir o JAR, não copiar código/assets e não incluir conteúdo do mod no JAR do Verden. Instalação separada pelo usuário, a partir da página oficial, até que os termos completos autorizem outra forma de distribuição.
+- **Decisão:** candidato prioritário para teste isolado com Towns and Towers. Não ativar junto da geração viária própria de Verden no mesmo perfil: isso pode duplicar caminhos, atravessar bairros ou competir com estradas canônicas.
+- **Plano de integração no Verden-World:** criar tags datapack próprias para classificar assentamentos e destinos canônicos; configurar o Country Roads para conectar somente esses IDs; criar adereços próprios e regionais em JSON, sem reutilizar os modelos internos do mod; preservar ruas internas das cidades e testar limites das localidades.
+- **Limitações:** estradas são geradas conforme chunks são explorados; chunks já habitados podem não receber a geração retroativamente. Alterações de worldgen devem ser avaliadas em mundo novo descartável.
+- **Estado:** pesquisado e tecnicamente promissor; ainda não inspecionado o JAR localmente nem validado em cliente Minecraft com o gerador de Verden. Não declarar integração concluída.
