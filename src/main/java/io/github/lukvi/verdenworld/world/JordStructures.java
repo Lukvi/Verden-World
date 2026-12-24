@@ -123,6 +123,7 @@ public final class JordStructures {
         for (int dx : new int[]{-w / 2 + 2, w / 2 - 2})
             put(out, cx + dx, base + 2, z1 + 1, "minecraft:stone_brick_slab", minX, minZ, maxX, maxZ);
     
+        SettlementInteriorStructures.clearHomeInterior(t,cx,cz,w,d,height,minX,minZ,maxX,maxZ,out);
         SettlementInteriorStructures.furnishHome(t,cx,cz,w,d,hash,minX,minZ,maxX,maxZ,out);
     }
 
