@@ -32,7 +32,7 @@ public final class MontainezzStructures {
         academy(t, city.x - 70, city.z + 42, minX, minZ, maxX, maxZ, out);
         infirmary(t, city.x + 82, city.z + 42, minX, minZ, maxX, maxZ, out);
         mountainTavern(t, city.x + 15, city.z + 95, minX, minZ, maxX, maxZ, out);
-        road(t, city.x + 15, city.z + 105, city.x + 15, city.z + 53, 2, minX, minZ, maxX, maxZ, out);
+        road(t, city.x + 15, city.z + 108, city.x + 15, city.z + 53, 2, minX, minZ, maxX, maxZ, out);
         peaceHouse(t, city.x + 238, city.z - 178, minX, minZ, maxX, maxZ, out);
 
         smallTemple(t, city.x - 175, city.z - 110, minX, minZ, maxX, maxZ, out);
