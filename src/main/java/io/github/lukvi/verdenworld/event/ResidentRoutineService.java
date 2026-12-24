@@ -520,7 +520,8 @@ public final class ResidentRoutineService {
                                                     BlockPos anchor) {
         List<RoutineDestinationResolver.Position> candidates = new ArrayList<>();
         for (int dx = -10; dx <= 10; dx++) for (int dz = -10; dz <= 10; dz++) {
-            for (int dy = -3; dy <= 4; dy++) {
+            for (int dy = ResidentHomePolicy.MIN_VERTICAL_OFFSET;
+                 dy <= ResidentHomePolicy.MAX_VERTICAL_OFFSET; dy++) {
                 BlockPos bed = anchor.add(dx, dy, dz);
                 if (!world.getChunkManager().isChunkLoaded(bed.getX() >> 4, bed.getZ() >> 4)
                         || !world.getBlockState(bed).isIn(BlockTags.BEDS)) continue;
@@ -567,7 +568,7 @@ public final class ResidentRoutineService {
                                                               String profile, int targetX, int targetY, int targetZ) {
         List<RoutineDestinationResolver.Position> candidates = new ArrayList<>();
         for (int dx = -9; dx <= 9; dx++) for (int dz = -9; dz <= 9; dz++) {
-            for (int dy = -3; dy <= 3; dy++) {
+            for (int dy = -10; dy <= 4; dy++) {
                 BlockPos station = new BlockPos(targetX + dx, targetY + dy, targetZ + dz);
                 if (!world.getChunkManager().isChunkLoaded(station.getX() >> 4, station.getZ() >> 4)
                         || !isWorkstationFor(profile, world.getBlockState(station))) continue;
