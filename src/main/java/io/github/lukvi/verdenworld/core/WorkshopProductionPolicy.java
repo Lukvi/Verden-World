@@ -1,19 +1,37 @@
 package io.github.lukvi.verdenworld.core;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Receitas simples de ofício para produção em oficinas físicas.
  * São regras de gameplay, não receitas ou costumes afirmados pelos livros.
  */
 public final class WorkshopProductionPolicy {
-    public record Ingredient(String itemId, int count) { }
+    public record Ingredient(String itemId, int count) {
+        public Ingredient {
+            if (itemId == null || itemId.isBlank())
+                throw new IllegalArgumentException("Ingrediente precisa de um identificador");
+            if (count <= 0)
+                throw new IllegalArgumentException("Quantidade de ingrediente deve ser positiva");
+        }
+    }
 
     public record Recipe(String profileId, String workstationId, String inputItemId,
                          int inputCount, String outputItemId, int outputCount, int cooldownTicks,
                          List<Ingredient> additionalInputs) {
         public Recipe {
+            if (profileId == null || profileId.isBlank())
+                throw new IllegalArgumentException("Receita precisa de um perfil");
+            if (workstationId == null || workstationId.isBlank())
+                throw new IllegalArgumentException("Receita precisa de uma estação");
+            if (inputItemId == null || inputItemId.isBlank()
+                    || outputItemId == null || outputItemId.isBlank())
+                throw new IllegalArgumentException("Receita precisa de itens de entrada e saída");
+            if (inputCount <= 0 || outputCount <= 0 || cooldownTicks <= 0)
+                throw new IllegalArgumentException("Quantidades e intervalo da receita devem ser positivos");
             additionalInputs = additionalInputs == null ? List.of() : List.copyOf(additionalInputs);
         }
 
@@ -25,9 +43,15 @@ public final class WorkshopProductionPolicy {
 
         /** Ingredientes completos, incluindo a matéria-prima principal legada. */
         public List<Ingredient> inputs() {
-            List<Ingredient> all = new ArrayList<>(additionalInputs.size() + 1);
-            all.add(new Ingredient(inputItemId, inputCount));
-            all.addAll(additionalInputs);
+            // Uma mesma matéria-prima pode aparecer em mais de uma etapa da
+            // receita. Consolidar antes de validar o depósito evita contar o
+            // mesmo estoque duas vezes e só descobrir a insuficiência na transação.
+            Map<String, Integer> required = new LinkedHashMap<>();
+            required.put(inputItemId, inputCount);
+            for (Ingredient ingredient : additionalInputs)
+                required.merge(ingredient.itemId(), ingredient.count(), Math::addExact);
+            List<Ingredient> all = new ArrayList<>(required.size());
+            required.forEach((itemId, count) -> all.add(new Ingredient(itemId, count)));
             return List.copyOf(all);
         }
     }
