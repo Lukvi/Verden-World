@@ -156,6 +156,8 @@ public final class AbilityService {
                 float damage = rollCanonicalDamage(ability, player);
                 if (damage <= 0.0F) return false;
                 if (!target.damage(player.getDamageSources().magic(), damage)) return false;
+                spawnTravelTrail(world, VerdenParticles.LIGHT_SHARD, player.getEyePos(),
+                        new Vec3d(target.getX(), target.getBodyY(0.55), target.getZ()), 9);
                 world.spawnParticles(VerdenParticles.LIGHT_SHARD, target.getX(), target.getBodyY(0.55),
                         target.getZ(), 18, 0.25, 0.35, 0.25, 0.035);
                 world.playSound(null, target.getBlockPos(), net.minecraft.sound.SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME,
@@ -171,6 +173,8 @@ public final class AbilityService {
                 float damage = rollCanonicalDamage(ability, player);
                 if (damage <= 0.0F) return false;
                 if (!target.damage(player.getDamageSources().magic(), damage)) return false;
+                spawnTravelTrail(world, VerdenParticles.FIRE_SPARK, player.getEyePos(),
+                        new Vec3d(target.getX(), target.getBodyY(0.5), target.getZ()), 11);
                 world.spawnParticles(VerdenParticles.FIRE_SPARK, target.getX(), target.getBodyY(0.5),
                         target.getZ(), 28, 0.45, 0.4, 0.45, 0.06);
                 
@@ -196,6 +200,17 @@ public final class AbilityService {
             }
         }
         return true;
+    }
+
+    /** Linha visual segmentada entre conjurador e alvo; a resolução do acerto continua no servidor. */
+    private static void spawnTravelTrail(ServerWorld world, SimpleParticleType particle,
+                                         Vec3d start, Vec3d end, int segments) {
+        for (int step = 1; step <= segments; step++) {
+            double progress = step / (double) (segments + 1);
+            Vec3d point = start.lerp(end, progress);
+            world.spawnParticles(particle, point.x, point.y, point.z,
+                    1, 0.018, 0.018, 0.018, 0.002);
+        }
     }
 
     /** Pequena manifestação no instante da conjuração, distinta do impacto no alvo. */
