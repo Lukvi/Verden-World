@@ -31,10 +31,11 @@ public final class SettlementInteriorStructures {
         put(out, east - 1, floor + 1, north, "another_furniture:oak_drawer", minX, minZ, maxX, maxZ);
 
         // Sala: mesa, assentos e tapete formam um conjunto, deixando o corredor central livre.
-        put(out, cx, floor + 1, cz, "another_furniture:oak_table", minX, minZ, maxX, maxZ);
+        put(out, cx, floor + 1, cz, "verden_world:tavern_table", minX, minZ, maxX, maxZ);
         put(out, cx - 1, floor + 1, cz, "minecraft:brown_carpet", minX, minZ, maxX, maxZ);
         put(out, cx + 1, floor + 1, cz, "minecraft:brown_carpet", minX, minZ, maxX, maxZ);
         put(out, cx, floor + 1, cz - 1, "another_furniture:oak_chair", minX, minZ, maxX, maxZ);
+        put(out, cx + 1, floor + 1, cz, "handcrafted:oak_chair", minX, minZ, maxX, maxZ);
         put(out, cx, floor + 1, cz + 1, "handcrafted:oak_bench", minX, minZ, maxX, maxZ);
 
         // A cozinha muda conforme a planta; não é apenas uma cópia de baús e bancadas.
