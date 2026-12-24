@@ -39,6 +39,10 @@ public final class ResidentHomeAssignmentService {
                 return true; // endereço persistido, chunk ainda não carregado
             }
             BlockPos normalized = normalizeBed(world, current);
+            if (normalized != null && !world.getChunkManager().isChunkLoaded(
+                    normalized.getX() >> 4, normalized.getZ() >> 4)) {
+                return true; // a metade oposta da cama ainda está em chunk não carregado
+            }
             if (normalized != null && isAvailable(world, normalized, residents)) {
                 resident.setHomeAnchor(normalized);
                 return true;
@@ -84,7 +88,11 @@ public final class ResidentHomeAssignmentService {
     }
 
     private static boolean isAvailable(ServerWorld world, BlockPos head, List<VerdenResidentEntity> residents) {
+        // Uma cama atravessando a borda de chunks só é válida quando sua cabeceira
+        // está carregada; nunca consulte getBlockState em chunk não carregado.
+        if (!world.getChunkManager().isChunkLoaded(head.getX() >> 4, head.getZ() >> 4)) return false;
         var state = world.getBlockState(head);
+        if (!state.isIn(BlockTags.BEDS) || state.get(BedBlock.PART) != BedPart.HEAD) return false;
         BlockPos foot = head.offset(state.get(BedBlock.FACING).getOpposite());
         for (VerdenResidentEntity other : residents) {
             BlockPos assigned = other.getHomeAnchor();
