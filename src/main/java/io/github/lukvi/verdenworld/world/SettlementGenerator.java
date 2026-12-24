@@ -40,6 +40,7 @@ final class SettlementGenerator {
             if (location.x + radius < minX || location.x - radius > maxX
                     || location.z + radius < minZ || location.z - radius > maxZ) continue;
             renderSquare(terrain, chunk, cp, location);
+            renderRoads(terrain, chunk, cp, location, radius);
             renderBuildings(terrain, chunk, cp, location, radius);
         }
     }
@@ -86,6 +87,27 @@ final class SettlementGenerator {
         }
     }
 
+    private static void renderRoads(VerdenTerrain t, Chunk chunk, ChunkPos cp, Location l, int radius) {
+        BlockState mainRoad = l.region.contains("Nagdaar") ? block(Blocks.COBBLED_DEEPSLATE)
+                : l.region.contains("Veroogh") || l.region.contains("Koold") ? block(Blocks.GRAVEL)
+                : block(Blocks.STONE_BRICKS);
+        BlockState sideRoad = block(Blocks.GRAVEL);
+        Column column = new Column();
+        for (int x = cp.getStartX(); x <= cp.getEndX(); x++) {
+            for (int z = cp.getStartZ(); z <= cp.getEndZ(); z++) {
+                int dx = x - l.x, dz = z - l.z;
+                if (Math.hypot(dx, dz) > radius) continue;
+                double curvedLane = dz - Math.sin(dx / 58.0) * 17.0;
+                boolean main = Math.abs(dx) <= 3 || Math.abs(dz) <= 3;
+                boolean secondary = Math.abs(curvedLane) <= 2.0;
+                if (!main && !secondary) continue;
+                t.sample(x, z, column);
+                if (column.sea || column.hasWater() || column.river || column.lake) continue;
+                set(chunk, x, column.surface + 1, z, main ? mainRoad : sideRoad);
+            }
+        }
+    }
+
     private static void renderBuildings(VerdenTerrain t, Chunk chunk, ChunkPos cp, Location l, int radius) {
         List<House> houses = PLANS.computeIfAbsent(l.id, ignored -> planBuildings(t, l, radius));
         for (House house : houses) {
@@ -126,7 +148,7 @@ final class SettlementGenerator {
                 if (Math.abs(center.surface - t.sample(x - w / 2, z - d / 2).surface) > 2
                         || Math.abs(center.surface - t.sample(x + w / 2, z + d / 2).surface) > 2) continue;
                 houses.add(new House(x, z, w, d, 4 + (int) ((h >>> 56) & 1), center.surface + 1,
-                        variant, (h & 1L) == 1L));
+                        variant, Math.abs(x - l.x) > Math.abs(z - l.z)));
                 if (houses.size() >= MAX_BUILDINGS_PER_SETTLEMENT) break;
             }
             if (houses.size() >= MAX_BUILDINGS_PER_SETTLEMENT) break;
@@ -164,7 +186,8 @@ final class SettlementGenerator {
             if (inside(cp, x, z)) set(chunk, x, floor, z, p.floor);
         }
         // Paredes com pilares, janelas e entrada voltada para a rua mais próxima.
-        int doorZ = h.z < l.z ? z1 : z0;
+        int doorZ = h.alternate ? h.z : (h.z < l.z ? z1 : z0);
+        int doorX = h.alternate ? (h.x < l.x ? x1 : x0) : h.x;
         for (int y = 1; y <= h.wallHeight; y++) {
             for (int x = x0; x <= x1; x++) {
                 wall(chunk, cp, x, floor + y, z0, p.wall, p.log, x == x0 || x == x1);
@@ -177,15 +200,16 @@ final class SettlementGenerator {
         }
         // Aberturas para portas e janelas.
         for (int y = 1; y <= 2; y++) {
-            if (inside(cp, h.x, doorZ)) set(chunk, h.x, floor + y, doorZ, block(Blocks.AIR));
+            if (inside(cp, doorX, doorZ)) set(chunk, doorX, floor + y, doorZ, block(Blocks.AIR));
         }
-        if (inside(cp, h.x, doorZ)) {
-            Direction facing = doorZ == z1 ? Direction.SOUTH : Direction.NORTH;
+        if (inside(cp, doorX, doorZ)) {
+            Direction facing = h.alternate ? (h.x < l.x ? Direction.EAST : Direction.WEST)
+                    : (doorZ == z1 ? Direction.SOUTH : Direction.NORTH);
             BlockState lowerDoor = Blocks.SPRUCE_DOOR.getDefaultState()
                     .with(DoorBlock.FACING, facing).with(DoorBlock.HALF, DoubleBlockHalf.LOWER);
             BlockState upperDoor = lowerDoor.with(DoorBlock.HALF, DoubleBlockHalf.UPPER);
-            set(chunk, h.x, floor + 1, doorZ, lowerDoor);
-            set(chunk, h.x, floor + 2, doorZ, upperDoor);
+            set(chunk, doorX, floor + 1, doorZ, lowerDoor);
+            set(chunk, doorX, floor + 2, doorZ, upperDoor);
         }
         for (int y = 2; y <= 3; y++) {
             int wx = h.x - 2;
