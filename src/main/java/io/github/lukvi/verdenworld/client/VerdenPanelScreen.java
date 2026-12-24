@@ -233,7 +233,7 @@ public final class VerdenPanelScreen extends Screen {
         context.fill(left + 88, top + 8, left + 89, top + 21, 0x887F9A70);
         drawHeaderEtching(context);
         context.drawTextWithShadow(textRenderer,
-                Text.literal("← → abas · Tab percorre · Esc fecha"),
+                Text.literal(textRenderer.trimToWidth("← → abas · Tab percorre · Esc fecha", 150)),
                 left + 244, top + 10, 0xFFBFCBBE);
         context.fill(left + PANEL_W - 27, top + 5, left + PANEL_W - 5, top + 25, 0xFF26382E);
         context.drawCenteredTextWithShadow(textRenderer, Text.literal("×"),
