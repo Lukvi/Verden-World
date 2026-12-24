@@ -18,8 +18,8 @@ public final class RodiStructures {
         Location loc = t.byId.get("rodi");
         if (loc == null || maxX < loc.x - HALF - 8 || minX > loc.x + HALF + 8
                 || maxZ < loc.z - HALF - 8 || minZ > loc.z + HALF + 8) return;
-        canals(t, loc.x, loc.z, minX, minZ, maxX, maxZ, out);
         streets(t, loc.x, loc.z, minX, minZ, maxX, maxZ, out);
+        canals(t, loc.x, loc.z, minX, minZ, maxX, maxZ, out);
         buildings(t, loc.x, loc.z, minX, minZ, maxX, maxZ, out);
         bridges(t, loc.x, loc.z, minX, minZ, maxX, maxZ, out);
         moorings(t, loc.x, loc.z, minX, minZ, maxX, maxZ, out);
@@ -48,8 +48,10 @@ public final class RodiStructures {
         int waterY=canalWaterY(t,cx,cz), bedY=waterY-3;
         for(int offset=-150;offset<=150;offset++) {
             for(int axis=-1;axis<=1;axis+=2) {
-                carveCanalColumn(t,cx+axis*58,cz+offset,true,waterY,bedY,minX,minZ,maxX,maxZ,out);
-                carveCanalColumn(t,cx+offset,cz+axis*58,false,waterY,bedY,minX,minZ,maxX,maxZ,out);
+                for(int across=-2;across<=2;across++) {
+                    carveCanalColumn(t,cx+axis*58,cz+offset,true,across,waterY,bedY,minX,minZ,maxX,maxZ,out);
+                    carveCanalColumn(t,cx+offset,cz+axis*58,false,across,waterY,bedY,minX,minZ,maxX,maxZ,out);
+                }
             }
         }
         // Comportas de pedra marcam o término de cada braço; a malha permanece
@@ -64,22 +66,25 @@ public final class RodiStructures {
         }
     }
 
-    private static void carveCanalColumn(VerdenTerrain t,int x,int z,boolean vertical,int waterY,int bedY,
+    private static void carveCanalColumn(VerdenTerrain t,int x,int z,boolean vertical,int across,int waterY,int bedY,
                                          int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
-        if(x<minX||x>maxX||z<minZ||z>maxZ) return;
-        Column channel=t.sample(x,z);
+        int px=vertical?x+across:x, pz=vertical?z:z+across;
+        if(px<minX||px>maxX||pz<minZ||pz>maxZ) return;
+        Column channel=t.sample(px,pz);
         for(int y=bedY;y<=waterY;y++)
-            put(out,x,y,z,y==bedY?"minecraft:stone_bricks":"minecraft:water",minX,minZ,maxX,maxZ);
+            put(out,px,y,pz,y==bedY?"minecraft:stone_bricks":"minecraft:water",minX,minZ,maxX,maxZ);
         for(int y=waterY+1;y<=Math.max(waterY+2,channel.surface+1);y++)
-            put(out,x,y,z,"minecraft:air",minX,minZ,maxX,maxZ);
+            put(out,px,y,pz,"minecraft:air",minX,minZ,maxX,maxZ);
 
-        for(int side : new int[]{-3,3}) {
-            int bx=vertical?x+side:x, bz=vertical?z:z+side;
-            if(bx<minX||bx>maxX||bz<minZ||bz>maxZ) continue;
-            Column bank=t.sample(bx,bz);
-            for(int y=waterY+1;y<=Math.max(waterY+1,bank.surface+1);y++)
-                put(out,bx,y,bz,"minecraft:stone_bricks",minX,minZ,maxX,maxZ);
-            put(out,bx,bank.surface+1,bz,"minecraft:stone_brick_slab[type=top]",minX,minZ,maxX,maxZ);
+        if(Math.abs(across)==2) {
+            int bankX=vertical?x+Integer.signum(across)*3:x;
+            int bankZ=vertical?z:z+Integer.signum(across)*3;
+            if(bankX>=minX&&bankX<=maxX&&bankZ>=minZ&&bankZ<=maxZ) {
+                Column bank=t.sample(bankX,bankZ);
+                for(int y=waterY+1;y<=Math.max(waterY+1,bank.surface+1);y++)
+                    put(out,bankX,y,bankZ,"minecraft:stone_bricks",minX,minZ,maxX,maxZ);
+                put(out,bankX,bank.surface+1,bankZ,"minecraft:stone_brick_slab[type=top]",minX,minZ,maxX,maxZ);
+            }
         }
     }
     private static void streets(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
@@ -179,7 +184,7 @@ public final class RodiStructures {
     }
     private static void moorings(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
         for(int[] p:new int[][]{{-58,-58},{58,-58},{-58,58},{58,58}}) {
-            int x=cx+p[0],z=cz+p[1]; Column c=t.sample(x,z); int y=c.surface+1;
+            int x=cx+p[0],z=cz+p[1]; int y=canalWaterY(t,cx,cz)+1;
             // Gôndola representada por casco estreito e bancos; não é entidade navegável ainda.
             for(int i=-4;i<=4;i++) {
                 put(out,x+i,y,z,"minecraft:dark_oak_slab",minX,minZ,maxX,maxZ);
