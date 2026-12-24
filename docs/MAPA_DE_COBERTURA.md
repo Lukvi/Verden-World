@@ -363,3 +363,7 @@ O reconhecimento de jogadores durante atividades sociais agora exige proximidade
 ### Atendimento presencial na taverna
 
 Quando Lina conclui a venda do ensopado de viagem, a entrega agora recebe confirmação física e sonora: animação breve de braço e resposta vocal discreta. O feedback só ocorre depois da cobrança e da entrega do item, preservando a validação da transação no servidor. É apresentação de gameplay, não uma nova fala canônica.
+
+### Otimização das rotinas ambientais
+
+Os destinos dos figurantes de localidades agora reutilizam por 200 ticks a aproximação caminhável calculada para cada residente e atividade. O cache é individual, limitado pela mesma política de capacidade já usada nas rotinas, considera a dimensão e só reutiliza posições em chunks carregados; a posição é revalidada antes do uso. Isso evita repetir a busca em raio de quatro blocos a cada ciclo de rotina, sem forçar geração de chunks nem manter destinos obsoletos por muito tempo. É uma otimização técnica de gameplay.

@@ -120,6 +120,11 @@ from pathlib import Path
 source = Path("src/main/java/io/github/lukvi/verdenworld/event/ResidentRoutineService.java").read_text(encoding="utf-8")
 assert source.count("ResidentPopulationService.isSafeResidentGround(world, floor)") == 2, "rotinas ainda aceitam piso perigoso em algum resolvedor"
 assert "world.getBlockState(floor).isSolidBlock(world, floor)" not in source, "validação simplificada de piso reapareceu nas rotinas"
+assert "AMBIENT_APPROACH_CACHE" in source and "AMBIENT_CACHE_TTL = 200L" in source, "cache curto de destinos ambientais ausente"
+ambient = source.split("private static void tickAmbientResidents", 1)[1].split("private static boolean usesAmbientRoutine", 1)[0]
+assert "cachedApproach(AMBIENT_APPROACH_CACHE, resident, world" in ambient, "destino de figurante ainda é recalculado a cada ciclo"
+assert "approach.getX() >> 4, approach.getZ() >> 4" in ambient, "cache ambiental deve validar chunk carregado"
+assert "() -> findWalkablePosition(world, desiredX, desiredZ, 4)" in ambient, "busca segura de piso deve continuar como fallback do cache"
 PY
 
 # A publicação administrativa deve ignorar metadados regionais ausentes.

@@ -74,8 +74,10 @@ public final class ResidentRoutineService {
     private static final int MAX_CACHED_APPROACHES = 512;
     private static final long BED_CACHE_TTL = 600L;
     private static final long WORK_CACHE_TTL = 200L;
+    private static final long AMBIENT_CACHE_TTL = 200L;
     private static final Map<UUID, CachedApproach> BED_APPROACH_CACHE = new LinkedHashMap<>(64, 0.75F, true);
     private static final Map<UUID, CachedApproach> WORK_APPROACH_CACHE = new LinkedHashMap<>(64, 0.75F, true);
+    private static final Map<UUID, CachedApproach> AMBIENT_APPROACH_CACHE = new LinkedHashMap<>(64, 0.75F, true);
     /** Recarga global por mundo para impedir que vários guardas disparem o mesmo aviso. */
     private static final Map<ServerWorld, Long> NAGDAAR_ALERT_COOLDOWNS = new WeakHashMap<>();
 
@@ -301,12 +303,20 @@ public final class ResidentRoutineService {
 
                 // Os destinos variam por arquétipo, mantendo a identidade de cada
                 // figurante e sem atribuir profissões ou costumes canônicos.
-                int targetX = location.x + plan.offsetX() + spreadX;
-                int targetZ = location.z + plan.offsetZ() + spreadZ;
-                BlockPos safeTarget = findWalkablePosition(world, targetX, targetZ, 4);
+                int desiredX = location.x + plan.offsetX() + spreadX;
+                int desiredZ = location.z + plan.offsetZ() + spreadZ;
+                // A agenda só muda a cada poucos minutos; procurar um piso caminhável
+                // a cada ciclo de 100 ticks repetia dezenas de leituras por residente.
+                // Cache individual curto mantém os destinos responsivos a alterações do jogador.
+                String approachKey = activity.name() + ":" + desiredX + ":" + desiredZ;
+                BlockPos safeTarget = cachedApproach(AMBIENT_APPROACH_CACHE, resident, world,
+                        approachKey, AMBIENT_CACHE_TTL,
+                        approach -> world.getChunkManager().isChunkLoaded(
+                                approach.getX() >> 4, approach.getZ() >> 4),
+                        () -> findWalkablePosition(world, desiredX, desiredZ, 4));
                 if (safeTarget == null) continue;
-                targetX = safeTarget.getX();
-                targetZ = safeTarget.getZ();
+                int targetX = safeTarget.getX();
+                int targetZ = safeTarget.getZ();
                 int y = safeTarget.getY();
                 String destination = "ambient:" + activity.name() + ":" + targetX + ":" + targetZ;
                 boolean changed = resident.updateRoutineDestination(destination);
