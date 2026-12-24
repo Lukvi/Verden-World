@@ -25,6 +25,16 @@ public final class RelationshipMilestonePolicy {
         return crossed;
     }
 
+    /** Reputação local concedida ao cruzar um marco; adaptação de gameplay. */
+    public static int reputationReward(int milestone) {
+        return switch (milestone) {
+            case 5, 10 -> 1;
+            case 25, 50 -> 2;
+            case 100 -> 3;
+            default -> 0;
+        };
+    }
+
     public static boolean shouldAnnounce(int previousAffinity, int currentAffinity) {
         return highestCrossedMilestone(previousAffinity, currentAffinity) >= 0;
     }
