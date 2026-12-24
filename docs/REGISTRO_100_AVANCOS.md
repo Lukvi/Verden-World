@@ -264,3 +264,5 @@ Este registro contabiliza entregas funcionais, recursos, integrações e verific
 212. A aba Pessoa do painel `/verden` agora permite percorrer todos os vínculos conhecidos, em páginas de dois moradores, em vez de exibir apenas os dois primeiros. Os controles anterior/próximo respeitam os limites e a página é normalizada quando a lista muda; o teste estrutural verifica navegação, índice e chamada de renderização. É melhoria de interface para o sistema social de gameplay, sem alterar dados canônicos.
 
 213. A tela da introdução encerra o áudio exclusivo da etapa ao ser removida, incluindo avanço, conclusão ou pulo da sequência. O check estrutural protege a limpeza do som junto com a restauração de HUD e campo de visão. Melhoria técnica de acessibilidade/imersão, sem alteração do conteúdo canônico.
+
+214. A barra de habilidades impede equipar a mesma habilidade em vários espaços: ao escolher outro espaço, a habilidade é movida e o anterior é liberado. A política normaliza listas antigas ou incompletas, mantém o limite de espaços e possui testes próprios. Adaptação de gameplay/UI, sem alterar as regras canônicas do Tomo.
