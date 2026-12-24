@@ -64,6 +64,7 @@ public final class StructurePreview {
         NoticeBoardStructures.render(t,minX,minZ,maxX,maxZ,sink);
         SettlementRoadStructures.render(t,minX,minZ,maxX,maxZ,sink);
         RegionalRoadStructures.render(t,minX,minZ,maxX,maxZ,sink);
+        RegionalLandmarkStructures.render(t,minX,minZ,maxX,maxZ,sink);
     }
 
     private static long voxelKey(int x,int y,int z) {
@@ -238,7 +239,12 @@ public final class StructurePreview {
         Path out=Path.of(args[1]);Files.createDirectories(out);
         String[][] targets={{"nagdaar","340"},{"porto_jord","320"},{"flerin","420"},{"veroogh","420"},
             {"montainezz","300"},{"geerd","220"},{"hyjnottir","220"},{"hejury","220"},{"okse","250"},
-            {"verfaeg","220"},{"hjam","220"},{"jord","300"},{"rodi","240"},{"villaes","240"},{"intersecao_rios","260"},{"muzaloth","180"},{"templo_casthiel","180"}};
+            {"verfaeg","220"},{"hjam","220"},{"jord","300"},{"rodi","240"},{"villaes","240"},{"intersecao_rios","260"},{"muzaloth","180"},{"templo_casthiel","180"},
+            {"juttok","220"},{"oerr","220"},{"suttbahr","220"},{"grandeza","240"},{"cambehy","220"},{"torre_merlim","200"},
+            {"minas_yettus","220"},{"maariz","260"},{"karamarraw","220"},{"xasof","220"},{"motry","220"},{"chronyth","240"},
+            {"ost_sirener","240"},{"muros_terror","240"},{"floresta_brottus","220"},{"pantano_kapenge","220"},
+            {"deserto_yettus","220"},{"koold","240"},{"lago_ged","220"},{"campos_verderinos","220"},
+            {"caverna_orme","220"},{"andens_spids","240"},{"ilha_frajorn","220"}};
         for(String[] target:targets)render(t,target[0],Integer.parseInt(target[1]),out);
         renderReliefOverview(t,out);
     }
