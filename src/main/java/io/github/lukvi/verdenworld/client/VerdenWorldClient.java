@@ -151,7 +151,7 @@ public final class VerdenWorldClient implements ClientModInitializer {
                 drawContext.fill(slotX + 1, y + 32, slotX + 30, y + 33, 0xFF76558F);
                 drawContext.drawTextWithShadow(client.textRenderer, abilityKeys[slot],
                         slotX + 3, y + 36, 0xFFEAD0FF);
-                int cooldownSeconds = (abilityCooldownsPacked >>> (slot * 8)) & 0xFF;
+                int cooldownSeconds = io.github.lukvi.verdenworld.core.AbilityCooldownHudPolicy.secondsAt(abilityCooldownsPacked, slot);
                 if (cooldownSeconds > 0) {
                     String cooldownLabel = cooldownSeconds + "s";
                     int labelWidth = client.textRenderer.getWidth(cooldownLabel);
