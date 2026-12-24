@@ -41,7 +41,7 @@ public final class VerdenIntroductionScreen extends Screen {
     private static void playStageSound(int stage) {
         if (!soundEnabled) return;
         SoundEvent sound = switch (stage) {
-            case 0 -> SoundEvents.BLOCK_NOTE_BLOCK_HARP;
+            case 0 -> SoundEvents.BLOCK_NOTE_BLOCK_HARP.value();
             case 1 -> SoundEvents.BLOCK_BEACON_DEACTIVATE;
             case 2 -> SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME;
             case 6 -> SoundEvents.BLOCK_BEACON_ACTIVATE;
