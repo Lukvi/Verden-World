@@ -840,7 +840,7 @@ assert "if (stage <= 1) drawCinematicBars(context);" in render, "moldura cinemat
 assert "renderDialogue(context, mouseX, mouseY);" in render, "diálogo deve permanecer sobre o mundo 3D"
 
 city = Path("src/main/java/io/github/lukvi/verdenworld/event/IntroductionCitySceneBuilder.java").read_text(encoding="utf-8")
-assert "buildStreet(world, base, stage);" in city, "o cenário 3D urbano não é preparado no servidor"
+assert "buildStreet(world, base, stage, newlyClaimed);" in city, "o cenário 3D urbano não é preparado no servidor"
 assert "buildCar(w,b,stage == 0 ? -12 : 16);" in city, "o veículo 3D não acompanha os estágios da rua"
 camera = Path("src/main/java/io/github/lukvi/verdenworld/event/IntroductionCameraDirector.java").read_text(encoding="utf-8")
 assert "IntroductionCitySceneBuilder.base(player)" in camera, "a câmera não está ancorada no cenário urbano 3D"
