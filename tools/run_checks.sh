@@ -246,6 +246,8 @@ assert "citySceneOwners" in intro_state and "hallSceneOwners" in intro_state
 assert "ownsCityScene(playerId)" in city_scene and "setCitySceneOwned(playerId, false)" in city_scene
 assert "ownsHallScene(playerId)" in hall_scene and "setHallSceneOwned(player.getUuid(), false)" in hall_scene
 assert "isRegionEmpty(world, base)" in city_scene and "isHallRegionEmpty(world, base)" in hall_scene
+assert "isExistingScene(world, base)" in city_scene and "state.returnPoint(playerId) != null" in city_scene
+assert "isExistingHallScene(world, base)" in hall_scene and "state.returnPoint(playerId) != null" in hall_scene
 assert "world.getBlockState(pos).isAir()" in city_scene and "world.getBlockEntity(pos) != null" in city_scene
 assert "world.getBlockState(pos).isAir()" in hall_scene and "world.getBlockEntity(pos) != null" in hall_scene
 assert "if (newlyClaimed) clear(w,b);" in city_scene and "clearDynamicElements(w,b)" in city_scene
