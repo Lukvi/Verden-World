@@ -182,3 +182,6 @@ Este registro contabiliza entregas funcionais, recursos, integrações e verific
 140. Fauna ambiente tenta outros pontos candidatos quando a criação ou inserção de um animal falha; entidades rejeitadas são descartadas e a população não desiste após a primeira posição inválida.
 
 141. Malhas locais agora acompanham o raio urbano: capitais, cidades de montanha e localidades menores usam espaçamentos próprios, evitando que vilas compactas recebam apenas uma avenida em cruz. O teste de Villaes verifica ruas paralelas nos dois lados do centro para preservar quarteirões conectados; espaçamentos e traçados continuam adaptações de gameplay.
+
+142. Rotinas de moradores, patrulhas e ciclos de fauna consultam o relógio persistente do Overworld, mantendo horários, eventos e calendário coerentes ao trocar de dimensão; os intervalos continuam sendo adaptações de gameplay.
+143. O poste urbano de Verden possui geometria cúbica própria, textura do mod, registro como bloco/item e colisão alinhada aos cinco cuboides do modelo; a malha de ruas usa esse poste em vez da lanterna vanilla.
