@@ -43,9 +43,13 @@ public final class WorldNewsNetworkChecks {
         List<WorldNewsDelivery> deliveries = WorldNewsNetwork.dispatch(event, locations, 5);
         check(deliveries.size() == 2, "cada outra região recebe uma rota");
         WorldNewsDelivery south = deliveries.stream().filter(d -> d.regionId().equals("south")).findFirst().orElseThrow();
-        check(south.arrivalDay() == 7, "70 km a 35 km/dia levam dois dias");
+        check(south.arrivalDay() == 22,
+                "a notícia só parte no início do evento e percorre dois dias de viagem");
+        check(south.arrivalDay() >= event.startDay(),
+                "nenhuma notícia pode chegar antes do acontecimento começar");
         check(south.carrier().equals("caravana mercante"), "rota terrestre usa caravana");
         WorldNewsDelivery island = deliveries.stream().filter(d -> d.regionId().equals("island")).findFirst().orElseThrow();
+        check(island.arrivalDay() == 22, "rota marítima respeita o início do evento");
         check(island.carrier().equals("navio mercante"), "região portuária usa navio mercante");
         System.out.println("WorldNewsNetworkChecks: OK");
     }
