@@ -118,6 +118,8 @@ public final class JordStructures {
             }
         for (int dx : new int[]{-w / 2 + 2, w / 2 - 2})
             put(out, cx + dx, base + 2, z1 + 1, "minecraft:stone_brick_slab", minX, minZ, maxX, maxZ);
+    
+        SettlementInteriorStructures.furnishHome(t,cx,cz,w,d,hash,minX,minZ,maxX,maxZ,out);
     }
 
     private static void castle(VerdenTerrain t, int cx, int cz, int minX, int minZ,
@@ -246,6 +248,8 @@ public final class JordStructures {
         put(out, cx, base + 1, cz - 8, "minecraft:grindstone", minX, minZ, maxX, maxZ);
         put(out, cx, base + 1, cz + 8, "minecraft:crafting_table", minX, minZ, maxX, maxZ);
         put(out, cx, base + 6, cz, "minecraft:lantern", minX, minZ, maxX, maxZ);
+    
+        SettlementInteriorStructures.furnishWorkplace(t,cx,cz,44,30,3,minX,minZ,maxX,maxZ,out);
     }
 
     private static void forge(VerdenTerrain t, int cx, int cz, int minX, int minZ,
