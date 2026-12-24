@@ -603,8 +603,12 @@ public final class VerdenPanelScreen extends Screen {
                 left + 22, top + 166, 0xFFF0E5CE);
         context.drawTextWithShadow(textRenderer, Text.literal("Receitas de gameplay · preparo na bancada de trabalho."),
                 left + 22, top + 184, 0xFFBFB39C);
-        context.drawTextWithShadow(textRenderer, Text.literal("O ensopado pode ser levado ao mercado regional."),
+        context.drawTextWithShadow(textRenderer, Text.literal("Taverna de Villaes: defumador + baú/barril próximo."),
                 left + 22, top + 202, 0xFFBFB39C);
+        context.drawTextWithShadow(textRenderer,
+                Text.literal(textRenderer.trimToWidth("Insumos da taverna: tigela, carne assada, cenoura e batata. O ensopado segue ao mercado regional.",
+                        PANEL_W - 44)),
+                left + 22, top + 220, 0xFFBFB39C);
     }
 
     private void drawAction(DrawContext context, int x, int y, int w, int h,
