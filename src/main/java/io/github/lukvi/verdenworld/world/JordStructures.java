@@ -241,6 +241,13 @@ public final class JordStructures {
                     : dx > 0 ? "minecraft:polished_blackstone_brick_stairs[facing=east]"
                     : "minecraft:polished_blackstone_bricks";
             for (int z = roofZ0; z <= roofZ1; z++) put(out, x, y, z, stair, minX, minZ, maxX, maxZ);
+            int gableHeight = Math.max(0, half - Math.abs(dx)) / 2;
+            for (int dy = 0; dy < gableHeight; dy++) {
+                put(out, x, base + height + 1 + dy, roofZ0, "minecraft:polished_blackstone_bricks",
+                        minX, minZ, maxX, maxZ);
+                put(out, x, base + height + 1 + dy, roofZ1, "minecraft:polished_blackstone_bricks",
+                        minX, minZ, maxX, maxZ);
+            }
         }
         for (int z = roofZ0; z <= roofZ1; z++)
             put(out, cx, base + height + 1 + (half + 1) / 2, z,
