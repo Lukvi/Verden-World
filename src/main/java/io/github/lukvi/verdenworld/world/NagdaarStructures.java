@@ -242,8 +242,9 @@ public final class NagdaarStructures {
         for(int dx:new int[]{-w/2+3,w/2-3}) for(int dz:new int[]{-d/2+3,d/2-3}) {
             put(out,cx+dx,base+1,cz+dz,"minecraft:lantern",minX,minZ,maxX,maxZ);
         }
-        // Mobiliário rico e decoração são montados no layout residencial comum.
-    
+        // Limpa a vegetação do lote e equipa a mansão com mobiliário de leitura,
+        // armazenamento, refeição e descanso dos mods instalados.
+        SettlementInteriorStructures.clearHomeInterior(t,cx,cz,w,d,6,minX,minZ,maxX,maxZ,out);
         SettlementInteriorStructures.furnishHome(t,cx,cz,w,d,h+2,minX,minZ,maxX,maxZ,out);
     }
 
