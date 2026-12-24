@@ -57,6 +57,7 @@ public final class PlayerProgressState extends PersistentState {
     private final Map<String, Integer> marketStocks = new HashMap<>();
     private boolean initialResidentsSpawned;
     private long lastAutomaticEventDay;
+    private long lastRegionalEconomyDay;
 
     public static PlayerProgressState get(ServerWorld world) {
         ServerWorld overworld = world.getServer().getOverworld();
@@ -66,6 +67,17 @@ public final class PlayerProgressState extends PersistentState {
     /** Relógio único para dados persistidos no Overworld, mesmo quando o jogador está noutra dimensão. */
     public static long persistentWorldTime(ServerWorld world) {
         return world.getServer().getOverworld().getTime();
+    }
+
+    /** Último dia cuja produção e consumo regionais foram liquidados. */
+    public long lastRegionalEconomyDay() { return lastRegionalEconomyDay; }
+
+    /** A liquidação é marcada somente depois de todos os mercados do dia serem processados. */
+    public boolean markRegionalEconomyDay(long day) {
+        if (day < 1 || day <= lastRegionalEconomyDay) return false;
+        lastRegionalEconomyDay = day;
+        markDirty();
+        return true;
     }
 
     /** Marca um dia uma única vez para impedir eventos automáticos duplicados após reload. */
@@ -168,6 +180,30 @@ public final class PlayerProgressState extends PersistentState {
                 MarketStockPolicy.initial(initialStock));
     }
 
+    /**
+     * Liquida a economia diária: o estoque de ontem vira o estoque de abertura
+     * de hoje, recebendo a produção e o consumo simulados. Uma chave já criada
+     * nunca é liquidada duas vezes, inclusive após recarregar o mundo.
+     */
+    public int settleMarketStock(String region, String itemId, long day,
+                                 int initialStock, int dailyDelta) {
+        if (!MarketStockPolicy.isValidMarketKey(region, itemId, day))
+            return MarketStockPolicy.initial(initialStock);
+        String key = marketStockKey(region, itemId, day);
+        Integer existing = marketStocks.get(key);
+        if (existing != null) return existing;
+        int openingStock = MarketStockPolicy.initial(initialStock);
+        if (day > 1L) {
+            String previousKey = marketStockKey(region, itemId, day - 1L);
+            openingStock = marketStocks.getOrDefault(previousKey, openingStock);
+        }
+        int settled = MarketStockPolicy.adjust(openingStock, dailyDelta);
+        marketStocks.put(key, settled);
+        pruneMarketStocks(day, key);
+        markDirty();
+        return settled;
+    }
+
     public int adjustMarketStock(String region, String itemId, long day, int initialStock, int delta) {
         if (!MarketStockPolicy.isValidMarketKey(region, itemId, day))
             return MarketStockPolicy.initial(initialStock);
@@ -175,15 +211,18 @@ public final class PlayerProgressState extends PersistentState {
         int updated = MarketStockPolicy.adjust(
                 marketStocks.getOrDefault(key, MarketStockPolicy.initial(initialStock)), delta);
         marketStocks.put(key, updated);
-        if (marketStocks.size() > MarketStockPolicy.MAX_ENTRIES) {
-            marketStocks.keySet().removeIf(savedKey ->
-                    MarketStockPolicy.shouldPruneEntry(savedKey, day, MarketStockPolicy.RETAINED_DAYS));
-            MarketStockPolicy.keysToEvictExcept(
-                    marketStocks.keySet(), MarketStockPolicy.MAX_ENTRIES, key)
-                    .forEach(marketStocks::remove);
-        }
+        pruneMarketStocks(day, key);
         markDirty();
         return updated;
+    }
+
+    private void pruneMarketStocks(long day, String protectedKey) {
+        if (marketStocks.size() <= MarketStockPolicy.MAX_ENTRIES) return;
+        marketStocks.keySet().removeIf(savedKey ->
+                MarketStockPolicy.shouldPruneEntry(savedKey, day, MarketStockPolicy.RETAINED_DAYS));
+        MarketStockPolicy.keysToEvictExcept(
+                marketStocks.keySet(), MarketStockPolicy.MAX_ENTRIES, protectedKey)
+                .forEach(marketStocks::remove);
     }
 
     private static String marketStockKey(String region, String itemId, long day) {
@@ -477,6 +516,7 @@ public final class PlayerProgressState extends PersistentState {
         PlayerProgressState state = new PlayerProgressState();
         state.initialResidentsSpawned = nbt.getBoolean("initial_residents_spawned");
         state.lastAutomaticEventDay = Math.max(0L, nbt.getLong("last_automatic_event_day"));
+        state.lastRegionalEconomyDay = Math.max(0L, nbt.getLong("last_regional_economy_day"));
         NbtList savedWorldEvents = nbt.getList("world_events", 10);
         for (int i = 0; i < savedWorldEvents.size() && state.worldEvents.size() < 256; i++) {
             NbtCompound savedEvent = savedWorldEvents.getCompound(i);
@@ -701,6 +741,7 @@ public final class PlayerProgressState extends PersistentState {
     public NbtCompound writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
         nbt.putBoolean("initial_residents_spawned", initialResidentsSpawned);
         nbt.putLong("last_automatic_event_day", lastAutomaticEventDay);
+        nbt.putLong("last_regional_economy_day", lastRegionalEconomyDay);
         NbtList savedWorldEvents = new NbtList();
         for (WorldEvent event : worldEvents) {
             NbtCompound savedEvent = new NbtCompound();

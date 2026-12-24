@@ -81,7 +81,10 @@ public final class CommunityRequestService {
 
         // Sem evento especial, a própria oscilação de estoque revela necessidades semanais.
         var quotes = io.github.lukvi.verdenworld.core.RegionalMarket.snapshot(normalizedRegion, day,
-                state.worldEvents().activeOn(day, normalizedRegion));
+                state.worldEvents().activeOn(day, normalizedRegion)).stream()
+                .map(quote -> io.github.lukvi.verdenworld.core.RegionalMarket.withStock(quote,
+                        state.marketStock(normalizedRegion, quote.itemId(), day, quote.stock())))
+                .toList();
         long week = Math.floorDiv(day - 1, 7);
         for (var quote : quotes) {
             String id = "need_" + regionKey + "_" + quote.itemId().substring(quote.itemId().indexOf(':') + 1)

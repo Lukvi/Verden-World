@@ -29,6 +29,7 @@ import io.github.lukvi.verdenworld.event.WorldEventService;
 import io.github.lukvi.verdenworld.event.RegionalMarketTradeService;
 import io.github.lukvi.verdenworld.event.MarketVendorService;
 import io.github.lukvi.verdenworld.event.MarketConsignmentService;
+import io.github.lukvi.verdenworld.event.RegionalEconomyService;
 import io.github.lukvi.verdenworld.entity.VerdenResidentEntity;
 import io.github.lukvi.verdenworld.item.VerdenCalendarItem;
 import io.github.lukvi.verdenworld.item.LycanthropyAntidoteItem;
@@ -322,6 +323,7 @@ public class VerdenWorldMod implements ModInitializer {
         WorldEventService.register();
         RegionalMarketTradeService.register();
         MarketVendorService.register();
+        RegionalEconomyService.register();
         MarketConsignmentService.register();
 
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> VerdenCommands.register(dispatcher));
