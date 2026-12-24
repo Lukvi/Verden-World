@@ -1,12 +1,13 @@
 package io.github.lukvi.verdenworld.client;
 
 import io.github.lukvi.verdenworld.network.VerdenIntroductionActionPayload;
+import io.github.lukvi.verdenworld.sound.VerdenIntroductionSounds;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.sound.PositionedSoundInstance;
 import net.minecraft.sound.SoundEvent;
-import net.minecraft.sound.SoundEvents;
+import net.minecraft.sound.SoundCategory;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
 import org.lwjgl.glfw.GLFW;
@@ -29,6 +30,7 @@ public final class VerdenIntroductionScreen extends Screen {
     private static boolean fastText;
     private static boolean reducedFlashes;
     private static boolean soundEnabled = true;
+    private static SoundEvent activeSound;
 
     public VerdenIntroductionScreen(int stage, int choice) {
         super(Text.literal("Verden — Uma segunda vida"));
@@ -37,17 +39,27 @@ public final class VerdenIntroductionScreen extends Screen {
         playStageSound(stage);
     }
 
+    /** Interrompe apenas o evento da introdução, sem silenciar sons do mundo. */
+    private static void stopActiveSound() {
+        if (activeSound == null) return;
+        MinecraftClient.getInstance().getSoundManager().stopSounds(
+                activeSound.getId(), SoundCategory.MASTER);
+        activeSound = null;
+    }
+
     /** Efeitos curtos de transição; o controle usa o volume principal do Minecraft. */
     private static void playStageSound(int stage) {
         if (!soundEnabled) return;
         SoundEvent sound = switch (stage) {
-            case 0 -> SoundEvents.BLOCK_NOTE_BLOCK_HARP.value();
-            case 1 -> SoundEvents.BLOCK_BEACON_DEACTIVATE;
-            case 2 -> SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME;
-            case 6 -> SoundEvents.BLOCK_BEACON_ACTIVATE;
+            case 0 -> VerdenIntroductionSounds.CITY;
+            case 1 -> VerdenIntroductionSounds.TRANSITION;
+            case 2 -> VerdenIntroductionSounds.HALL;
+            case 6 -> VerdenIntroductionSounds.ARRIVAL;
             default -> null;
         };
         if (sound == null) return;
+        stopActiveSound();
+        activeSound = sound;
         float pitch = switch (stage) {
             case 0 -> 0.82F;
             case 1 -> 0.72F;
@@ -251,7 +263,7 @@ public final class VerdenIntroductionScreen extends Screen {
         if (button != 0 || waiting) return true;
         if (mouseY >= 42 && mouseY <= 60 && mouseX >= 30 && mouseX <= 108) {
             soundEnabled = !soundEnabled;
-            if (soundEnabled) playStageSound(stage);
+            if (soundEnabled) playStageSound(stage); else stopActiveSound();
             return true;
         }
         if (mouseY >= 12 && mouseY <= 30 && mouseX >= width - 194 && mouseX <= width - 112) {
