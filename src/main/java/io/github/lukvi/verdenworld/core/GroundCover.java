@@ -26,15 +26,33 @@ public final class GroundCover {
         };
     }
 
-    /** Superfícies naturais permitidas como apoio; pisos, telhados e ruas não contam como solo vegetal. */
+    /** Apoios de solo compatíveis com plantas rasteiras; caminhos e pisos construídos são excluídos. */
     public static boolean isNaturalGroundSupport(String id) {
         return switch (id) {
             case "minecraft:grass_block", "minecraft:dirt", "minecraft:coarse_dirt", "minecraft:rooted_dirt",
                     "minecraft:podzol", "minecraft:mycelium", "minecraft:moss_block", "minecraft:mud",
                     "minecraft:muddy_mangrove_roots", "minecraft:sand", "minecraft:red_sand",
-                    "minecraft:snow_block" -> true;
+                    "minecraft:snow_block", "minecraft:stone", "minecraft:granite", "minecraft:diorite",
+                    "minecraft:andesite", "minecraft:deepslate", "minecraft:tuff", "minecraft:calcite",
+                    "minecraft:gravel", "minecraft:clay", "minecraft:ice", "minecraft:packed_ice",
+                    "minecraft:blue_ice", "minecraft:terracotta", "minecraft:white_terracotta",
+                    "minecraft:orange_terracotta", "minecraft:yellow_terracotta", "minecraft:red_terracotta",
+                    "minecraft:brown_terracotta", "minecraft:dead_bush" -> true;
             default -> false;
         };
+    }
+
+    /** Neve fina pode cobrir rocha exposta, mas nunca água ou ar. */
+    public static boolean isSnowCover(String id) {
+        return "minecraft:snow".equals(id);
+    }
+
+    public static boolean hasValidSupport(String plantId, String supportId) {
+        if (supportId == null || "minecraft:air".equals(supportId) || "minecraft:water".equals(supportId)
+                || "minecraft:lava".equals(supportId)) return false;
+        if (isSnowCover(plantId)) return isNaturalGroundSupport(supportId)
+                || supportId.endsWith("_stone") || supportId.endsWith("_bricks");
+        return isNaturalGroundSupport(supportId);
     }
 
     public static void render(VerdenTerrain t, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
