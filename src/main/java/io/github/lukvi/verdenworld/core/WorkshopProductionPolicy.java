@@ -30,14 +30,20 @@ public final class WorkshopProductionPolicy {
     private WorkshopProductionPolicy() { }
 
     public static Recipe recipe(String profileId, String workstationId) {
-        if (profileId == null || workstationId == null) return null;
+        List<Recipe> matches = recipes(profileId, workstationId);
+        return matches.isEmpty() ? null : matches.get(0);
+    }
+
+    /** Todas as etapas possíveis no mesmo posto; o inventário decide qual está pronta. */
+    public static List<Recipe> recipes(String profileId, String workstationId) {
+        if (profileId == null || workstationId == null) return List.of();
         return RECIPES.stream().filter(recipe -> recipe.profileId().equals(profileId)
-                && recipe.workstationId().equals(workstationId)).findFirst().orElse(null);
+                && recipe.workstationId().equals(workstationId)).toList();
     }
 
     /** Uma estação só é válida se houver receita explícita para o perfil. */
     public static boolean supportsWorkstation(String profileId, String workstationId) {
-        return recipe(profileId, workstationId) != null;
+        return !recipes(profileId, workstationId).isEmpty();
     }
 
     /**
