@@ -136,8 +136,8 @@
   "introduction.verden.timeout": "The response took too long. You can try again.",
   "hud.verden_world.aura": "AURA  %s / %s",
   "hud.verden_world.beast_form": "Beast form",
-  "screen.verden_world.grimoire.title": "VERDEN GRIMOIRE",
-  "screen.verden_world.grimoire.subtitle": "Reference compendium · Tome entries",
+  "screen.verden_world.grimoire.title": "CLASS COMPENDIUM",
+  "screen.verden_world.grimoire.subtitle": "Innate abilities · Tome reference",
   "screen.verden_world.grimoire.empty.title": "The Tome has no paths registered yet.",
   "screen.verden_world.grimoire.empty.description": "Class and path entries will appear here when the RPG data becomes available.",
   "screen.verden_world.grimoire.empty.abilities": "No abilities available",
@@ -149,7 +149,7 @@
   "screen.verden_world.grimoire.learn": "LEARN",
   "screen.verden_world.grimoire.slot": "SLOT %s",
   "screen.verden_world.grimoire.controls.primary": "Z/X/C/V: use · A/D: path · W/S: discipline",
-  "screen.verden_world.grimoire.controls.secondary": "←/→: ability · Enter: learn · 1–4: equip",
+  "screen.verden_world.grimoire.controls.secondary": "←/→: ability · Enter: equip in slot 1 · 1–4: equip",
   "screen.verden_world.grimoire.empty_trail": "This discipline has no listed abilities yet.",
   "message.verden_world.ability.unknown": "That ability is not listed in the Tome.",
   "message.verden_world.ability.already_learned": "You have already learned this ability.",
@@ -177,5 +177,8 @@
   "introduction.verden.caption.city": "Ambient sound: city activity",
   "introduction.verden.caption.transition": "Sound: impact and transition",
   "introduction.verden.caption.hall": "Ambient sound: quiet hall",
-  "introduction.verden.caption.arrival": "Sound: arrival and welcome"
+  "introduction.verden.caption.arrival": "Sound: arrival and welcome",
+  "screen.verden_world.grimoire.equip": "EQUIP",
+  "message.verden_world.ability.innate": "This ability is innate to your class and cannot be purchased from the grimoire.",
+  "message.verden_world.ability.not_owned": "You do not own this ability or do not meet its required path."
 }
