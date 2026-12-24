@@ -74,6 +74,8 @@ public final class NagdaarStructures {
                 }
             }
         }
+    
+        SettlementInteriorStructures.furnishHome(t,cx,cz,w,d,h,minX,minZ,maxX,maxZ,out);
     }
 
     private static void wealthyDistrict(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
@@ -117,6 +119,8 @@ public final class NagdaarStructures {
         put(out,cx+2,base+1,cz-2,"minecraft:chest",minX,minZ,maxX,maxZ);
         put(out,cx-2,base+1,cz+2,"minecraft:barrel",minX,minZ,maxX,maxZ);
         put(out,cx+2,base+1,cz+2,"minecraft:crafting_table",minX,minZ,maxX,maxZ);
+    
+        SettlementInteriorStructures.furnishHome(t,cx,cz,w,d,h+2,minX,minZ,maxX,maxZ,out);
     }
 
     private static void streets(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
