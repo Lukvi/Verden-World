@@ -1228,7 +1228,7 @@ routine = Path("src/main/java/io/github/lukvi/verdenworld/event/ResidentRoutineS
 entity = Path("src/main/java/io/github/lukvi/verdenworld/entity/VerdenResidentEntity.java").read_text(encoding="utf-8")
 assert "HOME_ASSIGNMENT_RADIUS = 48" in policy
 assert "resident.setHomeAnchor(chosen)" in assignment
-assert "isAvailable(head, residents)" in assignment, "uma cama não pode ser atribuída a dois moradores"
+assert "isAvailable(world, head, residents)" in assignment, "uma cama não pode ser atribuída a dois moradores"
 assert "ResidentHomeAssignmentService.ensureHome(world, resident, locality)" in spawn
 assert "ResidentHomeAssignmentService.ensureHome(world, resident, location)" in population
 assert "resident.setHomeAnchor(resident.getBlockPos())" not in routine, "spawn não é endereço residencial"
