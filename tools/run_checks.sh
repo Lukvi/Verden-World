@@ -2648,6 +2648,19 @@ assert "CharacterCombatProgressService.register()" in entrypoint
 print("CharacterCombatProgressChecks: vitórias hostis recompensadas no servidor, com recarga e localização.")
 PY
 
+# Rodi deve respeitar a hidrografia cartográfica e fechar os telhados das casas.
+echo "[checks] Rodi: rios mapeados e telhados completos"
+python3 - <<'PY'
+from pathlib import Path
+rodi = Path("src/main/java/io/github/lukvi/verdenworld/world/RodiStructures.java").read_text(encoding="utf-8")
+assert "if(!c.river || !c.hasWater()) continue;" in rodi, "Rodi só pode tratar cursos d'água existentes no mapa"
+assert '"minecraft:water"' not in rodi, "Rodi não pode desenhar canais artificiais independentes do mapa"
+assert "for(int rz=-6;rz<=6;rz++)" in rodi, "o telhado deve cobrir toda a profundidade"
+assert "int roofY=base+7+(7-Math.abs(dx))/2;" in rodi, "o telhado deve formar duas águas até a cumeeira"
+assert "minecraft:dark_oak_planks" in rodi
+print("RodiWaterRoofChecks: hidrografia natural e cobertura integral das casas OK.")
+PY
+
 # A rede viária precisa produzir um corredor contínuo e manter a hierarquia de rotas.
 echo "[checks] mundo: rede viária, propriedades rurais e 400+ colocações de estrada"
 java -cp "$OUT" io.github.lukvi.verdenworld.world.RoadNetworkChecks
