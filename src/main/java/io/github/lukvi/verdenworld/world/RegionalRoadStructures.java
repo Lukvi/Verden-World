@@ -17,7 +17,7 @@ import java.util.WeakHashMap;
  */
 public final class RegionalRoadStructures {
     private static final int MAX_LINK = 38_000;
-    private static final int HALF_WIDTH = 2;
+    private static final int HALF_WIDTH = 1;
     private static final Map<VerdenTerrain, List<Edge>> CACHE = new WeakHashMap<>();
 
     private RegionalRoadStructures() { }
@@ -130,7 +130,7 @@ public final class RegionalRoadStructures {
             terrain.sample(x, z, col);
             if (col.sea) continue;
             boolean bridge = col.river || col.lake || col.hasWater();
-            int y = bridge ? Math.max(col.surface, col.water) + 1 : col.surface + 1;
+            int y = bridge ? Math.max(col.surface, col.water) + 1 : col.surface;
             String block = bridge ? "minecraft:oak_planks" : "minecraft:coarse_dirt";
             double length = Math.hypot(dx, dz);
             int px = length == 0 ? 0 : (int) Math.round(-dz / length);
@@ -140,7 +140,7 @@ public final class RegionalRoadStructures {
                 if (rx < minX || rx > maxX || rz < minZ || rz > maxZ) continue;
                 terrain.sample(rx, rz, col);
                 if (col.sea && !bridge) continue;
-                int roadY = bridge ? y : col.surface + 1;
+                int roadY = bridge ? y : col.surface;
                 out.set(rx, roadY, rz, block);
             }
         }
