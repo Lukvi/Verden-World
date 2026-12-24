@@ -14,7 +14,7 @@ Este backlog contém **500 entregas distintas e rastreáveis**. Não significa q
 
 - **500** entregas rastreadas.
 - **7** implementadas: multidão 3D com cinco skins visuais, passeios limitados, gestos sociais, proteção e limpeza por jogador.
-- **495** pendentes.
+- **493** pendentes.
 
 ## 01 · Introdução cinematográfica
 
