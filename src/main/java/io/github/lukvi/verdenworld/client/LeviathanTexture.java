@@ -17,8 +17,8 @@ final class LeviathanTexture {
 
     static void register() {
         if (registered) return;
-        NativeImage image = new NativeImage(128, 64, true);
-        for (int y = 0; y < 64; y++) {
+        NativeImage image = new NativeImage(128, 128, true);
+        for (int y = 0; y < 128; y++) {
             for (int x = 0; x < 128; x++) {
                 int shade = ((x / 4 + y / 4) & 1) == 0 ? 0 : 8;
                 int red = 18 + shade;
