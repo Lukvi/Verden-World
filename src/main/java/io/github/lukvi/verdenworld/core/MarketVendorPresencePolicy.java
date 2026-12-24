@@ -22,6 +22,21 @@ public final class MarketVendorPresencePolicy {
         return shouldKeepPresent(marketOpen, playerNearby) && !duplicateEntity;
     }
 
+    /**
+     * Escolhe de forma determinística a entidade que representa uma banca.
+     * Distância inválida perde prioridade; UUID desempata entidades sobrepostas.
+     */
+    public static int compareKeeperPriority(double candidateDistance, String candidateId,
+                                            double selectedDistance, String selectedId) {
+        double candidate = Double.isFinite(candidateDistance) && candidateDistance >= 0.0D
+                ? candidateDistance : Double.POSITIVE_INFINITY;
+        double selected = Double.isFinite(selectedDistance) && selectedDistance >= 0.0D
+                ? selectedDistance : Double.POSITIVE_INFINITY;
+        int byDistance = Double.compare(candidate, selected);
+        return byDistance != 0 ? byDistance
+                : String.valueOf(candidateId).compareTo(String.valueOf(selectedId));
+    }
+
     /** Espectadores não ativam serviços físicos nem mantêm comerciantes carregados. */
     public static boolean countsAsNearbyCustomer(boolean spectator, double dx, double dz) {
         if (spectator || !Double.isFinite(dx) || !Double.isFinite(dz)) return false;
