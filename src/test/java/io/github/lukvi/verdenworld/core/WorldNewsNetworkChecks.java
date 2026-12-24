@@ -7,7 +7,7 @@ import java.util.List;
 public final class WorldNewsNetworkChecks {
     public static void main(String[] args) {
         List<Location> locations = List.of(
-                new Location("north", "North", "capital", "North", 0, 0, 0, 0, "CANON", false),
+                new Location("north", "North", "capital-porto", "North", 0, 0, 0, 0, "CANON", false),
                 new Location("south", "South", "vila", "South", 70_000, 0, 0, 0, "CANON", false),
                 new Location("island_port", "Island Port", "ILHA-PORTO", " Island ", 0, 70_000, 0, 0, "CANON", false),
                 // Localidades pendentes não devem distorcer distâncias nem rotas ativas.
@@ -50,7 +50,7 @@ public final class WorldNewsNetworkChecks {
         check(south.carrier().equals("caravana mercante"), "rota terrestre usa caravana");
         WorldNewsDelivery island = deliveries.stream().filter(d -> d.regionId().equals("island")).findFirst().orElseThrow();
         check(island.arrivalDay() == 22, "rota marítima respeita o início do evento");
-        check(island.carrier().equals("navio mercante"), "região portuária usa navio mercante");
+        check(island.carrier().equals("navio mercante"), "ligação entre duas regiões portuárias usa navio mercante");
         System.out.println("WorldNewsNetworkChecks: OK");
     }
     private static void check(boolean condition, String message) {
