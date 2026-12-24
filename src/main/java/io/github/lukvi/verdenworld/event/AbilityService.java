@@ -154,7 +154,18 @@ public final class AbilityService {
             player.sendMessage(Text.translatable("message.verden_world.ability.insufficient_aura", state.aura(player.getUuid()), ability.auraCost()), true);
             return;
         }
+        var ruleProfile = io.github.lukvi.verdenworld.core.AbilityRuleProfile.parse(ability.description());
+        int dailyLimit = ruleProfile.usesPerDay().orElse(0);
+        long currentDay = io.github.lukvi.verdenworld.core.VerdenCalendar.atWorldTicks(now).dayOfWorld();
+        if (dailyLimit > 0 && !state.canUseDailyAbility(player.getUuid(), ability.id(), currentDay, dailyLimit)) {
+            player.sendMessage(Text.translatable("message.verden_world.ability.daily_limit", dailyLimit), true);
+            return;
+        }
         if (!execute(player, ability)) return;
+        if (dailyLimit > 0 && !state.recordDailyAbilityUse(player.getUuid(), ability.id(), currentDay, dailyLimit)) {
+            player.sendMessage(Text.translatable("message.verden_world.ability.daily_limit", dailyLimit), true);
+            return;
+        }
         spawnCastingMotes(player, ability.effect());
         state.spendAura(player.getUuid(), ability.auraCost());
         state.setAbilityCooldown(player.getUuid(), ability.id(), now + ability.cooldownTicks());
@@ -211,6 +222,23 @@ public final class AbilityService {
                         target.getZ(), 6, 0.35, 0.4, 0.35, 0.02);
                 world.playSound(null, target.getBlockPos(), net.minecraft.sound.SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME,
                         net.minecraft.sound.SoundCategory.PLAYERS, 0.8F, 1.0F);
+            }
+            case "timed_invulnerability" -> {
+                var profile = io.github.lukvi.verdenworld.core.AbilityRuleProfile.parse(ability.description());
+                int durationSeconds = profile.durationSeconds().orElse(0);
+                if (durationSeconds <= 0) {
+                    player.sendMessage(Text.translatable("message.verden_world.ability.not_adapted"), true);
+                    return false;
+                }
+                long now = PlayerProgressState.persistentWorldTime(world);
+                PlayerProgressState.get(world).applyAbilityInvulnerability(
+                        player.getUuid(), now + durationSeconds * 20L);
+                world.spawnParticles(VerdenParticles.LIGHT_SHARD, player.getX(), player.getBodyY(0.7),
+                        player.getZ(), 28, 0.48, 0.58, 0.48, 0.04);
+                world.playSound(null, player.getBlockPos(), net.minecraft.sound.SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME,
+                        net.minecraft.sound.SoundCategory.PLAYERS, 1.0F, 1.3F);
+                player.sendMessage(Text.translatable("message.verden_world.combat.invulnerability_created",
+                        durationSeconds / 60), true);
             }
             case "hit_shield" -> {
                 var profile = io.github.lukvi.verdenworld.core.AbilityRuleProfile.parse(ability.description());
