@@ -197,5 +197,8 @@
   "screen.verden_world.grimoire.rule.daily": "Usos: %s/dia",
   "screen.verden_world.grimoire.rule.weekly": "Usos: %s/semana",
   "screen.verden_world.grimoire.rule.hits": "Resistência: %s golpes",
-  "screen.verden_world.grimoire.rule.unspecified": "Sem limite numérico explícito no Tomo"
+  "screen.verden_world.grimoire.rule.unspecified": "Sem limite numérico explícito no Tomo",
+  "message.verden_world.combat.shield_absorbed": "A barreira absorveu um golpe.",
+  "message.verden_world.combat.shield_created": "Barreira criada: resiste a %s golpes.",
+  "message.verden_world.combat.shield_created_timed": "Barreira criada: resiste a %s golpes por %s minutos."
 }
