@@ -265,7 +265,7 @@ public final class ResidentRoutineService {
                     // Figurantes genéricos também procuram uma cama real quando
                     // descansam. Sem cama próxima, preservam o comportamento
                     // anterior e permanecem onde estão.
-                    BlockPos homeAnchor = discoverHomeAnchor(world, resident);
+                    BlockPos homeAnchor = resident.getHomeAnchor();
                     BlockPos bedApproach = homeAnchor == null ? null
                             : findNearestBedApproach(world, resident);
                     if (bedApproach != null) {
