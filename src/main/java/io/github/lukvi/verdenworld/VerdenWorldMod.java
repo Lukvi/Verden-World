@@ -138,6 +138,10 @@ public class VerdenWorldMod implements ModInitializer {
                     .saturationModifier(0.6f).build()).maxCount(16));
     /** Lamparina inspirada na cena em que Dan ilumina a oficina secreta com pó de fada. */
     public static final Block FAIRY_LAMP = new FairyLampBlock(Block.Settings.copy(Blocks.LANTERN).luminance(state -> 15).strength(1.0F));
+    /** Poste urbano com geometria própria e emissão de luz para ruas de Verden. */
+    public static final Block STREET_LAMP = new VerdenStreetLampBlock(Block.Settings.copy(Blocks.LANTERN)
+            .luminance(state -> 15).strength(1.0F));
+    public static final Item STREET_LAMP_ITEM = new BlockItem(STREET_LAMP, new Item.Settings());
     /** Cristal luminoso inspirado nos veios de âmbar que iluminam a mina dos anões. */
     public static final Block AMBER_CRYSTAL = new Block(Block.Settings.copy(Blocks.OCHRE_FROGLIGHT).luminance(state -> 12).strength(1.5F));
     public static final Item FAIRY_LAMP_ITEM = new BlockItem(FAIRY_LAMP, new Item.Settings());
@@ -174,6 +178,7 @@ public class VerdenWorldMod implements ModInitializer {
                 entries.add(VITALITY_DRAINING_CROWN);
                 entries.add(NOTICE_BOARD_ITEM);
                 entries.add(FAIRY_LAMP_ITEM);
+                entries.add(STREET_LAMP_ITEM);
                 entries.add(AMBER_CRYSTAL_ITEM);
                 entries.add(WOODEN_CRATE_ITEM);
             }).build();
@@ -239,6 +244,8 @@ public class VerdenWorldMod implements ModInitializer {
         Registry.register(Registries.ITEM, id("vitality_draining_crown"), VITALITY_DRAINING_CROWN);
         Registry.register(Registries.BLOCK, id("notice_board"), NOTICE_BOARD);
         Registry.register(Registries.BLOCK, id("fairy_lamp"), FAIRY_LAMP);
+        Registry.register(Registries.BLOCK, id("street_lamp"), STREET_LAMP);
+        Registry.register(Registries.ITEM, id("street_lamp"), STREET_LAMP_ITEM);
         Registry.register(Registries.ITEM, id("fairy_lamp"), FAIRY_LAMP_ITEM);
         Registry.register(Registries.BLOCK, id("amber_crystal"), AMBER_CRYSTAL);
         Registry.register(Registries.ITEM, id("amber_crystal"), AMBER_CRYSTAL_ITEM);
