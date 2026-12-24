@@ -3,8 +3,8 @@ package io.github.lukvi.verdenworld.core;
 import java.util.List;
 
 /**
- * Bancas atendidas por comerciantes físicos. Coordenadas relativas às praças
- * construídas em cada capital; são adaptações de gameplay, não pontos canônicos.
+ * Bancas atendidas por comerciantes físicos em capitais e povoados com praça.
+ * Coordenadas relativas às localidades; são adaptações de gameplay, não pontos canônicos.
  */
 public final class MarketVendorCatalog {
     public record Stall(String locationId, int index, int xOffset, int zOffset) {
