@@ -206,6 +206,7 @@ public final class ResidentWorkshopService {
             case "minecraft:bone_meal" -> Items.BONE_MEAL;
             case "minecraft:oak_log" -> Items.OAK_LOG;
             case "minecraft:oak_planks" -> Items.OAK_PLANKS;
+            case "verden_world:wooden_crate" -> VerdenWorldMod.WOODEN_CRATE_ITEM;
             default -> null;
         };
     }
