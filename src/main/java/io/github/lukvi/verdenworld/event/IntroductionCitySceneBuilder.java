@@ -164,10 +164,10 @@ final class IntroductionCitySceneBuilder {
         fill(w,b,7,8,1,-24,24,Blocks.STONE);
         for(int x=-6;x<=6;x+=2) fill(w,b,x,x+1,1,2,5,Blocks.WHITE_CONCRETE);
         for(int z=-22;z<=22;z+=7) fill(w,b,-1,1,1,z,z+3,Blocks.WHITE_CONCRETE);
-        building(w,b,-23,-12,-22,-7,13,Blocks.GRAY_CONCRETE,Blocks.CYAN_STAINED_GLASS);
-        building(w,b,-23,-12,3,18,9,Blocks.BRICKS,Blocks.LIGHT_BLUE_STAINED_GLASS);
-        building(w,b,12,23,-20,-5,16,Blocks.WHITE_CONCRETE,Blocks.BLUE_STAINED_GLASS);
-        building(w,b,12,23,2,20,11,Blocks.TERRACOTTA,Blocks.ORANGE_STAINED_GLASS);
+        building(w,b,-25,-16,-22,-7,13,Blocks.GRAY_CONCRETE,Blocks.CYAN_STAINED_GLASS);
+        building(w,b,-25,-16,3,18,9,Blocks.BRICKS,Blocks.LIGHT_BLUE_STAINED_GLASS);
+        building(w,b,16,25,-20,-5,16,Blocks.WHITE_CONCRETE,Blocks.BLUE_STAINED_GLASS);
+        building(w,b,16,25,2,20,11,Blocks.TERRACOTTA,Blocks.ORANGE_STAINED_GLASS);
         fill(w,b,-20,-15,2,-7,-7,Blocks.GLASS);
         fill(w,b,15,20,2,-5,-5,Blocks.GLASS);
         for(int x:new int[]{-10,10}) for(int z:new int[]{-18,18}) {
@@ -225,8 +225,12 @@ final class IntroductionCitySceneBuilder {
             }
     }
     private static void buildStreetCrowd(ServerWorld w, BlockPos b) {
-        int[][] people = {{-10, -22}, {-10, -13}, {-10, 13}, {-10, 22},
-                {10, -22}, {10, -13}, {10, 13}, {10, 22}};
+        int[][] people = {
+                {-10, -22}, {-10, -13}, {-10, 13}, {-10, 22},
+                {10, -22}, {10, -13}, {10, 13}, {10, 22},
+                {-14, -22}, {-14, -13}, {-14, 13}, {-14, 22},
+                {14, -22}, {14, -13}, {14, 13}, {14, 22}
+        };
         for (int i = 0; i < people.length; i++)
             buildPedestrian(w, b, people[i][0], people[i][1], i + 2);
     }
