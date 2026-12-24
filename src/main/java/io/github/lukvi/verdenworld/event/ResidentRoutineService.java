@@ -475,8 +475,22 @@ public final class ResidentRoutineService {
         if (anchor == null) return null;
         String cacheKey = anchor.getX() + ":" + anchor.getY() + ":" + anchor.getZ();
         return cachedApproach(BED_APPROACH_CACHE, resident, world, cacheKey, BED_CACHE_TTL,
-                approach -> hasAdjacentBed(world, approach),
+                approach -> hasAdjacentBed(world, approach)
+                        && !isBedApproachOccupied(world, resident, approach),
                 () -> scanNearestBedApproach(world, resident, anchor));
+    }
+
+    /**
+     * Evita que dois moradores reservem o mesmo espaço de descanso ao lado
+     * de uma cama. A consulta é local, limitada ao bloco de aproximação e
+     * nunca carrega chunks; o próprio residente não bloqueia seu destino.
+     */
+    private static boolean isBedApproachOccupied(ServerWorld world, VerdenResidentEntity resident,
+                                                  BlockPos approach) {
+        if (!world.getChunkManager().isChunkLoaded(approach.getX() >> 4, approach.getZ() >> 4)) return true;
+        Box occupiedSpace = new Box(approach);
+        return !world.getEntitiesByType(VerdenWorldMod.RESIDENT, occupiedSpace,
+                candidate -> candidate.isAlive() && candidate != resident).isEmpty();
     }
 
     private static boolean hasAdjacentBed(ServerWorld world, BlockPos approach) {
@@ -506,8 +520,10 @@ public final class ResidentRoutineService {
                     for (int[] side : sides) {
                         BlockPos approach = findWalkablePositionAtY(world,
                                 bed.getX() + side[0], bed.getY(), bed.getZ() + side[1]);
-                        if (approach != null) candidates.add(new RoutineDestinationResolver.Position(
-                                approach.getX(), approach.getY(), approach.getZ()));
+                        if (approach != null && !isBedApproachOccupied(world, resident, approach)) {
+                            candidates.add(new RoutineDestinationResolver.Position(
+                                    approach.getX(), approach.getY(), approach.getZ()));
+                        }
                     }
                 }
             }
