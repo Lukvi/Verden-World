@@ -1401,7 +1401,7 @@ mod = Path("src/main/java/io/github/lukvi/verdenworld/VerdenWorldMod.java").read
 client = Path("src/main/java/io/github/lukvi/verdenworld/client/VerdenWorldClient.java").read_text(encoding="utf-8")
 assert "TexturedModelData.of(data, 128, 128)" in model, "atlas do modelo deve ser 128x128"
 assert "new NativeImage(128, 128, true)" in texture, "textura procedural deve ser 128x128 RGBA"
-assert "0xFF000000 | red << 16 | green << 8 | blue" in texture, "canais RGB devem ser empacotados na ordem correta"
+assert "0xFF000000 | blue << 16 | green << 8 | red" in texture, "NativeImage requer canais empacotados em ABGR"
 assert "128x128" in texture, "documentação da textura deve refletir as dimensões reais"
 assert "registerTexture(ID, new NativeImageBackedTexture(image))" in texture
 assert "LeviathanTexture.register();" in renderer
