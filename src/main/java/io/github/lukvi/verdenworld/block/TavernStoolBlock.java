@@ -46,7 +46,8 @@ public final class TavernStoolBlock extends Block {
         if (world.isClient) return ActionResult.SUCCESS;
         if (!(world instanceof ServerWorld serverWorld)) return ActionResult.PASS;
 
-        Box seatArea = new Box(pos).expand(0.18D, 0.45D, 0.18D);
+        Box seatArea = new Box(pos.getX() + 0.35D, pos.getY() + 0.65D, pos.getZ() + 0.35D,
+                pos.getX() + 0.65D, pos.getY() + 0.85D, pos.getZ() + 0.65D);
         boolean occupied = !serverWorld.getOtherEntities(null, seatArea,
                 entity -> entity instanceof TavernSeatEntity && entity.hasPassengers()).isEmpty();
         if (occupied) return ActionResult.CONSUME;
