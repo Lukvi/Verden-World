@@ -1068,7 +1068,7 @@ PY
 
 # Banco público: geometria, textura, receita, assento e integração nas ruas.
 echo "[checks] ajuda de moradores: cura limitada e alimentos adicionais"
-python3 - <<\\PY
+python3 - <<\PY
 from pathlib import Path
 policy = Path("src/main/java/io/github/lukvi/verdenworld/core/ResidentAidPolicy.java").read_text(encoding="utf-8")
 test = Path("src/test/java/io/github/lukvi/verdenworld/core/ResidentAidPolicyChecks.java").read_text(encoding="utf-8")
