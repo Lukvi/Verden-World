@@ -211,8 +211,8 @@ public final class VerdenResidentEntity extends VillagerEntity {
                 || activity == DailyRoutine.Activity.HOME
                 || activity == DailyRoutine.Activity.SOCIAL;
         if (!maySit) {
-            // As duas integrações precisam desmontar o residente; caso contrário,
-            // a cadeira Handcrafted o manteria montado durante trabalho/viagem.
+            // Todas as integrações de assentos precisam desmontar o residente;
+            // caso contrário, ele permaneceria montado durante trabalho/viagem.
             AnotherFurnitureSeatCompat.standUp(this);
             HandcraftedSeatCompat.standUp(this);
             ImmersiveFurnitureSeatCompat.standUp(this);
