@@ -98,7 +98,10 @@ public final class WildlifePopulationService {
             MobEntity animal = species.create(world);
             if (animal == null) continue;
             animal.refreshPositionAndAngles(x + 0.5, y, z + 0.5, world.random.nextFloat() * 360.0F, 0.0F);
-            if (!world.isSpaceEmpty(animal)) continue;
+            if (!world.isSpaceEmpty(animal)) {
+                animal.discard();
+                continue;
+            }
             if (!world.spawnEntity(animal)) {
                 animal.discard();
                 continue;
@@ -148,7 +151,10 @@ public final class WildlifePopulationService {
             if (companion == null) continue;
             companion.refreshPositionAndAngles(x + 0.5, y, z + 0.5,
                     world.random.nextFloat() * 360.0F, 0.0F);
-            if (!world.isSpaceEmpty(companion)) continue;
+            if (!world.isSpaceEmpty(companion)) {
+                companion.discard();
+                continue;
+            }
             if (!world.spawnEntity(companion)) {
                 companion.discard();
                 continue;
