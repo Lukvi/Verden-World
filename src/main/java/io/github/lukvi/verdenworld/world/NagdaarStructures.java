@@ -405,6 +405,18 @@ public final class NagdaarStructures {
         }
         for(int dx=-18;dx<=18;dx+=6) for(int dz=-16;dz<=16;dz+=8)
             put(out,cx+dx,base+1,cz+dz,"minecraft:stone_brick_stairs[facing=north]",minX,minZ,maxX,maxZ);
+        // Cobertura da torre de menagem: telhado alto em camadas, visível acima da muralha.
+        for(int layer=0;layer<=6;layer++) {
+            int rx=16-layer*2, rz=14-layer*2, roofY=base+28+layer;
+            for(int dx=-rx;dx<=rx;dx++) for(int dz=-rz;dz<=rz;dz++) {
+                if(Math.abs(dx)!=rx && Math.abs(dz)!=rz) continue;
+                String stair=Math.abs(dx)==rx
+                        ? (dx<0?"minecraft:deepslate_tile_stairs[facing=west]":"minecraft:deepslate_tile_stairs[facing=east]")
+                        : (dz<0?"minecraft:deepslate_tile_stairs[facing=north]":"minecraft:deepslate_tile_stairs[facing=south]");
+                put(out,cx+dx,roofY,cz+dz,stair,minX,minZ,maxX,maxZ);
+            }
+        }
+        put(out,cx,base+35,cz,"minecraft:deepslate_tiles",minX,minZ,maxX,maxZ);
         // Salão térreo: piso de madeira, corredor central e divisórias internas.
         for(int dx=-14;dx<=14;dx++) for(int dz=-12;dz<=12;dz++) {
             String floor=Math.abs(dx)<=2?"minecraft:dark_oak_planks":"minecraft:spruce_planks";
@@ -439,6 +451,22 @@ public final class NagdaarStructures {
             put(out,cx+x,base+1,cz+37,"minecraft:stone_brick_wall",minX,minZ,maxX,maxZ);
             put(out,cx+x,base+2,cz+37,"minecraft:lantern",minX,minZ,maxX,maxZ);
         }
+        // Alojamento, sala de conselho e mesa de refeições do corpo da fortaleza.
+        put(out,cx-10,base+2,cz+5,"minecraft:black_bed[facing=east,part=foot,occupied=false]",minX,minZ,maxX,maxZ);
+        put(out,cx-9,base+2,cz+5,"minecraft:black_bed[facing=east,part=head,occupied=false]",minX,minZ,maxX,maxZ);
+        put(out,cx+10,base+2,cz+5,"minecraft:gray_bed[facing=west,part=foot,occupied=false]",minX,minZ,maxX,maxZ);
+        put(out,cx+9,base+2,cz+5,"minecraft:gray_bed[facing=west,part=head,occupied=false]",minX,minZ,maxX,maxZ);
+        put(out,cx-9,base+2,cz-4,"minecraft:enchanting_table",minX,minZ,maxX,maxZ);
+        put(out,cx-8,base+2,cz-4,"minecraft:bookshelf",minX,minZ,maxX,maxZ);
+        put(out,cx-7,base+2,cz-4,"minecraft:bookshelf",minX,minZ,maxX,maxZ);
+        put(out,cx+9,base+2,cz-4,"minecraft:brewing_stand",minX,minZ,maxX,maxZ);
+        put(out,cx+8,base+2,cz-4,"minecraft:barrel",minX,minZ,maxX,maxZ);
+        put(out,cx+7,base+2,cz-4,"minecraft:chest",minX,minZ,maxX,maxZ);
+        put(out,cx,base+2,cz+2,"verden_world:tavern_table",minX,minZ,maxX,maxZ);
+        put(out,cx-2,base+2,cz+2,"another_furniture:oak_chair",minX,minZ,maxX,maxZ);
+        put(out,cx+2,base+2,cz+2,"handcrafted:oak_chair",minX,minZ,maxX,maxZ);
+        put(out,cx,base+7,cz,"minecraft:lantern[hanging=true]",minX,minZ,maxX,maxZ);
+        SettlementInteriorStructures.furnishWorkplace(t,cx,cz,28,24,2,minX,minZ,maxX,maxZ,out);
     }
 
     private static int mix(int x,int z) { int h=x*0x45d9f3b+z*0x119de1f3; h=(h^(h>>>16))*0x45d9f3b; return h^(h>>>16); }
