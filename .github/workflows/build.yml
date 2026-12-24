@@ -17,6 +17,7 @@ jobs:
         run: bash ./tools/run_checks.sh
       - name: Build do mod
         run: |
+          set -o pipefail
           mkdir -p build
           for attempt in 1 2 3; do
             if gradle build --no-daemon 2>&1 | tee build/gradle-build.log; then

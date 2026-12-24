@@ -9,7 +9,7 @@ import io.github.lukvi.verdenworld.player.PlayerProgressState;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.mob.Hostile;
+import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.block.BlockState;
 import net.minecraft.util.hit.BlockHitResult;
@@ -219,7 +219,7 @@ public final class AbilityService {
                                         ? io.github.lukvi.verdenworld.core.AbilityEffectPolicy
                                                 .canSelectTarget(player.isTeammate(living), true)
                                         : io.github.lukvi.verdenworld.core.AbilityEffectPolicy
-                                                .canSelectCombatTarget(living instanceof Hostile,
+                                                .canSelectCombatTarget(living instanceof HostileEntity,
                                                         living instanceof PlayerEntity,
                                                         player.isTeammate(living)))
 )

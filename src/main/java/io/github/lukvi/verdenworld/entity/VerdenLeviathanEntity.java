@@ -59,8 +59,4 @@ public final class VerdenLeviathanEntity extends WaterCreatureEntity {
         waveSurgeCooldown = 160;
     }
 
-    @Override
-    public boolean canBreatheInWater() {
-        return true;
-    }
 }

@@ -371,3 +371,7 @@ Os destinos dos figurantes de localidades agora reutilizam por 200 ticks a aprox
 ### Jardineira urbana de Verden
 
 Adicionado um novo elemento de mobiliário para praças, ruas e pátios: jardineira em pedra com terra e folhagem cúbica em camadas. O bloco possui modelo JSON próprio, colisão correspondente ao vaso (sem transformar a folhagem em uma parede), textura pixel art de pedra e textura transparente dedicada às folhas. Pode ser fabricado com tijolos de pedra, quebrado para recuperar a própria peça e aparece no grupo de itens do mod. É conteúdo ambiental de gameplay, não uma nova referência canônica.
+
+### Correções de compilação e integridade do CI
+
+Corrigidos três problemas de compilação identificados no log real do Gradle: o seletor de alvos ofensivos agora usa `HostileEntity` (tipo disponível na API Yarn do projeto); o Leviatã herda o comportamento de respiração aquática de `WaterCreatureEntity`, sem tentar sobrescrever o método final de `LivingEntity`; e o serviço de encontros importa explicitamente `TravelerDeparturePolicy`. O workflow agora ativa `set -o pipefail` antes de enviar a saída do Gradle para `tee`, impedindo que falhas do compilador sejam mascaradas.

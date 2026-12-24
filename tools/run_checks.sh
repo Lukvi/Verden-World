@@ -1802,3 +1802,20 @@ assert "entries.add(VERDEN_PLANTER_ITEM)" in registry
 assert lang["block.verden_world.verden_planter"] == "Jardineira de Verden"
 print("VerdenPlanter: geometria, colisão, receita, loot, registro e duas texturas 16x16 OK.")
 PY
+# O CI deve propagar falhas de compilação mesmo quando o log passa por tee.
+echo "[checks] build: pipeline propaga falhas do Gradle"
+python3 - <<'PY'
+from pathlib import Path
+workflow = Path(".github/workflows/build.yml").read_text(encoding="utf-8")
+ability = Path("src/main/java/io/github/lukvi/verdenworld/event/AbilityService.java").read_text(encoding="utf-8")
+leviathan = Path("src/main/java/io/github/lukvi/verdenworld/entity/VerdenLeviathanEntity.java").read_text(encoding="utf-8")
+road = Path("src/main/java/io/github/lukvi/verdenworld/event/RoadEncounterService.java").read_text(encoding="utf-8")
+assert "set -o pipefail" in workflow, "Gradle failure must not be hidden by tee"
+assert "net.minecraft.entity.mob.HostileEntity" in ability
+assert "living instanceof HostileEntity" in ability
+assert "net.minecraft.entity.mob.Hostile;" not in ability
+assert "canBreatheInWater()" not in leviathan, "WaterCreatureEntity already implements underwater breathing"
+assert "import io.github.lukvi.verdenworld.core.TravelerDeparturePolicy;" in road
+assert "TravelerDeparturePolicy.DEFAULT_LIFETIME_TICKS" in road
+print("BuildPipelineChecks: erros de compilação identificados e falhas do Gradle propagadas.")
+PY
