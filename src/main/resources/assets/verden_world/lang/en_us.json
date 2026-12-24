@@ -169,5 +169,6 @@
   "message.verden_world.ability.damage_roll": "Damage roll (%s): %s",
   "message.verden_world.ability.block_resisted": "The impact struck %s, but the material resisted.",
   "message.verden_world.ability.block_broken": "The impact broke %s.",
-  "screen.verden_world.grimoire.open": "Open grimoire"
+  "screen.verden_world.grimoire.open": "Open grimoire",
+  "hud.verden_world.ability_empty": "Empty"
 }
