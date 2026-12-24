@@ -46,8 +46,7 @@ public final class ResidentConversationService {
         int crossedMilestone = RelationshipMilestonePolicy
                 .highestCrossedMilestone(previousAffinity, currentAffinity);
         if (crossedMilestone < 0) return;
-        String milestone = relationshipMilestone(resident.getResidentProfile().id(), crossedMilestone,
-                resident.getResidentProfile().displayName());
+        String milestone = relationshipMilestone(resident.getResidentProfile().id(), crossedMilestone);
         if (!milestone.isEmpty()) {
             player.sendMessage(Text.translatable(milestone), false);
         }
@@ -74,7 +73,7 @@ public final class ResidentConversationService {
                 player.getServerWorld().isRaining(),
                 player.getServerWorld().getTimeOfDay());
         if (!observation.isEmpty()) {
-            player.sendMessage(Text.literal(profile.displayName() + ": " + observation), false);
+            player.sendMessage(Text.translatable(observation, profile.displayName()), false);
         }
         if (resident.getMaxHealth() - resident.getHealth() >= 2.0F) {
             player.sendMessage(Text.translatable("message.verden_world.resident.injured",
@@ -113,7 +112,7 @@ public final class ResidentConversationService {
      * Marcos de afinidade são conteúdo original de gameplay dos perfis iniciais.
      * Não representam relações ou falas de personagens canônicos dos livros.
      */
-    private static String relationshipMilestone(String profileId, int affinity, String displayName) {
+    private static String relationshipMilestone(String profileId, int affinity) {
         if (affinity == 5) return switch (profileId) {
                 case "amalia" -> "message.verden_world.resident.relationship.amalia.5";
                 case "tomas" -> "message.verden_world.resident.relationship.tomas.5";
