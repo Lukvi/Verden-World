@@ -44,30 +44,64 @@ public final class StructurePreview {
     }
     private static void structures(VerdenTerrain t,int minX,int minZ,int maxX,int maxZ,Trees.Sink sink) {
         RoadNetworkStructures.render(t,minX,minZ,maxX,maxZ,sink);
+        RuralRoadsideStructures.render(t,minX,minZ,maxX,maxZ,sink);
         NorthernLandmarksStructures.render(t,minX,minZ,maxX,maxZ,sink);
         IntersectionStructures.render(t,minX,minZ,maxX,maxZ,sink);
-        MontainezzStructures.render(t,minX,minZ,maxX,maxZ,sink);
-        VerooghStructures.render(t,minX,minZ,maxX,maxZ,sink);
         FlerinStructures.render(t,minX,minZ,maxX,maxZ,sink);
         OkseStructures.render(t,minX,minZ,maxX,maxZ,sink);
         PortoJordStructures.render(t,minX,minZ,maxX,maxZ,sink);
+        JordStructures.render(t,minX,minZ,maxX,maxZ,sink);
         VerfaegStructures.render(t,minX,minZ,maxX,maxZ,sink);
         NagdaarStructures.render(t,minX,minZ,maxX,maxZ,sink);
+        MontainezzStructures.render(t,minX,minZ,maxX,maxZ,sink);
         GeerdStructures.render(t,minX,minZ,maxX,maxZ,sink);
+        VerooghStructures.render(t,minX,minZ,maxX,maxZ,sink);
         HyjnottirStructures.render(t,minX,minZ,maxX,maxZ,sink);
         HjamStructures.render(t,minX,minZ,maxX,maxZ,sink);
         HejuryStructures.render(t,minX,minZ,maxX,maxZ,sink);
+        RodiStructures.render(t,minX,minZ,maxX,maxZ,sink);
+        VillaesStructures.render(t,minX,minZ,maxX,maxZ,sink);
+        NoticeBoardStructures.render(t,minX,minZ,maxX,maxZ,sink);
+        SettlementRoadStructures.render(t,minX,minZ,maxX,maxZ,sink);
+        RegionalRoadStructures.render(t,minX,minZ,maxX,maxZ,sink);
     }
+
     private static long voxelKey(int x,int y,int z) {
         return (((long)x & 0x3ffffffL) << 38) | (((long)y & 0xfffL) << 26) | ((long)z & 0x3ffffffL);
     }
     private static void addVoxel(Map<Long,Cell> tops,Set<Long> occupied,int x,int y,int z,String block) {
         if ("minecraft:air".equals(block)) return;
         long key=voxelKey(x,y,z);
-        if(!occupied.add(key)) return; // replica a regra de não sobrescrever blocos já gerados
+        if(!occupied.add(key)) return;
         long column=(((long)x)<<32)^(z&0xffffffffL);
         Cell old=tops.get(column);
         if(old==null||y>=old.y) tops.put(column,new Cell(y,block));
+    }
+    private static void addArchitectureVoxel(Map<Long,Cell> tops,Set<Long> occupied,
+                                             Map<Long,Cell> naturalTops,int x,int y,int z,String block) {
+        long key=voxelKey(x,y,z);
+        long column=(((long)x)<<32)^(z&0xffffffffL);
+        if ("minecraft:air".equals(block)) {
+            occupied.remove(key);
+            Cell natural=naturalTops.get(column);
+            if(natural!=null&&natural.y==y) naturalTops.remove(column);
+            Cell architecture=tops.get(column);
+            if(architecture!=null&&architecture.y==y) tops.remove(column);
+            return;
+        }
+        if(!occupied.add(key)) {
+            if(isSurfaceReplacement(block)) {
+                Cell old=tops.get(column);
+                if(old==null||y>=old.y) tops.put(column,new Cell(y,block));
+            }
+            return;
+        }
+        Cell old=tops.get(column);
+        if(old==null||y>=old.y) tops.put(column,new Cell(y,block));
+    }
+    private static boolean isSurfaceReplacement(String block) {
+        return block.equals("minecraft:gravel") || block.equals("minecraft:dirt_path")
+                || block.equals("minecraft:coarse_dirt") || block.startsWith("minecraft:farmland");
     }
     private static void render(VerdenTerrain t,String id,int radius,Path out)throws Exception {
         Location l=t.byId.get(id); if(l==null)return;
@@ -76,7 +110,7 @@ public final class StructurePreview {
         Map<Long,Cell> architectureTops=new HashMap<>();
         Set<Long> occupied=new HashSet<>();
         Trees.Sink natural=(x,y,z,b)->addVoxel(naturalTops,occupied,x,y,z,b);
-        Trees.Sink architecture=(x,y,z,b)->addVoxel(architectureTops,occupied,x,y,z,b);
+        Trees.Sink architecture=(x,y,z,b)->addArchitectureVoxel(architectureTops,occupied,naturalTops,x,y,z,b);
         // Mesma ordem do worldgen: natureza ocupa primeiro; arquitetura só usa voxels livres.
         Trees.render(t,minX,minZ,maxX,maxZ,natural);
         GroundCover.render(t,minX,minZ,maxX,maxZ,natural);
@@ -204,7 +238,7 @@ public final class StructurePreview {
         Path out=Path.of(args[1]);Files.createDirectories(out);
         String[][] targets={{"nagdaar","340"},{"porto_jord","320"},{"flerin","420"},{"veroogh","420"},
             {"montainezz","300"},{"geerd","220"},{"hyjnottir","220"},{"hejury","220"},{"okse","250"},
-            {"verfaeg","220"},{"hjam","220"},{"intersecao_rios","260"},{"muzaloth","180"},{"templo_casthiel","180"}};
+            {"verfaeg","220"},{"hjam","220"},{"jord","300"},{"rodi","240"},{"villaes","240"},{"intersecao_rios","260"},{"muzaloth","180"},{"templo_casthiel","180"}};
         for(String[] target:targets)render(t,target[0],Integer.parseInt(target[1]),out);
         renderReliefOverview(t,out);
     }
