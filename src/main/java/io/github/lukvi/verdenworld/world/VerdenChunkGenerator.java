@@ -17,7 +17,9 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.block.BlockState;
 import net.minecraft.command.argument.BlockArgumentParser;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.CropBlock;
 import net.minecraft.registry.Registries;
+import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
@@ -240,12 +242,31 @@ public class VerdenChunkGenerator extends ChunkGenerator {
                                 int x, int y, int z, String id) {
         pos.set(x, y, z);
         int surface = terrain.surfaceY(x, z);
+        BlockState existing = chunk.getBlockState(pos);
         if ("minecraft:air".equals(id)) {
-            if (y > surface) chunk.setBlockState(pos, Blocks.AIR.getDefaultState(), false);
+            if (y > surface && isRoadClearable(existing))
+                chunk.setBlockState(pos, Blocks.AIR.getDefaultState(), false);
             return;
         }
-        if (chunk.getBlockState(pos).isAir() || y == surface)
+        if (y == surface) {
+            // Ruas locais também precisam de gabarito livre: remove copas, troncos,
+            // plantações e vegetação substituível, sem tocar em blocos sólidos de edifícios.
+            for (int clear = 1; clear <= 5; clear++) {
+                pos.set(x, surface + clear, z);
+                BlockState above = chunk.getBlockState(pos);
+                if (isRoadClearable(above))
+                    chunk.setBlockState(pos, Blocks.AIR.getDefaultState(), false);
+            }
+            pos.set(x, y, z);
             chunk.setBlockState(pos, state(id), false);
+        } else if (existing.isAir() || isRoadClearable(existing)) {
+            chunk.setBlockState(pos, state(id), false);
+        }
+    }
+
+    private static boolean isRoadClearable(BlockState state) {
+        return state.isReplaceable() || state.isIn(BlockTags.LEAVES) || state.isIn(BlockTags.LOGS)
+                || state.getBlock() instanceof CropBlock;
     }
 
     /** Pavimentação substitui o bloco superior do terreno para que ruas e calçadas fiquem niveladas. */
