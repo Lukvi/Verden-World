@@ -2099,3 +2099,27 @@ assert "location.isSettlement()" in service
 assert "state.marketStock(normalizedRegion, quote.itemId(), day, quote.stock())" in requests
 print("RegionalEconomyIntegrationChecks: OK")
 PY
+
+
+# Atendimento da taverna: todas as mensagens devem respeitar o idioma do jogador.
+echo "[checks] taverna: mensagens localizadas em português e inglês"
+python3 - <<'PY'
+import json
+from pathlib import Path
+source = Path("src/main/java/io/github/lukvi/verdenworld/event/TavernService.java").read_text(encoding="utf-8")
+keys = (
+    "message.verden_world.tavern.meal_unaffordable",
+    "message.verden_world.tavern.payment_failed",
+    "message.verden_world.tavern.meal_served",
+)
+assert "Text.literal(" not in source, "atendimento não deve fixar mensagens em português"
+for locale in ("pt_br", "en_us"):
+    language = json.loads(Path(f"src/main/resources/assets/verden_world/lang/{locale}.json").read_text(encoding="utf-8"))
+    for key in keys:
+        assert key in language and language[key].strip(), f"tradução ausente: {locale}/{key}"
+    assert language[keys[0]].count("%s") == 1, f"preço deve possuir um único marcador: {locale}"
+for key in keys:
+    assert f'Text.translatable("{key}"' in source, f"mensagem sem Text.translatable: {key}"
+assert "TavernServicePolicy.TRAVEL_STEW_PRICE" in source, "o preço deve continuar vindo da política central"
+print("TavernLocalizationChecks: três mensagens e preço dinâmico localizados nos dois idiomas.")
+PY
