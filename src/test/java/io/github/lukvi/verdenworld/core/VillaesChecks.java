@@ -31,6 +31,15 @@ public final class VillaesChecks {
 
         Map<String, String> whole = render(terrain, villaes.x - 160, villaes.z - 160,
                 villaes.x + 160, villaes.z + 160);
+        for (var stall : MarketVendorCatalog.stalls()) {
+            if (!"villaes".equals(stall.locationId())) continue;
+            int stallX = villaes.x + stall.xOffset();
+            int stallZ = villaes.z + stall.zOffset();
+            int stallY = terrain.surfaceY(stallX, stallZ) + 1;
+            String plazaBlock = whole.get(stallX + "," + stallY + "," + stallZ);
+            check("minecraft:gravel".equals(plazaBlock) || "minecraft:cobblestone".equals(plazaBlock),
+                    "cada banca de Villaes deve ocupar um piso válido da praça central: " + stall);
+        }
         Map<String, String> split = new TreeMap<>();
         split.putAll(render(terrain, villaes.x - 160, villaes.z - 160, villaes.x, villaes.z + 160));
         split.putAll(render(terrain, villaes.x + 1, villaes.z - 160, villaes.x + 160, villaes.z + 160));
