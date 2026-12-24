@@ -40,7 +40,8 @@ java -cp "$OUT" io.github.lukvi.verdenworld.core.RegionalEconomyPolicyChecks
 java -cp "$OUT" io.github.lukvi.verdenworld.core.RegionalReputationPolicyChecks
 java -cp "$OUT" io.github.lukvi.verdenworld.core.CanonStructureChecks src/main/resources/verden_world/maps
 java -cp "$OUT" io.github.lukvi.verdenworld.core.SettlementDressingChecks src/main/resources/verden_world/maps
-java -cp "$OUT" io.github.lukvi.verdenworld.core.SettlementPocketParkChecks src/main/resources/verden_world/maps\njavac -d "$OUT" src/test/java/io/github/lukvi/verdenworld/core/SettlementLifeStructuresChecks.java\njava -cp "$OUT" io.github.lukvi.verdenworld.core.SettlementLifeStructuresChecks src/main/resources/verden_world/maps
+java -cp "$OUT" io.github.lukvi.verdenworld.core.SettlementPocketParkChecks src/main/resources/verden_world/maps
+java -cp "$OUT" io.github.lukvi.verdenworld.core.SettlementLifeStructuresChecks src/main/resources/verden_world/maps
 java -cp "$OUT" io.github.lukvi.verdenworld.core.HydrologyChecks src/main/resources/verden_world/maps
 java -cp "$OUT" io.github.lukvi.verdenworld.core.SettlementRoadChecks src/main/resources/verden_world/maps
 java -cp "$OUT" io.github.lukvi.verdenworld.world.RegionalRoadChecks src/main/resources/verden_world/maps
