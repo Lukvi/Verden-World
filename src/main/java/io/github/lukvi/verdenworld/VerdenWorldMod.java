@@ -8,6 +8,7 @@ import io.github.lukvi.verdenworld.block.TavernTableBlock;
 import io.github.lukvi.verdenworld.block.TavernStoolBlock;
 import io.github.lukvi.verdenworld.compat.CompanionModService;
 import io.github.lukvi.verdenworld.sound.VerdenIntroductionSounds;
+import io.github.lukvi.verdenworld.particle.VerdenParticles;
 import io.github.lukvi.verdenworld.core.Location;
 import io.github.lukvi.verdenworld.core.RpgCanon;
 import io.github.lukvi.verdenworld.core.VerdenTerrain;
@@ -252,6 +253,7 @@ public class VerdenWorldMod implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        VerdenParticles.register();
         VerdenIntroductionSounds.register();
         Registry.register(Registries.CHUNK_GENERATOR, id("continent"), VerdenChunkGenerator.CODEC);
         Registry.register(Registries.BIOME_SOURCE, id("continent"), VerdenBiomeSource.CODEC);
