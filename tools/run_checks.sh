@@ -1667,7 +1667,20 @@ assert 'resident.updateRoutineDestination("rest_without_home:" + activity.name()
 assert source.count("resident.performRoutineActivity(activity);") >= 4, (
     "trabalho/social e descanso devem continuar acionando atividades"
 )
+villaes_start = source.index("private static void tickVillaes")
+villaes_end = source.index("private static void tickNagdaarPatrols", villaes_start)
+villaes_routine = source[villaes_start:villaes_end]
+arrival = villaes_routine.index("if (distance <= 4.0)")
+production = villaes_routine.index("ResidentWorkshopService.tryProduce(world, resident);")
+activity = villaes_routine.index("resident.performRoutineActivity(activity);")
+assert arrival < production < activity, (
+    "Lina deve tentar produzir ao chegar à taverna, antes da animação de trabalho"
+)
+assert "if (activity == DailyRoutine.Activity.WORK)" in villaes_routine, (
+    "a produção não deve ser disparada durante descanso ou convívio"
+)
 print("ResidentRoutineService: residentes nomeados e Lina continuam ativos sem cama.")
+print("VillaesWorkshopRoutineChecks: a chegada ao trabalho aciona a produção física.")
 PY
 
 # Residentes: a responsável pela taverna tem gesto próprio, sem alterar a passada.
