@@ -50,7 +50,7 @@ Copie os arquivos de `config/` deste diretório para a pasta `config/` da instâ
 
 - `config/countryroads.json`: mantém pontes e sinalização, reduz o alcance das ligações externas, desliga campos e acampamentos aleatórios e limita os adereços de beira de estrada. A configuração de worldgen é copiada pelo Country Roads para cada mundo na primeira inicialização; alterações posteriores não redesenham rotas já planejadas.
 - `config/roadweaver/roadweaver.json`: desliga a previsão automática de estruturas.
-- `config/roadweaver/structure_selection.json`: deixa a seleção vazia para não reativar vilas por padrão caso a previsão seja ligada manualmente.
+- Não abra nem reative a seleção de estruturas sem revisar os destinos: a tela do RoadWeaver repõe `#minecraft:village` quando a seleção fica vazia. Se a previsão for habilitada manualmente, escolha uma whitelist explícita antes.
 
 Isso não desinstala nem altera os JARs. O jogador ainda pode usar o RoadWeaver manualmente após alterar suas configurações, mas deve fazer isso apenas em perfil de teste. As configurações fornecidas são um ponto de partida de compatibilidade, não prova de geração visual correta.
 

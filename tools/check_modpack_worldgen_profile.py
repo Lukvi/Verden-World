@@ -15,11 +15,6 @@ assert country["backgroundThreads"] == 0
 
 roadweaver = json.loads(Path("modpack/config/roadweaver/roadweaver.json").read_text(encoding="utf-8"))
 assert roadweaver["structurePrediction"]["enabled"] is False
-selection = json.loads(Path("modpack/config/roadweaver/structure_selection.json").read_text(encoding="utf-8"))
-assert selection["enabledStructures"] == []
-assert selection["enabledTags"] == []
-assert selection["useTagMode"] is False
-
 fabric = json.loads(Path("src/main/resources/fabric.mod.json").read_text(encoding="utf-8"))
 suggests = fabric["suggests"]
 for mod_id in ("countryroads", "roadweaver", "cardinal-components", "commonnetworking",
