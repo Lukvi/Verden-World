@@ -800,6 +800,7 @@ population = Path("src/main/java/io/github/lukvi/verdenworld/event/ResidentPopul
 vendors = Path("src/main/java/io/github/lukvi/verdenworld/event/MarketVendorService.java").read_text(encoding="utf-8")
 assert "static boolean isSafeResidentGround(ServerWorld world, BlockPos floor)" in population, "validação compartilhada de piso seguro ausente"
 assert "ResidentPopulationService.isSafeResidentGround(world, feet.down())" in vendors, "comerciantes podem surgir em piso perigoso"
+assert ".sorted((left, right) -> MarketVendorPresencePolicy.compareKeeperPriority(" in vendors, "a banca deve preservar o comerciante mais próximo de forma determinística"
 assert "world.getFluidState(feet).isEmpty()" in vendors and "world.getFluidState(head).isEmpty()" in vendors, "comerciante não pode surgir em fluido"
 assert "isSolidBlock(world, floor)" not in vendors, "comerciante não deve usar validação simplificada de piso"
 PY
