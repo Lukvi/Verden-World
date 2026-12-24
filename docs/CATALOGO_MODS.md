@@ -132,3 +132,15 @@ Fontes CC0 aprovadas para avaliação, licenças, formatos, limitações de conv
 - Próximo teste: verificar quais biomas do Verden recebem as tags do MVS e se o perfil permite restringir a geração a áreas rurais/exploratórias, mantendo capitais, cidades e localidades canônicas livres. Não habilitar globalmente antes dessa inspeção.
 
 **Resultado:** pacote inspecionado; templates NBT identificados; reutilização direta bloqueada pela licença; mod opcional documentado para teste isolado. Nenhuma estrutura MVS foi incorporada ao JAR do Verden-World.
+
+
+## 13. Vilas, postos e navios — Towns and Towers 1.13.11
+
+- Arquivo recebido e inspecionado: `t_and_t-fabric-neoforge-1.13.11.jar`.
+- Fabric mod ID: `t_and_t`; versão 1.13.11; compatibilidade declarada com Minecraft 1.21.1+; dependência obrigatória `cristellib >= 3.1.7`.
+- O JAR contém 840 templates NBT, além de definições de estruturas e pools de templates para vilas, postos de saqueadores, navios e construções associadas.
+- **Licença verificada no JAR:** CC BY-NC-ND 4.0. Isso permite redistribuição do mod original sob as condições da licença, mas não a adaptação dos seus arquivos. Não extrair, modificar, copiar ou incorporar seus NBTs, modelos ou demais assets no Verden-World sem autorização separada.
+- Fonte/download: [Towns and Towers no Modrinth](https://modrinth.com/mod/towns-and-towers). A distribuição em modpack deve manter o JAR intacto e incluir atribuição e link para a página do projeto, respeitando também os termos completos da licença.
+- **Plano de compatibilidade:** adaptar o Verden-World, não o Towns and Towers. Detectar presença de `t_and_t`, evitar que o Verden duplique ou sobreponha estruturas equivalentes, revisar tags/biomas e oferecer configuração para restringir os structure sets do complemento quando tecnicamente possível.
+- **Risco:** as estruturas de Towns and Towers são geradas pelo próprio mod e podem competir com vilas, localidades e composição regional de Verden. Por isso, somente perfil e mundo descartáveis até validar geração, densidade, localização, desempenho e convivência com estruturas próprias.
+- **Estado:** arquivo inspecionado; dependência identificada; licença conferida; mod documentado como opcional. Compatibilidade em jogo ainda não validada. Não declarado como dependência obrigatória e não ativado no save principal.
