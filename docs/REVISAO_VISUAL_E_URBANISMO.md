@@ -65,3 +65,5 @@ Estas alterações ainda exigem validação visual em mundo novo. A aprovação 
 - Jord: as cinco torres do Castelo do Crepúsculo receberam pisos internos em vários níveis, escadas, iluminação e armazenamento de guarnição; o paço central mantém salão, biblioteca, alojamento, cozinha e arsenal.
 - Veroogh: as casas residenciais trocaram lajes planas por telhados completos de duas águas em quartzito, com beirais e frontões; o palácio continua com suas alas e salas mobiliadas.
 - Villaes: as seis cabanas agora limpam árvores/folhagens internas antes de colocar cama, baú, mesa, gavetas, prateleiras, cadeiras e iluminação dos mods.
+- Jord: os lotes residenciais agora alternam o recuo entre fileiras e variam mais a largura, profundidade e altura das casas, mantendo a malha de becos entre as fachadas.
+- Veroogh: os quarteirões foram escalonados em fileiras alternadas, com lotes de tamanhos e alturas diferentes e dois pátios públicos de bairro; uma praça recebe fonte murada com água contida e a outra um jardim formal.
