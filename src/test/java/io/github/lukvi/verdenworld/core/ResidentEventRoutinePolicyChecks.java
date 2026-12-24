@@ -14,6 +14,8 @@ public final class ResidentEventRoutinePolicyChecks {
         WorldEvent newerTrade = event("trade_new", WorldEvent.Category.TRADE, 12, 3);
         WorldEvent newerNotice = event("notice_new", WorldEvent.Category.WORLD_NOTICE, 13, 2);
         WorldEvent newestWeather = event("weather_new", WorldEvent.Category.WEATHER, 14, 2);
+        WorldEvent sameDayTrade = event("z_market", WorldEvent.Category.TRADE, 14, 2);
+        WorldEvent sameDayWeather = event("a_weather", WorldEvent.Category.WEATHER, 14, 2);
         WorldEvent sameDayTrade = event("same_day_trade", WorldEvent.Category.TRADE, 16, 2);
         WorldEvent sameDayWeather = event("same_day_weather", WorldEvent.Category.WEATHER, 16, 2);
 
@@ -23,6 +25,11 @@ public final class ResidentEventRoutinePolicyChecks {
         require("home".equals(ResidentEventRoutinePolicy.destination(
                 List.of(newerTrade, newestWeather), 14, false)),
                 "evento climático mais recente leva moradores para casa");
+        require("home".equals(ResidentEventRoutinePolicy.destination(
+                List.of(sameDayTrade, sameDayWeather), 14, false))
+                && "home".equals(ResidentEventRoutinePolicy.destination(
+                List.of(sameDayWeather, sameDayTrade), 14, false)),
+                "clima adverso prevalece sobre comércio no mesmo dia, independentemente da ordem e dos IDs");
         require("home".equals(ResidentEventRoutinePolicy.destination(
                 List.of(sameDayTrade, sameDayWeather), 16, false)),
                 "clima prevalece sobre comércio quando começam no mesmo dia");
