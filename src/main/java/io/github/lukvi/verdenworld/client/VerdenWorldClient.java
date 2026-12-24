@@ -48,6 +48,38 @@ public final class VerdenWorldClient implements ClientModInitializer {
         context.fill(x + 5, y + 9, x + 7, y + 11, core);
     }
 
+    /** Sigilos pixel art de cada família de habilidade, desenhados sem sprites vanilla. */
+    private static void drawAbilityGlyph(net.minecraft.client.gui.DrawContext context, int x, int y,
+                                         String effect) {
+        switch (effect) {
+            case "fireball" -> {
+                context.fill(x + 4, y, x + 6, y + 3, 0xFFFFD16A);
+                context.fill(x + 2, y + 3, x + 8, y + 7, 0xFFFF8A35);
+                context.fill(x, y + 5, x + 4, y + 9, 0xFFE94E38);
+                context.fill(x + 6, y + 6, x + 10, y + 9, 0xFFFFA044);
+                context.fill(x + 3, y + 7, x + 7, y + 10, 0xFFFFD16A);
+            }
+            case "light_ray" -> {
+                context.fill(x + 4, y, x + 6, y + 10, 0xFFEAD0FF);
+                context.fill(x + 2, y + 3, x + 8, y + 7, 0xFFB77CE0);
+                context.fill(x, y + 4, x + 10, y + 6, 0xFFDCC0FF);
+                context.fill(x + 3, y + 2, x + 7, y + 8, 0xFFF8EFFF);
+            }
+            case "healing_ally" -> {
+                context.fill(x + 1, y + 1, x + 5, y + 5, 0xFF73D6A0);
+                context.fill(x + 6, y + 1, x + 10, y + 5, 0xFF73D6A0);
+                context.fill(x + 3, y + 4, x + 8, y + 8, 0xFF4AAE83);
+                context.fill(x + 4, y + 7, x + 7, y + 10, 0xFF4AAE83);
+                context.fill(x + 4, y + 3, x + 7, y + 6, 0xFFE9FFE9);
+            }
+            default -> {
+                context.fill(x + 4, y, x + 6, y + 10, 0xFFB77CE0);
+                context.fill(x, y + 4, x + 10, y + 6, 0xFFB77CE0);
+                context.fill(x + 3, y + 3, x + 7, y + 7, 0xFFEAD0FF);
+            }
+        }
+    }
+
     @Override
     public void onInitializeClient() {
         // A folhagem possui pixels transparentes; cutout evita um bloco opaco ao redor das folhas.
@@ -158,13 +190,17 @@ public final class VerdenWorldClient implements ClientModInitializer {
                     drawContext.drawTextWithShadow(client.textRenderer, cooldownLabel,
                             slotX + 28 - labelWidth, y + 36, 0xFFFFC58A);
                 }
-                String abilityName = equippedAbilityNames[slot];
-                if (abilityName == null || abilityName.isBlank()) {
+                String abilityData = equippedAbilityNames[slot];
+                if (abilityData == null || abilityData.isBlank()) {
                     Text empty = Text.translatable("hud.verden_world.ability_empty");
                     drawContext.drawText(client.textRenderer, empty, slotX + 12, y + 36, 0xFF9B9B9B, false);
                 } else {
+                    int separator = abilityData.indexOf('|');
+                    String effect = separator < 0 ? "" : abilityData.substring(0, separator);
+                    String abilityName = separator < 0 ? abilityData : abilityData.substring(separator + 1);
+                    drawAbilityGlyph(drawContext, slotX + 2, y + 43, effect);
                     String shortName = client.textRenderer.trimToWidth(abilityName, 17);
-                    drawContext.drawText(client.textRenderer, shortName, slotX + 3, y + 44,
+                    drawContext.drawText(client.textRenderer, shortName, slotX + 14, y + 44,
                             0xFFF1E8F7, false);
                 }
             }
