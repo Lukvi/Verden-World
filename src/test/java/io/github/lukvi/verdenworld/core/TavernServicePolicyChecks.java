@@ -16,11 +16,11 @@ public final class TavernServicePolicyChecks {
                 "modo criativo pode pedir refeição sem moeda");
         check(!TavernServicePolicy.shouldHandleOrder("local", 10, false),
                 "moedas não ativam pedido em residentes comuns");
-        check(TavernServicePolicy.shouldHandleOrder("villaes_tavern_host", 0, false, true),
+        check(TavernServicePolicy.shouldHandleOrder("villaes_tavern_host", true),
                 "pedido explícito mostra o cardápio mesmo sem saldo");
-        check(!TavernServicePolicy.shouldHandleOrder("villaes_tavern_host", 10, false, false),
+        check(!TavernServicePolicy.shouldHandleOrder("villaes_tavern_host", false),
                 "carregar moedas não intercepta uma conversa comum");
-        check(!TavernServicePolicy.shouldHandleOrder("local", 10, false, true),
+        check(!TavernServicePolicy.shouldHandleOrder("local", true),
                 "pedido explícito não ativa atendimento em residentes comuns");
         check(!TavernServicePolicy.canAffordMeal(3, false), "três Mønters não pagam a refeição");
         check(TavernServicePolicy.canAffordMeal(4, false), "preço exato paga a refeição");
