@@ -45,5 +45,8 @@
   "block.verden_world.verden_planter": "Jardineira de Verden",
   "block.verden_world.tavern_table": "Mesa modular da taverna",
   "block.verden_world.tavern_stool": "Banqueta da taverna",
-  "message.verden_world.tavern_stool.occupied": "Este assento já está ocupado."
+  "message.verden_world.tavern_stool.occupied": "Este assento já está ocupado.",
+  "message.verden_world.tavern.meal_unaffordable": "Lina: O ensopado de viagem custa %s Mønters. Volte quando tiver o valor certinho.",
+  "message.verden_world.tavern.payment_failed": "Não foi possível concluir o pagamento. Tente novamente.",
+  "message.verden_world.tavern.meal_served": "Lina: Aqui está seu ensopado. Que ele ajude a tornar sua viagem mais tranquila."
 }
