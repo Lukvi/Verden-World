@@ -92,14 +92,10 @@ public final class GrimoireScreen extends Screen {
         if (!abilities.isEmpty()) {
             RpgCanon.Ability selected = abilities.get(abilityIndex);
             String selectedId = abilityId(characterClass.name(), subclass.name(), selected.name());
-            int learnPrice = switch (selected.name()) {
-                case "Raio de Luz" -> 5;
-                case "Bola de Fogo" -> 7;
-                case "Cura" -> 6;
-                default -> -1;
-            };
-            drawButton(context, left + 16, top + 238, 142, 20,
-                    learnPrice < 0 ? "EM ADAPTAÇÃO" : "APRENDER · " + learnPrice + " esmeraldas");
+            // O servidor é a fonte de verdade para custo, pré-requisitos e disponibilidade.
+            // Não duplicar preços nem inferir implementação pelo nome da habilidade na interface.
+            drawButton(context, left + 16, top + 238, 142, 20, "APRENDER");
+
             for (int slot = 0; slot < 4; slot++)
                 drawButton(context, left + 164 + slot * 51, top + 238, 47, 20, "SLOT " + (slot + 1));
             context.drawTextWithShadow(textRenderer, Text.literal("Z / X / C / V: usar habilidades equipadas"),
