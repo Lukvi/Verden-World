@@ -67,5 +67,5 @@ Estas alterações ainda exigem validação visual em mundo novo. A aprovação 
 - Villaes: as seis cabanas agora limpam árvores/folhagens internas antes de colocar cama, baú, mesa, gavetas, prateleiras, cadeiras e iluminação dos mods.
 - Jord: os lotes residenciais agora alternam o recuo entre fileiras e variam mais a largura, profundidade e altura das casas, mantendo a malha de becos entre as fachadas.
 - Veroogh: os quarteirões foram escalonados em fileiras alternadas, com lotes de tamanhos e alturas diferentes e dois pátios públicos de bairro; uma praça recebe fonte murada com água contida e a outra um jardim formal.
-- Ruas: a malha genérica foi retirada das quatro capitais e de Montainezz, que já têm ruas próprias desenhadas entre os lotes. As rotas regionais agora terminam antes dos bairros externos, em vez de atravessar fachadas e calçadas.
+- Ruas: a malha genérica foi retirada das quatro capitais e de Montainezz, que já têm ruas próprias desenhadas entre os lotes. As rotas inter-regionais e regionais agora terminam antes dos bairros externos, em vez de atravessar fachadas e calçadas.
 - Nagdaar: os becos dos quarteirões populares são pavimentados antes das casas, com os lotes levemente escalonados; a rua vertical da cidade baixa foi alinhada aos intervalos reais entre fachadas.
