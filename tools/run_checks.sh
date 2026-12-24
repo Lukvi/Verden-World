@@ -884,7 +884,7 @@ assert "PANEL_HEIGHT = 112" in intro, "diálogo comum deve usar painel compacto"
 assert "choiceStage == 1 ? 150 : PANEL_HEIGHT" in intro, "etapas com escolhas precisam reservar altura própria"
 assert "int y = panelTop + 88 + row * 18;" in intro, "botões de escolha não acompanham o painel compacto"
 assert "int y = panelTop + 88 + (i / 2) * 18;" in intro, "áreas de clique das escolhas não acompanham os botões"
-assert "client.currentScreen != null) return;" in Path("src/main/java/io/github/lukvi/verdenworld/client/VerdenWorldClient.java").read_text(encoding="utf-8"), "HUD não deve cobrir telas abertas"
+assert "HudRenderCallback.EVENT.register" not in Path("src/main/java/io/github/lukvi/verdenworld/client/VerdenWorldClient.java").read_text(encoding="utf-8"), "Aura não deve manter uma HUD persistente sobre a exploração"
 PY
 
 # Residentes usam o SeatEntity oficial do Another Furniture apenas em descanso/social,
