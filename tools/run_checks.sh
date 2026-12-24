@@ -2466,6 +2466,10 @@ assert "trySeatResidentAtBench(world, resident, parkBench.bench())" in service
 assert "resident.startRiding(seat, true)" in service
 assert "resident.stopRiding()" in service
 assert "entity instanceof TavernSeatEntity && entity.hasPassengers()" in service
+assert "isParkBenchOccupied(world, bench)" in service
+assert "private static boolean isParkBenchOccupied(ServerWorld world, BlockPos bench)" in service
+assert "if (isParkBenchOccupied(world, bench)) return;" in service
+assert "|| isParkBenchOccupied(world, bench)) continue;" in service
 assert "location.x - 58, location.z - 42" in parks
 assert "location.x + 62, location.z + 38" in parks
 assert "location.x + 8, location.z - 104" in parks
