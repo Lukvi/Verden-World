@@ -167,7 +167,13 @@ final class IntroductionCitySceneBuilder {
         // apenas a faixa possível do veículo e a figura usada nos dois quadros.
         for (int carZ = -12; carZ <= 18; carZ++) clearCar(w, b, carZ);
         for (int x = -7; x <= -3; x++) for (int y = 1; y <= 3; y++)
-            for (int z = 1; z <= 5; z++) put(w, b, x, y, z, Blocks.AIR);
+            for (int z = 1; z <= 5; z++) {
+                BlockPos pos = b.add(x, y, z);
+                if (w.getBlockEntity(pos) != null) continue;
+                Block block = w.getBlockState(pos).getBlock();
+                if (block == Blocks.TERRACOTTA || block == Blocks.BLUE_CONCRETE
+                        || block == Blocks.BLACK_CONCRETE) put(w, b, x, y, z, Blocks.AIR);
+            }
     }
     private static void buildCar(ServerWorld w, BlockPos b, int carZ) {
         fill(w,b,-2,2,1,carZ-3,carZ+3,Blocks.BLACK_CONCRETE);
@@ -178,11 +184,19 @@ final class IntroductionCitySceneBuilder {
         fill(w,b,-1,1,2,carZ-3,carZ-3,Blocks.REDSTONE_BLOCK);
     }
     private static void clearCar(ServerWorld w, BlockPos b, int carZ) {
-        // O asfalto está no nível y=0. O veículo ocupa apenas o espaço acima dele;
-        // restaurar y=1 como concreto deixava uma plataforma elevada a cada movimento.
-        fill(w,b,-2,2,1,carZ-3,carZ+3,Blocks.AIR);
-        fill(w,b,-2,2,2,carZ-3,carZ+3,Blocks.AIR);
-        fill(w,b,-2,2,3,carZ-3,carZ+3,Blocks.AIR);
+        // Remove apenas os blocos pertencentes ao veículo. Faixas da rua,
+        // block entities e construções de terceiros permanecem intactas.
+        for (int x = -2; x <= 2; x++) for (int z = carZ - 3; z <= carZ + 3; z++)
+            for (int y = 1; y <= 3; y++) {
+                BlockPos pos = b.add(x, y, z);
+                if (w.getBlockEntity(pos) != null) continue;
+                Block block = w.getBlockState(pos).getBlock();
+                if (block == Blocks.BLACK_CONCRETE || block == Blocks.RED_CONCRETE
+                        || block == Blocks.RED_STAINED_GLASS || block == Blocks.YELLOW_CONCRETE
+                        || block == Blocks.REDSTONE_BLOCK) {
+                    w.setBlockState(pos, Blocks.AIR.getDefaultState(), Block.NOTIFY_ALL);
+                }
+            }
     }
     private static void clear(ServerWorld w, BlockPos b) {
         for(int x=-27;x<=27;x++) for(int z=-26;z<=26;z++) for(int y=0;y<=22;y++) {
