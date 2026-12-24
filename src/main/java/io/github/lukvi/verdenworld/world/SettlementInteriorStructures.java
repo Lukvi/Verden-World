@@ -11,6 +11,22 @@ import io.github.lukvi.verdenworld.core.VerdenTerrain;
 public final class SettlementInteriorStructures {
     private SettlementInteriorStructures() { }
 
+    /** Remove folhas, plantas e blocos herdados do terreno de dentro de uma casa. */
+    public static void clearHomeInterior(VerdenTerrain terrain, int cx, int cz, int width, int depth,
+                                          int wallHeight, int minX, int minZ, int maxX, int maxZ,
+                                          Trees.Sink out) {
+        if (width < 5 || depth < 5 || wallHeight < 2) return;
+        Column column = terrain.sample(cx, cz);
+        if (column.sea || column.hasWater()) return;
+        int floor = column.surface + 1;
+        int x0 = cx - width / 2, x1 = x0 + width - 1;
+        int z0 = cz - depth / 2, z1 = z0 + depth - 1;
+        for (int x = Math.max(minX, x0 + 1); x <= Math.min(maxX, x1 - 1); x++)
+            for (int z = Math.max(minZ, z0 + 1); z <= Math.min(maxZ, z1 - 1); z++)
+                for (int y = floor + 1; y <= floor + wallHeight; y++)
+                    put(out, x, y, z, "minecraft:air", minX, minZ, maxX, maxZ);
+    }
+
     public static void furnishHome(VerdenTerrain terrain, int cx, int cz, int width, int depth,
                                    int variant, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
         if (width < 7 || depth < 7) return;
