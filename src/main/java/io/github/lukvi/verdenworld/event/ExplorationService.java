@@ -31,7 +31,8 @@ public final class ExplorationService {
     }
 
     private static void tick(ServerWorld world) {
-        if (!ExplorationScanPolicy.shouldScan(world.getTime())) return;
+        long persistentTime = PlayerProgressState.persistentWorldTime(world);
+        if (!ExplorationScanPolicy.shouldScan(persistentTime)) return;
         if (world.getRegistryKey() != World.OVERWORLD
                 || !(world.getChunkManager().getChunkGenerator() instanceof VerdenChunkGenerator)) return;
 
@@ -45,7 +46,7 @@ public final class ExplorationService {
                     world, player, PlayerProgress.Skill.EXPLORATION, LocationDiscoveryPolicy.EXPERIENCE_PER_AREA);
 
             List<String> newLocations = new ArrayList<>();
-            long worldDay = VerdenCalendar.atWorldTicks(world.getTime()).dayOfWorld();
+            long worldDay = VerdenCalendar.atWorldTicks(persistentTime).dayOfWorld();
             for (Location location : locations) {
                 if (!LocationDiscoveryPolicy.isWithinDiscoveryRange(
                         location, player.getBlockX(), player.getBlockZ())) continue;
