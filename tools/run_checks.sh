@@ -1861,6 +1861,8 @@ import json
 screen = Path("src/main/java/io/github/lukvi/verdenworld/client/VerdenIntroductionScreen.java").read_text(encoding="utf-8")
 sounds_class = Path("src/main/java/io/github/lukvi/verdenworld/sound/VerdenIntroductionSounds.java").read_text(encoding="utf-8")
 sounds = json.loads(Path("src/main/resources/assets/verden_world/sounds.json").read_text(encoding="utf-8"))
+pt = json.loads(Path("src/main/resources/assets/verden_world/lang/pt_br.json").read_text(encoding="utf-8"))
+en = json.loads(Path("src/main/resources/assets/verden_world/lang/en_us.json").read_text(encoding="utf-8"))
 assert "private static boolean soundEnabled = true;" in screen
 assert "GLFW.GLFW_KEY_M" in screen
 mute_key = screen.split("if (keyCode == GLFW.GLFW_KEY_M)", 1)[1].split("if (keyCode == GLFW.GLFW_KEY_ESCAPE)", 1)[0]
