@@ -7,7 +7,7 @@ A abertura deve parecer parte do Minecraft: volumes cúbicos, proporções estil
 ## Estado implementado
 
 - A rua moderna e o acidente são cenários 3D temporários construídos por código com blocos Minecraft.
-- Dois carros cúbicos percorrem faixas paralelas em sentidos opostos por atualizações determinísticas de suas composições. A rua foi adensada com fachadas reposicionadas para abrir calçadas mais largas, 16 figurantes distribuídos pelos dois lados e dois pedestres que caminham em sentidos opostos; os figurantes ainda são silhuetas provisórias feitas de blocos.
+- Dois carros cúbicos percorrem faixas paralelas em sentidos opostos por atualizações determinísticas de suas composições. A rua tem fachadas reposicionadas, calçadas mais largas, 14 residentes temporários 3D que passeiam em áreas limitadas e observam outros figurantes, além de dois pedestres provisórios feitos de blocos que caminham em sentidos opostos.
 - A câmera da rua começa em plano diagonal e acompanha a aproximação do veículo com um dolly curto; o impacto usa um enquadramento baixo e tremor amortecido.
 - O salão branco é um set tridimensional isolado por jogador, com piso, colunas, arcos, claraboia e iluminação.
 - Lys é uma entidade 3D GeckoLib com geometria cúbica, textura própria e animações de boas-vindas, fala, explicação, empatia e despedida.
@@ -22,7 +22,7 @@ A câmera usa trajetórias determinísticas por estágio, não um editor geral d
 
 ## Próximas entregas
 
-1. Substituir os 16 figurantes e os dois pedestres provisórios feitos de blocos por entidades 3D cúbicas articuladas, com ciclos de caminhada, variações de comportamento e distribuição em grupos; dar ao protagonista um modelo articulado que respeite a skin escolhida.
+1. Substituir os dois pedestres provisórios feitos de blocos por entidades 3D articuladas e aprofundar os ciclos de caminhada, as conversas em grupo e as variações de comportamento dos 14 residentes; dar ao protagonista um modelo articulado que respeite a skin escolhida.
 2. Transformar o carro em entidade 3D com rodas, faróis, suspensão e movimento controlado; adicionar tráfego secundário somente quando a encenação e a segurança da cena estiverem estáveis.
 3. Refinar rosto, mãos, mangas, cabelo e expressões de Lys diretamente nos arquivos do projeto.
 4. Criar áudio original em OGG e integrar mixagem, legendas temporizadas e controles de volume quando os recursos de áudio estiverem prontos.
