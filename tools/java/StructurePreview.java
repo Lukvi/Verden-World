@@ -43,12 +43,12 @@ public final class StructurePreview {
         return 0x9a8c79;
     }
     private static void structures(VerdenTerrain t,int minX,int minZ,int maxX,int maxZ,
-                                   Trees.Sink preArchitecture,Trees.Sink architecture,Trees.Sink conservative) {
+                                   Trees.Sink roads,Trees.Sink rural,Trees.Sink architecture,Trees.Sink conservative) {
         // Ordem idêntica ao VerdenChunkGenerator: vias e áreas rurais primeiro.
-        RoadNetworkStructures.render(t,minX,minZ,maxX,maxZ,preArchitecture);
-        RuralRoadsideStructures.render(t,minX,minZ,maxX,maxZ,preArchitecture);
-        SettlementRoadStructures.render(t,minX,minZ,maxX,maxZ,preArchitecture);
-        RegionalRoadStructures.render(t,minX,minZ,maxX,maxZ,preArchitecture);
+        RoadNetworkStructures.render(t,minX,minZ,maxX,maxZ,roads);
+        RuralRoadsideStructures.render(t,minX,minZ,maxX,maxZ,rural);
+        SettlementRoadStructures.render(t,minX,minZ,maxX,maxZ,roads);
+        RegionalRoadStructures.render(t,minX,minZ,maxX,maxZ,roads);
 
         // Marcos e arquitetura podem substituir apenas árvores autorais ou células de via registradas.
         NorthernLandmarksStructures.render(t,minX,minZ,maxX,maxZ,architecture);
@@ -104,6 +104,25 @@ public final class StructurePreview {
             removeTop(naturalTops,column,y);
         }
         if (preArchitectureCells.contains(key)) occupied.remove(key);
+        if (!occupied.add(key)) return;
+        preArchitectureCells.add(key);
+        putTop(tops,column,y,block);
+    }
+
+    private static void addRuralVoxel(Map<Long,Cell> tops,Set<Long> occupied,
+                                        Set<Long> preArchitectureCells,Set<Long> naturalTreeCells,
+                                        Map<Long,Cell> naturalTops,int x,int y,int z,String block) {
+        if ("minecraft:air".equals(block)) return;
+        long key=voxelKey(x,y,z);
+        if (preArchitectureCells.contains(key)) return;
+        long column=(((long)x)<<32)^(z&0xffffffffL);
+        boolean farmland=block.startsWith("minecraft:farmland");
+        if (!farmland && occupied.contains(key)) return;
+        if (farmland) {
+            occupied.remove(key);
+            naturalTreeCells.remove(key);
+            removeTop(naturalTops,column,y);
+        }
         if (!occupied.add(key)) return;
         preArchitectureCells.add(key);
         putTop(tops,column,y,block);
@@ -177,13 +196,15 @@ public final class StructurePreview {
         SurfaceDetails.render(t,minX,minZ,maxX,maxZ,natural);
         WaterCover.render(t,minX,minZ,maxX,maxZ,null,natural);
 
-        Trees.Sink preArchitecture=(x,y,z,b)->addPreArchitectureVoxel(
+        Trees.Sink roads=(x,y,z,b)->addPreArchitectureVoxel(
                 t,architectureTops,occupied,preArchitectureCells,naturalTreeCells,naturalTops,x,y,z,b);
+        Trees.Sink rural=(x,y,z,b)->addRuralVoxel(
+                architectureTops,occupied,preArchitectureCells,naturalTreeCells,naturalTops,x,y,z,b);
         Trees.Sink architecture=(x,y,z,b)->addArchitectureVoxel(
                 t,architectureTops,occupied,naturalTops,naturalTreeCells,preArchitectureCells,true,x,y,z,b);
         Trees.Sink conservative=(x,y,z,b)->addArchitectureVoxel(
                 t,architectureTops,occupied,naturalTops,naturalTreeCells,preArchitectureCells,false,x,y,z,b);
-        structures(t,minX,minZ,maxX,maxZ,preArchitecture,architecture,conservative);
+        structures(t,minX,minZ,maxX,maxZ,roads,rural,architecture,conservative);
         BufferedImage img=new BufferedImage(size,size,BufferedImage.TYPE_INT_RGB);
         BufferedImage architectureImg=new BufferedImage(size,size,BufferedImage.TYPE_INT_RGB);
         Column c=new Column();
