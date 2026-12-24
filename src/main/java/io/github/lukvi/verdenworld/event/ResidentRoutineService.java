@@ -286,6 +286,13 @@ public final class ResidentRoutineService {
                 if (activity != DailyRoutine.Activity.SOCIAL
                         && resident.getVehicle() instanceof TavernSeatEntity) {
                     resident.stopRiding();
+                } else if (activity == DailyRoutine.Activity.SOCIAL
+                        && resident.getVehicle() instanceof TavernSeatEntity) {
+                    // Mantém o morador no banco escolhido enquanto a agenda social
+                    // continuar. Sem este ramo, a busca exclui o próprio assento como
+                    // ocupado e pode redirecionar a entidade a outro banco a cada ciclo.
+                    resident.performRoutineActivity(activity);
+                    continue;
                 }
 
                 if (plan.remainInPlace()) {
