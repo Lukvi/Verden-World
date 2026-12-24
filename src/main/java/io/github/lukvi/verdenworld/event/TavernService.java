@@ -24,10 +24,10 @@ public final class TavernService {
 
         int available = countMonters(player);
         if (!TavernServicePolicy.shouldHandleOrder(resident.getProfileId(), available,
-                player.getAbilities().creativeMode)) return false;
+                player.getAbilities().creativeMode, player.isSneaking())) return false;
         if (!TavernServicePolicy.canAffordMeal(available, player.getAbilities().creativeMode)) {
-            player.sendMessage(Text.literal("Um ensopado de viagem custa "
-                    + TavernServicePolicy.TRAVEL_STEW_PRICE + " Mønters.")
+            player.sendMessage(Text.literal("Lina: O cardápio de hoje tem ensopado de viagem por "
+                    + TavernServicePolicy.TRAVEL_STEW_PRICE + " Mønters. Agache-se e interaja comigo para fazer o pedido.")
                     .formatted(Formatting.GOLD), false);
             return true;
         }
@@ -45,7 +45,7 @@ public final class TavernService {
         resident.swingHand(Hand.MAIN_HAND);
         resident.getWorld().playSound(null, resident.getBlockPos(), SoundEvents.ENTITY_VILLAGER_YES,
                 SoundCategory.NEUTRAL, 0.45F, 1.1F);
-        player.sendMessage(Text.literal("Lina: Aqui está. Que o ensopado ajude a tornar sua viagem mais tranquila.")
+        player.sendMessage(Text.literal("Lina: Aqui está seu ensopado. Que ele ajude a tornar sua viagem mais tranquila.")
                 .formatted(Formatting.GREEN), false);
         return true;
     }
