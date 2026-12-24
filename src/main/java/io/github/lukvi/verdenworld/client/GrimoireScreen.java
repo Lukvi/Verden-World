@@ -17,7 +17,7 @@ import java.util.List;
 /** Códice portátil de consulta: exibe fielmente habilidades registradas no Tomo. */
 public final class GrimoireScreen extends Screen {
     private static final int PANEL_W = 390;
-    private static final int PANEL_H = 286;
+    private static final int PANEL_H = 306;
     private final RpgCanon canon = VerdenWorldMod.rpgCanon();
     private final List<RpgCanon.CharacterClass> classes = new ArrayList<>(canon.classes().values());
     private int classIndex;
@@ -104,6 +104,8 @@ public final class GrimoireScreen extends Screen {
             context.drawTextWithShadow(textRenderer, Text.literal(ability.name()),
                     left + 40, top + 196, 0xFFF0E5CE);
             drawWrapped(context, ability.description(), left + 40, top + 211, PANEL_W - 58, 2, 11, 0xFFE5DDCC);
+            drawWrapped(context, ruleSummary(ability.description()), left + 40, top + 234,
+                    PANEL_W - 58, 1, 10, 0xFFFFD98E);
         }
 
         if (!abilities.isEmpty()) {
@@ -111,20 +113,40 @@ public final class GrimoireScreen extends Screen {
             String selectedId = abilityId(characterClass.name(), subclass.name(), selected.name());
             // O servidor é a fonte de verdade para custo, pré-requisitos e disponibilidade.
             // Não duplicar preços nem inferir implementação pelo nome da habilidade na interface.
-            drawButton(context, left + 16, top + 238, 142, 20, tr("screen.verden_world.grimoire.equip"));
+            drawButton(context, left + 16, top + 254, 142, 20, tr("screen.verden_world.grimoire.equip"));
 
             for (int slot = 0; slot < 4; slot++)
-                drawButton(context, left + 164 + slot * 51, top + 238, 47, 20, Text.translatable("screen.verden_world.grimoire.slot", slot + 1).getString());
+                drawButton(context, left + 164 + slot * 51, top + 254, 47, 20, Text.translatable("screen.verden_world.grimoire.slot", slot + 1).getString());
             context.drawTextWithShadow(textRenderer,
                     Text.translatable("screen.verden_world.grimoire.controls.primary"),
-                    left + 18, top + 260, 0xFFBFB39C);
+                    left + 18, top + 278, 0xFFBFB39C);
             context.drawTextWithShadow(textRenderer,
                     Text.translatable("screen.verden_world.grimoire.controls.secondary"),
-                    left + 18, top + 272, 0xFFBFB39C);
+                    left + 18, top + 290, 0xFFBFB39C);
         } else {
             context.drawTextWithShadow(textRenderer, Text.translatable("screen.verden_world.grimoire.empty_trail"),
                     left + 18, top + 263, 0xFFBFB39C);
         }
+    }
+
+    /** Resume apenas números e limites que já aparecem literalmente no texto do Tomo. */
+    private String ruleSummary(String description) {
+        var profile = io.github.lukvi.verdenworld.core.AbilityRuleProfile.parse(description);
+        List<String> facts = new ArrayList<>();
+        profile.damage().ifPresent(dice -> facts.add(Text.translatable(
+                "screen.verden_world.grimoire.rule.damage", dice.dice() + "d" + dice.sides()
+                        + (dice.modifier() > 0 ? "+" + dice.modifier()
+                        : dice.modifier() < 0 ? Integer.toString(dice.modifier()) : "")).getString()));
+        if (profile.durationSeconds().isPresent()) facts.add(Text.translatable(
+                "screen.verden_world.grimoire.rule.duration", profile.durationSeconds().getAsInt() / 60).getString());
+        if (profile.usesPerDay().isPresent()) facts.add(Text.translatable(
+                "screen.verden_world.grimoire.rule.daily", profile.usesPerDay().getAsInt()).getString());
+        if (profile.usesPerWeek().isPresent()) facts.add(Text.translatable(
+                "screen.verden_world.grimoire.rule.weekly", profile.usesPerWeek().getAsInt()).getString());
+        if (profile.hitsToBreak().isPresent()) facts.add(Text.translatable(
+                "screen.verden_world.grimoire.rule.hits", profile.hitsToBreak().getAsInt()).getString());
+        return facts.isEmpty() ? tr("screen.verden_world.grimoire.rule.unspecified")
+                : String.join(" · ", facts);
     }
 
     /**
