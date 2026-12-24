@@ -1736,6 +1736,8 @@ assert "new NativeImage(64, 64, true)" in texture
 assert "NativeImageBackedTexture(image)" in texture
 assert 'Identifier.of(' in texture and '"verden_world", "textures/entity/residents/market_vendor_procedural"' in texture
 assert 'head.addChild("vendor_cap"' in model and 'body.addChild("vendor_apron"' in model
+assert ".uv(32, 0)" in model and ".uv(48, 48)" in model, "gorro deve usar UVs de sobrecamada próprios"
+assert "fill(image, 32, 0, 60, 16, umber)" in texture and "fill(image, 48, 48, 64, 60, canvas)" in texture, "UVs do gorro precisam de pixels próprios"
 assert "vendorCap.visible = vendor;" in model and "vendorApron.visible = vendor;" in model
 for material in ("canvas", "umber", "brass", "cream", "leather"):
     assert "int " + material + " =" in texture, f"paleta ausente: {material}"
