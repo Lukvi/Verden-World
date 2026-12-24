@@ -22,6 +22,7 @@ public final class RegionalMarket {
             new Good("verden_world:wooden_crate", "Caixote", 7, 5, 2),
             new Good("minecraft:bone_meal", "Farinha de osso", 9, 3, 0),
             new Good("minecraft:oak_planks", "Tábuas", 22, 2, 2),
+            new Good("minecraft:baked_potato", "Batata assada", 16, 2, 1),
             new Good("minecraft:torch", "Tocha", 24, 2, 4)
     );
     private RegionalMarket() { }
