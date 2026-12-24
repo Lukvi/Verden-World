@@ -12,7 +12,7 @@ Os três projetos estão em `depends` no `fabric.mod.json`; a ausência de qualq
 
 Instruções: [MODS_OBRIGATORIOS.md](MODS_OBRIGATORIOS.md).
 
-**Integração inicial implementada:** residentes podem receber uma guia e ser conduzidos pelo jogador até um assento do Another Furniture. O Verden adiciona o tipo de entidade ao tag `another_furniture:can_sit_in_seats` e habilita a guia na entidade residente. Para usar: segure uma guia e interaja com o residente; depois interaja com a cadeira. O mod cria o assento e o residente passa a ser passageiro. Isso é acomodação manual, não uma decisão autônoma da IA. A interação ainda precisa de teste visual dentro do cliente Minecraft.
+**Integração de assentos implementada:** residentes podem procurar e ocupar autonomamente cadeiras próximas durante atividades de descanso, permanência em casa e convivência. A IA tenta usar, nesta ordem, assentos do Another Furniture, Handcrafted e Immersive Furniture, respeitando os espaços livres e as entidades oficiais de cada mod; ao mudar para trabalho ou viagem, libera o assento. O jogador também pode conduzir um residente com guia até uma cadeira do Another Furniture. A integração usa reflexão e não exige APIs dos mods parceiros no classpath de compilação. A interação e as animações ainda precisam de teste visual dentro do cliente Minecraft.
 
 ## 2. Vida cotidiana e jogabilidade
 
