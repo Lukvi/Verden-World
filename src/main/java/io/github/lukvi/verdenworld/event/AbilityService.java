@@ -11,7 +11,8 @@ import io.github.lukvi.verdenworld.network.VerdenAuraPayload;
 import io.github.lukvi.verdenworld.player.PlayerProgressState;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.block.BlockState;
@@ -282,12 +283,91 @@ public final class AbilityService {
                     player.sendMessage(Text.translatable("message.verden_world.combat.shield_created", hits), true);
                 }
             }
+            case "invisibility" -> {
+                var profile = io.github.lukvi.verdenworld.core.AbilityRuleProfile.parse(ability.description());
+                int durationSeconds = profile.durationSeconds().orElse(0);
+                if (durationSeconds <= 0) {
+                    player.sendMessage(Text.translatable("message.verden_world.ability.not_adapted"), true);
+                    return false;
+                }
+                applyInvisibility(player, world, durationSeconds * 20);
+            }
+            case "night_invisibility" -> {
+                long dayTime = world.getServer().getOverworld().getTimeOfDay() % 24000L;
+                if (dayTime < 13000L || dayTime >= 23000L) {
+                    player.sendMessage(Text.translatable("message.verden_world.ability.not_night"), true);
+                    return false;
+                }
+                int ticks = (int) Math.min(23000L - dayTime, 12000L);
+                applyInvisibility(player, world, ticks);
+            }
+            case "blink" -> {
+                if (!blinkForward(player, world, 50.0)) return false;
+            }
+            case "sonic_note" -> {
+                LivingEntity target = findTarget(player, 18.0, false);
+                if (impactBlockIfFirst(player, target, 18.0, 0.6F, VerdenParticles.LIGHT_SHARD)) break;
+                if (target == null) {
+                    player.sendMessage(Text.translatable("message.verden_world.ability.no_target"), true);
+                    return false;
+                }
+                float damage = rollCanonicalDamage(ability, player);
+                if (damage <= 0.0F) return false;
+                if (!target.damage(player.getDamageSources().magic(), damage)) return false;
+                spawnTravelTrail(world, VerdenParticles.LIGHT_SHARD, player.getEyePos(),
+                        new Vec3d(target.getX(), target.getBodyY(0.55), target.getZ()), 8);
+                world.spawnParticles(VerdenParticles.LIGHT_SHARD, target.getX(), target.getBodyY(0.6),
+                        target.getZ(), 14, 0.28, 0.32, 0.28, 0.03);
+                world.playSound(null, target.getBlockPos(), net.minecraft.sound.SoundEvents.BLOCK_NOTE_BLOCK_HARP,
+                        net.minecraft.sound.SoundCategory.PLAYERS, 0.9F, 1.4F);
+            }
             default -> {
                 player.sendMessage(Text.translatable("message.verden_world.ability.not_playable"), true);
                 return false;
             }
         }
         return true;
+    }
+
+    private static void applyInvisibility(ServerPlayerEntity player, ServerWorld world, int ticks) {
+        player.addStatusEffect(new StatusEffectInstance(StatusEffects.INVISIBILITY, ticks, 0, false, false, true));
+        world.spawnParticles(VerdenParticles.LIGHT_SHARD, player.getX(), player.getBodyY(0.6), player.getZ(),
+                16, 0.35, 0.5, 0.35, 0.02);
+        world.playSound(null, player.getBlockPos(), net.minecraft.sound.SoundEvents.ENTITY_ILLUSIONER_MIRROR_MOVE,
+                net.minecraft.sound.SoundCategory.PLAYERS, 0.7F, 1.2F);
+        player.sendMessage(Text.translatable("message.verden_world.ability.invisible",
+                Math.max(1, ticks / 20)), true);
+    }
+
+    /** Teleporte ao longo do olhar, até o alcance do texto, parando antes de atravessar blocos. */
+    private static boolean blinkForward(ServerPlayerEntity player, ServerWorld world, double maxBlocks) {
+        Vec3d look = player.getRotationVec(1.0F).normalize();
+        Vec3d eye = player.getEyePos();
+        BlockHitResult hit = world.raycast(new RaycastContext(eye, eye.add(look.multiply(maxBlocks)),
+                RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.ANY, player));
+        double travel = maxBlocks;
+        if (hit.getType() == HitResult.Type.BLOCK) {
+            travel = Math.max(0.0, eye.distanceTo(hit.getPos()) - 0.75);
+        }
+        Vec3d origin = player.getPos();
+        for (double distance = travel; distance >= 1.0; distance -= 0.5) {
+            Vec3d candidate = origin.add(look.multiply(distance));
+            BlockPos feet = BlockPos.ofFloored(candidate.x, candidate.y, candidate.z);
+            BlockPos head = feet.up();
+            if (!world.getFluidState(feet).isEmpty() || !world.getFluidState(head).isEmpty()) continue;
+            if (!world.getBlockState(feet).getCollisionShape(world, feet).isEmpty()) continue;
+            if (!world.getBlockState(head).getCollisionShape(world, head).isEmpty()) continue;
+            world.spawnParticles(VerdenParticles.LIGHT_SHARD, origin.x, origin.y + 0.8, origin.z,
+                    12, 0.25, 0.4, 0.25, 0.02);
+            player.requestTeleport(candidate.x, candidate.y, candidate.z);
+            world.spawnParticles(VerdenParticles.LIGHT_SHARD, candidate.x, candidate.y + 0.8, candidate.z,
+                    18, 0.3, 0.45, 0.3, 0.03);
+            world.playSound(null, player.getBlockPos(), net.minecraft.sound.SoundEvents.ENTITY_ENDERMAN_TELEPORT,
+                    net.minecraft.sound.SoundCategory.PLAYERS, 0.7F, 1.1F);
+            return true;
+        }
+        player.sendMessage(Text.translatable("message.verden_world.ability.no_space"), true);
+        return false;
     }
 
     /** Linha visual segmentada entre conjurador e alvo; a resolução do acerto continua no servidor. */
@@ -305,7 +385,7 @@ public final class AbilityService {
     private static void spawnCastingMotes(ServerPlayerEntity player, String effect) {
         SimpleParticleType particle = switch (effect) {
             case "fireball" -> VerdenParticles.FIRE_SPARK;
-            case "light_ray" -> VerdenParticles.LIGHT_SHARD;
+            case "light_ray", "sonic_note", "blink", "invisibility", "night_invisibility" -> VerdenParticles.LIGHT_SHARD;
             case "healing_ally" -> VerdenParticles.HEALING_MOTE;
             default -> null;
         };

@@ -109,6 +109,16 @@ O catálogo contém 180 habilidades distribuídas pelas 17 classes. A execução
 - Feiticeiro Evocador — Raio de Luz.
 - Mago Vulcânico — Bola de Fogo.
 - Sacerdote Sombrio — Cura individual de 2 HP por aliado.
+- Mago Vulcânico — Escudo de Fogo.
+- Monge Alcoólatra — Chi Etílico.
+- Paladino Divino — Aura Protetora.
+- Assassino Salafrário e Assassino Venenoso — Invisibilidade (até 4 minutos, sem custo de Aura).
+- Assassino das Sombras — Camuflagem das Sombras (somente durante a noite do Overworld).
+- Bruxo Controlador — Vórtice Sombrio (teleporte até 50 blocos, sem atravessar sólidos).
+- Bruxo Ceifador — Névoa do Vazio (mesmo alcance, descrição própria).
+- Bruxo Controlador — Chamas Negras (dano 1d16).
+- Bardo Banjista e Bardo Flautista — Notas Ofensivas (dano 1d10).
+- Bardo Banjista — Check de Proteção (barreira de 2 golpes).
 
 As duas versões de Raio de Luz são entradas canônicas distintas, embora compartilhem a mesma adaptação visual/técnica. A Cura do Sacerdote Purificante continua bloqueada: curar doenças e pragas não equivale a restaurar HP. Habilidades com nomes repetidos em outras subclasses não herdam uma implementação automaticamente.
 
