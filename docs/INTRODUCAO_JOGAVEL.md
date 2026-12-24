@@ -27,7 +27,9 @@ A abertura isekai é uma adaptação narrativa do mod. A vida cotidiana moderna,
 - A introdução abre somente em mundos que usam `VerdenChunkGenerator`.
 - O progresso é persistido por UUID. Ao reconectar, o jogador retoma o estágio salvo.
 - O jogador fica imóvel e invulnerável durante a cena; ao concluir ou pular, retorna à posição e orientação anteriores.
-- A rua e o salão são construídos em áreas temporárias isoladas por jogador. A limpeza remove o carro, os blocos de cenário e a entidade de Lys ao sair da sequência.
+- A rua e o salão são construídos em áreas temporárias isoladas por jogador. Antes de reivindicar cada região, o servidor verifica se o volume está vazio e sem block entities; regiões ocupadas não são sobrescritas.
+- A posse de cada cenário é persistida por UUID. Reconexões podem reconstruir somente regiões que o próprio jogador já reivindicou; a limpeza não toca em regiões sem marcador de posse.
+- O carro, os blocos de cenário e a entidade de Lys são removidos ao sair da sequência, mas apenas dentro da região temporária pertencente àquela introdução.
 - A entidade de Lys não tem spawn natural nem IA social; só é criada pelo controlador da cena.
 - O nome escolhido é salvo, aplicado ao nome exibido e usado no cabeçalho do painel `/verden`.
 
