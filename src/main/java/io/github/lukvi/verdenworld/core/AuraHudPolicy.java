@@ -20,6 +20,9 @@ public final class AuraHudPolicy {
 
     public static int filledSegments(int current, int maximum, int segmentCount) {
         if (segmentCount <= 0) return 0;
-        return percentage(current, maximum) * segmentCount / 100;
+        int safeMaximum = normalizeMaximum(maximum);
+        int safeCurrent = normalizeCurrent(current, safeMaximum);
+        // int máximo × int máximo cabe em long; evita overflow e perda de frações.
+        return (int) ((long) safeCurrent * (long) segmentCount / (long) safeMaximum);
     }
 }
