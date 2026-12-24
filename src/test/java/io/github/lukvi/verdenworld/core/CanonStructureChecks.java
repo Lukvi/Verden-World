@@ -118,23 +118,27 @@ public final class CanonStructureChecks {
 
         Map<String, Integer> rodi = new HashMap<>();
         Location canalCity = terrain.byId.get("rodi");
-        boolean[] rodiWaterFollowsMappedRiver = {true};
-        int[] rodiMappedWaterBlocks = {0};
+        boolean[] rodiWaterInsideCanalGrid = {true};
+        int[] rodiCanalWaterBlocks = {0};
         RodiStructures.render(terrain, canalCity.x - 190, canalCity.z - 190,
                 canalCity.x + 190, canalCity.z + 190,
                 (x, y, z, block) -> {
                     rodi.merge(block, 1, Integer::sum);
                     if ("minecraft:water".equals(block)) {
-                        Column mapped = terrain.sample(x, z);
-                        rodiMappedWaterBlocks[0]++;
-                        rodiWaterFollowsMappedRiver[0] &= mapped.river && mapped.hasWater()
-                                && y > mapped.surface && y <= mapped.water;
+                        rodiCanalWaterBlocks[0]++;
+                        boolean vertical = (Math.abs(x - (canalCity.x - 58)) <= 2
+                                || Math.abs(x - (canalCity.x + 58)) <= 2)
+                                && Math.abs(z - canalCity.z) <= 150;
+                        boolean horizontal = (Math.abs(z - (canalCity.z - 58)) <= 2
+                                || Math.abs(z - (canalCity.z + 58)) <= 2)
+                                && Math.abs(x - canalCity.x) <= 150;
+                        rodiWaterInsideCanalGrid[0] &= vertical || horizontal;
                     }
                 });
         check(rodi.getOrDefault("minecraft:water", 0) > 0,
-                "Rodi precisa dos canais");
-        check(rodiMappedWaterBlocks[0] > 0 && rodiWaterFollowsMappedRiver[0],
-                "A água dos canais de Rodi deve coincidir com os rios cartografados, sem cursos artificiais");
+                "Rodi precisa de canais urbanos contínuos");
+        check(rodiCanalWaterBlocks[0] > 0 && rodiWaterInsideCanalGrid[0],
+                "A água de Rodi deve permanecer dentro da malha planejada de canais, sem espalhar-se pelo terreno");
         check(rodi.getOrDefault("minecraft:stone_brick_wall", 0) > 0,
                 "Rodi precisa de pontes de pedra atravessando os canais");
         check(rodi.getOrDefault("minecraft:oak_fence", 0) > 0,
