@@ -37,8 +37,8 @@ A abertura isekai é uma adaptação narrativa do mod. A vida cotidiana moderna,
 
 ## Estado atual e pendências honestas
 
-- **Implementado:** cenários 3D temporários em blocos, veículo móvel na rua, entidade 3D de Lys, modelo cúbico GeckoLib, textura própria, seis animações iniciais, câmera por estágios, diálogo ramificado, texto progressivo, opção de pular e redução de flashes.
-- **Pendente:** efeitos sonoros e trilha originais, voz, sincronização labial, animação articulada do protagonista/pedestres/veículo, expressões faciais avançadas e inspeção multiplayer dentro de um cliente Minecraft real.
+- **Implementado:** cenários 3D temporários em blocos, veículo móvel na rua, entidade 3D de Lys, modelo cúbico GeckoLib, textura própria, seis animações iniciais, câmera por estágios, diálogo ramificado, texto progressivo, opção de pular, redução de flashes e efeitos sonoros curtos por estágio. O áudio pode ser ligado/desligado pelo botão da cena ou pela tecla M; o volume segue o controle principal de sons do Minecraft. Os efeitos atuais reutilizam eventos de som do jogo como camada provisória.
+- **Pendente:** trilha e efeitos sonoros originais em assets próprios, voz (decisão ainda em aberto), sincronização labial, animação articulada do protagonista/pedestres/veículo, expressões faciais avançadas e inspeção multiplayer dentro de um cliente Minecraft real.
 - **Limite da câmera:** a trajetória atual usa interpolação por estágio e a perspectiva do jogador; ainda não é um sistema geral de trilhas editáveis com múltiplos rigs de câmera.
 - **Limite dos cenários:** a rua e o salão são sets temporários montados com blocos Minecraft; não são regiões permanentes do mapa nem fatos geográficos de Verden.
 - **Assets:** o modelo, a textura e as animações de Lys ficam diretamente em `src/main/resources/assets/verden_world`. A produção não depende de Blockbench ou Blender.
