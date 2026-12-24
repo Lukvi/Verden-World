@@ -20,7 +20,7 @@ Conectar as localidades do atlas por estradas legíveis, com hierarquia, sinaliz
 3. A vegetação no corredor viário é limpa antes da arquitetura, para que casas e edifícios mantenham prioridade.
 4. As rotas são determinísticas e renderizadas por chunk.
 5. Propriedades rurais só são colocadas em terreno adequado; a camada de plantio substitui o bloco superficial e as culturas ficam na altura correta.
-6. A contagem de validação exige pelo menos 400 colocações no trecho de teste Flerin–Interseção.
+6. A contagem de validação exige pelo menos 400 colocações no trecho curvo de teste Flerin–Verfaeg.
 
 ## Limites
 A largura, as pontes e a posição dos pontos de descanso precisam de inspeção dentro do Minecraft. A compilação e as prévias superiores não substituem a avaliação em primeira pessoa.
