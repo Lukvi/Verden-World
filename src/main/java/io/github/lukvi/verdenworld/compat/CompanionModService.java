@@ -62,6 +62,7 @@ public final class CompanionModService {
     private CompanionModService() { }
 
     public static void reportEnvironment() {
+        IntegrationRegistry.report();
         report("Mobiliário e construção", FURNITURE);
         report("Vida cotidiana e atividades", DAILY_LIFE);
         report("NPCs, diálogos e tarefas", SOCIAL_AND_QUESTS);
