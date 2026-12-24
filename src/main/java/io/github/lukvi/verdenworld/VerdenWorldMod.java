@@ -1,6 +1,7 @@
 package io.github.lukvi.verdenworld;
 
 import io.github.lukvi.verdenworld.block.VerdenNoticeBoardBlock;
+import io.github.lukvi.verdenworld.block.VerdenStreetLampBlock;
 import io.github.lukvi.verdenworld.compat.CompanionModService;
 import io.github.lukvi.verdenworld.core.Location;
 import io.github.lukvi.verdenworld.core.RpgCanon;
