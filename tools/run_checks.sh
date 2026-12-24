@@ -2465,6 +2465,9 @@ assert "findParkBenchTarget(world, resident, location)" in service
 assert "trySeatResidentAtBench(world, resident, parkBench.bench())" in service
 assert "resident.startRiding(seat, true)" in service
 assert "resident.stopRiding()" in service
+assert "activity == DailyRoutine.Activity.SOCIAL" in service
+assert "resident.getVehicle() instanceof TavernSeatEntity" in service
+assert "resident.performRoutineActivity(activity)" in service
 assert "entity instanceof TavernSeatEntity && entity.hasPassengers()" in service
 assert "isParkBenchOccupied(world, bench)" in service
 assert "private static boolean isParkBenchOccupied(ServerWorld world, BlockPos bench)" in service
