@@ -196,6 +196,11 @@ public class VerdenWorldMod implements ModInitializer {
             .create(VerdenLycanthropeEntity::new, SpawnGroup.MONSTER)
             .dimensions(1.15F, 2.25F).maxTrackingRange(48).trackingTickInterval(2)
             .build("verden_world:lycanthrope");
+    /** Serpente marinha de grande porte descrita em Prelúdio e Agouro. */
+    public static final EntityType<io.github.lukvi.verdenworld.entity.VerdenLeviathanEntity> LEVIATHAN =
+            EntityType.Builder.create(io.github.lukvi.verdenworld.entity.VerdenLeviathanEntity::new, SpawnGroup.MONSTER)
+                    .dimensions(4.2F, 3.4F).maxTrackingRange(64).trackingTickInterval(2)
+                    .build("verden_world:leviathan");
     public static final EntityType<LysCinematicEntity> LYS_CINEMATIC = EntityType.Builder
             .create(LysCinematicEntity::new, SpawnGroup.MISC)
             .dimensions(0.65F, 2.0F).maxTrackingRange(32).trackingTickInterval(1)
@@ -263,6 +268,7 @@ public class VerdenWorldMod implements ModInitializer {
         Registry.register(Registries.ENTITY_TYPE, id("cargo_cart"), CARGO_CART_ENTITY);
         Registry.register(Registries.ENTITY_TYPE, id("resident"), RESIDENT);
         Registry.register(Registries.ENTITY_TYPE, id("lycanthrope"), LYCANTHROPE);
+        Registry.register(Registries.ENTITY_TYPE, id("leviathan"), LEVIATHAN);
         Registry.register(Registries.ENTITY_TYPE, id("lys_cinematic"), LYS_CINEMATIC);
         FabricDefaultAttributeRegistry.register(RESIDENT, MobEntity.createMobAttributes());
         FabricDefaultAttributeRegistry.register(LYS_CINEMATIC, MobEntity.createMobAttributes()
@@ -273,6 +279,12 @@ public class VerdenWorldMod implements ModInitializer {
                 .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.36)
                 .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 7.0)
                 .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 28.0));
+        FabricDefaultAttributeRegistry.register(LEVIATHAN, MobEntity.createMobAttributes()
+                .add(EntityAttributes.GENERIC_MAX_HEALTH, 180.0)
+                .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.24)
+                .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 12.0)
+                .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 48.0)
+                .add(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, 0.85));
         PayloadTypeRegistry.playS2C().register(VerdenPanelPayload.ID, VerdenPanelPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(VerdenCharacterSheetPayload.ID, VerdenCharacterSheetPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(VerdenAuraPayload.ID, VerdenAuraPayload.CODEC);
