@@ -14,9 +14,19 @@ public final class WorldEventChecks {
         WorldEvent feira = event("feira_teste", "Flerin", 10, 3);
         check(feira.regionId().equals("flerin"), "região normalizada");
         check(feira.phaseOn(9) == WorldEvent.Phase.UPCOMING, "evento futuro");
+        check(!feira.isNewsVisibleOn(9, 10),
+                "notícia local não pode revelar acontecimento antes do início");
         check(feira.phaseOn(10) == WorldEvent.Phase.ACTIVE, "início inclusivo");
+        check(feira.isNewsVisibleOn(10, 10),
+                "notícia local fica visível no primeiro dia do evento");
+        check(!feira.isNewsVisibleOn(10, 11),
+                "notícia remota não pode aparecer antes da chegada");
+        check(feira.isNewsVisibleOn(11, 11),
+                "notícia remota aparece quando chega durante o evento");
         check(feira.phaseOn(12) == WorldEvent.Phase.ACTIVE, "último dia ativo");
         check(feira.phaseOn(13) == WorldEvent.Phase.FINISHED, "fim exclusivo");
+        check(!feira.isNewsVisibleOn(13, 10),
+                "notícia deixa de ser atual após o encerramento do evento");
         WorldEventCalendar empty = WorldEventCalendar.empty();
         WorldEventCalendar calendar = empty.adding(feira)
                 .adding(event("caravana_teste", "jord", 8, 2))
