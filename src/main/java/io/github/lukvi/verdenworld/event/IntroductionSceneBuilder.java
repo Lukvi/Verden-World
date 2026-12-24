@@ -37,13 +37,17 @@ final class IntroductionSceneBuilder {
         IntroductionProgressState state = IntroductionProgressState.get(world);
         BlockPos base = base(player);
         java.util.UUID playerId = player.getUuid();
-        // A sala só reivindica um volume vazio. O marcador persistente evita
-        // apagar blocos de terceiros ao reconectar ou encerrar a introdução.
-        if (!state.ownsHallScene(playerId) && !isHallRegionEmpty(world, base)) {
-            player.sendMessage(Text.literal("A área reservada ao salão inicial está ocupada; ela não será sobrescrita."), false);
-            return;
+        // A sala só reivindica um volume vazio. Saves antigos são migrados
+        // apenas quando o ponto de retorno existe e o volume contém exclusivamente
+        // a paleta do salão, sem block entities ou blocos alheios.
+        if (!state.ownsHallScene(playerId)) {
+            boolean legacyScene = state.returnPoint(playerId) != null && isExistingHallScene(world, base);
+            if (!legacyScene && !isHallRegionEmpty(world, base)) {
+                player.sendMessage(Text.literal("A área reservada ao salão inicial está ocupada; ela não será sobrescrita."), false);
+                return;
+            }
+            state.setHallSceneOwned(playerId, true);
         }
-        if (!state.ownsHallScene(playerId)) state.setHallSceneOwned(playerId, true);
         if (state.returnPoint(playerId) == null) {
             state.setReturnPoint(playerId, new IntroductionProgressState.ReturnPoint(
                     player.getX(), player.getY(), player.getZ(), player.getYaw(), player.getPitch()));
@@ -105,6 +109,22 @@ final class IntroductionSceneBuilder {
 
     private static void set(ServerWorld world, BlockPos pos, net.minecraft.block.BlockState block) {
         world.setBlockState(pos, block, Block.NOTIFY_ALL);
+    }
+
+    private static boolean isExistingHallScene(ServerWorld world, BlockPos base) {
+        boolean foundSceneBlock = false;
+        for (int x = -8; x <= 8; x++) for (int z = -10; z <= 10; z++)
+            for (int y = 0; y <= 12; y++) {
+                BlockPos pos = base.add(x, y, z);
+                if (world.getBlockEntity(pos) != null) return false;
+                var block = world.getBlockState(pos).getBlock();
+                if (block == Blocks.AIR) continue;
+                if (block != Blocks.SMOOTH_QUARTZ && block != Blocks.QUARTZ_BLOCK
+                        && block != Blocks.QUARTZ_PILLAR && block != Blocks.WHITE_STAINED_GLASS
+                        && block != Blocks.SEA_LANTERN) return false;
+                foundSceneBlock = true;
+            }
+        return foundSceneBlock;
     }
 
     private static boolean isHallRegionEmpty(ServerWorld world, BlockPos base) {
