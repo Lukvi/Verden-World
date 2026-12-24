@@ -46,8 +46,8 @@ public final class WorkshopProductionPolicy {
                     "minecraft:baked_potato", 1, 1200),
             new Recipe("ivo", "minecraft:crafting_table", "minecraft:oak_log", 1,
                     "minecraft:oak_planks", 4, 1200),
-            // Segunda etapa do ofício: tábuas trabalhadas viram caixotes que
-            // podem seguir para o depósito de consignação do mercado regional.
+            // Etapas de marcenaria: tábuas e gravetos viram móveis próprios da taverna;
+            // tábuas também viram caixotes para consignação no mercado regional.
             new Recipe("ivo", "minecraft:crafting_table", "minecraft:oak_planks", 8,
                     "verden_world:tavern_table", 1, 2400,
                     List.of(new Ingredient("minecraft:stick", 4))),
