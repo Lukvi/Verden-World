@@ -2207,3 +2207,13 @@ PY
 # A descarga do Leviatã só pode ocorrer na água, com alvo jogador, alcance e recarga válidos.
 echo "[checks] Leviatã: política de descarga de ondas"
 java -cp "$OUT" io.github.lukvi.verdenworld.core.LeviathanSurgePolicyChecks
+
+# A tela de identidade é individual e não deve pausar o mundo/server integrado.
+echo "[checks] introdução: tela de identidade não pausa o mundo"
+python3 - <<'PY'
+from pathlib import Path
+source = Path("src/main/java/io/github/lukvi/verdenworld/client/CharacterIdentityScreen.java").read_text(encoding="utf-8")
+assert "public boolean shouldPause() { return false; }" in source
+assert "public boolean shouldCloseOnEsc() { return false; }" in source
+print("CharacterIdentityScreenChecks: mundo continua ativo e Esc não encerra a cena acidentalmente.")
+PY
