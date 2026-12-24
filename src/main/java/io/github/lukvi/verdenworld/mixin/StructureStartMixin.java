@@ -4,7 +4,7 @@ import io.github.lukvi.verdenworld.VerdenWorldMod;
 import io.github.lukvi.verdenworld.core.Location;
 import io.github.lukvi.verdenworld.core.StructurePlacementPolicy;
 import io.github.lukvi.verdenworld.world.VerdenChunkGenerator;
-import net.minecraft.registry.Registries;
+import net.minecraft.registry.RegistryKeys;
 import net.minecraft.structure.StructureStart;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.ChunkPos;
@@ -49,14 +49,14 @@ public abstract class StructureStartMixin {
             }
         }
 
-        String currentId = String.valueOf(Registries.STRUCTURE.getId(current.getStructure()));
+        String currentId = String.valueOf(structureAccessor.getRegistryManager().get(RegistryKeys.STRUCTURE).getId(current.getStructure()));
         ChunkPos currentOrigin = current.getPos();
         for (StructureStart other : structureAccessor.getStructureStarts(chunkPos, candidate -> true)) {
             if (other == current) continue;
             BlockBox otherBounds = other.getBoundingBox();
             if (otherBounds == null || !bounds.intersects(otherBounds)) continue;
 
-            String otherId = String.valueOf(Registries.STRUCTURE.getId(other.getStructure()));
+            String otherId = String.valueOf(structureAccessor.getRegistryManager().get(RegistryKeys.STRUCTURE).getId(other.getStructure()));
             ChunkPos otherOrigin = other.getPos();
             if (StructurePlacementPolicy.shouldSuppressCurrentForOverlap(
                     currentId, currentOrigin.x, currentOrigin.z,
