@@ -1015,6 +1015,8 @@ assert "minecraft:block/lantern" not in str(model), "poste próprio não pode he
 # A forma física deve reproduzir cada cuboide visível, inclusive o braço lateral.
 for element in model["elements"]:
     bounds = element["from"] + element["to"]
-    shape = "VoxelShapes.cuboid(" + ", ".join(f"{value}.0D / 16.0D" for value in bounds) + ")"
+    def coordinate(value):
+        return "0.0D" if value == 0 else f"{value}.0D / 16.0D"
+    shape = "VoxelShapes.cuboid(" + ", ".join(coordinate(value) for value in bounds) + ")"
     assert shape in lamp, f"colisão do poste não acompanha o cuboide {bounds}"
 PY
