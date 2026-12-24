@@ -29,7 +29,7 @@ for renderer in (
     assert "placeArchitectureBlock(" in callback, f"{renderer} não limpa árvores autorais sob sua arquitetura"
 
 start = source.index("RegionalLandmarkStructures.render(")
-end = source.find("\\n        if (markers)", start)
+end = source.find("\n        if (markers)", start)
 assert end > start
 assert "placeArchitectureBlock(" in source[start:end], "marcos regionais devem ocupar árvores autorais quando necessário"
 
