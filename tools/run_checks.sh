@@ -910,3 +910,25 @@ for label, body, entity in (("fauna principal", one, "animal"), ("companheiro", 
     finish = body.index("return;", success)
     assert failed < discard < retry < success < finish, f"{label}: falha deve descartar entidade e tentar outro ponto"
 PY
+
+# Entidades rejeitadas por colisão precisam ser descartadas sem interromper tentativas alternativas.
+echo "[checks] bloco Python 35"
+python3 - <<\PY
+from pathlib import Path
+population = Path("src/main/java/io/github/lukvi/verdenworld/event/ResidentPopulationService.java").read_text(encoding="utf-8")
+wildlife = Path("src/main/java/io/github/lukvi/verdenworld/event/WildlifePopulationService.java").read_text(encoding="utf-8")
+spawn = Path("src/main/java/io/github/lukvi/verdenworld/event/ResidentSpawnService.java").read_text(encoding="utf-8")
+for label, source, entity in (
+    ("anfitriã de Villaes", population, "resident"),
+    ("patrulheiro", population, "guard"),
+    ("habitante ambiental", population, "resident"),
+    ("fauna", wildlife, "animal"),
+    ("companheiro de fauna", wildlife, "companion"),
+):
+    marker = f"if (!world.isSpaceEmpty({entity}))"
+    start = source.find(marker)
+    assert start >= 0, f"{label}: validação de hitbox ausente"
+    body = source[start:source.find("}", start) + 1]
+    assert f"{entity}.discard();" in body and "continue;" in body, f"{label}: candidato colidido deve ser descartado antes da próxima tentativa"
+assert "resident.discard();\n        return false;" in spawn, "morador inicial sem posição segura deve ser descartado ao encerrar a busca"
+PY
