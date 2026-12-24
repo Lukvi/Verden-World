@@ -1143,11 +1143,15 @@ python3 - <<\PY
 from pathlib import Path
 policy = Path("src/main/java/io/github/lukvi/verdenworld/core/MarketVendorPresencePolicy.java").read_text(encoding="utf-8")
 service = Path("src/main/java/io/github/lukvi/verdenworld/event/MarketVendorService.java").read_text(encoding="utf-8")
-test = Path("src/test/java/io/github/lukvi/verdenworld/core/MarketVendorCatalogChecks.java").read_text(encoding="utf-8")
+test = Path("src/test/java/io/github/lukvi/verdenworld/core/MarketVendorPresencePolicyChecks.java").read_text(encoding="utf-8")
 assert "return marketOpen && playerNearby;" in policy
 assert service.count("MarketVendorPresencePolicy.shouldKeepPresent(marketOpen, playerNearby)") == 2
 assert "existing.discard();" in service
+assert "countsAsNearbyCustomer(" in service
+assert "player.isSpectator()" in service
 assert "MarketVendorPresencePolicy.shouldKeepPresent(false, true)" in test
+assert "countsAsNearbyCustomer(true, 1, 1)" in test
+assert "SERVICE_RADIUS_BLOCKS" in test
 PY
 
 echo "[checks] mobiliário: banco público de Verden"
