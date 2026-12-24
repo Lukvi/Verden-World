@@ -37,8 +37,14 @@ public final class WorldEventChecks {
                 .adding(event("aviso_teste", "flerin", 20, 1));
         check(empty.events().isEmpty(), "calendário imutável");
         check(calendar.activeOn(10, "flerin").size() == 1, "consulta ativa por região");
+        check(calendar.activeOn(10, " FLERIN ").size() == 1,
+                "consulta ativa normaliza espaços e maiúsculas/minúsculas");
+        check(calendar.activeOn(9, "JORD").size() == 1,
+                "consulta ativa normaliza região de outro evento");
         check(calendar.activeOn(10, "Jord").isEmpty(), "região sem evento ativo");
         check(calendar.upcomingFrom(9, "flerin", 5).size() == 2, "eventos ativos e futuros");
+        check(calendar.upcomingFrom(9, " FLERIN ", 5).size() == 2,
+                "consulta futura normaliza espaços e maiúsculas/minúsculas");
         check(calendar.upcomingFrom(13, "flerin", 5).size() == 1, "eventos encerrados excluídos");
         check(calendar.events().get(0).id().equals("caravana_teste"), "ordenação determinística");
         boolean duplicate = false;
