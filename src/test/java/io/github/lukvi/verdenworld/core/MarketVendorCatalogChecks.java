@@ -6,6 +6,11 @@ import java.util.Set;
 /** Garante que as bancas do mercado tenham IDs, coordenadas e relógio estáveis. */
 public final class MarketVendorCatalogChecks {
     public static void main(String[] args) {
+        if (!MarketVendorPresencePolicy.shouldKeepPresent(true, true)
+                || MarketVendorPresencePolicy.shouldKeepPresent(true, false)
+                || MarketVendorPresencePolicy.shouldKeepPresent(false, true)
+                || MarketVendorPresencePolicy.shouldKeepPresent(false, false))
+            throw new AssertionError("comerciante só permanece materializado com mercado aberto e jogador próximo");
         var stalls = MarketVendorCatalog.stalls();
         if (MarketVendorCatalog.minuteOfDay(0L) != 0
                 || MarketVendorCatalog.minuteOfDay(6000L) != 360
