@@ -1188,6 +1188,9 @@ python3 - <<\PY
 from pathlib import Path
 policy = Path("src/main/java/io/github/lukvi/verdenworld/core/ResidentHomePolicy.java").read_text(encoding="utf-8")
 service = Path("src/main/java/io/github/lukvi/verdenworld/event/ResidentRoutineService.java").read_text(encoding="utf-8")
+assert "HORIZONTAL_RADIUS = 12" in policy
+assert "dx = -ResidentHomePolicy.HORIZONTAL_RADIUS" in service
+assert "dz = -ResidentHomePolicy.HORIZONTAL_RADIUS" in service
 assert "MIN_VERTICAL_OFFSET = -8" in policy and "MAX_VERTICAL_OFFSET = 8" in policy
 assert "dy = ResidentHomePolicy.MIN_VERTICAL_OFFSET" in service
 assert "dy <= ResidentHomePolicy.MAX_VERTICAL_OFFSET" in service
