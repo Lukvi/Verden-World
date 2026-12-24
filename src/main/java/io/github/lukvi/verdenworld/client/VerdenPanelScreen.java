@@ -132,6 +132,8 @@ public final class VerdenPanelScreen extends Screen {
             case "Caixote" -> "verden_world:wooden_crate";
             case "Farinha de osso" -> "minecraft:bone_meal";
             case "Tábuas" -> "minecraft:oak_planks";
+            case "Batata assada" -> "minecraft:baked_potato";
+            case "Tocha" -> "minecraft:torch";
             default -> "";
         };
     }
