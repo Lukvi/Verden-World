@@ -72,3 +72,17 @@ O JAR Fabric/NeoForge 1.13.11 foi inspecionado para Minecraft 1.21.1. Ele deve s
 - O Verden-World pode ser modificado para detectar e conviver com Towns and Towers; qualquer adaptação será feita do nosso lado, sem alterar o JAR parceiro.
 
 **Estado:** aprovado para perfil de teste isolado, ainda não aprovado para o perfil principal. Antes de recomendar o uso conjunto, comparar a geração de vilas, postos de saqueadores e navios com o mapa, as cidades e as estruturas próprias de Verden. Não testar em save importante.
+
+
+## Lote complementar — NPCs, fauna e masmorras
+
+Foram inspecionados os seguintes JARs Fabric para Minecraft 1.21.1:
+
+- **NPCs e tarefas:** RPG Dialogue 1.1.4, RPG Villagers 1.3.3 e RPG Errands 1.0.3. Villagers e Errands exigem Dialogue >=1.0.2. Os JARs são proprietários, mas suas licenças permitem distribuir os arquivos oficiais intactos em modpacks com crédito e criar datapacks autorais de diálogos/tarefas.
+- **Fauna:** Naturalist 2.0.7 e Mo' Animals 0.2.0; ambos declaram MIT. Mo' Animals exige Architectury >=13.0.8.
+- **Estruturas e dungeons:** Mo' Structures 1.6.0 (LGPL-3.0) e YUNG's Better Dungeons 5.1.4 (LGPLv3). Better Dungeons exige YUNG's API >=5.1.3 e Cloth Config >=15.0.140.
+- **Bibliotecas recebidas:** Architectury 13.0.12, YUNG's API 5.1.9, Cloth Config 15.0.166, OmegaConfig 1.5.1 e Resourceful Lib 3.0.12.
+
+A detecção desses mods foi adicionada ao log de inicialização do Verden. Isso não significa que a integração de gameplay esteja pronta. NPCs externos permanecem separados dos residentes de Verden; a fauna precisa de balanceamento conjunto; e os novos geradores de estruturas devem ser testados isoladamente com MVS, Structory, Towns and Towers e worldgen próprio.
+
+**Não habilite o conjunto de worldgen no save principal ainda.** Crie uma instância e um mundo descartáveis para medir distribuição, densidade e sobreposição. O catálogo técnico registra versões, dependências, licenças e plano de integração.

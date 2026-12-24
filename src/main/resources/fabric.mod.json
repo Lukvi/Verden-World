@@ -50,6 +50,16 @@
     "mvs": "*",
     "structory": "*",
     "t_and_t": "*",
-    "cristellib": ">=3.1.7"
+    "cristellib": ">=3.1.7",
+    "rpg_dialogue": "*",
+    "rpg_villagers": "*",
+    "rpg_errands": "*",
+    "naturalist": "*",
+    "moanimals": "*",
+    "mostructures": "*",
+    "betterdungeons": "*",
+    "yungsapi": ">=5.1.3",
+    "omegaconfig": ">=1.5.1",
+    "resourcefullib": ">=3.0.0"
   }
 }

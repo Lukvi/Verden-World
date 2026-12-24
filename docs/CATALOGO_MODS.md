@@ -33,3 +33,42 @@
 - **Licença lida diretamente em `license.txt` (Stardust Labs License, última alteração indicada: 5 fev. 2023):** permite distribuir o mod original e não modificado dentro de modpacks públicos, desde que seja creditado e acompanhado de link; proíbe redistribuir o mod isoladamente ou distribuir versões modificadas. A licença permite add-ons de compatibilidade sem código de Stardust Labs e permite acrescentar estruturas ou alterar a geração sem alterar as estruturas próprias do Structory. Também proíbe usar propriedades, texturas, código e outras obras de Stardust Labs para treinar, configurar, testar, depurar ou augmentar sistemas de IA.
 - **Plano seguro:** manter o JAR original e intacto como companheiro opcional; qualquer compatibilidade deverá ser um datapack/add-on inteiramente autoral, sem copiar ou alterar conteúdo do Structory e respeitando a restrição explícita relativa a IA. Não usar suas estruturas como material de referência para geração ou desenvolvimento assistido por IA.
 - **Estado:** manifesto e licença verificados; conteúdo protegido não será extraído nem adaptado. Compatibilidade e teste in-game ainda não concluídos.
+
+
+## 18. NPCs, fauna e exploração — lote recebido e inspecionado (Minecraft 1.21.1 / Fabric)
+
+### RPG Dialogue 1.1.4, RPG Villagers 1.3.3 e RPG Errands 1.0.3
+
+- JARs recebidos e manifestos verificados: IDs `rpg_dialogue`, `rpg_villagers` e `rpg_errands`; todos para Minecraft `~1.21.1`, Java 21 e Fabric Loader `>=0.19.3`.
+- RPG Villagers e RPG Errands exigem RPG Dialogue `>=1.0.2`; a versão recebida (1.1.4) satisfaz o requisito. Os três exigem Fabric API.
+- As licenças embutidas são proprietárias/All Rights Reserved, mas concedem expressamente: dependência via API, redistribuição dos JARs oficiais sem alteração em modpacks com crédito e criação de datapacks/resourcepacks próprios para conteúdo. Não permitem extrair assets/código, modificar, renomear ou redistribuir versões alteradas.
+- O texto da licença autoriza expressamente conteúdo autoral de diálogo, murmúrios, trocas e tarefas. Isso permite estudar uma integração com residentes e atividades de Verden sem copiar conteúdo do mod.
+- **Plano:** primeiro mapear o formato de dados e eventos públicos; manter NPCs externos separados dos residentes canônicos até existir uma ponte validada. Verden já possui população, rotinas e economia regionais, então não criar uma segunda população concorrente.
+- **Estado:** JARs e dependências verificadas; detecção de presença adicionada. Datapacks autorais e integração de gameplay ainda não implementados nem testados in-game.
+
+### Naturalist 2.0.7 e Mo' Animals 0.2.0
+
+- IDs `naturalist` e `moanimals`; ambos têm builds Fabric para Minecraft 1.21.1 e Java 21. Licenças declaradas nos manifestos: MIT.
+- Naturalist exige Fabric API `>=0.116.4+1.21.1` e Fabric Loader `>=0.19.3`. Mo' Animals exige Architectury `>=13.0.8`, Fabric API e Loader `>=0.18.4`.
+- Os JARs podem permanecer originais no perfil do modpack; qualquer adaptação de código MIT deve preservar os avisos de copyright e licença. Nenhum asset foi copiado para o Verden.
+- **Plano:** comparar listas de entidades, biomas e pesos de spawn com `WildlifePopulationService`; só depois definir limites e distribuição por região. Evitar sobreposição excessiva de espécies e saturação de entidades.
+- **Estado:** manifestos e dependências verificados; detecção de presença e aviso de ajuste de spawn adicionados. Balanceamento e teste in-game pendentes.
+
+### Mo' Structures 1.6.0 e YUNG's Better Dungeons 5.1.4
+
+- IDs `mostructures` e `betterdungeons`; ambos possuem builds Fabric para Minecraft 1.21.1.
+- Mo' Structures declara Architectury `>=13.0.8` e OmegaConfig `>=1.5.1`. YUNG's Better Dungeons declara Cloth Config 15.0.140 ou superior e YUNG's API `>=5.1.3`; os JARs recebidos (Cloth Config 15.0.166 e YUNG's API 5.1.9) satisfazem esses limites.
+- Licenças declaradas: Mo' Structures LGPL-3.0; YUNG's Better Dungeons e YUNG's API LGPLv3. A integração do Verden não incorpora nem modifica arquivos protegidos dos mods.
+- **Plano:** testar em mundo descartável, medir densidade e conflitos com MVS, Structory, Towns and Towers e a geração própria do Verden. Não ativar todos os geradores no perfil principal antes da avaliação.
+- **Estado:** manifestos, dependências e licenças declaradas verificados; detecção de presença e aviso de worldgen adicionados. Teste de geração ainda pendente.
+
+### Bibliotecas recebidas neste lote
+
+- Architectury 13.0.12 satisfaz os requisitos declarados por Mo' Animals, Mo' Structures e OmegaConfig.
+- YUNG's API 5.1.9 satisfaz YUNG's Better Dungeons.
+- Cloth Config 15.0.166 satisfaz a versão mínima declarada pelo Better Dungeons.
+- OmegaConfig 1.5.1 satisfaz Mo' Structures.
+- Resourceful Lib 3.0.12 satisfaz Handcrafted 4.0.3.
+- Fabric API 0.116.19+1.21.1 satisfaz a versão mínima declarada pelo Naturalist.
+- Resourceful Lib declara MIT no manifesto. OmegaConfig declara apenas `LICENSE` no campo de licença do manifesto e o JAR recebido não contém texto de licença identificável; confirmar os termos na fonte oficial antes de redistribuir ou adaptar.
+- Não adicionar bibliotecas duplicadas ao perfil: usar uma única cópia por mod ID e respeitar a versão mais alta exigida pelo conjunto selecionado.
