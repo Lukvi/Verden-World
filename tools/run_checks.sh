@@ -2227,6 +2227,11 @@ service = Path("src/main/java/io/github/lukvi/verdenworld/event/MarketVendorServ
 profile = Path("src/main/java/io/github/lukvi/verdenworld/entity/ResidentProfile.java").read_text(encoding="utf-8")
 assert 'Text.translatable("dialogue.verden_world.market_vendor.greeting")' in service
 assert "ResidentProfile.MARKET_VENDOR.firstGreeting()" not in service
+
+assert 'vendor.setCustomName(Text.translatable("entity.verden_world.market_vendor", Text.literal(location.name)))' in service
+for locale in ("pt_br", "en_us"):
+    language = json.loads(Path(f"src/main/resources/assets/verden_world/lang/{locale}.json").read_text(encoding="utf-8"))
+    assert "%s" in language.get("entity.verden_world.market_vendor", ""), f"nome do mercador sem localidade em {locale}"
 assert "MARKET_VENDOR" in profile, "o perfil de gameplay do mercador deve continuar registrado"
 for locale in ("pt_br", "en_us"):
     language = json.loads(Path(f"src/main/resources/assets/verden_world/lang/{locale}.json").read_text(encoding="utf-8"))
