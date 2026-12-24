@@ -61,7 +61,6 @@ public final class ResidentSpawnService {
             boolean alreadyExists = !world.getEntitiesByType(VerdenWorldMod.RESIDENT, villageArea,
                     resident -> resident.getProfileId().equals(profile.id())).isEmpty();
             if (alreadyExists) continue;
-            int y = world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z);
             VerdenResidentEntity resident = VerdenWorldMod.RESIDENT.create(world);
             if (resident == null) {
                 allReady = false;
