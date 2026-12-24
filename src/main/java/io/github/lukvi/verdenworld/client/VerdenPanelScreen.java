@@ -570,7 +570,7 @@ public final class VerdenPanelScreen extends Screen {
         int index = 0;
         for (var subclass : characterClass.subclasses().values()) {
             if (index >= 3) break;
-            int y = top + 163 + index * 25;
+            int y = top + 160 + index * 22;
             boolean hovered = mouseX >= left + 16 && mouseX <= left + PANEL_W - 16
                     && mouseY >= y - 2 && mouseY <= y + 20;
             context.fill(left + 16, y - 2, left + PANEL_W - 16, y + 21,
@@ -583,7 +583,7 @@ public final class VerdenPanelScreen extends Screen {
                     left + 23, y + 10, 0xFFBFB39C);
             index++;
         }
-        drawAction(context, left + 20, top + 232, 132, 18,
+        drawAction(context, left + 20, top + 226, 132, 16,
                 "Abrir grimório", mouseX, mouseY);
     }
 
@@ -695,7 +695,7 @@ public final class VerdenPanelScreen extends Screen {
 
         if (activeTab == Tab.RPG) {
             if (mouseX >= left + 20 && mouseX <= left + 152
-                    && mouseY >= top + 232 && mouseY <= top + 250) {
+                    && mouseY >= top + 226 && mouseY <= top + 242) {
                 if (client != null) client.setScreen(new GrimoireScreen());
                 return true;
             }
@@ -739,7 +739,7 @@ public final class VerdenPanelScreen extends Screen {
                 for (var subclass : characterClass.subclasses().values()) {
                     int y = top + 163 + index * 25;
                     if (index < 3 && mouseX >= left + 16 && mouseX <= left + PANEL_W - 16
-                            && mouseY >= y - 2 && mouseY <= y + 21) {
+                            && mouseY >= y - 2 && mouseY <= y + 19) {
                         selectedRpgSubclass = subclass.name();
                         selectedRpgAbilityOffset = 0;
                         return true;
