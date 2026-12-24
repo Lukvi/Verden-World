@@ -5,6 +5,7 @@ import io.github.lukvi.verdenworld.block.VerdenStreetLampBlock;
 import io.github.lukvi.verdenworld.block.VerdenBenchBlock;
 import io.github.lukvi.verdenworld.block.VerdenPlanterBlock;
 import io.github.lukvi.verdenworld.block.TavernTableBlock;
+import io.github.lukvi.verdenworld.block.TavernStoolBlock;
 import io.github.lukvi.verdenworld.compat.CompanionModService;
 import io.github.lukvi.verdenworld.sound.VerdenIntroductionSounds;
 import io.github.lukvi.verdenworld.core.Location;
@@ -166,6 +167,9 @@ public class VerdenWorldMod implements ModInitializer {
     /** Módulo de mesa com geometria e textura próprias para o interior da taverna. */
     public static final Block TAVERN_TABLE = new TavernTableBlock(Block.Settings.copy(Blocks.OAK_PLANKS).strength(1.5F).nonOpaque());
     public static final Item TAVERN_TABLE_ITEM = new BlockItem(TAVERN_TABLE, new Item.Settings());
+    /** Banqueta cúbica de madeira para o mobiliário da taverna. */
+    public static final Block TAVERN_STOOL = new TavernStoolBlock(Block.Settings.copy(Blocks.OAK_PLANKS).strength(1.2F).nonOpaque());
+    public static final Item TAVERN_STOOL_ITEM = new BlockItem(TAVERN_STOOL, new Item.Settings());
     public static final ItemGroup VERDEN_GROUP = FabricItemGroup.builder()
             .displayName(Text.translatable("itemGroup.verden_world.verden"))
             .icon(() -> new ItemStack(WORLD_MAP))
@@ -199,6 +203,7 @@ public class VerdenWorldMod implements ModInitializer {
                 entries.add(AMBER_CRYSTAL_ITEM);
                 entries.add(WOODEN_CRATE_ITEM);
                 entries.add(TAVERN_TABLE_ITEM);
+                entries.add(TAVERN_STOOL_ITEM);
             }).build();
     public static final EntityType<VerdenCargoCartEntity> CARGO_CART_ENTITY = EntityType.Builder
             .create(VerdenCargoCartEntity::new, SpawnGroup.MISC)
@@ -282,6 +287,8 @@ public class VerdenWorldMod implements ModInitializer {
         Registry.register(Registries.ITEM, id("wooden_crate"), WOODEN_CRATE_ITEM);
         Registry.register(Registries.BLOCK, id("tavern_table"), TAVERN_TABLE);
         Registry.register(Registries.ITEM, id("tavern_table"), TAVERN_TABLE_ITEM);
+        Registry.register(Registries.BLOCK, id("tavern_stool"), TAVERN_STOOL);
+        Registry.register(Registries.ITEM, id("tavern_stool"), TAVERN_STOOL_ITEM);
         Registry.register(Registries.ENTITY_TYPE, id("cargo_cart"), CARGO_CART_ENTITY);
         Registry.register(Registries.ENTITY_TYPE, id("resident"), RESIDENT);
         Registry.register(Registries.ENTITY_TYPE, id("lycanthrope"), LYCANTHROPE);
