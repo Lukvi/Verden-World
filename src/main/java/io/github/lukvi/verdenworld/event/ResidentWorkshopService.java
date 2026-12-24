@@ -155,8 +155,8 @@ public final class ResidentWorkshopService {
         double bestDistance = Double.MAX_VALUE;
         boolean bestIsMarketConsignment = false;
         Mutable cursor = new Mutable();
-        for (int dx = -3; dx <= 3; dx++) for (int dy = -2; dy <= 2; dy++)
-            for (int dz = -3; dz <= 3; dz++) {
+        for (int dx = -4; dx <= 4; dx++) for (int dy = -2; dy <= 2; dy++)
+            for (int dz = -4; dz <= 4; dz++) {
                 cursor.set(station.getX() + dx, station.getY() + dy, station.getZ() + dz);
                 if (!world.getChunkManager().isChunkLoaded(cursor.getX() >> 4, cursor.getZ() >> 4)) continue;
                 var state = world.getBlockState(cursor);
