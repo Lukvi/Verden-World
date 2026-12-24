@@ -576,6 +576,7 @@ PY
 # Cura só é aplicada a aliado ferido e não consome Aura se o alvo for inválido.
 java -cp "$OUT" io.github.lukvi.verdenworld.core.AbilityEffectPolicyChecks
 java -cp "$OUT" io.github.lukvi.verdenworld.core.AbilityAdaptationPolicyChecks
+java -cp "$OUT" io.github.lukvi.verdenworld.core.AbilityOwnershipPolicyChecks
 java -cp "$OUT" io.github.lukvi.verdenworld.core.AbilityLoadoutPolicyChecks
 # A interface do Grimório não deve duplicar custos ou regras do servidor.
 echo "[checks] grimório: regras de aprendizado autoritativas no servidor"
@@ -2396,7 +2397,7 @@ keys = [
     "screen.verden_world.grimoire.empty.abilities", "screen.verden_world.grimoire.empty.subclass",
     "screen.verden_world.grimoire.path", "screen.verden_world.grimoire.trail",
     "screen.verden_world.grimoire.ability_count", "screen.verden_world.grimoire.no_trail_abilities",
-    "screen.verden_world.grimoire.learn", "screen.verden_world.grimoire.slot",
+    "screen.verden_world.grimoire.equip", "screen.verden_world.grimoire.slot",
     "screen.verden_world.grimoire.controls.primary", "screen.verden_world.grimoire.controls.secondary",
     "screen.verden_world.grimoire.empty_trail",
     "message.verden_world.ability.unknown", "message.verden_world.ability.already_learned",
