@@ -49,6 +49,19 @@ public final class MarketVendorCatalogChecks {
         }
         if (!locations.equals(Set.of("flerin", "veroogh", "jord", "villaes")))
             throw new AssertionError("catálogo não cobre as quatro localidades previstas: " + locations);
+        Set<String> expectedFrontPositions = Set.of(
+                "flerin:213:56", "flerin:257:56", "flerin:213:100",
+                "flerin:257:100", "flerin:235:53", "flerin:235:103",
+                "veroogh:-129:96", "veroogh:-117:96", "veroogh:-105:96",
+                "veroogh:-93:96", "veroogh:-81:96",
+                "jord:-171:111", "jord:-158:111", "jord:-145:111",
+                "jord:-132:111", "jord:-119:111",
+                "villaes:-5:-5", "villaes:5:-5", "villaes:0:5");
+        Set<String> actualFrontPositions = new HashSet<>();
+        for (var stall : stalls)
+            actualFrontPositions.add(stall.locationId() + ":" + stall.xOffset() + ":" + stall.zOffset());
+        if (!actualFrontPositions.equals(expectedFrontPositions))
+            throw new AssertionError("comerciantes não estão alinhados às frentes das bancas construídas");
         for (var expected : java.util.Map.of("flerin", 6L, "veroogh", 5L, "jord", 5L, "villaes", 3L).entrySet()) {
             long actual = stalls.stream().filter(stall -> expected.getKey().equals(stall.locationId())).count();
             if (actual != expected.getValue())
