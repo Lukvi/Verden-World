@@ -95,9 +95,8 @@ public class VerdenChunkGenerator extends ChunkGenerator {
         ChunkPos cp = chunk.getPos();
         Column[] sampledColumns = columnScratch.get();
         BlockPos.Mutable pos = new BlockPos.Mutable();
-        // Registra células efetivamente ocupadas pela malha viária deste chunk.
-        // Isso permite que a arquitetura prevaleça sem confundir blocos de estrada
-        // com blocos de construção que compartilham o mesmo material.
+        // Registra ocupações pré-arquitetura (vias, propriedades e marcos) neste chunk.
+        // A arquitetura pode substituí-las apenas nas coordenadas efetivamente ocupadas.
         for (int lx = 0; lx < 16; lx++) for (int lz = 0; lz < 16; lz++) {
             int x = cp.getStartX() + lx, z = cp.getStartZ() + lz;
             Column sampled = sampledColumns[lx * 16 + lz];
@@ -115,12 +114,12 @@ public class VerdenChunkGenerator extends ChunkGenerator {
             pos.set(x, y, z);
             if (chunk.getBlockState(pos).isAir()) chunk.setBlockState(pos, treeState(id), false);
         });
-        Set<Long> roadCells = new HashSet<>();
+        Set<Long> preArchitectureCells = new HashSet<>();
         io.github.lukvi.verdenworld.core.GroundCover.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), sampledColumns, (x, y, z, id) -> {
-            placeStructureBlock(t, chunk, pos, roadCells, x, y, z, id, false);
+            placeStructureBlock(t, chunk, pos, preArchitectureCells, x, y, z, id, false);
         });
         SurfaceDetails.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
-            placeStructureBlock(t, chunk, pos, roadCells, x, y, z, id, false);
+            placeStructureBlock(t, chunk, pos, preArchitectureCells, x, y, z, id, false);
         });
         WaterCover.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), sampledColumns, (x, y, z, id) -> {
             pos.set(x, y, z);
@@ -135,29 +134,43 @@ public class VerdenChunkGenerator extends ChunkGenerator {
         // Estradas principais curvadas: conectam capitais, cidades e a Interseção dos Rios.
         // São geradas antes das construções para que os edifícios mantenham prioridade.
         RoadNetworkStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(),
-                (x, y, z, id) -> placeRoadBlock(t, chunk, pos, roadCells, x, y, z, id));
+                (x, y, z, id) -> placeRoadBlock(t, chunk, pos, preArchitectureCells, x, y, z, id));
         // Pequenas propriedades rurais e áreas de cultivo nas clareiras adequadas junto às rotas.
         RuralRoadsideStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
             pos.set(x, y, z);
-            if (id.startsWith("minecraft:farmland")) chunk.setBlockState(pos, state(id), false);
-            else if (chunk.getBlockState(pos).isAir()) chunk.setBlockState(pos, state(id), false);
+            long cell = pos.asLong();
+            if (preArchitectureCells.contains(cell)) return;
+            if (id.startsWith("minecraft:farmland")) {
+                chunk.setBlockState(pos, state(id), false);
+                preArchitectureCells.add(cell);
+            } else if (chunk.getBlockState(pos).isAir()) {
+                chunk.setBlockState(pos, state(id), false);
+                preArchitectureCells.add(cell);
+            }
         });
         // Vias locais e regionais são colocadas antes da arquitetura.
         // Assim, os edifícios têm prioridade nos pontos em que suas plantas cruzam as ruas.
         SettlementRoadStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(),
-                (x, y, z, id) -> placeRoadBlock(t, chunk, pos, roadCells, x, y, z, id));
+                (x, y, z, id) -> placeRoadBlock(t, chunk, pos, preArchitectureCells, x, y, z, id));
         RegionalRoadStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(),
-                (x, y, z, id) -> placeRoadBlock(t, chunk, pos, roadCells, x, y, z, id));
+                (x, y, z, id) -> placeRoadBlock(t, chunk, pos, preArchitectureCells, x, y, z, id));
         // Muzaloth e o cemitério próximo ao Templo Casthiel recebem marcos arquitetônicos próprios.
         NorthernLandmarksStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
             pos.set(x, y, z);
-            if ("minecraft:air".equals(id) || chunk.getBlockState(pos).isAir())
+            if ("minecraft:air".equals(id)) {
                 chunk.setBlockState(pos, state(id), false);
+            } else if (chunk.getBlockState(pos).isAir()) {
+                chunk.setBlockState(pos, state(id), false);
+                preArchitectureCells.add(pos.asLong());
+            }
         });
         // A Interseção dos Rios ganha travessia, margens de comércio e ponto de pesca.
         IntersectionStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
             pos.set(x, y, z);
-            if (chunk.getBlockState(pos).isAir()) chunk.setBlockState(pos, state(id), false);
+            if (chunk.getBlockState(pos).isAir()) {
+                chunk.setBlockState(pos, state(id), false);
+                preArchitectureCells.add(pos.asLong());
+            }
         });
         // Arquitetura canônica de Flerin: renderizada por chunk, com coordenadas determinísticas.
         FlerinStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
@@ -167,74 +180,74 @@ public class VerdenChunkGenerator extends ChunkGenerator {
         });
         // Okse: vilarejo praiano de madeira, jardins floridos e cais, conforme o Prelúdio.
         OkseStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
-            placeStructureBlock(t, chunk, pos, roadCells, x, y, z, id, false);
+            placeStructureBlock(t, chunk, pos, preArchitectureCells, x, y, z, id, false);
         });
         // Porto de Jord: cais de carga, quartel austero e pátio naval.
         PortoJordStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
-            placeStructureBlock(t, chunk, pos, roadCells, x, y, z, id, false);
+            placeStructureBlock(t, chunk, pos, preArchitectureCells, x, y, z, id, false);
         });
         // Jord: capital sombria, ruas estreitas, forjas e Castelo do Crepúsculo.
         JordStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
-            placeStructureBlock(t, chunk, pos, roadCells, x, y, z, id, false);
+            placeStructureBlock(t, chunk, pos, preArchitectureCells, x, y, z, id, false);
         });
         // Verfaeg: pequeno núcleo de pedra escura, campo arenoso e cerca de entrada.
         VerfaegStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
-            placeStructureBlock(t, chunk, pos, roadCells, x, y, z, id, false);
+            placeStructureBlock(t, chunk, pos, preArchitectureCells, x, y, z, id, false);
         });
         // Nagdaar: cidade baixa de pedra escura e distrito rico de mansões.
         NagdaarStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
-            placeStructureBlock(t, chunk, pos, roadCells, x, y, z, id, false);
+            placeStructureBlock(t, chunk, pos, preArchitectureCells, x, y, z, id, false);
         });
         // Montainezz: cidade de montanha, pequenos templos, tendas, ipês rosas e Casa da Paz.
         MontainezzStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
-            placeStructureBlock(t, chunk, pos, roadCells, x, y, z, id, false);
+            placeStructureBlock(t, chunk, pos, preArchitectureCells, x, y, z, id, false);
         });
         // Geerd: povoado frio com casas de pedra, hospedaria e estrebaria.
         GeerdStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
-            placeStructureBlock(t, chunk, pos, roadCells, x, y, z, id, false);
+            placeStructureBlock(t, chunk, pos, preArchitectureCells, x, y, z, id, false);
         });
         // Veroogh: capital setentrional de mármore claro, portões de bronze e luzes púrpuras.
         VerooghStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
-            placeStructureBlock(t, chunk, pos, roadCells, x, y, z, id, false);
+            placeStructureBlock(t, chunk, pos, preArchitectureCells, x, y, z, id, false);
         });
         // Hyjnottir: vila de pedra desgastada e pequeno mercado improvisado, conforme o Prelúdio.
         HyjnottirStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
-            placeStructureBlock(t, chunk, pos, roadCells, x, y, z, id, false);
+            placeStructureBlock(t, chunk, pos, preArchitectureCells, x, y, z, id, false);
         });
         // Hjam: casas, lojas e poço comunitário conforme a descrição do vilarejo.
         HjamStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
-            placeStructureBlock(t, chunk, pos, roadCells, x, y, z, id, false);
+            placeStructureBlock(t, chunk, pos, preArchitectureCells, x, y, z, id, false);
         });
         // Hejury: pequeno vilarejo rural com casas, chaminés e carroças.
         HejuryStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
-            placeStructureBlock(t, chunk, pos, roadCells, x, y, z, id, false);
+            placeStructureBlock(t, chunk, pos, preArchitectureCells, x, y, z, id, false);
         });
         // Rodi: canais estreitos, fachadas coloridas, pontes e pequenas gôndolas conforme o livro.
         RodiStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
-            placeStructureBlock(t, chunk, pos, roadCells, x, y, z, id, true);
+            placeStructureBlock(t, chunk, pos, preArchitectureCells, x, y, z, id, true);
         });
         // Villaes: pequeno povoado costeiro, cabanas de madeira, cais e taverna precária.
         VillaesStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
-            placeStructureBlock(t, chunk, pos, roadCells, x, y, z, id, false);
+            placeStructureBlock(t, chunk, pos, preArchitectureCells, x, y, z, id, false);
         });
         // Quadros funcionais são colocados depois da arquitetura para não serem sobrescritos por casas/canais.
         NoticeBoardStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
-            placeStructureBlock(t, chunk, pos, roadCells, x, y, z, id, false);
+            placeStructureBlock(t, chunk, pos, preArchitectureCells, x, y, z, id, false);
         });
         // Detalhes de ambientação dos assentamentos: vegetação baixa, canteiros e pequenos elementos naturais.
         // São adaptações visuais genéricas e nunca substituem blocos já ocupados pela arquitetura.
         io.github.lukvi.verdenworld.core.SettlementDressing.render(t, cp.getStartX(), cp.getStartZ(),
                 cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
-                    placeStructureBlock(t, chunk, pos, roadCells, x, y, z, id, false);
+                    placeStructureBlock(t, chunk, pos, preArchitectureCells, x, y, z, id, false);
                 });
         // Pequenos jardins de bairro com bancos e iluminação; adaptação de gameplay, sem impor cânone cultural.
         io.github.lukvi.verdenworld.core.SettlementPocketParks.render(t, cp.getStartX(), cp.getStartZ(),
                 cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
-                    placeStructureBlock(t, chunk, pos, roadCells, x, y, z, id, false);
+                    placeStructureBlock(t, chunk, pos, preArchitectureCells, x, y, z, id, false);
                 });
         // Marcos regionais preenchem florestas, pântanos, ilhas, cavernas, montanhas e povoados menores.
         RegionalLandmarkStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(),
-                (x, y, z, id) -> placeStructureBlock(t, chunk, pos, roadCells, x, y, z, id, false));
+                (x, y, z, id) -> placeStructureBlock(t, chunk, pos, preArchitectureCells, x, y, z, id, false));
         if (markers) placeMarkers(t, chunk, cp, new Column(), pos);
         Heightmap.populateHeightmaps(chunk, java.util.EnumSet.of(Heightmap.Type.OCEAN_FLOOR_WG, Heightmap.Type.WORLD_SURFACE_WG));
         return CompletableFuture.completedFuture(chunk);
@@ -245,7 +258,7 @@ public class VerdenChunkGenerator extends ChunkGenerator {
      * vegetação acima do leito. A arquitetura posterior pode então ocupar o mesmo espaço.
      */
     private void placeRoadBlock(VerdenTerrain terrain, Chunk chunk, BlockPos.Mutable pos,
-                                Set<Long> roadCells, int x, int y, int z, String id) {
+                                Set<Long> preArchitectureCells, int x, int y, int z, String id) {
         pos.set(x, y, z);
         int surface = terrain.surfaceY(x, z);
         BlockState existing = chunk.getBlockState(pos);
@@ -265,10 +278,10 @@ public class VerdenChunkGenerator extends ChunkGenerator {
             }
             pos.set(x, y, z);
             chunk.setBlockState(pos, state(id), false);
-            roadCells.add(pos.asLong());
-        } else if (existing.isAir() || isRoadClearable(existing)) {
+            preArchitectureCells.add(pos.asLong());
+        } else if (preArchitectureCells.remove(pos.asLong()) || existing.isAir() || isRoadClearable(existing)) {
             chunk.setBlockState(pos, state(id), false);
-            roadCells.add(pos.asLong());
+            preArchitectureCells.add(pos.asLong());
         }
     }
 
@@ -279,13 +292,13 @@ public class VerdenChunkGenerator extends ChunkGenerator {
 
     /** Pavimentação substitui o bloco superior do terreno para que ruas e calçadas fiquem niveladas. */
     private void placeStructureBlock(VerdenTerrain terrain, Chunk chunk, BlockPos.Mutable pos,
-                                     Set<Long> roadCells, int x, int y, int z, String id, boolean allowWater) {
+                                     Set<Long> preArchitectureCells, int x, int y, int z, String id, boolean allowWater) {
         pos.set(x,y,z);
         BlockState existing=chunk.getBlockState(pos);
         // Só substitui uma via quando há registro exato de que esta célula foi
         // colocada por um gerador de estrada. Não usa heurística por material,
         // pois pedra, madeira e diorito também fazem parte da arquitetura.
-        if (roadCells.remove(pos.asLong())) {
+        if (preArchitectureCells.remove(pos.asLong())) {
             chunk.setBlockState(pos,state(id),false);
             return;
         }
