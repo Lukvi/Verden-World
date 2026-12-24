@@ -98,6 +98,8 @@ public final class HejuryStructures {
         put(out,chimneyX,base+8,chimneyZ,"minecraft:campfire",minX,minZ,maxX,maxZ);
         put(out,cx-w/2-1,base+1,cz+2,"minecraft:composter",minX,minZ,maxX,maxZ);
         put(out,cx+w/2+1,base+1,cz+2,"minecraft:barrel",minX,minZ,maxX,maxZ);
+    
+        SettlementInteriorStructures.furnishHome(t,cx,cz,w,d,v,minX,minZ,maxX,maxZ,out);
     }
 
     private static void villageGreen(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
@@ -152,6 +154,8 @@ public final class HejuryStructures {
         int chimneyX=cx+w/2-2, chimneyZ=cz-d/2+2;
         for(int yy=1;yy<=6;yy++) put(out,chimneyX,base+yy,chimneyZ,"minecraft:bricks",minX,minZ,maxX,maxZ);
         put(out,chimneyX,base+7,chimneyZ,"minecraft:campfire",minX,minZ,maxX,maxZ);
+    
+        SettlementInteriorStructures.furnishWorkplace(t,cx,cz,14,12,role,minX,minZ,maxX,maxZ,out);
     }
 
     private static void shed(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
