@@ -12,6 +12,7 @@ public final class DailyAbilityUsePolicyChecks {
         require(nextDay.allowed() && nextDay.next().count() == 1, "virada do dia reinicia a contagem");
         require(!DailyAbilityUsePolicy.canUse(second.next(), 0, 2), "dia inválido rejeitado");
         require(!DailyAbilityUsePolicy.canUse(second.next(), 12, 0), "limite inválido rejeitado");
+        require(!DailyAbilityUsePolicy.canUse(second.next(), 11, 2), "voltar o relógio não restaura usos diários");
         System.out.println("DailyAbilityUsePolicyChecks: limites diários persistentes OK.");
     }
 
