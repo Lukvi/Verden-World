@@ -1871,7 +1871,7 @@ assert 'tr("introduction.verden.accessibility.sound_on")' in screen and 'tr("int
 assert 'tr("introduction.verden.accessibility.captions_on")' in screen and 'tr("introduction.verden.accessibility.captions_off")' in screen, "legendas de som sem controle localizado"
 assert 'renderSoundCaption(context)' in screen and 'GLFW.GLFW_KEY_C' in screen, "legendas de som sem renderização ou atalho"
 for key in ("caption.city", "caption.transition", "caption.hall", "caption.arrival"):
-    assert f'"introduction.verden.{key}"' in pt and f'"introduction.verden.{key}"' in en, f"legenda ausente em PT/EN: {key}"
+    assert f"introduction.verden.{key}" in pt and f"introduction.verden.{key}" in en, f"legenda ausente em PT/EN: {key}"
 assert "if (!soundEnabled) return;" in screen
 assert "stopActiveSound();" in screen
 assert "getSoundManager().stopSounds(" in screen and "activeSound.getId(), SoundCategory.MASTER" in screen
