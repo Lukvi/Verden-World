@@ -1,6 +1,6 @@
 # Mods obrigatórios — Verden-World (Minecraft 1.21.1 / Fabric)
 
-Esta configuração exige os cinco mods abaixo além do Fabric Loader e Fabric API. O Fabric Loader bloqueia a inicialização se alguma dependência declarada estiver ausente. Instale sempre arquivos Fabric para Minecraft 1.21.1.
+Esta configuração exige os quatro mods abaixo, além do Fabric Loader e Fabric API. O Fabric Loader bloqueia a inicialização se alguma dependência declarada estiver ausente. Instale sempre arquivos Fabric para Minecraft 1.21.1.
 
 | Mod | Versão da configuração | Link oficial |
 |---|---:|---|
