@@ -156,21 +156,30 @@ public final class NagdaarStructures {
         int base=c.surface+1,x0=cx-w/2,x1=x0+w-1,z0=cz-d/2,z1=z0+d-1;
         prepareHouseGround(t,x0,z0,x1,z1,base,7,minX,minZ,maxX,maxZ,out);
         prepareHouseGround(t,x0,z0,x1,z1,base,5,minX,minZ,maxX,maxZ,out);
-        String wall=(h&1)==0?"minecraft:stone_bricks":"minecraft:cobblestone";
+        String[] walls={"minecraft:stone_bricks","minecraft:cobblestone","minecraft:deepslate_bricks","minecraft:mud_bricks"};
+        String wall=walls[Math.floorMod(h, walls.length)];
+        String windowBlock=Math.floorMod(h>>>3,3)==0?"minecraft:iron_bars"
+                :Math.floorMod(h>>>3,3)==1?"minecraft:gray_stained_glass_pane":"minecraft:glass_pane";
+        String[] doors={"minecraft:spruce_door","minecraft:dark_oak_door","minecraft:oak_door","minecraft:birch_door"};
+        String door=doors[Math.floorMod(h>>>6,doors.length)];
         for(int x=Math.max(minX,x0);x<=Math.min(maxX,x1);x++) for(int z=Math.max(minZ,z0);z<=Math.min(maxZ,z1);z++) {
             put(out,x,base,z,"minecraft:stone",minX,minZ,maxX,maxZ);
             boolean edge=x==x0||x==x1||z==z0||z==z1;
             if(edge) for(int y=1;y<=4;y++) {
-                boolean door=z==z1&&Math.abs(x-cx)<=1&&y<=2;
+                boolean doorway=z==z1&&x==cx&&y<=2;
                 boolean window=y==3&&((z==z0||z==z1)&&Math.abs(x-cx)<=1);
-                if(!door) put(out,x,base+y,z,window?"minecraft:iron_bars":wall,minX,minZ,maxX,maxZ);
+                if(!doorway) put(out,x,base+y,z,window?windowBlock:wall,minX,minZ,maxX,maxZ);
             }
         }
         // Cobertura inclinada de ardósia: substitui o antigo teto plano que deixava
         // a cidade baixa com silhuetas de caixas.
-        gabledRoof(cx,cz,w,d,base+5,minX,minZ,maxX,maxZ,out);
+        gabledRoof(cx,cz,w,d,base+5,h,minX,minZ,maxX,maxZ,out);
+        // Porta de uma folha e pequeno alpendre; cada fachada recebe uma madeira distinta.
+        put(out,cx,base+1,z1,door+"[facing=south,half=lower,hinge=left,open=false,powered=false]",minX,minZ,maxX,maxZ);
+        put(out,cx,base+2,z1,door+"[facing=south,half=upper,hinge=left,open=false,powered=false]",minX,minZ,maxX,maxZ);
+        for(int dx:new int[]{-1,1}) put(out,cx+dx,base+1,z1+1,"minecraft:stone_brick_slab[type=bottom]",minX,minZ,maxX,maxZ);
         // Chaminé curta e irregular, com fumaça visual de uma lareira doméstica.
-        int chimneyX=x0+1, chimneyZ=z0+1;
+        int chimneyX=(h&1)==0?x0+1:x1-1, chimneyZ=(h&2)==0?z0+1:z1-1;
         for(int y=base+4;y<=base+7;y++)
             put(out,chimneyX,y,chimneyZ,"minecraft:cobblestone_wall",minX,minZ,maxX,maxZ);
         put(out,chimneyX,base+8,chimneyZ,"minecraft:campfire[lit=true]",minX,minZ,maxX,maxZ);
@@ -238,7 +247,7 @@ public final class NagdaarStructures {
                 if(!door) put(out,x,base+y,z,y==6?"minecraft:chiseled_stone_bricks":"minecraft:stone_bricks",minX,minZ,maxX,maxZ);
             }
         }
-        gabledRoof(cx,cz,w,d,base+7,minX,minZ,maxX,maxZ,out);
+        gabledRoof(cx,cz,w,d,base+7,h,minX,minZ,maxX,maxZ,out);
         for(int dx:new int[]{-w/2+3,w/2-3}) for(int dz:new int[]{-d/2+3,d/2-3}) {
             put(out,cx+dx,base+1,cz+dz,"minecraft:lantern",minX,minZ,maxX,maxZ);
         }
@@ -249,27 +258,29 @@ public final class NagdaarStructures {
     }
 
     /** Telhado de duas águas com beirais e frontões fechados. */
-    private static void gabledRoof(int cx,int cz,int w,int d,int roofY,
+    private static void gabledRoof(int cx,int cz,int w,int d,int roofY,int variant,
                                    int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
         int x0=cx-w/2-1, x1=cx+w/2+1;
         int z0=cz-d/2-1, z1=cz+d/2+1;
-        int half=(x1-x0)/2;
+        int half=(x1-x0)/2, palette=Math.floorMod(variant>>>10,4);
+        String[] stairs={"minecraft:deepslate_tile_stairs","minecraft:stone_brick_stairs",
+                "minecraft:spruce_stairs","minecraft:dark_oak_stairs"};
+        String[] tops={"minecraft:deepslate_tiles","minecraft:stone_bricks",
+                "minecraft:spruce_planks","minecraft:dark_oak_planks"};
+        String[] gables={"minecraft:deepslate_bricks","minecraft:stone_bricks",
+                "minecraft:spruce_planks","minecraft:dark_oak_planks"};
         for(int dx=-half;dx<=half;dx++) {
-            int x=cx+dx;
-            int rise=(half-Math.abs(dx)+1)/2;
-            int y=roofY+rise;
-            String stair=dx<0?"minecraft:deepslate_tile_stairs[facing=west]"
-                    :dx>0?"minecraft:deepslate_tile_stairs[facing=east]":"minecraft:deepslate_tiles";
+            int x=cx+dx, rise=(half-Math.abs(dx)+1)/2, y=roofY+rise;
+            String stair=dx<0?stairs[palette]+"[facing=west]"
+                    :dx>0?stairs[palette]+"[facing=east]":tops[palette];
             for(int z=z0;z<=z1;z++) put(out,x,y,z,stair,minX,minZ,maxX,maxZ);
-            // Frontões de pedra fecham as extremidades sob as águas do telhado.
             int gableHeight=Math.max(0,half-Math.abs(dx))/2;
             for(int dy=0;dy<gableHeight;dy++) {
-                put(out,x,roofY+dy,z0,"minecraft:deepslate_bricks",minX,minZ,maxX,maxZ);
-                put(out,x,roofY+dy,z1,"minecraft:deepslate_bricks",minX,minZ,maxX,maxZ);
+                put(out,x,roofY+dy,z0,gables[palette],minX,minZ,maxX,maxZ);
+                put(out,x,roofY+dy,z1,gables[palette],minX,minZ,maxX,maxZ);
             }
         }
-        // Cumeeira contínua: o telhado permanece fechado entre chunks.
-        for(int z=z0;z<=z1;z++) put(out,cx,roofY+(half+1)/2,z,"minecraft:deepslate_tiles",minX,minZ,maxX,maxZ);
+        for(int z=z0;z<=z1;z++) put(out,cx,roofY+(half+1)/2,z,tops[palette],minX,minZ,maxX,maxZ);
     }
 
     private static void streets(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
