@@ -54,7 +54,7 @@ public final class VillaesChecks {
         long looms = whole.values().stream().filter("minecraft:loom"::equals).count();
         long carpets = whole.values().stream().filter(v -> v.endsWith("_carpet")).count();
         long tavernTables = whole.values().stream().filter("verden_world:tavern_table"::equals).count();
-        long tavernSeats = whole.values().stream().filter(v -> v.startsWith("minecraft:spruce_stairs[facing=")).count();
+        long tavernSeats = whole.values().stream().filter("verden_world:tavern_stool"::equals).count();
         long tavernSmokers = whole.values().stream().filter(v -> v.startsWith("minecraft:smoker[")).count();
 
         check(beds >= 4, "as cabanas habitáveis recebem camas utilizáveis");
