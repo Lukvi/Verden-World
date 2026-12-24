@@ -1183,7 +1183,7 @@ PY
 
 # Casas em mais de um pavimento: camas e oficinas não podem ser limitadas à altura do telhado.
 echo "[checks] rotinas: busca vertical de camas e oficinas"
-python3 - <<\\PY
+python3 - <<\PY
 from pathlib import Path
 policy = Path("src/main/java/io/github/lukvi/verdenworld/core/ResidentHomePolicy.java").read_text(encoding="utf-8")
 service = Path("src/main/java/io/github/lukvi/verdenworld/event/ResidentRoutineService.java").read_text(encoding="utf-8")
