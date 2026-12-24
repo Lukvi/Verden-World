@@ -18,6 +18,7 @@ import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.text.Text;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
@@ -124,11 +125,16 @@ public final class VerdenWorldClient implements ClientModInitializer {
                         context.getPart(LycanthropyPlayerModel.LAYER)));
             }
         });
-        NagdaarPatrolTexture.register();
-        MarketVendorTexture.register();
-        LinaTexture.register();
-        TavernTableTexture.register();
-        TavernStoolTexture.register();
+        // Texturas procedurais criam IDs OpenGL. O entrypoint de ClientModInitializer
+        // roda antes da criação completa do contexto gráfico em algumas versões/launchers.
+        // Registra somente após o cliente iniciar, quando o contexto OpenGL já está ativo.
+        ClientLifecycleEvents.CLIENT_STARTED.register(client -> {
+            NagdaarPatrolTexture.register();
+            MarketVendorTexture.register();
+            LinaTexture.register();
+            TavernTableTexture.register();
+            TavernStoolTexture.register();
+        });
         EntityRendererRegistry.register(VerdenWorldMod.RESIDENT, VerdenResidentRenderer::new);
         EntityRendererRegistry.register(VerdenWorldMod.LYCANTHROPE, VerdenLycanthropeRenderer::new);
         ClientPlayNetworking.registerGlobalReceiver(VerdenAuraPayload.ID, (payload, context) -> {
