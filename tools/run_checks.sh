@@ -2440,3 +2440,17 @@ assert png.startswith(b"\x89PNG\r\n\x1a\n") and len(png) > 100, "textura de part
 assert "arcane_spark.png.b64" in build and "Base64.getDecoder().decode" in build
 print("VerdenMagicParticleChecks: três famílias mágicas, textura própria e conjuração/impacto integrados.")
 PY
+
+# Bancos de praça e banquetas compartilham a entidade de assento sem descartá-la.
+echo "[checks] mobiliário: bancos públicos permitem sentar"
+python3 - <<'PY'
+from pathlib import Path
+bench = Path("src/main/java/io/github/lukvi/verdenworld/block/VerdenBenchBlock.java").read_text(encoding="utf-8")
+seat = Path("src/main/java/io/github/lukvi/verdenworld/entity/TavernSeatEntity.java").read_text(encoding="utf-8")
+stool = Path("src/main/java/io/github/lukvi/verdenworld/block/TavernStoolBlock.java").read_text(encoding="utf-8")
+assert "ActionResult onUse(" in bench and "player.startRiding(seat, true)" in bench
+assert "VerdenWorldMod.VERDEN_BENCH" in seat and "VerdenWorldMod.TAVERN_STOOL" in seat
+assert "TavernSeatEntity" in bench and "getOtherEntities" in bench
+assert "player.startRiding(seat, true)" in stool, "não remover assento funcional da banqueta"
+print("PublicBenchSeatChecks: banco público e banqueta usam assentos interativos.")
+PY
