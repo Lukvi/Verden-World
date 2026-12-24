@@ -199,14 +199,9 @@ public final class VerdenResidentEntity extends VillagerEntity {
     }
 
     public boolean canProduceAnyWorkshopAt(long worldTick, String profileId) {
-        for (var recipe : io.github.lukvi.verdenworld.core.WorkshopProductionPolicy.recipes(profileId,
-                "minecraft:furnace")) if (canProduceWorkshopAt(worldTick, recipe)) return true;
-        for (var recipe : io.github.lukvi.verdenworld.core.WorkshopProductionPolicy.recipes(profileId,
-                "minecraft:smoker")) if (canProduceWorkshopAt(worldTick, recipe)) return true;
-        for (var recipe : io.github.lukvi.verdenworld.core.WorkshopProductionPolicy.recipes(profileId,
-                "minecraft:composter")) if (canProduceWorkshopAt(worldTick, recipe)) return true;
-        for (var recipe : io.github.lukvi.verdenworld.core.WorkshopProductionPolicy.recipes(profileId,
-                "minecraft:crafting_table")) if (canProduceWorkshopAt(worldTick, recipe)) return true;
+        for (var recipe : io.github.lukvi.verdenworld.core.WorkshopProductionPolicy.recipes()) {
+            if (recipe.profileId().equals(profileId) && canProduceWorkshopAt(worldTick, recipe)) return true;
+        }
         return false;
     }
 
@@ -214,9 +209,7 @@ public final class VerdenResidentEntity extends VillagerEntity {
             io.github.lukvi.verdenworld.core.WorkshopProductionPolicy.Recipe recipe) {
         if (recipe == null) return;
         workshopCooldowns.markProduced(recipe.workstationId() + "|" + recipe.outputItemId(), worldTick);
-        lastWorkshopProductionTick = worldTick;
     }
-
     /**
      * Pequena ação visual no destino da agenda. Não concede profissão, item ou
      * conhecimento: apenas comunica a atividade atual por animação/atenção.
