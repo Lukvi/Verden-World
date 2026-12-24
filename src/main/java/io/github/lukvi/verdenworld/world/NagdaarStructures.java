@@ -25,6 +25,10 @@ public final class NagdaarStructures {
         poorQuarter(t,loc.x+155,loc.z+115,31,minX,minZ,maxX,maxZ,out);
         poorQuarter(t,loc.x+170,loc.z-165,53,minX,minZ,maxX,maxZ,out);
         poorTavern(t,loc.x-20,loc.z+112,minX,minZ,maxX,maxZ,out);
+        alleyLink(t,loc.x-113,loc.z-120,loc.x-26,loc.z-60,minX,minZ,maxX,maxZ,out);
+        alleyLink(t,loc.x+109,loc.z+115,loc.x-26,loc.z+75,minX,minZ,maxX,maxZ,out);
+        alleyLink(t,loc.x+124,loc.z-165,loc.x-26,loc.z-75,minX,minZ,maxX,maxZ,out);
+        alleyLink(t,loc.x-20,loc.z+120,loc.x-26,loc.z+75,minX,minZ,maxX,maxZ,out);
         wealthyDistrict(t,loc.x+160,loc.z-30,minX,minZ,maxX,maxZ,out);
         citadel(t,loc.x+45,loc.z-28,minX,minZ,maxX,maxZ,out);
         streets(t,loc.x,loc.z,minX,minZ,maxX,maxZ,out);
@@ -71,6 +75,17 @@ public final class NagdaarStructures {
         for(int gx=-2;gx<2;gx++) for(int gz=-2;gz<2;gz++)
             if(Math.floorMod(gx+gz+seed,3)==0)
                 alleyLamp(t,cx+gx*17+8,cz+gz*17+8,minX,minZ,maxX,maxZ,out);
+    }
+
+    /** Liga cada bairro às vias centrais sem atravessar os lotes residenciais. */
+    private static void alleyLink(VerdenTerrain t,int x1,int z1,int x2,int z2,
+                                  int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
+        int steps=Math.max(Math.abs(x2-x1),Math.abs(z2-z1));
+        for(int i=0;i<=steps;i++) {
+            int x=x1+(x2-x1)*i/Math.max(1,steps);
+            int z=z1+(z2-z1)*i/Math.max(1,steps);
+            for(int lane=-1;lane<=1;lane++) laneTile(t,x+lane,z,minX,minZ,maxX,maxZ,out);
+        }
     }
 
     private static void alleyLamp(VerdenTerrain t,int x,int z,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
