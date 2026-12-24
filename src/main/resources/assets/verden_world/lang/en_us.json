@@ -190,5 +190,7 @@
   "message.verden_world.combat.shield_absorbed": "The barrier absorbed a hit.",
   "message.verden_world.combat.shield_created": "Barrier created: withstands %s hits.",
   "message.verden_world.combat.shield_created_timed": "Barrier created: withstands %s hits for %s minutes.",
-  "item.verden_world.attribute_respec_seal": "Seal of Reorientation"
+  "item.verden_world.attribute_respec_seal": "Seal of Reorientation",
+  "message.verden_world.ability.daily_limit": "You have already used this ability the maximum of %s time(s) today.",
+  "message.verden_world.combat.invulnerability_created": "Protective Aura active for %s minutes."
 }
