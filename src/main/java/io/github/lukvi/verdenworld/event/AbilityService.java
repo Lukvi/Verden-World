@@ -90,7 +90,7 @@ public final class AbilityService {
             player.sendMessage(Text.translatable("message.verden_world.ability.innate"), true);
             return;
         }
-        if (state.knowsAbility(player.getUuid(), abilityId)) {
+        if (state.knowsGrimoireAbility(player.getUuid(), abilityId)) {
             player.sendMessage(Text.translatable("message.verden_world.ability.already_learned"), true);
             return;
         }
@@ -110,7 +110,7 @@ public final class AbilityService {
             return;
         }
         if (!player.getAbilities().creativeMode) removeMonters(player, price);
-        state.learnAbility(player.getUuid(), abilityId);
+        state.learnGrimoireAbility(player.getUuid(), abilityId);
         player.sendMessage(Text.translatable("message.verden_world.ability.learned", ability.name()).formatted(net.minecraft.util.Formatting.GREEN), true);
     }
 
@@ -138,7 +138,7 @@ public final class AbilityService {
         }
         AbilityInfo ability = find(equipped.get(slot));
         if (ability == null || !io.github.lukvi.verdenworld.core.AbilityOwnershipPolicy.canUse(
-                ability.origin(), state.knowsAbility(player.getUuid(), ability.id()),
+                ability.origin(), state.knowsGrimoireAbility(player.getUuid(), ability.id()),
                 matchesCharacterPath(state, player.getUuid(), ability))) {
             player.sendMessage(Text.translatable("message.verden_world.ability.not_owned"), true);
             return;
