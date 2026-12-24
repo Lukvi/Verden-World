@@ -75,7 +75,14 @@ public final class MarketVendorService {
             Box area = new Box(x - 4, world.getBottomY(), z - 4,
                     x + 4, world.getTopY(), z + 4);
             var existingVendors = world.getEntitiesByType(VerdenWorldMod.RESIDENT, area,
-                    resident -> resident.isAlive() && resident.getCommandTags().contains(stallTag));
+                    resident -> resident.isAlive() && resident.getCommandTags().contains(stallTag))
+                    .stream()
+                    .sorted((left, right) -> MarketVendorPresencePolicy.compareKeeperPriority(
+                            left.squaredDistanceTo(x + 0.5, left.getY(), z + 0.5),
+                            left.getUuid().toString(),
+                            right.squaredDistanceTo(x + 0.5, right.getY(), z + 0.5),
+                            right.getUuid().toString()))
+                    .toList();
             if (!existingVendors.isEmpty()) {
                 VerdenResidentEntity existing = existingVendors.get(0);
                 for (int index = 0; index < existingVendors.size(); index++) {
