@@ -9,8 +9,10 @@ Os vínculos entre jogador e morador são individuais, persistidos por UUID e av
 - Primeiro encontro com um residente próprio: +8 XP de Socialização.
 - Uma nova interação em outro dia de Verden: +2 XP.
 - Conversas ou ajudas repetidas no mesmo dia: sem recompensa adicional.
-- Conversar e compartilhar alimento utilizam o mesmo registro persistente, evitando recompensas duplicadas.
+- Conversar, compartilhar alimento e ser reconhecido por uma contribuição comunitária utilizam o mesmo registro persistente e a mesma concessão de XP social, evitando recompensas duplicadas.
 - A regra fica isolada em `ResidentSocialRewardPolicy` e coberta por `ResidentSocialRewardPolicyChecks`.
+
+A conclusão de pedidos comunitários também pode fortalecer os vínculos com residentes próximos: a contribuição é reconhecida uma vez por dia e usa o mesmo caminho de interação, incluindo os marcos e a reputação regional.
 
 A recompensa é uma adaptação de progressão de gameplay; os valores não representam uma regra dos livros.
 
