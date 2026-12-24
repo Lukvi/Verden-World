@@ -1546,43 +1546,25 @@ assert "discoverHomeAnchor" not in routine, "não pode existir redescoberta de c
 assert 'nbt.putInt("verden_home_x", savedHome.getX())' in entity, "endereço residencial deve persistir no NBT"
 PY
 
-# HUD de Aura: medidor segmentado e glifo pixelado próprios do mod.
-echo "[checks] HUD de Aura: identidade visual própria"
+# Aura permanece sincronizada para sistemas de personagem, mas sem overlay persistente invasivo.
+echo "[checks] HUD de Aura: sem sobreposição persistente; estado sincronizado"
 python3 - <<'PY'
 from pathlib import Path
 client = Path("src/main/java/io/github/lukvi/verdenworld/client/VerdenWorldClient.java").read_text(encoding="utf-8")
-assert "drawAuraGlyph(drawContext, x + 8, y + 7, auraGlow, auraCore)" in client
-assert "private static void drawAuraGlyph(" in client
-assert "int filledSegments = AuraHudPolicy.filledSegments(currentAura, maximumAura, 12);" in client
-assert "segment < 12" in client
-assert "AuraHudPolicy.normalizeMaximum(payload.maximum())" in client
-assert "AuraHudPolicy.normalizeCurrent(payload.current(), maximumAura)" in client
-assert "AuraHudPolicy.isLow(currentAura, maximumAura)" in client
-assert "lowAura ? 0xFFE18B62 : 0xFFB77CE0" in client, "estado baixo deve usar âmbar e estado normal violeta"
-assert "AuraHudPolicy.filledSegments(currentAura, maximumAura, 12)" in client
-assert "if (client.player == null || client.options.hudHidden) return;" in client
-assert "equippedAbilityNames = new String[] {" in client, "HUD deve receber espaços equipados do servidor"
-assert 'Text.translatable("hud.verden_world.ability_empty")' in client, "slots vazios devem ter estado localizado"
-assert "ABILITY_KEYS[slot].getBoundKeyLocalizedText().getString()" in client, "HUD deve refletir remapeamentos de teclas"
-assert "client.textRenderer.trimToWidth(abilityName, 17)" in client, "nomes de habilidades devem caber no HUD"
-assert "AbilityCooldownHudPolicy.secondsAt(abilityCooldownsPacked, slot)" in client, "HUD deve decodificar recarga por espaço"
-assert 'String cooldownLabel = cooldownSeconds + "s";' in client, "HUD deve mostrar segundos restantes"
-assert "abilityCooldownsPacked = payload.cooldownsPacked();" in client
 payload = Path("src/main/java/io/github/lukvi/verdenworld/network/VerdenAuraPayload.java").read_text(encoding="utf-8")
-assert "String slot1, String slot2, String slot3, String slot4, int cooldownsPacked" in payload, "payload deve transportar os quatro slots e recargas"
 service = Path("src/main/java/io/github/lukvi/verdenworld/event/AbilityService.java").read_text(encoding="utf-8")
-assert "equippedAbilityName(equipped, 0)" in service and "equippedAbilityName(equipped, 3)" in service, "servidor deve sincronizar os quatro slots"
+assert "HudRenderCallback.EVENT.register" not in client, "Aura não deve desenhar um overlay persistente"
+assert "drawAuraGlyph(drawContext" not in client and "drawAbilityGlyph(drawContext" not in client
+assert "Aura não ocupa mais a tela durante a exploração." in client
+assert "ClientPlayNetworking.registerGlobalReceiver(VerdenAuraPayload.ID" in client
+assert "maximumAura = AuraHudPolicy.normalizeMaximum(payload.maximum())" in client
+assert "currentAura = AuraHudPolicy.normalizeCurrent(payload.current(), maximumAura)" in client
+assert "abilityCooldownsPacked = payload.cooldownsPacked();" in client
+assert "String slot1, String slot2, String slot3, String slot4, int cooldownsPacked" in payload
+assert "equippedAbilityName(equipped, 0)" in service and "equippedAbilityName(equipped, 3)" in service
 assert "packCooldownSeconds(state, player, equipped, worldTime)" in service
 assert "state.remainingAbilityCooldownTicks(player.getUuid(), equipped.get(slot), worldTime)" in service
-assert 'return ability == null ? "" : ability.effect() + "|" + ability.name();' in service, "servidor deve enviar identidade visual da habilidade"
-assert 'case "fireball" -> {' in client and 'case "light_ray" -> {' in client and 'case "healing_ally" -> {' in client, "HUD deve desenhar sigilos próprios para cada família mágica"
-assert "drawAbilityGlyph(drawContext, slotX + 2, y + 43, effect);" in client
-cooldown_policy = Path("src/main/java/io/github/lukvi/verdenworld/core/AbilityCooldownHudPolicy.java").read_text(encoding="utf-8")
-assert "public static int secondsFromTicks(long ticks)" in cooldown_policy
-assert "public static int packSeconds(int[] seconds)" in cooldown_policy
-assert "public static int secondsAt(int packed, int slot)" in cooldown_policy
-state = Path("src/main/java/io/github/lukvi/verdenworld/player/PlayerProgressState.java").read_text(encoding="utf-8")
-assert "public long remainingAbilityCooldownTicks(" in state
+print("AuraHudPolicyChecks: sem HUD invasivo; Aura, quatro habilidades e recargas continuam sincronizadas.")
 PY
 
 # Leviatã: atlas procedural deve corresponder ao modelo e preservar canais RGB.
