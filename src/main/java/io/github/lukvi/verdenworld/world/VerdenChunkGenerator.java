@@ -32,7 +32,7 @@ import net.minecraft.world.gen.noise.NoiseConfig;
 
 /**
  * Gerador do continente de Verden. Cada coluna vem de VerdenTerrain (determinístico, igual ao das imagens de pré-visualização).
- * v0.1: relevo, oceanos, rios, lagos, biomas e platôs das cidades. Sem cavernas e sem estruturas vanilla.
+ * v0.2: terreno determinístico, vegetação e primeira camada de assentamentos gerados por localidade.
  */
 public class VerdenChunkGenerator extends ChunkGenerator {
     public static final MapCodec<VerdenChunkGenerator> CODEC = RecordCodecBuilder.mapCodec(instance ->
@@ -40,7 +40,8 @@ public class VerdenChunkGenerator extends ChunkGenerator {
                     .apply(instance, instance.stable(VerdenChunkGenerator::new)));
 
     private final Map<String, BlockState> states = new java.util.concurrent.ConcurrentHashMap<>();
-    private final boolean markers = !"false".equals(System.getProperty("verden.markers", "true"));
+    private final boolean markers = !"false".equals(System.getProperty("verden.markers", "false"));
+    private final boolean settlements = !"false".equals(System.getProperty("verden.settlements", "true"));
 
     public VerdenChunkGenerator(BiomeSource biomeSource) { super(biomeSource); }
 
@@ -83,6 +84,7 @@ public class VerdenChunkGenerator extends ChunkGenerator {
             pos.set(x, y, z);
             if (chunk.getBlockState(pos).isAir()) chunk.setBlockState(pos, state(id), false);
         });
+        if (settlements) SettlementGenerator.render(t, chunk, cp);
         if (markers) placeMarkers(t, chunk, cp, col, pos);
         Heightmap.populateHeightmaps(chunk, java.util.EnumSet.of(Heightmap.Type.OCEAN_FLOOR_WG, Heightmap.Type.WORLD_SURFACE_WG));
         return CompletableFuture.completedFuture(chunk);
