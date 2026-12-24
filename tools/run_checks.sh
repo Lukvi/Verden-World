@@ -483,6 +483,15 @@ assert 'case "learn" -> learn(player, state, payload.abilityId())' in service
 assert 'countMonters(player) < price' in service, "o servidor deve continuar validando o saldo real"
 PY
 
+# O painel RPG deve abrir o Grimório interativo sem duplicar a lógica de habilidades.
+echo "[checks] painel RPG: acesso ao grimório"
+python3 - <<'PY'
+from pathlib import Path
+panel = Path("src/main/java/io/github/lukvi/verdenworld/client/VerdenPanelScreen.java").read_text(encoding="utf-8")
+assert '"Abrir grimório"' in panel, "a aba RPG deve oferecer acesso ao Grimório"
+assert "new GrimoireScreen()" in panel, "o atalho deve abrir a tela funcional do Grimório"
+PY
+
 # A progressão de amizade precisa anunciar marcos tanto em conversa quanto em ajuda.
 echo "[checks] convivência: anúncio de marcos em todos os caminhos"
 python3 - <<'PY'
