@@ -29,7 +29,7 @@ public final class MarketVendorPresencePolicyChecks {
                 "UUID desempata posições igualmente próximas de forma estável");
         require(MarketVendorPresencePolicy.compareKeeperPriority(Double.NaN, "a", 4.0, "b") > 0,
                 "distância inválida não substitui representante válida");
-        require(MarketVendorPresencePolicy.compareKeeperPriority(-1.0, "a", Double.POSITIVE_INFINITY, "b") == 0,
+        require(MarketVendorPresencePolicy.compareKeeperPriority(-1.0, "a", Double.POSITIVE_INFINITY, "b") < 0,
                 "distâncias inválidas têm prioridade equivalente e usam desempate estável");
 
         double radius = MarketVendorPresencePolicy.SERVICE_RADIUS_BLOCKS;
