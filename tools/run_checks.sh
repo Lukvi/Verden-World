@@ -1536,3 +1536,30 @@ assert "homeAnchor == null ? null" in rest, "morador sem casa deve ser tratado s
 assert "resident.getNavigation().stop();" in rest, "descanso sem cama deve permanecer seguro no local"
 print("ResidentPopulationService/ResidentRoutineService: moradores sem cama continuam ativos.")
 PY
+
+# O painel central deve continuar operável sem mouse e tolerar um catálogo RPG vazio.
+echo "[checks] navegação por teclado e catálogo vazio do painel /verden"
+python3 - <<'PY'
+from pathlib import Path
+
+source = Path("src/main/java/io/github/lukvi/verdenworld/client/VerdenPanelScreen.java").read_text(encoding="utf-8")
+assert "import org.lwjgl.glfw.GLFW;" in source, "atalhos do painel precisam usar códigos GLFW"
+handler = source.find("public boolean keyPressed(")
+mouse_handler = source.find("public boolean mouseClicked(", handler)
+assert handler >= 0 and mouse_handler > handler, "navegação de teclado deve existir antes do clique"
+key_source = source[handler:mouse_handler]
+for key in ("GLFW_KEY_ESCAPE", "GLFW_KEY_LEFT", "GLFW_KEY_RIGHT", "GLFW_KEY_TAB",
+            "GLFW_KEY_HOME", "GLFW_KEY_END", "GLFW_MOD_SHIFT"):
+    assert key in key_source, f"controle de teclado ausente: {key}"
+assert "return super.keyPressed(keyCode, scanCode, modifiers);" in key_source, (
+    "Escape e teclas não tratadas devem preservar o comportamento padrão da tela"
+)
+assert "← → abas · Tab percorre · Esc fecha" in source, "a tela deve explicar os atalhos"
+click_rpg = source.find("if (activeTab == Tab.RPG)", mouse_handler)
+classes = source.find("var classes = new java.util.ArrayList<>(rpgCanon.classes().values());", click_rpg)
+empty_guard = source.find("if (classes.isEmpty()) return true;", classes)
+indexed_access = source.find("classes.get(", classes)
+assert click_rpg >= 0 and empty_guard > classes, "aba RPG deve proteger catálogo vazio"
+assert indexed_access < 0 or indexed_access > empty_guard, "a guarda deve anteceder o acesso à classe"
+print("VerdenPanelScreen: navegação por teclado e estado vazio validados.")
+PY
