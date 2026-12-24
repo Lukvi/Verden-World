@@ -2312,3 +2312,47 @@ for locale in ("pt_br", "en_us"):
     assert language.get("hud.verden_world.beast_form", "").strip(), f"forma bestial sem tradução em {locale}"
 print("AuraHudLocalizationChecks: medidor e forma bestial em PT-BR/EN-US.")
 PY
+
+
+# Grimório e retorno das habilidades devem respeitar o idioma ativo.
+echo "[checks] magia: Grimório e mensagens de habilidade localizados"
+python3 - <<'PY'
+import json
+from pathlib import Path
+screen = Path("src/main/java/io/github/lukvi/verdenworld/client/GrimoireScreen.java").read_text(encoding="utf-8")
+service = Path("src/main/java/io/github/lukvi/verdenworld/event/AbilityService.java").read_text(encoding="utf-8")
+keys = [
+    "screen.verden_world.grimoire.title", "screen.verden_world.grimoire.subtitle",
+    "screen.verden_world.grimoire.empty.title", "screen.verden_world.grimoire.empty.description",
+    "screen.verden_world.grimoire.empty.abilities", "screen.verden_world.grimoire.empty.subclass",
+    "screen.verden_world.grimoire.path", "screen.verden_world.grimoire.trail",
+    "screen.verden_world.grimoire.ability_count", "screen.verden_world.grimoire.no_trail_abilities",
+    "screen.verden_world.grimoire.learn", "screen.verden_world.grimoire.slot",
+    "screen.verden_world.grimoire.controls.primary", "screen.verden_world.grimoire.controls.secondary",
+    "screen.verden_world.grimoire.empty_trail",
+    "message.verden_world.ability.unknown", "message.verden_world.ability.already_learned",
+    "message.verden_world.ability.not_adapted", "message.verden_world.ability.wrong_path",
+    "message.verden_world.ability.price", "message.verden_world.ability.learned",
+    "message.verden_world.ability.equipped", "message.verden_world.ability.empty_slot",
+    "message.verden_world.ability.cooldown", "message.verden_world.ability.insufficient_aura",
+    "message.verden_world.ability.used", "message.verden_world.ability.no_target",
+    "message.verden_world.ability.ally_heal_target", "message.verden_world.ability.not_playable",
+    "message.verden_world.ability.no_damage_roll", "message.verden_world.ability.damage_roll",
+    "message.verden_world.ability.block_resisted", "message.verden_world.ability.block_broken",
+]
+for locale in ("pt_br", "en_us"):
+    language = json.loads(Path(f"src/main/resources/assets/verden_world/lang/{locale}.json").read_text(encoding="utf-8"))
+    missing = [key for key in keys if not language.get(key, "").strip()]
+    assert not missing, f"traduções ausentes em {locale}: {missing}"
+    for key in ("screen.verden_world.grimoire.ability_count", "screen.verden_world.grimoire.slot",
+                "message.verden_world.ability.price", "message.verden_world.ability.learned",
+                "message.verden_world.ability.equipped", "message.verden_world.ability.insufficient_aura",
+                "message.verden_world.ability.used", "message.verden_world.ability.damage_roll",
+                "message.verden_world.ability.block_resisted", "message.verden_world.ability.block_broken"):
+        assert "%s" in language[key], f"marcador dinâmico ausente: {locale}/{key}"
+for key in keys[:15]:
+    assert f'Text.translatable("{key}")' in screen or f'tr("{key}")' in screen, f"Grimório sem usar tradução: {key}"
+for key in keys[15:]:
+    assert f'Text.translatable("{key}"' in service, f"serviço sem usar tradução: {key}"
+print(f"GrimoireLocalizationChecks: {len(keys)} chaves e marcadores dinâmicos em PT-BR/EN-US.")
+PY
