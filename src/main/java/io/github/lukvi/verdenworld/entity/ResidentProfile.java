@@ -45,7 +45,7 @@ public record ResidentProfile(
      * Não é personagem, profissão ou biografia atribuída pelos livros.
      */
     public static final ResidentProfile VILLAES_TAVERN_HOST = new ResidentProfile(
-            "villaes_tavern_host", "Lina", VerdenWorldMod.id("textures/entity/residents/local.png"),
+            "villaes_tavern_host", "Lina", VerdenWorldMod.id("textures/entity/residents/lina_procedural"),
             "Responsável pela taverna", "Prática, hospitaleira e direta",
             "Hospedagem, comida simples e notícias de viajantes",
             "Recebe visitantes com cordialidade e prefere informações úteis a boatos.",
