@@ -810,7 +810,8 @@ assert resident.count('ImmersiveFurnitureSeatCompat.standUp(this)') >= 2, "resid
 assert 'ImmersiveFurnitureSeatCompat.isSeated(this)' in resident, "rotinas não reconhecem residentes sentados no Immersive Furniture"
 assert 'sittingEntityClass.isInstance(entity) && entity.hasPassengers()' in compat, "assentos ocupados devem ser ignorados"
 assert 'if (!world.spawnEntity(seat)) continue;' in compat, "entidade de assento precisa ser criada antes da montagem"
-assert 'if (resident.startRiding(seat, true)) return true;' in compat, "residente deve montar na entidade oficial"
+assert 'if (resident.startRiding(seat, true)) {' in compat, "residente deve montar na entidade oficial"
+assert 'clampRotation.invoke(seat, resident);' in compat, "rotação oficial do assento deve ser aplicada ao residente"
 assert 'seat.discard();' in compat, "assento órfão deve ser removido se a montagem falhar"
 assert 'catch (ReflectiveOperationException | RuntimeException | LinkageError exception)' in compat, "falha de API parceira não pode derrubar o ciclo"
 PY
