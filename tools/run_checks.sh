@@ -230,6 +230,23 @@ assert 'CommandManager.literal("reset")' in commands_source
 assert "IntroductionCitySceneBuilder.clear(player)" in intro_service
 assert "IntroductionSceneBuilder.finish(player)" in intro_service
 
+# Regiões cinematográficas só podem ser reivindicadas quando vazias e só são
+# limpas pelo jogador que possui o marcador persistido da própria cena.
+intro_state = Path("src/main/java/io/github/lukvi/verdenworld/player/IntroductionProgressState.java").read_text(encoding="utf-8")
+city_scene = Path("src/main/java/io/github/lukvi/verdenworld/event/IntroductionCitySceneBuilder.java").read_text(encoding="utf-8")
+hall_scene = Path("src/main/java/io/github/lukvi/verdenworld/event/IntroductionSceneBuilder.java").read_text(encoding="utf-8")
+assert "city_scene_owned" in intro_state and "hall_scene_owned" in intro_state
+assert "citySceneOwners" in intro_state and "hallSceneOwners" in intro_state
+assert "ownsCityScene(playerId)" in city_scene and "setCitySceneOwned(playerId, false)" in city_scene
+assert "ownsHallScene(playerId)" in hall_scene and "setHallSceneOwned(player.getUuid(), false)" in hall_scene
+assert "isRegionEmpty(world, base)" in city_scene and "isHallRegionEmpty(world, base)" in hall_scene
+assert "world.getBlockState(pos).isAir()" in city_scene and "world.getBlockEntity(pos) != null" in city_scene
+assert "world.getBlockState(pos).isAir()" in hall_scene and "world.getBlockEntity(pos) != null" in hall_scene
+city_prepare = city_scene[city_scene.index("static void prepare"):city_scene.index("static void tick")]
+hall_prepare = hall_scene[hall_scene.index("static void prepare"):hall_scene.index("static void finish")]
+assert city_prepare.index("isRegionEmpty(world, base)") < city_prepare.index("buildStreet(world, base, stage)")
+assert hall_prepare.index("isHallRegionEmpty(world, base)") < hall_prepare.index("buildHall(world, base)")
+
 # A aba Pessoa deve refletir a ficha RPG persistida, sem deslocar os campos
 # anteriores do protocolo de snapshot do painel.
 panel_source = Path("src/main/java/io/github/lukvi/verdenworld/client/VerdenPanelScreen.java").read_text(encoding="utf-8")
