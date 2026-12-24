@@ -27,6 +27,12 @@ public record WorldEvent(String id, String title, String description, String reg
     }
     public long endDayExclusive() { return startDay + durationDays; }
     public boolean includesDay(long day) { return day >= startDay && day < endDayExclusive(); }
+
+    /** Notícias só ficam visíveis durante o evento e depois de chegarem ao destino. */
+    public boolean isNewsVisibleOn(long currentDay, long arrivalDay) {
+        return includesDay(currentDay) && arrivalDay <= currentDay;
+    }
+
     public Phase phaseOn(long day) {
         if (day < startDay) return Phase.UPCOMING;
         if (day < endDayExclusive()) return Phase.ACTIVE;
