@@ -702,6 +702,18 @@ public final class FlerinStructures {
         }
     }
 
+    /** Nivelamento localizado: remove grama/vegetação do lote e cria fundação sob o piso. */
+    private static void prepareHouseGround(VerdenTerrain t,int x0,int z0,int x1,int z1,int floor,int wallHeight,
+                                           int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
+        for(int x=Math.max(minX,x0);x<=Math.min(maxX,x1);x++) for(int z=Math.max(minZ,z0);z<=Math.min(maxZ,z1);z++) {
+            Column c=t.sample(x,z); if(c.sea||c.hasWater()) continue;
+            for(int y=c.surface+1;y<floor;y++) put(out,x,y,z,"minecraft:stone",minX,minZ,maxX,maxZ);
+            if(c.surface>=floor) for(int y=floor;y<=c.surface;y++) put(out,x,y,z,"minecraft:air",minX,minZ,maxX,maxZ);
+            if(x>x0&&x<x1&&z>z0&&z<z1)
+                for(int y=floor+1;y<floor+wallHeight;y++) put(out,x,y,z,"minecraft:air",minX,minZ,maxX,maxZ);
+        }
+    }
+
     private static void hospitalityBuildings(VerdenTerrain t, int cx, int cz, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
         // Duas construções maiores, com pátio interno e varanda para identificar hospedarias.
         for (int i = 0; i < 2; i++) {
@@ -936,6 +948,7 @@ public final class FlerinStructures {
                 : ((hash & 2) == 0 ? "minecraft:cyan_stained_glass_pane" : "minecraft:orange_stained_glass_pane"));
         int wallHeight = style == 0 ? 7 : (style == 1 ? 8 : 6);
         int x0 = cx - width / 2, x1 = x0 + width - 1, z0 = cz - depth / 2, z1 = z0 + depth - 1;
+        prepareHouseGround(t, x0, z0, x1, z1, base, wallHeight, minX, minZ, maxX, maxZ, out);
         for (int x = Math.max(minX, x0); x <= Math.min(maxX, x1); x++) {
             for (int z = Math.max(minZ, z0); z <= Math.min(maxZ, z1); z++) {
                 put(out, x, base, z, "minecraft:packed_mud", minX, minZ, maxX, maxZ);
