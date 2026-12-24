@@ -33,7 +33,7 @@ public final class VerdenIntroductionScreen extends Screen {
     private static SoundEvent activeSound;
 
     public VerdenIntroductionScreen(int stage, int choice) {
-        super(Text.literal("Verden — Uma segunda vida"));
+        super(Text.translatable("introduction.verden.title"));
         this.stage = stage;
         this.choice = choice;
         playStageSound(stage);
