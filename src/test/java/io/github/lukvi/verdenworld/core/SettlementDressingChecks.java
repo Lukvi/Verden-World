@@ -79,6 +79,30 @@ public final class SettlementDressingChecks {
         SettlementAmenityStructures.render(terrain, -280_000, -210_000, 280_000, 210_000,
                 (x,y,z,id) -> repeatAmenities.put(x+","+y+","+z,id));
         if (!amenities.equals(repeatAmenities)) throw new AssertionError("pontos de apoio não determinísticos");
+
+        // Cada adereço, inclusive blocos secundários, deve permanecer no chunk
+        // que está sendo gerado. Testa limites em torno de uma vila real do atlas.
+        Location amenityVillage = terrain.byId.get("villaes");
+        if (amenityVillage == null) throw new AssertionError("Villaes precisa existir para o teste de borda dos adereços");
+        int amenityMinX = Math.floorDiv(amenityVillage.x - 112, 16) * 16;
+        int amenityMaxX = Math.floorDiv(amenityVillage.x + 112, 16) * 16;
+        int amenityMinZ = Math.floorDiv(amenityVillage.z - 112, 16) * 16;
+        int amenityMaxZ = Math.floorDiv(amenityVillage.z + 112, 16) * 16;
+        long amenityChunkWrites = 0;
+        for (int cx = amenityMinX; cx <= amenityMaxX; cx += 16) {
+            for (int cz = amenityMinZ; cz <= amenityMaxZ; cz += 16) {
+                final int chunkX = cx, chunkZ = cz;
+                SettlementAmenityStructures.render(terrain, chunkX, chunkZ,
+                        chunkX + 15, chunkZ + 15, (x, y, z, id) -> {
+                            if (x < chunkX || x > chunkX + 15 || z < chunkZ || z > chunkZ + 15)
+                                throw new AssertionError("adereço vazou do chunk "
+                                        + chunkX + "," + chunkZ + ": " + x + "," + z + " (" + id + ")");
+                            amenityChunkWrites++;
+                        });
+            }
+        }
+        if (amenityChunkWrites == 0)
+            throw new AssertionError("teste por chunks não encontrou adereços próximos de Villaes");
         System.out.println("SettlementDressingChecks: " + whole.size()
                 + " detalhes únicos, " + plants + " elementos vegetais; determinismo e bordas OK.");
     }

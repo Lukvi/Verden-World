@@ -44,7 +44,7 @@ public final class SettlementAmenityStructures {
         boolean dry="minecraft:sand".equals(c.topBlock)||"minecraft:red_sand".equals(c.topBlock);
         switch(v) {
             case 0 -> {out.set(x,y,z,"minecraft:barrel");out.set(x,y+1,z,"minecraft:lantern");}
-            case 1 -> {String log=cold?"minecraft:spruce_log":"minecraft:oak_log";out.set(x,y,z,log);out.set(x+1,y,z,log);}
+            case 1 -> {String log=cold?"minecraft:spruce_log":"minecraft:oak_log";out.set(x,y,z,log);out.set(x,y+1,z,log);}
             case 2 -> out.set(x,y,z,"minecraft:composter");
             case 3 -> out.set(x,y,z,dry?"minecraft:dead_bush":"minecraft:hay_block");
             case 4 -> {out.set(x,y,z,cold?"minecraft:spruce_fence":"minecraft:oak_fence");out.set(x,y+1,z,"minecraft:lantern");}
