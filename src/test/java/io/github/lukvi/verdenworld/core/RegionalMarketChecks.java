@@ -6,8 +6,8 @@ import java.util.List;
 public final class RegionalMarketChecks {
     public static void main(String[] args) {
         var normal = RegionalMarket.snapshot("Flerin", 12, List.of());
-        check(normal.size() == 12, "mercado regional oferece doze mercadorias");
-        check(normal.stream().map(MarketQuote::itemId).distinct().count() == 12,
+        check(normal.size() == 13, "mercado regional oferece treze mercadorias");
+        check(normal.stream().map(MarketQuote::itemId).distinct().count() == 13,
                 "cada mercadoria tem identificador único");
         var trade = RegionalMarket.snapshot("Flerin", 12, List.of(event(WorldEvent.Category.TRADE)));
         var weather = RegionalMarket.snapshot("Flerin", 12, List.of(event(WorldEvent.Category.WEATHER)));
@@ -47,6 +47,7 @@ public final class RegionalMarketChecks {
         check(normal.stream().anyMatch(q -> q.itemId().equals("verden_world:wooden_crate")), "caixote disponível no mercado");
         check(normal.stream().anyMatch(q -> q.itemId().equals("minecraft:bone_meal")), "farinha de osso das oficinas pode ser negociada");
         check(normal.stream().anyMatch(q -> q.itemId().equals("minecraft:oak_planks")), "tábuas das oficinas podem ser negociadas");
+        check(normal.stream().anyMatch(q -> q.itemId().equals("minecraft:baked_potato")), "batata assada da oficina pode ser negociada");
         check(normal.stream().anyMatch(q -> q.itemId().equals("minecraft:torch")), "tochas disponíveis para expedições");
         var stew = normal.stream().filter(q -> q.itemId().equals("verden_world:travel_stew")).findFirst().orElseThrow();
         var travel = RegionalMarket.snapshot("Flerin", 12, List.of(event(WorldEvent.Category.TRAVEL)));
