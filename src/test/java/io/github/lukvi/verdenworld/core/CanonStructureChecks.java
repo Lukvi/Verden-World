@@ -118,11 +118,23 @@ public final class CanonStructureChecks {
 
         Map<String, Integer> rodi = new HashMap<>();
         Location canalCity = terrain.byId.get("rodi");
+        boolean[] rodiWaterFollowsMappedRiver = {true};
+        int[] rodiMappedWaterBlocks = {0};
         RodiStructures.render(terrain, canalCity.x - 190, canalCity.z - 190,
                 canalCity.x + 190, canalCity.z + 190,
-                (x, y, z, block) -> rodi.merge(block, 1, Integer::sum));
+                (x, y, z, block) -> {
+                    rodi.merge(block, 1, Integer::sum);
+                    if ("minecraft:water".equals(block)) {
+                        Column mapped = terrain.sample(x, z);
+                        rodiMappedWaterBlocks[0]++;
+                        rodiWaterFollowsMappedRiver[0] &= mapped.river && mapped.hasWater()
+                                && y > mapped.surface && y <= mapped.water;
+                    }
+                });
         check(rodi.getOrDefault("minecraft:water", 0) > 0,
                 "Rodi precisa dos canais");
+        check(rodiMappedWaterBlocks[0] > 0 && rodiWaterFollowsMappedRiver[0],
+                "A água dos canais de Rodi deve coincidir com os rios cartografados, sem cursos artificiais");
         check(rodi.getOrDefault("minecraft:stone_brick_wall", 0) > 0,
                 "Rodi precisa de pontes de pedra atravessando os canais");
         check(rodi.getOrDefault("minecraft:oak_fence", 0) > 0,
