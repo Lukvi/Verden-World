@@ -156,77 +156,22 @@ public final class VerdenWorldClient implements ClientModInitializer {
         });
         HudRenderCallback.EVENT.register((drawContext, tickCounter) -> {
             MinecraftClient client = MinecraftClient.getInstance();
-            if (client.player == null || client.options.hudHidden) return;
+            if (client.player == null || client.world == null || client.options.hudHidden
+                    || client.currentScreen != null) return;
 
-            int x = client.getWindow().getScaledWidth() / 2 - 65;
-            int y = client.getWindow().getScaledHeight() - 91;
+            // Indicador secundário e discreto: não compete com a hotbar nem com a exploração.
+            int x = 8;
+            int y = client.getWindow().getScaledHeight() - 42;
             boolean lowAura = AuraHudPolicy.isLow(currentAura, maximumAura);
-            int auraGlow = lowAura ? 0xFFE18B62 : 0xFFB77CE0;
-            int auraCore = lowAura ? 0xFFFFD2A6 : 0xFFEAD0FF;
-            int auraHighlight = lowAura ? 0xFFFFE2C5 : 0xFFE4BFFF;
-            int auraFrame = lowAura ? 0xFFC36C4F : 0xFF9B68C9;
-
-            // O tom violeta muda para âmbar quando a reserva está baixa; sem flashes
-            // ou pulsos, mantendo o alerta legível e confortável.
-            drawContext.fill(x + 2, y + 2, x + 132, y + 30, 0x88000000);
-            drawContext.fill(x, y, x + 130, y + 28, 0xE510171D);
-            drawContext.fill(x + 1, y + 1, x + 129, y + 27, 0xFF28302F);
-            drawContext.fill(x + 1, y + 1, x + 129, y + 2, auraFrame);
-            drawContext.fill(x + 1, y + 26, x + 129, y + 27,
-                    lowAura ? 0xFF704334 : 0xFF55406D);
-
-            drawAuraGlyph(drawContext, x + 8, y + 7, auraGlow, auraCore);
-            drawContext.drawTextWithShadow(client.textRenderer,
-                    Text.translatable("hud.verden_world.aura", currentAura, maximumAura),
-                    x + 27, y + 4, lowAura ? 0xFFFFD2B7 : 0xFFE9D8F7);
-
-            int filledSegments = AuraHudPolicy.filledSegments(currentAura, maximumAura, 12);
-            for (int segment = 0; segment < 12; segment++) {
-                int segmentX = x + 27 + segment * 8;
-                int color = segment < filledSegments ? auraGlow : 0xFF493D52;
-                drawContext.fill(segmentX, y + 17, segmentX + 7, y + 23, color);
-                if (segment < filledSegments)
-                    drawContext.fill(segmentX + 1, y + 17, segmentX + 6, y + 18, auraHighlight);
-            }
-
-            // Quatro espaços sincronizados com o estado persistente do servidor.
-            // Os nomes são abreviados pelo renderizador para caber sem cobrir a hotbar.
-            for (int slot = 0; slot < ABILITY_KEYS.length; slot++) {
-                int slotX = x + slot * 33;
-                drawContext.fill(slotX, y + 31, slotX + 31, y + 54, 0xE510171D);
-                drawContext.fill(slotX + 1, y + 32, slotX + 30, y + 53, 0xFF28302F);
-                drawContext.fill(slotX + 1, y + 32, slotX + 30, y + 33, 0xFF76558F);
-                // Exibe a tecla realmente configurada pelo jogador, inclusive remapeamentos.
-                String keyLabel = client.textRenderer.trimToWidth(
-                        ABILITY_KEYS[slot].getBoundKeyLocalizedText().getString(), 22);
-                drawContext.drawTextWithShadow(client.textRenderer, Text.literal(keyLabel),
-                        slotX + 3, y + 36, 0xFFEAD0FF);
-                int cooldownSeconds = io.github.lukvi.verdenworld.core.AbilityCooldownHudPolicy.secondsAt(abilityCooldownsPacked, slot);
-                if (cooldownSeconds > 0) {
-                    String cooldownLabel = cooldownSeconds + "s";
-                    int labelWidth = client.textRenderer.getWidth(cooldownLabel);
-                    drawContext.drawTextWithShadow(client.textRenderer, cooldownLabel,
-                            slotX + 28 - labelWidth, y + 36, 0xFFFFC58A);
-                }
-                String abilityData = equippedAbilityNames[slot];
-                if (abilityData == null || abilityData.isBlank()) {
-                    Text empty = Text.translatable("hud.verden_world.ability_empty");
-                    drawContext.drawText(client.textRenderer, empty, slotX + 12, y + 36, 0xFF9B9B9B, false);
-                } else {
-                    int separator = abilityData.indexOf('|');
-                    String effect = separator < 0 ? "" : abilityData.substring(0, separator);
-                    String abilityName = separator < 0 ? abilityData : abilityData.substring(separator + 1);
-                    drawAbilityGlyph(drawContext, slotX + 2, y + 43, effect);
-                    String shortName = client.textRenderer.trimToWidth(abilityName, 17);
-                    drawContext.drawText(client.textRenderer, shortName, slotX + 14, y + 44,
-                            0xFFF1E8F7, false);
-                }
-            }
-
-            if (LycanthropyClientState.isTransformed(client.player.getUuid())) {
-                drawContext.drawTextWithShadow(client.textRenderer,
-                        Text.translatable("hud.verden_world.beast_form"), x + 40, y - 12, 0xFFD77A72);
-            }
+            int accent = lowAura ? 0xFFE18B62 : 0xFFB77CE0;
+            int textColor = lowAura ? 0xFFFFD2B7 : 0xFFDCCCEB;
+            drawContext.fill(x + 1, y + 1, x + 67, y + 15, 0x66000000);
+            drawContext.fill(x, y, x + 66, y + 14, 0x8820272B);
+            drawContext.fill(x, y, x + 2, y + 14, accent);
+            drawAuraGlyph(drawContext, x + 5, y, accent, textColor);
+            drawContext.drawText(client.textRenderer,
+                    Text.literal(currentAura + "/" + maximumAura),
+                    x + 22, y + 3, textColor, false);
         });
         ClientPlayNetworking.registerGlobalReceiver(VerdenIntroductionPayload.ID, (payload, context) -> {
             if (payload.stage() >= 99) context.client().setScreen(new VerdenArrivalScreen());
