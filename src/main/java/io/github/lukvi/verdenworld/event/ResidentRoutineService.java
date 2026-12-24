@@ -30,7 +30,6 @@ import net.minecraft.block.Blocks;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.Heightmap;
 
 import java.util.List;
 import java.util.HashSet;
@@ -786,19 +785,12 @@ public final class ResidentRoutineService {
      */
     private static BlockPos findWalkablePosition(ServerWorld world, int targetX, int targetZ, int radius) {
         WalkableTargetResolver.Offset offset = WalkableTargetResolver.nearest(
-                targetX, targetZ, radius, (x, z) -> {
-                    if (!world.getChunkManager().isChunkLoaded(x >> 4, z >> 4)) return false;
-                    int y = world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z);
-                    BlockPos feet = new BlockPos(x, y, z);
-                    BlockPos head = feet.up();
-                    BlockPos floor = feet.down();
-                    return world.getBlockState(feet).isAir() && world.getBlockState(head).isAir()
-                            && world.getFluidState(feet).isEmpty() && world.getFluidState(head).isEmpty()
-                            && ResidentPopulationService.isSafeResidentGround(world, floor);
-                });
+                targetX, targetZ, radius, (x, z) ->
+                        ResidentPopulationService.findSafeStandPosition(world, x, z) != null);
         if (offset == null) return null;
-        int y = world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, offset.x(), offset.z());
-        return new BlockPos(offset.x(), y, offset.z());
+        // Recalcula a mesma posição segura a partir do piso geográfico; nunca usa
+        // a altura máxima do chunk, que pode corresponder ao telhado de uma casa.
+        return ResidentPopulationService.findSafeStandPosition(world, offset.x(), offset.z());
     }
 
     private static int[] destinationOffset(String profile, String destination) {
