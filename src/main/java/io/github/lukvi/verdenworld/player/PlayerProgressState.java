@@ -350,13 +350,14 @@ public final class PlayerProgressState extends PersistentState {
         return List.copyOf(equippedAbilities.getOrDefault(playerId, List.of()));
     }
     public boolean equipAbility(UUID playerId, int slot, String abilityId, int slotCount) {
-        if (slot < 0 || slot >= slotCount || !knowsAbility(playerId, abilityId)) return false;
-        List<String> slots = new ArrayList<>(equippedAbilities.getOrDefault(playerId, List.of()));
-        while (slots.size() < slotCount) slots.add("");
-        if (slots.size() > slotCount) slots = new ArrayList<>(slots.subList(0, slotCount));
-        slots.set(slot, abilityId == null ? "" : abilityId);
-        equippedAbilities.put(playerId, slots);
-        markDirty();
+        if (!knowsAbility(playerId, abilityId)) return false;
+        AbilityLoadoutPolicy.Result result = AbilityLoadoutPolicy.equip(
+                equippedAbilities.getOrDefault(playerId, List.of()), abilityId, slot, slotCount);
+        if (!result.valid()) return false;
+        if (!result.slots().equals(equippedAbilities.getOrDefault(playerId, List.of()))) {
+            equippedAbilities.put(playerId, new ArrayList<>(result.slots()));
+            markDirty();
+        }
         return true;
     }
     public long remainingAbilityCooldownTicks(UUID playerId, String abilityId, long worldTick) {
