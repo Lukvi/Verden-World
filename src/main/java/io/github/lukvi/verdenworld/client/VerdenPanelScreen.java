@@ -392,7 +392,7 @@ public final class VerdenPanelScreen extends Screen {
             int fill = (int) Math.round(146 * progress.progressToNextLevel());
             context.fill(x, barY, x + fill, barY + 4, 0xFFC69A55);
         }
-        String workshops = "Ofícios de Flerin: Amália · pão | Tomás · colheita | Ivo · madeira e caixotes.";
+        String workshops = "Ofícios de Flerin: Amália · pão | Tomás · colheita | Ivo · tábuas, mesas, banquetas e caixotes.";
         context.drawTextWithShadow(textRenderer,
                 Text.literal(textRenderer.trimToWidth(workshops, PANEL_W - 44)),
                 left + 22, top + 218, 0xFFBFB39C);
