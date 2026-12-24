@@ -56,6 +56,8 @@ public final class PlayerProgressState extends PersistentState {
     private final Map<UUID, List<String>> equippedAbilities = new HashMap<>();
     private final Map<UUID, Map<String, Long>> abilityCooldowns = new HashMap<>();
     private final Map<UUID, io.github.lukvi.verdenworld.core.CombatShieldPolicy.Shield> combatShields = new HashMap<>();
+    private final Map<UUID, Map<String, io.github.lukvi.verdenworld.core.DailyAbilityUsePolicy.Usage>> dailyAbilityUses = new HashMap<>();
+    private final Map<UUID, Long> abilityInvulnerabilityUntil = new HashMap<>();
     private final List<WorldEvent> worldEvents = new ArrayList<>();
     private final List<WorldNewsDelivery> worldNews = new ArrayList<>();
     private final Map<String, Integer> marketStocks = new HashMap<>();
@@ -428,6 +430,36 @@ public final class PlayerProgressState extends PersistentState {
         return result.blocked();
     }
 
+    public boolean canUseDailyAbility(UUID playerId, String abilityId, long day, int dailyLimit) {
+        var usage = dailyAbilityUses.getOrDefault(playerId, Map.of()).get(abilityId);
+        return io.github.lukvi.verdenworld.core.DailyAbilityUsePolicy.canUse(usage, day, dailyLimit);
+    }
+
+    public boolean recordDailyAbilityUse(UUID playerId, String abilityId, long day, int dailyLimit) {
+        Map<String, io.github.lukvi.verdenworld.core.DailyAbilityUsePolicy.Usage> uses =
+                dailyAbilityUses.computeIfAbsent(playerId, ignored -> new HashMap<>());
+        var result = io.github.lukvi.verdenworld.core.DailyAbilityUsePolicy.consume(uses.get(abilityId), day, dailyLimit);
+        if (!result.allowed()) return false;
+        uses.put(abilityId, result.next());
+        markDirty();
+        return true;
+    }
+
+    public void applyAbilityInvulnerability(UUID playerId, long expiresAtTick) {
+        if (expiresAtTick < 1L) throw new IllegalArgumentException("Expiração inválida");
+        abilityInvulnerabilityUntil.put(playerId, expiresAtTick);
+        markDirty();
+    }
+
+    public boolean isAbilityInvulnerable(UUID playerId, long worldTick) {
+        Long until = abilityInvulnerabilityUntil.get(playerId);
+        if (until == null) return false;
+        if (worldTick < until) return true;
+        abilityInvulnerabilityUntil.remove(playerId);
+        markDirty();
+        return false;
+    }
+
     public long remainingAbilityCooldownTicks(UUID playerId, String abilityId, long worldTick) {
         long until = abilityCooldowns.getOrDefault(playerId, Map.of()).getOrDefault(abilityId, 0L);
         return Math.max(0L, until - worldTick);
@@ -787,6 +819,31 @@ public final class PlayerProgressState extends PersistentState {
             } catch (IllegalArgumentException ignored) { }
         }
 
+        NbtCompound savedDailyUses = nbt.getCompound("ability_daily_uses");
+        for (String playerKey : savedDailyUses.getKeys()) {
+            try {
+                UUID playerId = UUID.fromString(playerKey);
+                NbtCompound abilities = savedDailyUses.getCompound(playerKey);
+                Map<String, io.github.lukvi.verdenworld.core.DailyAbilityUsePolicy.Usage> uses = new HashMap<>();
+                for (String abilityId : abilities.getKeys()) {
+                    NbtCompound saved = abilities.getCompound(abilityId);
+                    try {
+                        uses.put(abilityId, new io.github.lukvi.verdenworld.core.DailyAbilityUsePolicy.Usage(
+                                saved.getLong("day"), saved.getInt("count")));
+                    } catch (IllegalArgumentException ignored) { }
+                }
+                if (!uses.isEmpty()) state.dailyAbilityUses.put(playerId, uses);
+            } catch (IllegalArgumentException ignored) { }
+        }
+        NbtCompound savedInvulnerability = nbt.getCompound("ability_invulnerability");
+        for (String playerKey : savedInvulnerability.getKeys()) {
+            try {
+                UUID playerId = UUID.fromString(playerKey);
+                long until = savedInvulnerability.getLong(playerKey);
+                if (until > 0L) state.abilityInvulnerabilityUntil.put(playerId, until);
+            } catch (IllegalArgumentException ignored) { }
+        }
+
         NbtCompound savedRequests = nbt.getCompound("completed_requests");
         for (String playerKey : savedRequests.getKeys()) {
             try {
@@ -985,6 +1042,22 @@ public final class PlayerProgressState extends PersistentState {
             savedShields.put(playerId.toString(), data);
         });
         nbt.put("combat_shields", savedShields);
+
+        NbtCompound savedDailyUses = new NbtCompound();
+        dailyAbilityUses.forEach((playerId, abilities) -> {
+            NbtCompound saved = new NbtCompound();
+            abilities.forEach((abilityId, usage) -> {
+                NbtCompound entry = new NbtCompound();
+                entry.putLong("day", usage.day());
+                entry.putInt("count", usage.count());
+                saved.put(abilityId, entry);
+            });
+            savedDailyUses.put(playerId.toString(), saved);
+        });
+        nbt.put("ability_daily_uses", savedDailyUses);
+        NbtCompound savedInvulnerability = new NbtCompound();
+        abilityInvulnerabilityUntil.forEach((playerId, until) -> savedInvulnerability.putLong(playerId.toString(), until));
+        nbt.put("ability_invulnerability", savedInvulnerability);
 
         NbtCompound savedRequests = new NbtCompound();
         completedRequests.forEach((playerId, completed) -> {
