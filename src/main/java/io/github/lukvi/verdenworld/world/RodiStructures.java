@@ -111,6 +111,8 @@ public final class RodiStructures {
         // Rede decorativa entre duas janelas, representada por malha leve.
         for(int dx=-1;dx<=1;dx++)
             put(out,cx+dx,base+5,cz+7,"minecraft:cobweb",minX,minZ,maxX,maxZ);
+    
+        SettlementInteriorStructures.furnishHome(t,cx,cz,15,13,cx^cz,minX,minZ,maxX,maxZ,out);
     }
     private static void bridges(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
         // Travessias realmente perpendiculares aos canais: três sobre cada
