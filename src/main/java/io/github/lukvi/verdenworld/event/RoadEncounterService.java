@@ -2,6 +2,7 @@ package io.github.lukvi.verdenworld.event;
 
 import io.github.lukvi.verdenworld.VerdenWorldMod;
 import io.github.lukvi.verdenworld.core.Location;
+import io.github.lukvi.verdenworld.core.RoadEncounterPolicy;
 import io.github.lukvi.verdenworld.core.VerdenTerrain;
 import io.github.lukvi.verdenworld.core.VerdenCalendar;
 import io.github.lukvi.verdenworld.core.WorldEvent;
@@ -47,10 +48,14 @@ public final class RoadEncounterService {
 
         VerdenTerrain terrain = VerdenWorldMod.terrain();
         for (ServerPlayerEntity player : world.getPlayers()) {
-            int chanceDenominator = hasActiveTravelEvent(world, terrain, player) ? 2 : 4;
+            // Espectadores não devem materializar entidades; tempestades fortes
+            // também suspendem novos encontros até o tempo melhorar.
+            if (!RoadEncounterPolicy.shouldRoll(player.isSpectator(), world.isThundering())) continue;
+            int chanceDenominator = RoadEncounterPolicy.chanceDenominator(
+                    hasActiveTravelEvent(world, terrain, player));
             if (world.random.nextInt(chanceDenominator) != 0) continue;
-            if (hasNearbyTraveler(world, player)) continue;
-            if (nearSettlement(terrain, player)) continue;
+            if (!RoadEncounterPolicy.shouldSpawn(
+                    hasNearbyTraveler(world, player), nearSettlement(terrain, player))) continue;
             spawnTraveler(world, terrain, player);
         }
     }
