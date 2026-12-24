@@ -1969,6 +1969,26 @@ assert structures.count('"verden_world:tavern_stool"') == 2, "duas banquetas pr�
 print("TavernStool: cinco partes cúbicas, textura procedural, colisão, receita, loot e posicionamento OK.")
 PY
 
+# Banquetas próprias precisam permitir sentar, bloquear assento ocupado e liberar a entidade ao levantar.
+echo "[checks] banqueta: interação de sentar e ciclo de vida do assento"
+python3 - <<'PY'
+from pathlib import Path
+block = Path("src/main/java/io/github/lukvi/verdenworld/block/TavernStoolBlock.java").read_text(encoding="utf-8")
+entity = Path("src/main/java/io/github/lukvi/verdenworld/entity/TavernSeatEntity.java").read_text(encoding="utf-8")
+registry = Path("src/main/java/io/github/lukvi/verdenworld/VerdenWorldMod.java").read_text(encoding="utf-8")
+client = Path("src/main/java/io/github/lukvi/verdenworld/client/VerdenWorldClient.java").read_text(encoding="utf-8")
+renderer = Path("src/main/java/io/github/lukvi/verdenworld/client/TavernSeatRenderer.java").read_text(encoding="utf-8")
+assert "ActionResult onUse(" in block and "player.startRiding(seat, true)" in block
+assert "entity instanceof TavernSeatEntity && entity.hasPassengers()" in block
+assert "VerdenWorldMod.TAVERN_SEAT.create(serverWorld)" in block
+assert "getPassengerList().isEmpty()" in entity and "discard();" in entity
+assert "getBlockState(getBlockPos())" in entity and "TAVERN_STOOL" in entity
+assert "Registry.register(Registries.ENTITY_TYPE, id(\"tavern_seat\"), TAVERN_SEAT)" in registry
+assert "EntityRendererRegistry.register(VerdenWorldMod.TAVERN_SEAT, TavernSeatRenderer::new)" in client
+assert "extends EntityRenderer<TavernSeatEntity>" in renderer
+print("TavernStoolSeatChecks: interação, exclusão de ocupação dupla, montagem e limpeza do assento OK.")
+PY
+
 # O CI deve propagar falhas de compilação mesmo quando o log passa por tee.
 echo "[checks] build: pipeline propaga falhas do Gradle"
 python3 - <<'PY'
