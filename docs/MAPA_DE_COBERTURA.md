@@ -381,3 +381,7 @@ A transparência da folhagem também está registrada na camada `cutout` do clie
 ### Descanso sem disputa de espaço
 
 As rotinas noturnas e de descanso continuam procurando camas reais nas residências atribuídas. A escolha da aproximação agora exclui blocos já ocupados por outro morador, e a cache revalida essa condição antes de reutilizar o destino. A consulta é limitada ao bloco candidato e só ocorre em chunk carregado; nenhum residente é teleportado nem qualquer construção é alterada. A exclusividade do ponto de espera é uma adaptação técnica de gameplay, não uma regra canônica.
+
+### Integração da cozinha com a consignação regional
+
+O ensopado de viagem preparado/obtido pelo jogador agora pode ser depositado em um contêiner identificado como consignação próximo a uma banca. A coleta transfere somente unidades efetivamente removidas para o estoque regional, respeitando cota, capacidade e persistência já existentes. O produto já possui cotação e negociação no mercado; esta alteração conecta também a entrega física. Trata-se de uma adaptação de gameplay, não de uma afirmação sobre costumes ou preços canônicos.
