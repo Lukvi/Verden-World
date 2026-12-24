@@ -48,6 +48,6 @@ public final class MarketVendorCatalogChecks {
         if (villaesStalls != 3 || stalls.stream().filter(stall -> "villaes".equals(stall.locationId()))
                 .anyMatch(stall -> Math.abs(stall.xOffset()) > 8 || Math.abs(stall.zOffset()) > 8))
             throw new AssertionError("Villaes precisa de três bancas dentro da praça central");
-        System.out.println("MarketVendorCatalogChecks: nove bancas, relógio, tags e coordenadas únicas OK.");
+        System.out.println("MarketVendorCatalogChecks: doze bancas em quatro localidades, relógio, tags e coordenadas únicas OK.");
     }
 }
