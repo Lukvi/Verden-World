@@ -25,8 +25,12 @@ public final class WorldEventChecks {
                 "notícia remota aparece quando chega durante o evento");
         check(feira.phaseOn(12) == WorldEvent.Phase.ACTIVE, "último dia ativo");
         check(feira.phaseOn(13) == WorldEvent.Phase.FINISHED, "fim exclusivo");
-        check(!feira.isNewsVisibleOn(13, 10),
-                "notícia deixa de ser atual após o encerramento do evento");
+        check(feira.isNewsVisibleOn(13, 10),
+                "notícia local continua no histórico após o encerramento");
+        check(feira.isNewsVisibleOn(20, 11),
+                "notícia remota continua disponível após chegar e o evento terminar");
+        check(!feira.isNewsVisibleOn(10, 11),
+                "notícia remota continua oculta antes da chegada");
         WorldEventCalendar empty = WorldEventCalendar.empty();
         WorldEventCalendar calendar = empty.adding(feira)
                 .adding(event("caravana_teste", "jord", 8, 2))
