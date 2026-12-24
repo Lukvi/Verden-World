@@ -45,8 +45,8 @@ public final class MarketVendorService {
                     serverPlayer.sendMessage(Text.translatable("message.verden_world.market_closed"), true);
                     return ActionResult.SUCCESS;
                 }
-                serverPlayer.sendMessage(Text.literal(
-                        ResidentProfile.MARKET_VENDOR.firstGreeting()), false);
+                serverPlayer.sendMessage(Text.translatable(
+                        "dialogue.verden_world.market_vendor.greeting"), false);
                 VerdenCommands.sendPanel(serverPlayer, 2);
             }
             return ActionResult.SUCCESS;
