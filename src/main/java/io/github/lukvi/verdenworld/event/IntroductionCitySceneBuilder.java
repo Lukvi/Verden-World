@@ -223,6 +223,11 @@ final class IntroductionCitySceneBuilder {
         // apenas a faixa possível do veículo e a figura usada nos dois quadros.
         for (int carZ = -12; carZ <= 18; carZ++) clearCar(w, b, carZ);
         for (int carZ = -12; carZ <= 20; carZ++) clearCarAt(w, b, 5, carZ);
+        // O quadro do acidente não mantém os pedestres provisórios congelados da rua inicial.
+        for (int z = -6; z <= 6; z++) {
+            clearPedestrian(w, b, -10, z);
+            clearPedestrian(w, b, 10, z);
+        }
         for (int x = -7; x <= -3; x++) for (int y = 1; y <= 3; y++)
             for (int z = 1; z <= 5; z++) {
                 BlockPos pos = b.add(x, y, z);
