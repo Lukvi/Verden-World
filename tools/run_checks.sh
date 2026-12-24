@@ -1650,7 +1650,11 @@ assert "TRAVEL_STEW_PRICE = 4" in policy
 assert "countMonters(player)" in service and "removeMonters(player, TavernServicePolicy.TRAVEL_STEW_PRICE)" in service
 assert "shouldHandleOrder(resident.getProfileId(), player.isSneaking())" in service
 assert service.index("shouldHandleOrder(resident.getProfileId(), player.isSneaking())") < service.index("countMonters(player)"), "conversa normal não deve varrer inventário"
-assert "O ensopado de viagem custa " in service
+assert 'Text.translatable("message.verden_world.tavern.meal_unaffordable"' in service
+language = Path("src/main/resources/assets/verden_world/lang/pt_br.json").read_text(encoding="utf-8")
+assert '"message.verden_world.tavern.meal_unaffordable":' in language
+assert '"message.verden_world.tavern.meal_unaffordable": "Você precisa de %s mønters' in language
+assert "TavernServicePolicy.TRAVEL_STEW_PRICE" in service
 assert "offerOrDrop(new ItemStack(VerdenWorldMod.TRAVEL_STEW))" in service
 assert "resident.swingHand(Hand.MAIN_HAND)" in service
 assert "SoundEvents.ENTITY_VILLAGER_YES" in service
