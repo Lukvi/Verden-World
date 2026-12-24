@@ -17,6 +17,10 @@ public final class SettlementRoadStructures {
         Column column = new Column();
         for (Location location : terrain.locations) {
             if (!location.isSettlement() || location.pending) continue;
+            // Capitais e Montainezz possuem malhas viárias próprias nos seus
+            // renderizadores. A grade genérica atravessava lotes e calçadas;
+            // essas cidades usam somente suas ruas desenhadas por bairro.
+            if (location.isCapital() || "cidade-montanha".equals(location.kind)) continue;
             int radius = localRadius(location);
             if (location.x + radius < minX || location.x - radius > maxX
                     || location.z + radius < minZ || location.z - radius > maxZ) continue;
