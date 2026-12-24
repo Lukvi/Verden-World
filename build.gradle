@@ -30,7 +30,14 @@ dependencies {
 
 processResources {
     inputs.property 'version', project.version
+    def arcaneSparkSource = file("tools/assets/arcane_spark.png.b64")
+    inputs.file(arcaneSparkSource)
     filesMatching('fabric.mod.json') { expand 'version': project.version }
+    doLast {
+        def particleTexture = new File(destinationDir, "assets/verden_world/textures/particle/arcane_spark.png")
+        particleTexture.parentFile.mkdirs()
+        particleTexture.bytes = java.util.Base64.getDecoder().decode(arcaneSparkSource.text.trim())
+    }
 }
 
 // Os testes do projeto são executáveis Java próprios e rodam em tools/run_checks.sh.
