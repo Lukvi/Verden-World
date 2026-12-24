@@ -13,6 +13,7 @@ import io.github.lukvi.verdenworld.core.ResidentHomePolicy;
 import io.github.lukvi.verdenworld.core.ResidentEventRoutinePolicy;
 import io.github.lukvi.verdenworld.player.PlayerProgressState;
 import io.github.lukvi.verdenworld.entity.VerdenResidentEntity;
+import io.github.lukvi.verdenworld.entity.TavernSeatEntity;
 import io.github.lukvi.verdenworld.VerdenWorldMod;
 import io.github.lukvi.verdenworld.event.ResidentWorkshopService;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -280,6 +281,13 @@ public final class ResidentRoutineService {
                         communityEvent, scheduleOffset);
                 DailyRoutine.Activity activity = plan.activity();
 
+                // O assento é temporário: ao mudar para trabalho, viagem ou descanso,
+                // o morador retoma a navegação normal em vez de permanecer montado.
+                if (activity != DailyRoutine.Activity.SOCIAL
+                        && resident.getVehicle() instanceof TavernSeatEntity) {
+                    resident.stopRiding();
+                }
+
                 if (plan.remainInPlace()) {
                     // Figurantes genéricos também procuram uma cama real quando
                     // descansam. Sem cama próxima, preservam o comportamento
@@ -316,7 +324,10 @@ public final class ResidentRoutineService {
                 // a cada ciclo de 100 ticks repetia dezenas de leituras por residente.
                 // Cache individual curto mantém os destinos responsivos a alterações do jogador.
                 String approachKey = activity.name() + ":" + desiredX + ":" + desiredZ;
-                BlockPos safeTarget = cachedApproach(AMBIENT_APPROACH_CACHE, resident, world,
+                ParkBenchTarget parkBench = activity == DailyRoutine.Activity.SOCIAL
+                        ? findParkBenchTarget(world, resident, location) : null;
+                BlockPos safeTarget = parkBench != null ? parkBench.approach()
+                        : cachedApproach(AMBIENT_APPROACH_CACHE, resident, world,
                         approachKey, AMBIENT_CACHE_TTL,
                         approach -> world.getChunkManager().isChunkLoaded(
                                 approach.getX() >> 4, approach.getZ() >> 4),
@@ -329,6 +340,9 @@ public final class ResidentRoutineService {
                 boolean changed = resident.updateRoutineDestination(destination);
                 if (resident.squaredDistanceTo(targetX + 0.5, y, targetZ + 0.5) <= 4.0) {
                     resident.getNavigation().stop();
+                    if (parkBench != null && !(resident.getVehicle() instanceof TavernSeatEntity)) {
+                        trySeatResidentAtBench(world, resident, parkBench.bench());
+                    }
                     resident.performRoutineActivity(activity);
                 } else if (changed || resident.getNavigation().isIdle()) {
                     resident.getNavigation().startMovingTo(targetX + 0.5, y, targetZ + 0.5,
@@ -336,6 +350,63 @@ public final class ResidentRoutineService {
                 }
             }
         }
+    }
+
+    /** Alvos de bancos gerados deterministicamente nos pequenos parques públicos. */
+    private record ParkBenchTarget(BlockPos bench, BlockPos approach) { }
+
+    /**
+     * Os bancos são colocados em coordenadas fixas por SettlementPocketParks.
+     * Consultamos somente esses seis pontos e apenas em chunks já carregados.
+     */
+    private static ParkBenchTarget findParkBenchTarget(ServerWorld world,
+                                                         VerdenResidentEntity resident,
+                                                         Location location) {
+        int[][] offsets = location.isCapital()
+                ? new int[][]{{-60, -40}, {-56, -40}, {60, 40}, {64, 40}, {6, -102}, {10, -102}}
+                : new int[][]{{-60, -40}, {-56, -40}, {60, 40}, {64, 40}};
+        int[][] directions = {{0, -1}, {0, 1}};
+        ParkBenchTarget best = null;
+        double bestDistance = Double.MAX_VALUE;
+        for (int[] offset : offsets) {
+            int x = location.x + offset[0];
+            int z = location.z + offset[1];
+            if (!world.getChunkManager().isChunkLoaded(x >> 4, z >> 4)) continue;
+            int benchY = world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z) - 1;
+            BlockPos bench = new BlockPos(x, benchY, z);
+            if (!world.getBlockState(bench).isOf(VerdenWorldMod.VERDEN_BENCH)) continue;
+            for (int[] direction : directions) {
+                BlockPos approach = findWalkablePositionAtY(world,
+                        x + direction[0], benchY, z + direction[1]);
+                if (approach == null) continue;
+                double distance = resident.squaredDistanceTo(
+                        approach.getX() + 0.5D, approach.getY(), approach.getZ() + 0.5D);
+                if (distance < bestDistance) {
+                    bestDistance = distance;
+                    best = new ParkBenchTarget(bench.toImmutable(), approach.toImmutable());
+                }
+            }
+        }
+        return best;
+    }
+
+    /** Ocupa o banco apenas quando não existe jogador ou morador usando-o. */
+    private static void trySeatResidentAtBench(ServerWorld world, VerdenResidentEntity resident,
+                                                BlockPos bench) {
+        if (resident.getVehicle() != null
+                || !world.getBlockState(bench).isOf(VerdenWorldMod.VERDEN_BENCH)) return;
+        Box seatArea = new Box(bench.getX() + 0.2D, bench.getY() + 0.45D, bench.getZ() + 0.2D,
+                bench.getX() + 0.8D, bench.getY() + 0.9D, bench.getZ() + 0.8D);
+        boolean occupied = !world.getOtherEntities(null, seatArea,
+                entity -> entity instanceof TavernSeatEntity && entity.hasPassengers()).isEmpty();
+        if (occupied) return;
+
+        TavernSeatEntity seat = VerdenWorldMod.TAVERN_SEAT.create(world);
+        if (seat == null) return;
+        seat.refreshPositionAndAngles(bench.getX() + 0.5D, bench.getY() + 0.625D,
+                bench.getZ() + 0.5D, resident.getYaw(), 0.0F);
+        if (!world.spawnEntity(seat)) return;
+        if (!resident.startRiding(seat, true)) seat.discard();
     }
 
     private static boolean usesAmbientRoutine(VerdenResidentEntity resident) {

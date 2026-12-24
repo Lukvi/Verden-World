@@ -2454,3 +2454,21 @@ assert "TavernSeatEntity" in bench and "getOtherEntities" in bench
 assert "player.startRiding(seat, true)" in stool, "não remover assento funcional da banqueta"
 print("PublicBenchSeatChecks: banco público e banqueta usam assentos interativos.")
 PY
+
+# Rotinas sociais usam os bancos próprios dos parques quando estão livres.
+echo "[checks] NPCs: integração de convívio com bancos públicos"
+python3 - <<'PY'
+from pathlib import Path
+service = Path("src/main/java/io/github/lukvi/verdenworld/event/ResidentRoutineService.java").read_text(encoding="utf-8")
+parks = Path("src/main/java/io/github/lukvi/verdenworld/core/SettlementPocketParks.java").read_text(encoding="utf-8")
+assert "findParkBenchTarget(world, resident, location)" in service
+assert "trySeatResidentAtBench(world, resident, parkBench.bench())" in service
+assert "resident.startRiding(seat, true)" in service
+assert "resident.stopRiding()" in service
+assert "entity instanceof TavernSeatEntity && entity.hasPassengers()" in service
+assert "location.x - 58, location.z - 42" in parks
+assert "location.x + 62, location.z + 38" in parks
+assert "location.x + 8, location.z - 104" in parks
+assert "findWalkablePositionAtY(world" in service
+print("ResidentPublicBenchChecks: assentos, ocupação, saída e coordenadas dos parques OK.")
+PY
