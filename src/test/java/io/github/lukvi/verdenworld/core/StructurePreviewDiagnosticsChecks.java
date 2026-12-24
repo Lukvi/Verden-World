@@ -19,6 +19,16 @@ public final class StructurePreviewDiagnosticsChecks {
         String index = Files.readString(output.resolve("plantas-cidades.md"));
         if (!index.contains("Flerin") || !index.contains("Veroogh") || !index.contains("Jord") || !index.contains("Villaes"))
             throw new AssertionError("índice das plantas incompleto");
+        if (!index.contains("Possíveis sobreposições entre piso de edifício e via"))
+            throw new AssertionError("diagnóstico de colisão entre ruas e edifícios ausente");
+        for (String id : new String[]{"flerin", "veroogh", "jord", "nagdaar", "montainezz", "geerd", "hyjnottir", "hejury", "okse", "verfaeg", "rodi", "hjam", "porto_jord", "villaes"}) {
+            int start = index.indexOf("## " + switch (id) {
+                case "porto_jord" -> "Porto de Jord";
+                default -> Character.toUpperCase(id.charAt(0)) + id.substring(1);
+            });
+            if (start < 0 || index.indexOf("Possíveis sobreposições entre piso de edifício e via:", start) < 0)
+                throw new AssertionError("métrica de conflito ausente para " + id);
+        }
         System.out.println("StructurePreviewDiagnosticsChecks: quatorze plantas urbanas geradas.");
     }
 }
