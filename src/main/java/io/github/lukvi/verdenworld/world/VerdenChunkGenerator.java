@@ -124,6 +124,27 @@ public class VerdenChunkGenerator extends ChunkGenerator {
                 chunk.setBlockState(pos, state(id), false);
             }
         });
+        // Estradas principais curvadas: conectam capitais, cidades e a Interseção dos Rios.
+        // São geradas antes das construções para que os edifícios mantenham prioridade.
+        RoadNetworkStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(),
+                (x, y, z, id) -> { pos.set(x, y, z); chunk.setBlockState(pos, state(id), false); });
+        // Pequenas propriedades rurais e áreas de cultivo nas clareiras adequadas junto às rotas.
+        RuralRoadsideStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
+            pos.set(x, y, z);
+            if (id.startsWith("minecraft:farmland")) chunk.setBlockState(pos, state(id), false);
+            else if (chunk.getBlockState(pos).isAir()) chunk.setBlockState(pos, state(id), false);
+        });
+        // Muzaloth e o cemitério próximo ao Templo Casthiel recebem marcos arquitetônicos próprios.
+        NorthernLandmarksStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
+            pos.set(x, y, z);
+            if ("minecraft:air".equals(id) || chunk.getBlockState(pos).isAir())
+                chunk.setBlockState(pos, state(id), false);
+        });
+        // A Interseção dos Rios ganha travessia, margens de comércio e ponto de pesca.
+        IntersectionStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
+            pos.set(x, y, z);
+            if (chunk.getBlockState(pos).isAir()) chunk.setBlockState(pos, state(id), false);
+        });
         // Arquitetura canônica de Flerin: renderizada por chunk, com coordenadas determinísticas.
         FlerinStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
             pos.set(x, y, z);
