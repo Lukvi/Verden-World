@@ -39,6 +39,33 @@ public final class RoadNetworkStructures {
     }
 
     public static int routeCount() { return ROUTES.length; }
+    /** Mede endpoints e travessias aquáticas das rotas curvas, sem alterar o traçado. */
+    public record RouteStats(int defined, int missingEndpoints, int crossingSea, int crossingLake) { }
+
+    public static RouteStats routeStats(VerdenTerrain terrain) {
+        int missing = 0, seaRoutes = 0, lakeRoutes = 0;
+        for (Route route : ROUTES) {
+            Point a = location(terrain, route.from), b = location(terrain, route.to);
+            if (a == null || b == null) { missing++; continue; }
+            double dx = b.x - a.x, dz = b.z - a.z, length = Math.hypot(dx, dz);
+            if (length < 1) continue;
+            double bend = length * route.curve;
+            Point control = new Point((a.x + b.x) * 0.5 - dz / length * bend,
+                    (a.z + b.z) * 0.5 + dx / length * bend);
+            boolean sea = false, lake = false;
+            int steps = Math.max(1, (int)Math.ceil(length));
+            for (int i = 0; i <= steps; i++) {
+                double q = i / (double) steps;
+                Point point = bezier(a, control, b, q);
+                Column column = terrain.sample((int)Math.round(point.x), (int)Math.round(point.z));
+                sea |= column.sea;
+                lake |= column.lake;
+            }
+            if (sea) seaRoutes++;
+            if (lake) lakeRoutes++;
+        }
+        return new RouteStats(ROUTES.length, missing, seaRoutes, lakeRoutes);
+    }
 
     public static void render(VerdenTerrain t, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
         for (Route route : ROUTES) {
