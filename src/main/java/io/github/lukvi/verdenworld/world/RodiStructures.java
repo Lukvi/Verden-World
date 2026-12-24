@@ -25,25 +25,61 @@ public final class RodiStructures {
         moorings(t, loc.x, loc.z, minX, minZ, maxX, maxZ, out);
     }
 
-    private static void canals(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
-        // Rodi não cria cursos d'água artificiais em linhas retas. A água e o leito
-        // vêm exclusivamente da hidrografia do mapa; aqui só marcamos margens existentes.
-        int x0=Math.max(minX,cx-HALF), x1=Math.min(maxX,cx+HALF);
-        int z0=Math.max(minZ,cz-HALF), z1=Math.min(maxZ,cz+HALF);
-        for(int x=x0;x<=x1;x++) for(int z=z0;z<=z1;z++) {
-            Column c=t.sample(x,z);
-            if(!c.river || !c.hasWater()) continue;
-            // Reemite a água exatamente no leito já definido por rivers.txt e
-            // VerdenTerrain. Isso mantém a estrutura autocontida nos previews e
-            // nos testes sem desenhar canais novos nem deslocar a hidrografia.
-            for(int y=c.surface+1;y<=c.water;y++)
-                put(out,x,y,z,"minecraft:water",minX,minZ,maxX,maxZ);
-            boolean edge=false;
-            for(int[] d:new int[][]{{1,0},{-1,0},{0,1},{0,-1}}) {
-                Column n=t.sample(x+d[0],z+d[1]);
-                if(!n.river || !n.hasWater()) { edge=true; break; }
+    private static int canalWaterY(VerdenTerrain t,int cx,int cz) {
+        // A água fica um bloco abaixo do ponto mais baixo das margens do
+        // assentamento. Assim o canal é escavado na cidade, sem parecer um rio
+        // natural que simplesmente nasce no meio do terreno.
+        int lowestBank = Integer.MAX_VALUE;
+        for (int offset=-150; offset<=150; offset+=6) {
+            for (int side : new int[]{-3,3}) {
+                lowestBank = Math.min(lowestBank,t.sample(cx-58+side,cz+offset).surface);
+                lowestBank = Math.min(lowestBank,t.sample(cx+58+side,cz+offset).surface);
+                lowestBank = Math.min(lowestBank,t.sample(cx+offset,cz-58+side).surface);
+                lowestBank = Math.min(lowestBank,t.sample(cx+offset,cz+58+side).surface);
             }
-            if(edge) put(out,x,c.surface+1,z,"minecraft:mossy_stone_bricks",minX,minZ,maxX,maxZ);
+        }
+        return lowestBank-1;
+    }
+
+    private static void canals(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
+        // Rede urbana de canais construída dentro de Rodi: dois eixos em cada
+        // direção, interligados nos cruzamentos e fechados por comportas nas
+        // extremidades. É infraestrutura da cidade, não um rio natural novo.
+        int waterY=canalWaterY(t,cx,cz), bedY=waterY-3;
+        for(int offset=-150;offset<=150;offset++) {
+            for(int axis=-1;axis<=1;axis+=2) {
+                carveCanalColumn(t,cx+axis*58,cz+offset,true,waterY,bedY,minX,minZ,maxX,maxZ,out);
+                carveCanalColumn(t,cx+offset,cz+axis*58,false,waterY,bedY,minX,minZ,maxX,maxZ,out);
+            }
+        }
+        // Comportas de pedra marcam o término de cada braço; a malha permanece
+        // conectada entre si, sem pontas de água expostas no terreno.
+        for(int axis=-1;axis<=1;axis+=2) {
+            for(int side=-2;side<=2;side++) {
+                put(out,cx+axis*58+side,waterY+1,cz-150,"minecraft:stone_bricks",minX,minZ,maxX,maxZ);
+                put(out,cx+axis*58+side,waterY+1,cz+150,"minecraft:stone_bricks",minX,minZ,maxX,maxZ);
+                put(out,cx-150,waterY+1,cz+axis*58+side,"minecraft:stone_bricks",minX,minZ,maxX,maxZ);
+                put(out,cx+150,waterY+1,cz+axis*58+side,"minecraft:stone_bricks",minX,minZ,maxX,maxZ);
+            }
+        }
+    }
+
+    private static void carveCanalColumn(VerdenTerrain t,int x,int z,boolean vertical,int waterY,int bedY,
+                                         int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
+        if(x<minX||x>maxX||z<minZ||z>maxZ) return;
+        Column channel=t.sample(x,z);
+        for(int y=bedY;y<=waterY;y++)
+            put(out,x,y,z,y==bedY?"minecraft:stone_bricks":"minecraft:water",minX,minZ,maxX,maxZ);
+        for(int y=waterY+1;y<=Math.max(waterY+2,channel.surface+1);y++)
+            put(out,x,y,z,"minecraft:air",minX,minZ,maxX,maxZ);
+
+        for(int side : new int[]{-3,3}) {
+            int bx=vertical?x+side:x, bz=vertical?z:z+side;
+            if(bx<minX||bx>maxX||bz<minZ||bz>maxZ) continue;
+            Column bank=t.sample(bx,bz);
+            for(int y=waterY+1;y<=Math.max(waterY+1,bank.surface+1);y++)
+                put(out,bx,y,bz,"minecraft:stone_bricks",minX,minZ,maxX,maxZ);
+            put(out,bx,bank.surface+1,bz,"minecraft:stone_brick_slab[type=top]",minX,minZ,maxX,maxZ);
         }
     }
     private static void streets(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
@@ -118,60 +154,27 @@ public final class RodiStructures {
         SettlementInteriorStructures.furnishHome(t,cx,cz,15,13,cx^cz,minX,minZ,maxX,maxZ,out);
     }
     private static void bridges(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
-        // Pontes são derivadas das linhas cartografadas em rivers.txt. Não se
-        // presume que um canal reto exista em coordenadas escolhidas à mão.
-        for (VerdenTerrain.RiverInfo river : t.riverInfos()) {
-            if (river.pending || river.xs.length < 2) continue;
-            int lastX = Integer.MIN_VALUE, lastZ = Integer.MIN_VALUE;
-            for (int i = 0; i + 1 < river.xs.length; i++) {
-                double ax = river.xs[i], az = river.zs[i];
-                double bx = river.xs[i + 1], bz = river.zs[i + 1];
-                double dx = bx - ax, dz = bz - az;
-                double length = Math.hypot(dx, dz);
-                if (length < 24) continue;
-                int x = (int)Math.round((ax + bx) * 0.5);
-                int z = (int)Math.round((az + bz) * 0.5);
-                if (Math.abs(x - cx) > HALF - 12 || Math.abs(z - cz) > HALF - 12) continue;
-                if (x < minX - 12 || x > maxX + 12 || z < minZ - 12 || z > maxZ + 12) continue;
-                if (lastX != Integer.MIN_VALUE && Math.hypot(x - lastX, z - lastZ) < 88) continue;
+        // Travessias acompanham a malha viária e cruzam os canais exatamente
+        // onde as ruas transversais chegam às margens.
+        int deckY=canalWaterY(t,cx,cz)+1;
+        for(int canalX:new int[]{-58,58}) for(int crossingZ:new int[]{-116,0,116})
+            canalBridge(cx+canalX,cz+crossingZ,true,deckY,
+                    Math.floorMod(canalX+crossingZ,2)==0,minX,minZ,maxX,maxZ,out);
+        for(int canalZ:new int[]{-58,58}) for(int crossingX:new int[]{-116,0,116})
+            canalBridge(cx+crossingX,cz+canalZ,false,deckY,
+                    Math.floorMod(canalZ+crossingX,2)!=0,minX,minZ,maxX,maxZ,out);
+    }
 
-                Column channel = t.sample(x, z);
-                if (!channel.river || !channel.hasWater()) continue;
-                double nx = -dz / length, nz = dx / length;
-                int span = Math.max(8, (int)Math.ceil(river.width * 0.5) + 5);
-                int bankAX = (int)Math.round(x - nx * span), bankAZ = (int)Math.round(z - nz * span);
-                int bankBX = (int)Math.round(x + nx * span), bankBZ = (int)Math.round(z + nz * span);
-                Column bankA = t.sample(bankAX, bankAZ), bankB = t.sample(bankBX, bankBZ);
-                if (bankA.sea || bankB.sea || bankA.hasWater() || bankB.hasWater()
-                        || bankA.river || bankB.river || bankA.lake || bankB.lake) continue;
-
-                int deckY = Math.max(bankA.surface, bankB.surface) + 1;
-                if (deckY < channel.water + 1 || deckY - Math.min(bankA.surface, bankB.surface) > 3
-                        || deckY - channel.water > 8) continue;
-                int halfDeck = 2;
-                for (int across = -span; across <= span; across++) {
-                    int px = (int)Math.round(x + nx * across);
-                    int pz = (int)Math.round(z + nz * across);
-                    if (px < minX || px > maxX || pz < minZ || pz > maxZ) continue;
-                    Column ground = t.sample(px, pz);
-                    if (ground.sea || ground.lake) continue;
-                    for (int along = -halfDeck; along <= halfDeck; along++) {
-                        int tx = (int)Math.round(px + dx / length * along);
-                        int tz = (int)Math.round(pz + dz / length * along);
-                        if (tx < minX || tx > maxX || tz < minZ || tz > maxZ) continue;
-                        put(out, tx, deckY, tz, "minecraft:dark_oak_planks", minX,minZ,maxX,maxZ);
-                        if (Math.abs(along) == halfDeck)
-                            put(out, tx, deckY + 1, tz, "minecraft:dark_oak_fence", minX,minZ,maxX,maxZ);
-                    }
-                    // Pilares apenas sob o tabuleiro e dentro do leito: nunca
-                    // transformam as margens em palafitas nem bloqueiam o canal.
-                    if (ground.river && ground.hasWater() && across % 6 == 0)
-                        for (int y = deckY - 1; y > ground.water - 1; y--)
-                            put(out, px, y, pz, "minecraft:dark_oak_log", minX,minZ,maxX,maxZ);
-                }
-                lastX = x;
-                lastZ = z;
-            }
+    private static void canalBridge(int cx,int cz,boolean vertical,int deckY,boolean stone,
+                                    int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
+        for(int across=-3;across<=3;across++) for(int along=-2;along<=2;along++) {
+            int x=vertical?cx+across:cx+along;
+            int z=vertical?cz+along:cz+across;
+            String deck=stone?"minecraft:stone_bricks":"minecraft:oak_planks";
+            put(out,x,deckY,z,deck,minX,minZ,maxX,maxZ);
+            if(Math.abs(along)==2)
+                put(out,x,deckY+1,z,stone?"minecraft:stone_brick_wall":"minecraft:oak_fence",
+                        minX,minZ,maxX,maxZ);
         }
     }
     private static void moorings(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
