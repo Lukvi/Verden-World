@@ -257,7 +257,7 @@ public final class VerdenIntroductionScreen extends Screen {
         int col = index % 2, row = index / 2;
         int panelLeft = Math.max(18, width / 14);\n        int panelWidth = width - panelLeft * 2;\n        int x = panelLeft + 12 + col * (panelWidth / 2);
         int y = panelTop + 84 + row * 21;
-        drawButton(g, x, y, (width - 112) / 2, 21, label, mouseX, mouseY);
+        drawButton(g, x, y, (panelWidth - 36) / 2, 19, label, mouseX, mouseY);
     }
 
     private void drawButton(DrawContext g, int x, int y, int w, int h, String label, int mouseX, int mouseY) {
