@@ -86,6 +86,10 @@ public final class AbilityService {
             player.sendMessage(Text.translatable("message.verden_world.ability.unknown"), true);
             return;
         }
+        if (!io.github.lukvi.verdenworld.core.AbilityOwnershipPolicy.canLearn(ability.origin())) {
+            player.sendMessage(Text.translatable("message.verden_world.ability.innate"), true);
+            return;
+        }
         if (state.knowsAbility(player.getUuid(), abilityId)) {
             player.sendMessage(Text.translatable("message.verden_world.ability.already_learned"), true);
             return;
@@ -111,8 +115,17 @@ public final class AbilityService {
     }
 
     private static void equip(ServerPlayerEntity player, PlayerProgressState state, String abilityId, int slot) {
-        if (slot < 0 || slot >= SLOT_COUNT || !state.knowsAbility(player.getUuid(), abilityId)) return;
-        if (state.equipAbility(player.getUuid(), slot, abilityId, SLOT_COUNT))
+        if (slot < 0 || slot >= SLOT_COUNT) return;
+        AbilityInfo ability = find(abilityId);
+        if (ability == null) return;
+        boolean innatePath = matchesCharacterPath(state, player.getUuid(), ability);
+        boolean owned = io.github.lukvi.verdenworld.core.AbilityOwnershipPolicy.canUse(
+                ability.origin(), state.knowsAbility(player.getUuid(), abilityId), innatePath);
+        if (!owned) {
+            player.sendMessage(Text.translatable("message.verden_world.ability.wrong_path"), true);
+            return;
+        }
+        if (state.equipAbility(player.getUuid(), slot, abilityId, SLOT_COUNT, innatePath))
             player.sendMessage(Text.translatable("message.verden_world.ability.equipped", slot + 1), true);
     }
 
@@ -124,7 +137,12 @@ public final class AbilityService {
             return;
         }
         AbilityInfo ability = find(equipped.get(slot));
-        if (ability == null || !state.knowsAbility(player.getUuid(), ability.id())) return;
+        if (ability == null || !io.github.lukvi.verdenworld.core.AbilityOwnershipPolicy.canUse(
+                ability.origin(), state.knowsAbility(player.getUuid(), ability.id()),
+                matchesCharacterPath(state, player.getUuid(), ability))) {
+            player.sendMessage(Text.translatable("message.verden_world.ability.not_owned"), true);
+            return;
+        }
         // Cooldowns persistem no estado do Overworld: use o mesmo relógio
         // para impedir que trocar de dimensão altere a duração da recuperação.
         long now = player.getServerWorld().getServer().getOverworld().getTime();
@@ -309,7 +327,15 @@ public final class AbilityService {
     }
 
     private record AbilityInfo(String id, String characterClass, String subclass, String name,
-                               String description, int price, int auraCost, int cooldownTicks, String effect) { }
+                               String description, int price, int auraCost, int cooldownTicks,
+                               String effect, io.github.lukvi.verdenworld.core.AbilityOwnershipPolicy.Origin origin) { }
+
+    private static boolean matchesCharacterPath(PlayerProgressState state, java.util.UUID playerId,
+                                                AbilityInfo ability) {
+        var sheet = state.characterSheet(playerId);
+        return sheet.getString("class").equals(ability.characterClass())
+                && sheet.getString("subclass").equals(ability.subclass());
+    }
 
     private static String equippedAbilityName(java.util.List<String> equipped, int slot) {
         if (slot < 0 || slot >= equipped.size()) return "";
@@ -341,12 +367,14 @@ public final class AbilityService {
                             characterClass.name(), subclass.name(), ability.name(), ability.description());
                     if (adaptation.isEmpty()) {
                         return new AbilityInfo(key, characterClass.name(), subclass.name(),
-                                ability.name(), ability.description(), 5, 0, 0, "unimplemented");
+                                ability.name(), ability.description(), 0, 0, 0, "unimplemented",
+                                io.github.lukvi.verdenworld.core.AbilityOwnershipPolicy.Origin.CLASS_INNATE);
                     }
                     var supported = adaptation.get();
                     return new AbilityInfo(key, characterClass.name(), subclass.name(),
-                            ability.name(), ability.description(), supported.price(), supported.auraCost(),
-                            supported.cooldownTicks(), supported.effect());
+                            ability.name(), ability.description(), 0, supported.auraCost(),
+                            supported.cooldownTicks(), supported.effect(),
+                            io.github.lukvi.verdenworld.core.AbilityOwnershipPolicy.Origin.CLASS_INNATE);
                 }
             }
         }
