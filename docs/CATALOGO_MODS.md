@@ -89,6 +89,13 @@ As bibliotecas são sugestões opcionais no Verden-World porque só são necess�
 
 O mod reporta no log quais complementos opcionais foram detectados no ambiente. Essa detecção é informativa: não carrega classes externas, não cria dependência de compilação e não significa que uma integração funcional esteja pronta.
 
+
+### Requisitos mínimos conjuntos — Towns and Towers 1.13.11 + CristelLib 3.1.7
+
+Os JARs Fabric enviados foram inspecionados. Ambos declaram Minecraft 1.21.1, Fabric Loader **0.18.5 ou superior** e Fabric API **0.116.12+1.21.1 ou superior**. Towns and Towers declara `cristellib >=3.1.7`; o JAR CristelLib 3.1.7 satisfaz exatamente essa dependência. O perfil de teste deve usar no mínimo essas versões de Loader e Fabric API. O build do Verden foi alinhado a esse baseline em `gradle.properties`; isso não transforma CristelLib/Towns and Towers em dependências obrigatórias do Verden.
+
+Licença dos dois JARs: **CC BY-NC-ND 4.0**. Mantê-los intactos; atribuição e links oficiais no modpack. Não extrair nem adaptar os templates NBT. Compatibilidade deve ser implementada no código/configuração do Verden.
+
 ## Licenças e distribuição
 
 - Não copiar JARs, texturas, modelos ou código de terceiros para o repositório sem licença/autorização compatível.
