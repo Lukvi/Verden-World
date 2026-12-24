@@ -1233,6 +1233,12 @@ entity = Path("src/main/java/io/github/lukvi/verdenworld/entity/VerdenResidentEn
 assert "HOME_ASSIGNMENT_RADIUS = 48" in policy
 assert "resident.setHomeAnchor(chosen)" in assignment
 assert "isAvailable(world, head, residents)" in assignment, "uma cama não pode ser atribuída a dois moradores"
+assert "normalized.getX() >> 4, normalized.getZ() >> 4" in assignment, "endereço legado deve aguardar a metade oposta carregada"
+availability = assignment[assignment.index("private static boolean isAvailable"): ]
+chunk_guard = availability.index("isChunkLoaded(head.getX() >> 4, head.getZ() >> 4)")
+block_read = availability.index("world.getBlockState(head)")
+assert chunk_guard < block_read, "não consultar cabeceira em chunk descarregado"
+assert "state.get(BedBlock.PART) != BedPart.HEAD" in availability, "validar que a posição normalizada é a cabeceira real"
 assert "ResidentHomeAssignmentService.ensureHome(world, resident, locality)" in spawn
 assert "ResidentHomeAssignmentService.ensureHome(world, resident, location)" in population
 assert "resident.setHomeAnchor(resident.getBlockPos())" not in routine, "spawn não é endereço residencial"
