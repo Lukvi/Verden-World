@@ -1829,7 +1829,7 @@ texture = Path("src/main/resources/assets/verden_world/textures/block/verden_pla
 assert "BlockRenderLayerMap.INSTANCE.putBlock(VerdenWorldMod.VERDEN_PLANTER, RenderLayer.getCutout())" in client
 assert "net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap" in client
 assert "net.minecraft.client.render.RenderLayer" in client
-assert texture[:8] == b"\\x89PNG\\r\\n\\x1a\\n"
+assert texture[:4] == bytes((137, 80, 78, 71))
 assert "getCollisionShape" in block, "folhagem não deve criar colisão invisível"
 print("VerdenPlanterRenderChecks: alpha e camada cutout registrados no cliente.")
 PY
