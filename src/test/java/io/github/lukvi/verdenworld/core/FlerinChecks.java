@@ -67,6 +67,33 @@ public final class FlerinChecks {
         check(houseBeds >= 20, "as casas dos distritos possuem camas utilizáveis");
         check(houseChests >= 20, "as casas dos distritos possuem baús para pertences");
         check(chamberDoors == 4, "a Câmara de Arenito possui portas duplas de madeira reforçadas");
+        int bakeryX = flerin.x + 100, bakeryZ = flerin.z - 98;
+        Column bakeryGround = terrain.sample(bakeryX, bakeryZ);
+        check("minecraft:smoker[facing=west,lit=false]".equals(whole.get(
+                (bakeryX - 7) + "," + (bakeryGround.surface + 2) + "," + (bakeryZ + 1))),
+                "a padaria de Khemi possui defumador");
+        check("minecraft:furnace[facing=west]".equals(whole.get(
+                (bakeryX - 7) + "," + (bakeryGround.surface + 2) + "," + (bakeryZ + 2))),
+                "a padaria de Khemi possui forno");
+        int carpenterX = flerin.x - 300, carpenterZ = flerin.z - 100;
+        Column carpenterGround = terrain.sample(carpenterX, carpenterZ);
+        check("minecraft:crafting_table".equals(whole.get(
+                carpenterX + "," + (carpenterGround.surface + 2) + "," + carpenterZ)),
+                "a carpintaria de Lóros possui bancada");
+        check("minecraft:barrel[facing=up,open=false]".equals(whole.get(
+                (carpenterX + 2) + "," + (carpenterGround.surface + 2) + "," + carpenterZ)),
+                "a carpintaria possui depósito");
+        int farmX = flerin.x + 260, farmZ = flerin.z + 190;
+        Column farmGround = terrain.sample(farmX, farmZ);
+        check("minecraft:composter".equals(whole.get(
+                (farmX - 2) + "," + (farmGround.surface + 2) + "," + farmZ)),
+                "o pátio agrícola possui composteira");
+        check("minecraft:smoker[facing=west,lit=false]".equals(whole.get(
+                (farmX + 2) + "," + (farmGround.surface + 2) + "," + farmZ)),
+                "o pátio agrícola possui defumador");
+        check(whole.values().stream().anyMatch("minecraft:wheat[age=7]"::equals)
+                        && whole.values().stream().anyMatch("minecraft:carrots[age=7]"::equals),
+                "o pátio agrícola possui canteiros produtivos");
 
         System.out.println(failures == 0 ? "OK: arquitetura e interiores de Flerin"
                 : failures + " falha(s) na arquitetura de Flerin");

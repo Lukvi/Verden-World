@@ -641,9 +641,9 @@ public final class ResidentRoutineService {
             };
         }
         return switch (destination) {
-            case "bakery" -> new int[]{52, -128};
+            case "bakery" -> new int[]{100, -98};
             case "fields" -> new int[]{260, 190};
-            case "workshop" -> new int[]{-235, 12};
+            case "workshop" -> new int[]{-300, -100};
             case "square" -> new int[]{8, 12};
             default -> new int[]{8, 12};
         };

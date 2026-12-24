@@ -60,8 +60,7 @@ public final class FlerinStructures {
         // Akhen: setor comercial a leste, mais aberto e preenchido por bancas e lojas.
         districtHouses(terrain, akhenX, akhenZ, 112, 98, 26, 3, minX, minZ, maxX, maxZ, out);
         marketStalls(terrain, akhenX, akhenZ, minX, minZ, maxX, maxZ, out);
-
-
+        professionWorksites(terrain, flerin.x, flerin.z, minX, minZ, maxX, maxZ, out);
     }
 
     private static void cityWalls(VerdenTerrain t, int cx, int cz, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
@@ -663,6 +662,8 @@ public final class FlerinStructures {
             int hz = cz + iz * spacing + Math.floorMod(hash >>> 5, jitter * 2 + 1) - jitter;
             // Reservar os grandes espaços públicos para evitar casas atravessando templos e mercados.
             if (style == 0 && Math.abs(hx - cx) < 19 && Math.abs(hz - cz) < 17) continue;
+            if (style == 0 && Math.abs(hx - (cx - 65)) < 19
+                    && Math.abs(hz - (cz - 112)) < 17) continue;
             if (style == 1 && ((Math.abs(hx - (cx - 48)) < 17 && Math.abs(hz - (cz + 30)) < 15)
                     || (Math.abs(hx - (cx + 48)) < 17 && Math.abs(hz - (cz + 30)) < 15))) continue;
             if (style == 2 && ((Math.abs(hx - (cx - 8)) < 34 && Math.abs(hz - (cz - 8)) < 27)
@@ -769,7 +770,63 @@ public final class FlerinStructures {
             put(out, x - 8, base + 1, z + 2, "minecraft:bookshelf", minX, minZ, maxX, maxZ);
             put(out, x - 9, base + 1, z + 1, "minecraft:lectern", minX, minZ, maxX, maxZ);
             put(out, x - 8, base + 1, z + 1, "minecraft:barrel", minX, minZ, maxX, maxZ);
+            put(out, x - 7, base + 1, z + 1, "minecraft:smoker[facing=west,lit=false]", minX, minZ, maxX, maxZ);
+            put(out, x - 7, base + 1, z + 2, "minecraft:furnace[facing=west]", minX, minZ, maxX, maxZ);
         }
+    }
+
+    private static void professionWorksites(VerdenTerrain terrain, int centerX, int centerZ,
+                                             int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
+        carpentryYard(terrain, centerX - 300, centerZ - 100, minX, minZ, maxX, maxZ, out);
+        farmWorkyard(terrain, centerX + 260, centerZ + 190, minX, minZ, maxX, maxZ, out);
+    }
+
+    private static void carpentryYard(VerdenTerrain terrain, int x, int z,
+                                      int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
+        if (x + 5 < minX || x - 5 > maxX || z + 5 < minZ || z - 5 > maxZ) return;
+        Column ground = terrain.sample(x, z);
+        if (ground.sea || ground.hasWater()) return;
+        int base = ground.surface + 1;
+        for (int dx = -5; dx <= 5; dx++) for (int dz = -4; dz <= 4; dz++) {
+            boolean edge = Math.abs(dx) == 5 || Math.abs(dz) == 4;
+            put(out, x + dx, base, z + dz, edge ? "minecraft:cut_sandstone" : "minecraft:oak_planks",
+                    minX, minZ, maxX, maxZ);
+        }
+        for (int dx : new int[]{-4, 4}) for (int dz : new int[]{-3, 3})
+            for (int dy = 1; dy <= 3; dy++)
+                put(out, x + dx, base + dy, z + dz, "minecraft:oak_log", minX, minZ, maxX, maxZ);
+        for (int dx = -3; dx <= 3; dx++) for (int dz = -2; dz <= 2; dz++)
+            put(out, x + dx, base + 4, z + dz, "minecraft:spruce_planks", minX, minZ, maxX, maxZ);
+        put(out, x, base + 1, z, "minecraft:crafting_table", minX, minZ, maxX, maxZ);
+        put(out, x + 2, base + 1, z, "minecraft:barrel[facing=up,open=false]", minX, minZ, maxX, maxZ);
+        put(out, x - 3, base + 1, z + 1, "minecraft:oak_log", minX, minZ, maxX, maxZ);
+        put(out, x - 2, base + 1, z + 1, "minecraft:oak_log", minX, minZ, maxX, maxZ);
+        put(out, x + 3, base + 1, z - 1, "minecraft:lantern", minX, minZ, maxX, maxZ);
+    }
+
+    private static void farmWorkyard(VerdenTerrain terrain, int x, int z,
+                                     int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
+        if (x + 12 < minX || x - 12 > maxX || z + 5 < minZ || z - 5 > maxZ) return;
+        Column ground = terrain.sample(x, z);
+        if (ground.sea || ground.hasWater()) return;
+        int base = ground.surface + 1;
+        for (int dx = -4; dx <= 4; dx++) for (int dz = -3; dz <= 3; dz++)
+            put(out, x + dx, base, z + dz, "minecraft:coarse_dirt", minX, minZ, maxX, maxZ);
+        put(out, x - 2, base + 1, z, "minecraft:composter", minX, minZ, maxX, maxZ);
+        put(out, x + 2, base + 1, z, "minecraft:smoker[facing=west,lit=false]", minX, minZ, maxX, maxZ);
+        put(out, x, base + 1, z + 2, "minecraft:barrel[facing=up,open=false]", minX, minZ, maxX, maxZ);
+        for (int dx = -11; dx <= -7; dx++) for (int dz = -3; dz <= 3; dz++) {
+            if (dx == -9 && dz == 0) {
+                put(out, x + dx, base, z + dz, "minecraft:water", minX, minZ, maxX, maxZ);
+                continue;
+            }
+            put(out, x + dx, base, z + dz, "minecraft:farmland[moisture=7]", minX, minZ, maxX, maxZ);
+            put(out, x + dx, base + 1, z + dz,
+                    (dz % 2 == 0) ? "minecraft:wheat[age=7]" : "minecraft:carrots[age=7]",
+                    minX, minZ, maxX, maxZ);
+        }
+        for (int dx : new int[]{-12, -6}) for (int dz : new int[]{-4, 4})
+            put(out, x + dx, base + 1, z + dz, "minecraft:oak_fence", minX, minZ, maxX, maxZ);
     }
 
     private static void djarTemple(VerdenTerrain t, int cx, int cz, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
