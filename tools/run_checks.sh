@@ -1706,6 +1706,24 @@ assert "rightArm.yaw = 0.0F;" in model and "rightArm.roll = 0.0F;" in model, (
 print("VerdenResidentModel: saudação exclusiva de Lina validada.")
 PY
 
+# Lina usa uma textura pixel art própria, distinta da pele genérica dos figurantes.
+echo "[checks] residentes: textura exclusiva de Lina"
+python3 - <<'PY'
+from pathlib import Path
+
+texture = Path("src/main/java/io/github/lukvi/verdenworld/client/LinaTexture.java").read_text(encoding="utf-8")
+profile = Path("src/main/java/io/github/lukvi/verdenworld/entity/ResidentProfile.java").read_text(encoding="utf-8")
+client = Path("src/main/java/io/github/lukvi/verdenworld/client/VerdenWorldClient.java").read_text(encoding="utf-8")
+assert "new NativeImage(64, 64, true)" in texture
+assert "lina_procedural" in texture
+for color in ("teal", "ochre", "cream", "copper", "hairLight"):
+    assert f"int {color} =" in texture, f"paleta de Lina sem {color}"
+assert '"villaes_tavern_host", "Lina", VerdenWorldMod.id("textures/entity/residents/lina_procedural")' in profile
+assert "LinaTexture.register();" in client
+assert client.index("LinaTexture.register();") < client.index("EntityRendererRegistry.register(VerdenWorldMod.RESIDENT")
+print("LinaTexture: atlas 64x64, paleta própria, perfil e registro cliente validados.")
+PY
+
 # A introdução oferece efeitos isolados e controle de áudio por mouse e teclado.
 echo "[checks] introdução: áudio acessível e eventos próprios"
 python3 - <<'PY'
