@@ -88,7 +88,7 @@ public final class SettlementDressingChecks {
         int amenityMaxX = Math.floorDiv(amenityVillage.x + 112, 16) * 16;
         int amenityMinZ = Math.floorDiv(amenityVillage.z - 112, 16) * 16;
         int amenityMaxZ = Math.floorDiv(amenityVillage.z + 112, 16) * 16;
-        long amenityChunkWrites = 0;
+        long[] amenityChunkWrites = {0};
         for (int cx = amenityMinX; cx <= amenityMaxX; cx += 16) {
             for (int cz = amenityMinZ; cz <= amenityMaxZ; cz += 16) {
                 final int chunkX = cx, chunkZ = cz;
@@ -97,11 +97,11 @@ public final class SettlementDressingChecks {
                             if (x < chunkX || x > chunkX + 15 || z < chunkZ || z > chunkZ + 15)
                                 throw new AssertionError("adereço vazou do chunk "
                                         + chunkX + "," + chunkZ + ": " + x + "," + z + " (" + id + ")");
-                            amenityChunkWrites++;
+                            amenityChunkWrites[0]++;
                         });
             }
         }
-        if (amenityChunkWrites == 0)
+        if (amenityChunkWrites[0] == 0)
             throw new AssertionError("teste por chunks não encontrou adereços próximos de Villaes");
         System.out.println("SettlementDressingChecks: " + whole.size()
                 + " detalhes únicos, " + plants + " elementos vegetais; determinismo e bordas OK.");
