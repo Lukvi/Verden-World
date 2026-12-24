@@ -55,6 +55,7 @@ public final class PlayerProgressState extends PersistentState {
     private final Map<UUID, Set<String>> learnedAbilities = new HashMap<>();
     private final Map<UUID, List<String>> equippedAbilities = new HashMap<>();
     private final Map<UUID, Map<String, Long>> abilityCooldowns = new HashMap<>();
+    private final Map<UUID, io.github.lukvi.verdenworld.core.CombatShieldPolicy.Shield> combatShields = new HashMap<>();
     private final List<WorldEvent> worldEvents = new ArrayList<>();
     private final List<WorldNewsDelivery> worldNews = new ArrayList<>();
     private final Map<String, Integer> marketStocks = new HashMap<>();
@@ -410,6 +411,23 @@ public final class PlayerProgressState extends PersistentState {
         }
         return true;
     }
+    /** Ativa uma barreira por quantidade de golpes; expiresAtTick=0 significa sem duração textual. */
+    public void applyCombatShield(UUID playerId, int hits, long expiresAtTick) {
+        combatShields.put(playerId, new io.github.lukvi.verdenworld.core.CombatShieldPolicy.Shield(hits, expiresAtTick));
+        markDirty();
+    }
+
+    /** Consome uma carga apenas quando um ataque válido é absorvido. */
+    public boolean consumeCombatShieldHit(UUID playerId, long worldTick) {
+        var current = combatShields.get(playerId);
+        if (current == null) return false;
+        var result = io.github.lukvi.verdenworld.core.CombatShieldPolicy.absorb(current, worldTick, true);
+        if (result.next() == null) combatShields.remove(playerId);
+        else combatShields.put(playerId, result.next());
+        if (result.blocked() || result.next() == null) markDirty();
+        return result.blocked();
+    }
+
     public long remainingAbilityCooldownTicks(UUID playerId, String abilityId, long worldTick) {
         long until = abilityCooldowns.getOrDefault(playerId, Map.of()).getOrDefault(abilityId, 0L);
         return Math.max(0L, until - worldTick);
@@ -758,6 +776,17 @@ public final class PlayerProgressState extends PersistentState {
                 state.abilityCooldowns.put(id, cooldownMap);
             } catch (IllegalArgumentException ignored) { }
         }
+        NbtCompound savedShields = nbt.getCompound("combat_shields");
+        for (String key : savedShields.getKeys()) {
+            try {
+                UUID id = UUID.fromString(key);
+                NbtCompound data = savedShields.getCompound(key);
+                int hits = data.getInt("hits");
+                long expiresAt = Math.max(0L, data.getLong("expires_at"));
+                state.combatShields.put(id, new io.github.lukvi.verdenworld.core.CombatShieldPolicy.Shield(hits, expiresAt));
+            } catch (IllegalArgumentException ignored) { }
+        }
+
         NbtCompound savedRequests = nbt.getCompound("completed_requests");
         for (String playerKey : savedRequests.getKeys()) {
             try {
@@ -947,6 +976,15 @@ public final class PlayerProgressState extends PersistentState {
             savedAbilities.put(id.toString(), data);
         }
         nbt.put("abilities", savedAbilities);
+
+        NbtCompound savedShields = new NbtCompound();
+        combatShields.forEach((playerId, shield) -> {
+            NbtCompound data = new NbtCompound();
+            data.putInt("hits", shield.hitsRemaining());
+            data.putLong("expires_at", shield.expiresAtTick());
+            savedShields.put(playerId.toString(), data);
+        });
+        nbt.put("combat_shields", savedShields);
 
         NbtCompound savedRequests = new NbtCompound();
         completedRequests.forEach((playerId, completed) -> {
