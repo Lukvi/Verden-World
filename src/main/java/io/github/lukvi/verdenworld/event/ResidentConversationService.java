@@ -25,8 +25,11 @@ public final class ResidentConversationService {
             PlayerProgressState state, long day) {
         PlayerProgressState.VillagerBond previous =
                 state.villagerBond(player.getUuid(), resident.getUuid());
+        int charismaBonus = io.github.lukvi.verdenworld.core.CharacterAttributePolicy.charismaAffinityBonus(
+                state.characterProgress(player.getUuid()).attribute(
+                        io.github.lukvi.verdenworld.core.CharacterProgress.Attribute.CHARISMA));
         boolean firstMeeting = state.interactWithVillager(player.getUuid(), resident.getUuid(),
-                resident.getResidentProfile().displayName(), day);
+                resident.getResidentProfile().displayName(), day, 1 + charismaBonus);
         int experience = io.github.lukvi.verdenworld.core.ResidentSocialRewardPolicy.experience(
                 firstMeeting, previous == null ? day : previous.lastInteractionDay(), day);
         if (experience > 0) {
