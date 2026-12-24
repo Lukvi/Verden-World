@@ -117,6 +117,10 @@ public final class MarketVendorService {
             if (world.isSpaceEmpty(vendor) && world.spawnEntity(vendor)) {
                 VerdenWorldMod.LOG.debug("Mercador de gameplay criado em {} na banca {}",
                         location.name, stall.index() + 1);
+            } else {
+                // Uma entidade criada mas rejeitada por colisão/inserção não pode
+                // permanecer no mundo como entidade órfã nem acumular tentativas.
+                vendor.discard();
             }
         }
     }
