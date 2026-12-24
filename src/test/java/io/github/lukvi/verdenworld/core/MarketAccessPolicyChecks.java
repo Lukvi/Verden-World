@@ -31,6 +31,12 @@ public final class MarketAccessPolicyChecks {
                 "negative radius is rejected");
         require(!MarketAccessPolicy.isWithinStall(null, 213, 56, 0, 0, stalls, 12),
                 "null settlement is safe");
+        require(!MarketAccessPolicy.isWithinStall("flerin", Integer.MAX_VALUE, 56,
+                        Integer.MIN_VALUE, 0, stalls, 12),
+                "extreme opposite X coordinates cannot overflow into market access");
+        require(!MarketAccessPolicy.isWithinStall("flerin", 213, Integer.MAX_VALUE,
+                        0, Integer.MIN_VALUE, stalls, 12),
+                "extreme opposite Z coordinates cannot overflow into market access");
         var villaesStall = MarketVendorCatalog.stalls().stream()
                 .filter(stall -> "villaes".equals(stall.locationId()))
                 .findFirst().orElseThrow();
