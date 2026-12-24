@@ -203,5 +203,7 @@
   "message.verden_world.combat.shield_created_timed": "Barreira criada: resiste a %s golpes por %s minutos.",
   "item.verden_world.attribute_respec_seal": "Selo de Reorientação",
   "message.verden_world.ability.daily_limit": "Você já usou esta habilidade o máximo de %s vez(es) hoje.",
-  "message.verden_world.combat.invulnerability_created": "Aura Protetora ativa por %s minutos."
+  "message.verden_world.combat.invulnerability_created": "Aura Protetora ativa por %s minutos.",
+  "message.verden_world.character.combat_experience": "+%s XP de jornada por vitória em combate.",
+  "message.verden_world.character.level_up": "Sua jornada avançou para o nível %s · +1 ponto de atributo."
 }
