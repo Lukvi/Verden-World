@@ -91,8 +91,7 @@ public final class VerdenWorldClient implements ClientModInitializer {
 
             int x = client.getWindow().getScaledWidth() / 2 - 65;
             int y = client.getWindow().getScaledHeight() - 67;
-            int percentage = AuraHudPolicy.percentage(currentAura, maximumAura);
-            boolean lowAura = percentage <= 25;
+            boolean lowAura = AuraHudPolicy.isLow(currentAura, maximumAura);
             int auraGlow = lowAura ? 0xFFE18B62 : 0xFFB77CE0;
             int auraCore = lowAura ? 0xFFFFD2A6 : 0xFFEAD0FF;
             int auraHighlight = lowAura ? 0xFFFFE2C5 : 0xFFE4BFFF;
