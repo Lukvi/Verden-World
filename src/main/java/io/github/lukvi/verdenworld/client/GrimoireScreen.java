@@ -49,9 +49,9 @@ public final class GrimoireScreen extends Screen {
         context.fill(left + 2, top + 2, left + PANEL_W - 2, top + 32, 0xFF30463B);
         context.fill(left + 2, top + 30, left + PANEL_W - 2, top + 32, 0xFF80613B);
         context.fill(left + 10, top + 7, left + 12, top + 26, 0xFFE3BC78);
-        context.drawTextWithShadow(textRenderer, Text.literal("GRIMÓRIO DE VERDEN"),
+        context.drawTextWithShadow(textRenderer, Text.translatable("screen.verden_world.grimoire.title"),
                 left + 18, top + 11, 0xFFFFD88A);
-        context.drawTextWithShadow(textRenderer, Text.literal("Compêndio de consulta · registros do Tomo"),
+        context.drawTextWithShadow(textRenderer, Text.translatable("screen.verden_world.grimoire.subtitle"),
                 left + 16, top + 43, 0xFFD8D8C9);
         context.fill(left + 14, top + 58, left + PANEL_W - 14, top + 59, 0xFF526454);
 
@@ -61,11 +61,11 @@ public final class GrimoireScreen extends Screen {
             context.fill(left + 14, top + 76, left + PANEL_W - 14, top + 266, 0xFF18221D);
             context.fill(left + 18, top + 80, left + 20, top + 262, 0xFF80613B);
             drawMagicSigil(context, left + 30, top + 94, "arcano");
-            context.drawTextWithShadow(textRenderer, Text.literal("O Tomo ainda não possui caminhos registrados."),
+            context.drawTextWithShadow(textRenderer, Text.translatable("screen.verden_world.grimoire.empty.title"),
                     left + 56, top + 98, 0xFFF0E5CE);
-            drawWrapped(context, "As entradas de classes e trilhas poderão aparecer aqui quando os dados do RPG estiverem disponíveis.",
+            drawWrapped(context, tr("screen.verden_world.grimoire.empty.description"),
                     left + 30, top + 128, PANEL_W - 60, 4, 12, 0xFFBFB39C);
-            context.drawTextWithShadow(textRenderer, Text.literal("Nenhuma habilidade disponível"),
+            context.drawTextWithShadow(textRenderer, Text.translatable("screen.verden_world.grimoire.empty.abilities"),
                     left + 30, top + 190, 0xFFBFB39C);
             return;
         }
@@ -73,7 +73,7 @@ public final class GrimoireScreen extends Screen {
         RpgCanon.CharacterClass characterClass = classes.get(Math.floorMod(classIndex, classes.size()));
         List<RpgCanon.Subclass> subclasses = new ArrayList<>(characterClass.subclasses().values());
         if (subclasses.isEmpty()) {
-            context.drawTextWithShadow(textRenderer, Text.literal("Nenhuma subclasse registrada."),
+            context.drawTextWithShadow(textRenderer, Text.translatable("screen.verden_world.grimoire.empty.subclass"),
                     left + 18, top + 90, 0xFFE5DDCC);
             return;
         }
@@ -82,21 +82,21 @@ public final class GrimoireScreen extends Screen {
         List<RpgCanon.Ability> abilities = subclass.abilities();
         abilityIndex = abilities.isEmpty() ? 0 : Math.floorMod(abilityIndex, abilities.size());
 
-        drawSelector(context, "CAMINHO", characterClass.name() + " · CAC " + characterClass.cac(),
+        drawSelector(context, tr("screen.verden_world.grimoire.path"), characterClass.name() + " · CAC " + characterClass.cac(),
                 top + 72);
-        drawSelector(context, "TRILHA", subclass.name(), top + 104);
+        drawSelector(context, tr("screen.verden_world.grimoire.trail"), subclass.name(), top + 104);
 
         drawWrapped(context, characterClass.summary(), left + 18, top + 137, PANEL_W - 36, 2, 10, 0xFFBFB39C);
         context.fill(left + 14, top + 163, left + PANEL_W - 14, top + 164, 0xFF756044);
 
         context.drawTextWithShadow(textRenderer,
-                Text.literal("HABILIDADE " + (abilities.isEmpty() ? "0/0" : (abilityIndex + 1) + "/" + abilities.size())),
+                Text.translatable("screen.verden_world.grimoire.ability_count", abilities.isEmpty() ? "0/0" : (abilityIndex + 1) + "/" + abilities.size()),
                 left + 18, top + 176, 0xFFFFD98E);
         context.drawTextWithShadow(textRenderer, Text.literal("‹"), left + PANEL_W - 78, top + 176, 0xFFFFD98E);
         context.drawTextWithShadow(textRenderer, Text.literal("›"), left + PANEL_W - 28, top + 176, 0xFFFFD98E);
 
         if (abilities.isEmpty()) {
-            context.drawTextWithShadow(textRenderer, Text.literal("Nenhuma habilidade listada para esta trilha."),
+            context.drawTextWithShadow(textRenderer, Text.translatable("screen.verden_world.grimoire.no_trail_abilities"),
                     left + 18, top + 196, 0xFFE5DDCC);
         } else {
             RpgCanon.Ability ability = abilities.get(abilityIndex);
@@ -111,18 +111,18 @@ public final class GrimoireScreen extends Screen {
             String selectedId = abilityId(characterClass.name(), subclass.name(), selected.name());
             // O servidor é a fonte de verdade para custo, pré-requisitos e disponibilidade.
             // Não duplicar preços nem inferir implementação pelo nome da habilidade na interface.
-            drawButton(context, left + 16, top + 238, 142, 20, "APRENDER");
+            drawButton(context, left + 16, top + 238, 142, 20, tr("screen.verden_world.grimoire.learn"));
 
             for (int slot = 0; slot < 4; slot++)
-                drawButton(context, left + 164 + slot * 51, top + 238, 47, 20, "SLOT " + (slot + 1));
+                drawButton(context, left + 164 + slot * 51, top + 238, 47, 20, tr("screen.verden_world.grimoire.slot", slot + 1));
             context.drawTextWithShadow(textRenderer,
-                    Text.literal("Z/X/C/V: usar · A/D: caminho · W/S: trilha"),
+                    Text.translatable("screen.verden_world.grimoire.controls.primary"),
                     left + 18, top + 260, 0xFFBFB39C);
             context.drawTextWithShadow(textRenderer,
-                    Text.literal("←/→: habilidade · Enter: aprender · 1–4: equipar"),
+                    Text.translatable("screen.verden_world.grimoire.controls.secondary"),
                     left + 18, top + 272, 0xFFBFB39C);
         } else {
-            context.drawTextWithShadow(textRenderer, Text.literal("Esta trilha ainda não possui habilidades listadas."),
+            context.drawTextWithShadow(textRenderer, Text.translatable("screen.verden_world.grimoire.empty_trail"),
                     left + 18, top + 263, 0xFFBFB39C);
         }
     }
@@ -131,6 +131,8 @@ public final class GrimoireScreen extends Screen {
      * Sigilos pixel art próprios para distinguir visualmente famílias de efeitos.
      * A classificação é apenas uma adaptação de interface; não altera o cânone nem a mecânica.
      */
+    private static String tr(String key) { return Text.translatable(key).getString(); }
+
     private void drawMagicSigil(DrawContext context, int x, int y, String description) {
         String value = description.toLowerCase(Locale.ROOT);
         String[] pattern;
