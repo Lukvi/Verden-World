@@ -390,7 +390,7 @@ public final class ResidentRoutineService {
             int x = location.x + offset[0];
             int z = location.z + offset[1];
             if (!world.getChunkManager().isChunkLoaded(x >> 4, z >> 4)) continue;
-            int benchY = world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z) - 1;
+            int benchY = VerdenWorldMod.terrain().sample(x, z).surface + 1;
             BlockPos bench = new BlockPos(x, benchY, z);
             if (!world.getBlockState(bench).isOf(VerdenWorldMod.VERDEN_BENCH)
                     || isParkBenchOccupied(world, bench)) continue;
