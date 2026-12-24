@@ -96,9 +96,8 @@ public final class ResidentHomeAssignmentService {
         BlockPos foot = head.offset(state.get(BedBlock.FACING).getOpposite());
         for (VerdenResidentEntity other : residents) {
             BlockPos assigned = other.getHomeAnchor();
-            if (assigned != null && ResidentHomePolicy.isSameBedReservation(
+            if (assigned != null && ResidentHomePolicy.isSameHouseReservation(
                     head.getX(), head.getY(), head.getZ(),
-                    foot.getX(), foot.getY(), foot.getZ(),
                     assigned.getX(), assigned.getY(), assigned.getZ())) return false;
         }
         return true;
