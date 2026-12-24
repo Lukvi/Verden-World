@@ -40,7 +40,7 @@ public final class TavernStoolBlock extends Block {
     }
 
     @Override
-    protected ActionResult onUse(BlockState state, World world, BlockPos pos,
+    public ActionResult onUse(BlockState state, World world, BlockPos pos,
                                  PlayerEntity player, BlockHitResult hit) {
         if (player.hasVehicle()) return ActionResult.PASS;
         if (world.isClient) return ActionResult.SUCCESS;
