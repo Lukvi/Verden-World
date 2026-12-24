@@ -1081,7 +1081,7 @@ assert "cura não pode ultrapassar a vida perdida" in test
 PY
 
 echo "[checks] diálogo de ajuda acompanha os alimentos aceitos"
-python3 - <<\\PY
+python3 - <<\PY
 from pathlib import Path
 conversation = Path("src/main/java/io/github/lukvi/verdenworld/event/ResidentConversationService.java").read_text(encoding="utf-8")
 aid = Path("src/main/java/io/github/lukvi/verdenworld/event/ResidentAidService.java").read_text(encoding="utf-8")
