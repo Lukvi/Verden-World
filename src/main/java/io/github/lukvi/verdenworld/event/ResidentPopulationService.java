@@ -18,8 +18,9 @@ import java.util.HashSet;
 import java.util.Set;
 
 /**
- * População ambiente genérica. Até dez habitantes por localidade próxima, distribuídos por dezesseis pontos candidatos. Os habitantes são figurantes de gameplay,
- * não personagens, profissões ou costumes atribuídos pelo cânone.
+ * População ambiente genérica. O limite varia de 16 habitantes em vilas a 32
+ * nas capitais, distribuídos por pontos seguros ao redor das ruas e moradias.
+ * São figurantes de gameplay, não personagens, profissões ou costumes atribuídos pelo cânone.
  * Só tenta povoar localidades próximas de jogadores e chunks já carregados.
  */
 public final class ResidentPopulationService {
