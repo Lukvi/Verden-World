@@ -93,6 +93,8 @@ public final class GeerdStructures {
         for(int dx:new int[]{-4,0,4}) put(out,cx+dx,base+1,cz+hz+1,"minecraft:barrel",minX,minZ,maxX,maxZ);
         put(out,cx,base+1,cz+hz+2,type==1?"minecraft:loom":"minecraft:crafting_table",minX,minZ,maxX,maxZ);
         put(out,cx,base+5,cz+hz+2,"minecraft:lantern",minX,minZ,maxX,maxZ);
+    
+        SettlementInteriorStructures.furnishWorkplace(t,cx,cz,12,10,type,minX,minZ,maxX,maxZ,out);
     }
 
     private static void marketStalls(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
@@ -169,6 +171,8 @@ public final class GeerdStructures {
         put(out,cx,base+1,cz+2,"minecraft:crafting_table",minX,minZ,maxX,maxZ);
         put(out,cx,base+1,cz-2,"minecraft:chest",minX,minZ,maxX,maxZ);
         put(out,cx,base+4,cz,"minecraft:lantern",minX,minZ,maxX,maxZ);
+    
+        SettlementInteriorStructures.furnishHome(t,cx,cz,w,d,v,minX,minZ,maxX,maxZ,out);
     }
 
     private static void inn(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
@@ -194,6 +198,8 @@ public final class GeerdStructures {
         }
         for(int x=cx+8;x<=cx+15;x++) put(out,x,base+1,cz-10,"minecraft:barrel",minX,minZ,maxX,maxZ);
         put(out,cx,base+5,cz,"minecraft:lantern",minX,minZ,maxX,maxZ);
+    
+        SettlementInteriorStructures.furnishWorkplace(t,cx,cz,20,16,5,minX,minZ,maxX,maxZ,out);
     }
 
     private static void stable(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
