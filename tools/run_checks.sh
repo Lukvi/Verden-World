@@ -1862,7 +1862,7 @@ for cue, vanilla in {
 }.items():
     assert cue in sounds_class and cue in sounds, f"evento não registrado: {cue}"
     assert sounds[cue]["sounds"][0]["name"] == vanilla, f"mapeamento incorreto: {cue}"
-assert "M: som" in screen, "atalho de áudio deve aparecer nas instruções"
+assert 'tr("introduction.verden.hint.choices")' in screen, "atalhos de acessibilidade devem aparecer nas instruções localizadas"
 print("VerdenIntroductionScreen: áudio acessível, eventos isolados e sons registrados.")
 PY
  
