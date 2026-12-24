@@ -131,7 +131,7 @@ public final class GrimoireScreen extends Screen {
      * Sigilos pixel art próprios para distinguir visualmente famílias de efeitos.
      * A classificação é apenas uma adaptação de interface; não altera o cânone nem a mecânica.
      */
-    private static String tr(String key) { return Text.translatable(key).getString(); }
+    private static String tr(String key, Object... args) { return Text.translatable(key, args).getString(); }
 
     private void drawMagicSigil(DrawContext context, int x, int y, String description) {
         String value = description.toLowerCase(Locale.ROOT);
