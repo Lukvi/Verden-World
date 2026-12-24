@@ -1661,21 +1661,31 @@ assert "rightArm.yaw = 0.0F;" in model and "rightArm.roll = 0.0F;" in model, (
 print("VerdenResidentModel: saudação exclusiva de Lina validada.")
 PY
 
-# A introdução oferece controle explícito de áudio por mouse e teclado.
-echo "[checks] introdução: controle de áudio acessível"
+# A introdução oferece efeitos isolados e controle de áudio por mouse e teclado.
+echo "[checks] introdução: áudio acessível e eventos próprios"
 python3 - <<'PY'
 from pathlib import Path
+import json
 
 screen = Path("src/main/java/io/github/lukvi/verdenworld/client/VerdenIntroductionScreen.java").read_text(encoding="utf-8")
+sounds_class = Path("src/main/java/io/github/lukvi/verdenworld/sound/VerdenIntroductionSounds.java").read_text(encoding="utf-8")
+sounds = json.loads(Path("src/main/resources/assets/verden_world/sounds.json").read_text(encoding="utf-8"))
 assert "private static boolean soundEnabled = true;" in screen
 assert "GLFW.GLFW_KEY_M" in screen
 assert 'soundEnabled ? "Som ligado" : "Som mudo"' in screen
 assert "if (!soundEnabled) return;" in screen
+assert "stopActiveSound();" in screen
+assert "stopSounds(activeSound.getId(), SoundCategory.MASTER)" in screen
 assert "PositionedSoundInstance.master(sound, pitch, 0.28F)" in screen
-for sound in ("BLOCK_NOTE_BLOCK_HARP", "BLOCK_BEACON_DEACTIVATE",
-              "BLOCK_AMETHYST_BLOCK_CHIME", "BLOCK_BEACON_ACTIVATE"):
-    assert "SoundEvents." + sound in screen, f"efeito ausente: {sound}"
-assert "SoundEvents.BLOCK_NOTE_BLOCK_HARP.value()" in screen, "harpa usa RegistryEntry no Yarn 1.21.1"
+assert "VerdenIntroductionSounds.register();" in Path("src/main/java/io/github/lukvi/verdenworld/VerdenWorldMod.java").read_text(encoding="utf-8")
+for cue, vanilla in {
+    "intro_city_cue": "minecraft:block.note_block.harp",
+    "intro_transition_cue": "minecraft:block.beacon.deactivate",
+    "intro_hall_cue": "minecraft:block.amethyst_block.chime",
+    "intro_arrival_cue": "minecraft:block.beacon.activate",
+}.items():
+    assert cue in sounds_class and cue in sounds, f"evento não registrado: {cue}"
+    assert sounds[cue]["sounds"][0]["name"] == vanilla, f"mapeamento incorreto: {cue}"
 assert "M: som" in screen, "atalho de áudio deve aparecer nas instruções"
-print("VerdenIntroductionScreen: áudio opcional e acessível validado.")
+print("VerdenIntroductionScreen: áudio acessível, eventos isolados e sons registrados.")
 PY
