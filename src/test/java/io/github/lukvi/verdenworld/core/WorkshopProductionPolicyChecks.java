@@ -90,6 +90,22 @@ public final class WorkshopProductionPolicyChecks {
                 "unknown profile has no production schedule");
         require(WorkshopProductionPolicy.minimumCooldownTicks(null) == Long.MAX_VALUE,
                 "null profile has no production schedule");
+        var repeatedIngredient = new WorkshopProductionPolicy.Recipe(
+                "test_profile", "minecraft:crafting_table", "minecraft:wheat", 3,
+                "minecraft:bread", 1, 200,
+                java.util.List.of(new WorkshopProductionPolicy.Ingredient("minecraft:wheat", 2),
+                        new WorkshopProductionPolicy.Ingredient("minecraft:carrot", 1)));
+        require(repeatedIngredient.inputs().size() == 2
+                        && repeatedIngredient.inputs().get(0).count() == 5
+                        && "minecraft:wheat".equals(repeatedIngredient.inputs().get(0).itemId())
+                        && "minecraft:carrot".equals(repeatedIngredient.inputs().get(1).itemId()),
+                "repeated ingredients are consolidated before checking physical stock");
+        expectIllegalArgument(() -> new WorkshopProductionPolicy.Ingredient("minecraft:wheat", 0),
+                "zero-quantity ingredients are rejected");
+        expectIllegalArgument(() -> new WorkshopProductionPolicy.Recipe(
+                "test_profile", "minecraft:crafting_table", "minecraft:wheat", 1,
+                "minecraft:bread", 1, 0), "zero-cooldown recipes are rejected");
+
         var recipes = WorkshopProductionPolicy.recipes();
         require(recipes.size() == 10, "ten explicit profession recipes are supported");
         for (var recipe : recipes) {
@@ -103,6 +119,15 @@ public final class WorkshopProductionPolicyChecks {
         require(WorkshopProductionPolicy.recipe(null, "minecraft:furnace") == null,
                 "null profile must be safe");
         System.out.println("WorkshopProductionPolicyChecks: OK");
+    }
+
+    private static void expectIllegalArgument(Runnable action, String message) {
+        try {
+            action.run();
+        } catch (IllegalArgumentException expected) {
+            return;
+        }
+        throw new AssertionError(message);
     }
 
     private static void require(boolean condition, String message) {
