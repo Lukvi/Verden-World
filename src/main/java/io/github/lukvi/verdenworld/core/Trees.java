@@ -12,7 +12,7 @@ public final class Trees {
     public interface Sink { void set(int x, int y, int z, String blockId); }
 
     private static final int CELL = 4, REACH = 3;
-    private enum Kind { OAK, BIRCH, DARK_OAK, SPRUCE, JUNGLE, MANGROVE }
+    private enum Kind { OAK, BIRCH, DARK_OAK, SPRUCE, JUNGLE, MANGROVE, CHERRY, AZALEA }
 
     private static double density(int biomeClass, int surface) {
         switch (biomeClass) {
@@ -42,7 +42,11 @@ public final class Trees {
             case VerdenTerrain.FOREST_GRON: case VerdenTerrain.FOREST_VERLAAF: return Kind.BIRCH;
             case VerdenTerrain.MANGROVE: return Kind.MANGROVE;
             case VerdenTerrain.MOUNTAIN: return Kind.SPRUCE;
-            case VerdenTerrain.FOREST_KARTOFFEL: case VerdenTerrain.TAIGA: case VerdenTerrain.SNOW_TAIGA: case VerdenTerrain.SNOW_PLAINS: return Kind.SPRUCE;
+            case VerdenTerrain.FOREST_KARTOFFEL:
+                // Kartoffel ganha bosques cromáticos: cerejeiras rosadas e copas floridas entre coníferas.
+                int palette = (int) ((variant >>> 29) & 7);
+                return palette == 0 ? Kind.CHERRY : palette == 1 ? Kind.AZALEA : Kind.SPRUCE;
+            case VerdenTerrain.TAIGA: case VerdenTerrain.SNOW_TAIGA: case VerdenTerrain.SNOW_PLAINS: return Kind.SPRUCE;
             case VerdenTerrain.JUNGLE: case VerdenTerrain.SPARSE_JUNGLE: return Kind.JUNGLE;
             default: return Kind.OAK;
         }
@@ -89,6 +93,8 @@ public final class Trees {
             case SPRUCE: log = "minecraft:spruce_log"; leaf = "minecraft:spruce_leaves"; h = 7 + rv % 5; break;
             case JUNGLE: log = "minecraft:jungle_log"; leaf = "minecraft:jungle_leaves"; h = 8 + rv % 7; break;
             case MANGROVE: log = "minecraft:mangrove_log"; leaf = "minecraft:mangrove_leaves"; h = 6 + rv % 4; break;
+            case CHERRY: log = "minecraft:cherry_log"; leaf = "minecraft:cherry_leaves"; h = 6 + rv % 4; break;
+            case AZALEA: log = "minecraft:oak_log"; leaf = "minecraft:flowering_azalea_leaves"; h = 5 + rv % 3; break;
             default: log = "minecraft:oak_log"; leaf = "minecraft:oak_leaves"; h = 4 + rv % 3; break;
         }
         for (int dy = 0; dy < h; dy++) put(o, x, y + dy, z, log, minX, minZ, maxX, maxZ);
