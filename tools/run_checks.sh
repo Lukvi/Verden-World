@@ -422,6 +422,8 @@ workshop_source = Path("src/main/java/io/github/lukvi/verdenworld/event/Resident
 assert "inventory.getMaxCountPerStack()" in workshop_source, "limite por pilha do inventário ignorado"
 assert workshop_source.count("inventory.isValid(slot, probe)") >= 2, "validação de slots não cobre entrada e saída"
 assert "Math.min(item.getMaxCount(), inventoryLimit)" in workshop_source, "capacidade de saída não respeita o limite do item"
+assert 'case "minecraft:carrot" -> Items.CARROT;' in workshop_source
+
 
 # O licantropo usa geometria e textura próprias, não o lobo vanilla como aparência final.
 lycan_skin = resources / "assets/verden_world/textures/entity/lycanthrope.png"
