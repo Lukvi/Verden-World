@@ -13,13 +13,14 @@ public final class ResidentEventRoutinePolicyChecks {
         WorldEvent olderWeather = event("weather_old", WorldEvent.Category.WEATHER, 10, 5);
         WorldEvent newerTrade = event("trade_new", WorldEvent.Category.TRADE, 12, 3);
         WorldEvent newerNotice = event("notice_new", WorldEvent.Category.WORLD_NOTICE, 13, 2);
+        WorldEvent newestWeather = event("weather_new", WorldEvent.Category.WEATHER, 14, 2);
 
         require("square".equals(ResidentEventRoutinePolicy.destination(
                 List.of(olderWeather, newerTrade), 13, false)),
                 "evento comercial mais recente prevalece sobre clima antigo");
         require("home".equals(ResidentEventRoutinePolicy.destination(
-                List.of(newerTrade, olderWeather), 13, false)),
-                "resultado independe da ordem de entrada quando clima é o mais recente");
+                List.of(newerTrade, newestWeather), 14, false)),
+                "evento climático mais recente leva moradores para casa");
         require("home".equals(ResidentEventRoutinePolicy.destination(
                 List.of(newerTrade), 13, true)),
                 "chuva ou tempestade real mantém moradores em casa");
