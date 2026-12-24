@@ -26,9 +26,9 @@ public final class MontainezzStructures {
         residentialQuarter(t, city.x - 160, city.z + 92, 11, minX, minZ, maxX, maxZ, out);
         residentialQuarter(t, city.x + 132, city.z - 72, 29, minX, minZ, maxX, maxZ, out);
         residentialQuarter(t, city.x + 80, city.z + 180, 47, minX, minZ, maxX, maxZ, out);
-        road(t, city.x - 160, city.z + 92, city.x - 160, city.z + 45, 3, minX, minZ, maxX, maxZ, out);
-        road(t, city.x + 132, city.z - 72, city.x - 5, city.z - 72, 3, minX, minZ, maxX, maxZ, out);
-        road(t, city.x + 80, city.z + 180, city.x - 5, city.z + 180, 3, minX, minZ, maxX, maxZ, out);
+        road(t, city.x - 105, city.z + 92, city.x - 105, city.z + 45, 3, minX, minZ, maxX, maxZ, out);
+        road(t, city.x + 132, city.z - 106, city.x - 5, city.z - 106, 3, minX, minZ, maxX, maxZ, out);
+        road(t, city.x + 80, city.z + 214, city.x - 5, city.z + 214, 3, minX, minZ, maxX, maxZ, out);
         academy(t, city.x - 70, city.z + 42, minX, minZ, maxX, maxZ, out);
         infirmary(t, city.x + 82, city.z + 42, minX, minZ, maxX, maxZ, out);
         peaceHouse(t, city.x + 238, city.z - 178, minX, minZ, maxX, maxZ, out);
@@ -51,12 +51,19 @@ public final class MontainezzStructures {
         for (int gx = -2; gx <= 2; gx++) for (int gz = -1; gz <= 1; gz++) {
             int hash = mix(gx * 73 + seed, gz * 97 - seed);
             if (Math.floorMod(hash, 9) == 0) continue;
-            int x = cx + gx * 18 + Math.floorMod(hash >>> 5, 5) - 2;
-            int z = cz + gz * 18 + Math.floorMod(hash >>> 11, 5) - 2;
+            int x = cx + gx * 22 + Math.floorMod(hash >>> 5, 5) - 2;
+            int z = cz + gz * 22 + Math.floorMod(hash >>> 11, 5) - 2;
             int w = 9 + Math.floorMod(hash >>> 17, 3) * 2;
             int d = 9 + Math.floorMod(hash >>> 23, 3) * 2;
             house(t, x, z, w, d, hash, minX, minZ, maxX, maxZ, out);
         }
+        // Vielas estreitas entre os lotes; os caminhos não atravessam as casas.
+        for (int gx = -2; gx < 2; gx++)
+            road(t, cx + gx * 22 + 11, cz - 34, cx + gx * 22 + 11, cz + 34, 2,
+                    minX, minZ, maxX, maxZ, out);
+        for (int gz = -1; gz < 1; gz++)
+            road(t, cx - 56, cz + gz * 22 + 11, cx + 56, cz + gz * 22 + 11, 2,
+                    minX, minZ, maxX, maxZ, out);
     }
 
     private static void house(VerdenTerrain t, int cx, int cz, int w, int d, int hash,
