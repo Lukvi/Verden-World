@@ -143,10 +143,8 @@ public final class RoadNetworkStructures {
             // As estradas inter-regionais terminam antes do tecido construído.
             // As ruas próprias de cada cidade fazem a ligação final entre portão,
             // bairros e praça central sem cortar lotes residenciais.
-            double trimA = a.isCapital() ? 270.0
-                    : "cidade-montanha".equals(a.kind) ? 230.0 : Math.max(48.0, a.flatRadius + 16.0);
-            double trimB = b.isCapital() ? 270.0
-                    : "cidade-montanha".equals(b.kind) ? 230.0 : Math.max(48.0, b.flatRadius + 16.0);
+            double trimA = settlementTrim(t.byId.get(route.from));
+            double trimB = settlementTrim(t.byId.get(route.to));
             double routeStart = Math.min(0.45, trimA / length);
             double routeEnd = Math.max(0.55, 1.0 - trimB / length);
             if (routeStart >= routeEnd) continue;
@@ -335,6 +333,13 @@ public final class RoadNetworkStructures {
 
     private static void put(Trees.Sink out, int x, int y, int z, String block, int minX, int minZ, int maxX, int maxZ) {
         if (x >= minX && x <= maxX && z >= minZ && z <= maxZ && y > VerdenTerrain.MIN_Y && y < VerdenTerrain.MAX_Y) out.set(x, y, z, block);
+    }
+
+    /** Distância em que a estrada inter-regional entrega o caminho às ruas da localidade. */
+    private static double settlementTrim(io.github.lukvi.verdenworld.core.Location location) {
+        if (location.isCapital()) return 270.0;
+        if ("cidade-montanha".equals(location.kind)) return 230.0;
+        return Math.max(48.0, location.flatRadius + 16.0);
     }
 
     private static Point location(VerdenTerrain t, String id) {
