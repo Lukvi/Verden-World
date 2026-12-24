@@ -203,8 +203,6 @@ public class VerdenChunkGenerator extends ChunkGenerator {
         VillaesStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
             placeStructureBlock(t, chunk, pos, x, y, z, id, false);
         });
-        // Remove plantas cujo solo foi substituído por ruas/edifícios e repara suportes ausentes.
-        sanitizeGroundVegetation(t, chunk, cp, pos);
         // Quadros funcionais são colocados depois da arquitetura para não serem sobrescritos por casas/canais.
         NoticeBoardStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
             placeStructureBlock(t, chunk, pos, x, y, z, id, false);
@@ -229,6 +227,9 @@ public class VerdenChunkGenerator extends ChunkGenerator {
         // Marcos regionais preenchem florestas, pântanos, ilhas, cavernas, montanhas e povoados menores.
         RegionalLandmarkStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(),
                 (x, y, z, id) -> placeStructureBlock(t, chunk, pos, x, y, z, id, false));
+        // Última etapa: a decoração e as estradas já foram aplicadas; nenhuma planta fica suspensa sobre pisos.
+        // Remove plantas cujo solo foi substituído por ruas/edifícios e repara suportes ausentes.
+        sanitizeGroundVegetation(t, chunk, cp, pos);
         if (markers) placeMarkers(t, chunk, cp, new Column(), pos);
         Heightmap.populateHeightmaps(chunk, java.util.EnumSet.of(Heightmap.Type.OCEAN_FLOOR_WG, Heightmap.Type.WORLD_SURFACE_WG));
         return CompletableFuture.completedFuture(chunk);
