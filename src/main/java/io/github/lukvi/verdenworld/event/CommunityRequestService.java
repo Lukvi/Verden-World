@@ -259,8 +259,9 @@ public final class CommunityRequestService {
                     previous == null ? 0L : previous.lastInteractionDay())) {
                 continue;
             }
-            state.interactWithVillager(player.getUuid(), resident.getUuid(),
-                    resident.getResidentProfile().displayName(), day);
+            PlayerProgressState.VillagerBond previousBond =
+                    ResidentConversationService.recordInteraction(player, resident, state, day);
+            ResidentConversationService.announceMilestone(player, resident, previousBond);
             recognized++;
         }
         if (recognized > 0) {
