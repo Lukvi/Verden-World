@@ -5,10 +5,15 @@ package io.github.lukvi.verdenworld.core;
  * Os limiares são progressão de gameplay, não relações canônicas dos livros.
  */
 public final class RelationshipMilestonePolicy {
+    private static final int[] MILESTONES = {5, 10, 25, 50, 100};
+
     private RelationshipMilestonePolicy() { }
 
     public static boolean shouldAnnounce(int previousAffinity, int currentAffinity) {
-        return currentAffinity > previousAffinity
-                && (currentAffinity == 5 || currentAffinity == 10);
+        if (currentAffinity <= previousAffinity) return false;
+        for (int milestone : MILESTONES) {
+            if (currentAffinity == milestone) return true;
+        }
+        return false;
     }
 }
