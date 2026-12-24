@@ -117,6 +117,21 @@ java -cp "$OUT" io.github.lukvi.verdenworld.core.RelationshipMilestonePolicyChec
 java -cp "$OUT" io.github.lukvi.verdenworld.core.CommunitySupportPolicyChecks
 java -cp "$OUT" io.github.lukvi.verdenworld.core.ResidentAidPolicyChecks
 java -cp "$OUT" io.github.lukvi.verdenworld.core.TavernServicePolicyChecks
+# A compra deve ser intencional; carregar Mønters não pode consumir a interação social.
+echo "[checks] taverna: pedido explícito sem interceptar conversa"
+python3 - <<'PY'
+from pathlib import Path
+policy = Path("src/main/java/io/github/lukvi/verdenworld/core/TavernServicePolicy.java").read_text(encoding="utf-8")
+service = Path("src/main/java/io/github/lukvi/verdenworld/event/TavernService.java").read_text(encoding="utf-8")
+resident = Path("src/main/java/io/github/lukvi/verdenworld/entity/VerdenResidentEntity.java").read_text(encoding="utf-8")
+assert "shouldHandleOrder(String profileId, boolean explicitOrder)" in policy
+assert "isTavernHost(profileId) && explicitOrder" in policy
+assert "player.isSneaking()" in service, "pedido precisa de gesto explícito"
+assert "cardápio de hoje tem ensopado de viagem" in service
+assert "TavernService.tryServeTravelStew(serverPlayer, this)" in resident
+assert "ResidentConversationService.begin(serverPlayer, this)" in resident, "conversa normal deve continuar disponível"
+print("Tavern interaction: pedido explícito e conversa preservada.")
+PY
 java -cp "$OUT" io.github.lukvi.verdenworld.core.ResidentSocialRewardPolicyChecks
 java -cp "$OUT" io.github.lukvi.verdenworld.core.TerrainDiagnosticsChecks src/main/resources/verden_world/maps
 java -cp "$OUT" io.github.lukvi.verdenworld.core.StructurePreviewDiagnosticsChecks src/main/resources/verden_world/maps
