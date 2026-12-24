@@ -40,6 +40,7 @@ public final class NagdaarStructures {
     private static void poorHouse(VerdenTerrain t,int cx,int cz,int w,int d,int h,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
         Column c=t.sample(cx,cz); if(c.sea||c.hasWater()) return;
         int base=c.surface+1,x0=cx-w/2,x1=x0+w-1,z0=cz-d/2,z1=z0+d-1;
+        prepareHouseGround(t,x0,z0,x1,z1,base,7,minX,minZ,maxX,maxZ,out);
         prepareHouseGround(t,x0,z0,x1,z1,base,5,minX,minZ,maxX,maxZ,out);
         String wall=(h&1)==0?"minecraft:stone_bricks":"minecraft:cobblestone";
         for(int x=Math.max(minX,x0);x<=Math.min(maxX,x1);x++) for(int z=Math.max(minZ,z0);z<=Math.min(maxZ,z1);z++) {
