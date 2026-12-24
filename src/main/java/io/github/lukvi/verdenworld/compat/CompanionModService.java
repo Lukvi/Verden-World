@@ -54,7 +54,9 @@ public final class CompanionModService {
             "omegaconfig", "resourcefullib", "yungsapi", "moonlight",
             "lithostitched", "fzzy_config", "puzzleslib", "forgeconfigapiport",
             "jamlib", "owo", "mru", "structure_pool_api", "armor_model_api",
-            "playeranimator", "ranged_weapon_api", "shield_api", "bundleapi"
+            "playeranimator", "ranged_weapon_api", "shield_api", "bundleapi",
+            "cardinal-components", "commonnetworking", "kyaniteportals",
+            "glitchcore", "terrablender"
     );
 
     private CompanionModService() { }
@@ -85,6 +87,13 @@ public final class CompanionModService {
                     "Fauna complementar detectada. As espécies externas devem ser distribuídas "
                     + "por bioma e região com limites compartilhados; a presença do mod não valida "
                     + "densidade, competição por spawn ou coerência ecológica."
+            );
+        }
+        if (isLoaded("terrablender")) {
+            VerdenWorldMod.LOG.warn(
+                    "TerraBlender detectado como biblioteca de integração de biomas. O BiomeSource "
+                    + "autoral de Verden ainda não possui uma ponte regional TerraBlender; a presença "
+                    + "da biblioteca não significa que biomas externos serão inseridos no continente."
             );
         }
         if (isLoaded("terralith") && isLoaded("biomesoplenty")) {
