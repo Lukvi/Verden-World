@@ -347,3 +347,7 @@ Tomás pode transformar excedente de sementes e cenouras em farinha de osso usan
 ### Estabilidade dos comerciantes físicos
 
 Quando dados antigos ou duplicações de entidades deixam mais de um comerciante associado à mesma banca, o serviço agora preserva o que está mais próximo do ponto de atendimento. Empates são resolvidos pelo UUID, tornando a escolha repetível entre atualizações; distâncias inválidas não ganham prioridade. É uma regra técnica de consistência, sem alterar o cânone ou os preços do mercado.
+
+### Identidade visual dos comerciantes
+
+O perfil de comerciante agora utiliza uma textura pixel art procedural própria de 64×64, com gorro, roupa de trabalho, avental, bolsos, costuras e botas. O modelo cúbico recebe gorro e avental em volumes 3D visíveis apenas nesse perfil; demais habitantes preservam a aparência anterior. A paleta é uma adaptação visual de gameplay, sem estabelecer uniforme ou costume canônico.
