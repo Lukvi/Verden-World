@@ -27,8 +27,8 @@
    ],
    "status": "CANON",
    "flatten": {
-    "radius": 45,
-    "blend": 170
+    "radius": 150,
+    "blend": 160
    }
   },
   {
@@ -42,8 +42,8 @@
    ],
    "status": "CANON",
    "flatten": {
-    "radius": 45,
-    "blend": 170
+    "radius": 150,
+    "blend": 160
    }
   },
   {
@@ -57,8 +57,8 @@
    ],
    "status": "CANON",
    "flatten": {
-    "radius": 45,
-    "blend": 170
+    "radius": 150,
+    "blend": 160
    }
   },
   {
@@ -72,8 +72,8 @@
    ],
    "status": "CANON",
    "flatten": {
-    "radius": 45,
-    "blend": 170
+    "radius": 150,
+    "blend": 160
    }
   },
   {
@@ -87,8 +87,8 @@
    ],
    "status": "CANON",
    "flatten": {
-    "radius": 75,
-    "blend": 170
+    "radius": 95,
+    "blend": 150
    }
   },
   {
