@@ -2203,3 +2203,7 @@ assert "Text.translatable(rumorKey" in source
 assert "localObservation(" in source and "Text.translatable(observation, profile.displayName())" in source
 print("ResidentDialogueLocalizationChecks: 53 chaves em PT-BR/EN-US, incluindo saudações, clima, rumores e marcos de afinidade.")
 PY
+
+# A descarga do Leviatã só pode ocorrer na água, com alvo jogador, alcance e recarga válidos.
+echo "[checks] Leviatã: política de descarga de ondas"
+java -cp "$OUT" io.github.lukvi.verdenworld.core.LeviathanSurgePolicyChecks
