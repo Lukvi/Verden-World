@@ -72,12 +72,11 @@ public final class WildlifePopulationService {
     }
 
     private static boolean isManagedWildlife(Entity entity) {
-        EntityType<?> type = entity.getType();
-        return type == EntityType.RABBIT || type == EntityType.FOX
-                || type == EntityType.WOLF || type == EntityType.GOAT
-                || type == EntityType.FROG || type == EntityType.PIG
-                || type == EntityType.CHICKEN || type == EntityType.SHEEP
-                || type == EntityType.HORSE || type == EntityType.COW;
+        // Conta também criaturas passivas adicionadas por mods parceiros.
+        // Assim o limite local considera Naturalist/Mo' Animals, em vez de
+        // limitar apenas as espécies vanilla e permitir superpopulação.
+        return entity instanceof MobEntity
+                && entity.getType().getSpawnGroup() == net.minecraft.entity.SpawnGroup.CREATURE;
     }
 
     private static void spawnOne(ServerWorld world, VerdenTerrain terrain, ServerPlayerEntity player) {
