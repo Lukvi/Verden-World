@@ -57,9 +57,9 @@ public final class VerdenResidentModel extends EntityModel<VerdenResidentEntity>
         ModelPartData head = root.addChild("head", ModelPartBuilder.create().uv(0, 0)
                         .cuboid(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F),
                 ModelTransform.pivot(0.0F, 0.0F, 0.0F));
-        head.addChild("vendor_cap", ModelPartBuilder.create().uv(0, 0)
-                        .cuboid(-4.5F, -8.0F, -4.5F, 9.0F, 2.0F, 9.0F)
-                        .uv(0, 0).cuboid(-3.5F, -11.0F, -3.5F, 7.0F, 3.0F, 7.0F),
+        head.addChild("vendor_cap", ModelPartBuilder.create().uv(32, 0)
+                        .cuboid(-3.5F, -8.0F, -3.5F, 7.0F, 1.0F, 7.0F)
+                        .uv(48, 48).cuboid(-2.0F, -10.0F, -2.0F, 4.0F, 2.0F, 4.0F),
                 ModelTransform.pivot(0.0F, 0.0F, 0.0F));
         ModelPartData body = root.addChild("body", ModelPartBuilder.create().uv(16, 16)
                         .cuboid(-4.0F, 0.0F, -2.0F, 8.0F, 12.0F, 4.0F),
