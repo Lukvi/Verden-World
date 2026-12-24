@@ -93,6 +93,8 @@ public final class HjamStructures {
         put(out,cx-2,base+1,cz-1,"minecraft:chest",minX,minZ,maxX,maxZ);
         put(out,cx+2,base+1,cz-1,"minecraft:crafting_table",minX,minZ,maxX,maxZ);
         put(out,cx+2,base+1,cz+2,"minecraft:furnace",minX,minZ,maxX,maxZ);
+    
+        SettlementInteriorStructures.furnishHome(t,cx,cz,w,d,v,minX,minZ,maxX,maxZ,out);
     }
 
     private static void caravanStall(VerdenTerrain t,int cx,int cz,int type,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
@@ -118,6 +120,8 @@ public final class HjamStructures {
         put(out,cx-5,y,cz+4,"minecraft:hay_block",minX,minZ,maxX,maxZ);
         put(out,cx+5,y,cz+4,"minecraft:chest",minX,minZ,maxX,maxZ);
         put(out,cx,y+2,cz+6,"minecraft:lantern",minX,minZ,maxX,maxZ);
+    
+        SettlementInteriorStructures.furnishWorkplace(t,cx,cz,12,10,type,minX,minZ,maxX,maxZ,out);
     }
 
     private static void service(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
@@ -147,6 +151,8 @@ public final class HjamStructures {
             else if(e<=2) put(out,x,base+6,z,"minecraft:smooth_sandstone",minX,minZ,maxX,maxZ);
             else put(out,x,base+6,z,"minecraft:sandstone_slab",minX,minZ,maxX,maxZ);
         }
+    
+        SettlementInteriorStructures.furnishWorkplace(t,cx,cz,w,d,role,minX,minZ,maxX,maxZ,out);
     }
 
     private static void well(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
