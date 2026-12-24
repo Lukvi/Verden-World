@@ -1915,6 +1915,41 @@ assert structures.count('"verden_world:tavern_table"') == 3, "a mesa modular dev
 print("TavernTable: modelo cúbico, textura procedural, colisão, receita, loot e posicionamento OK.")
 PY
 
+# As banquetas substituem assentos genéricos no interior da taverna.
+echo "[checks] Villaes: banquetas cúbicas próprias"
+python3 - <<'PY'
+from pathlib import Path
+import json
+
+root = Path("src/main/resources")
+block = Path("src/main/java/io/github/lukvi/verdenworld/block/TavernStoolBlock.java").read_text(encoding="utf-8")
+texture = Path("src/main/java/io/github/lukvi/verdenworld/client/TavernStoolTexture.java").read_text(encoding="utf-8")
+client = Path("src/main/java/io/github/lukvi/verdenworld/client/VerdenWorldClient.java").read_text(encoding="utf-8")
+registry = Path("src/main/java/io/github/lukvi/verdenworld/VerdenWorldMod.java").read_text(encoding="utf-8")
+structures = Path("src/main/java/io/github/lukvi/verdenworld/world/VillaesStructures.java").read_text(encoding="utf-8")
+model = json.loads((root / "assets/verden_world/models/block/tavern_stool.json").read_text(encoding="utf-8"))
+state = json.loads((root / "assets/verden_world/blockstates/tavern_stool.json").read_text(encoding="utf-8"))
+item = json.loads((root / "assets/verden_world/models/item/tavern_stool.json").read_text(encoding="utf-8"))
+recipe = json.loads((root / "data/verden_world/recipe/tavern_stool.json").read_text(encoding="utf-8"))
+loot = json.loads((root / "data/verden_world/loot_table/blocks/tavern_stool.json").read_text(encoding="utf-8"))
+for locale in ("pt_br", "en_us"):
+    language = json.loads((root / f"assets/verden_world/lang/{locale}.json").read_text(encoding="utf-8"))
+    assert "block.verden_world.tavern_stool" in language, f"banqueta sem tradução: {locale}"
+assert "VoxelShapes.union" in block and "getCollisionShape" in block
+assert "new NativeImage(32, 32, true)" in texture and "tavern_stool_procedural" in texture
+assert "TavernStoolTexture.register();" in client
+assert "TavernStoolBlock" in registry and 'id("tavern_stool")' in registry
+assert "entries.add(TAVERN_STOOL_ITEM)" in registry
+assert state["variants"][""]["model"] == "verden_world:block/tavern_stool"
+assert item["parent"] == "verden_world:block/tavern_stool"
+assert len(model["elements"]) == 5, "banqueta precisa de tampo e quatro pernas"
+assert model["textures"]["wood"] == "verden_world:block/tavern_stool_procedural"
+assert recipe["result"]["id"] == "verden_world:tavern_stool" and recipe["result"]["count"] == 2
+assert loot["pools"][0]["entries"][0]["name"] == "verden_world:tavern_stool"
+assert structures.count('"verden_world:tavern_stool"') == 2, "duas banquetas próprias devem compor a taverna"
+print("TavernStool: cinco partes cúbicas, textura procedural, colisão, receita, loot e posicionamento OK.")
+PY
+
 # O CI deve propagar falhas de compilação mesmo quando o log passa por tee.
 echo "[checks] build: pipeline propaga falhas do Gradle"
 python3 - <<'PY'
