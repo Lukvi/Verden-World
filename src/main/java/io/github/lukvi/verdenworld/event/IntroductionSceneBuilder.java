@@ -119,7 +119,16 @@ final class IntroductionSceneBuilder {
     private static void clearHall(ServerWorld world, BlockPos base) {
         for (int x = -8; x <= 8; x++) for (int z = -10; z <= 10; z++) {
             for (int y = 0; y <= 12; y++) {
-                world.setBlockState(base.add(x, y, z), Blocks.AIR.getDefaultState(), Block.NOTIFY_ALL);
+                BlockPos pos = base.add(x, y, z);
+                // Preserva block entities e qualquer bloco que não pertença à
+                // paleta construída pela cena, mesmo dentro da região reivindicada.
+                if (world.getBlockEntity(pos) != null) continue;
+                var current = world.getBlockState(pos);
+                if (current.isOf(Blocks.SMOOTH_QUARTZ) || current.isOf(Blocks.QUARTZ_BLOCK)
+                        || current.isOf(Blocks.QUARTZ_PILLAR) || current.isOf(Blocks.WHITE_STAINED_GLASS)
+                        || current.isOf(Blocks.SEA_LANTERN)) {
+                    world.setBlockState(pos, Blocks.AIR.getDefaultState(), Block.NOTIFY_ALL);
+                }
             }
         }
     }
