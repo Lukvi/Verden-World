@@ -34,6 +34,10 @@ import java.util.UUID;
 public final class VerdenResidentEntity extends VillagerEntity {
     private static final TrackedData<String> PROFILE_ID = DataTracker.registerData(
             VerdenResidentEntity.class, TrackedDataHandlerRegistry.STRING);
+    private static final TrackedData<Boolean> INTRODUCTION_CROWD = DataTracker.registerData(
+            VerdenResidentEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
+    private static final TrackedData<Integer> INTRODUCTION_CROWD_SLOT = DataTracker.registerData(
+            VerdenResidentEntity.class, TrackedDataHandlerRegistry.INTEGER);
     private String routineDestination = "";
     private BlockPos homeAnchor;
     private String homeAnchorDimension;
@@ -59,6 +63,8 @@ public final class VerdenResidentEntity extends VillagerEntity {
     protected void initDataTracker(DataTracker.Builder builder) {
         super.initDataTracker(builder);
         builder.add(PROFILE_ID, ResidentProfile.AMALIA.id());
+        builder.add(INTRODUCTION_CROWD, false);
+        builder.add(INTRODUCTION_CROWD_SLOT, -1);
     }
 
     /** Marca um figurante temporário da abertura, sem lhe atribuir profissão ou equipamento de combate. */
@@ -70,6 +76,8 @@ public final class VerdenResidentEntity extends VillagerEntity {
         introductionCrowdAnchor = anchor.toImmutable();
         introductionCrowdTarget = null;
         introductionCrowdSlot = slot;
+        dataTracker.set(INTRODUCTION_CROWD, true);
+        dataTracker.set(INTRODUCTION_CROWD_SLOT, slot);
         dataTracker.set(PROFILE_ID, profile.id());
         setCustomNameVisible(false);
         setInvulnerable(true);
@@ -77,7 +85,8 @@ public final class VerdenResidentEntity extends VillagerEntity {
     }
 
     public UUID getIntroductionCrowdOwner() { return introductionCrowdOwner; }
-    public int getIntroductionCrowdSlot() { return introductionCrowdSlot; }
+    public boolean isIntroductionCrowd() { return dataTracker.get(INTRODUCTION_CROWD); }
+    public int getIntroductionCrowdSlot() { return dataTracker.get(INTRODUCTION_CROWD_SLOT); }
 
     public void assignProfile(ResidentProfile profile) {
         dataTracker.set(PROFILE_ID, profile.id());
@@ -519,6 +528,8 @@ public final class VerdenResidentEntity extends VillagerEntity {
         }
         introductionCrowdSlot = nbt.contains("verden_intro_crowd_slot")
                 ? nbt.getInt("verden_intro_crowd_slot") : -1;
+        dataTracker.set(INTRODUCTION_CROWD, introductionCrowdOwner != null);
+        dataTracker.set(INTRODUCTION_CROWD_SLOT, introductionCrowdSlot);
         introductionCrowdAnchor = nbt.contains("verden_intro_crowd_x")
                 && nbt.contains("verden_intro_crowd_y") && nbt.contains("verden_intro_crowd_z")
                 ? new BlockPos(nbt.getInt("verden_intro_crowd_x"), nbt.getInt("verden_intro_crowd_y"),
