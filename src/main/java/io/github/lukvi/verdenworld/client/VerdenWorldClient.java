@@ -2,7 +2,6 @@ package io.github.lukvi.verdenworld.client;
 
 import io.github.lukvi.verdenworld.VerdenWorldMod;
 import io.github.lukvi.verdenworld.particle.VerdenParticles;
-import io.github.lukvi.verdenworld.core.AuraHudPolicy;
 import io.github.lukvi.verdenworld.client.VerdenResidentRenderer;
 import io.github.lukvi.verdenworld.client.cinematic.LysCinematicRenderer;
 import io.github.lukvi.verdenworld.network.VerdenPanelPayload;
@@ -12,11 +11,9 @@ import io.github.lukvi.verdenworld.network.VerdenAbilityPayload;
 import io.github.lukvi.verdenworld.network.VerdenAuraPayload;
 import io.github.lukvi.verdenworld.network.VerdenIntroductionPayload;
 import io.github.lukvi.verdenworld.network.VerdenLycanthropyPayload;
-import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.fabricmc.fabric.api.client.particle.v1.ParticleFactoryRegistry;
 import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
 import net.minecraft.client.render.RenderLayer;
-import net.minecraft.text.Text;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
@@ -154,25 +151,8 @@ public final class VerdenWorldClient implements ClientModInitializer {
             equippedAbilityNames = new String[] {"", "", "", ""};
             abilityCooldownsPacked = 0;
         });
-        HudRenderCallback.EVENT.register((drawContext, tickCounter) -> {
-            MinecraftClient client = MinecraftClient.getInstance();
-            if (client.player == null || client.world == null || client.options.hudHidden
-                    || client.currentScreen != null) return;
-
-            // Indicador secundário e discreto: não compete com a hotbar nem com a exploração.
-            int x = 8;
-            int y = client.getWindow().getScaledHeight() - 42;
-            boolean lowAura = AuraHudPolicy.isLow(currentAura, maximumAura);
-            int accent = lowAura ? 0xFFE18B62 : 0xFFB77CE0;
-            int textColor = lowAura ? 0xFFFFD2B7 : 0xFFDCCCEB;
-            drawContext.fill(x + 1, y + 1, x + 67, y + 15, 0x66000000);
-            drawContext.fill(x, y, x + 66, y + 14, 0x8820272B);
-            drawContext.fill(x, y, x + 2, y + 14, accent);
-            drawAuraGlyph(drawContext, x + 5, y, accent, textColor);
-            drawContext.drawText(client.textRenderer,
-                    Text.literal(currentAura + "/" + maximumAura),
-                    x + 22, y + 3, textColor, false);
-        });
+        // Aura não ocupa mais a tela durante a exploração. O valor permanece
+        // disponível nos sistemas de personagem e grimório, sem HUD persistente.
         ClientPlayNetworking.registerGlobalReceiver(VerdenIntroductionPayload.ID, (payload, context) -> {
             if (payload.stage() >= 99) context.client().setScreen(new VerdenArrivalScreen());
             else if (payload.stage() == 7) context.client().setScreen(new CharacterIdentityScreen(""));
