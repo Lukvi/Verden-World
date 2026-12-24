@@ -79,6 +79,15 @@ Os limites extraídos não são convertidos em recargas arbitrárias: "2 vezes a
 
 **CAC não é classe de armadura.** No Tomo, CAC participa da fórmula de HP junto de CVR, equipamento e nível. Não será usado como defesa, chance de esquiva ou redução de dano. O sistema numérico de defesa/armadura só será implementado quando as regras de combate e os valores de equipamento estiverem confirmados nas fontes do RPG.
 
+### Primeiras defesas por quantidade de golpes
+
+Duas habilidades inatas já possuem adaptação jogável de barreira, usando exatamente os limites registrados no Tomo:
+
+- **Mago Vulcânico — Escudo de Fogo:** absorve dois ataques.
+- **Monge Alcoólatra — Chi Etílico:** absorve cinco ataques e dura quatro minutos.
+
+A barreira é validada no servidor antes da aplicação do dano, consome uma carga por ataque recebido e tem seu estado salvo no progresso do jogador. Dano ambiental sem atacante não consome cargas. O tempo de Chi Etílico é convertido para 4 minutos reais de jogo (4.800 ticks) usando o relógio persistente do Overworld. Reativar uma barreira substitui a anterior; barreiras não se acumulam. Essas escolhas de integração são adaptações Minecraft, não regras adicionais do Tomo. Nenhuma Aura ou recarga artificial foi adicionada a essas duas habilidades.
+
 ### Rolagem de dano das habilidades
 
 As habilidades ofensivas já adaptadas que possuem expressão de dano explícita no Tomo passam a rolar essa expressão em vez de usar um número fixo de dano no Minecraft. A leitura reconhece dados como `1d10` e `1d16`, além de modificadores explícitos, e rejeita expressões fora dos limites seguros. A rolagem é feita pelo gerador aleatório do jogador. Isso não cria dados para habilidades cuja descrição não informa dano; elas continuam sem adaptação ofensiva até que a regra esteja definida.
@@ -104,7 +113,7 @@ A allowlist está em `core/AbilityAdaptationPolicy` e possui verificações auto
 ## Próximas implementações
 
 1. Integrar progressão de nível e bônus de equipamento à vida efetiva, respeitando os dados canônicos e as exceções de raça.
-2. Implementar combate com dados e defesa/condições, sem substituir o sistema por dano genérico de Minecraft.
+2. Expandir o combate com defesa por equipamento, condições e invocações a partir dos textos e limites explícitos do Tomo, sem usar CAC como classe de armadura.
 3. Implementar habilidades mágicas e marciais a partir das descrições exatas do Tomo e do grimório, preservando usos por dia, duração, alcance e dados.
 4. Integrar missões, recompensas e progressão às atividades do mundo, sem impor uma campanha linear.
 5. Adaptar manifestações dos livros como conteúdo de personagens/itens específicos, sem transformar exceções narrativas em poderes universais.
