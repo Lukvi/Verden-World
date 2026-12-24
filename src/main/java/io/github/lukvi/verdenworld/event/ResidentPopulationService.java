@@ -211,6 +211,10 @@ public final class ResidentPopulationService {
             boolean traveler = Math.floorMod(location.id.hashCode() * 31 + residents.size() * 17, 6) == 0;
             resident.assignProfile(traveler ? ResidentProfile.TRAVELER
                     : ResidentProfile.ambientLocal(location.id, residents.size()));
+            // Viajantes ambientes também são encontros temporários: sem prazo, o perfil
+            // seria permanente, pois entidades recém-criadas não passam pela leitura NBT.
+            if (traveler) resident.scheduleTravelerDeparture(world.getTime(),
+                    io.github.lukvi.verdenworld.core.TravelerDeparturePolicy.DEFAULT_LIFETIME_TICKS);
             resident.assignIdentity(location.id);
             resident.setCustomNameVisible(false);
             resident.refreshPositionAndAngles(x + 0.5, y, z + 0.5,

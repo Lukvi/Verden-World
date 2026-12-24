@@ -1669,6 +1669,23 @@ assert "resident.getNavigation().stop();" in rest, "descanso sem cama deve perma
 print("ResidentPopulationService/ResidentRoutineService: moradores sem cama continuam ativos.")
 PY
 
+# Viajantes da população ambiente também precisam de prazo de permanência.
+echo "[checks] viajantes ambientes com partida programada"
+python3 - <<'PY'
+from pathlib import Path
+source = Path("src/main/java/io/github/lukvi/verdenworld/event/ResidentPopulationService.java").read_text(encoding="utf-8")
+start = source.index("private static void populateOne")
+end = source.index("\n    }", source.index("if (world.spawnEntity(resident))", start))
+spawn = source[start:end]
+profile = spawn.index("resident.assignProfile(traveler ? ResidentProfile.TRAVELER")
+schedule = spawn.index("resident.scheduleTravelerDeparture(world.getTime()", profile)
+identity = spawn.index("resident.assignIdentity(location.id)", schedule)
+assert profile < schedule < identity, "o prazo deve ser aplicado apenas depois da atribuição do perfil viajante e antes do spawn"
+assert "TravelerDeparturePolicy.DEFAULT_LIFETIME_TICKS" in spawn, "viajante ambiente deve reutilizar a duração padrão"
+assert "if (traveler) resident.scheduleTravelerDeparture" in spawn, "moradores permanentes não podem receber partida programada"
+print("ResidentPopulationService: viajantes ambientes temporários; moradores permanentes preservados.")
+PY
+
 # O painel central deve continuar operável sem mouse e tolerar um catálogo RPG vazio.
 echo "[checks] navegação por teclado e catálogo vazio do painel /verden"
 python3 - <<'PY'
