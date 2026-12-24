@@ -2,7 +2,7 @@
 
 O continente de **Verden** em escala **1:1** para Minecraft (Fabric 1.21.1). Projeto independente: só o mundo, sem sistemas de RPG.
 
-**Versão 0.1 — validação geográfica.** Continente completo (relevo, oceanos, rios, lagos, biomas, árvores por bioma, regiões naturais) e as 58 localidades posicionadas, cada uma marcada por um obelisco provisório. Cidades ainda não construídas.
+**Versão 0.2 — primeira camada urbana experimental.** Continente completo (relevo, oceanos, rios, lagos, biomas, árvores por bioma, regiões naturais), 58 localidades posicionadas e primeira geração determinística de casas, praças, telhados e interiores simples nas localidades habitadas. A arquitetura ainda está em evolução; castelos completos, NPCs, edifícios especiais e integração com móveis de mods permanecem nas próximas etapas.
 
 ## Escala e coordenadas
 - 1 bloco = 1 m; 400 blocos por pixel do mapa colorido (provisório). Continente ≈ 345 × 300 km; mundo todo ≈ 546 × 410 km.
@@ -15,7 +15,8 @@ O continente de **Verden** em escala **1:1** para Minecraft (Fabric 1.21.1). Pro
 3. *Criar novo mundo → Mais opções → Tipo de mundo: clique no botão até aparecer **Verden**. Ative cheats.
 4. Você nasce em **Jord**. Comandos: `/verden list`, `/verden tp <id>` (ex.: `jord`, `nagdaar`, `flerin`, `veroogh`, `montainezz`), `/verden where`.
 5. Ao gerar áreas novas, espere: tudo é gerado sob demanda. F3 mostra o local mais próximo.
-- Opções JVM: `-Dverden.markers=false` (sem obeliscos), `-Dverden.pendingRivers=false` (sem os trechos de rio pendentes).
+- Opções JVM: `-Dverden.settlements=false` (desativa a primeira camada de casas e praças), `-Dverden.markers=true` (mostra obeliscos de depuração; desligados por padrão), `-Dverden.pendingRivers=false` (sem os trechos de rio pendentes).
+- **Importante:** estruturas são geradas junto com chunks novos. Para testar a arquitetura, use um mundo novo ou explore áreas ainda não geradas; o mod não substitui automaticamente construções de chunks já existentes.
 
 ## Estrutura
 - `data/` — fontes canônicas editáveis (`locations.json`, `regions.json`, `biomes.csv`); `reference/` — os mapas originais.
