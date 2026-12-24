@@ -41,7 +41,8 @@ public final class SettlementRoadStructures {
                 if (!avenue && !footpath) continue;
                 terrain.sample(x, z, column);
                 if (column.sea || column.hasWater() || column.river || column.lake || column.beach) continue;
-                out.set(x, column.surface + 1, z, avenue ? road : sidewalk);
+                // Ruas e calçadas substituem a camada superficial: não podem virar plataformas sobre a grama.
+                out.set(x, column.surface, z, avenue ? road : sidewalk);
             }
             streetFurniture(terrain, location, minX, minZ, maxX, maxZ, spacing, localHalfWidth, out);
         }
