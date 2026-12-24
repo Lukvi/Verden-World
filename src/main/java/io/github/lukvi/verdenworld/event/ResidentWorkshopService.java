@@ -118,6 +118,9 @@ public final class ResidentWorkshopService {
                 // etapa pronta; receitas sem materiais não bloqueiam as seguintes.
                 for (WorkshopProductionPolicy.Recipe recipe
                         : WorkshopProductionPolicy.recipes(resident.getProfileId(), id)) {
+                    // Não deixe uma etapa com recarga longa bloquear outra receita
+                    // pronta no mesmo posto (ex.: móveis e caixotes do carpinteiro).
+                    if (!resident.canProduceWorkshopAt(world.getTime(), recipe.cooldownTicks())) continue;
                     Item output = item(recipe.outputItemId());
                     if (output == null) continue;
 
