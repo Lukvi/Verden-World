@@ -23,6 +23,10 @@ assert "RoadNetworkStructures.render(t,minX,minZ,maxX,maxZ,roads)" in method
 assert "RuralRoadsideStructures.render(t,minX,minZ,maxX,maxZ,rural)" in method
 assert "SettlementRoadStructures.render(t,minX,minZ,maxX,maxZ,roads)" in method
 assert "FlerinStructures.render(t,minX,minZ,maxX,maxZ,architecture)" in method
+assert "RodiStructures.render(t,minX,minZ,maxX,maxZ,architectureWithTrees)" in method
+assert "Trees.Sink architectureWithTrees=" in preview
+assert "preArchitectureCells,false,x,y,z,b" in preview, "arquitetura comum deve preservar árvores naturais"
+assert "preArchitectureCells,true,x,y,z,b" in preview, "sink excepcional de Rodi deve permitir substituição de árvores"
 assert "SettlementDressing.render(t,minX,minZ,maxX,maxZ,conservative)" in method
 assert "SettlementPocketParks.render(t,minX,minZ,maxX,maxZ,conservative)" in method
 
@@ -42,4 +46,8 @@ dressing = generator.index("SettlementDressing.render(")
 parks = generator.index("SettlementPocketParks.render(")
 landmarks = generator.index("RegionalLandmarkStructures.render(")
 assert road < local < regional < architecture < dressing < parks < landmarks
+# O gerador real só permite substituição de árvores no callback de Rodi.
+assert "RodiStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {" in generator
+assert "placeArchitectureBlock(t, chunk, pos, preArchitectureCells, naturalTreeCells, x, y, z, id, true);" in generator
+assert generator.count("placeArchitectureBlock(t, chunk, pos, preArchitectureCells, naturalTreeCells, x, y, z, id, true);") == 1
 print("StructurePreviewOrderChecks: prévias reproduzem a ordem de vias, arquitetura e paisagismo do worldgen.")

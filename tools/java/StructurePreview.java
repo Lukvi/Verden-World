@@ -43,14 +43,16 @@ public final class StructurePreview {
         return 0x9a8c79;
     }
     private static void structures(VerdenTerrain t,int minX,int minZ,int maxX,int maxZ,
-                                   Trees.Sink roads,Trees.Sink rural,Trees.Sink architecture,Trees.Sink conservative) {
+                                   Trees.Sink roads,Trees.Sink rural,Trees.Sink architecture,Trees.Sink architectureWithTrees,
+                                   Trees.Sink conservative) {
         // Ordem idêntica ao VerdenChunkGenerator: vias e áreas rurais primeiro.
         RoadNetworkStructures.render(t,minX,minZ,maxX,maxZ,roads);
         RuralRoadsideStructures.render(t,minX,minZ,maxX,maxZ,rural);
         SettlementRoadStructures.render(t,minX,minZ,maxX,maxZ,roads);
         RegionalRoadStructures.render(t,minX,minZ,maxX,maxZ,roads);
 
-        // Marcos e arquitetura podem substituir apenas árvores autorais ou células de via registradas.
+        // A arquitetura comum substitui vias registradas, mas preserva árvores naturais.
+        // Rodi é a única localidade autorizada a abrir espaço em árvores pela própria planta.
         NorthernLandmarksStructures.render(t,minX,minZ,maxX,maxZ,architecture);
         IntersectionStructures.render(t,minX,minZ,maxX,maxZ,architecture);
         FlerinStructures.render(t,minX,minZ,maxX,maxZ,architecture);
@@ -65,7 +67,7 @@ public final class StructurePreview {
         HyjnottirStructures.render(t,minX,minZ,maxX,maxZ,architecture);
         HjamStructures.render(t,minX,minZ,maxX,maxZ,architecture);
         HejuryStructures.render(t,minX,minZ,maxX,maxZ,architecture);
-        RodiStructures.render(t,minX,minZ,maxX,maxZ,architecture);
+        RodiStructures.render(t,minX,minZ,maxX,maxZ,architectureWithTrees);
         VillaesStructures.render(t,minX,minZ,maxX,maxZ,architecture);
         NoticeBoardStructures.render(t,minX,minZ,maxX,maxZ,architecture);
 
@@ -201,10 +203,12 @@ public final class StructurePreview {
         Trees.Sink rural=(x,y,z,b)->addRuralVoxel(
                 architectureTops,occupied,preArchitectureCells,naturalTreeCells,naturalTops,x,y,z,b);
         Trees.Sink architecture=(x,y,z,b)->addArchitectureVoxel(
+                t,architectureTops,occupied,naturalTops,naturalTreeCells,preArchitectureCells,false,x,y,z,b);
+        Trees.Sink architectureWithTrees=(x,y,z,b)->addArchitectureVoxel(
                 t,architectureTops,occupied,naturalTops,naturalTreeCells,preArchitectureCells,true,x,y,z,b);
         Trees.Sink conservative=(x,y,z,b)->addArchitectureVoxel(
                 t,architectureTops,occupied,naturalTops,naturalTreeCells,preArchitectureCells,false,x,y,z,b);
-        structures(t,minX,minZ,maxX,maxZ,roads,rural,architecture,conservative);
+        structures(t,minX,minZ,maxX,maxZ,roads,rural,architecture,architectureWithTrees,conservative);
         BufferedImage img=new BufferedImage(size,size,BufferedImage.TYPE_INT_RGB);
         BufferedImage architectureImg=new BufferedImage(size,size,BufferedImage.TYPE_INT_RGB);
         Column c=new Column();
