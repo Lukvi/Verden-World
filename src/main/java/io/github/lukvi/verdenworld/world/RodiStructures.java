@@ -58,10 +58,12 @@ public final class RodiStructures {
         // conectada entre si, sem pontas de água expostas no terreno.
         for(int axis=-1;axis<=1;axis+=2) {
             for(int side=-2;side<=2;side++) {
-                put(out,cx+axis*58+side,waterY+1,cz-150,"minecraft:stone_bricks",minX,minZ,maxX,maxZ);
-                put(out,cx+axis*58+side,waterY+1,cz+150,"minecraft:stone_bricks",minX,minZ,maxX,maxZ);
-                put(out,cx-150,waterY+1,cz+axis*58+side,"minecraft:stone_bricks",minX,minZ,maxX,maxZ);
-                put(out,cx+150,waterY+1,cz+axis*58+side,"minecraft:stone_bricks",minX,minZ,maxX,maxZ);
+                for(int y=waterY-2;y<=waterY+2;y++) {
+                    put(out,cx+axis*58+side,y,cz-150,"minecraft:stone_bricks",minX,minZ,maxX,maxZ);
+                    put(out,cx+axis*58+side,y,cz+150,"minecraft:stone_bricks",minX,minZ,maxX,maxZ);
+                    put(out,cx-150,y,cz+axis*58+side,"minecraft:stone_bricks",minX,minZ,maxX,maxZ);
+                    put(out,cx+150,y,cz+axis*58+side,"minecraft:stone_bricks",minX,minZ,maxX,maxZ);
+                }
             }
         }
     }
