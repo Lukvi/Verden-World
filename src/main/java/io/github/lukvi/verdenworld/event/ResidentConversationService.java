@@ -68,7 +68,7 @@ public final class ResidentConversationService {
         }
         if (resident.getMaxHealth() - resident.getHealth() >= 2.0F) {
             player.sendMessage(Text.literal(profile.displayName()
-                    + ": Levei um ferimento. Se puder compartilhar algo, pão, carne ou peixe cozido, batata assada, maçã e cenoura ajudam."), false);
+                    + ": Levei um ferimento. Se puder compartilhar algo, pão, carnes ou peixes cozidos, coelho assado, torta de abóbora, batata assada, maçã, cenoura, ensopado de viagem ou ração militar ajudam."), false);
         }
 
         Location nearest = VerdenWorldMod.terrain().nearestLocation(player.getBlockX(), player.getBlockZ());
