@@ -289,16 +289,14 @@ public final class AbilityService {
     /** Quatro contadores de segundos em bytes, sem criar um payload por espaço. */
     private static int packCooldownSeconds(PlayerProgressState state, ServerPlayerEntity player,
                                            java.util.List<String> equipped, long worldTime) {
-        int packed = 0;
+        int[] seconds = new int[SLOT_COUNT];
         for (int slot = 0; slot < SLOT_COUNT; slot++) {
-            int seconds = 0;
             if (slot < equipped.size()) {
                 long ticks = state.remainingAbilityCooldownTicks(player.getUuid(), equipped.get(slot), worldTime);
-                seconds = (int) Math.min(255L, (ticks + 19L) / 20L);
+                seconds[slot] = io.github.lukvi.verdenworld.core.AbilityCooldownHudPolicy.secondsFromTicks(ticks);
             }
-            packed |= (seconds & 0xFF) << (slot * 8);
         }
-        return packed;
+        return io.github.lukvi.verdenworld.core.AbilityCooldownHudPolicy.packSeconds(seconds);
     }
 
     private static AbilityInfo find(String id) {
