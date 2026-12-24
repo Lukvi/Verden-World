@@ -98,6 +98,7 @@ public final class HjamStructures {
         put(out,cx+2,base+1,cz-1,"minecraft:crafting_table",minX,minZ,maxX,maxZ);
         put(out,cx+2,base+1,cz+2,"minecraft:furnace",minX,minZ,maxX,maxZ);
     
+        SettlementInteriorStructures.clearHomeInterior(t,cx,cz,w,d,4,minX,minZ,maxX,maxZ,out);
         SettlementInteriorStructures.furnishHome(t,cx,cz,w,d,v,minX,minZ,maxX,maxZ,out);
     }
 
