@@ -24,7 +24,7 @@ public final class CompanionModService {
             "t_and_t", "mvs", "roadweaver"
     );
     private static final List<String> WORLDGEN_LIBRARIES = List.of(
-            "cristellib", "cloth_config"
+            "cristellib", "cloth-config"
     );
 
     private CompanionModService() { }
