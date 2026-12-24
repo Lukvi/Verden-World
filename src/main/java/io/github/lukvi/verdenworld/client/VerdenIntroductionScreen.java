@@ -17,7 +17,7 @@ import org.lwjgl.glfw.GLFW;
  * diálogos progressivos e controles de acessibilidade.
  */
 public final class VerdenIntroductionScreen extends Screen {
-    private static final int PANEL_HEIGHT = 190;
+    private static final int PANEL_HEIGHT = 142;
     private static final int ACTION_TIMEOUT_TICKS = 100;
     private final int stage;
     private final int choice;
@@ -156,15 +156,17 @@ public final class VerdenIntroductionScreen extends Screen {
     }
 
     private void renderDialogue(DrawContext g, int mouseX, int mouseY) {
-        int panelTop = height - PANEL_HEIGHT - 10;
-        g.fill(18, panelTop + 5, width - 18, height - 7, 0x99000000);
-        g.fill(20, panelTop + 2, width - 20, height - 9, 0xD90B1118);
-        g.fill(22, panelTop, width - 22, height - 10, 0xD91A2029);
-        g.fill(22, panelTop, width - 22, panelTop + 2, 0xFFE7D2A4);
-        g.fill(22, panelTop + 2, width - 22, panelTop + 3, 0x886F7F70);
-        g.fill(22, panelTop + 3, 24, height - 10, 0xFF9B8057);
-        g.fill(width - 24, panelTop + 3, width - 22, height - 10, 0x665C725F);
-        g.fill(34, panelTop + 29, width - 34, panelTop + 30, 0x665E705F);
+        int panelTop = height - Math.min(PANEL_HEIGHT, Math.max(112, height / 3)) - 8;
+        int panelLeft = Math.max(18, width / 14);
+        int panelRight = width - panelLeft;
+        g.fill(panelLeft - 3, panelTop + 5, panelRight + 3, height - 7, 0x99000000);
+        g.fill(panelLeft - 1, panelTop + 2, panelRight + 1, height - 9, 0xD90B1118);
+        g.fill(panelLeft, panelTop, panelRight, height - 10, 0xD91A2029);
+        g.fill(panelLeft, panelTop, panelRight, panelTop + 2, 0xFFE7D2A4);
+        g.fill(panelLeft, panelTop + 2, panelRight, panelTop + 3, 0x886F7F70);
+        g.fill(panelLeft, panelTop + 3, panelLeft + 2, height - 10, 0xFF9B8057);
+        g.fill(panelRight - 2, panelTop + 3, panelRight, height - 10, 0x665C725F);
+        g.fill(panelLeft + 12, panelTop + 29, panelRight - 12, panelTop + 30, 0x665E705F);
         // Pequeno selo geométrico da cena, sem depender de texturas externas.
         g.fill(30, panelTop + 12, 36, panelTop + 18, 0xFFB8955D);
         g.fill(32, panelTop + 14, 34, panelTop + 16, 0xFFFFE7B7);
@@ -176,11 +178,11 @@ public final class VerdenIntroductionScreen extends Screen {
             case 6 -> tr("introduction.verden.heading.6");
             default -> tr("introduction.verden.heading.default");
         };
-        g.drawTextWithShadow(textRenderer, Text.literal(heading), 42, panelTop + 14, 0xFFFFDFA2);
+        g.drawTextWithShadow(textRenderer, Text.literal(heading), panelLeft + 20, panelTop + 14, 0xFFFFDFA2);
         if (stage >= 2 && stage < 99) {
             g.drawTextWithShadow(textRenderer, Text.literal("LYS"), width - 58, panelTop + 14, 0xFFD7DCCF);
         }
-        int progressWidth = Math.max(24, Math.min(width - 100, 180));
+        int progressWidth = Math.max(24, Math.min(panelRight - panelLeft - 180, 140));
         g.fill(width / 2 - progressWidth / 2, panelTop + 19,
                 width / 2 + progressWidth / 2, panelTop + 20, 0x665D6A5E);
         g.fill(width / 2 - progressWidth / 2, panelTop + 19,
@@ -189,8 +191,8 @@ public final class VerdenIntroductionScreen extends Screen {
         String full = narrative();
         int visible = Math.min(full.length(), Math.max(1, age / (fastText ? 1 : 2) + 1));
         String shown = full.substring(0, visible);
-        drawWrapped(g, shown, 38, panelTop + 34, width - 76,
-                stage == 2 || stage == 4 ? 6 : 8, 13, 0xFFF0EEE8);
+        drawWrapped(g, shown, panelLeft + 16, panelTop + 34, panelRight - panelLeft - 32,
+                stage == 2 || stage == 4 ? 4 : 5, 12, 0xFFF0EEE8);
 
         if (stage == 2) {
             drawChoice(g, 0, tr("introduction.verden.choice.where"), panelTop, mouseX, mouseY);
@@ -205,14 +207,14 @@ public final class VerdenIntroductionScreen extends Screen {
         } else {
             String label = stage == 6 ? tr("introduction.verden.action.choose_name") : stage == 0 ? tr("introduction.verden.action.continue") :
                     stage == 1 ? tr("introduction.verden.action.open_eyes") : tr("introduction.verden.action.continue");
-            drawButton(g, width - 198, height - 48, 162, 22, label, mouseX, mouseY);
+            drawButton(g, panelRight - 150, height - 38, 132, 19, label, mouseX, mouseY);
         }
-        if (stage < 99) drawButton(g, 30, 18, 92, 20, tr("introduction.verden.action.skip"), mouseX, mouseY);
+        if (stage < 99) drawButton(g, 20, 12, 78, 17, tr("introduction.verden.action.skip"), mouseX, mouseY);
         // Opções de acessibilidade permanecem disponíveis durante toda a introdução.
-        drawButton(g, 30, 42, 78, 18, soundEnabled ? tr("introduction.verden.accessibility.sound_on") : tr("introduction.verden.accessibility.sound_off"), mouseX, mouseY);
-        drawButton(g, 114, 42, 112, 18, soundCaptions ? tr("introduction.verden.accessibility.captions_on") : tr("introduction.verden.accessibility.captions_off"), mouseX, mouseY);
-        drawButton(g, width - 194, 12, 82, 18, fastText ? tr("introduction.verden.accessibility.fast_text") : tr("introduction.verden.accessibility.normal_text"), mouseX, mouseY);
-        drawButton(g, width - 106, 12, 94, 18, reducedFlashes ? tr("introduction.verden.accessibility.reduced_flash") : tr("introduction.verden.accessibility.normal_flash"), mouseX, mouseY);
+        drawButton(g, 20, 32, 68, 16, soundEnabled ? tr("introduction.verden.accessibility.sound_on") : tr("introduction.verden.accessibility.sound_off"), mouseX, mouseY);
+        drawButton(g, 94, 32, 96, 16, soundCaptions ? tr("introduction.verden.accessibility.captions_on") : tr("introduction.verden.accessibility.captions_off"), mouseX, mouseY);
+        drawButton(g, width - 174, 12, 76, 16, fastText ? tr("introduction.verden.accessibility.fast_text") : tr("introduction.verden.accessibility.normal_text"), mouseX, mouseY);
+        drawButton(g, width - 92, 12, 80, 16, reducedFlashes ? tr("introduction.verden.accessibility.reduced_flash") : tr("introduction.verden.accessibility.normal_flash"), mouseX, mouseY);
         String keyboardHint = stage == 2 || stage == 4
                 ? tr("introduction.verden.hint.choices")
                 : tr("introduction.verden.hint.advance");
@@ -254,7 +256,7 @@ public final class VerdenIntroductionScreen extends Screen {
     private void drawChoice(DrawContext g, int index, String label, int panelTop, int mouseX, int mouseY) {
         int col = index % 2, row = index / 2;
         int x = 36 + col * ((width - 92) / 2);
-        int y = panelTop + 118 + row * 23;
+        int y = panelTop + 84 + row * 21;
         drawButton(g, x, y, (width - 112) / 2, 21, label, mouseX, mouseY);
     }
 
@@ -290,24 +292,24 @@ public final class VerdenIntroductionScreen extends Screen {
 
     @Override public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (button != 0 || waiting) return true;
-        if (mouseY >= 42 && mouseY <= 60 && mouseX >= 30 && mouseX <= 108) {
+        if (mouseY >= 32 && mouseY <= 48 && mouseX >= 20 && mouseX <= 88) {
             soundEnabled = !soundEnabled;
             if (soundEnabled) playStageSound(stage); else stopActiveSound();
             return true;
         }
-        if (mouseY >= 42 && mouseY <= 60 && mouseX >= 114 && mouseX <= 226) {
+        if (mouseY >= 32 && mouseY <= 48 && mouseX >= 94 && mouseX <= 190) {
             soundCaptions = !soundCaptions;
             return true;
         }
-        if (mouseY >= 12 && mouseY <= 30 && mouseX >= width - 194 && mouseX <= width - 112) {
+        if (mouseY >= 12 && mouseY <= 28 && mouseX >= width - 174 && mouseX <= width - 98) {
             fastText = !fastText;
             return true;
         }
-        if (mouseY >= 12 && mouseY <= 30 && mouseX >= width - 106 && mouseX <= width - 12) {
+        if (mouseY >= 12 && mouseY <= 28 && mouseX >= width - 92 && mouseX <= width - 12) {
             reducedFlashes = !reducedFlashes;
             return true;
         }
-        if (mouseX >= 30 && mouseX <= 122 && mouseY >= 12 && mouseY <= 32) {
+        if (mouseX >= 20 && mouseX <= 98 && mouseY >= 12 && mouseY <= 29) {
             requestAction(-1, -1);
             return true;
         }
@@ -315,8 +317,8 @@ public final class VerdenIntroductionScreen extends Screen {
         if (stage == 2 || stage == 4) {
             for (int i = 0; i < 4; i++) {
                 int x = 36 + (i % 2) * ((width - 92) / 2);
-                int y = panelTop + 118 + (i / 2) * 23;
-                if (mouseX >= x && mouseX <= x + (width - 112) / 2 && mouseY >= y && mouseY <= y + 21) {
+                int y = panelTop + 84 + (i / 2) * 21;
+                if (mouseX >= x && mouseX <= x + (width - 112) / 2 && mouseY >= y && mouseY <= y + 19) {
                     requestAction(stage, i);
                     return true;
                 }
