@@ -14,7 +14,7 @@ public final class VerdenResidentRenderer extends MobEntityRenderer<VerdenReside
 
     @Override
     public Identifier getTexture(VerdenResidentEntity entity) {
-        if (entity.getIntroductionCrowdOwner() != null) {
+        if (entity.isIntroductionCrowd()) {
             // Variações puramente visuais reutilizam skins já existentes; não
             // atribuem nomes, profissões ou identidades dos moradores ao figurante.
             return switch (Math.floorMod(entity.getIntroductionCrowdSlot(), 5)) {
