@@ -1108,7 +1108,7 @@ assert "cura não pode ultrapassar a vida perdida" in test
 PY
 
 echo "[checks] oficina de Tomás prepara batatas para refeições"
-python3 - <<\\PY
+python3 - <<\PY
 from pathlib import Path
 policy = Path("src/main/java/io/github/lukvi/verdenworld/core/WorkshopProductionPolicy.java").read_text(encoding="utf-8")
 tests = Path("src/test/java/io/github/lukvi/verdenworld/core/WorkshopProductionPolicyChecks.java").read_text(encoding="utf-8")
