@@ -97,11 +97,11 @@ public final class TerrainDiagnostics {
         out.append("- Endpoints ausentes nas ligações principais: ").append(connectivity.missingEndpoints()).append(".\n");
         out.append("- Componentes conectados no grafo planeado: ").append(connectivity.components()).append(".\n");
         out.append("- Localidades isoladas no grafo planeado: ").append(connectivity.isolated()).append(".\n");
-        out.append("- Localidades com apenas uma ligação (pontas da rede): ").append(connectivity.deadEnds()).append(".\\n");
-        out.append("\\n## Acessibilidade por localidade\\n\\n");
-        out.append("| Localidade | Ligações no grafo |\\n|---|---:|\\n");
+        out.append("- Localidades com apenas uma ligação (pontas da rede): ").append(connectivity.deadEnds()).append(".\n");
+        out.append("\n## Acessibilidade por localidade\n\n");
+        out.append("| Localidade | Ligações no grafo |\n|---|---:|\n");
         for (var access : connectivity.accessByLocation()) {
-            out.append("| ").append(access.locationId()).append(" | ").append(access.degree()).append(" |\\n");
+            out.append("| ").append(access.locationId()).append(" | ").append(access.degree()).append(" |\n");
         }
         out.append("\n## Componentes da rede planeada\n\n");
         for (var component : connectivity.componentMembers()) {
