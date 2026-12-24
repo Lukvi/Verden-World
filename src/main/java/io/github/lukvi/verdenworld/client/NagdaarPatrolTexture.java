@@ -79,6 +79,17 @@ final class NagdaarPatrolTexture {
         fill(image, 20, 56, 28, 57, brass);
         fill(image, 16, 60, 32, 64, boot);
 
+        // Escudo de braço e lança curta da patrulha, em regiões UV próprias.
+        fill(image, 48, 32, 64, 48, iron);
+        fill(image, 50, 34, 62, 46, moss);
+        fill(image, 51, 35, 61, 36, brass);
+        fill(image, 53, 38, 59, 44, brass);
+        fill(image, 55, 39, 57, 43, iron);
+        fill(image, 48, 48, 64, 64, leather);
+        fill(image, 54, 50, 58, 63, brass);
+        fill(image, 52, 48, 60, 51, iron);
+        fill(image, 53, 48, 59, 49, ironLight);
+
         // Pequenos pontos de costura e rebites para leitura em baixa resolução.
         for (int x = 20; x < 29; x += 4) {
             image.setColor(x, 19, brass);
