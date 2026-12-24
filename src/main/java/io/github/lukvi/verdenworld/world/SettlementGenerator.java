@@ -5,9 +5,12 @@ import io.github.lukvi.verdenworld.core.Location;
 import io.github.lukvi.verdenworld.core.VerdenTerrain;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.DoorBlock;
+import net.minecraft.block.enums.DoubleBlockHalf;
 import net.minecraft.block.StairsBlock;
 import net.minecraft.registry.Registries;
 import net.minecraft.util.Identifier;
@@ -26,6 +29,7 @@ import net.minecraft.world.chunk.Chunk;
 final class SettlementGenerator {
     private static final int MIN_BUILDING_DISTANCE = 22;
     private static final int MAX_BUILDINGS_PER_SETTLEMENT = 220;
+    private static final ConcurrentHashMap<String, List<House>> PLANS = new ConcurrentHashMap<>();
 
     private SettlementGenerator() {}
 
@@ -86,6 +90,15 @@ final class SettlementGenerator {
     }
 
     private static void renderBuildings(VerdenTerrain t, Chunk chunk, ChunkPos cp, Location l, int radius) {
+        List<House> houses = PLANS.computeIfAbsent(l.id, ignored -> planBuildings(t, l, radius));
+        for (House house : houses) {
+            if (!intersects(cp, house.x - house.w / 2 - 2, house.z - house.d / 2 - 2,
+                    house.x + house.w / 2 + 2, house.z + house.d / 2 + 3)) continue;
+            renderHouse(chunk, cp, l, house);
+        }
+    }
+
+    private static List<House> planBuildings(VerdenTerrain t, Location l, int radius) {
         long seed = seed(l.id);
         int cell = l.isCapital() ? 25 : 22;
         int maxCell = (radius * 2) / cell;
@@ -118,11 +131,7 @@ final class SettlementGenerator {
             }
             if (houses.size() >= MAX_BUILDINGS_PER_SETTLEMENT) break;
         }
-        for (House house : houses) {
-            if (!intersects(cp, house.x - house.w / 2 - 2, house.z - house.d / 2 - 2,
-                    house.x + house.w / 2 + 2, house.z + house.d / 2 + 3)) continue;
-            renderHouse(chunk, cp, l, house);
-        }
+        return List.copyOf(houses);
     }
 
     private static double density(Location l) {
@@ -170,6 +179,14 @@ final class SettlementGenerator {
         // Aberturas para portas e janelas.
         for (int y = 1; y <= 2; y++) {
             if (inside(cp, h.x, doorZ)) set(chunk, h.x, floor + y, doorZ, block(Blocks.AIR));
+        }
+        if (inside(cp, h.x, doorZ)) {
+            Direction facing = doorZ == z1 ? Direction.SOUTH : Direction.NORTH;
+            BlockState lowerDoor = Blocks.SPRUCE_DOOR.getDefaultState()
+                    .with(DoorBlock.FACING, facing).with(DoorBlock.HALF, DoubleBlockHalf.LOWER);
+            BlockState upperDoor = lowerDoor.with(DoorBlock.HALF, DoubleBlockHalf.UPPER);
+            set(chunk, h.x, floor + 1, doorZ, lowerDoor);
+            set(chunk, h.x, floor + 2, doorZ, upperDoor);
         }
         for (int y = 2; y <= 3; y++) {
             int wx = h.x - 2;
