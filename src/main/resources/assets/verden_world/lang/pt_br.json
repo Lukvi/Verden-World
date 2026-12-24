@@ -181,5 +181,6 @@
   "message.verden_world.ability.block_resisted": "O impacto atingiu %s, mas o material resistiu.",
   "message.verden_world.ability.block_broken": "O impacto quebrou %s.",
   "screen.verden_world.grimoire.open": "Abrir grimório",
-  "hud.verden_world.ability_empty": "Vazio"
+  "hud.verden_world.ability_empty": "Vazio",
+  "message.verden_world.resident.relationship.reputation": "A confiança de %s aumentou: +%s reputação regional (%s/100)."
 }
