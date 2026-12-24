@@ -1138,7 +1138,7 @@ for hint in ("coelho assado", "torta de abóbora", "ensopado de viagem", "raçã
 PY
 
 echo "[checks] mercado: ciclo de vida dos comerciantes físicos"
-python3 - <<\\PY
+python3 - <<\PY
 from pathlib import Path
 policy = Path("src/main/java/io/github/lukvi/verdenworld/core/MarketVendorPresencePolicy.java").read_text(encoding="utf-8")
 service = Path("src/main/java/io/github/lukvi/verdenworld/event/MarketVendorService.java").read_text(encoding="utf-8")
