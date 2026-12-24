@@ -1,0 +1,16 @@
+{
+  "type": "farmersdelight:cooking",
+  "experience": 0.5,
+  "ingredients": [
+    { "item": "minecraft:potato" },
+    { "item": "minecraft:carrot" },
+    { "item": "minecraft:beetroot" },
+    { "item": "minecraft:brown_mushroom" },
+    { "item": "minecraft:bowl" }
+  ],
+  "recipe_book_tab": "meals",
+  "result": {
+    "count": 1,
+    "id": "verden_world:travel_stew"
+  }
+}
