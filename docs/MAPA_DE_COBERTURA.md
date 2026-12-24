@@ -351,3 +351,7 @@ Quando dados antigos ou duplicações de entidades deixam mais de um comerciante
 ### Identidade visual dos comerciantes
 
 O perfil de comerciante agora utiliza uma textura pixel art procedural própria de 64×64, com gorro, roupa de trabalho, avental, bolsos, costuras e botas; o gorro usa regiões UV reservadas da sobrecamada para não reaproveitar os pixels do rosto, e o avental 3D usa uma região livre do atlas para não sobrepor o tronco ou as pernas. O modelo cúbico recebe gorro e avental em volumes 3D visíveis apenas nesse perfil; demais habitantes preservam a aparência anterior. A paleta é uma adaptação visual de gameplay, sem estabelecer uniforme ou costume canônico.
+
+### Atenção social dos moradores
+
+Durante atividades sociais, um residente continua priorizando outro morador próximo. Quando não há companhia local, passa a reconhecer o jogador mais próximo dentro de sete blocos, orientando o olhar e podendo fazer um gesto discreto. Jogadores espectadores são ignorados. É feedback de convivência de gameplay, sem criar falas ou relações canônicas.
