@@ -22,6 +22,13 @@ public final class MontainezzStructures {
                 || maxZ < city.z - HALF - 10 || minZ > city.z + HALF + 10) return;
 
         streets(t, city.x, city.z, minX, minZ, maxX, maxZ, out);
+        // Três bairros residenciais compactos conectados às vias principais.
+        residentialQuarter(t, city.x - 160, city.z + 92, 11, minX, minZ, maxX, maxZ, out);
+        residentialQuarter(t, city.x + 132, city.z - 72, 29, minX, minZ, maxX, maxZ, out);
+        residentialQuarter(t, city.x + 80, city.z + 180, 47, minX, minZ, maxX, maxZ, out);
+        road(t, city.x - 160, city.z + 92, city.x - 160, city.z + 45, 3, minX, minZ, maxX, maxZ, out);
+        road(t, city.x + 132, city.z - 72, city.x - 5, city.z - 72, 3, minX, minZ, maxX, maxZ, out);
+        road(t, city.x + 80, city.z + 180, city.x - 5, city.z + 180, 3, minX, minZ, maxX, maxZ, out);
         academy(t, city.x - 70, city.z + 42, minX, minZ, maxX, maxZ, out);
         infirmary(t, city.x + 82, city.z + 42, minX, minZ, maxX, maxZ, out);
         peaceHouse(t, city.x + 238, city.z - 178, minX, minZ, maxX, maxZ, out);
@@ -33,7 +40,76 @@ public final class MontainezzStructures {
         tents(t, city.x - 175, city.z - 110, minX, minZ, maxX, maxZ, out);
         tents(t, city.x + 15, city.z - 178, minX, minZ, maxX, maxZ, out);
         tents(t, city.x + 172, city.z + 130, minX, minZ, maxX, maxZ, out);
-        cherryGroves(t, city.x, city.z, minX, minZ, maxX, maxZ, out);
+        cherryGroves(t, city.x - 175, city.z - 110, minX, minZ, maxX, maxZ, out);
+        cherryGroves(t, city.x + 15, city.z - 178, minX, minZ, maxX, maxZ, out);
+        cherryGroves(t, city.x + 172, city.z + 130, minX, minZ, maxX, maxZ, out);
+    }
+
+    /** Quarteirão doméstico compacto, com variação de fachadas e interiores mobiliados. */
+    private static void residentialQuarter(VerdenTerrain t, int cx, int cz, int seed,
+                                           int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
+        for (int gx = -2; gx <= 2; gx++) for (int gz = -1; gz <= 1; gz++) {
+            int hash = mix(gx * 73 + seed, gz * 97 - seed);
+            if (Math.floorMod(hash, 9) == 0) continue;
+            int x = cx + gx * 18 + Math.floorMod(hash >>> 5, 5) - 2;
+            int z = cz + gz * 18 + Math.floorMod(hash >>> 11, 5) - 2;
+            int w = 9 + Math.floorMod(hash >>> 17, 3) * 2;
+            int d = 9 + Math.floorMod(hash >>> 23, 3) * 2;
+            house(t, x, z, w, d, hash, minX, minZ, maxX, maxZ, out);
+        }
+    }
+
+    private static void house(VerdenTerrain t, int cx, int cz, int w, int d, int hash,
+                              int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
+        Column c = t.sample(cx, cz);
+        if (c.sea || c.hasWater() || c.river || c.lake || c.beach) return;
+        int base = c.surface + 1, x0 = cx - w / 2, x1 = x0 + w - 1, z0 = cz - d / 2, z1 = z0 + d - 1;
+        String wall = Math.floorMod(hash, 3) == 0 ? "minecraft:stone_bricks"
+                : Math.floorMod(hash, 3) == 1 ? "minecraft:polished_andesite" : "minecraft:spruce_planks";
+        String floor = Math.floorMod(hash >>> 4, 2) == 0 ? "minecraft:spruce_planks" : "minecraft:dark_oak_planks";
+        for (int x = Math.max(minX, x0); x <= Math.min(maxX, x1); x++)
+            for (int z = Math.max(minZ, z0); z <= Math.min(maxZ, z1); z++) {
+                put(out, x, base, z, floor, minX, minZ, maxX, maxZ);
+                boolean edge = x == x0 || x == x1 || z == z0 || z == z1;
+                if (edge) for (int y = 1; y <= 4; y++) {
+                    boolean door = z == z1 && x == cx && y <= 2;
+                    boolean window = y >= 2 && y <= 3
+                            && ((z == z0 || z == z1) && Math.abs(x - cx) == 2
+                            || (x == x0 || x == x1) && Math.abs(z - cz) == 2);
+                    if (!door) put(out, x, base + y, z,
+                            window ? "minecraft:light_blue_stained_glass_pane" : wall,
+                            minX, minZ, maxX, maxZ);
+                }
+            }
+        // Telhado inclinado de madeira escura, com frontões fechados e chaminé.
+        int rx0 = x0 - 1, rx1 = x1 + 1, rz0 = z0 - 1, rz1 = z1 + 1;
+        int half = (rx1 - rx0) / 2;
+        for (int dx = -half; dx <= half; dx++) {
+            int x = cx + dx, rise = (half - Math.abs(dx) + 1) / 2;
+            int roofY = base + 5 + rise;
+            String stair = dx < 0 ? "minecraft:spruce_stairs[facing=west]"
+                    : dx > 0 ? "minecraft:spruce_stairs[facing=east]" : "minecraft:spruce_planks";
+            for (int z = rz0; z <= rz1; z++) put(out, x, roofY, z, stair, minX, minZ, maxX, maxZ);
+            int gable = Math.max(0, half - Math.abs(dx)) / 2;
+            for (int dy = 0; dy < gable; dy++) {
+                put(out, x, base + 5 + dy, rz0, wall, minX, minZ, maxX, maxZ);
+                put(out, x, base + 5 + dy, rz1, wall, minX, minZ, maxX, maxZ);
+            }
+        }
+        for (int z = rz0; z <= rz1; z++)
+            put(out, cx, base + 5 + (half + 1) / 2, z, "minecraft:spruce_planks", minX, minZ, maxX, maxZ);
+        put(out, cx, base + 1, z1, "minecraft:spruce_door[facing=south,half=lower,hinge=left,open=false,powered=false]", minX, minZ, maxX, maxZ);
+        put(out, cx, base + 2, z1, "minecraft:spruce_door[facing=south,half=upper,hinge=left,open=false,powered=false]", minX, minZ, maxX, maxZ);
+        for (int dx : new int[]{-w / 4, w / 4}) {
+            put(out, cx + dx, base + 1, z1 + 1, "minecraft:spruce_slab[type=bottom]", minX, minZ, maxX, maxZ);
+            put(out, cx + dx, base + 2, z1 + 1, "minecraft:spruce_fence", minX, minZ, maxX, maxZ);
+        }
+        int chimneyX = x0 + 1, chimneyZ = z0 + 1;
+        for (int y = base + 4; y <= base + 7; y++)
+            put(out, chimneyX, y, chimneyZ, "minecraft:stone_brick_wall", minX, minZ, maxX, maxZ);
+        put(out, chimneyX, base + 8, chimneyZ, "minecraft:campfire[lit=true]", minX, minZ, maxX, maxZ);
+        put(out, cx, base + 4, cz, "minecraft:lantern[hanging=true]", minX, minZ, maxX, maxZ);
+        SettlementInteriorStructures.furnishHome(t, cx, cz, w, d, hash, minX, minZ, maxX, maxZ, out);
     }
 
     private static void streets(VerdenTerrain t, int cx, int cz, int minX, int minZ,
