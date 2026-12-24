@@ -342,6 +342,7 @@ assert "verden_intro_crowd_owner" in Path("src/main/java/io/github/lukvi/verdenw
 resident_crowd = Path("src/main/java/io/github/lukvi/verdenworld/entity/VerdenResidentEntity.java").read_text(encoding="utf-8")
 assert "Math.floorMod(introductionCrowdSlot, 4) != 0" in resident_crowd, "a multidão precisa variar entre passeantes e observadores"
 assert "0.30D + Math.floorMod(introductionCrowdSlot, 4) * 0.04D" in resident_crowd, "a velocidade de caminhada deve variar por figurante"
+assert "else if (age % 5 == 0)" in resident_crowd and "getNavigation().stop();" in resident_crowd, "movimento dos figurantes deve ser limitado e sem recálculo excessivo"
 assert "getBoundingBox().expand(8.0D)" in resident_crowd, "figurantes próximos precisam reconhecer grupos"
 assert "swingHand(Hand.MAIN_HAND)" in resident_crowd, "interações sociais precisam de gesto visível"
 assert "if (introductionCrowdOwner != null) return ActionResult.PASS;" in resident_crowd, "figurantes da abertura não devem abrir conversas de gameplay"
