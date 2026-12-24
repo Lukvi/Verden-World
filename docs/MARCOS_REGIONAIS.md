@@ -21,4 +21,4 @@ As estruturas são adaptações de gameplay para dar presença física aos ponto
 
 ## Cobertura integral do atlas
 
-A cobertura física é dividida entre 17 âncoras com estruturas próprias já existentes (capitais, cidades, Interseção dos Rios, Muzaloth e Templo Casthiel) e os 41 marcos regionais deste catálogo. O teste automatizado exige que a união corresponda aos **58/58 pontos** do atlas; a inclusão futura de uma nova localidade exige também decidir sua cobertura arquitetônica.
+A cobertura física é dividida entre 17 âncoras com estruturas próprias já existentes (capitais, cidades, Interseção dos Rios, Muzaloth e Templo Casthiel) e os 41 marcos regionais deste catálogo. O teste automatizado exige que a união corresponda aos **58/58 pontos** do atlas e que os 41 marcos regionais emitam pelo menos **400 colocações**; a inclusão futura de uma nova localidade exige também decidir sua cobertura arquitetônica.
