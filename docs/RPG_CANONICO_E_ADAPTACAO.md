@@ -42,6 +42,14 @@ Exemplos narrativos que devem permanecer distintos:
 
 Esses exemplos não autorizam atribuir automaticamente tais poderes ao jogador. São referências de mundo e de personagens.
 
+## Origem e propriedade das habilidades
+
+As habilidades listadas dentro de cada classe/subclasse no Tomo são **inatas**: a ficha correspondente concede o acesso a elas. Elas não são mercadorias, não devem cobrar Mønters para serem aprendidas e não entram no conjunto de habilidades compradas do grimório. O jogador pode equipar uma habilidade inata nos espaços de uso, mas a validação sempre confere a classe e a subclasse salvas na ficha.
+
+As habilidades do **grimório** formam um conjunto separado de aquisições: são aprendidas por compra ou concessão do Mestre, independentemente das habilidades inatas da classe. A posse de uma habilidade comprada não concede capacidades de outra classe; da mesma forma, escolher uma classe não registra uma compra no grimório.
+
+No estado atual do repositório, o catálogo importado em `canon.json` contém as habilidades de classe/subclasse, mas não contém o catálogo independente de magias compráveis do grimório. O SQL do site define a estrutura da tabela `bot_grimorio`, mas não fornece os registros de magias. Portanto, a interface atual foi corrigida para apresentar o **Tomo de Classes** e equipar habilidades inatas; não inventa uma lista de magias, preços, categorias ou requisitos para preencher a lacuna. A integração de compras do grimório depende da fonte de dados efetiva desse catálogo.
+
 ## Política de implementação no mod
 
 ### Cânone confirmado
@@ -81,7 +89,7 @@ O catálogo contém 180 habilidades distribuídas pelas 17 classes. A execução
 
 As duas versões de Raio de Luz são entradas canônicas distintas, embora compartilhem a mesma adaptação visual/técnica. A Cura do Sacerdote Purificante continua bloqueada: curar doenças e pragas não equivale a restaurar HP. Habilidades com nomes repetidos em outras subclasses não herdam uma implementação automaticamente.
 
-A allowlist está em `core/AbilityAdaptationPolicy` e possui verificações automatizadas. Alterações no texto do Tomo exigem revisão explícita da adaptação; não se presume que uma descrição nova seja compatível com o efeito antigo.
+A allowlist está em `core/AbilityAdaptationPolicy` e possui verificações automatizadas. A origem das habilidades é validada separadamente por `core/AbilityOwnershipPolicy`: capacidades de classe são inatas e não passam pelo fluxo de compra; aquisições do grimório exigem posse registrada. Alterações no texto do Tomo exigem revisão explícita da adaptação; não se presume que uma descrição nova seja compatível com o efeito antigo.
 
 **Limite importante:** a barra global de Aura, seus valores de custo, preços em Mønters e recargas atuais são parâmetros provisórios de gameplay já existentes no protótipo. Não são mana universal nem regras canônicas. Não serão ampliados para novas habilidades como se fossem custos oficiais; o modelo de usos por dia, requisitos e custos será implementado a partir do que cada habilidade realmente descreve, e qualquer regra adicional dependerá de confirmação do autor/Mestre.
 
