@@ -23,6 +23,8 @@ public final class PortoJordStructures {
         dock(t, loc.x, loc.z, minX, minZ, maxX, maxZ, out);
         yard(t, loc.x - 8, loc.z - 5, minX, minZ, maxX, maxZ, out);
         cargoHandling(t, loc.x + 92, loc.z + 4, minX, minZ, maxX, maxZ, out);
+        shipwright(t, loc.x + 120, loc.z - 78, minX, minZ, maxX, maxZ, out);
+        docksideInn(t, loc.x + 112, loc.z + 105, minX, minZ, maxX, maxZ, out);
     }
 
     private static void barracks(VerdenTerrain t, int cx, int cz, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
@@ -76,6 +78,114 @@ public final class PortoJordStructures {
             put(out, cx + dx, base + 1, cz + dz, "minecraft:barrel", minX, minZ, maxX, maxZ);
     
         SettlementInteriorStructures.furnishWorkplace(t,cx,cz,18,14,0,minX,minZ,maxX,maxZ,out);
+    }
+
+
+    /** Oficina coberta de carpintaria naval, com área de trabalho e estoque de madeira. */
+    private static void shipwright(VerdenTerrain t, int cx, int cz, int minX, int minZ,
+                                   int maxX, int maxZ, Trees.Sink out) {
+        if (!portBuilding(t, cx, cz, 14, 10, 8, "minecraft:spruce_planks",
+                "minecraft:dark_oak_planks", 3, minX, minZ, maxX, maxZ, out)) return;
+        int base = t.sample(cx, cz).surface + 1;
+        // Bancada externa de corte, cavaletes e madeira pronta para reparos.
+        for (int dx : new int[]{-9, 9}) {
+            put(out, cx + dx, base + 1, cz + 13, "minecraft:oak_log[axis=x]", minX, minZ, maxX, maxZ);
+            put(out, cx + dx, base + 2, cz + 13, "minecraft:oak_slab[type=top]", minX, minZ, maxX, maxZ);
+        }
+        for (int i = 0; i < 4; i++) {
+            put(out, cx - 10 + i * 3, base + 1, cz - 13, "minecraft:spruce_log[axis=x]", minX, minZ, maxX, maxZ);
+            put(out, cx - 10 + i * 3, base + 2, cz - 13, "minecraft:oak_slab[type=top]", minX, minZ, maxX, maxZ);
+        }
+        put(out, cx - 11, base + 1, cz + 5, "minecraft:barrel", minX, minZ, maxX, maxZ);
+        put(out, cx + 11, base + 1, cz + 5, "verden_world:wooden_crate", minX, minZ, maxX, maxZ);
+        put(out, cx + 11, base + 1, cz - 5, "minecraft:chest", minX, minZ, maxX, maxZ);
+        put(out, cx, base + 9, cz, "minecraft:chain", minX, minZ, maxX, maxZ);
+        put(out, cx, base + 8, cz, "minecraft:lantern[hanging=true]", minX, minZ, maxX, maxZ);
+        // Um mastro de demonstração identifica a oficina a partir do cais.
+        for (int y = 1; y <= 7; y++)
+            put(out, cx + 12, base + y, cz - 8, "minecraft:spruce_fence", minX, minZ, maxX, maxZ);
+        put(out, cx + 12, base + 7, cz - 8, "minecraft:blue_banner", minX, minZ, maxX, maxZ);
+    }
+
+    /** Estalagem portuária de dois pavimentos baixos, com salão, cozinha e quartos sugeridos. */
+    private static void docksideInn(VerdenTerrain t, int cx, int cz, int minX, int minZ,
+                                    int maxX, int maxZ, Trees.Sink out) {
+        if (!portBuilding(t, cx, cz, 12, 9, 8, "minecraft:dark_oak_planks",
+                "minecraft:spruce_planks", 5, minX, minZ, maxX, maxZ, out)) return;
+        int base = t.sample(cx, cz).surface + 1;
+        // Varanda frontal e toldo vermelho escuro, voltados para o caminho do cais.
+        for (int dx = -9; dx <= 9; dx++) {
+            put(out, cx + dx, base + 1, cz + 11, "minecraft:spruce_slab[type=bottom]", minX, minZ, maxX, maxZ);
+            if (Math.floorMod(dx, 2) == 0)
+                put(out, cx + dx, base + 6, cz + 10, "minecraft:red_wool", minX, minZ, maxX, maxZ);
+        }
+        for (int dx : new int[]{-9, 9}) {
+            for (int y = 2; y <= 5; y++)
+                put(out, cx + dx, base + y, cz + 10, "minecraft:spruce_fence", minX, minZ, maxX, maxZ);
+            put(out, cx + dx, base + 6, cz + 10, "minecraft:spruce_fence", minX, minZ, maxX, maxZ);
+        }
+        // Chaminé lateral e lareira do salão.
+        for (int y = 1; y <= 10; y++) {
+            put(out, cx - 9, base + y, cz - 5, "minecraft:bricks", minX, minZ, maxX, maxZ);
+            put(out, cx - 7, base + y, cz - 5, "minecraft:bricks", minX, minZ, maxX, maxZ);
+        }
+        for (int z = cz - 6; z <= cz - 4; z++)
+            put(out, cx - 8, base + 1, z, "minecraft:bricks", minX, minZ, maxX, maxZ);
+        put(out, cx - 8, base + 2, cz - 5, "minecraft:campfire[lit=true]", minX, minZ, maxX, maxZ);
+        put(out, cx - 8, base + 10, cz - 5, "minecraft:campfire[lit=true]", minX, minZ, maxX, maxZ);
+        // Mesas adicionais no salão, sem ocupar a passagem central da entrada.
+        for (int dx : new int[]{-5, 5}) {
+            put(out, cx + dx, base + 1, cz + 2, "another_furniture:oak_table", minX, minZ, maxX, maxZ);
+            put(out, cx + dx, base + 1, cz + 3, "another_furniture:oak_chair", minX, minZ, maxX, maxZ);
+            put(out, cx + dx, base + 1, cz - 1, "another_furniture:oak_chair", minX, minZ, maxX, maxZ);
+        }
+        put(out, cx, base + 1, cz + 8, "minecraft:barrel", minX, minZ, maxX, maxZ);
+        put(out, cx + 2, base + 1, cz + 8, "minecraft:barrel", minX, minZ, maxX, maxZ);
+        put(out, cx, base + 9, cz, "minecraft:lantern[hanging=true]", minX, minZ, maxX, maxZ);
+        put(out, cx, base + 10, cz + 10, "minecraft:dark_oak_sign", minX, minZ, maxX, maxZ);
+    }
+
+    /**
+     * Edifício portuário reutilizável. Limpa o volume interno antes de mobiliar,
+     * evitando que o relevo original atravesse o piso em construções maiores.
+     */
+    private static boolean portBuilding(VerdenTerrain t, int cx, int cz, int hx, int hz, int height,
+                                        String wall, String roof, int role,
+                                        int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
+        Column ground = t.sample(cx, cz);
+        if (ground.sea || ground.hasWater() || ground.beach) return false;
+        int base = ground.surface + 1;
+        for (int x = Math.max(minX, cx - hx); x <= Math.min(maxX, cx + hx); x++) {
+            for (int z = Math.max(minZ, cz - hz); z <= Math.min(maxZ, cz + hz); z++) {
+                boolean edge = x == cx - hx || x == cx + hx || z == cz - hz || z == cz + hz;
+                put(out, x, base, z, "minecraft:stone_bricks", minX, minZ, maxX, maxZ);
+                if (!edge) {
+                    Column inside = t.sample(x, z);
+                    if (!inside.sea && !inside.hasWater())
+                        for (int y = base + 1; y <= base + height - 1; y++)
+                            put(out, x, y, z, "minecraft:air", minX, minZ, maxX, maxZ);
+                } else {
+                    for (int y = 1; y <= height; y++) {
+                        boolean doorway = z == cz + hz && Math.abs(x - cx) <= 2 && y <= 3;
+                        boolean window = y >= 3 && y <= 5 && (z == cz - hz || x == cx - hx || x == cx + hx)
+                                && Math.floorMod(x + z, 5) <= 1;
+                        if (!doorway)
+                            put(out, x, base + y, z, window ? "minecraft:glass_pane" : wall,
+                                    minX, minZ, maxX, maxZ);
+                    }
+                }
+                put(out, x, base + height + 1, z, roof, minX, minZ, maxX, maxZ);
+            }
+        }
+        for (int dx : new int[]{-hx + 2, hx - 2}) {
+            for (int dz : new int[]{-hz + 2, hz - 2}) {
+                put(out, cx + dx, base + height + 2, cz + dz, "minecraft:spruce_fence", minX, minZ, maxX, maxZ);
+                put(out, cx + dx, base + height + 3, cz + dz, "minecraft:lantern", minX, minZ, maxX, maxZ);
+            }
+        }
+        SettlementInteriorStructures.furnishWorkplace(t, cx, cz, hx * 2 - 4, hz * 2 - 4,
+                role, minX, minZ, maxX, maxZ, out);
+        return true;
     }
 
     private static void dock(VerdenTerrain t, int cx, int cz, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
