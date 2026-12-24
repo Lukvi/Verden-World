@@ -2148,6 +2148,6 @@ assert "movimentação nas estradas" not in source
 assert 'String rumor =' not in source
 assert "Text.translatable(milestone)" in source
 assert "Text.translatable(rumorKey" in source
-assert "localObservation(" in source and "Text.translatable(observation)" in source
+assert "localObservation(" in source and "Text.translatable(observation, profile.displayName())" in source
 print("ResidentDialogueLocalizationChecks: 29 chaves em PT-BR/EN-US e falas contextuais localizadas.")
 PY
