@@ -26,6 +26,12 @@ Esta configuração exige os cinco mods abaixo além do Fabric Loader e Fabric A
 
 Os projetos têm licenças próprias. Para respeitar os autores, este repositório não incorpora nem redistribui os arquivos JAR de terceiros. Baixe-os diretamente das páginas oficiais. Um pacote de instalação pode conter o manifesto, instruções e links, mas não cópias dos JARs sem autorização dos titulares.
 
+## Uso nas construções geradas
+
+- **Another Furniture:** cadeiras, mesas, gavetas, bancos e prateleiras são colocados nos interiores residenciais e comerciais.
+- **Handcrafted:** cadeiras, bancos, escrivaninhas, criados-mudos e prateleiras complementam os mesmos interiores.
+- **Immersive Furniture:** os residentes podem usar os assentos compatíveis encontrados no mundo. A colocação automática de modelos da biblioteca online ainda não está habilitada; ela depende dos dados de cada peça e do registro de mobiliário do próprio mod.
+
 ## Compatibilidade
 
-A presença dos mods como dependências obrigatórias não significa que todos os móveis já estejam integrados à IA dos habitantes. Essa integração e eventuais conflitos precisam ser validados dentro do cliente Minecraft.
+A geração de móveis do Another Furniture e do Handcrafted usa os IDs de bloco oficiais dos projetos. A validação automatizada confere a presença desses blocos nos layouts residenciais e de trabalho; a orientação, as animações e a interação final ainda precisam de teste visual dentro do cliente Minecraft.
