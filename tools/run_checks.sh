@@ -1067,6 +1067,19 @@ assert "private static void sendAuthoritativeProgress" in service, "resposta de 
 PY
 
 # Banco público: geometria, textura, receita, assento e integração nas ruas.
+echo "[checks] ajuda de moradores: cura limitada e alimentos adicionais"
+python3 - <<\\PY
+from pathlib import Path
+policy = Path("src/main/java/io/github/lukvi/verdenworld/core/ResidentAidPolicy.java").read_text(encoding="utf-8")
+test = Path("src/test/java/io/github/lukvi/verdenworld/core/ResidentAidPolicyChecks.java").read_text(encoding="utf-8")
+service = Path("src/main/java/io/github/lukvi/verdenworld/event/ResidentAidService.java").read_text(encoding="utf-8")
+assert "effectiveHealing(float missingHealth, float foodHealing, int affinity)" in policy
+assert "Math.min(missingHealth, foodHealing + healingBonus(affinity))" in policy
+assert "Items.COOKED_RABBIT" in service and "Items.PUMPKIN_PIE" in service
+assert "effectiveHealing(missingHealth, healing, affinity)" in service
+assert "cura não pode ultrapassar a vida perdida" in test
+PY
+
 echo "[checks] mobiliário: banco público de Verden"
 python3 - <<\PY
 from pathlib import Path
