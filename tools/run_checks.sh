@@ -81,6 +81,8 @@ consigned_ids = set(re.findall(r'new Product\("' + item_pattern, consignment))
 assert outputs <= market_ids, f"saídas de oficina sem cotação regional: {sorted(outputs - market_ids)}"
 assert outputs <= trade_ids, f"saídas de oficina sem negociação: {sorted(outputs - trade_ids)}"
 assert outputs <= consigned_ids, f"saídas de oficina sem consignação: {sorted(outputs - consigned_ids)}"
+assert 'new Product("verden_world:travel_stew", VerdenWorldMod.TRAVEL_STEW)' in consignment, "ensopado preparado não pode ser consignado no mercado"
+assert 'new Good("verden_world:travel_stew", VerdenWorldMod.TRAVEL_STEW)' in trade, "ensopado consignado precisa de cotação e negociação"
 PY
 java -cp "$OUT" io.github.lukvi.verdenworld.core.WorkshopStoragePolicyChecks
 java -cp "$OUT" io.github.lukvi.verdenworld.core.WorkshopCooldownPolicyChecks
