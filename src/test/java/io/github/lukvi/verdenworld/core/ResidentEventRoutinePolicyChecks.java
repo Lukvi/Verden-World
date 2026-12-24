@@ -16,8 +16,6 @@ public final class ResidentEventRoutinePolicyChecks {
         WorldEvent newestWeather = event("weather_new", WorldEvent.Category.WEATHER, 14, 2);
         WorldEvent sameDayTrade = event("z_market", WorldEvent.Category.TRADE, 14, 2);
         WorldEvent sameDayWeather = event("a_weather", WorldEvent.Category.WEATHER, 14, 2);
-        WorldEvent sameDayTrade = event("same_day_trade", WorldEvent.Category.TRADE, 16, 2);
-        WorldEvent sameDayWeather = event("same_day_weather", WorldEvent.Category.WEATHER, 16, 2);
 
         require("square".equals(ResidentEventRoutinePolicy.destination(
                 List.of(olderWeather, newerTrade), 13, false)),
@@ -30,9 +28,6 @@ public final class ResidentEventRoutinePolicyChecks {
                 && "home".equals(ResidentEventRoutinePolicy.destination(
                 List.of(sameDayWeather, sameDayTrade), 14, false)),
                 "clima adverso prevalece sobre comércio no mesmo dia, independentemente da ordem e dos IDs");
-        require("home".equals(ResidentEventRoutinePolicy.destination(
-                List.of(sameDayTrade, sameDayWeather), 16, false)),
-                "clima prevalece sobre comércio quando começam no mesmo dia");
         require("square".equals(ResidentEventRoutinePolicy.destination(
                 java.util.Arrays.asList(newerTrade, null), 13, false)),
                 "evento nulo é ignorado sem quebrar a rotina");
