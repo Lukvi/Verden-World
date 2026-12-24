@@ -403,7 +403,7 @@ public final class ResidentRoutineService {
             if (threat != null) {
                 guard.getNavigation().stop();
                 guard.getLookControl().lookAt(threat, 30.0F, 30.0F);
-                long now = world.getTime();
+                long now = PlayerProgressState.persistentWorldTime(world);
                 long lastAlert = NAGDAAR_ALERT_COOLDOWNS.getOrDefault(world, Long.MIN_VALUE);
                 if (GuardAlertPolicy.shouldAlert(now, lastAlert, 1200L)) {
                     NAGDAAR_ALERT_COOLDOWNS.put(world, now);
