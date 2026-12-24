@@ -2,6 +2,7 @@ package io.github.lukvi.verdenworld;
 
 import io.github.lukvi.verdenworld.block.VerdenNoticeBoardBlock;
 import io.github.lukvi.verdenworld.block.VerdenStreetLampBlock;
+import io.github.lukvi.verdenworld.block.VerdenBenchBlock;
 import io.github.lukvi.verdenworld.compat.CompanionModService;
 import io.github.lukvi.verdenworld.core.Location;
 import io.github.lukvi.verdenworld.core.RpgCanon;
@@ -143,6 +144,9 @@ public class VerdenWorldMod implements ModInitializer {
     public static final Block STREET_LAMP = new VerdenStreetLampBlock(Block.Settings.copy(Blocks.LANTERN)
             .luminance(state -> 15).strength(1.0F));
     public static final Item STREET_LAMP_ITEM = new BlockItem(STREET_LAMP, new Item.Settings());
+    /** Banco público cúbico para praças e calçadas de Verden. */
+    public static final Block VERDEN_BENCH = new VerdenBenchBlock(Block.Settings.copy(Blocks.OAK_PLANKS).strength(1.5F));
+    public static final Item VERDEN_BENCH_ITEM = new BlockItem(VERDEN_BENCH, new Item.Settings());
     /** Cristal luminoso inspirado nos veios de âmbar que iluminam a mina dos anões. */
     public static final Block AMBER_CRYSTAL = new Block(Block.Settings.copy(Blocks.OCHRE_FROGLIGHT).luminance(state -> 12).strength(1.5F));
     public static final Item FAIRY_LAMP_ITEM = new BlockItem(FAIRY_LAMP, new Item.Settings());
@@ -180,6 +184,7 @@ public class VerdenWorldMod implements ModInitializer {
                 entries.add(NOTICE_BOARD_ITEM);
                 entries.add(FAIRY_LAMP_ITEM);
                 entries.add(STREET_LAMP_ITEM);
+                entries.add(VERDEN_BENCH_ITEM);
                 entries.add(AMBER_CRYSTAL_ITEM);
                 entries.add(WOODEN_CRATE_ITEM);
             }).build();
@@ -247,6 +252,8 @@ public class VerdenWorldMod implements ModInitializer {
         Registry.register(Registries.BLOCK, id("fairy_lamp"), FAIRY_LAMP);
         Registry.register(Registries.BLOCK, id("street_lamp"), STREET_LAMP);
         Registry.register(Registries.ITEM, id("street_lamp"), STREET_LAMP_ITEM);
+        Registry.register(Registries.BLOCK, id("verden_bench"), VERDEN_BENCH);
+        Registry.register(Registries.ITEM, id("verden_bench"), VERDEN_BENCH_ITEM);
         Registry.register(Registries.ITEM, id("fairy_lamp"), FAIRY_LAMP_ITEM);
         Registry.register(Registries.BLOCK, id("amber_crystal"), AMBER_CRYSTAL);
         Registry.register(Registries.ITEM, id("amber_crystal"), AMBER_CRYSTAL_ITEM);
