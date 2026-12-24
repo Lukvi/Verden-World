@@ -973,3 +973,18 @@ assert "resident.discard();\n        return false;" in safe_spawn, (
     "morador inicial sem posição segura deve ser descartado ao encerrar a busca"
 )
 PY
+
+# Ciclos de fauna e calendário regional usam o relógio persistente do Overworld.
+echo "[checks] fauna: sincronização com calendário persistente"
+python3 - <<\PY
+from pathlib import Path
+source = Path("src/main/java/io/github/lukvi/verdenworld/event/WildlifePopulationService.java").read_text(encoding="utf-8")
+tick_start = source.index("private static void tick(ServerWorld world)")
+tick_end = source.index("private static int countNearbyWildlife", tick_start)
+tick = source[tick_start:tick_end]
+clock = tick.index("long persistentTime = PlayerProgressState.persistentWorldTime(world);")
+interval = tick.index("if (persistentTime % SPAWN_INTERVAL_TICKS != 0L) return;")
+calendar = tick.index("VerdenCalendar.atWorldTicks(persistentTime).dayOfWorld()")
+assert clock < interval < calendar, "fauna deve agendar e consultar eventos pelo mesmo relógio persistente"
+assert "VerdenCalendar.atWorldTicks(world.getTime())" not in tick, "calendário da fauna não pode usar relógio local da dimensão"
+PY
