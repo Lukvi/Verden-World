@@ -368,9 +368,10 @@ public final class MontainezzStructures {
                 put(out, x, base, z, "minecraft:stone_bricks", minX, minZ, maxX, maxZ);
                 boolean edge = x == x0 || x == x1 || z == z0 || z == z1;
                 if (edge) for (int y = 1; y <= height; y++) {
+                    boolean door = z == z1 && x == cx && y <= 2;
                     boolean window = y >= 3 && y <= height - 2
                             && ((z == z0 || z == z1) && Math.abs(x - cx) <= 1);
-                    put(out, x, base + y, z, window ? "minecraft:glass_pane"
+                    if (!door) put(out, x, base + y, z, window ? "minecraft:glass_pane"
                             : y == height ? detail : wall, minX, minZ, maxX, maxZ);
                 }
             }
@@ -393,6 +394,8 @@ public final class MontainezzStructures {
             put(out, x, base + height + 5, cz, "minecraft:stone_brick_wall", minX, minZ, maxX, maxZ);
             put(out, x, base + height + 6, cz, "minecraft:lantern", minX, minZ, maxX, maxZ);
         }
+        put(out, cx, base + 1, z1, "minecraft:spruce_door[facing=south,half=lower,hinge=left,open=false,powered=false]", minX, minZ, maxX, maxZ);
+        put(out, cx, base + 2, z1, "minecraft:spruce_door[facing=south,half=upper,hinge=left,open=false,powered=false]", minX, minZ, maxX, maxZ);
         // Pórtico e degraus da entrada principal.
         for (int x : new int[]{cx - w / 4, cx + w / 4})
             for (int y = 1; y <= Math.min(height, 7); y++)
