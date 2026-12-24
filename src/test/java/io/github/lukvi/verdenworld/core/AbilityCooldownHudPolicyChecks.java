@@ -17,7 +17,7 @@ public final class AbilityCooldownHudPolicyChecks {
         expect(255, AbilityCooldownHudPolicy.secondsAt(packed, 3), "slot 4");
         expect(0, AbilityCooldownHudPolicy.secondsAt(packed, -1), "slot negativo");
         expect(0, AbilityCooldownHudPolicy.secondsAt(packed, 4), "slot fora do limite");
-        expect(0xFF000000, AbilityCooldownHudPolicy.packSeconds(new int[] {-5, 256, 12, 255}),
+        expect(0xFF0CFF00, AbilityCooldownHudPolicy.packSeconds(new int[] {-5, 256, 12, 255}),
                 "clamp independente por slot");
         expect(0, AbilityCooldownHudPolicy.packSeconds(null), "array ausente");
         System.out.println("AbilityCooldownHudPolicyChecks: quatro contadores e limites OK.");
