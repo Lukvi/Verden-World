@@ -2400,6 +2400,10 @@ assert all(f"factories.register(VerdenParticles.{name}" in client for name in ("
 assert "setSprite(sprites)" in particle and "ParticleTextureSheet.PARTICLE_SHEET_TRANSLUCENT" in particle
 assert "setAlpha(1.0F - progress * progress)" in particle
 assert "spawnCastingMotes(player, ability.effect())" in service
+assert "private static void spawnTravelTrail(" in service
+assert "spawnTravelTrail(world, VerdenParticles.LIGHT_SHARD" in service
+assert "spawnTravelTrail(world, VerdenParticles.FIRE_SPARK" in service
+assert "start.lerp(end, progress)" in service, "trajetória dos feitiços deve interpolar entre conjurador e alvo"
 assert all(f"VerdenParticles.{name}" in service for name in ("FIRE_SPARK", "LIGHT_SHARD", "HEALING_MOTE"))
 assert "ParticleTypes." not in service, "efeitos de habilidade ainda dependem de partículas vanilla"
 for name in ("fire_spark", "light_shard", "healing_mote"):
