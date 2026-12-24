@@ -30,8 +30,8 @@ public final class NagdaarStructures {
         for(int gx=-4;gx<=4;gx++) for(int gz=-3;gz<=3;gz++) {
             int h=mix(gx,gz);
             if(Math.floorMod(h,11)==0) continue;
-            int x=cx+gx*17+Math.floorMod(h>>>4,3)-1;
-            int z=cz+gz*17+Math.floorMod(h>>>9,3)-1;
+            int x=cx+gx*17+Math.floorMod(h>>>4,5)-2;
+            int z=cz+gz*17+Math.floorMod(h>>>9,5)-2;
             int w=7+Math.floorMod(h>>>13,3),d=7+Math.floorMod(h>>>18,3);
             poorHouse(t,x,z,w,d,h,minX,minZ,maxX,maxZ,out);
         }
@@ -167,22 +167,22 @@ public final class NagdaarStructures {
     }
 
     private static void streets(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
-        // Vielas estreitas e pouco iluminadas; pequenas mudanças de eixo quebram a malha rígida.
-        for(int k=-3;k<=4;k++) {
-            int baseX=cx-68+k*17;
+        // Vielas passam entre os lotes, nunca pelo centro das casas. Pequenas
+        // mudanças de eixo e largura variável quebram o padrão de fileiras.
+        for(int k=-4;k<=3;k++) {
+            int baseX=cx-68+8+k*17;
             for(int z=Math.max(minZ,cz-75);z<=Math.min(maxZ,cz+85);z++) {
                 int segment=Math.floorDiv(z,12);
-                int x=baseX+Math.floorMod(mix(segment,k+71),3)-1;
-                laneTile(t,x,z,minX,minZ,maxX,maxZ,out);
+                int x=baseX+Math.floorMod(mix(segment,k+71),5)-2;
+                for(int lane=-1;lane<=1;lane++) laneTile(t,x+lane,z,minX,minZ,maxX,maxZ,out);
             }
         }
-        // Travessas acompanham os intervalos entre fileiras de casas.
-        for(int k=-2;k<=3;k++) {
-            int baseZ=cz-51+k*17;
+        for(int k=-3;k<=2;k++) {
+            int baseZ=cz-51+8+k*17;
             for(int x=Math.max(minX,cx-110);x<=Math.min(maxX,cx+110);x++) {
                 int segment=Math.floorDiv(x,14);
-                int z=baseZ+Math.floorMod(mix(segment,k+113),3)-1;
-                laneTile(t,x,z,minX,minZ,maxX,maxZ,out);
+                int z=baseZ+Math.floorMod(mix(segment,k+113),5)-2;
+                for(int lane=-1;lane<=1;lane++) laneTile(t,x,z+lane,minX,minZ,maxX,maxZ,out);
             }
         }
     }
