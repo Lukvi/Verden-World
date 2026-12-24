@@ -37,6 +37,8 @@ public final class VerdenResidentEntity extends VillagerEntity {
     private BlockPos homeAnchor;
     private String homeAnchorDimension;
     private long lastWorkshopProductionTick = Long.MIN_VALUE;
+    private final io.github.lukvi.verdenworld.core.WorkshopCooldownLedger workshopCooldowns =
+            new io.github.lukvi.verdenworld.core.WorkshopCooldownLedger();
     private long travelerDepartureTick = Long.MAX_VALUE;
     private ResidentIdentity identity;
     private boolean identityEquipmentAssigned;
@@ -188,12 +190,30 @@ public final class VerdenResidentEntity extends VillagerEntity {
         travelerDepartureTick = TravelerDeparturePolicy.departureTick(worldTick, lifetimeTicks);
     }
 
-    public boolean canProduceWorkshopAt(long worldTick, long cooldownTicks) {
-        return io.github.lukvi.verdenworld.core.WorkshopCooldownPolicy.canProduce(
-                worldTick, lastWorkshopProductionTick, cooldownTicks);
+    public boolean canProduceWorkshopAt(long worldTick,
+            io.github.lukvi.verdenworld.core.WorkshopProductionPolicy.Recipe recipe) {
+        if (recipe == null) return false;
+        String key = recipe.workstationId() + "|" + recipe.outputItemId();
+        return workshopCooldowns.canProduce(key, worldTick, lastWorkshopProductionTick,
+                recipe.cooldownTicks());
     }
 
-    public void markWorkshopProduction(long worldTick) {
+    public boolean canProduceAnyWorkshopAt(long worldTick, String profileId) {
+        for (var recipe : io.github.lukvi.verdenworld.core.WorkshopProductionPolicy.recipes(profileId,
+                "minecraft:furnace")) if (canProduceWorkshopAt(worldTick, recipe)) return true;
+        for (var recipe : io.github.lukvi.verdenworld.core.WorkshopProductionPolicy.recipes(profileId,
+                "minecraft:smoker")) if (canProduceWorkshopAt(worldTick, recipe)) return true;
+        for (var recipe : io.github.lukvi.verdenworld.core.WorkshopProductionPolicy.recipes(profileId,
+                "minecraft:composter")) if (canProduceWorkshopAt(worldTick, recipe)) return true;
+        for (var recipe : io.github.lukvi.verdenworld.core.WorkshopProductionPolicy.recipes(profileId,
+                "minecraft:crafting_table")) if (canProduceWorkshopAt(worldTick, recipe)) return true;
+        return false;
+    }
+
+    public void markWorkshopProduction(long worldTick,
+            io.github.lukvi.verdenworld.core.WorkshopProductionPolicy.Recipe recipe) {
+        if (recipe == null) return;
+        workshopCooldowns.markProduced(recipe.workstationId() + "|" + recipe.outputItemId(), worldTick);
         lastWorkshopProductionTick = worldTick;
     }
 
@@ -395,6 +415,9 @@ public final class VerdenResidentEntity extends VillagerEntity {
         nbt.putString("verden_resident_profile", getProfileId());
         nbt.putString("verden_routine_destination", routineDestination);
         nbt.putLong("verden_last_workshop_production", lastWorkshopProductionTick);
+        NbtCompound workshopTicks = new NbtCompound();
+        workshopCooldowns.snapshot().forEach(workshopTicks::putLong);
+        nbt.put("verden_workshop_recipe_ticks", workshopTicks);
         nbt.putLong("verden_traveler_departure", travelerDepartureTick);
         BlockPos savedHome = getHomeAnchor();
         if (savedHome != null) {
@@ -419,6 +442,14 @@ public final class VerdenResidentEntity extends VillagerEntity {
         routineDestination = nbt.getString("verden_routine_destination");
         lastWorkshopProductionTick = nbt.contains("verden_last_workshop_production")
                 ? nbt.getLong("verden_last_workshop_production") : Long.MIN_VALUE;
+        if (nbt.contains("verden_workshop_recipe_ticks")) {
+            NbtCompound savedWorkshopTicks = nbt.getCompound("verden_workshop_recipe_ticks");
+            java.util.Map<String, Long> restoredWorkshopTicks = new java.util.LinkedHashMap<>();
+            for (String key : savedWorkshopTicks.getKeys()) {
+                if (key.length() <= 128) restoredWorkshopTicks.put(key, savedWorkshopTicks.getLong(key));
+            }
+            workshopCooldowns.restore(restoredWorkshopTicks);
+        }
         travelerDepartureTick = nbt.contains("verden_traveler_departure")
                 ? nbt.getLong("verden_traveler_departure")
                 : ResidentProfile.TRAVELER.id().equals(getProfileId())
