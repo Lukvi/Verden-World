@@ -236,30 +236,41 @@ public class VerdenChunkGenerator extends ChunkGenerator {
     }
 
 
-    /** A última etapa remove vegetação flutuante e restaura o bloco-base apenas quando o suporte sumiu. */
+    /**
+     * Verifica a coluna inteira depois de todas as decorações. Isso cobre encostas, superfícies
+     * alteradas por estruturas e plantas posicionadas acima da altura teórica do terreno.
+     */
     private void sanitizeGroundVegetation(VerdenTerrain terrain, Chunk chunk, ChunkPos cp, BlockPos.Mutable pos) {
         Column column = new Column();
         for (int lx = 0; lx < 16; lx++) for (int lz = 0; lz < 16; lz++) {
             int x = cp.getStartX() + lx, z = cp.getStartZ() + lz;
             terrain.sample(x, z, column);
-            int groundY = column.surface;
-            pos.set(x, groundY + 1, z);
-            BlockState plant = chunk.getBlockState(pos);
-            String plantId = Registries.BLOCK.getId(plant.getBlock()).toString();
-            if (!io.github.lukvi.verdenworld.core.GroundCover.isGroundVegetation(plantId)) continue;
+            for (int y = VerdenTerrain.MIN_Y + 1; y < VerdenTerrain.MAX_Y; y++) {
+                pos.set(x, y, z);
+                BlockState plant = chunk.getBlockState(pos);
+                String plantId = Registries.BLOCK.getId(plant.getBlock()).toString();
+                if (!io.github.lukvi.verdenworld.core.GroundCover.isGroundVegetation(plantId)) continue;
 
-            pos.set(x, groundY, z);
-            BlockState support = chunk.getBlockState(pos);
-            String supportId = Registries.BLOCK.getId(support.getBlock()).toString();
-            if (support.isAir()) {
-                String baseId = terrain.blockAt(column, x, groundY, z);
-                baseId = io.github.lukvi.verdenworld.core.ForestFloor.surfaceBlock(column, x, z, baseId);
-                chunk.setBlockState(pos, state(baseId), false);
-                continue;
-            }
-            if (!io.github.lukvi.verdenworld.core.GroundCover.isNaturalGroundSupport(supportId)) {
-                pos.set(x, groundY + 1, z);
-                chunk.setBlockState(pos, Blocks.AIR.getDefaultState(), false);
+                pos.set(x, y - 1, z);
+                BlockState support = chunk.getBlockState(pos);
+                String supportId = Registries.BLOCK.getId(support.getBlock()).toString();
+
+                // Grama alta e samambaia grande ocupam dois blocos: a metade superior
+                // é válida somente quando repousa sobre a metade inferior da mesma planta.
+                if (plantId.equals(supportId)) continue;
+
+                if (support.isAir() && y == column.surface + 1) {
+                    String baseId = terrain.blockAt(column, x, column.surface, z);
+                    baseId = io.github.lukvi.verdenworld.core.ForestFloor.surfaceBlock(column, x, z, baseId);
+                    pos.set(x, column.surface, z);
+                    chunk.setBlockState(pos, state(baseId), false);
+                    continue;
+                }
+
+                if (!io.github.lukvi.verdenworld.core.GroundCover.hasValidSupport(plantId, supportId)) {
+                    pos.set(x, y, z);
+                    chunk.setBlockState(pos, Blocks.AIR.getDefaultState(), false);
+                }
             }
         }
     }
