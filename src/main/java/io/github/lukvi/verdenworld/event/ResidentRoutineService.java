@@ -519,7 +519,10 @@ public final class ResidentRoutineService {
     private static BlockPos scanNearestBedApproach(ServerWorld world, VerdenResidentEntity resident,
                                                     BlockPos anchor) {
         List<RoutineDestinationResolver.Position> candidates = new ArrayList<>();
-        for (int dx = -10; dx <= 10; dx++) for (int dz = -10; dz <= 10; dz++) {
+        for (int dx = -ResidentHomePolicy.HORIZONTAL_RADIUS;
+             dx <= ResidentHomePolicy.HORIZONTAL_RADIUS; dx++) {
+            for (int dz = -ResidentHomePolicy.HORIZONTAL_RADIUS;
+                 dz <= ResidentHomePolicy.HORIZONTAL_RADIUS; dz++) {
             for (int dy = ResidentHomePolicy.MIN_VERTICAL_OFFSET;
                  dy <= ResidentHomePolicy.MAX_VERTICAL_OFFSET; dy++) {
                 BlockPos bed = anchor.add(dx, dy, dz);
@@ -533,6 +536,7 @@ public final class ResidentRoutineService {
                             approach.getX(), approach.getY(), approach.getZ()));
                 }
             }
+        }
         }
         RoutineDestinationResolver.Position nearest = RoutineDestinationResolver.nearest(
                 resident.getBlockX(), resident.getBlockY(), resident.getBlockZ(), candidates);
