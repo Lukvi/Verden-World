@@ -127,7 +127,7 @@ resident = Path("src/main/java/io/github/lukvi/verdenworld/entity/VerdenResident
 assert "shouldHandleOrder(String profileId, boolean explicitOrder)" in policy
 assert "isTavernHost(profileId) && explicitOrder" in policy
 assert "player.isSneaking()" in service, "pedido precisa de gesto explícito"
-assert "cardápio de hoje tem ensopado de viagem" in service
+assert "O ensopado de viagem custa " in service
 assert "TavernService.tryServeTravelStew(serverPlayer, this)" in resident
 assert "ResidentConversationService.begin(serverPlayer, this)" in resident, "conversa normal deve continuar disponível"
 print("Tavern interaction: pedido explícito e conversa preservada.")
@@ -1624,7 +1624,7 @@ assert "TRAVEL_STEW_PRICE = 4" in policy
 assert "countMonters(player)" in service and "removeMonters(player, TavernServicePolicy.TRAVEL_STEW_PRICE)" in service
 assert "shouldHandleOrder(resident.getProfileId(), player.isSneaking())" in service
 assert service.index("shouldHandleOrder(resident.getProfileId(), player.isSneaking())") < service.index("countMonters(player)"), "conversa normal não deve varrer inventário"
-assert "O cardápio de hoje tem ensopado de viagem por " in service
+assert "O ensopado de viagem custa " in service
 assert "offerOrDrop(new ItemStack(VerdenWorldMod.TRAVEL_STEW))" in service
 assert "resident.swingHand(Hand.MAIN_HAND)" in service
 assert "SoundEvents.ENTITY_VILLAGER_YES" in service
