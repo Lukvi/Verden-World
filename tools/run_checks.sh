@@ -2248,6 +2248,7 @@ assert "movimentação nas estradas" not in source
 assert 'String rumor =' not in source
 assert "Text.translatable(milestone)" in source
 assert "Text.translatable(rumorKey" in source
+assert "nearestLocation(\n                resident.getBlockX(), resident.getBlockZ())" in source, "rumores devem usar a região do residente"
 assert "localObservation(" in source and "Text.translatable(observation, profile.displayName())" in source
 print("ResidentDialogueLocalizationChecks: 53 chaves em PT-BR/EN-US, incluindo saudações, clima, rumores e marcos de afinidade.")
 PY
