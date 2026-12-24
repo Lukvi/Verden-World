@@ -69,11 +69,14 @@ item_pattern = r'((?:minecraft|verden_world):[a-z0-9_]+)'
 recipe_ids = set(re.findall(r'new Recipe\([^)]*?"' + item_pattern + r'"\s*,\s*\d+\s*,\s*"' + item_pattern + r'"', policy))
 mapped_ids = set(re.findall(r'case "' + item_pattern + r'" ->', service))
 assert recipe_ids, "nenhuma receita de oficina foi reconhecida pelo verificador"
-missing = sorted({item for pair in recipe_ids for item in pair} - mapped_ids)
+missing = sorted(recipe_inputs - mapped_ids)
 assert not missing, f"itens de receitas sem mapeamento no serviço físico: {missing}"
 market = Path("src/main/java/io/github/lukvi/verdenworld/core/RegionalMarket.java").read_text(encoding="utf-8")
 trade = Path("src/main/java/io/github/lukvi/verdenworld/event/RegionalMarketTradeService.java").read_text(encoding="utf-8")
 consignment = Path("src/main/java/io/github/lukvi/verdenworld/event/MarketConsignmentService.java").read_text(encoding="utf-8")
+panel = Path("src/main/java/io/github/lukvi/verdenworld/client/VerdenPanelScreen.java").read_text(encoding="utf-8")
+extra_inputs = set(re.findall(r'new Ingredient\\("' + item_pattern, policy))
+recipe_inputs = {item for pair in recipe_ids for item in pair} | extra_inputs
 outputs = {output for _, output in recipe_ids}
 market_ids = set(re.findall(r'new Good\("' + item_pattern, market))
 trade_ids = set(re.findall(r'new Good\("' + item_pattern, trade))
