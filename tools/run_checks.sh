@@ -256,7 +256,7 @@ assert "world.getBlockEntity(pos) != null) continue;" in hall_scene
 assert "current.isOf(Blocks.SMOOTH_QUARTZ)" in hall_scene
 city_prepare = city_scene[city_scene.index("static void prepare"):city_scene.index("static void tick")]
 hall_prepare = hall_scene[hall_scene.index("static void prepare"):hall_scene.index("static void finish")]
-assert city_prepare.index("isRegionEmpty(world, base)") < city_prepare.index("buildStreet(world, base, stage)")
+assert city_prepare.index("isRegionEmpty(world, base)") < city_prepare.index("buildStreet(world, base, stage, newlyClaimed)")
 assert hall_prepare.index("isHallRegionEmpty(world, base)") < hall_prepare.index("buildHall(world, base)")
 
 # Fallback seguro: região ocupada encerra a introdução sem mover a câmera
