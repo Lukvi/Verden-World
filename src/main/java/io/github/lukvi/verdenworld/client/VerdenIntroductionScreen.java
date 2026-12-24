@@ -13,10 +13,13 @@ import org.lwjgl.glfw.GLFW;
  */
 public final class VerdenIntroductionScreen extends Screen {
     private static final int PANEL_HEIGHT = 190;
+    private static final int ACTION_TIMEOUT_TICKS = 100;
     private final int stage;
     private final int choice;
     private int age;
     private boolean waiting;
+    private boolean waitingTimedOut;
+    private int waitingTicks;
     private boolean previousHudHidden;
     private int previousFov;
     private static boolean fastText;
@@ -47,6 +50,12 @@ public final class VerdenIntroductionScreen extends Screen {
     @Override public void tick() {
         super.tick();
         age++;
+        if (waiting && ++waitingTicks >= ACTION_TIMEOUT_TICKS) {
+            // Uma resposta perdida não pode deixar a introdução bloqueada para sempre.
+            // O jogador pode repetir a ação; o servidor responde com o estágio autoritativo.
+            waiting = false;
+            waitingTimedOut = true;
+        }
     }
 
     /** Deixa o mundo Minecraft continuar visível atrás do diálogo durante o encontro 3D. */
@@ -125,6 +134,11 @@ public final class VerdenIntroductionScreen extends Screen {
                 : "Enter/Espaço: avançar  ·  F: texto  ·  R: flashes  ·  S: pular";
         g.drawCenteredTextWithShadow(textRenderer, Text.literal(keyboardHint),
                 width / 2, height - 20, 0xFFD5CCB8);
+        if (waitingTimedOut) {
+            g.drawCenteredTextWithShadow(textRenderer,
+                    Text.literal("A resposta demorou. Você pode tentar novamente."),
+                    width / 2, panelTop + 100, 0xFFFFD18A);
+        }
         if (waiting) g.drawCenteredTextWithShadow(textRenderer, Text.literal("…"), width / 2, height - 14, 0xFFFFFFFF);
     }
 
@@ -195,8 +209,7 @@ public final class VerdenIntroductionScreen extends Screen {
             return true;
         }
         if (mouseX >= 30 && mouseX <= 122 && mouseY >= 12 && mouseY <= 32) {
-            waiting = true;
-            ClientPlayNetworking.send(new VerdenIntroductionActionPayload(-1, -1));
+            requestAction(-1, -1);
             return true;
         }
         int panelTop = height - PANEL_HEIGHT - 10;
@@ -205,16 +218,14 @@ public final class VerdenIntroductionScreen extends Screen {
                 int x = 36 + (i % 2) * ((width - 92) / 2);
                 int y = panelTop + 118 + (i / 2) * 23;
                 if (mouseX >= x && mouseX <= x + (width - 112) / 2 && mouseY >= y && mouseY <= y + 21) {
-                    waiting = true;
-                    ClientPlayNetworking.send(new VerdenIntroductionActionPayload(stage, i));
+                    requestAction(stage, i);
                     return true;
                 }
             }
         } else {
             int x = width - 198, y = height - 48;
             if (mouseX >= x && mouseX <= x + 162 && mouseY >= y && mouseY <= y + 22) {
-                waiting = true;
-                ClientPlayNetworking.send(new VerdenIntroductionActionPayload(stage, -1));
+                requestAction(stage, -1);
                 return true;
             }
         }
@@ -247,8 +258,7 @@ public final class VerdenIntroductionScreen extends Screen {
                 default -> -1;
             };
             if (selected >= 0) {
-                waiting = true;
-                ClientPlayNetworking.send(new VerdenIntroductionActionPayload(stage, selected));
+                requestAction(stage, selected);
                 return true;
             }
         }
@@ -259,6 +269,13 @@ public final class VerdenIntroductionScreen extends Screen {
             return true;
         }
         return super.keyPressed(keyCode, scanCode, modifiers);
+    }
+
+    private void requestAction(int requestedStage, int requestedChoice) {
+        waiting = true;
+        waitingTicks = 0;
+        waitingTimedOut = false;
+        ClientPlayNetworking.send(new VerdenIntroductionActionPayload(requestedStage, requestedChoice));
     }
 
     @Override public boolean shouldPause() { return false; }
