@@ -1,12 +1,16 @@
 package io.github.lukvi.verdenworld.event;
 
 import io.github.lukvi.verdenworld.player.IntroductionProgressState;
+import io.github.lukvi.verdenworld.VerdenWorldMod;
+import io.github.lukvi.verdenworld.entity.ResidentProfile;
+import io.github.lukvi.verdenworld.entity.VerdenResidentEntity;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -18,6 +22,10 @@ final class IntroductionCitySceneBuilder {
     private static final Map<UUID, Integer> LAST_TRAFFIC_Z = new ConcurrentHashMap<>();
     private static final Map<UUID, Integer> LAST_PEDESTRIAN_A_Z = new ConcurrentHashMap<>();
     private static final Map<UUID, Integer> LAST_PEDESTRIAN_B_Z = new ConcurrentHashMap<>();
+    private static final int[][] INTRO_CROWD_OFFSETS = {
+            {-13, -21}, {-13, -14}, {-13, -7}, {-13, 0}, {-13, 7}, {-13, 14}, {-13, 21},
+            {13, -21}, {13, -14}, {13, -7}, {13, 0}, {13, 7}, {13, 14}, {13, 21}
+    };
     private IntroductionCitySceneBuilder() { }
     static BlockPos base(ServerPlayerEntity player) {
         int hash = player.getUuid().hashCode();
@@ -51,7 +59,7 @@ final class IntroductionCitySceneBuilder {
         if (state.returnPoint(playerId) == null) state.setReturnPoint(playerId,
                 new IntroductionProgressState.ReturnPoint(player.getX(), player.getY(), player.getZ(),
                         player.getYaw(), player.getPitch()));
-        buildStreet(world, base, stage, newlyClaimed);
+        buildStreet(world, base, stage, newlyClaimed, playerId);
         if (stage == 0) {
             START_TICKS.put(player.getUuid(), world.getTime());
             LAST_CAR_Z.put(player.getUuid(), -12);
@@ -106,6 +114,7 @@ final class IntroductionCitySceneBuilder {
         LAST_PEDESTRIAN_B_Z.remove(playerId);
         IntroductionProgressState state = IntroductionProgressState.get(player.getServerWorld());
         if (!state.ownsCityScene(playerId)) return;
+        clearIntroductionCrowd(player.getServerWorld(), base(player), playerId);
         clear(player.getServerWorld(), base(player));
         state.setCitySceneOwned(playerId, false);
     }
@@ -154,7 +163,7 @@ final class IntroductionCitySceneBuilder {
             for(int z=z1+2;z<z2;z+=3){ put(w,b,x1,y,z,glass); put(w,b,x2,y,z,glass); }
         }
     }
-    private static void buildStreet(ServerWorld w, BlockPos b, int stage, boolean newlyClaimed) {
+    private static void buildStreet(ServerWorld w, BlockPos b, int stage, boolean newlyClaimed, UUID owner) {
         if (newlyClaimed) clear(w,b);
         else clearDynamicElements(w,b);
         fill(w,b,-25,25,0,-24,24,Blocks.GRAY_CONCRETE);
@@ -224,6 +233,53 @@ final class IntroductionCitySceneBuilder {
                         || block == Blocks.BLACK_CONCRETE) put(w, b, x, y, z, Blocks.AIR);
             }
     }
+    private static Box introductionCrowdBounds(BlockPos base) {
+        return new Box(base.getX() - 27, base.getY(), base.getZ() - 26,
+                base.getX() + 28, base.getY() + 23, base.getZ() + 27);
+    }
+
+    private static void spawnIntroductionCrowd(ServerWorld world, BlockPos base, UUID owner) {
+        boolean[] present = new boolean[INTRO_CROWD_OFFSETS.length];
+        for (VerdenResidentEntity resident : world.getEntitiesByType(VerdenWorldMod.RESIDENT,
+                introductionCrowdBounds(base),
+                candidate -> owner.equals(candidate.getIntroductionCrowdOwner()))) {
+            int slot = resident.getIntroductionCrowdSlot();
+            if (slot >= 0 && slot < present.length) present[slot] = true;
+        }
+
+        for (int slot = 0; slot < INTRO_CROWD_OFFSETS.length; slot++) {
+            if (present[slot]) continue;
+            int x = INTRO_CROWD_OFFSETS[slot][0];
+            int z = INTRO_CROWD_OFFSETS[slot][1];
+            int worldX = base.getX() + x;
+            int worldZ = base.getZ() + z;
+            if (!world.getChunkManager().isChunkLoaded(worldX >> 4, worldZ >> 4)) continue;
+
+            BlockPos feet = base.add(x, 2, z);
+            BlockPos head = feet.up();
+            BlockPos floor = feet.down();
+            if (!world.getBlockState(feet).isAir() || !world.getBlockState(head).isAir()) continue;
+            if (!ResidentPopulationService.isSafeResidentGround(world, floor)) continue;
+            if (!world.getFluidState(feet).isEmpty() || !world.getFluidState(head).isEmpty()) continue;
+
+            VerdenResidentEntity resident = VerdenWorldMod.RESIDENT.create(world);
+            if (resident == null) continue;
+            resident.assignIntroductionCrowd(owner, feet, slot,
+                    ResidentProfile.ambientLocal("introduction-city", slot));
+            resident.refreshPositionAndAngles(worldX + 0.5, feet.getY(), worldZ + 0.5,
+                    (slot * 47.0F) % 360.0F, 0.0F);
+            if (!world.isSpaceEmpty(resident) || !world.spawnEntity(resident)) resident.discard();
+        }
+    }
+
+    private static void clearIntroductionCrowd(ServerWorld world, BlockPos base, UUID owner) {
+        for (VerdenResidentEntity resident : world.getEntitiesByType(VerdenWorldMod.RESIDENT,
+                introductionCrowdBounds(base),
+                candidate -> owner.equals(candidate.getIntroductionCrowdOwner()))) {
+            resident.discard();
+        }
+    }
+
     private static void buildStreetCrowd(ServerWorld w, BlockPos b) {
         int[][] people = {
                 {-10, -22}, {-10, -13}, {-10, 13}, {-10, 22},
