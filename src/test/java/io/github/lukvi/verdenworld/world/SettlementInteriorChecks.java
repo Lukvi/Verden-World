@@ -36,6 +36,12 @@ public final class SettlementInteriorChecks {
         if (homeA.values().stream().noneMatch(v -> v.equals("another_furniture:oak_chair"))
                 || homeA.values().stream().noneMatch(v -> v.equals("handcrafted:oak_chair")))
             throw new AssertionError("Moradias precisam usar assentos reais dos dois mods obrigatórios.");
+        int corridorY = terrain.sample(flerin.x+300,flerin.z+300).surface+2;
+        for (int z = flerin.z+299; z <= flerin.z+301; z++) {
+            String corridor = (flerin.x+300)+","+corridorY+","+z;
+            if (homeA.containsKey(corridor))
+                throw new AssertionError("O corredor central da moradia foi bloqueado por mobiliário: "+corridor);
+        }
         if (homeA.values().stream().noneMatch(v -> v.equals("handcrafted:oak_shelf"))
                 || homeA.values().stream().noneMatch(v -> v.equals("another_furniture:oak_drawer")))
             throw new AssertionError("Moradias precisam de armazenamento e prateleiras dos mods parceiros.");
