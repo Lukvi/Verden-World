@@ -1980,6 +1980,11 @@ client = Path("src/main/java/io/github/lukvi/verdenworld/client/VerdenWorldClien
 renderer = Path("src/main/java/io/github/lukvi/verdenworld/client/TavernSeatRenderer.java").read_text(encoding="utf-8")
 assert "ActionResult onUse(" in block and "player.startRiding(seat, true)" in block
 assert "entity instanceof TavernSeatEntity && entity.hasPassengers()" in block
+assert "player.sendMessage(Text.translatable(\"message.verden_world.tavern_stool.occupied\"), true)" in block
+pt = Path("src/main/resources/assets/verden_world/lang/pt_br.json").read_text(encoding="utf-8")
+en = Path("src/main/resources/assets/verden_world/lang/en_us.json").read_text(encoding="utf-8")
+assert "message.verden_world.tavern_stool.occupied" in pt and "Este assento já está ocupado." in pt
+assert "message.verden_world.tavern_stool.occupied" in en and "This seat is already occupied." in en
 assert "pos.getX() + 0.35D" in block and "pos.getX() + 0.65D" in block
 assert "pos.getZ() + 0.35D" in block and "pos.getZ() + 0.65D" in block
 assert "VerdenWorldMod.TAVERN_SEAT.create(serverWorld)" in block
