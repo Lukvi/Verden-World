@@ -2552,3 +2552,27 @@ assert "relationshipPage++;" in panel and "relationshipPage--;" in panel
 assert "relationships.length > 2" in panel
 print("VerdenPanelRelationshipPaginationChecks: todos os vínculos podem ser percorridos em páginas.")
 PY
+
+# Receita de redistribuição: custo raro, desbloqueio e item próprio.
+echo "[checks] personagem: receita de sobrevivência do Selo de Reorientação"
+python3 - <<'PY'
+import json
+from pathlib import Path
+recipe = json.loads(Path("src/main/resources/data/verden_world/recipe/attribute_respec_seal.json").read_text(encoding="utf-8"))
+advancement = json.loads(Path("src/main/resources/data/verden_world/advancement/recipes/misc/attribute_respec_seal.json").read_text(encoding="utf-8"))
+assert recipe["type"] == "minecraft:crafting_shaped"
+assert recipe["result"] == {"id": "verden_world:attribute_respec_seal", "count": 1}
+ingredients = {key: value["item"] for key, value in recipe["key"].items()}
+assert ingredients == {
+    "A": "minecraft:amethyst_shard",
+    "G": "minecraft:gold_ingot",
+    "L": "minecraft:lapis_lazuli",
+    "E": "minecraft:echo_shard",
+    "P": "minecraft:paper",
+}
+assert recipe["pattern"] == ["AGA", "LEL", " P "]
+assert advancement["parent"] == "minecraft:recipes/root"
+assert advancement["criteria"]["has_echo_shard"]["trigger"] == "minecraft:inventory_changed"
+assert advancement["rewards"]["recipes"] == ["verden_world:attribute_respec_seal"]
+print("CharacterRespecRecipeChecks: receita rara, desbloqueio por Echo Shard e resultado customizados.")
+PY

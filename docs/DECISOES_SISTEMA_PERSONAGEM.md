@@ -35,7 +35,7 @@ Estas regras são decisões de produto para o Sistema de Personagem de Verden-Wo
 - Uma operação de redistribuição exige um item próprio, consumido pelo servidor somente depois de validar a operação.
 - A falha de validação não pode consumir o item nem alterar a ficha.
 - A redistribuição altera a distribuição dos pontos de atributo, mas não apaga XP, nível, habilidades, maestrias, magias aprendidas, conquistas ou histórico.
-- O item foi definido como **Selo de Reorientação**, com ícone pixel art próprio e consumo validado pelo servidor. Receita/origem de obtenção em sobrevivência e custo continuam pendentes.
+- O item foi definido como **Selo de Reorientação**, com ícone pixel art próprio e consumo validado pelo servidor. Receita de sobrevivência implementada: 1 Eco Fragmentado (Echo Shard), 2 ametistas, 2 lingotes de ouro, 2 lápis-lazúli e 1 papel. A receita é desbloqueada ao obter um Echo Shard. O custo é uma adaptação de gameplay, não um elemento canônico dos livros.
 
 ### Morte sem perda de progressão
 - Morrer não remove XP de personagem, nível, pontos livres, atributos distribuídos, habilidades, maestrias, magias aprendidas, títulos ou conquistas.
@@ -91,6 +91,6 @@ Os valores são parâmetros iniciais de balanceamento, cobertos por `CharacterAt
 
 ## Estado
 
-A primeira implementação do núcleo já está na branch: XP geral separado, curva ilimitada com `BigInteger`, 1 ponto por nível, distribuição livre validada no servidor, tela de desenvolvimento no painel Pessoa, selo consumível com ícone pixel art próprio e integração do nível à fórmula canônica de HP. A primeira camada dos oito atributos também está conectada: modificadores de combate/mobilidade, vida, dano mágico, custo/regeneração/capacidade de Aura e afinidade diária. Os coeficientes são adaptações de gameplay e têm testes puros; ainda exigem validação de build e balanceamento em cliente. O selo ainda não possui receita ou fonte de obtenção em sobrevivência; isso será definido em uma etapa de conteúdo.
+A primeira implementação do núcleo já está na branch: XP geral separado, curva ilimitada com `BigInteger`, 1 ponto por nível, distribuição livre validada no servidor, tela de desenvolvimento no painel Pessoa, selo consumível com ícone pixel art próprio e integração do nível à fórmula canônica de HP. A primeira camada dos oito atributos também está conectada: modificadores de combate/mobilidade, vida, dano mágico, custo/regeneração/capacidade de Aura e afinidade diária. Os coeficientes são adaptações de gameplay e têm testes puros; ainda exigem validação de build e balanceamento em cliente. O selo possui receita de sobrevivência com ingrediente raro (Echo Shard), desbloqueada ao obter esse item. A validação visual e de balanceamento em jogo continua pendente.
 
 Este documento registra as quatro decisões confirmadas e separa as regras do autor das adaptações de gameplay. O núcleo de progressão e a primeira camada de efeitos dos oito atributos estão implementados; o balanceamento final, a origem do Selo em sobrevivência e a inspeção visual no cliente Minecraft continuam pendentes.

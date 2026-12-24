@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "AGA",
+    "LEL",
+    " P "
+  ],
+  "key": {
+    "A": { "item": "minecraft:amethyst_shard" },
+    "G": { "item": "minecraft:gold_ingot" },
+    "L": { "item": "minecraft:lapis_lazuli" },
+    "E": { "item": "minecraft:echo_shard" },
+    "P": { "item": "minecraft:paper" }
+  },
+  "result": {
+    "id": "verden_world:attribute_respec_seal",
+    "count": 1
+  }
+}
