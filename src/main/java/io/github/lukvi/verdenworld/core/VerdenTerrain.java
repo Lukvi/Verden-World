@@ -95,9 +95,32 @@ public final class VerdenTerrain {
             if (loc.flatRadius <= 0) continue;
             double px = ox + loc.x / bpp, py = oy + loc.z / bpp;
             double t = (sdf.bilinear(px, py) - 32768) / 512.0;
-            // Montainezz ocupa uma encosta alta: o centro habitável pode estar
-            // mais perto da linha costeira que as capitais de planície. Aceitamos
-            // qualquer centro em terra firme, mas nunca um ponto dentro d'água.
+            // Montainezz ocupa uma encosta alta: seu marcador cartográfico pode
+            // cair sobre uma pequena faixa costeira. Nesse caso, procura-se o
+            // primeiro terreno seco próximo para obter a cota, sem deslocar a cidade.
+            if (t <= 0.0 && "cidade-montanha".equals(loc.kind)) {
+                double bestDistance = Double.POSITIVE_INFINITY, bestX = px, bestY = py;
+                for (int radius = 4; radius <= 96; radius += 4) {
+                    for (int dx = -radius; dx <= radius; dx += 4)
+                        for (int dz = -radius; dz <= radius; dz += 4) {
+                            double distance = dx * dx + dz * dz;
+                            if (distance >= bestDistance) continue;
+                            double candidateX = px + dx, candidateY = py + dz;
+                            double land = (sdf.bilinear(candidateX, candidateY) - 32768) / 512.0;
+                            if (land > 0.05) {
+                                bestDistance = distance;
+                                bestX = candidateX;
+                                bestY = candidateY;
+                            }
+                        }
+                    if (bestDistance < Double.POSITIVE_INFINITY) break;
+                }
+                if (bestDistance < Double.POSITIVE_INFINITY) {
+                    px = bestX;
+                    py = bestY;
+                    t = (sdf.bilinear(px, py) - 32768) / 512.0;
+                }
+            }
             double minimumLand = "cidade-montanha".equals(loc.kind) ? 0.0 : 1.0;
             if (t < minimumLand) continue;
             loc.targetY = (int) Math.max(66, Math.round(baseHeight(px, py)));
