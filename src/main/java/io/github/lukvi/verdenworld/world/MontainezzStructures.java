@@ -253,26 +253,43 @@ public final class MontainezzStructures {
         }
     }
 
+    /** Pequenos bosques ornamentais de cerejeiras vanilla, em grupos orgânicos junto aos templos. */
     private static void cherryGroves(VerdenTerrain t, int cx, int cz, int minX, int minZ,
                                      int maxX, int maxZ, Trees.Sink out) {
-        for (int gx = -3; gx <= 3; gx++) for (int gz = -3; gz <= 3; gz++) {
+        for (int gx = -1; gx <= 1; gx++) for (int gz = -1; gz <= 1; gz++) {
             int h = mix(gx * 71 + 5, gz * 97 - 9);
             if (Math.floorMod(h, 4) == 0) continue;
-            int x = cx + gx * 72 + Math.floorMod(h >>> 6, 23) - 11;
-            int z = cz + gz * 72 + Math.floorMod(h >>> 12, 23) - 11;
-            if (Math.abs(x - cx) < 65 && Math.abs(z - cz) < 60) continue;
+            int x = cx + gx * 22 + Math.floorMod(h >>> 6, 9) - 4;
+            int z = cz + gz * 22 + Math.floorMod(h >>> 12, 9) - 4;
+            if (Math.hypot(x - cx, z - cz) < 25) continue;
             Column c = t.sample(x, z);
-            if (c.sea || c.hasWater()) continue;
+            if (c.sea || c.hasWater() || c.river || c.lake) continue;
             int base = c.surface + 1;
             int height = 5 + Math.floorMod(h >>> 18, 3);
+            // Tronco principal e três galhos curtos; a copa é irregular, não um cubo.
             for (int y = 0; y < height; y++)
                 put(out, x, base + y, z, "minecraft:cherry_log", minX, minZ, maxX, maxZ);
-            for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++)
-                for (int dy = -1; dy <= 2; dy++) {
-                    if (Math.abs(dx) + Math.abs(dz) > 5 || (Math.abs(dx) == 3 && Math.abs(dz) == 3)) continue;
-                    put(out, x + dx, base + height - 1 + dy, z + dz,
-                            "minecraft:cherry_leaves", minX, minZ, maxX, maxZ);
-                }
+            put(out, x + 1, base + height - 2, z, "minecraft:cherry_log[axis=x]", minX, minZ, maxX, maxZ);
+            put(out, x - 1, base + height - 1, z + 1, "minecraft:cherry_log[axis=x]", minX, minZ, maxX, maxZ);
+            put(out, x, base + height - 1, z - 1, "minecraft:cherry_log[axis=z]", minX, minZ, maxX, maxZ);
+            for (int layer = -1; layer <= 2; layer++) {
+                int radius = layer <= 0 ? 3 : layer == 1 ? 2 : 1;
+                int y = base + height - 2 + layer;
+                for (int dx = -radius; dx <= radius; dx++)
+                    for (int dz = -radius; dz <= radius; dz++) {
+                        int distance = dx * dx + dz * dz;
+                        if (distance > radius * radius + 1) continue;
+                        if (Math.abs(dx) == radius && Math.abs(dz) == radius
+                                && Math.floorMod(h + dx * 13 + dz * 17 + layer, 3) == 0) continue;
+                        put(out, x + dx, y, z + dz, "minecraft:cherry_leaves", minX, minZ, maxX, maxZ);
+                    }
+            }
+            // Pétalas espalhadas no chão, sem cobrir toda a praça ou os caminhos.
+            for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) {
+                int patch = mix(x + dx * 11, z + dz * 7 + h);
+                if (Math.floorMod(patch, 7) == 0)
+                    put(out, x + dx, base, z + dz, "minecraft:pink_petals", minX, minZ, maxX, maxZ);
+            }
         }
     }
 
