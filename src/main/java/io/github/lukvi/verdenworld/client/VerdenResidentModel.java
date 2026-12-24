@@ -59,14 +59,14 @@ public final class VerdenResidentModel extends EntityModel<VerdenResidentEntity>
         ModelPartData rightArm = root.addChild("right_arm", ModelPartBuilder.create().uv(40, 16)
                         .cuboid(-2.0F, -2.0F, -2.0F, 4.0F, 12.0F, 4.0F),
                 ModelTransform.pivot(-5.0F, 2.0F, 0.0F));
-        rightArm.addChild("patrol_spear", ModelPartBuilder.create().uv(48, 48)
+        rightArm.addChild("patrol_spear", ModelPartBuilder.create().uv(56, 48)
                         .cuboid(-0.5F, -15.0F, -0.5F, 1.0F, 15.0F, 1.0F),
                 ModelTransform.pivot(0.0F, 10.0F, -2.0F));
         ModelPartData leftArm = root.addChild("left_arm", ModelPartBuilder.create().uv(32, 48)
                         .cuboid(-2.0F, -2.0F, -2.0F, 4.0F, 12.0F, 4.0F),
                 ModelTransform.pivot(5.0F, 2.0F, 0.0F));
         leftArm.addChild("patrol_shield", ModelPartBuilder.create().uv(48, 32)
-                        .cuboid(-4.0F, -4.0F, -1.0F, 8.0F, 9.0F, 1.0F),
+                        .cuboid(-3.0F, -4.0F, -1.0F, 6.0F, 8.0F, 1.0F),
                 ModelTransform.pivot(0.0F, 6.0F, -2.0F));
         root.addChild("right_leg", ModelPartBuilder.create().uv(0, 16)
                         .cuboid(-2.0F, 0.0F, -2.0F, 4.0F, 12.0F, 4.0F),
