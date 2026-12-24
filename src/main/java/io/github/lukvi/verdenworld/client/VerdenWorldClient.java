@@ -118,7 +118,7 @@ public final class VerdenWorldClient implements ClientModInitializer {
 
             drawAuraGlyph(drawContext, x + 8, y + 7, auraGlow, auraCore);
             drawContext.drawTextWithShadow(client.textRenderer,
-                    Text.literal("AURA  " + currentAura + " / " + maximumAura),
+                    Text.translatable("hud.verden_world.aura", currentAura, maximumAura),
                     x + 27, y + 4, lowAura ? 0xFFFFD2B7 : 0xFFE9D8F7);
 
             int filledSegments = AuraHudPolicy.filledSegments(currentAura, maximumAura, 12);
@@ -132,7 +132,7 @@ public final class VerdenWorldClient implements ClientModInitializer {
 
             if (LycanthropyClientState.isTransformed(client.player.getUuid())) {
                 drawContext.drawTextWithShadow(client.textRenderer,
-                        Text.literal("Forma bestial"), x + 40, y - 12, 0xFFD77A72);
+                        Text.translatable("hud.verden_world.beast_form"), x + 40, y - 12, 0xFFD77A72);
             }
         });
         ClientPlayNetworking.registerGlobalReceiver(VerdenIntroductionPayload.ID, (payload, context) -> {
