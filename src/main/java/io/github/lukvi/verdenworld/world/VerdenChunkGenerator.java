@@ -245,7 +245,11 @@ public class VerdenChunkGenerator extends ChunkGenerator {
         for (int lx = 0; lx < 16; lx++) for (int lz = 0; lz < 16; lz++) {
             int x = cp.getStartX() + lx, z = cp.getStartZ() + lz;
             terrain.sample(x, z, column);
-            for (int y = VerdenTerrain.MIN_Y + 1; y < VerdenTerrain.MAX_Y; y++) {
+            // Cobertura e decoração rasteira são geradas junto à superfície; uma janela
+            // limitada evita varrer centenas de blocos vazios por coluna em cada chunk.
+            int minPlantY = Math.max(VerdenTerrain.MIN_Y + 1, column.surface - 2);
+            int maxPlantY = Math.min(VerdenTerrain.MAX_Y, column.surface + 17);
+            for (int y = minPlantY; y < maxPlantY; y++) {
                 pos.set(x, y, z);
                 BlockState plant = chunk.getBlockState(pos);
                 String plantId = Registries.BLOCK.getId(plant.getBlock()).toString();
