@@ -31,6 +31,8 @@ public final class MontainezzStructures {
         road(t, city.x + 80, city.z + 214, city.x - 5, city.z + 214, 3, minX, minZ, maxX, maxZ, out);
         academy(t, city.x - 70, city.z + 42, minX, minZ, maxX, maxZ, out);
         infirmary(t, city.x + 82, city.z + 42, minX, minZ, maxX, maxZ, out);
+        mountainTavern(t, city.x + 15, city.z + 95, minX, minZ, maxX, maxZ, out);
+        road(t, city.x + 15, city.z + 105, city.x + 15, city.z + 53, 2, minX, minZ, maxX, maxZ, out);
         peaceHouse(t, city.x + 238, city.z - 178, minX, minZ, maxX, maxZ, out);
 
         smallTemple(t, city.x - 175, city.z - 110, minX, minZ, maxX, maxZ, out);
@@ -331,6 +333,30 @@ public final class MontainezzStructures {
         }
     }
 
+    /** Taverna de montanha: salão aquecido, balcão, cozinha e mobiliário de mods. */
+    private static void mountainTavern(VerdenTerrain t, int cx, int cz, int minX, int minZ,
+                                       int maxX, int maxZ, Trees.Sink out) {
+        building(t, cx, cz, 24, 18, 8, "minecraft:stone_bricks", "minecraft:spruce_planks",
+                minX, minZ, maxX, maxZ, out);
+        Column c = t.sample(cx, cz);
+        if (c.sea || c.hasWater()) return;
+        int base = c.surface + 1;
+        put(out, cx, base + 1, cz + 2, "verden_world:tavern_table", minX, minZ, maxX, maxZ);
+        put(out, cx - 2, base + 1, cz + 2, "another_furniture:oak_chair", minX, minZ, maxX, maxZ);
+        put(out, cx + 2, base + 1, cz + 2, "handcrafted:oak_chair", minX, minZ, maxX, maxZ);
+        put(out, cx - 8, base + 1, cz - 4, "minecraft:smoker", minX, minZ, maxX, maxZ);
+        put(out, cx - 6, base + 1, cz - 4, "minecraft:campfire", minX, minZ, maxX, maxZ);
+        put(out, cx + 8, base + 1, cz - 4, "minecraft:barrel", minX, minZ, maxX, maxZ);
+        put(out, cx + 6, base + 1, cz - 4, "minecraft:chest", minX, minZ, maxX, maxZ);
+        put(out, cx + 8, base + 1, cz + 4, "handcrafted:oak_shelf", minX, minZ, maxX, maxZ);
+        put(out, cx - 8, base + 1, cz + 4, "another_furniture:oak_drawer", minX, minZ, maxX, maxZ);
+        // Chaminé exterior ligada à cozinha.
+        for (int y = base + 5; y <= base + 10; y++)
+            put(out, cx - 9, y, cz - 5, "minecraft:stone_brick_wall", minX, minZ, maxX, maxZ);
+        put(out, cx - 9, base + 11, cz - 5, "minecraft:campfire[lit=true]", minX, minZ, maxX, maxZ);
+        streetLamp(t, cx + 15, cz + 13, minX, minZ, maxX, maxZ, out);
+    }
+
     private static void building(VerdenTerrain t, int cx, int cz, int w, int d, int height,
                                  String wall, String detail, int minX, int minZ,
                                  int maxX, int maxZ, Trees.Sink out) {
@@ -348,6 +374,11 @@ public final class MontainezzStructures {
                             : y == height ? detail : wall, minX, minZ, maxX, maxZ);
                 }
             }
+        // Limpa o interior antes de mobiliar; folhas e plantas não podem ficar nos cômodos.
+        for (int x = x0 + 1; x < x1; x++)
+            for (int z = z0 + 1; z < z1; z++)
+                for (int y = base + 1; y < base + height; y++)
+                    put(out, x, y, z, "minecraft:air", minX, minZ, maxX, maxZ);
         // Telhado em níveis, com beiral e coroamento: evita a cobertura plana de escadas
         // que deixava todos os edifícios com a mesma silhueta quadrada.
         int roofX0 = x0 - 1, roofX1 = x1 + 1, roofZ0 = z0 - 1, roofZ1 = z1 + 1;
