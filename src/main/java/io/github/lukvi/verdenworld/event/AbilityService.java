@@ -55,8 +55,11 @@ public final class AbilityService {
             for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
                 state.regenerateAura(player.getUuid(), worldTime);
                 if (worldTime % 10L == 0L) {
-                    ServerPlayNetworking.send(player,
-                            new VerdenAuraPayload(state.aura(player.getUuid()), state.maxAura()));
+                    var equipped = state.equippedAbilities(player.getUuid());
+                    ServerPlayNetworking.send(player, new VerdenAuraPayload(
+                            state.aura(player.getUuid()), state.maxAura(),
+                            equippedAbilityName(equipped, 0), equippedAbilityName(equipped, 1),
+                            equippedAbilityName(equipped, 2), equippedAbilityName(equipped, 3)));
                 }
             }
         });
@@ -275,6 +278,12 @@ public final class AbilityService {
 
     private record AbilityInfo(String id, String characterClass, String subclass, String name,
                                String description, int price, int auraCost, int cooldownTicks, String effect) { }
+
+    private static String equippedAbilityName(java.util.List<String> equipped, int slot) {
+        if (slot < 0 || slot >= equipped.size()) return "";
+        AbilityInfo ability = find(equipped.get(slot));
+        return ability == null ? "" : ability.name();
+    }
 
     private static AbilityInfo find(String id) {
         RpgCanon canon = VerdenWorldMod.rpgCanon();
