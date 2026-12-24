@@ -70,6 +70,21 @@ A Bola de Fogo mantém efeitos visuais de chama, mas não aplica uma duração a
 
 A habilidade **Cura individual de 2 HP por aliado** só pode ser usada em um alvo da mesma equipe que esteja ferido, restaurando exatamente 2 HP. A habilidade **Cura doenças e pragas** não é convertida em cura genérica de vida: permanece sem adaptação até existir um sistema de doenças compatível. A validação de equipe usa os times do Minecraft como ponte técnica, não como regra narrativa do cânone.
 
+### Estado verificável das adaptações jogáveis
+
+O catálogo contém 180 habilidades distribuídas pelas 17 classes. A execução no Minecraft permanece deliberadamente restrita a uma allowlist por **classe + subclasse + nome + descrição exata**:
+
+- Mago Arcano — Raio de Luz.
+- Feiticeiro Evocador — Raio de Luz.
+- Mago Vulcânico — Bola de Fogo.
+- Sacerdote Sombrio — Cura individual de 2 HP por aliado.
+
+As duas versões de Raio de Luz são entradas canônicas distintas, embora compartilhem a mesma adaptação visual/técnica. A Cura do Sacerdote Purificante continua bloqueada: curar doenças e pragas não equivale a restaurar HP. Habilidades com nomes repetidos em outras subclasses não herdam uma implementação automaticamente.
+
+A allowlist está em `core/AbilityAdaptationPolicy` e possui verificações automatizadas. Alterações no texto do Tomo exigem revisão explícita da adaptação; não se presume que uma descrição nova seja compatível com o efeito antigo.
+
+**Limite importante:** a barra global de Aura, seus valores de custo, preços em Mønters e recargas atuais são parâmetros provisórios de gameplay já existentes no protótipo. Não são mana universal nem regras canônicas. Não serão ampliados para novas habilidades como se fossem custos oficiais; o modelo de usos por dia, requisitos e custos será implementado a partir do que cada habilidade realmente descreve, e qualquer regra adicional dependerá de confirmação do autor/Mestre.
+
 ## Próximas implementações
 
 1. Integrar progressão de nível e bônus de equipamento à vida efetiva, respeitando os dados canônicos e as exceções de raça.
