@@ -74,7 +74,7 @@ public record AbilityRuleProfile(
         OptionalInt duration = capture(DURATION, description, 1, 60);
         OptionalInt daily = captureCount(DAILY_USES, description);
         OptionalInt weekly = captureCount(WEEKLY_USES, description);
-        OptionalInt hits = capture(HITS, description, 1, 100);
+        OptionalInt hits = capture(HITS, description, 1, 1);
         return new AbilityRuleProfile(families, damage, duration, daily, weekly, hits);
     }
 
