@@ -801,7 +801,8 @@ for required in (
     'getSubOffsetZ',
     'isChunkLoaded(cursor.getX() >> 4, cursor.getZ() >> 4)',
     'resident.startRiding(seat, true)',
-    'resident.stopRiding()'
+    'resident.stopRiding()',
+    'clampRotation.invoke(seat, resident)'
 ):
     assert required in compat, f"integration Immersive Furniture incompleta: {required}"
 assert 'ImmersiveFurnitureSeatCompat.trySit(this)' in resident, "rotinas não tentam usar móveis Immersive Furniture"
