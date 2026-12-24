@@ -1,5 +1,7 @@
 package io.github.lukvi.verdenworld.core;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.UUID;
 
 /** Verifica exclusividade, renovação pelo proprietário e expiração de reservas de oficina. */
@@ -21,6 +23,19 @@ public final class WorkstationReservationPolicyChecks {
                 "reserva expira no limite definido");
         check(WorkstationReservationPolicy.isAvailable(reservation, tomas, 340L),
                 "estação deve ficar livre após a expiração");
+
+        Map<String, WorkstationReservationPolicy.Reservation> active = new HashMap<>();
+        active.put("bakery", WorkstationReservationPolicy.reserve(amalia, 100L, 240L));
+        active.put("forge", WorkstationReservationPolicy.reserve(amalia, 100L, 240L));
+        active.put("tavern", WorkstationReservationPolicy.reserve(tomas, 100L, 240L));
+        check(WorkstationReservationPolicy.releaseOtherReservations(active, amalia, "forge") == 1,
+                "trocar de posto deve liberar somente a reserva anterior do mesmo morador");
+        check(active.containsKey("forge") && !active.containsKey("bakery") && active.containsKey("tavern"),
+                "a reserva atual e as reservas de outros moradores devem permanecer intactas");
+        check(WorkstationReservationPolicy.releaseOtherReservations(active, amalia, null) == 1,
+                "ausência de estação disponível deve liberar todas as reservas do morador");
+        check(active.size() == 1 && active.containsKey("tavern"),
+                "liberação total não pode afetar a reserva de outro morador");
 
         WorkstationReservationPolicy.Reservation nearLimit =
                 WorkstationReservationPolicy.reserve(amalia, Long.MAX_VALUE - 5L, 20L);

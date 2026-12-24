@@ -1,5 +1,6 @@
 package io.github.lukvi.verdenworld.core;
 
+import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -20,6 +21,20 @@ public final class WorkstationReservationPolicy {
     public static boolean isAvailable(Reservation reservation, UUID owner, long now) {
         Objects.requireNonNull(owner, "owner");
         return reservation == null || isExpired(reservation, now) || owner.equals(reservation.owner());
+    }
+
+    /**
+     * Descarta reservas antigas do mesmo residente ao trocar de estação.
+     * keepKey nulo libera todas as estações daquele proprietário.
+     */
+    public static <K> int releaseOtherReservations(
+            Map<K, Reservation> reservations, UUID owner, K keepKey) {
+        Objects.requireNonNull(reservations, "reservations");
+        Objects.requireNonNull(owner, "owner");
+        int before = reservations.size();
+        reservations.entrySet().removeIf(entry ->
+                owner.equals(entry.getValue().owner()) && !Objects.equals(entry.getKey(), keepKey));
+        return before - reservations.size();
     }
 
     public static Reservation reserve(UUID owner, long now, long duration) {

@@ -560,8 +560,13 @@ public final class ResidentRoutineService {
                 () -> scanNearestWorkstationApproach(world, resident, profile, targetX, targetY, targetZ));
         // A busca inicial ainda não passa pelo validador do cache; reivindique o
         // resultado também nesse caminho antes de entregá-lo à navegação.
-        if (approach != null && !claimWorkstationApproach(world, resident, profile, approach)) {
+        if (approach == null) {
+            // Sem posto alcançável, o residente não deve bloquear uma estação
+            // da atividade anterior até o fim do TTL.
+            releaseWorkstationReservation(world, resident);
+        } else if (!claimWorkstationApproach(world, resident, profile, approach)) {
             WORK_APPROACH_CACHE.remove(resident.getUuid());
+            releaseWorkstationReservation(world, resident);
             return null;
         }
         return approach;
@@ -584,6 +589,10 @@ public final class ResidentRoutineService {
         // A reserva pertence ao posto, não ao lado de aproximação: moradores
         // diferentes não podem contornar a exclusividade chegando por faces opostas.
         BlockPos reservationKey = station.toImmutable();
+        // Um residente só pode manter uma estação reservada por vez.
+        // Isso evita deixar a bancada anterior bloqueada ao trocar de destino.
+        WorkstationReservationPolicy.releaseOtherReservations(
+                reservations, resident.getUuid(), reservationKey);
         WorkstationReservationPolicy.Reservation current = reservations.get(reservationKey);
         if (!WorkstationReservationPolicy.isAvailable(current, resident.getUuid(), now)) return false;
         reservations.put(reservationKey, WorkstationReservationPolicy.reserve(
