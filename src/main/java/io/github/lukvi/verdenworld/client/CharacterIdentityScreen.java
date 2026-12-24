@@ -40,15 +40,27 @@ public final class CharacterIdentityScreen extends Screen {
         super.removed();
     }
     @Override public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        context.fillGradient(0, 0, width, height, 0xFF202B36, 0xFF090D13);
+        context.fillGradient(0, 0, width, height, 0xFF26343A, 0xFF080D12);
         int cx = width / 2;
-        context.fill(cx - 190, height / 2 - 116, cx + 190, height / 2 + 90, 0xE91C2028);
-        context.fill(cx - 190, height / 2 - 116, cx + 190, height / 2 - 113, 0xFFE3C78B);
-        context.drawCenteredTextWithShadow(textRenderer, Text.literal("SUA VIDA EM VERDEN"), cx, height / 2 - 94, 0xFFFFDFA2);
-        context.drawCenteredTextWithShadow(textRenderer, Text.literal("Lys sorri, aguardando sua decisão."), cx, height / 2 - 67, 0xFFF0EEE8);
-        context.drawCenteredTextWithShadow(textRenderer, Text.literal("Escolha o nome pelo qual as pessoas conhecerão você."), cx, height / 2 - 37, 0xFFD8D0C2);
-        context.drawCenteredTextWithShadow(textRenderer, Text.literal("Sua aparência acompanha a skin atual do Minecraft."), cx, height / 2 + 70, 0xFFBFB39C);
-        context.drawCenteredTextWithShadow(textRenderer, Text.literal("Não há classe, profissão, origem ou história obrigatória."), cx, height / 2 + 83, 0xFFBFB39C);
+        int cy = height / 2;
+        context.fill(cx - 196, cy - 122, cx + 196, cy + 96, 0x99000000);
+        context.fill(cx - 192, cy - 119, cx + 192, cy + 93, 0xFF101914);
+        context.fill(cx - 190, cy - 116, cx + 190, cy + 90, 0xE91C2824);
+        context.fill(cx - 190, cy - 116, cx + 190, cy - 113, 0xFFE3C78B);
+        context.fill(cx - 190, cy - 113, cx - 188, cy + 88, 0xFF80613B);
+        context.fill(cx + 188, cy - 113, cx + 190, cy + 88, 0xFF536451);
+        context.fill(cx - 178, cy - 104, cx - 166, cy - 103, 0xFFB8955D);
+        context.fill(cx - 178, cy - 104, cx - 177, cy - 92, 0xFFB8955D);
+        context.fill(cx + 166, cy - 104, cx + 178, cy - 103, 0xFFB8955D);
+        context.fill(cx + 177, cy - 104, cx + 178, cy - 92, 0xFFB8955D);
+        context.fill(cx - 8, cy - 91, cx + 8, cy - 89, 0xFFE3C78B);
+        context.fill(cx - 5, cy - 94, cx + 5, cy - 86, 0xFFB8955D);
+        context.drawCenteredTextWithShadow(textRenderer, Text.literal("SUA VIDA EM VERDEN"), cx, cy - 94, 0xFFFFDFA2);
+        context.fill(cx - 120, cy - 77, cx + 120, cy - 76, 0x665E705F);
+        context.drawCenteredTextWithShadow(textRenderer, Text.literal("Lys sorri, aguardando sua decisão."), cx, cy - 67, 0xFFF0EEE8);
+        context.drawCenteredTextWithShadow(textRenderer, Text.literal("Escolha o nome pelo qual as pessoas conhecerão você."), cx, cy - 37, 0xFFE0D9C9);
+        context.drawCenteredTextWithShadow(textRenderer, Text.literal("Sua aparência acompanha a skin atual do Minecraft."), cx, cy + 70, 0xFFC9C8BB);
+        context.drawCenteredTextWithShadow(textRenderer, Text.literal("Não há classe, profissão, origem ou história obrigatória."), cx, cy + 83, 0xFFC9C8BB);
         super.render(context, mouseX, mouseY, delta);
     }
     @Override public boolean shouldPause() { return false; }
