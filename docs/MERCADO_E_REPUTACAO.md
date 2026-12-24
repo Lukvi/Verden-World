@@ -4,6 +4,6 @@ A reputação regional afeta os dois lados da negociação. A cada 25 pontos, o 
 
 ## Atendimento físico nas praças
 
-As bancas de Flerin, Veroogh e Jord podem materializar comerciantes residentes durante o horário de atendimento (06:00–20:00 no relógio do Minecraft). A entidade só permanece materializada enquanto o mercado está aberto e há jogador num raio horizontal de 144 blocos; ao fechar ou esvaziar a área, o comerciante é removido. Isso reduz entidades ociosas sem alterar o estoque regional persistente.
+As bancas de Flerin, Veroogh, Jord e Villaes podem materializar comerciantes residentes durante o horário de atendimento (06:00–20:00 no relógio do Minecraft). A entidade só permanece materializada enquanto o mercado está aberto e há jogador num raio horizontal de 144 blocos; ao fechar ou esvaziar a área, o comerciante é removido. Isso reduz entidades ociosas sem alterar o estoque regional persistente.
 
-Interagir com o comerciante abre a aba Mundo do painel `/verden`; a transação continua sendo validada pelo serviço do mercado regional. Horários, offsets das bancas, presença física e falas são adaptações de gameplay, não afirmações canônicas sobre as cidades ou seus costumes.
+Interagir com o comerciante abre a aba Mundo do painel `/verden`; a transação continua sendo validada pelo serviço do mercado regional. Villaes recebe três bancas dentro da praça central do povoado, somando doze pontos de atendimento nas quatro localidades. Horários, offsets das bancas, presença física e falas são adaptações de gameplay, não afirmações canônicas sobre as cidades ou seus costumes.
