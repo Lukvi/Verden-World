@@ -49,7 +49,7 @@ public final class TerrainDiagnostics {
                 double distance = Math.hypot(location.x - candidate.x, location.z - candidate.z);
                 if (distance < nearestDistance) { nearestDistance = distance; nearest = candidate; }
             }
-            int radius = location.isCapital() ? 250 : "cidade-montanha".equals(location.kind) ? 190 : 112;
+            int radius = location.isCapital() ? 250 : "cidade-montanha".equals(location.kind) ? 90 : 112; // núcleo da cidade, não a encosta regional
             int minY = Integer.MAX_VALUE, maxY = Integer.MIN_VALUE, dry = 0, samples = 0, plateau = 0;
             double slopeSum = 0, maxSlope = 0;
             for (int gx = -2; gx <= 2; gx++) for (int gz = -2; gz <= 2; gz++) {
