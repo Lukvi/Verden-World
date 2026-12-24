@@ -2409,19 +2409,19 @@ print(f"IntroductionLocalizationChecks: {len(keys)} chaves presentes em PT-BR e 
 PY
 
 
-# O HUD de Aura e a indicação de transformação usam as traduções do idioma ativo.
-echo "[checks] HUD: rótulos de Aura localizados"
+# Os rótulos antigos continuam traduzidos, mas não são desenhados como overlay persistente.
+echo "[checks] HUD: traduções preservadas sem reintroduzir a sobreposição de Aura"
 python3 - <<'PY'
 import json
 from pathlib import Path
 client = Path("src/main/java/io/github/lukvi/verdenworld/client/VerdenWorldClient.java").read_text(encoding="utf-8")
-assert 'Text.translatable("hud.verden_world.aura", currentAura, maximumAura)' in client
-assert 'Text.translatable("hud.verden_world.beast_form")' in client
+assert "HudRenderCallback.EVENT.register" not in client
+assert "Aura não ocupa mais a tela durante a exploração." in client
 for locale in ("pt_br", "en_us"):
     language = json.loads(Path(f"src/main/resources/assets/verden_world/lang/{locale}.json").read_text(encoding="utf-8"))
-    assert "%s" in language.get("hud.verden_world.aura", ""), f"medidor de Aura sem valores em {locale}"
+    assert "%s" in language.get("hud.verden_world.aura", ""), f"chave de Aura sem valores em {locale}"
     assert language.get("hud.verden_world.beast_form", "").strip(), f"forma bestial sem tradução em {locale}"
-print("AuraHudLocalizationChecks: medidor e forma bestial em PT-BR/EN-US.")
+print("AuraHudLocalizationChecks: traduções PT-BR/EN-US preservadas sem HUD invasivo.")
 PY
 
 
