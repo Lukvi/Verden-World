@@ -100,7 +100,10 @@ public final class ResidentConversationService {
                     profile.displayName()), false);
         }
 
-        Location nearest = VerdenWorldMod.terrain().nearestLocation(player.getBlockX(), player.getBlockZ());
+        // Rumores e acontecimentos pertencem à região do residente que os transmite,
+        // não à região em que o jogador está parado (que pode ser outra, na fronteira).
+        Location nearest = VerdenWorldMod.terrain().nearestLocation(
+                resident.getBlockX(), resident.getBlockZ());
         // Mundos ainda sem localidades carregadas não devem interromper a conversa.
         if (nearest != null) {
             var travelEvent = ResidentProfile.TRAVELER.id().equals(profile.id())
