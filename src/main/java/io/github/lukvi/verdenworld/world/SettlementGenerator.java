@@ -114,14 +114,17 @@ final class SettlementGenerator {
                 double lane = (z - l.z) - Math.sin((x - l.x) / 58.0) * 17.0;
                 if (Math.abs(lane) < 4.5) continue;
                 if (((h >>> 32) & 0xffff) / 65535.0 > density(l)) continue;
-                int w = 7 + (int) ((h >>> 48) & 3) * 2;
-                int d = 7 + (int) ((h >>> 52) & 3) * 2;
+                int variant = (int) ((h >>> 40) & 7);
+                if (distance < 90) variant = Math.floorMod(gx * 3 + gz * 5, 4);
+                int w = variant == 0 || variant == 3 ? 13 : variant == 1 || variant == 2 ? 11
+                        : 7 + (int) ((h >>> 48) & 3) * 2;
+                int d = variant == 0 || variant == 2 ? 11 : variant == 1 || variant == 3 ? 9
+                        : 7 + (int) ((h >>> 52) & 3) * 2;
                 if (overlaps(houses, x, z, w, d)) continue;
                 Column center = t.sample(x, z);
                 if (center.sea || center.hasWater() || center.river || center.lake || center.beach) continue;
                 if (Math.abs(center.surface - t.sample(x - w / 2, z - d / 2).surface) > 2
                         || Math.abs(center.surface - t.sample(x + w / 2, z + d / 2).surface) > 2) continue;
-                int variant = (int) ((h >>> 40) & 7);
                 houses.add(new House(x, z, w, d, 4 + (int) ((h >>> 56) & 1), center.surface + 1,
                         variant, (h & 1L) == 1L));
                 if (houses.size() >= MAX_BUILDINGS_PER_SETTLEMENT) break;
@@ -224,6 +227,7 @@ final class SettlementGenerator {
 
     private static void furniture(Chunk c, ChunkPos cp, House h, int floor, Palette p) {
         int leftRoom = h.x - h.w / 4, rightRoom = h.x + h.w / 4;
+        // Núcleo doméstico comum: armazenamento, bancada, cozinha e assentos.
         place(c, cp, leftRoom, floor + 1, h.z - 1, block(Blocks.BARREL));
         place(c, cp, leftRoom, floor + 1, h.z, block(Blocks.CHEST));
         place(c, cp, rightRoom, floor + 1, h.z + 1, block(Blocks.CRAFTING_TABLE));
@@ -232,11 +236,44 @@ final class SettlementGenerator {
         place(c, cp, h.x + 1, floor + 1, h.z + 2, block(Blocks.OAK_STAIRS).with(StairsBlock.FACING, Direction.NORTH));
         place(c, cp, h.x, floor + 1, h.z + 2, block(Blocks.OAK_FENCE));
         place(c, cp, h.x, floor + 2, h.z + 2, block(Blocks.OAK_PRESSURE_PLATE));
-        place(c, cp, h.x - 1, floor + 1, h.z - 2, block(Blocks.BARREL));
-        place(c, cp, h.x + 1, floor + 1, h.z - 2, block(Blocks.BOOKSHELF));
-        if (h.variant % 3 == 0) place(c, cp, h.x, floor + 1, h.z - 2, block(Blocks.CAMPFIRE));
-        if (h.variant % 3 == 1) place(c, cp, h.x, floor + 1, h.z - 2, block(Blocks.FLOWER_POT));
-        if (h.variant % 3 == 2) place(c, cp, h.x, floor + 1, h.z - 2, block(Blocks.LOOM));
+        // Edifícios especiais garantidos perto do centro: hospedaria, comércio, oficina e estábulo.
+        switch (h.variant) {
+            case 0 -> { // Taverna / hospedaria
+                place(c, cp, h.x - 3, floor + 1, h.z - 2, block(Blocks.BARREL));
+                place(c, cp, h.x + 3, floor + 1, h.z - 2, block(Blocks.BARREL));
+                place(c, cp, h.x, floor + 1, h.z - 3, block(Blocks.BREWING_STAND));
+                place(c, cp, h.x - 2, floor + 1, h.z + 1, block(Blocks.OAK_STAIRS).with(StairsBlock.FACING, Direction.EAST));
+                place(c, cp, h.x + 2, floor + 1, h.z + 1, block(Blocks.OAK_STAIRS).with(StairsBlock.FACING, Direction.WEST));
+                place(c, cp, h.x, floor + 1, h.z, block(Blocks.CAMPFIRE));
+            }
+            case 1 -> { // Loja / armazém
+                for (int dx = -2; dx <= 2; dx += 2) place(c, cp, h.x + dx, floor + 1, h.z - 2, block(Blocks.BARREL));
+                place(c, cp, h.x - 2, floor + 1, h.z + 1, block(Blocks.CHEST));
+                place(c, cp, h.x + 2, floor + 1, h.z + 1, block(Blocks.LECTERN));
+                place(c, cp, h.x, floor + 1, h.z - 3, block(Blocks.LOOM));
+            }
+            case 2 -> { // Ferreiro / oficina
+                place(c, cp, h.x - 2, floor + 1, h.z - 2, block(Blocks.BLAST_FURNACE));
+                place(c, cp, h.x + 2, floor + 1, h.z - 2, block(Blocks.ANVIL));
+                place(c, cp, h.x, floor + 1, h.z - 3, block(Blocks.GRINDSTONE));
+                place(c, cp, h.x + 2, floor + 1, h.z + 1, block(Blocks.CAULDRON));
+            }
+            case 3 -> { // Estábulo / depósito
+                place(c, cp, h.x - 3, floor + 1, h.z - 2, block(Blocks.HAY_BLOCK));
+                place(c, cp, h.x - 2, floor + 1, h.z - 2, block(Blocks.HAY_BLOCK));
+                place(c, cp, h.x + 3, floor + 1, h.z - 2, block(Blocks.BARREL));
+                place(c, cp, h.x + 2, floor + 1, h.z + 1, block(Blocks.WATER));
+                place(c, cp, h.x - 3, floor + 1, h.z + 1, block(Blocks.OAK_FENCE));
+                place(c, cp, h.x + 3, floor + 1, h.z + 1, block(Blocks.OAK_FENCE));
+            }
+            default -> {
+                place(c, cp, h.x - 1, floor + 1, h.z - 2, block(Blocks.BARREL));
+                place(c, cp, h.x + 1, floor + 1, h.z - 2, block(Blocks.BOOKSHELF));
+                if (h.variant % 3 == 0) place(c, cp, h.x, floor + 1, h.z - 2, block(Blocks.CAMPFIRE));
+                if (h.variant % 3 == 1) place(c, cp, h.x, floor + 1, h.z - 2, block(Blocks.FLOWER_POT));
+                if (h.variant % 3 == 2) place(c, cp, h.x, floor + 1, h.z - 2, block(Blocks.LOOM));
+            }
+        }
     }
 
     private static Palette palette(Location l, int variant) {
