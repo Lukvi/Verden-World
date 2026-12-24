@@ -22,7 +22,7 @@ A câmera usa trajetórias determinísticas por estágio, não um editor geral d
 
 ## Próximas entregas
 
-1. Dar ao protagonista e aos pedestres modelos 3D cúbicos articulados, sem impor aparência ou gênero ao personagem do jogador.
+1. Substituir os pedestres provisórios feitos de blocos por entidades 3D cúbicas articuladas, com ciclos de caminhada e variações de comportamento; dar ao protagonista um modelo articulado que respeite a skin escolhida.
 2. Transformar o carro em entidade 3D com rodas, faróis, suspensão e movimento controlado; adicionar tráfego secundário somente quando a encenação e a segurança da cena estiverem estáveis.
 3. Refinar rosto, mãos, mangas, cabelo e expressões de Lys diretamente nos arquivos do projeto.
 4. Criar áudio original em OGG e integrar mixagem, legendas temporizadas e controles de volume quando os recursos de áudio estiverem prontos.
