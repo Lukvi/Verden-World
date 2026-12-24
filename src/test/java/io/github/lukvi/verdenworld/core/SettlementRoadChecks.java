@@ -39,8 +39,8 @@ public final class SettlementRoadChecks {
         }
         if (roads.size() > 5_000)
             throw new AssertionError("a malha de Villaes está excessivamente densa: " + roads.size() + " blocos");
-        long lamps = roads.values().stream().filter(id -> id.equals("minecraft:lantern")).count();
-        if (lamps < 1) throw new AssertionError("os cruzamentos precisam receber iluminação pública");
+        long lamps = roads.values().stream().filter(id -> id.equals("verden_world:street_lamp")).count();
+        if (lamps < 1) throw new AssertionError("os cruzamentos precisam receber postes próprios de iluminação pública");
         if (SettlementRoadStructures.firstGridIndex(-1, 0, 120) != -1
                 || SettlementRoadStructures.firstGridIndex(-120, 0, 120) != -1
                 || SettlementRoadStructures.firstGridIndex(-121, 0, 120) != -2
