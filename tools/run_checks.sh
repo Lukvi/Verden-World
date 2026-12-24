@@ -333,6 +333,8 @@ offset_start = city_scene.index("INTRO_CROWD_OFFSETS")
 offset_end = city_scene.index("};", offset_start)
 crowd_slots = re.findall(r"\{\s*-?\d+\s*,\s*-?\d+\s*\}", city_scene[offset_start:offset_end])
 assert len(crowd_slots) == 14, f"esperados 14 slots de figurantes, encontrados {len(crowd_slots)}"
+dynamic_cleanup = city_scene[city_scene.index("private static void clearDynamicElements"):city_scene.index("private static Box introductionCrowdBounds")]
+assert "clearPedestrian(w, b, -10, z)" in dynamic_cleanup and "clearPedestrian(w, b, 10, z)" in dynamic_cleanup, "pedestres provisórios precisam sair antes do quadro do acidente"
 assert "clearIntroductionCrowd(player.getServerWorld(), base(player), playerId)" in city_scene, "multidão não é removida ao sair da rua"
 assert "INTRO_CROWD_OFFSETS" in city_scene and "isChunkLoaded(worldX >> 4, worldZ >> 4)" in city_scene, "multidão deve usar posições limitadas sem forçar chunks"
 assert "assignIntroductionCrowd(owner, feet, slot" in city_scene, "figurantes precisam de dono e slot estável"
