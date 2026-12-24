@@ -21,14 +21,15 @@ public final class RegionalMarket {
             new Good("minecraft:leather", "Couro", 10, 4, 2),
             new Good("verden_world:wooden_crate", "Caixote", 7, 5, 2),
             new Good("minecraft:bone_meal", "Farinha de osso", 9, 3, 0),
-            new Good("minecraft:oak_planks", "Tábuas", 22, 2, 2)
+            new Good("minecraft:oak_planks", "Tábuas", 22, 2, 2),
+            new Good("minecraft:torch", "Tocha", 24, 2, 4)
     );
     private RegionalMarket() { }
 
     public static List<MarketQuote> snapshot(String regionId, long day, List<WorldEvent> events) {
         if (regionId == null || regionId.isBlank() || day < 1) throw new IllegalArgumentException("Mercado sem região/data");
         String region = regionId.trim().toLowerCase(Locale.ROOT);
-        boolean trade = false, community = false, weather = false, travel = false;
+        boolean trade = false, community = false, weather = false, travel = false, discovery = false;
         if (events != null) for (WorldEvent event : events) {
             if (!event.regionId().equals(region) || !event.includesDay(day)) continue;
             switch (event.category()) {
@@ -36,6 +37,7 @@ public final class RegionalMarket {
                 case COMMUNITY -> community = true;
                 case WEATHER -> weather = true;
                 case TRAVEL -> travel = true;
+                case DISCOVERY -> discovery = true;
                 default -> { }
             }
         }
@@ -49,6 +51,8 @@ public final class RegionalMarket {
             if (travel && (good.group() == 1 || good.group() == 3)) stock += 3;
             if (community && (good.group() == 0 || good.group() == 1)) { stock -= 6; price++; }
             if (weather && (good.group() == 0 || good.group() == 3)) { stock -= 8; price += 2; }
+            // Expedições consomem material de iluminação; a oferta fica mais escassa.
+            if (discovery && good.group() == 4) { stock -= 7; price++; }
             stock = Math.max(0, stock);
             if (stock < good.baseStock() / 2) price += 2;
             else if (stock < good.baseStock()) price++;
