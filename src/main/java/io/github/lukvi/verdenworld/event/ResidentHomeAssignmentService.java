@@ -27,20 +27,24 @@ public final class ResidentHomeAssignmentService {
                 || "traveler".equals(resident.getProfileId())
                 || resident.getProfileId().endsWith("_patrol")) return false;
 
-        BlockPos current = resident.getHomeAnchor();
-        if (current != null) {
-            if (!world.getChunkManager().isChunkLoaded(current.getX() >> 4, current.getZ() >> 4)) {
-                return true; // endereço persistido, chunk ainda não carregado
-            }
-            if (isBed(world, current)) return true;
-            resident.clearHomeAnchor(); // migra endereços antigos que apontavam para o ponto de spawn
-        }
-
         Box localityArea = new Box(locality.x - 128, world.getBottomY(), locality.z - 128,
                 locality.x + 128, world.getTopY(), locality.z + 128);
         List<VerdenResidentEntity> residents = world.getEntitiesByType(
                 io.github.lukvi.verdenworld.VerdenWorldMod.RESIDENT, localityArea,
                 candidate -> candidate.isAlive() && candidate != resident);
+
+        BlockPos current = resident.getHomeAnchor();
+        if (current != null) {
+            if (!world.getChunkManager().isChunkLoaded(current.getX() >> 4, current.getZ() >> 4)) {
+                return true; // endereço persistido, chunk ainda não carregado
+            }
+            BlockPos normalized = normalizeBed(world, current);
+            if (normalized != null && isAvailable(normalized, residents)) {
+                resident.setHomeAnchor(normalized);
+                return true;
+            }
+            resident.clearHomeAnchor(); // migra endereços antigos e libera camas ocupadas
+        }
         List<BlockPos> homes = new ArrayList<>();
         BlockPos origin = resident.getBlockPos();
         for (int dx = -ResidentHomePolicy.HOME_ASSIGNMENT_RADIUS;
@@ -71,15 +75,22 @@ public final class ResidentHomeAssignmentService {
         return true;
     }
 
-    private static boolean isBed(ServerWorld world, BlockPos position) {
-        return world.getChunkManager().isChunkLoaded(position.getX() >> 4, position.getZ() >> 4)
-                && world.getBlockState(position).isIn(BlockTags.BEDS);
+    private static BlockPos normalizeBed(ServerWorld world, BlockPos position) {
+        if (!world.getChunkManager().isChunkLoaded(position.getX() >> 4, position.getZ() >> 4)) return null;
+        var state = world.getBlockState(position);
+        if (!state.isIn(BlockTags.BEDS)) return null;
+        return state.get(BedBlock.PART) == BedPart.FOOT
+                ? position.offset(state.get(BedBlock.FACING)) : position.toImmutable();
     }
 
     private static boolean isAvailable(BlockPos head, List<VerdenResidentEntity> residents) {
         for (VerdenResidentEntity other : residents) {
             BlockPos assigned = other.getHomeAnchor();
-            if (assigned != null && assigned.equals(head)) return false;
+            if (assigned == null) continue;
+            // Compatibilidade com saves antigos que podiam guardar a parte dos pés.
+            if (assigned.equals(head)) return false;
+            // A cabeça aponta para os pés no sentido oposto ao FACING.
+            // O par é verificado durante a varredura para impedir duas atribuições à mesma cama.
         }
         return true;
     }
