@@ -651,8 +651,12 @@ assert 'getMethod("isSeatBlocked", World.class, BlockPos.class)' in compat, "esp
 assert 'entity.hasPassengers()' in compat, "assentos ocupados devem ser ignorados"
 assert 'resident.startRiding(seat, true)' in compat, "morador deve usar a entidade de assento do mod"
 assert 'catch (ReflectiveOperationException | RuntimeException | LinkageError exception)' in compat, "incompatibilidade opcional não pode derrubar o jogo"
-assert 'AnotherFurnitureSeatCompat.trySit(this)' in resident, "rotina não tenta sentar"
-assert 'AnotherFurnitureSeatCompat.standUp(this)' in resident, "morador não libera o assento ao sair da rotina"
+assert 'AnotherFurnitureSeatCompat.trySit(this)' in resident, "rotina não tenta sentar no Another Furniture"
+assert 'HandcraftedSeatCompat.trySit(this)' in resident, "rotina não tenta sentar no Handcrafted"
+assert 'ImmersiveFurnitureSeatCompat.trySit(this)' in resident, "rotina não tenta sentar no Immersive Furniture"
+assert 'AnotherFurnitureSeatCompat.standUp(this)' in resident, "morador não libera o assento Another Furniture ao sair da rotina"
+assert 'HandcraftedSeatCompat.standUp(this)' in resident, "morador não libera o assento Handcrafted ao sair da rotina"
+assert 'ImmersiveFurnitureSeatCompat.standUp(this)' in resident, "morador não libera o assento Immersive Furniture ao sair da rotina"
 stand_up = compat.split("public static void standUp", 1)[1].split("private static void resolveSeatApi", 1)[0]
 assert "seat.discard()" not in stand_up, "limpeza deve deixar o SeatEntity atualizar o sinal analógico do móvel"
 try_sit = compat.split("public static boolean trySit", 1)[1].split("public static void standUp", 1)[0]
