@@ -153,10 +153,14 @@ public final class VerooghStructures {
             put(out, cx + dx, base + 2, cz + dz, "minecraft:lantern", minX, minZ, maxX, maxZ);
         }
         if (variant == 0) {
-            for (int y = 1; y <= 3; y++)
-                put(out, cx, base + y, cz, "minecraft:quartz_bricks", minX, minZ, maxX, maxZ);
-            put(out, cx, base + 4, cz, "minecraft:water", minX, minZ, maxX, maxZ);
-            put(out, cx, base + 5, cz, "minecraft:water", minX, minZ, maxX, maxZ);
+            for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) {
+                boolean rim = Math.abs(dx) == 2 || Math.abs(dz) == 2;
+                put(out, cx + dx, base + 1, cz + dz,
+                        rim ? "minecraft:quartz_bricks" : "minecraft:water", minX, minZ, maxX, maxZ);
+                if (rim) put(out, cx + dx, base + 2, cz + dz,
+                        "minecraft:quartz_bricks", minX, minZ, maxX, maxZ);
+            }
+            put(out, cx, base + 3, cz, "minecraft:sea_lantern", minX, minZ, maxX, maxZ);
         } else {
             put(out, cx, base + 1, cz, "minecraft:chiseled_quartz_block", minX, minZ, maxX, maxZ);
             put(out, cx - 1, base + 1, cz, "minecraft:flower_pot", minX, minZ, maxX, maxZ);
