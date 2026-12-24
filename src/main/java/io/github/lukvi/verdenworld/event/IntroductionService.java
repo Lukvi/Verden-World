@@ -81,6 +81,13 @@ public final class IntroductionService {
         return true;
     }
 
+    /** Responde inclusive a ações obsoletas para o cliente nunca ficar preso aguardando. */
+    private static void sendAuthoritativeProgress(ServerPlayerEntity player,
+                                                   IntroductionProgressState.Progress progress) {
+        ServerPlayNetworking.send(player,
+                new VerdenIntroductionPayload(progress.stage(), progress.choice()));
+    }
+
     private static void saveIdentity(ServerPlayerEntity player, String rawName) {
         if (!(player.getServerWorld().getChunkManager().getChunkGenerator() instanceof VerdenChunkGenerator)) return;
         if (rawName == null || rawName.isBlank() || rawName.length() > 32) return;
@@ -104,8 +111,14 @@ public final class IntroductionService {
         if (!(player.getServerWorld().getChunkManager().getChunkGenerator() instanceof VerdenChunkGenerator)) return;
         IntroductionProgressState state = IntroductionProgressState.get(player.getServerWorld());
         IntroductionProgressState.Progress current = state.get(player.getUuid());
-        if (current.stage() >= 99) return;
-        if (action.stage() != -1 && action.stage() != current.stage()) return;
+        if (current.stage() >= 99) {
+            sendAuthoritativeProgress(player, current);
+            return;
+        }
+        if (action.stage() != -1 && action.stage() != current.stage()) {
+            sendAuthoritativeProgress(player, current);
+            return;
+        }
 
         int next = current.stage();
         int choice = -1;
@@ -114,13 +127,17 @@ public final class IntroductionService {
             IntroductionSceneBuilder.finish(player);
             next = 99; // Pular é uma escolha explícita do jogador.
         } else if (action.stage() == 2 || action.stage() == 4) {
-            if (action.choice() < 0 || action.choice() > 3) return;
+            if (action.choice() < 0 || action.choice() > 3) {
+                sendAuthoritativeProgress(player, current);
+                return;
+            }
             choice = action.choice();
             next++;
         } else if (action.stage() >= 0 && action.stage() <= 6 && action.choice() == -1) {
             next++;
             if (next == 7) next = 7;
         } else {
+            sendAuthoritativeProgress(player, current);
             return;
         }
 
