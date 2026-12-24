@@ -43,7 +43,8 @@ public final class MarketConsignmentService {
     private static final List<Product> PRODUCTS = List.of(
             new Product("minecraft:bread", Items.BREAD),
             new Product("minecraft:bone_meal", Items.BONE_MEAL),
-            new Product("minecraft:oak_planks", Items.OAK_PLANKS)
+            new Product("minecraft:oak_planks", Items.OAK_PLANKS),
+            new Product("minecraft:baked_potato", Items.BAKED_POTATO)
     );
 
     private MarketConsignmentService() { }
