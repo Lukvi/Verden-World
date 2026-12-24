@@ -66,8 +66,8 @@ public final class SettlementInteriorStructures {
             case 4 -> "minecraft:composter";
             default -> "minecraft:smoker";
         };
-        put(out, east, floor + 1, north, station, minX, minZ, maxX, maxZ);
-        put(out, west, floor + 1, north, "minecraft:bookshelf", minX, minZ, maxX, maxZ);
+        put(out, cx, floor + 1, south, station, minX, minZ, maxX, maxZ);
+        put(out, west + 1, floor + 1, north, "minecraft:bookshelf", minX, minZ, maxX, maxZ);
         put(out, cx, floor + 4, cz, "minecraft:lantern[hanging=true]", minX, minZ, maxX, maxZ);
     }
 
