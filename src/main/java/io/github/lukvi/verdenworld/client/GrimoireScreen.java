@@ -54,6 +54,21 @@ public final class GrimoireScreen extends Screen {
                 left + 16, top + 43, 0xFFD8D8C9);
         context.fill(left + 14, top + 58, left + PANEL_W - 14, top + 59, 0xFF526454);
 
+        // Um Tomo incompleto ou um arquivo de dados temporariamente vazio não pode
+        // derrubar a tela: apresente um estado vazio legível e preserve a navegação.
+        if (classes.isEmpty()) {
+            context.fill(left + 14, top + 76, left + PANEL_W - 14, top + 266, 0xFF18221D);
+            context.fill(left + 18, top + 80, left + 20, top + 262, 0xFF80613B);
+            drawMagicSigil(context, left + 30, top + 94, "arcano");
+            context.drawTextWithShadow(textRenderer, Text.literal("O Tomo ainda não possui caminhos registrados."),
+                    left + 56, top + 98, 0xFFF0E5CE);
+            drawWrapped(context, "As entradas de classes e trilhas poderão aparecer aqui quando os dados do RPG estiverem disponíveis.",
+                    left + 30, top + 128, PANEL_W - 60, 4, 12, 0xFFBFB39C);
+            context.drawTextWithShadow(textRenderer, Text.literal("Nenhuma habilidade disponível"),
+                    left + 30, top + 190, 0xFFBFB39C);
+            return;
+        }
+
         RpgCanon.CharacterClass characterClass = classes.get(Math.floorMod(classIndex, classes.size()));
         List<RpgCanon.Subclass> subclasses = new ArrayList<>(characterClass.subclasses().values());
         if (subclasses.isEmpty()) {
