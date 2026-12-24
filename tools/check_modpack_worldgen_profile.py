@@ -29,5 +29,5 @@ assert list(suggests).count("architectury") == 1
 
 service = Path("src/main/java/io/github/lukvi/verdenworld/compat/CompanionModService.java").read_text(encoding="utf-8")
 assert "não registradas como StructureStart" in service
-assert "structurePrediction" in service and "Country Roads" in service
+assert "roadweaver.json" in service and "Country Roads" in service
 print("ModpackWorldgenProfileChecks: Country Roads selecionado, RoadWeaver sem previsão automática e metadados consistentes.")
