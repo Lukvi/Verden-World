@@ -138,7 +138,7 @@ Este registro contabiliza entregas funcionais, recursos, integrações e verific
 
 - Os quadros e caixotes têm posições de geração configuradas; a validação automatizada verifica as posições e recursos, mas ainda falta inspeção visual em um cliente Minecraft real para confirmar o resultado em cada cidade.
 - O cilindro, o dardo, suas receitas, danos, recargas e efeitos são adaptações de gameplay inspiradas nos itens descritos nos livros.
-- Não foi criado um modelo visual novo para o Leviatã nesta rodada; a criatura continua dependendo de implementação artística e comportamental própria.
+- O Leviatã já possui entidade aquática, modelo cúbico segmentado próprio, animação ondulatória procedural, mandíbula móvel, textura pixel art procedural 128×128 e renderer dedicado. A descarga de ondas tem alcance e recarga testados. Permanecem pendentes inspeção visual no cliente, refinamento artístico e uma política canônica/criteriosa de encontros e aparição natural; a entidade não deve ser espalhada automaticamente por oceanos sem validação do autor.
 - O build do mod foi aprovado no head `4f40748dae95dcf934e80acde13923640f5da223`, incluindo a distribuição revisada de equipamentos dos moradores.
 
 115. A maioria dos moradores comuns permanece desarmada; viajantes e uma minoria podem portar equipamento, sem transformar a população inteira em combatentes.
