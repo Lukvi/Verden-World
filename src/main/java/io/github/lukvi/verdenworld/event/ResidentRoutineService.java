@@ -248,8 +248,11 @@ public final class ResidentRoutineService {
                     location.x + 112, world.getTopY(), location.z + 112);
             for (VerdenResidentEntity resident : world.getEntitiesByType(VerdenWorldMod.RESIDENT,
                     area, ResidentRoutineService::usesAmbientRoutine)) {
-                if (!"traveler".equals(resident.getProfileId())
-                        && !ResidentHomeAssignmentService.ensureHome(world, resident, location)) continue;
+                // A falta de cama não deve congelar a vida diurna da localidade.
+                // Tentamos atribuir uma casa, mas a rotina social/trabalho continua;
+                // sem endereço, o descanso noturno preserva o morador onde está.
+                if (!"traveler".equals(resident.getProfileId()))
+                    ResidentHomeAssignmentService.ensureHome(world, resident, location);
                 int spreadX = Math.floorMod(resident.getUuid().hashCode(), 17) - 8;
                 int spreadZ = Math.floorMod(resident.getUuid().hashCode() >>> 4, 17) - 8;
                 int scheduleOffset = io.github.lukvi.verdenworld.core.AmbientRoutinePlanner
