@@ -504,7 +504,8 @@ assert "EntityModelLayerRegistry.registerModelLayer(VerdenResidentModel.LAYER" i
 assert "EntityModelLayerRegistry.registerModelLayer(VerdenLycanthropeModel.LAYER" in client_source, "camada do modelo próprio do licantropo não foi registrada"
 for item_id in item_ids:
     model = json.loads((resources / f"assets/verden_world/models/item/{item_id}.json").read_text(encoding="utf-8"))
-    assert model["textures"]["layer0"] == "verden_world:item/verden_items", f"ícone próprio ausente: {item_id}"
+    expected_texture = f"verden_world:item/{item_id}" if item_id in {"calendar", "travel_stew"} else "verden_world:item/verden_items"
+    assert model["textures"]["layer0"] == expected_texture, f"ícone próprio ausente ou inesperado: {item_id}"
     assert len(model["elements"]) == 1, f"modelo de ícone inválido: {item_id}"
 print(f"ResourceChecks: {len(json_files)} JSONs válidos; 10 receitas; rig de Lys ({len(bone_names)} ossos/{cube_count} cubos), animações e textura conferidos; caixote, traduções e mixins OK.")
 PY
