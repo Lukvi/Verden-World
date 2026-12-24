@@ -5,8 +5,7 @@
     { "item": "minecraft:potato" },
     { "item": "minecraft:carrot" },
     { "item": "minecraft:beetroot" },
-    { "item": "minecraft:brown_mushroom" },
-    { "item": "minecraft:bowl" }
+    { "item": "minecraft:brown_mushroom" }
   ],
   "recipe_book_tab": "meals",
   "result": {
