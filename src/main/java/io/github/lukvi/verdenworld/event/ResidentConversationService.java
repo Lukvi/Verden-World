@@ -39,16 +39,36 @@ public final class ResidentConversationService {
     /** Notifica marcos após qualquer interação, preservando a ordem natural do diálogo. */
     static void announceMilestone(ServerPlayerEntity player, VerdenResidentEntity resident,
                                   PlayerProgressState.VillagerBond previous) {
-        PlayerProgressState.VillagerBond current = PlayerProgressState.get(player.getServerWorld())
-                .villagerBond(player.getUuid(), resident.getUuid());
+        PlayerProgressState state = PlayerProgressState.get(player.getServerWorld());
+        PlayerProgressState.VillagerBond current =
+                state.villagerBond(player.getUuid(), resident.getUuid());
         int previousAffinity = previous == null ? 0 : previous.affinity();
         int currentAffinity = current == null ? 0 : current.affinity();
         int crossedMilestone = RelationshipMilestonePolicy
                 .highestCrossedMilestone(previousAffinity, currentAffinity);
         if (crossedMilestone < 0) return;
+
         String milestone = relationshipMilestone(resident.getResidentProfile().id(), crossedMilestone);
         if (!milestone.isEmpty()) {
             player.sendMessage(Text.translatable(milestone), false);
+        }
+
+        // Um vínculo duradouro também fortalece a confiança na região do próprio
+        // residente. O prêmio só acontece quando o vínculo cruza um marco novo.
+        int reputationReward = RelationshipMilestonePolicy.reputationReward(crossedMilestone);
+        if (reputationReward > 0) {
+            Location local = VerdenWorldMod.terrain().nearestLocation(
+                    resident.getBlockX(), resident.getBlockZ());
+            if (local != null) {
+                int before = state.regionalReputation(player.getUuid(), local.region);
+                int after = state.earnRegionalReputation(
+                        player.getUuid(), local.region, reputationReward);
+                if (after > before) {
+                    player.sendMessage(Text.translatable(
+                            "message.verden_world.resident.relationship.reputation",
+                            local.region, after - before, after), false);
+                }
+            }
         }
     }
 
