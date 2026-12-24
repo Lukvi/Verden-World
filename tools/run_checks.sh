@@ -2576,3 +2576,16 @@ assert advancement["criteria"]["has_echo_shard"]["trigger"] == "minecraft:invent
 assert advancement["rewards"]["recipes"] == ["verden_world:attribute_respec_seal"]
 print("CharacterRespecRecipeChecks: receita rara, desbloqueio por Echo Shard e resultado customizados.")
 PY
+
+# Carisma também deve influenciar vínculos com residentes customizados, não só aldeões vanilla.
+echo "[checks] personagem: Carisma aplicado aos residentes de Verden"
+python3 - <<'PY'
+from pathlib import Path
+source = Path("src/main/java/io/github/lukvi/verdenworld/event/ResidentConversationService.java").read_text(encoding="utf-8")
+state = Path("src/main/java/io/github/lukvi/verdenworld/player/PlayerProgressState.java").read_text(encoding="utf-8")
+assert "CharacterAttributePolicy.charismaAffinityBonus(" in source
+assert "CharacterProgress.Attribute.CHARISMA" in source
+assert "resident.getResidentProfile().displayName(), day, 1 + charismaBonus" in source
+assert "Math.max(1, Math.min(4, affinityGain))" in state
+print("ResidentCharismaChecks: Carisma influencia primeiro encontro e interações diárias, respeitando o limite de afinidade.")
+PY
