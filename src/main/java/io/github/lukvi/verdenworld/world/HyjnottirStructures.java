@@ -105,6 +105,8 @@ public final class HyjnottirStructures {
                     "minecraft:stone_bricks", minX, minZ, maxX, maxZ);
         put(out, cx + w / 2 - 3, base + 7, cz - d / 2 + 3,
                 "minecraft:campfire", minX, minZ, maxX, maxZ);
+    
+        SettlementInteriorStructures.furnishHome(t,cx,cz,w,d,variant,minX,minZ,maxX,maxZ,out);
     }
 
     private static void market(VerdenTerrain t, int cx, int cz, int minX, int minZ,
@@ -167,6 +169,8 @@ public final class HyjnottirStructures {
         int chimneyX=cx+w/2-2, chimneyZ=cz-d/2+2;
         for(int yy=1;yy<=6;yy++) put(out,chimneyX,base+yy,chimneyZ,"minecraft:stone_bricks",minX,minZ,maxX,maxZ);
         put(out,chimneyX,base+7,chimneyZ,"minecraft:campfire",minX,minZ,maxX,maxZ);
+    
+        SettlementInteriorStructures.furnishWorkplace(t,cx,cz,14,12,role,minX,minZ,maxX,maxZ,out);
     }
 
     private static void outbuilding(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
