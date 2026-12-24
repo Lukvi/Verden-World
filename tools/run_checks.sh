@@ -1643,3 +1643,19 @@ assert source.count("resident.performRoutineActivity(activity);") >= 4, (
 )
 print("ResidentRoutineService: residentes nomeados e Lina continuam ativos sem cama.")
 PY
+
+# Residentes: a responsável pela taverna tem gesto próprio, sem alterar a passada.
+echo "[checks] residentes: saudação de Lina"
+python3 - <<'PY'
+from pathlib import Path
+
+model = Path("src/main/java/io/github/lukvi/verdenworld/client/VerdenResidentModel.java").read_text(encoding="utf-8")
+assert "ResidentProfile.VILLAES_TAVERN_HOST.id().equals(entity.getProfileId())" in model
+assert "&& walk < 0.15F" in model, "a saudação deve ceder à animação de caminhada"
+assert "float greeting = animationProgress * 0.055F;" in model
+assert "rightArm.roll = -0.28F" in model and "rightArm.yaw = MathHelper.sin(greeting * 0.7F)" in model
+assert "rightArm.yaw = 0.0F;" in model and "rightArm.roll = 0.0F;" in model, (
+    "os eixos devem ser redefinidos a cada quadro para não acumular pose"
+)
+print("VerdenResidentModel: saudação exclusiva de Lina validada.")
+PY
