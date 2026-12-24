@@ -25,6 +25,9 @@ public final class MarketAccessPolicy {
             long stallZ = (long) locationZ + stall.zOffset();
             long dx = (long) playerX - stallX;
             long dz = (long) playerZ - stallZ;
+            // Limita cada eixo antes de elevar ao quadrado: coordenadas extremas
+            // podem exceder sqrt(Long.MAX_VALUE) e causar overflow silencioso.
+            if (Math.abs(dx) > radius || Math.abs(dz) > radius) continue;
             if (dx * dx + dz * dz <= maxDistanceSquared) return true;
         }
         return false;
