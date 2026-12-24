@@ -78,36 +78,42 @@ public final class RoadNetworkStructures {
                 double nx = -tz / tangent, nz = tx / tangent;
                 int px = (int)Math.round(p.x), pz = (int)Math.round(p.z);
                 if (px < minX - 5 || px > maxX + 5 || pz < minZ - 5 || pz > maxZ + 5) continue;
-                for (int side = -route.width / 2; side <= route.width / 2; side++) {
+                Column centerColumn = t.sample(px, pz);
+                boolean bridge = centerColumn.river && centerColumn.hasWater();
+                // A travessia é mais estreita que a estrada: tabuleiro de cinco blocos,
+                // sem transformar o leito inteiro numa plataforma de pedra.
+                int halfWidth = bridge ? 2 : route.width / 2;
+                for (int side = -halfWidth; side <= halfWidth; side++) {
                     int x = (int)Math.round(px + nx * side), z = (int)Math.round(pz + nz * side);
                     if (x < minX || x > maxX || z < minZ || z > maxZ) continue;
                     Column c = t.sample(x, z);
-                    if (c.sea || c.lake) continue; // não atravessa mares ou lagos; rios recebem ponte baixa.
+                    if (c.sea || c.lake) continue;
+                    boolean overRiver = bridge && c.river && c.hasWater();
                     String material;
                     int y;
-                    if (c.river && c.hasWater()) {
-                        material = "minecraft:stone_bricks";
-                        y = c.water + 1;
+                    if (overRiver) {
+                        y = centerColumn.water + 1;
+                        int edge = Math.abs(side);
+                        material = edge == halfWidth ? "minecraft:stone_brick_slab[type=bottom]"
+                                : edge == halfWidth - 1 ? "minecraft:stone_bricks" : "minecraft:stone_brick_slab[type=top]";
                     } else {
                         y = c.surface;
                         int edge = Math.abs(side);
                         material = edge == route.width / 2 ? "minecraft:coarse_dirt"
                                 : (route.width >= 7 && edge <= 1 ? "minecraft:gravel" : "minecraft:dirt_path");
                     }
-                    if (y > VerdenTerrain.MIN_Y && y < VerdenTerrain.MAX_Y) {
-                        // Limpa vegetação baixa e troncos no corredor para a via não passar sob copas.
-                        for (int clear = 1; clear <= 5; clear++)
-                            if (y + clear < VerdenTerrain.MAX_Y) out.set(x, y + clear, z, "minecraft:air");
-                        out.set(x, y, z, material);
-                        if (c.river && c.hasWater()) {
-                            // Guarda-corpos acompanham as duas bordas da ponte.
-                            if (Math.abs(side) == route.width / 2)
-                                out.set(x, y + 1, z, "minecraft:stone_brick_wall");
-                            // Pilares espaçados apoiam o tabuleiro no leito, sem preencher o rio inteiro.
-                            if (side == 0 && i % 6 == 0)
-                                for (int support = y - 1; support > c.surface; support--)
-                                    out.set(x, support, z, "minecraft:stone_bricks");
-                        }
+                    if (y <= VerdenTerrain.MIN_Y || y >= VerdenTerrain.MAX_Y) continue;
+                    for (int clear = 1; clear <= 5; clear++)
+                        if (y + clear < VerdenTerrain.MAX_Y) out.set(x, y + clear, z, "minecraft:air");
+                    out.set(x, y, z, material);
+                    if (overRiver) {
+                        // Guarda-corpos baixos e interrompidos: preservam a vista do rio.
+                        if (Math.abs(side) == halfWidth && i % 4 == 0)
+                            out.set(x, y + 1, z, "minecraft:stone_brick_wall");
+                        // Apoios mais espaçados reduzem a aparência de grade/palafita repetitiva.
+                        if (side == 0 && i % 10 == 0)
+                            for (int support = y - 1; support > c.surface; support--)
+                                out.set(x, support, z, "minecraft:stone_bricks");
                     }
                 }
             }
