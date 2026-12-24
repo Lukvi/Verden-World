@@ -1708,6 +1708,8 @@ assert "fill(image, 16, 16, 40, 32, moss)" in texture, "UV completo do tronco"
 assert "fill(image, 40, 16, 56, 32, moss)" in texture, "UV completo do braço direito"
 model = Path("src/main/java/io/github/lukvi/verdenworld/client/VerdenResidentModel.java").read_text(encoding="utf-8")
 assert 'addChild("patrol_shield"' in model and 'addChild("patrol_spear"' in model
+assert "cuboid(-3.0F, -4.0F, -1.0F, 6.0F, 8.0F, 1.0F)" in model
+assert "uv(56, 48)" in model, "lança deve usar UV dentro da textura 64×64"
 assert "patrolShield.visible = patrol;" in model and "patrolSpear.visible = patrol;" in model
 
 for material in ("iron", "moss", "brass", "leather", "boot"):
