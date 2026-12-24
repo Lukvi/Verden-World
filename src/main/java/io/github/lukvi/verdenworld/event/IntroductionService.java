@@ -20,8 +20,14 @@ public final class IntroductionService {
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
                 if (!(player.getServerWorld().getChunkManager().getChunkGenerator() instanceof VerdenChunkGenerator)) continue;
-                if (IntroductionProgressState.get(player.getServerWorld()).get(player.getUuid()).stage() < 99) {
-                    int sceneStage = IntroductionProgressState.get(player.getServerWorld()).get(player.getUuid()).stage();
+                IntroductionProgressState state = IntroductionProgressState.get(player.getServerWorld());
+                int sceneStage = state.get(player.getUuid()).stage();
+                if (sceneStage < 99) {
+                    if (!ownsCurrentScene(state, player, sceneStage)
+                            && !prepareStage(player, state, sceneStage)) {
+                        abortBlockedIntroduction(player, state);
+                        continue;
+                    }
                     if (sceneStage == 0) IntroductionCitySceneBuilder.tick(player);
                     if (sceneStage <= 6) IntroductionCameraDirector.apply(player, sceneStage);
                     player.setVelocity(Vec3d.ZERO);
@@ -40,11 +46,9 @@ public final class IntroductionService {
                 player.setCustomNameVisible(true);
             }
             IntroductionProgressState.Progress progress = savedState.get(player.getUuid());
-            if (progress.stage() < 2) {
-                IntroductionCitySceneBuilder.prepare(player, progress.stage());
-            } else if (progress.stage() < 99) {
-                IntroductionCitySceneBuilder.clear(player);
-                IntroductionSceneBuilder.prepare(player, progress.stage());
+            if (progress.stage() < 99 && !prepareStage(player, savedState, progress.stage())) {
+                abortBlockedIntroduction(player, savedState);
+                return;
             }
             if (progress.stage() < 99) {
                 ServerPlayNetworking.send(player,
@@ -75,10 +79,48 @@ public final class IntroductionService {
         IntroductionSceneBuilder.finish(player);
         state.setReturnPoint(player.getUuid(), null);
         state.set(player.getUuid(), 0, -1);
-        IntroductionCitySceneBuilder.prepare(player, 0);
+        if (!prepareStage(player, state, 0)) {
+            abortBlockedIntroduction(player, state);
+            return false;
+        }
         player.setInvulnerable(true);
         ServerPlayNetworking.send(player, new VerdenIntroductionPayload(0, -1));
         return true;
+    }
+
+    private static boolean ownsCurrentScene(IntroductionProgressState state,
+                                            ServerPlayerEntity player, int stage) {
+        return stage < 2 ? state.ownsCityScene(player.getUuid())
+                : state.ownsHallScene(player.getUuid());
+    }
+
+    /** Constrói somente a cena que o jogador possui; cenas alheias nunca são sobrescritas. */
+    private static boolean prepareStage(ServerPlayerEntity player,
+                                        IntroductionProgressState state, int stage) {
+        if (stage < 2) {
+            IntroductionCitySceneBuilder.prepare(player, stage);
+            return state.ownsCityScene(player.getUuid());
+        }
+        IntroductionCitySceneBuilder.clear(player);
+        IntroductionSceneBuilder.prepare(player, stage);
+        return state.ownsHallScene(player.getUuid());
+    }
+
+    /**
+     * Se a região reservada estiver ocupada, encerra a introdução com segurança:
+     * não teleporta a câmera para um cenário inexistente nem prende o jogador.
+     */
+    private static void abortBlockedIntroduction(ServerPlayerEntity player,
+                                                  IntroductionProgressState state) {
+        IntroductionCameraDirector.clear(player);
+        IntroductionCitySceneBuilder.clear(player);
+        IntroductionSceneBuilder.finish(player);
+        state.set(player.getUuid(), 99, -1);
+        player.setInvulnerable(player.isCreative() || player.isSpectator());
+        ServerPlayNetworking.send(player, new VerdenIntroductionPayload(99, -1));
+        player.sendMessage(Text.literal(
+                "A introdução foi encerrada porque a área cinematográfica estava ocupada. Nenhuma construção foi alterada."),
+                false);
     }
 
     /** Responde inclusive a ações obsoletas para o cliente nunca ficar preso aguardando. */
@@ -142,11 +184,9 @@ public final class IntroductionService {
         }
 
         state.set(player.getUuid(), next, choice);
-        if (next < 2) {
-            IntroductionCitySceneBuilder.prepare(player, next);
-        } else if (next < 99) {
-            IntroductionCitySceneBuilder.clear(player);
-            IntroductionSceneBuilder.prepare(player, next);
+        if (next < 99 && !prepareStage(player, state, next)) {
+            abortBlockedIntroduction(player, state);
+            return;
         }
         if (next >= 99) {
             IntroductionCameraDirector.clear(player);
