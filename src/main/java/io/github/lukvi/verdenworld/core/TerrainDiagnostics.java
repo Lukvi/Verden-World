@@ -89,6 +89,22 @@ public final class TerrainDiagnostics {
         int regionalLinks = io.github.lukvi.verdenworld.world.RegionalRoadStructures.connectionCount(terrain);
         io.github.lukvi.verdenworld.world.RoadNetworkStructures.RouteStats primaryStats =
                 io.github.lukvi.verdenworld.world.RoadNetworkStructures.routeStats(terrain);
+        io.github.lukvi.verdenworld.world.RoadConnectivityStructures.Stats connectivity =
+                io.github.lukvi.verdenworld.world.RoadConnectivityStructures.inspect(terrain);
+        out.append("- Localidades na análise topológica: ").append(connectivity.settlements()).append(".\n");
+        out.append("- Ligações principais com endpoints válidos: ").append(connectivity.primaryLinks()).append(".\n");
+        out.append("- Ligações regionais terrestres aceitas: ").append(connectivity.regionalLinks()).append(".\n");
+        out.append("- Endpoints ausentes nas ligações principais: ").append(connectivity.missingEndpoints()).append(".\n");
+        out.append("- Componentes conectados no grafo planeado: ").append(connectivity.components()).append(".\n");
+        out.append("- Localidades isoladas no grafo planeado: ").append(connectivity.isolated()).append(".\n");
+        out.append("\n## Componentes da rede planeada\n\n");
+        for (var component : connectivity.componentMembers()) {
+            out.append("- ").append(component.size()).append(" localidades: ")
+                    .append(String.join(", ", component)).append(".\n");
+        }
+        if (!connectivity.isolatedIds().isEmpty())
+            out.append("\nIsoladas: ").append(String.join(", ", connectivity.isolatedIds())).append(".\n");
+        out.append("> Esta seção mede conectividade topológica entre localidades. Não comprova que cada rota principal seja transitável no terreno nem que a estrada tenha sido gerada no cliente.\n\n");
         out.append("- Rotas principais definidas: ").append(primaryRoutes).append(".\n");
         out.append("- Ligações regionais adicionais previstas: ").append(regionalLinks).append(".\n");
         out.append("- Total de traçados planejados: ").append(primaryRoutes + regionalLinks).append(".\n");

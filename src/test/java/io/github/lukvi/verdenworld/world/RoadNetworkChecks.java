@@ -18,6 +18,15 @@ public final class RoadNetworkChecks {
                 || routeStats.routes().stream().mapToLong(RoadNetworkStructures.RouteWaterStats::waterSamples).sum() != routeStats.waterSamples())
             throw new AssertionError("As métricas de travessia precisam ser completas e coerentes.");
 
+        RoadConnectivityStructures.Stats connectivity = RoadConnectivityStructures.inspect(terrainForStats);
+        if (connectivity.settlements() < 10 || connectivity.primaryLinks() + connectivity.missingEndpoints() != 15
+                || connectivity.components() < 1 || connectivity.components() > connectivity.settlements()
+                || connectivity.isolated() > connectivity.settlements()
+                || connectivity.componentMembers().stream().mapToInt(java.util.List::size).sum() != connectivity.settlements())
+            throw new AssertionError("o diagnóstico topológico precisa contabilizar todas as localidades e componentes.");
+        if (connectivity.regionalLinks() != RegionalRoadStructures.connectionCount(terrainForStats))
+            throw new AssertionError("o diagnóstico deve refletir apenas as ligações regionais efetivamente aceitas.");
+
         if (RoadNetworkStructures.routeCount() != 15)
             throw new AssertionError("A rede principal/regional deve manter as 15 ligações cartografadas.");
         if (!RoadNetworkStructures.isCuratedConnection("flerin", "intersecao_rios")

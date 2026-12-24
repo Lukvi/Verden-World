@@ -40,6 +40,14 @@ public final class RoadNetworkStructures {
         return false;
     }
 
+    public record Connection(String from, String to) { }
+    /** Ligações principais cartografadas, expostas para auditoria topológica. */
+    public static List<Connection> connections() {
+        List<Connection> result = new ArrayList<>();
+        for (Route route : ROUTES) result.add(new Connection(route.from, route.to));
+        return List.copyOf(result);
+    }
+
     public static int routeCount() { return ROUTES.length; }
     /** Mede endpoints, água e continuidade amostral das rotas curvas, sem alterar o traçado. */
     public record RouteWaterStats(String name, boolean sea, boolean lake, boolean river,
