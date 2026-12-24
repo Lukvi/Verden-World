@@ -9,11 +9,23 @@ public final class RelationshipMilestonePolicy {
 
     private RelationshipMilestonePolicy() { }
 
-    public static boolean shouldAnnounce(int previousAffinity, int currentAffinity) {
-        if (currentAffinity <= previousAffinity) return false;
+    /**
+     * Retorna o maior marco atravessado no ganho atual, ou -1 se nenhum foi cruzado.
+     * Se uma recompensa saltar vários limiares, anuncia apenas o estágio mais alto,
+     * evitando perder a progressão ou enviar uma sequência excessiva de mensagens.
+     */
+    public static int highestCrossedMilestone(int previousAffinity, int currentAffinity) {
+        if (currentAffinity <= previousAffinity) return -1;
+        int crossed = -1;
         for (int milestone : MILESTONES) {
-            if (currentAffinity == milestone) return true;
+            if (previousAffinity < milestone && currentAffinity >= milestone) {
+                crossed = milestone;
+            }
         }
-        return false;
+        return crossed;
+    }
+
+    public static boolean shouldAnnounce(int previousAffinity, int currentAffinity) {
+        return highestCrossedMilestone(previousAffinity, currentAffinity) >= 0;
     }
 }
