@@ -1359,3 +1359,16 @@ assert "discoverHomeAnchor" not in routine, "não pode existir redescoberta de c
 
 assert 'nbt.putInt("verden_home_x", savedHome.getX())' in entity, "endereço residencial deve persistir no NBT"
 PY
+
+# HUD de Aura: medidor segmentado e glifo pixelado próprios do mod.
+echo "[checks] HUD de Aura: identidade visual própria"
+python3 - <<'PY'
+from pathlib import Path
+client = Path("src/main/java/io/github/lukvi/verdenworld/client/VerdenWorldClient.java").read_text(encoding="utf-8")
+assert "drawAuraGlyph(drawContext, x + 8, y + 7)" in client
+assert "private static void drawAuraGlyph(" in client
+assert "int filledSegments = percentage * 12 / 100;" in client
+assert "segment < 12" in client
+assert "currentAura * 100 / maximumAura" in client
+assert "if (client.player == null || client.options.hudHidden) return;" in client
+PY
