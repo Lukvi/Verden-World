@@ -20,6 +20,8 @@ public final class RegionalMarket {
             new Good("minecraft:cooked_chicken", "Frango assado", 12, 3, 1),
             new Good("minecraft:leather", "Couro", 10, 4, 2),
             new Good("verden_world:wooden_crate", "Caixote", 7, 5, 2),
+            new Good("verden_world:tavern_stool", "Banqueta", 5, 6, 2),
+            new Good("verden_world:tavern_table", "Mesa de taverna", 3, 10, 2),
             new Good("minecraft:bone_meal", "Farinha de osso", 9, 3, 0),
             new Good("minecraft:oak_planks", "Tábuas", 22, 2, 2),
             new Good("minecraft:baked_potato", "Batata assada", 16, 2, 1),

@@ -26,8 +26,23 @@ public final class WorkshopProductionPolicyChecks {
         require(carpenter != null && carpenter.outputCount() == 4
                 && "minecraft:oak_planks".equals(carpenter.outputItemId()), "carpenter lumber recipe");
         var carpenterStages = WorkshopProductionPolicy.recipes("ivo", "minecraft:crafting_table");
-        require(carpenterStages.size() == 2, "carpenter has two sequential workshop stages");
-        var crateMaker = carpenterStages.get(1);
+        require(carpenterStages.size() == 4, "carpenter has lumber, furniture and crate stages");
+        var tableMaker = carpenterStages.get(1);
+        require(tableMaker.inputCount() == 8
+                && "minecraft:oak_planks".equals(tableMaker.inputItemId())
+                && tableMaker.inputs().size() == 2
+                && "minecraft:stick".equals(tableMaker.inputs().get(1).itemId())
+                && tableMaker.inputs().get(1).count() == 4
+                && "verden_world:tavern_table".equals(tableMaker.outputItemId()),
+                "carpenter makes custom tavern tables from planks and sticks");
+        var stoolMaker = carpenterStages.get(2);
+        require(stoolMaker.inputCount() == 4
+                && stoolMaker.inputs().size() == 2
+                && "minecraft:stick".equals(stoolMaker.inputs().get(1).itemId())
+                && stoolMaker.inputs().get(1).count() == 4
+                && "verden_world:tavern_stool".equals(stoolMaker.outputItemId()),
+                "carpenter makes custom stools from planks and sticks");
+        var crateMaker = carpenterStages.get(3);
         require(crateMaker.inputCount() == 8
                 && "minecraft:oak_planks".equals(crateMaker.inputItemId())
                 && "verden_world:wooden_crate".equals(crateMaker.outputItemId())
@@ -76,7 +91,7 @@ public final class WorkshopProductionPolicyChecks {
         require(WorkshopProductionPolicy.minimumCooldownTicks(null) == Long.MAX_VALUE,
                 "null profile has no production schedule");
         var recipes = WorkshopProductionPolicy.recipes();
-        require(recipes.size() == 8, "eight explicit profession recipes are supported");
+        require(recipes.size() == 10, "ten explicit profession recipes are supported");
         for (var recipe : recipes) {
             require(recipe.inputCount() > 0 && recipe.outputCount() > 0
                     && recipe.cooldownTicks() > 0, "recipe quantities and cooldown must be positive");

@@ -87,7 +87,11 @@ assert outputs <= market_ids, f"saídas de oficina sem cotação regional: {sort
 assert outputs <= trade_ids, f"saídas de oficina sem negociação: {sorted(outputs - trade_ids)}"
 assert outputs <= consigned_ids, f"saídas de oficina sem consignação: {sorted(outputs - consigned_ids)}"
 assert 'new Product("verden_world:travel_stew", VerdenWorldMod.TRAVEL_STEW)' in consignment, "ensopado preparado não pode ser consignado no mercado"
+assert 'new Product("verden_world:tavern_table", VerdenWorldMod.TAVERN_TABLE_ITEM)' in consignment
+assert 'new Product("verden_world:tavern_stool", VerdenWorldMod.TAVERN_STOOL_ITEM)' in consignment
 assert 'new Good("verden_world:travel_stew", VerdenWorldMod.TRAVEL_STEW)' in trade, "ensopado consignado precisa de cotação e negociação"
+assert 'new Good("verden_world:tavern_table", VerdenWorldMod.TAVERN_TABLE_ITEM)' in trade
+assert 'new Good("verden_world:tavern_stool", VerdenWorldMod.TAVERN_STOOL_ITEM)' in trade
 assert "Depósito: baú/barril «Consignação»" in panel, "painel deve explicar como consignar produtos no mercado"
 PY
 java -cp "$OUT" io.github.lukvi.verdenworld.core.WorkshopStoragePolicyChecks
@@ -456,6 +460,9 @@ assert "Math.min(item.getMaxCount(), inventoryLimit)" in workshop_source, "capac
 assert 'case "minecraft:carrot" -> Items.CARROT;' in workshop_source
 assert 'case "minecraft:bowl" -> Items.BOWL;' in workshop_source
 assert 'case "minecraft:cooked_beef" -> Items.COOKED_BEEF;' in workshop_source
+assert 'case "minecraft:stick" -> Items.STICK;' in workshop_source
+assert 'case "verden_world:tavern_table" -> VerdenWorldMod.TAVERN_TABLE_ITEM;' in workshop_source
+assert 'case "verden_world:tavern_stool" -> VerdenWorldMod.TAVERN_STOOL_ITEM;' in workshop_source
 assert 'case "verden_world:travel_stew" -> VerdenWorldMod.TRAVEL_STEW;' in workshop_source
 assert "recipe.inputs()" in workshop_source
 assert "WorkshopStoragePolicy.canProduce(availableInputs" in workshop_source

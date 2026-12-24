@@ -230,6 +230,9 @@ public final class ResidentWorkshopService {
             case "minecraft:bone_meal" -> Items.BONE_MEAL;
             case "minecraft:oak_log" -> Items.OAK_LOG;
             case "minecraft:oak_planks" -> Items.OAK_PLANKS;
+            case "minecraft:stick" -> Items.STICK;
+            case "verden_world:tavern_table" -> VerdenWorldMod.TAVERN_TABLE_ITEM;
+            case "verden_world:tavern_stool" -> VerdenWorldMod.TAVERN_STOOL_ITEM;
             case "verden_world:wooden_crate" -> VerdenWorldMod.WOODEN_CRATE_ITEM;
             case "verden_world:travel_stew" -> VerdenWorldMod.TRAVEL_STEW;
             default -> null;

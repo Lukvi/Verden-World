@@ -15,6 +15,8 @@ public final class RegionalEconomyPolicy {
             new Flow("minecraft:cooked_chicken", 2, 2),
             new Flow("minecraft:leather", 1, 1),
             new Flow("verden_world:wooden_crate", 2, 1),
+            new Flow("verden_world:tavern_stool", 2, 1),
+            new Flow("verden_world:tavern_table", 1, 1),
             new Flow("minecraft:bone_meal", 2, 1),
             new Flow("minecraft:oak_planks", 3, 1),
             new Flow("minecraft:baked_potato", 3, 2),
@@ -45,6 +47,7 @@ public final class RegionalEconomyPolicy {
         }
         if (trade) {
             if (itemId.equals("verden_world:wooden_crate")) delta += 4;
+            if (itemId.equals("verden_world:tavern_stool") || itemId.equals("verden_world:tavern_table")) delta += 2;
             if (itemId.equals("minecraft:oak_planks")) delta += 3;
             if (itemId.equals("minecraft:oak_log")) delta += 2;
         }

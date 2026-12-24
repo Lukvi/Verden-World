@@ -49,6 +49,12 @@ public final class WorkshopProductionPolicy {
             // Segunda etapa do ofício: tábuas trabalhadas viram caixotes que
             // podem seguir para o depósito de consignação do mercado regional.
             new Recipe("ivo", "minecraft:crafting_table", "minecraft:oak_planks", 8,
+                    "verden_world:tavern_table", 1, 2400,
+                    List.of(new Ingredient("minecraft:stick", 4))),
+            new Recipe("ivo", "minecraft:crafting_table", "minecraft:oak_planks", 4,
+                    "verden_world:tavern_stool", 1, 1600,
+                    List.of(new Ingredient("minecraft:stick", 4))),
+            new Recipe("ivo", "minecraft:crafting_table", "minecraft:oak_planks", 8,
                     "verden_world:wooden_crate", 1, 1800),
             // A hospedaria prepara o ensopado com a mesma combinação de ingredientes
             // das receitas culinárias do mod; produção de gameplay, não cânone literário.
