@@ -287,6 +287,7 @@ public final class VerdenTerrain {
         if (wet && !c.river) { c.topBlock = "minecraft:sand"; c.fillerBlock = "minecraft:sand"; c.fillerDepth = 3; }
         if (c.flat > 0.6 && (cls == DESERT)) { /* cidades do deserto mantêm areia compactada: sem mudança no v0.1 */ }
         softenMontainezzSnow(c, x, z);
+        h = applyJordCastleTerrace(h, c, x, z);
     }
 
     /**
@@ -306,6 +307,25 @@ public final class VerdenTerrain {
                 : surfacePatch < 80 ? "minecraft:gravel" : "minecraft:coarse_dirt";
         c.fillerBlock = "minecraft:stone";
         c.fillerDepth = 2;
+    }
+
+    /**
+     * O Castelo do Crepúsculo precisa de um platô próprio para manter pátios e
+     * salões nivelados, sem obrigar a capital inteira a ser plana.
+     */
+    private double applyJordCastleTerrace(double height, Column c, int pixelX, int pixelZ) {
+        Location jord = byId.get("jord");
+        if (jord == null) return height;
+        int worldX = (int) Math.round((pixelX - ox) * bpp);
+        int worldZ = (int) Math.round((pixelZ - oy) * bpp);
+        int castleX = jord.x + 45, castleZ = jord.z - 55;
+        double distance = Math.hypot(worldX - castleX, worldZ - castleZ);
+        double weight = distance <= 75 ? 1.0
+                : distance >= 120 ? 0.0 : 1.0 - smooth((distance - 75.0) / 45.0);
+        if (weight <= 0.0) return height;
+        double target = baseHeight(ox + castleX / bpp, oy + castleZ / bpp);
+        c.flat = Math.max(c.flat, weight);
+        return lerp(height, target, weight);
     }
 
     /** Bloco (id) em (x,y,z) dado a coluna amostrada. "minecraft:air" acima da superfície/água. */
