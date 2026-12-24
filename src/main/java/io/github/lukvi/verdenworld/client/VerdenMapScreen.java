@@ -147,7 +147,6 @@ public final class VerdenMapScreen extends Screen {
         drawRivers(context);
         drawMarkers(context, mouseX, mouseY);
         drawPlayerMarker(context);
-        if (guideVisible) drawAtlasGuide(context);
         context.fill(listX - 7, mapY - 5, width - 8, height - 12, 0xFF101713);
         context.fill(listX - 5, mapY - 3, width - 10, height - 14, 0xFF26352C);
         context.fill(listX - 5, mapY - 3, width - 10, mapY + 15, 0xFF354B3D);
@@ -197,6 +196,7 @@ public final class VerdenMapScreen extends Screen {
         context.drawTextWithShadow(textRenderer,
                 Text.literal(textRenderer.trimToWidth("Clique numa localidade · ↑/↓ selecionar · PgUp/PgDn navegar · Esc voltar",
                         width - 24)), 12, height - 14, 0xFFB9B5AA);
+        if (guideVisible) drawAtlasGuide(context);
         super.render(context, mouseX, mouseY, delta);
     }
 
