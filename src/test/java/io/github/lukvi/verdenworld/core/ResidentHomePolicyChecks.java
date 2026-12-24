@@ -27,6 +27,12 @@ public final class ResidentHomePolicyChecks {
                 "a different adjacent block does not reserve the bed");
         require(!ResidentHomePolicy.isSameBedReservation(10, 64, 10, 11, 64, 10, 10, 65, 10),
                 "a block above the bed does not reserve the bed");
+        require(ResidentHomePolicy.isSameBedReservation(10, 64, 10, 11, 64, 10, 10, 64, 10),
+                "a saved home anchor on the head reserves the whole bed");
+        require(ResidentHomePolicy.isSameBedReservation(10, 64, 10, 11, 64, 10, 11, 64, 10),
+                "legacy anchors on the foot cannot duplicate the same house bed");
+        require(!ResidentHomePolicy.isSameBedReservation(10, 64, 10, 11, 64, 10, 12, 64, 10),
+                "different beds remain independently assignable");
         require(ResidentHomePolicy.isWithinAssignmentBounds(0, 64, 0, 48, 80, -48),
                 "house assignment reaches existing homes across a settlement block");
         require(ResidentHomePolicy.isWithinAssignmentBounds(0, 64, 0, 0, 48, 0),
