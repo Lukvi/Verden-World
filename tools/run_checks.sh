@@ -344,6 +344,12 @@ assert "Math.floorMod(introductionCrowdSlot, 4) != 0" in resident_crowd, "a mult
 assert "0.30D + Math.floorMod(introductionCrowdSlot, 4) * 0.04D" in resident_crowd, "a velocidade de caminhada deve variar por figurante"
 assert "getBoundingBox().expand(8.0D)" in resident_crowd, "figurantes próximos precisam reconhecer grupos"
 assert "swingHand(Hand.MAIN_HAND)" in resident_crowd, "interações sociais precisam de gesto visível"
+assert "if (introductionCrowdOwner != null) return ActionResult.PASS;" in resident_crowd, "figurantes da abertura não devem abrir conversas de gameplay"
+assert "setInvulnerable(true)" in resident_crowd[resident_crowd.index("assignIntroductionCrowd"):resident_crowd.index("public String getProfileId")], "figurantes da abertura não podem ser mortos durante a cena"
+renderer = Path("src/main/java/io/github/lukvi/verdenworld/client/VerdenResidentRenderer.java").read_text(encoding="utf-8")
+assert "entity.getIntroductionCrowdOwner() != null" in renderer, "figurantes precisam de renderização visual própria"
+for skin in ("amalia.png", "tomas.png", "ivo.png", "market_vendor.png", "local.png"):
+    assert skin in renderer, f"variação visual ausente na multidão: {skin}"
 assert hall_prepare.index("isHallRegionEmpty(world, base)") < hall_prepare.index("buildHall(world, base)")
 
 # Fallback seguro: região ocupada encerra a introdução sem mover a câmera
