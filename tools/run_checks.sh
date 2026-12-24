@@ -1819,3 +1819,17 @@ assert "import io.github.lukvi.verdenworld.core.TravelerDeparturePolicy;" in roa
 assert "TravelerDeparturePolicy.DEFAULT_LIFETIME_TICKS" in road
 print("BuildPipelineChecks: erros de compilação identificados e falhas do Gradle propagadas.")
 PY
+# A folhagem da jardineira usa alpha e precisa da camada cutout no cliente.
+echo "[checks] jardineira: camada de renderização transparente"
+python3 - <<'PY'
+from pathlib import Path
+client = Path("src/main/java/io/github/lukvi/verdenworld/client/VerdenWorldClient.java").read_text(encoding="utf-8")
+block = Path("src/main/java/io/github/lukvi/verdenworld/block/VerdenPlanterBlock.java").read_text(encoding="utf-8")
+texture = Path("src/main/resources/assets/verden_world/textures/block/verden_planter_foliage.png").read_bytes()
+assert "BlockRenderLayerMap.INSTANCE.putBlock(VerdenWorldMod.VERDEN_PLANTER, RenderLayer.getCutout())" in client
+assert "net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap" in client
+assert "net.minecraft.client.render.RenderLayer" in client
+assert texture[:8] == b"\\x89PNG\\r\\n\\x1a\\n"
+assert "getCollisionShape" in block, "folhagem não deve criar colisão invisível"
+print("VerdenPlanterRenderChecks: alpha e camada cutout registrados no cliente.")
+PY

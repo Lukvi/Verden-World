@@ -375,3 +375,5 @@ Adicionado um novo elemento de mobiliário para praças, ruas e pátios: jardine
 ### Correções de compilação e integridade do CI
 
 Corrigidos três problemas de compilação identificados no log real do Gradle: o seletor de alvos ofensivos agora usa `HostileEntity` (tipo disponível na API Yarn do projeto); o Leviatã herda o comportamento de respiração aquática de `WaterCreatureEntity`, sem tentar sobrescrever o método final de `LivingEntity`; e o serviço de encontros importa explicitamente `TravelerDeparturePolicy`. O workflow agora ativa `set -o pipefail` antes de enviar a saída do Gradle para `tee`, impedindo que falhas do compilador sejam mascaradas.
+
+A transparência da folhagem também está registrada na camada `cutout` do cliente Fabric. Assim, os pixels transparentes não são tratados como uma superfície opaca; o teste estrutural confere o registro e preserva a colisão limitada ao vaso.
