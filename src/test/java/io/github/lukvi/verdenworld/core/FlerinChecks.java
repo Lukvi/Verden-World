@@ -53,6 +53,7 @@ public final class FlerinChecks {
         long houseBeds = whole.values().stream().filter(v -> v.matches("minecraft:(brown|yellow|blue|orange)_bed\\[part=foot,facing=north\\]")).count();
         long houseChests = whole.values().stream().filter(v -> v.startsWith("minecraft:chest[")).count();
         long chamberDoors = whole.values().stream().filter(v -> v.startsWith("minecraft:dark_oak_door[")).count();
+        long clearedInterior = whole.values().stream().filter("minecraft:air"::equals).count();
 
         check(beds >= 6, "as duas hospedarias possuem camas");
         check(linens >= 6, "as camas possuem roupa de cama");
@@ -68,6 +69,7 @@ public final class FlerinChecks {
         check(seaLanterns >= 3, "a praça e a igreja possuem iluminação embutida");
         check(houseBeds >= 20, "as casas dos distritos possuem camas utilizáveis");
         check(houseChests >= 20, "as casas dos distritos possuem baús para pertences");
+        check(clearedInterior >= 1_000, "os interiores das casas limpam vegetação e terreno acima do piso");
         check(chamberDoors == 4, "a Câmara de Arenito possui portas duplas de madeira reforçadas");
         int bakeryX = flerin.x + 100, bakeryZ = flerin.z - 98;
         Column bakeryGround = terrain.sample(bakeryX, bakeryZ);
