@@ -1506,7 +1506,12 @@ click_guard = source.find("if (classes.isEmpty()) return true;", handler)
 click_access = source.find("classes.get(", handler)
 assert handler >= 0 and click_guard > handler, "cliques precisam ser ignorados com segurança quando a lista está vazia"
 assert click_access < 0 or click_access > click_guard, "a guarda de clique deve preceder qualquer acesso indexado"
-print("GrimoireScreen: renderização e interação vazias protegidas.")
+key_handler = source.find("public boolean keyPressed(")
+escape_guard = source.find("keyCode == GLFW.GLFW_KEY_ESCAPE", key_handler)
+assert key_handler >= 0 and escape_guard > key_handler, "Escape deve continuar funcionando em estados vazios"
+for key in ("GLFW_KEY_LEFT", "GLFW_KEY_RIGHT", "GLFW_KEY_ENTER", "GLFW_KEY_1", "GLFW_KEY_4"):
+    assert key in source, f"atalho de teclado ausente: {key}"
+print("GrimoireScreen: estados vazios, Escape e navegação por teclado protegidos.")
 PY
 
 # Moradores ambientes podem viver em localidades sem casas prontas; a falta de cama
