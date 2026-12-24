@@ -1756,8 +1756,9 @@ source = Path("src/main/java/io/github/lukvi/verdenworld/entity/VerdenResidentEn
 social = source[source.index('if (activity == DailyRoutine.Activity.SOCIAL)'):source.index('if (activity == DailyRoutine.Activity.SHOPPING)')]
 assert "if (neighbor != null)" in social
 assert "getWorld().getPlayers().stream()" in social
-assert ".filter(player -> !player.isSpectator())" in social
-assert "squaredDistanceTo(nearbyPlayer) <= 49.0D" in social
+assert ".filter(player -> !player.isSpectator()" in social
+assert "squaredDistanceTo(player) <= 49.0D" in social
+assert "&& canSee(player)" in social
 assert "getLookControl().lookAt(nearbyPlayer, 25.0F, 25.0F)" in social
 print("Resident social focus: moradores, jogadores e espectadores tratados corretamente.")
 PY
