@@ -35,6 +35,7 @@
     "sitoneverything": "*",
     "architectury": "*",
     "farm_and_charm": "*",
+    "farmersdelight": "*",
     "comforts": "*",
     "ambientsounds": "*",
     "creativecore": "*",
@@ -45,7 +46,9 @@
     "immediatelyfast": "*",
     "entityculling": "*",
     "roadweaver": "*",
+    "countryroads": "*",
     "mvs": "*",
+    "structory": "*",
     "t_and_t": "*",
     "cristellib": ">=3.1.7"
   }
