@@ -2483,3 +2483,18 @@ assert "location.x + 8, location.z - 104" in parks
 assert "findWalkablePositionAtY(world" in service
 print("ResidentPublicBenchChecks: assentos, ocupação, saída e coordenadas dos parques OK.")
 PY
+
+# A aba Pessoa permite consultar todos os vínculos, sem limitar a lista aos dois primeiros.
+echo "[checks] painel: paginação dos vínculos comunitários"
+python3 - <<'PY'
+from pathlib import Path
+panel = Path("src/main/java/io/github/lukvi/verdenworld/client/VerdenPanelScreen.java").read_text(encoding="utf-8")
+assert "private int relationshipPage;" in panel
+assert "case PERSON -> renderPerson(context, mouseX, mouseY);" in panel
+assert "int pageCount = Math.max(1, (relationships.length + 1) / 2);" in panel
+assert "int firstRelationship = relationshipPage * 2;" in panel
+assert "relationships[firstRelationship + i]" in panel
+assert "relationshipPage++;" in panel and "relationshipPage--;" in panel
+assert "relationships.length > 2" in panel
+print("VerdenPanelRelationshipPaginationChecks: todos os vínculos podem ser percorridos em páginas.")
+PY
