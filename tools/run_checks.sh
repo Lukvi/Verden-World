@@ -2123,3 +2123,31 @@ for key in keys:
 assert "TavernServicePolicy.TRAVEL_STEW_PRICE" in source, "o preço deve continuar vindo da política central"
 print("TavernLocalizationChecks: três mensagens e preço dinâmico localizados nos dois idiomas.")
 PY
+
+
+
+# Diálogos contextuais de residentes devem ser traduzidos pelo idioma do jogador.
+echo "[checks] residentes: diálogos contextuais e marcos de afinidade localizados"
+python3 - <<'PY'
+import json
+from pathlib import Path
+source = Path("src/main/java/io/github/lukvi/verdenworld/event/ResidentConversationService.java").read_text(encoding="utf-8")
+keys = [
+    "identity", "injured", "travel_event", "local_rumor", "carried_rumor",
+    "weather.thunder", "weather.rain", "weather.night", "weather.day",
+]
+keys += [f"relationship.{profile}.{milestone}" for profile in ("amalia", "tomas", "ivo", "generic") for milestone in (5, 10, 25, 50, 100)]
+for locale in ("pt_br", "en_us"):
+    language = json.loads(Path(f"src/main/resources/assets/verden_world/lang/{locale}.json").read_text(encoding="utf-8"))
+    for suffix in keys:
+        key = "message.verden_world.resident." + suffix
+        assert language.get(key), f"tradução ausente: {locale}/{key}"
+assert 'Text.literal("Raça:' not in source
+assert "Levei um ferimento" not in source
+assert "movimentação nas estradas" not in source
+assert 'String rumor =' not in source
+assert "Text.translatable(milestone)" in source
+assert "Text.translatable(rumorKey" in source
+assert "localObservation(" in source and "Text.translatable(observation)" in source
+print("ResidentDialogueLocalizationChecks: 29 chaves em PT-BR/EN-US e falas contextuais localizadas.")
+PY
