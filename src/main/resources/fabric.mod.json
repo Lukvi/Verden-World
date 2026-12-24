@@ -33,7 +33,7 @@
   ],
   "suggests": {
     "sitoneverything": "*",
-    "architectury": "*",
+    "architectury": ">=13.0.12",
     "farm_and_charm": "*",
     "farmersdelight": "*",
     "comforts": "*",
@@ -66,7 +66,6 @@
     "kyaniteportals": "*",
     "glitchcore": "*",
     "terrablender": "*",
-    "cloth-config": ">=15.0.166",
-    "architectury": ">=13.0.12"
+    "cloth-config": ">=15.0.166"
   }
 }

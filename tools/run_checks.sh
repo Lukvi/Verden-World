@@ -2661,3 +2661,7 @@ java -cp "$OUT" io.github.lukvi.verdenworld.world.RegionalLandmarkChecks
 # A arquitetura deve remover árvores autorais sem apagar decoração ou estruturas já colocadas.
 echo "[checks] mundo: precedência entre árvores, arquitetura e paisagismo"
 python3 tools/check_worldgen_vegetation.py
+
+# Configurações do perfil externo precisam preservar a malha autoral e evitar redes concorrentes.
+echo "[checks] modpack: perfil coordenado de estradas externas"
+python3 tools/check_modpack_worldgen_profile.py
