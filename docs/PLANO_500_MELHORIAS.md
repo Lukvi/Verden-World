@@ -13,7 +13,7 @@ Este backlog contém **500 entregas distintas e rastreáveis**. Não significa q
 ## Estado
 
 - **500** entregas rastreadas.
-- **5** implementadas na primeira leva da multidão cinematográfica.
+- **6** implementadas: multidão 3D, deslocamento com velocidades variadas e gestos sociais.
 - **495** pendentes.
 
 ## 01 · Introdução cinematográfica
@@ -98,7 +98,7 @@ Este backlog contém **500 entregas distintas e rastreáveis**. Não significa q
 - [ ] **055.** Calçadas e travessias — Validar desempenho, acessibilidade e limpeza do cenário.
 
 ### Pedestres e grupos
-- [ ] **056.** Pedestres e grupos — Definir geometria, colisão e continuidade do espaço.
+- [x] **056.** Pedestres e grupos — Definir geometria, colisão e continuidade do espaço.
 - [ ] **057.** Pedestres e grupos — Adicionar variação visual e comportamento reconhecível.
 - [ ] **058.** Pedestres e grupos — Conectar o elemento a rotas, horários e atividades próximas.
 - [ ] **059.** Pedestres e grupos — Evitar bloqueios, duplicação e conflitos de ocupação.
