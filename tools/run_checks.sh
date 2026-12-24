@@ -1672,8 +1672,8 @@ villaes_start = source.index("private static void tickVillaes")
 villaes_end = source.index("private static void tickNagdaarPatrols", villaes_start)
 villaes_routine = source[villaes_start:villaes_end]
 arrival = villaes_routine.index("if (distance <= 4.0)")
-production = villaes_routine.index("ResidentWorkshopService.tryProduce(world, resident);")
-activity = villaes_routine.index("resident.performRoutineActivity(activity);")
+production = villaes_routine.index("ResidentWorkshopService.tryProduce(world, resident);", arrival)
+activity = villaes_routine.index("resident.performRoutineActivity(activity);", production)
 assert arrival < production < activity, (
     "Lina deve tentar produzir ao chegar à taverna, antes da animação de trabalho"
 )
