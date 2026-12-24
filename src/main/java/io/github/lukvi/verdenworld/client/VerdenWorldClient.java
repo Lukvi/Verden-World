@@ -76,6 +76,7 @@ public final class VerdenWorldClient implements ClientModInitializer {
             }
         });
         NagdaarPatrolTexture.register();
+        MarketVendorTexture.register();
         EntityRendererRegistry.register(VerdenWorldMod.RESIDENT, VerdenResidentRenderer::new);
         EntityRendererRegistry.register(VerdenWorldMod.LYCANTHROPE, VerdenLycanthropeRenderer::new);
         ClientPlayNetworking.registerGlobalReceiver(VerdenAuraPayload.ID, (payload, context) -> {
