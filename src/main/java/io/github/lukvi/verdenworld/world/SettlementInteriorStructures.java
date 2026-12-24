@@ -32,7 +32,7 @@ public final class SettlementInteriorStructures {
 
         // Sala: mesa, assentos e tapete formam um conjunto, deixando o corredor central livre.
         put(out, cx, floor + 1, cz, "another_furniture:oak_table", minX, minZ, maxX, maxZ);
-        put(out, cx - 1, floor + 1, cz, "minecraft: brown_carpet".replace(" ", ""), minX, minZ, maxX, maxZ);
+        put(out, cx - 1, floor + 1, cz, "minecraft:brown_carpet", minX, minZ, maxX, maxZ);
         put(out, cx + 1, floor + 1, cz, "minecraft: brown_carpet".replace(" ", ""), minX, minZ, maxX, maxZ);
         put(out, cx, floor + 1, cz - 1, "another_furniture:oak_chair", minX, minZ, maxX, maxZ);
         put(out, cx, floor + 1, cz + 1, "handcrafted:oak_bench", minX, minZ, maxX, maxZ);
@@ -110,7 +110,7 @@ public final class SettlementInteriorStructures {
                 put(out, east, floor + 1, cz, "minecraft:lava_cauldron", minX, minZ, maxX, maxZ);
             }
             case 1 -> {
-                put(out, cx + 1, floor + 1, south, "minecraft: loom".replace(" ", ""), minX, minZ, maxX, maxZ);
+                put(out, cx + 1, floor + 1, south, "minecraft:loom", minX, minZ, maxX, maxZ);
                 put(out, east, floor + 1, cz, "minecraft:white_wool", minX, minZ, maxX, maxZ);
             }
             case 2 -> {
@@ -119,7 +119,7 @@ public final class SettlementInteriorStructures {
             }
             case 3 -> {
                 put(out, cx + 1, floor + 1, south, "minecraft:barrel[facing=up,open=false]", minX, minZ, maxX, maxZ);
-                put(out, east, floor + 1, cz, "minecraft:map", minX, minZ, maxX, maxZ);
+                put(out, east, floor + 1, cz, "minecraft:barrel[facing=up,open=false]", minX, minZ, maxX, maxZ);
             }
             case 4 -> {
                 put(out, cx + 1, floor + 1, south, "minecraft:hay_block", minX, minZ, maxX, maxZ);
