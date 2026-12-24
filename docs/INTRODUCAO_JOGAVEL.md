@@ -6,8 +6,8 @@ A abertura isekai é uma adaptação narrativa do mod. A vida cotidiana moderna,
 
 ## Sequência jogável
 
-1. **Um dia comum:** o jogador observa uma rua urbana temporária, com fachadas, vitrines, iluminação, pedestres e detalhes cotidianos.
-2. **A aproximação:** dois veículos cúbicos percorrem faixas paralelas em sentidos opostos. A câmera começa em diagonal, faz um dolly curto e acompanha o carro principal enquanto o tráfego secundário cruza o fundo da cena.
+1. **Um dia comum:** o jogador observa uma rua urbana temporária, com fachadas, vitrines, iluminação, calçadas largas e uma rua movimentada por 16 figurantes distribuídos pelos dois lados, além de dois pedestres que caminham em sentidos opostos.
+2. **A aproximação:** dois veículos cúbicos percorrem faixas paralelas em sentidos opostos, enquanto grupos de pessoas ocupam as calçadas. A câmera começa em diagonal, faz um dolly curto e acompanha o carro principal enquanto o tráfego secundário cruza o fundo da cena.
 3. **O impacto e a transição:** o enquadramento muda para um plano mais baixo e próximo do veículo; um tremor breve e amortecido conduz a transição, sem violência gráfica.
 4. **Despertar:** o jogador acorda em um salão branco construído em 3D com mármore, colunas, arcos, claraboia, iluminação e partículas.
 5. **Encontro com Lys:** uma entidade 3D própria, renderizada por GeckoLib, recebe o jogador. Suas animações de boas-vindas, fala, explicação, empatia e despedida acompanham os estágios da conversa.
@@ -38,7 +38,7 @@ A abertura isekai é uma adaptação narrativa do mod. A vida cotidiana moderna,
 
 ## Estado atual e pendências honestas
 
-- **Implementado:** cenários 3D temporários em blocos, dois veículos móveis em faixas opostas, dois pedestres com passada animada nas calçadas, entidade 3D de Lys com respiração e gestos de fala aprimorados, modelo cúbico GeckoLib, textura própria, seis animações iniciais, câmera com acompanhamento do veículo, plano baixo no impacto, órbitas no salão, diálogo ramificado, texto progressivo, opção de pular, redução de flashes, legendas visuais opcionais para os quatro eventos sonoros e efeitos curtos por estágio. As legendas podem ser alternadas pelo botão da cena ou pela tecla C, independentemente do volume. O áudio pode ser ligado/desligado pelo botão da cena ou pela tecla M; o volume segue o controle principal de sons do Minecraft. Os efeitos atuais reutilizam eventos de som do jogo como camada provisória.
+- **Implementado:** cenários 3D temporários em blocos, dois veículos móveis em faixas opostas, 16 figurantes nas calçadas e dois pedestres com passada animada, entidade 3D de Lys com respiração e gestos de fala aprimorados, modelo cúbico GeckoLib, textura própria, seis animações iniciais, câmera com acompanhamento do veículo, plano baixo no impacto, órbitas no salão, diálogo ramificado, texto progressivo, opção de pular, redução de flashes, legendas visuais opcionais para os quatro eventos sonoros e efeitos curtos por estágio. As legendas podem ser alternadas pelo botão da cena ou pela tecla C, independentemente do volume. O áudio pode ser ligado/desligado pelo botão da cena ou pela tecla M; o volume segue o controle principal de sons do Minecraft. Os efeitos atuais reutilizam eventos de som do jogo como camada provisória.
 - **Pendente:** trilha e efeitos sonoros originais em assets próprios, voz (decisão ainda em aberto), sincronização labial, animação articulada do protagonista/pedestres/veículo, expressões faciais avançadas e inspeção multiplayer dentro de um cliente Minecraft real.
 - **Limite da câmera:** a trajetória atual usa amostragem determinística por estágio e a perspectiva do jogador; ainda não é um sistema geral de trilhas editáveis com múltiplos rigs de câmera.
 - **Limite dos cenários:** a rua e o salão são sets temporários montados com blocos Minecraft; não são regiões permanentes do mapa nem fatos geográficos de Verden.
