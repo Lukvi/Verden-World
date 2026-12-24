@@ -228,7 +228,7 @@ public final class RegionalLandmarkStructures {
         path(t,s.x,s.z,s.x-11,s.z-7,minX,minZ,maxX,maxZ,out);
         path(t,s.x,s.z,s.x+11,s.z-7,minX,minZ,maxX,maxZ,out);
         path(t,s.x,s.z,s.x,s.z+11,minX,minZ,maxX,maxZ,out);
-        for(int x=-18;x<=18;x+=6) put(out,s.x+x,t.sample(s.x+x,s.z+19).surface+1,s.z+19,"minecraft:oak_fence",minX,minZ,maxX,maxZ,out);
+        for(int x=-18;x<=18;x+=6) put(out,s.x+x,t.sample(s.x+x,s.z+19).surface+1,s.z+19,"minecraft:oak_fence",minX,minZ,maxX,maxZ);
     }
 
     private static void military(VerdenTerrain t, Location l, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
@@ -259,7 +259,9 @@ public final class RegionalLandmarkStructures {
             for(int h=0;h<=15;h++){
                 if(h==0){put(out,x,base+h,z,"minecraft:stone_bricks",minX,minZ,maxX,maxZ);continue;}
                 if(Math.abs(dx)==3||Math.abs(dz)==3){
+                    boolean doorway=dx==0&&dz==3&&h<=2;
                     boolean window=(h==5||h==10)&&((dx==0&&Math.abs(dz)==3)||(dz==0&&Math.abs(dx)==3));
+                    if(doorway) continue;
                     if(window)put(out,x,base+h,z,"minecraft:glass_pane",minX,minZ,maxX,maxZ);
                     else put(out,x,base+h,z,"minecraft:stone_bricks",minX,minZ,maxX,maxZ);
                 }else if(h==15)put(out,x,base+h,z,"minecraft:dark_oak_planks",minX,minZ,maxX,maxZ);
@@ -436,7 +438,7 @@ public final class RegionalLandmarkStructures {
             if(Math.abs(dx)==3||Math.abs(dz)==3)put(out,s.x+10+dx,y+1,s.z+dz,"minecraft:oak_fence",minX,minZ,maxX,maxZ);
             if(Math.abs(dx)+Math.abs(dz)<=4)put(out,s.x+10+dx,y+3,s.z+dz,"minecraft:orange_wool",minX,minZ,maxX,maxZ);
         }
-        put(out,s.x+10,y+1,s.z,"minecraft:campfire",minX,minZ,maxX,maxZ);
+        put(out,s.x+10,y,s.z,"minecraft:campfire",minX,minZ,maxX,maxZ);
         put(out,s.x-8,surface(t,s.x-8,s.z)+1,s.z,"minecraft:barrel",minX,minZ,maxX,maxZ);
         put(out,s.x-12,surface(t,s.x-12,s.z)+1,s.z+4,"minecraft:cactus",minX,minZ,maxX,maxZ);
     }
@@ -497,7 +499,7 @@ public final class RegionalLandmarkStructures {
         for(int dx=-4;dx<=4;dx++)for(int dz=-4;dz<=4;dz++)
             if(Math.abs(dx)==4||Math.abs(dz)==4)put(out,s.x+dx,base,s.z+dz,"minecraft:stone_bricks",minX,minZ,maxX,maxZ);
         for(int dx=-4;dx<=4;dx++)put(out,s.x+dx,base+1,s.z-4,"minecraft:stone_brick_wall",minX,minZ,maxX,maxZ);
-        put(out,s.x,base+2,s.z,"minecraft:campfire",minX,minZ,maxX,maxZ);
+        put(out,s.x,base+1,s.z,"minecraft:campfire",minX,minZ,maxX,maxZ);
         for(int i=0;i<3;i++){
             int x=s.x+(i-1)*9,z=s.z+12+i*4;
             for(int y=1;y<=3+i;y++)put(out,x,surface(t,x,z)+y,z,"minecraft:cobblestone",minX,minZ,maxX,maxZ);
