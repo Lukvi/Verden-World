@@ -53,6 +53,14 @@ final class MarketVendorTexture {
         fill(image, 50, 49, 62, 51, canvasLight);
         fill(image, 50, 56, 62, 58, umber);
 
+        // UV reservado para o avental 3D: não reutiliza pixels de pernas ou tronco.
+        fill(image, 0, 32, 14, 52, canvas);
+        fill(image, 1, 33, 13, 34, umber);
+        fill(image, 2, 35, 12, 49, canvasLight);
+        fill(image, 2, 50, 12, 51, umber);
+        fill(image, 5, 39, 9, 40, brass);
+        fill(image, 5, 45, 9, 46, leather);
+
         // Camisa de linho, colete e avental frontal com bolso.
         fill(image, 16, 16, 40, 32, cream);
         fill(image, 17, 17, 39, 31, canvas);
