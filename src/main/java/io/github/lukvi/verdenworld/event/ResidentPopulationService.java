@@ -55,7 +55,8 @@ public final class ResidentPopulationService {
             if (player.isSpectator()) continue;
             Location nearby = nearestSettlement(terrain, player);
             if (nearby == null || !populatedThisTick.add(nearby.id)) continue;
-            populateOne(world, nearby);
+            int batch = nearby.isCapital() ? 3 : "cidade-montanha".equals(nearby.kind) ? 2 : 1;
+            for (int i = 0; i < batch; i++) populateOne(world, nearby);
         }
     }
 
