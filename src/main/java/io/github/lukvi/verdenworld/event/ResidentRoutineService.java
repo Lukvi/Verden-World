@@ -173,22 +173,21 @@ public final class ResidentRoutineService {
                 int x = flerin.x + offset[0];
                 int z = flerin.z + offset[1];
 
-                // Procura um bloco realmente caminhável perto do destino desejado.
-                // Não carrega chunks à força e não envia moradores para água, paredes,
-                // tetos baixos ou bordas sem piso.
-                BlockPos safeTarget = findWalkablePosition(world, x, z, 4);
-
-                // Uma cama real tem prioridade sobre o ponto genérico da agenda.
-                // Não descarte a busca da cama só porque o pátio residencial
-                // sugerido não tem um bloco caminhável naquele instante.
+                BlockPos safeTarget;
                 if (activity == DailyRoutine.Activity.HOME || activity == DailyRoutine.Activity.REST) {
                     // HOME significa a casa atribuída ao próprio morador, nunca
                     // um ponto genérico da vila nem a cama aleatória de terceiros.
+                    // Evita procurar um waypoint genérico que seria descartado logo depois.
                     BlockPos bedApproach = findNearestBedApproach(world, resident);
                     if (bedApproach == null) continue;
                     safeTarget = bedApproach;
+                } else {
+                    // Para trabalho e convívio, procura um bloco realmente caminhável
+                    // perto do destino. A busca não carrega chunks à força e evita
+                    // água, paredes, tetos baixos ou bordas sem piso.
+                    safeTarget = findWalkablePosition(world, x, z, 4);
+                    if (safeTarget == null) continue;
                 }
-                if (safeTarget == null) continue;
 
                 if (activity == DailyRoutine.Activity.WORK) {
                     BlockPos workstationApproach = findNearestWorkstationApproach(world, resident,
