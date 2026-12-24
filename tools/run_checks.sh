@@ -83,6 +83,7 @@ assert outputs <= trade_ids, f"saídas de oficina sem negociação: {sorted(outp
 assert outputs <= consigned_ids, f"saídas de oficina sem consignação: {sorted(outputs - consigned_ids)}"
 assert 'new Product("verden_world:travel_stew", VerdenWorldMod.TRAVEL_STEW)' in consignment, "ensopado preparado não pode ser consignado no mercado"
 assert 'new Good("verden_world:travel_stew", VerdenWorldMod.TRAVEL_STEW)' in trade, "ensopado consignado precisa de cotação e negociação"
+assert "Depósito: baú/barril «Consignação»" in panel, "painel deve explicar como consignar produtos no mercado"
 PY
 java -cp "$OUT" io.github.lukvi.verdenworld.core.WorkshopStoragePolicyChecks
 java -cp "$OUT" io.github.lukvi.verdenworld.core.WorkshopCooldownPolicyChecks
