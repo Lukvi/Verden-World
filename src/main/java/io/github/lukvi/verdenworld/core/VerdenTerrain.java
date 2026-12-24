@@ -169,9 +169,16 @@ public final class VerdenTerrain {
         amplitude += Math.max(0.0, rough - 24.0) * 0.075;
         double middleHills = nz.fbm(x / 1850.0 + 29.0, z / 1850.0 - 13.0, 3);
         double localHills = nz.fbm(x / 620.0 - 5.0, z / 620.0 + 31.0, 2);
+        boolean forested = cls == FOREST_BROTTUS || cls == FOREST_MORKE || cls == FOREST_GRON
+                || cls == FOREST_KARTOFFEL || cls == FOREST_VERLAAF || cls == TAIGA || cls == SNOW_TAIGA;
+        // Florestas ganham lombas, pequenas ravinas e clareiras onduladas em escalas distintas.
+        // A deformação é contínua e determinística; não altera rios nem os lagos cartografados.
+        double forestRidges = forested ? (nz.ridged(x / 430.0 + 71.0, z / 430.0 - 37.0, 3) - 0.42) * 9.0 : 0.0;
+        double forestHollows = forested ? nz.fbm(x / 155.0 + 9.0, z / 155.0 - 18.0, 2) * 3.5 : 0.0;
         double lowlandRelief = continental * (amplitude * 0.95) + rolling * (amplitude * 1.2)
-                + middleHills * (cls == SWAMP || cls == MANGROVE ? 1.2 : 5.5)
-                + localHills * (cls == SWAMP || cls == MANGROVE ? 0.7 : 2.0)
+                + middleHills * (cls == SWAMP || cls == MANGROVE ? 1.2 : forested ? 8.0 : 5.5)
+                + localHills * (cls == SWAMP || cls == MANGROVE ? 0.7 : forested ? 3.5 : 2.0)
+                + forestRidges + forestHollows
                 + (ridgeField - 0.5) * Math.min(18.0, rough * 0.075);
         // A máscara categórica do bioma é suavizada por interpolação dos quatro
         // pixels vizinhos. Assim, cadeias montanhosas ganham base e perdem altura
