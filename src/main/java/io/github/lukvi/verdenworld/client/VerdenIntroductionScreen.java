@@ -168,8 +168,8 @@ public final class VerdenIntroductionScreen extends Screen {
         g.fill(panelRight - 2, panelTop + 3, panelRight, height - 10, 0x665C725F);
         g.fill(panelLeft + 12, panelTop + 29, panelRight - 12, panelTop + 30, 0x665E705F);
         // Pequeno selo geométrico da cena, sem depender de texturas externas.
-        g.fill(30, panelTop + 12, 36, panelTop + 18, 0xFFB8955D);
-        g.fill(32, panelTop + 14, 34, panelTop + 16, 0xFFFFE7B7);
+        g.fill(panelLeft + 8, panelTop + 12, panelLeft + 14, panelTop + 18, 0xFFB8955D);
+        g.fill(panelLeft + 10, panelTop + 14, panelLeft + 12, panelTop + 16, 0xFFFFE7B7);
         String heading = switch (stage) {
             case 0 -> tr("introduction.verden.heading.0");
             case 1 -> tr("introduction.verden.heading.1");
@@ -219,7 +219,7 @@ public final class VerdenIntroductionScreen extends Screen {
                 ? tr("introduction.verden.hint.choices")
                 : tr("introduction.verden.hint.advance");
         g.drawCenteredTextWithShadow(textRenderer, Text.literal(keyboardHint),
-                width / 2, height - 20, 0xFFD5CCB8);
+                width / 2, height - 13, 0xFFD5CCB8);
         if (waitingTimedOut) {
             g.drawCenteredTextWithShadow(textRenderer,
                     Text.translatable("introduction.verden.timeout"),
@@ -255,7 +255,7 @@ public final class VerdenIntroductionScreen extends Screen {
 
     private void drawChoice(DrawContext g, int index, String label, int panelTop, int mouseX, int mouseY) {
         int col = index % 2, row = index / 2;
-        int x = 36 + col * ((width - 92) / 2);
+        int panelLeft = Math.max(18, width / 14);\n        int panelWidth = width - panelLeft * 2;\n        int x = panelLeft + 12 + col * (panelWidth / 2);
         int y = panelTop + 84 + row * 21;
         drawButton(g, x, y, (width - 112) / 2, 21, label, mouseX, mouseY);
     }
@@ -313,12 +313,12 @@ public final class VerdenIntroductionScreen extends Screen {
             requestAction(-1, -1);
             return true;
         }
-        int panelTop = height - PANEL_HEIGHT - 10;
+        int panelTop = height - Math.min(PANEL_HEIGHT, Math.max(112, height / 3)) - 8;
         if (stage == 2 || stage == 4) {
             for (int i = 0; i < 4; i++) {
-                int x = 36 + (i % 2) * ((width - 92) / 2);
+                int panelLeft = Math.max(18, width / 14);\n                int panelWidth = width - panelLeft * 2;\n                int x = panelLeft + 12 + (i % 2) * (panelWidth / 2);
                 int y = panelTop + 84 + (i / 2) * 21;
-                if (mouseX >= x && mouseX <= x + (width - 112) / 2 && mouseY >= y && mouseY <= y + 19) {
+                if (mouseX >= x && mouseX <= x + (panelWidth - 36) / 2 && mouseY >= y && mouseY <= y + 19) {
                     requestAction(stage, i);
                     return true;
                 }
