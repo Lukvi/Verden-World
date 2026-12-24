@@ -1080,6 +1080,17 @@ assert "effectiveHealing(missingHealth, healing, affinity)" in service
 assert "cura não pode ultrapassar a vida perdida" in test
 PY
 
+echo "[checks] oficina de Tomás prepara batatas para refeições"
+python3 - <<\\PY
+from pathlib import Path
+policy = Path("src/main/java/io/github/lukvi/verdenworld/core/WorkshopProductionPolicy.java").read_text(encoding="utf-8")
+tests = Path("src/test/java/io/github/lukvi/verdenworld/core/WorkshopProductionPolicyChecks.java").read_text(encoding="utf-8")
+aid = Path("src/main/java/io/github/lukvi/verdenworld/event/ResidentAidService.java").read_text(encoding="utf-8")
+assert '"minecraft:potato"' in policy and '"minecraft:baked_potato"' in policy
+assert '"minecraft:smoker"' in policy and '"minecraft:baked_potato"' in tests
+assert "Items.BAKED_POTATO" in aid, "alimento produzido não integra a ajuda aos moradores"
+PY
+
 echo "[checks] diálogo de ajuda acompanha os alimentos aceitos"
 python3 - <<\PY
 from pathlib import Path
