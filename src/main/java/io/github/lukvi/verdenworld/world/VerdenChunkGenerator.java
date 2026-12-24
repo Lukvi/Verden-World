@@ -203,6 +203,8 @@ public class VerdenChunkGenerator extends ChunkGenerator {
         VillaesStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
             placeStructureBlock(t, chunk, pos, x, y, z, id, false);
         });
+        // Remove plantas cujo solo foi substituído por ruas/edifícios e repara suportes ausentes.
+        sanitizeGroundVegetation(t, chunk, cp, pos);
         // Quadros funcionais são colocados depois da arquitetura para não serem sobrescritos por casas/canais.
         NoticeBoardStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
             placeStructureBlock(t, chunk, pos, x, y, z, id, false);
@@ -230,6 +232,35 @@ public class VerdenChunkGenerator extends ChunkGenerator {
         if (markers) placeMarkers(t, chunk, cp, new Column(), pos);
         Heightmap.populateHeightmaps(chunk, java.util.EnumSet.of(Heightmap.Type.OCEAN_FLOOR_WG, Heightmap.Type.WORLD_SURFACE_WG));
         return CompletableFuture.completedFuture(chunk);
+    }
+
+
+    /** A última etapa remove vegetação flutuante e restaura o bloco-base apenas quando o suporte sumiu. */
+    private void sanitizeGroundVegetation(VerdenTerrain terrain, Chunk chunk, ChunkPos cp, BlockPos.Mutable pos) {
+        Column column = new Column();
+        for (int lx = 0; lx < 16; lx++) for (int lz = 0; lz < 16; lz++) {
+            int x = cp.getStartX() + lx, z = cp.getStartZ() + lz;
+            terrain.sample(x, z, column);
+            int groundY = column.surface;
+            pos.set(x, groundY + 1, z);
+            BlockState plant = chunk.getBlockState(pos);
+            String plantId = Registries.BLOCK.getId(plant.getBlock()).toString();
+            if (!io.github.lukvi.verdenworld.core.GroundCover.isGroundVegetation(plantId)) continue;
+
+            pos.set(x, groundY, z);
+            BlockState support = chunk.getBlockState(pos);
+            String supportId = Registries.BLOCK.getId(support.getBlock()).toString();
+            if (support.isAir()) {
+                String baseId = terrain.blockAt(column, x, groundY, z);
+                baseId = io.github.lukvi.verdenworld.core.ForestFloor.surfaceBlock(column, x, z, baseId);
+                chunk.setBlockState(pos, state(baseId), false);
+                continue;
+            }
+            if (!io.github.lukvi.verdenworld.core.GroundCover.isNaturalGroundSupport(supportId)) {
+                pos.set(x, groundY + 1, z);
+                chunk.setBlockState(pos, Blocks.AIR.getDefaultState(), false);
+            }
+        }
     }
 
     /** Pavimentação substitui o bloco superior do terreno para que ruas e calçadas fiquem niveladas. */
