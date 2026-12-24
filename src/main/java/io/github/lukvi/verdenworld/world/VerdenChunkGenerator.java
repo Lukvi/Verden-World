@@ -224,6 +224,9 @@ public class VerdenChunkGenerator extends ChunkGenerator {
         // Caminhos regionais ligam povoados próximos dentro de cada região; pontes curtas cruzam rios.
         RegionalRoadStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(),
                 (x, y, z, id) -> placeStructureBlock(t, chunk, pos, x, y, z, id, true));
+        // Marcos regionais preenchem florestas, pântanos, ilhas, cavernas, montanhas e povoados menores.
+        RegionalLandmarkStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(),
+                (x, y, z, id) -> placeStructureBlock(t, chunk, pos, x, y, z, id, false));
         if (markers) placeMarkers(t, chunk, cp, new Column(), pos);
         Heightmap.populateHeightmaps(chunk, java.util.EnumSet.of(Heightmap.Type.OCEAN_FLOOR_WG, Heightmap.Type.WORLD_SURFACE_WG));
         return CompletableFuture.completedFuture(chunk);
