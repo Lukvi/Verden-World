@@ -1,5 +1,6 @@
 package io.github.lukvi.verdenworld.entity;
 
+import io.github.lukvi.verdenworld.core.LeviathanSurgePolicy;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.ai.goal.LookAtEntityGoal;
@@ -37,9 +38,9 @@ public final class VerdenLeviathanEntity extends WaterCreatureEntity {
     public void tick() {
         super.tick();
         if (waveSurgeCooldown > 0) waveSurgeCooldown--;
-        if (getWorld().isClient || !isAlive() || !isTouchingWater()
-                || waveSurgeCooldown > 0 || !(getTarget() instanceof PlayerEntity player)
-                || squaredDistanceTo(player) > 64.0) return;
+        if (getWorld().isClient || !isAlive() || !(getTarget() instanceof PlayerEntity player)
+                || !LeviathanSurgePolicy.canSurge(isTouchingWater(), true,
+                        squaredDistanceTo(player), waveSurgeCooldown)) return;
 
         // Adaptação de gameplay da descrição literária de ondas fortes:
         // uma descarga de água afasta quem se aproxima, sem criar dano arbitrário.
@@ -51,12 +52,12 @@ public final class VerdenLeviathanEntity extends WaterCreatureEntity {
             dz = 0.0;
             length = 1.0;
         }
-        player.takeKnockback(1.15F, -dx / length, -dz / length);
+        player.takeKnockback(LeviathanSurgePolicy.KNOCKBACK_STRENGTH, -dx / length, -dz / length);
         if (getWorld() instanceof ServerWorld serverWorld) {
             serverWorld.spawnParticles(ParticleTypes.SPLASH, getX(), getY() + 0.5, getZ(),
                     42, 2.8, 0.45, 2.8, 0.12);
         }
-        waveSurgeCooldown = 160;
+        waveSurgeCooldown = LeviathanSurgePolicy.COOLDOWN_TICKS;
     }
 
 }
