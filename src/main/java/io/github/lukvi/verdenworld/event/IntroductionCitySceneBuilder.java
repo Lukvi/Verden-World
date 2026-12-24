@@ -308,6 +308,7 @@ final class IntroductionCitySceneBuilder {
                 || block == Blocks.TERRACOTTA || block == Blocks.BLUE_CONCRETE
                 || block == Blocks.BLACK_CONCRETE || block == Blocks.RED_CONCRETE
                 || block == Blocks.RED_STAINED_GLASS || block == Blocks.YELLOW_CONCRETE
-                || block == Blocks.REDSTONE_BLOCK || block == Blocks.LIME_CONCRETE;
+                || block == Blocks.REDSTONE_BLOCK || block == Blocks.LIME_CONCRETE
+                || block == Blocks.CYAN_CONCRETE;
     }
 }
