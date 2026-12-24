@@ -87,7 +87,7 @@ public final class SettlementRoadStructures {
                 out.set(x, y, z, post);
                 out.set(x, y + 1, z, post);
                 out.set(x, y + 2, z, post);
-                out.set(x, y + 3, z, "minecraft:lantern");
+                out.set(x, y + 3, z, "verden_world:street_lamp");
             }
         }
     }
