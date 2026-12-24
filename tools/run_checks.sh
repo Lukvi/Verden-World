@@ -988,3 +988,27 @@ calendar = tick.index("VerdenCalendar.atWorldTicks(persistentTime).dayOfWorld()"
 assert clock < interval < calendar, "fauna deve agendar e consultar eventos pelo mesmo relógio persistente"
 assert "VerdenCalendar.atWorldTicks(world.getTime())" not in tick, "calendário da fauna não pode usar relógio local da dimensão"
 PY
+
+# Postes das ruas usam modelo, colisão e registro próprios do mod.
+echo "[checks] arquitetura: postes próprios de iluminação"
+python3 - <<\PY
+from pathlib import Path
+root = Path("src/main")
+mod = (root / "java/io/github/lukvi/verdenworld/VerdenWorldMod.java").read_text(encoding="utf-8")
+lamp = (root / "java/io/github/lukvi/verdenworld/block/VerdenStreetLampBlock.java").read_text(encoding="utf-8")
+roads = (root / "java/io/github/lukvi/verdenworld/world/SettlementRoadStructures.java").read_text(encoding="utf-8")
+model_path = Path("src/main/resources/assets/verden_world/models/block/street_lamp.json")
+item_path = Path("src/main/resources/assets/verden_world/models/item/street_lamp.json")
+state_path = Path("src/main/resources/assets/verden_world/blockstates/street_lamp.json")
+assert "Registry.register(Registries.BLOCK, id(\"street_lamp\"), STREET_LAMP);" in mod
+assert "Registry.register(Registries.ITEM, id(\"street_lamp\"), STREET_LAMP_ITEM);" in mod
+assert "entries.add(STREET_LAMP_ITEM);" in mod
+assert "getOutlineShape" in lamp and "getCollisionShape" in lamp
+assert "VoxelShapes.union" in lamp, "poste precisa de colisão proporcional à silhueta"
+assert 'out.set(x, y + 3, z, "verden_world:street_lamp");' in roads
+for path in (model_path, item_path, state_path):
+    assert path.is_file(), f"asset ausente: {path}"
+model = model_path.read_text(encoding="utf-8")
+assert '"elements"' in model and '"verden_world:block/fairy_lamp"' in model
+assert "minecraft:block/lantern" not in model, "poste próprio não pode herdar o modelo vanilla"
+PY
