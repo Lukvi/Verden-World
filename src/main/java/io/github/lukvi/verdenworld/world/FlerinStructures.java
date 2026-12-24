@@ -945,8 +945,29 @@ public final class FlerinStructures {
                         put(out, x, base + wallHeight + 5, z, "minecraft:cut_sandstone", minX, minZ, maxX, maxZ);
                 }
         }
-        // Mobiliário básico transforma as casas em espaços habitáveis, não apenas fachadas.
-        // A posição compacta preserva um corredor livre entre a porta e o interior.
+        // Interior contínuo: remove vegetação e terreno que ultrapassem a cota do piso.
+        // A fundação é assentada na cota do centro da casa para evitar pisos "furados".
+        for (int x = Math.max(minX, x0 + 1); x <= Math.min(maxX, x1 - 1); x++) {
+            for (int z = Math.max(minZ, z0 + 1); z <= Math.min(maxZ, z1 - 1); z++) {
+                Column interior = t.sample(x, z);
+                if (interior.sea || interior.hasWater()) continue;
+                for (int y = base + 1; y <= base + wallHeight - 1; y++)
+                    put(out, x, y, z, "minecraft:air", minX, minZ, maxX, maxZ);
+            }
+        }
+
+        // Divisória baixa cria dois cômodos reconhecíveis: dormitório ao fundo
+        // e sala/cozinha na frente. A abertura central preserva circulação.
+        for (int x = Math.max(minX, x0 + 1); x <= Math.min(maxX, x1 - 1); x++) {
+            if (Math.abs(x - cx) <= 1) continue;
+            for (int dy = 1; dy <= 3; dy++)
+                put(out, x, base + dy, cz, adobe, minX, minZ, maxX, maxZ);
+        }
+        put(out, cx - 2, base + 3, cz, "minecraft:lantern", minX, minZ, maxX, maxZ);
+        put(out, cx + 2, base + 3, cz, "minecraft:lantern", minX, minZ, maxX, maxZ);
+
+        // Mobiliário organizado por cômodo; evita duplicar o mobiliário genérico
+        // que antes era sobreposto ao layout específico de Flerin.
         houseInterior(cx, cz, base, hash, style, minX, minZ, maxX, maxZ, out);
 
         // Fachadas de lojas em Akhen: toldos listrados, pilares e balcões voltados para a rua.
@@ -981,8 +1002,7 @@ public final class FlerinStructures {
             put(out, yardX, yard.surface + 2, yardZ, "minecraft:cactus", minX, minZ, maxX, maxZ);
             put(out, yardX + 2, yard.surface + 1, yardZ + 1, "minecraft:dead_bush", minX, minZ, maxX, maxZ);
         }
-    
-        SettlementInteriorStructures.furnishHome(t,cx,cz,width,depth,hash,minX,minZ,maxX,maxZ,out);
+
     }
 
     /** Mobiliário funcional e compacto das moradias dos cinco distritos. */
