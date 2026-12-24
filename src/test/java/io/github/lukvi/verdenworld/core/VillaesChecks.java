@@ -53,7 +53,7 @@ public final class VillaesChecks {
         long tables = whole.values().stream().filter("minecraft:crafting_table"::equals).count();
         long looms = whole.values().stream().filter("minecraft:loom"::equals).count();
         long carpets = whole.values().stream().filter(v -> v.endsWith("_carpet")).count();
-        long tavernTables = whole.values().stream().filter("minecraft:oak_slab[type=top,waterlogged=false]"::equals).count();
+        long tavernTables = whole.values().stream().filter("verden_world:tavern_table"::equals).count();
         long tavernSeats = whole.values().stream().filter(v -> v.startsWith("minecraft:spruce_stairs[facing=")).count();
         long tavernSmokers = whole.values().stream().filter(v -> v.startsWith("minecraft:smoker[")).count();
 
