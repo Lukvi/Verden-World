@@ -11,7 +11,6 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.block.Blocks;
 import net.minecraft.util.math.Box;
-import net.minecraft.world.Heightmap;
 
 import java.util.List;
 import java.util.Locale;
@@ -98,13 +97,9 @@ public final class ResidentPopulationService {
             int z = location.z + offset[1];
             if (!world.getChunkManager().isChunkLoaded(x >> 4, z >> 4)) continue;
 
-            int y = world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z);
-            BlockPos feet = new BlockPos(x, y, z);
-            BlockPos head = feet.up();
-            BlockPos floor = feet.down();
-            if (!world.getBlockState(feet).isAir() || !world.getBlockState(head).isAir()) continue;
-            if (!isSafeResidentGround(world, floor)) continue;
-            if (!world.getFluidState(feet).isEmpty() || !world.getFluidState(head).isEmpty()) continue;
+            BlockPos feet = findSafeStandPosition(world, x, z);
+            if (feet == null) continue;
+            int y = feet.getY();
 
             VerdenResidentEntity resident = VerdenWorldMod.RESIDENT.create(world);
             if (resident == null) continue;
@@ -128,6 +123,27 @@ public final class ResidentPopulationService {
             }
             resident.discard();
         }
+    }
+
+    /**
+     * Procura o piso caminhável a partir da superfície geográfica, não do topo
+     * absoluto do terreno. Heightmap/MOTION_BLOCKING colocava moradores sobre
+     * telhados e muralhas quando o ponto candidato caía dentro de uma construção.
+     * O limite vertical permite entrar no piso térreo, mas impede subir até o telhado.
+     */
+    static BlockPos findSafeStandPosition(ServerWorld world, int x, int z) {
+        if (!world.getChunkManager().isChunkLoaded(x >> 4, z >> 4)) return null;
+        int terrainSurface = VerdenWorldMod.terrain().sample(x, z).surface;
+        int maxY = Math.min(world.getTopY() - 2, terrainSurface + 6);
+        for (int y = terrainSurface + 1; y <= maxY; y++) {
+            BlockPos feet = new BlockPos(x, y, z);
+            BlockPos head = feet.up();
+            if (!world.getBlockState(feet).isAir() || !world.getBlockState(head).isAir()) continue;
+            if (!isSafeResidentGround(world, feet.down())) continue;
+            if (!world.getFluidState(feet).isEmpty() || !world.getFluidState(head).isEmpty()) continue;
+            return feet;
+        }
+        return null;
     }
 
     static boolean isSafeResidentGround(ServerWorld world, BlockPos floor) {
@@ -157,12 +173,9 @@ public final class ResidentPopulationService {
             int x = gateX + offset[0];
             int z = gateSouth + offset[1];
             if (!world.getChunkManager().isChunkLoaded(x >> 4, z >> 4)) continue;
-            int y = world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z);
-            BlockPos feet = new BlockPos(x, y, z);
-            BlockPos head = feet.up();
-            if (!world.getBlockState(feet).isAir() || !world.getBlockState(head).isAir()) continue;
-            if (!isSafeResidentGround(world, feet.down())) continue;
-            if (!world.getFluidState(feet).isEmpty() || !world.getFluidState(head).isEmpty()) continue;
+            BlockPos feet = findSafeStandPosition(world, x, z);
+            if (feet == null) continue;
+            int y = feet.getY();
 
             VerdenResidentEntity guard = VerdenWorldMod.RESIDENT.create(world);
             if (guard == null) continue;
@@ -196,13 +209,9 @@ public final class ResidentPopulationService {
             int z = location.z + offset[1];
             if (!world.getChunkManager().isChunkLoaded(x >> 4, z >> 4)) continue;
 
-            int y = world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z);
-            BlockPos feet = new BlockPos(x, y, z);
-            BlockPos head = feet.up();
-            BlockPos floor = feet.down();
-            if (!world.getBlockState(feet).isAir() || !world.getBlockState(head).isAir()) continue;
-            if (!isSafeResidentGround(world, floor)) continue;
-            if (!world.getFluidState(feet).isEmpty() || !world.getFluidState(head).isEmpty()) continue;
+            BlockPos feet = findSafeStandPosition(world, x, z);
+            if (feet == null) continue;
+            int y = feet.getY();
 
             VerdenResidentEntity resident = VerdenWorldMod.RESIDENT.create(world);
             if (resident == null) continue;
