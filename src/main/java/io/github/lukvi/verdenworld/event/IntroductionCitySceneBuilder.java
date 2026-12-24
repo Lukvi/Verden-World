@@ -5,6 +5,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
 import java.util.Map;
 import java.util.UUID;
@@ -25,10 +26,19 @@ final class IntroductionCitySceneBuilder {
     static void prepare(ServerPlayerEntity player, int stage) {
         ServerWorld world = player.getServerWorld();
         IntroductionProgressState state = IntroductionProgressState.get(world);
-        if (state.returnPoint(player.getUuid()) == null) state.setReturnPoint(player.getUuid(),
+        BlockPos base = base(player);
+        UUID playerId = player.getUuid();
+        // A região só pode ser reivindicada quando está vazia. A posse persistida
+        // permite reconstruir a cena após reconexão sem confundir seus próprios blocos
+        // com construções que já existiam antes da introdução.
+        if (!state.ownsCityScene(playerId) && !isRegionEmpty(world, base)) {
+            player.sendMessage(Text.literal("A área reservada à cena inicial está ocupada; ela não será sobrescrita."), false);
+            return;
+        }
+        if (!state.ownsCityScene(playerId)) state.setCitySceneOwned(playerId, true);
+        if (state.returnPoint(playerId) == null) state.setReturnPoint(playerId,
                 new IntroductionProgressState.ReturnPoint(player.getX(), player.getY(), player.getZ(),
                         player.getYaw(), player.getPitch()));
-        BlockPos base = base(player);
         buildStreet(world, base, stage);
         if (stage == 0) { START_TICKS.put(player.getUuid(), world.getTime()); LAST_CAR_Z.put(player.getUuid(), -12); }
         player.teleport(world, base.getX() + .5, base.getY() + 1.0, base.getZ() + 19.5, 180.0F, 4.0F);
@@ -49,9 +59,22 @@ final class IntroductionCitySceneBuilder {
         }
     }
     static void clear(ServerPlayerEntity player) {
-        START_TICKS.remove(player.getUuid());
-        LAST_CAR_Z.remove(player.getUuid());
+        UUID playerId = player.getUuid();
+        START_TICKS.remove(playerId);
+        LAST_CAR_Z.remove(playerId);
+        IntroductionProgressState state = IntroductionProgressState.get(player.getServerWorld());
+        if (!state.ownsCityScene(playerId)) return;
         clear(player.getServerWorld(), base(player));
+        state.setCitySceneOwned(playerId, false);
+    }
+
+    private static boolean isRegionEmpty(ServerWorld world, BlockPos base) {
+        for (int x = -27; x <= 27; x++) for (int z = -26; z <= 26; z++)
+            for (int y = 0; y <= 22; y++) {
+                BlockPos pos = base.add(x, y, z);
+                if (!world.getBlockState(pos).isAir() || world.getBlockEntity(pos) != null) return false;
+            }
+        return true;
     }
     private static void put(ServerWorld w, BlockPos b, int x, int y, int z, Block s) {
         w.setBlockState(b.add(x,y,z), s.getDefaultState(), Block.NOTIFY_ALL);
