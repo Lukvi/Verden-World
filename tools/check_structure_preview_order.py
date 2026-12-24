@@ -19,8 +19,9 @@ ordered = (
 )
 positions = [method.index(name) for name in ordered]
 assert positions == sorted(positions), "ordem da prévia diverge da ordem do gerador real"
-assert "RoadNetworkStructures.render(t,minX,minZ,maxX,maxZ,preArchitecture)" in method
-assert "SettlementRoadStructures.render(t,minX,minZ,maxX,maxZ,preArchitecture)" in method
+assert "RoadNetworkStructures.render(t,minX,minZ,maxX,maxZ,roads)" in method
+assert "RuralRoadsideStructures.render(t,minX,minZ,maxX,maxZ,rural)" in method
+assert "SettlementRoadStructures.render(t,minX,minZ,maxX,maxZ,roads)" in method
 assert "FlerinStructures.render(t,minX,minZ,maxX,maxZ,architecture)" in method
 assert "SettlementDressing.render(t,minX,minZ,maxX,maxZ,conservative)" in method
 assert "SettlementPocketParks.render(t,minX,minZ,maxX,maxZ,conservative)" in method
@@ -28,6 +29,7 @@ assert "SettlementPocketParks.render(t,minX,minZ,maxX,maxZ,conservative)" in met
 assert "Set<Long> naturalTreeCells=new HashSet<>();" in preview
 assert "Set<Long> preArchitectureCells=new HashSet<>();" in preview
 assert "addPreArchitectureVoxel(" in preview
+assert "addRuralVoxel(" in preview
 assert "naturalTreeCells.remove(key)" in preview
 assert "preArchitectureCells.remove(key)" in preview
 
