@@ -25,19 +25,25 @@ public final class VerooghStructures {
         mainRoads(t, city.x, city.z, palaceX, palaceZ, minX, minZ, maxX, maxZ, out);
         marketSquare(t, city.x - 105, city.z + 90, minX, minZ, maxX, maxZ, out);
         civicFountain(t, city.x + 112, city.z + 12, minX, minZ, maxX, maxZ, out);
+        courtyard(t, city.x - 215, city.z - 42, 0, minX, minZ, maxX, maxZ, out);
+        courtyard(t, city.x + 210, city.z + 145, 1, minX, minZ, maxX, maxZ, out);
         palace(t, palaceX, palaceZ, minX, minZ, maxX, maxZ, out);
 
-        // Quarteirões residenciais e comerciais ocupam a cidade para além do palácio.
-        // A malha é mais densa que a versão inicial, mas mantém intervalos para ruas e pátios.
+        // Quarteirões escalonados: as ruas deixam de formar fileiras perfeitamente
+        // alinhadas. Alguns lotes dão lugar a pátios, oficinas e pequenas praças.
         for (int gx = -5; gx <= 5; gx++) for (int gz = -4; gz <= 4; gz++) {
             int hash = mix(gx * 37 + 11, gz * 53 - 7);
-            int x = city.x + gx * 52 + Math.floorMod(hash, 11) - 5;
-            int z = city.z + gz * 48 + Math.floorMod(hash >>> 5, 11) - 5;
-            if (Math.abs(x - palaceX) < 85 && Math.abs(z - palaceZ) < 70) continue;
-            if (Math.abs(x - (city.x - 105)) < 48 && Math.abs(z - (city.z + 90)) < 42) continue;
-            if (Math.abs(x - (city.x + 112)) < 24 && Math.abs(z - (city.z + 12)) < 24) continue;
-            building(t, x, z, 18 + Math.floorMod(hash >>> 9, 7),
-                    15 + Math.floorMod(hash >>> 15, 7), 9 + Math.floorMod(hash >>> 21, 7),
+            int stagger = Math.floorMod(gz, 2) == 0 ? -9 : 9;
+            int x = city.x + gx * 54 + stagger + Math.floorMod(hash, 13) - 6;
+            int z = city.z + gz * 46 + Math.floorMod(hash >>> 5, 13) - 6;
+            if (Math.floorMod(hash >>> 11, 13) == 0) continue;
+            if (Math.abs(x - palaceX) < 88 && Math.abs(z - palaceZ) < 72) continue;
+            if (Math.abs(x - (city.x - 105)) < 52 && Math.abs(z - (city.z + 90)) < 46) continue;
+            if (Math.abs(x - (city.x + 112)) < 30 && Math.abs(z - (city.z + 12)) < 30) continue;
+            if (Math.abs(x - (city.x - 215)) < 22 && Math.abs(z - (city.z - 42)) < 22) continue;
+            if (Math.abs(x - (city.x + 210)) < 22 && Math.abs(z - (city.z + 145)) < 22) continue;
+            building(t, x, z, 14 + Math.floorMod(hash >>> 9, 7),
+                    13 + Math.floorMod(hash >>> 15, 7), 8 + Math.floorMod(hash >>> 21, 8),
                     hash, minX, minZ, maxX, maxZ, out);
         }
     }
@@ -127,6 +133,37 @@ public final class VerooghStructures {
                     Math.abs(dx) >= 4 || y == 1 || y == 6
                             ? "minecraft:waxed_cut_copper" : "minecraft:waxed_copper_block",
                     minX, minZ, maxX, maxZ);
+    }
+
+    /** Pequenas praças de bairro quebram a repetição dos quarteirões residenciais. */
+    private static void courtyard(VerdenTerrain t, int cx, int cz, int variant,
+                                  int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
+        Column c = t.sample(cx, cz);
+        if (c.sea || c.hasWater()) return;
+        int base = c.surface + 1;
+        String paving = variant == 0 ? "minecraft:polished_diorite" : "minecraft:quartz_bricks";
+        for (int dx = -15; dx <= 15; dx++) for (int dz = -15; dz <= 15; dz++) {
+            boolean rim = Math.abs(dx) == 15 || Math.abs(dz) == 15;
+            boolean path = Math.abs(dx) <= 2 || Math.abs(dz) <= 2;
+            if (rim || path || Math.floorMod(dx * 7 + dz * 11 + variant, 5) == 0)
+                put(out, cx + dx, base, cz + dz, paving, minX, minZ, maxX, maxZ);
+        }
+        for (int dx : new int[]{-10, 10}) for (int dz : new int[]{-10, 10}) {
+            put(out, cx + dx, base + 1, cz + dz, "minecraft:quartz_pillar", minX, minZ, maxX, maxZ);
+            put(out, cx + dx, base + 2, cz + dz, "minecraft:lantern", minX, minZ, maxX, maxZ);
+        }
+        if (variant == 0) {
+            for (int y = 1; y <= 3; y++)
+                put(out, cx, base + y, cz, "minecraft:quartz_bricks", minX, minZ, maxX, maxZ);
+            put(out, cx, base + 4, cz, "minecraft:water", minX, minZ, maxX, maxZ);
+            put(out, cx, base + 5, cz, "minecraft:water", minX, minZ, maxX, maxZ);
+        } else {
+            put(out, cx, base + 1, cz, "minecraft:chiseled_quartz_block", minX, minZ, maxX, maxZ);
+            put(out, cx - 1, base + 1, cz, "minecraft:flower_pot", minX, minZ, maxX, maxZ);
+            put(out, cx + 1, base + 1, cz, "minecraft:flower_pot", minX, minZ, maxX, maxZ);
+            put(out, cx, base + 1, cz - 1, "minecraft:flower_pot", minX, minZ, maxX, maxZ);
+            put(out, cx, base + 1, cz + 1, "minecraft:flower_pot", minX, minZ, maxX, maxZ);
+        }
     }
 
     private static void mainRoads(VerdenTerrain t, int cx, int cz, int px, int pz,
