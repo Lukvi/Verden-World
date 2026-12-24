@@ -33,5 +33,6 @@
   "message.verden_world.market_full": "The market is full of this product and cannot accept more units today.",
   "message.verden_world.market_overworld_only": "Regional stalls can only be accessed in the Overworld.",
   "block.verden_world.tavern_table": "Tavern table module",
-  "block.verden_world.tavern_stool": "Tavern stool"
+  "block.verden_world.tavern_stool": "Tavern stool",
+  "message.verden_world.tavern_stool.occupied": "This seat is already occupied."
 }
