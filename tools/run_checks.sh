@@ -1376,3 +1376,28 @@ assert "AuraHudPolicy.percentage(currentAura, maximumAura)" in client
 assert "AuraHudPolicy.filledSegments(currentAura, maximumAura, 12)" in client
 assert "if (client.player == null || client.options.hudHidden) return;" in client
 PY
+
+# Leviatã: atlas procedural deve corresponder ao modelo e preservar canais RGB.
+echo "[checks] Leviatã: textura procedural e atlas"
+python3 - <<'PY'
+from pathlib import Path
+model = Path("src/main/java/io/github/lukvi/verdenworld/client/VerdenLeviathanModel.java").read_text(encoding="utf-8")
+texture = Path("src/main/java/io/github/lukvi/verdenworld/client/LeviathanTexture.java").read_text(encoding="utf-8")
+renderer = Path("src/main/java/io/github/lukvi/verdenworld/client/VerdenLeviathanRenderer.java").read_text(encoding="utf-8")
+entity = Path("src/main/java/io/github/lukvi/verdenworld/entity/VerdenLeviathanEntity.java").read_text(encoding="utf-8")
+mod = Path("src/main/java/io/github/lukvi/verdenworld/VerdenWorldMod.java").read_text(encoding="utf-8")
+client = Path("src/main/java/io/github/lukvi/verdenworld/client/VerdenWorldClient.java").read_text(encoding="utf-8")
+assert "TexturedModelData.of(data, 128, 128)" in model, "atlas do modelo deve ser 128x128"
+assert "new NativeImage(128, 128, true)" in texture, "textura procedural deve ser 128x128 RGBA"
+assert "0xFF000000 | red << 16 | green << 8 | blue" in texture, "canais RGB devem ser empacotados na ordem correta"
+assert "128x128" in texture, "documentação da textura deve refletir as dimensões reais"
+assert "registerTexture(ID, new NativeImageBackedTexture(image))" in texture
+assert "LeviathanTexture.register();" in renderer
+assert "return LeviathanTexture.ID;" in renderer
+assert "EntityModelLayerRegistry.registerModelLayer(VerdenLeviathanModel.LAYER" in client
+assert "EntityRendererRegistry.register(VerdenWorldMod.LEVIATHAN, VerdenLeviathanRenderer::new)" in client
+assert 'Registry.register(Registries.ENTITY_TYPE, id("leviathan"), LEVIATHAN)' in mod
+assert "FabricDefaultAttributeRegistry.register(LEVIATHAN" in mod
+assert "extends WaterCreatureEntity" in entity
+assert "new ActiveTargetGoal<>(this, PlayerEntity.class, true)" in entity
+PY
