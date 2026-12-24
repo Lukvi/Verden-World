@@ -147,8 +147,8 @@
   "introduction.verden.timeout": "A resposta demorou. Você pode tentar novamente.",
   "hud.verden_world.aura": "AURA  %s / %s",
   "hud.verden_world.beast_form": "Forma bestial",
-  "screen.verden_world.grimoire.title": "GRIMÓRIO DE VERDEN",
-  "screen.verden_world.grimoire.subtitle": "Compêndio de consulta · registros do Tomo",
+  "screen.verden_world.grimoire.title": "TOMO DE CLASSES",
+  "screen.verden_world.grimoire.subtitle": "Habilidades inatas · consulta do Tomo",
   "screen.verden_world.grimoire.empty.title": "O Tomo ainda não possui caminhos registrados.",
   "screen.verden_world.grimoire.empty.description": "As entradas de classes e trilhas poderão aparecer aqui quando os dados do RPG estiverem disponíveis.",
   "screen.verden_world.grimoire.empty.abilities": "Nenhuma habilidade disponível",
@@ -160,7 +160,7 @@
   "screen.verden_world.grimoire.learn": "APRENDER",
   "screen.verden_world.grimoire.slot": "SLOT %s",
   "screen.verden_world.grimoire.controls.primary": "Z/X/C/V: usar · A/D: caminho · W/S: trilha",
-  "screen.verden_world.grimoire.controls.secondary": "←/→: habilidade · Enter: aprender · 1–4: equipar",
+  "screen.verden_world.grimoire.controls.secondary": "←/→: habilidade · Enter: equipar no slot 1 · 1–4: equipar",
   "screen.verden_world.grimoire.empty_trail": "Esta trilha ainda não possui habilidades listadas.",
   "message.verden_world.ability.unknown": "Essa habilidade não consta no Tomo.",
   "message.verden_world.ability.already_learned": "Você já aprendeu essa habilidade.",
@@ -188,5 +188,8 @@
   "introduction.verden.caption.city": "Som ambiente: movimento da cidade",
   "introduction.verden.caption.transition": "Som: impacto e transição",
   "introduction.verden.caption.hall": "Som ambiente: salão sereno",
-  "introduction.verden.caption.arrival": "Som: chegada e acolhimento"
+  "introduction.verden.caption.arrival": "Som: chegada e acolhimento",
+  "screen.verden_world.grimoire.equip": "EQUIPAR",
+  "message.verden_world.ability.innate": "Essa habilidade é inata da sua classe e não pode ser comprada no grimório.",
+  "message.verden_world.ability.not_owned": "Você não possui essa habilidade ou não corresponde ao caminho exigido."
 }
