@@ -39,7 +39,7 @@ public final class ResidentHomeAssignmentService {
                 return true; // endereço persistido, chunk ainda não carregado
             }
             BlockPos normalized = normalizeBed(world, current);
-            if (normalized != null && isAvailable(normalized, residents)) {
+            if (normalized != null && isAvailable(world, normalized, residents)) {
                 resident.setHomeAnchor(normalized);
                 return true;
             }
@@ -61,7 +61,7 @@ public final class ResidentHomeAssignmentService {
                     if (!state.isIn(BlockTags.BEDS)) continue;
                     BlockPos head = state.get(BedBlock.PART) == BedPart.FOOT
                             ? candidate.offset(state.get(BedBlock.FACING)) : candidate;
-                    if (!isAvailable(head, residents)) continue;
+                    if (!isAvailable(world, head, residents)) continue;
                     if (!homes.contains(head)) homes.add(head);
                 }
             }
@@ -83,14 +83,12 @@ public final class ResidentHomeAssignmentService {
                 ? position.offset(state.get(BedBlock.FACING)) : position.toImmutable();
     }
 
-    private static boolean isAvailable(BlockPos head, List<VerdenResidentEntity> residents) {
+    private static boolean isAvailable(ServerWorld world, BlockPos head, List<VerdenResidentEntity> residents) {
+        var state = world.getBlockState(head);
+        BlockPos foot = head.offset(state.get(BedBlock.FACING).getOpposite());
         for (VerdenResidentEntity other : residents) {
             BlockPos assigned = other.getHomeAnchor();
-            if (assigned == null) continue;
-            // Compatibilidade com saves antigos que podiam guardar a parte dos pés.
-            if (assigned.equals(head)) return false;
-            // A cabeça aponta para os pés no sentido oposto ao FACING.
-            // O par é verificado durante a varredura para impedir duas atribuições à mesma cama.
+            if (assigned != null && (assigned.equals(head) || assigned.equals(foot))) return false;
         }
         return true;
     }
