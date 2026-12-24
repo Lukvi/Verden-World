@@ -7,6 +7,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 
@@ -34,12 +35,20 @@ final class IntroductionSceneBuilder {
     static void prepare(ServerPlayerEntity player, int stage) {
         ServerWorld world = player.getServerWorld();
         IntroductionProgressState state = IntroductionProgressState.get(world);
-        if (state.returnPoint(player.getUuid()) == null) {
-            state.setReturnPoint(player.getUuid(), new IntroductionProgressState.ReturnPoint(
+        BlockPos base = base(player);
+        java.util.UUID playerId = player.getUuid();
+        // A sala só reivindica um volume vazio. O marcador persistente evita
+        // apagar blocos de terceiros ao reconectar ou encerrar a introdução.
+        if (!state.ownsHallScene(playerId) && !isHallRegionEmpty(world, base)) {
+            player.sendMessage(Text.literal("A área reservada ao salão inicial está ocupada; ela não será sobrescrita."), false);
+            return;
+        }
+        if (!state.ownsHallScene(playerId)) state.setHallSceneOwned(playerId, true);
+        if (state.returnPoint(playerId) == null) {
+            state.setReturnPoint(playerId, new IntroductionProgressState.ReturnPoint(
                     player.getX(), player.getY(), player.getZ(), player.getYaw(), player.getPitch()));
         }
 
-        BlockPos base = base(player);
         buildHall(world, base);
         Box bounds = new Box(base.getX() - 12, base.getY() - 4, base.getZ() - 12,
                 base.getX() + 12, base.getY() + 18, base.getZ() + 12);
@@ -72,7 +81,10 @@ final class IntroductionSceneBuilder {
                 base.getX() + 12, base.getY() + 18, base.getZ() + 12);
         world.getEntitiesByClass(LysCinematicEntity.class, bounds,
                 entity -> entity.getCommandTags().contains(tag(player))).forEach(LysCinematicEntity::discard);
-        clearHall(world, base);
+        if (state.ownsHallScene(player.getUuid())) {
+            clearHall(world, base);
+            state.setHallSceneOwned(player.getUuid(), false);
+        }
 
         if (point != null) {
             player.teleport(world, point.x(), point.y(), point.z(), point.yaw(), point.pitch());
@@ -93,6 +105,15 @@ final class IntroductionSceneBuilder {
 
     private static void set(ServerWorld world, BlockPos pos, net.minecraft.block.BlockState block) {
         world.setBlockState(pos, block, Block.NOTIFY_ALL);
+    }
+
+    private static boolean isHallRegionEmpty(ServerWorld world, BlockPos base) {
+        for (int x = -8; x <= 8; x++) for (int z = -10; z <= 10; z++)
+            for (int y = 0; y <= 12; y++) {
+                BlockPos pos = base.add(x, y, z);
+                if (!world.getBlockState(pos).isAir() || world.getBlockEntity(pos) != null) return false;
+            }
+        return true;
     }
 
     private static void clearHall(ServerWorld world, BlockPos base) {
