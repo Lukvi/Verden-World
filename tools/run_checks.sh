@@ -632,7 +632,7 @@ assert "AbilityEffectPolicy" in healing and "canApplyAllyHealing" in healing, "c
 assert "player.isTeammate(target)" in healing, "cura não valida equipe"
 assert "target.heal(2.0F)" in healing, "cura não respeita os 2 HP descritos no Tomo"
 assert 'Text.translatable("message.verden_world.ability.ally_heal_target")' in healing, "feedback localizado de alvo inválido ausente"
-assert "canSelectCombatTarget(living instanceof Hostile" in source, "ataques não restringem alvos a criaturas hostis ou jogadores adversários"
+assert "canSelectCombatTarget(living instanceof Monster" in source, "ataques não restringem alvos a criaturas hostis ou jogadores adversários"
 assert "canSelectTarget(player.isTeammate(living), true)" in source, "cura não restringe a seleção a aliados"
 assert "findTarget(player, 18.0, false)" in source, "ataques não solicitam alvos hostis"
 assert "findTarget(player, 8.0, true)" in source, "cura não solicita alvos aliados"
@@ -2087,8 +2087,8 @@ ability = Path("src/main/java/io/github/lukvi/verdenworld/event/AbilityService.j
 leviathan = Path("src/main/java/io/github/lukvi/verdenworld/entity/VerdenLeviathanEntity.java").read_text(encoding="utf-8")
 road = Path("src/main/java/io/github/lukvi/verdenworld/event/RoadEncounterService.java").read_text(encoding="utf-8")
 assert "set -o pipefail" in workflow, "Gradle failure must not be hidden by tee"
-assert "net.minecraft.entity.mob.HostileEntity" in ability
-assert "living instanceof HostileEntity" in ability
+assert "net.minecraft.entity.mob.Monster" in ability
+assert "living instanceof Monster" in ability
 assert "net.minecraft.entity.mob.Hostile;" not in ability
 assert "canBreatheInWater()" not in leviathan, "WaterCreatureEntity already implements underwater breathing"
 assert "import io.github.lukvi.verdenworld.core.TravelerDeparturePolicy;" in road
@@ -2373,9 +2373,11 @@ for locale in ("pt_br", "en_us"):
                 "message.verden_world.ability.used", "message.verden_world.ability.damage_roll",
                 "message.verden_world.ability.block_resisted", "message.verden_world.ability.block_broken"):
         assert "%s" in language[key], f"marcador dinâmico ausente: {locale}/{key}"
-for key in keys[:15]:
-    assert f'Text.translatable("{key}")' in screen or f'tr("{key}")' in screen, f"Grimório sem usar tradução: {key}"
-for key in keys[15:]:
+# O botão que abre o Grimório fica na aba RPG do painel, não na própria tela.
+screen += Path("src/main/java/io/github/lukvi/verdenworld/client/VerdenPanelScreen.java").read_text(encoding="utf-8")
+for key in [k for k in keys if k.startswith("screen.")]:
+    assert f'Text.translatable("{key}"' in screen or f'tr("{key}"' in screen, f"Grimório sem usar tradução: {key}"
+for key in [k for k in keys if k.startswith("message.")]:
     assert f'Text.translatable("{key}"' in service, f"serviço sem usar tradução: {key}"
 print(f"GrimoireLocalizationChecks: {len(keys)} chaves e marcadores dinâmicos em PT-BR/EN-US.")
 PY

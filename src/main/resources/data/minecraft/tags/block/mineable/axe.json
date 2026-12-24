@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "verden_world:notice_board",
+    "verden_world:wooden_crate",
+    "verden_world:verden_bench",
+    "verden_world:tavern_table",
+    "verden_world:tavern_stool"
+  ]
+}

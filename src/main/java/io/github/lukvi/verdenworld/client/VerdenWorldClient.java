@@ -65,6 +65,28 @@ public final class VerdenWorldClient implements ClientModInitializer {
                 context.fill(x, y + 4, x + 10, y + 6, 0xFFDCC0FF);
                 context.fill(x + 3, y + 2, x + 7, y + 8, 0xFFF8EFFF);
             }
+            case "black_flame" -> {
+                context.fill(x + 4, y, x + 6, y + 3, 0xFF8A5CC2);
+                context.fill(x + 2, y + 3, x + 8, y + 9, 0xFF2A1638);
+                context.fill(x + 4, y + 5, x + 6, y + 10, 0xFF8A5CC2);
+            }
+            case "soul_steal", "life_drain" -> {
+                int color = effect.equals("life_drain") ? 0xFFD9566B : 0xFF8FD8E8;
+                context.fill(x + 3, y + 1, x + 7, y + 9, color);
+                context.fill(x + 1, y + 3, x + 9, y + 7, color);
+                context.fill(x + 4, y + 4, x + 6, y + 6, 0xFFFFFFFF);
+            }
+            case "invisibility" -> {
+                context.fill(x, y + 4, x + 3, y + 6, 0xFFC9D2DE);
+                context.fill(x + 3, y + 2, x + 7, y + 3, 0xFFC9D2DE);
+                context.fill(x + 3, y + 7, x + 7, y + 8, 0xFFC9D2DE);
+                context.fill(x + 7, y + 4, x + 10, y + 6, 0xFFC9D2DE);
+            }
+            case "blink" -> {
+                context.fill(x, y + 7, x + 3, y + 10, 0xFF6B4A8C);
+                context.fill(x + 3, y + 4, x + 6, y + 7, 0xFFB77CE0);
+                context.fill(x + 6, y, x + 10, y + 4, 0xFFF8EFFF);
+            }
             case "healing_ally" -> {
                 context.fill(x + 1, y + 1, x + 5, y + 5, 0xFF73D6A0);
                 context.fill(x + 6, y + 1, x + 10, y + 5, 0xFF73D6A0);

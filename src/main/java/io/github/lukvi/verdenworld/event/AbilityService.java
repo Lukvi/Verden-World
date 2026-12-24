@@ -9,7 +9,9 @@ import io.github.lukvi.verdenworld.player.PlayerProgressState;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.mob.HostileEntity;
+import net.minecraft.entity.mob.Monster;
+import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.block.BlockState;
 import net.minecraft.util.hit.BlockHitResult;
@@ -176,6 +178,39 @@ public final class AbilityService {
                 world.playSound(null, target.getBlockPos(), net.minecraft.sound.SoundEvents.ENTITY_BLAZE_SHOOT,
                         net.minecraft.sound.SoundCategory.PLAYERS, 0.85F, 0.8F);
             }
+            case "black_flame", "soul_steal", "life_drain" -> {
+                LivingEntity target = findTarget(player, 18.0, false);
+                if (target == null) {
+                    player.sendMessage(Text.translatable("message.verden_world.ability.no_target"), true);
+                    return false;
+                }
+                float damage = rollCanonicalDamage(ability, player);
+                float healthBefore = target.getHealth();
+                if (damage <= 0.0F || !target.damage(player.getDamageSources().magic(), damage)) return false;
+                // "Rouba vida": o conjurador recupera no máximo o que o alvo realmente tinha.
+                if (ability.effect().equals("life_drain")) player.heal(Math.min(damage, healthBefore));
+                var particle = switch (ability.effect()) {
+                    case "black_flame" -> ParticleTypes.SQUID_INK;
+                    case "soul_steal" -> ParticleTypes.SOUL;
+                    default -> ParticleTypes.DAMAGE_INDICATOR;
+                };
+                world.spawnParticles(particle, target.getX(), target.getBodyY(0.55), target.getZ(),
+                        20, 0.3, 0.4, 0.3, 0.05);
+                world.playSound(null, target.getBlockPos(), net.minecraft.sound.SoundEvents.ENTITY_BLAZE_SHOOT,
+                        net.minecraft.sound.SoundCategory.PLAYERS, 0.8F, 0.55F);
+            }
+            case "invisibility" -> {
+                // O Tomo fixa a duração: até 4 minutos.
+                player.addStatusEffect(new StatusEffectInstance(StatusEffects.INVISIBILITY, 4 * 60 * 20, 0));
+                world.spawnParticles(ParticleTypes.POOF, player.getX(), player.getBodyY(0.5), player.getZ(),
+                        18, 0.3, 0.6, 0.3, 0.03);
+            }
+            case "blink" -> {
+                if (!blink(player, 50.0)) {
+                    player.sendMessage(Text.translatable("message.verden_world.ability.blink_blocked"), true);
+                    return false;
+                }
+            }
             case "healing_ally" -> {
                 LivingEntity target = findTarget(player, 8.0, true);
                 if (target == null || !io.github.lukvi.verdenworld.core.AbilityEffectPolicy
@@ -195,6 +230,38 @@ public final class AbilityService {
             }
         }
         return true;
+    }
+
+    /** Teleporte até o alcance do Tomo, sem atravessar paredes e sem largar o conjurador no ar. */
+    private static boolean blink(ServerPlayerEntity player, double range) {
+        ServerWorld world = player.getServerWorld();
+        Vec3d eye = player.getEyePos();
+        Vec3d look = player.getRotationVec(1.0F).normalize();
+        BlockHitResult wall = world.raycast(new RaycastContext(eye, eye.add(look.multiply(range)),
+                RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, player));
+        double reach = wall.getType() == HitResult.Type.BLOCK ? eye.distanceTo(wall.getPos()) : range;
+        for (double distance = reach; distance >= 2.0; distance -= 0.5) {
+            Vec3d target = player.getPos().add(look.multiply(distance));
+            Box body = player.getBoundingBox().offset(target.subtract(player.getPos()));
+            Box footing = body.stretch(0.0, -3.0, 0.0);
+            if (!world.getChunkManager().isChunkLoaded(BlockPos.ofFloored(target).getX() >> 4,
+                    BlockPos.ofFloored(target).getZ() >> 4)
+                    || !world.getWorldBorder().contains(BlockPos.ofFloored(target))
+                    || !world.isSpaceEmpty(player, body)
+                    || world.isSpaceEmpty(player, footing)
+                    || world.containsFluid(footing)) continue;
+            world.spawnParticles(ParticleTypes.LARGE_SMOKE, player.getX(), player.getBodyY(0.5), player.getZ(),
+                    24, 0.3, 0.6, 0.3, 0.02);
+            player.stopRiding();
+            player.requestTeleport(target.x, target.y, target.z);
+            player.fallDistance = 0.0F;
+            world.spawnParticles(ParticleTypes.LARGE_SMOKE, target.x, target.y + 1.0, target.z,
+                    24, 0.3, 0.6, 0.3, 0.02);
+            world.playSound(null, BlockPos.ofFloored(target), net.minecraft.sound.SoundEvents.ENTITY_ENDERMAN_TELEPORT,
+                    net.minecraft.sound.SoundCategory.PLAYERS, 0.8F, 0.7F);
+            return true;
+        }
+        return false;
     }
 
     private static float rollCanonicalDamage(AbilityInfo ability, ServerPlayerEntity player) {
@@ -222,7 +289,7 @@ public final class AbilityService {
                                         ? io.github.lukvi.verdenworld.core.AbilityEffectPolicy
                                                 .canSelectTarget(player.isTeammate(living), true)
                                         : io.github.lukvi.verdenworld.core.AbilityEffectPolicy
-                                                .canSelectCombatTarget(living instanceof HostileEntity,
+                                                .canSelectCombatTarget(living instanceof Monster,
                                                         living instanceof PlayerEntity,
                                                         player.isTeammate(living)))
 )
@@ -314,6 +381,16 @@ public final class AbilityService {
                         case "Cura" -> new AbilityInfo(key, characterClass.name(), subclass.name(),
                                 ability.name(), ability.description(), 6, 18, 100,
                                 ability.description().contains("2 HP por aliado") ? "healing_ally" : "unimplemented");
+                        case "Chamas Negras" -> new AbilityInfo(key, characterClass.name(), subclass.name(),
+                                ability.name(), ability.description(), 7, 22, 80, "black_flame");
+                        case "Roubo de Alma" -> new AbilityInfo(key, characterClass.name(), subclass.name(),
+                                ability.name(), ability.description(), 7, 24, 100, "soul_steal");
+                        case "Dreno Vital" -> new AbilityInfo(key, characterClass.name(), subclass.name(),
+                                ability.name(), ability.description(), 8, 28, 140, "life_drain");
+                        case "Invisibilidade" -> new AbilityInfo(key, characterClass.name(), subclass.name(),
+                                ability.name(), ability.description(), 8, 30, 6000, "invisibility");
+                        case "Vórtice Sombrio", "Névoa do Vazio" -> new AbilityInfo(key, characterClass.name(),
+                                subclass.name(), ability.name(), ability.description(), 7, 20, 100, "blink");
                         default -> new AbilityInfo(key, characterClass.name(), subclass.name(),
                                 ability.name(), ability.description(), 5, 15, 60, "unimplemented");
                     };

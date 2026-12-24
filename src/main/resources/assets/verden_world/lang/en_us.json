@@ -170,5 +170,19 @@
   "message.verden_world.ability.block_resisted": "The impact struck %s, but the material resisted.",
   "message.verden_world.ability.block_broken": "The impact broke %s.",
   "screen.verden_world.grimoire.open": "Open grimoire",
-  "hud.verden_world.ability_empty": "Empty"
+  "hud.verden_world.ability_empty": "Empty",
+  "entity.verden_world.lycanthrope": "Lycanthrope",
+  "entity.verden_world.resident": "Resident",
+  "entity.verden_world.cargo_cart": "Cargo Cart",
+  "entity.verden_world.leviathan": "Leviathan",
+  "message.verden_world.ability.blink_blocked": "There is no safe place to teleport to in that direction.",
+  "item.verden_world.lumina": "Lumina",
+  "item.verden_world.virtuosa": "Virtuosa",
+  "item.verden_world.healing_potion": "Healing Potion",
+  "item.verden_world.military_ration": "Military Ration",
+  "item.verden_world.ferticilios_potion": "Ferticilios Potion",
+  "item.verden_world.fairy_dust": "Fairy Dust",
+  "item.verden_world.black_leather_notebook": "Black Leather Notebook",
+  "item.verden_world.curved_dagger": "Curved Dagger",
+  "block.verden_world.verden_planter": "Verden Planter"
 }

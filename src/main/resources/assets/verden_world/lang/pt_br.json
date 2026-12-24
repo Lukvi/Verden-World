@@ -181,5 +181,9 @@
   "message.verden_world.ability.block_resisted": "O impacto atingiu %s, mas o material resistiu.",
   "message.verden_world.ability.block_broken": "O impacto quebrou %s.",
   "screen.verden_world.grimoire.open": "Abrir grimório",
-  "hud.verden_world.ability_empty": "Vazio"
+  "hud.verden_world.ability_empty": "Vazio",
+  "entity.verden_world.lycanthrope": "Licantropo",
+  "entity.verden_world.resident": "Morador",
+  "entity.verden_world.cargo_cart": "Carroça de carga",
+  "message.verden_world.ability.blink_blocked": "Não há lugar seguro para o teleporte nessa direção."
 }
