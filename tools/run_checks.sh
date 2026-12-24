@@ -13,7 +13,7 @@ from pathlib import Path
 script = Path("tools/run_checks.sh").read_text(encoding="utf-8")
 javac = next((line for line in script.splitlines() if line.startswith("javac -d ")), "")
 assert javac, "comando javac do núcleo ausente"
-invoked = set(re.findall(r'java -cp "\\$OUT" io\\.github\\.lukvi\\.verdenworld\\.core\\.([A-Za-z0-9_]+)', script))
+invoked = set(re.findall(r'java -cp "\$OUT" io\.github\.lukvi\.verdenworld\.core\.([A-Za-z0-9_]+)', script))
 missing = sorted(name for name in invoked if f"src/test/java/io/github/lukvi/verdenworld/core/{name}.java" not in javac)
 assert not missing, "checks invocados sem compilação: " + ", ".join(missing)
 print(f"RunChecksCompilationCoverage: {len(invoked)} classes invocadas possuem fonte na compilação.")
