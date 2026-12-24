@@ -10,6 +10,7 @@ import io.github.lukvi.verdenworld.core.RoutineCachePolicy;
 import io.github.lukvi.verdenworld.core.RoutineDestinationResolver;
 import io.github.lukvi.verdenworld.core.ResidentHomePolicy;
 import io.github.lukvi.verdenworld.core.WorldEvent;
+import io.github.lukvi.verdenworld.core.ResidentEventRoutinePolicy;
 import io.github.lukvi.verdenworld.player.PlayerProgressState;
 import io.github.lukvi.verdenworld.entity.VerdenResidentEntity;
 import io.github.lukvi.verdenworld.VerdenWorldMod;
@@ -148,19 +149,8 @@ public final class ResidentRoutineService {
         if (flerin != null) {
             var localEvents = PlayerProgressState.get(world).worldEvents()
                     .activeOn(worldDay, flerin.region.toLowerCase(java.util.Locale.ROOT));
-            String eventDestination = world.isThundering() || world.isRaining() ? "home" : null;
-            if (eventDestination == null) for (WorldEvent event : localEvents) {
-                if (event.category() == WorldEvent.Category.WEATHER) {
-                    eventDestination = "home";
-                    break;
-                }
-                if (event.category() == WorldEvent.Category.TRADE
-                        || event.category() == WorldEvent.Category.COMMUNITY
-                        || event.category() == WorldEvent.Category.TRAVEL
-                        || event.category() == WorldEvent.Category.DISCOVERY) {
-                    eventDestination = "square";
-                }
-            }
+            String eventDestination = ResidentEventRoutinePolicy.destination(localEvents, worldDay,
+                    world.isThundering() || world.isRaining());
             Box villageArea = new Box(flerin.x - 420, world.getBottomY(), flerin.z - 360,
                     flerin.x + 420, world.getTopY(), flerin.z + 360);
             for (VerdenResidentEntity resident : world.getEntitiesByType(VerdenWorldMod.RESIDENT,
