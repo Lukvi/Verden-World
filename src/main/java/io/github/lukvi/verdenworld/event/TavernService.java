@@ -7,6 +7,9 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvents;
+import net.minecraft.util.Hand;
 
 /** Atendimento simples de refeições na taverna de Villaes; transações validadas no servidor. */
 public final class TavernService {
@@ -38,6 +41,10 @@ public final class TavernService {
         }
 
         player.getInventory().offerOrDrop(new ItemStack(VerdenWorldMod.TRAVEL_STEW));
+        // Feedback físico e sonoro confirma o atendimento sem alterar a transação.
+        resident.swingHand(Hand.MAIN_HAND);
+        resident.getWorld().playSound(null, resident.getBlockPos(), SoundEvents.ENTITY_VILLAGER_YES,
+                SoundCategory.NEUTRAL, 0.45F, 1.1F);
         player.sendMessage(Text.literal("Lina: Aqui está. Que o ensopado ajude a tornar sua viagem mais tranquila.")
                 .formatted(Formatting.GREEN), false);
         return true;
