@@ -2406,7 +2406,7 @@ for name in ("fire_spark", "light_shard", "healing_mote"):
     data = json.loads(Path(f"src/main/resources/assets/verden_world/particles/{name}.json").read_text(encoding="utf-8"))
     assert data["textures"] == ["verden_world:arcane_spark"]
 png = base64.b64decode(Path("tools/assets/arcane_spark.png.b64").read_text(encoding="utf-8").strip())
-assert png.startswith(b"\\x89PNG\\r\\n\\x1a\\n") and len(png) > 100, "textura de partícula não é PNG válido"
+assert png.startswith(b"\x89PNG\r\n\x1a\n") and len(png) > 100, "textura de partícula não é PNG válido"
 assert "arcane_spark.png.b64" in build and "Base64.getDecoder().decode" in build
 print("VerdenMagicParticleChecks: três famílias mágicas, textura própria e conjuração/impacto integrados.")
 PY
