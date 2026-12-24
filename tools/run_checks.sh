@@ -1384,7 +1384,7 @@ echo "[checks] HUD de Aura: identidade visual própria"
 python3 - <<'PY'
 from pathlib import Path
 client = Path("src/main/java/io/github/lukvi/verdenworld/client/VerdenWorldClient.java").read_text(encoding="utf-8")
-assert "drawAuraGlyph(drawContext, x + 8, y + 7)" in client
+assert "drawAuraGlyph(drawContext, x + 8, y + 7, auraGlow, auraCore)" in client
 assert "private static void drawAuraGlyph(" in client
 assert "int filledSegments = AuraHudPolicy.filledSegments(currentAura, maximumAura, 12);" in client
 assert "segment < 12" in client
