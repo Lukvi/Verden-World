@@ -292,7 +292,7 @@ public final class NagdaarStructures {
         // Vielas passam entre os lotes, nunca pelo centro das casas. Pequenas
         // mudanças de eixo e largura variável quebram o padrão de fileiras.
         for(int k=-4;k<=3;k++) {
-            int baseX=cx-68+8+k*17;
+            int baseX=cx-103+8+k*17;
             for(int z=Math.max(minZ,cz-75);z<=Math.min(maxZ,cz+85);z++) {
                 int segment=Math.floorDiv(z,12);
                 int x=baseX+Math.floorMod(mix(segment,k+71),5)-2;
