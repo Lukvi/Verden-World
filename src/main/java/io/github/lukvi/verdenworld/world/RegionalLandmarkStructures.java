@@ -281,7 +281,7 @@ public final class RegionalLandmarkStructures {
                 int x=s.x+dx;
                 if(Math.abs(dx)==3||z==s.z-2||z==s.z+18)put(out,x,base+1,z,"minecraft:stone_bricks",minX,minZ,maxX,maxZ);
                 if(Math.abs(dx)==3){put(out,x,base+2,z,"minecraft:spruce_log",minX,minZ,maxX,maxZ);put(out,x,base+3,z,"minecraft:spruce_log",minX,minZ,maxX,maxZ);}
-                if(dx==0)put(out,x,base+1,z,"minecraft:rail",minX,minZ,maxX,maxZ);
+                if(dx==0)put(out,x,base,z,"minecraft:rail",minX,minZ,maxX,maxZ);
             }
             if((z-s.z)%4==0){put(out,s.x-2,base+4,z,"minecraft:spruce_log",minX,minZ,maxX,maxZ);put(out,s.x+2,base+4,z,"minecraft:spruce_log",minX,minZ,maxX,maxZ);}
         }
@@ -391,7 +391,8 @@ public final class RegionalLandmarkStructures {
     }
 
     private static void towerAt(VerdenTerrain t,int x,int z,int height,String block,int minX,int minZ,int maxX,int maxZ,Trees.Sink out){
-        int base=surface(t,x,z)+1;
+        Column site=t.sample(x,z); if(site.sea||site.hasWater()) return;
+        int base=site.surface+1;
         for(int dx=-2;dx<=2;dx++)for(int dz=-2;dz<=2;dz++)for(int y=1;y<=height;y++)
             if(Math.abs(dx)==2||Math.abs(dz)==2)put(out,x+dx,base+y,z+dz,block,minX,minZ,maxX,maxZ);
         put(out,x,base+height+1,z,"minecraft:lantern",minX,minZ,maxX,maxZ);
