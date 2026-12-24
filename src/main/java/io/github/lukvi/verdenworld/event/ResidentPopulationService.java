@@ -113,7 +113,10 @@ public final class ResidentPopulationService {
             resident.refreshPositionAndAngles(x + 0.5, y, z + 0.5, 180.0F, 0.0F);
             // A checagem de dois blocos livres não cobre toda a hitbox do NPC.
             // Rejeita toldos, paredes e móveis que avancem sobre a entrada.
-            if (!world.isSpaceEmpty(resident)) continue;
+            if (!world.isSpaceEmpty(resident)) {
+                resident.discard();
+                continue;
+            }
             if (world.spawnEntity(resident)) {
                 VerdenWorldMod.LOG.info("NPC de gameplay {} criado em Villaes ({}, {}, {})",
                         ResidentProfile.VILLAES_TAVERN_HOST.displayName(), x, y, z);
@@ -164,7 +167,10 @@ public final class ResidentPopulationService {
             guard.setCustomNameVisible(false);
             guard.refreshPositionAndAngles(x + 0.5, y, z + 0.5,
                     offset[0] < 0 ? 90.0F : -90.0F, 0.0F);
-            if (!world.isSpaceEmpty(guard)) continue;
+            if (!world.isSpaceEmpty(guard)) {
+                guard.discard();
+                continue;
+            }
             if (world.spawnEntity(guard)) return;
             guard.discard();
         }
@@ -205,7 +211,10 @@ public final class ResidentPopulationService {
             resident.setCustomNameVisible(false);
             resident.refreshPositionAndAngles(x + 0.5, y, z + 0.5,
                     (float) Math.floorMod(location.id.hashCode() * 31 + residents.size() * 47, 360), 0.0F);
-            if (!world.isSpaceEmpty(resident)) continue;
+            if (!world.isSpaceEmpty(resident)) {
+                resident.discard();
+                continue;
+            }
             if (world.spawnEntity(resident)) {
                 VerdenWorldMod.LOG.debug("Habitante ambiente criado perto de {} em ({}, {}, {})",
                         location.name, x, y, z);
