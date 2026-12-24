@@ -66,6 +66,23 @@ public final class CinematicCameraPath {
         return wrapped;
     }
 
+    /**
+     * Mistura duas poses consecutivas da mesma sala. O ângulo usa o caminho
+     * mais curto, evitando que a câmera atravesse a sala ao cruzar ±180 graus.
+     */
+    public static Pose blend(Pose from, Pose to, double progress) {
+        if (from == null || to == null) return to;
+        double amount = smooth(Math.max(0.0, Math.min(1.0,
+                Double.isFinite(progress) ? progress : 0.0)));
+        float yawDelta = wrapDegrees(to.yaw() - from.yaw());
+        return new Pose(
+                lerp(from.x(), to.x(), amount),
+                lerp(from.y(), to.y(), amount),
+                lerp(from.z(), to.z(), amount),
+                wrapDegrees(from.yaw() + yawDelta * (float) amount),
+                (float) lerp(from.pitch(), to.pitch(), amount));
+    }
+
     private static double smooth(double value) {
         return value * value * (3.0 - 2.0 * value);
     }

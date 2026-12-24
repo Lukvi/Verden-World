@@ -11,7 +11,9 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /** Aplica a trajetória de câmera individual sem criar uma entidade de câmera compartilhada. */
 final class IntroductionCameraDirector {
-    private record StageClock(int stage, long startedAt) { }
+    private record StageClock(int stage, long startedAt,
+                              CinematicCameraPath.Pose fromPose,
+                              CinematicCameraPath.Pose lastPose) { }
 
     private static final Map<UUID, StageClock> CLOCKS = new ConcurrentHashMap<>();
 
@@ -20,11 +22,22 @@ final class IntroductionCameraDirector {
     static void apply(ServerPlayerEntity player, int stage) {
         long now = player.getServerWorld().getTime();
         UUID id = player.getUuid();
-        StageClock clock = CLOCKS.compute(id, (key, previous) ->
-                previous == null || previous.stage() != stage || now < previous.startedAt()
-                        ? new StageClock(stage, now) : previous);
+        StageClock clock = CLOCKS.compute(id, (key, previous) -> {
+            if (previous == null || previous.stage() != stage || now < previous.startedAt()) {
+                // Entre falas dentro do salão, começa da pose realmente exibida no
+                // quadro anterior. A mudança rua -> salão continua sendo um corte
+                // intencional, pois os dois estágios usam âncoras espaciais distintas.
+                CinematicCameraPath.Pose from = previous != null
+                        && previous.stage() >= 2 && stage >= 2 ? previous.lastPose() : null;
+                return new StageClock(stage, now, from, from);
+            }
+            return previous;
+        });
         long elapsed = Math.max(0L, now - clock.startedAt());
-        CinematicCameraPath.Pose pose = CinematicCameraPath.sample(stage, elapsed);
+        CinematicCameraPath.Pose target = CinematicCameraPath.sample(stage, elapsed);
+        CinematicCameraPath.Pose pose = clock.fromPose() == null ? target
+                : CinematicCameraPath.blend(clock.fromPose(), target, elapsed / 18.0);
+        CLOCKS.put(id, new StageClock(stage, clock.startedAt(), clock.fromPose(), pose));
         BlockPos anchor = stage <= 1
                 ? IntroductionCitySceneBuilder.base(player)
                 : IntroductionSceneBuilder.base(player);
