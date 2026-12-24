@@ -92,7 +92,7 @@ public final class ResidentRoutineService {
                                            String key, long ttl,
                                            java.util.function.Predicate<BlockPos> sourceStillValid,
                                            java.util.function.Supplier<BlockPos> search) {
-        long now = world.getTime();
+        long now = PlayerProgressState.persistentWorldTime(world);
         String dimension = world.getRegistryKey().getValue().toString();
         CachedApproach cached = cache.get(resident.getUuid());
         if (cached != null
@@ -135,11 +135,13 @@ public final class ResidentRoutineService {
     }
 
     private static void tick(ServerWorld world) {
-        if (world.getTime() % 100L != 0L) return;
+        long persistentTime = PlayerProgressState.persistentWorldTime(world);
+        if (persistentTime % 100L != 0L) return;
         if (!(world.getChunkManager().getChunkGenerator() instanceof io.github.lukvi.verdenworld.world.VerdenChunkGenerator)) return;
         Location flerin = VerdenWorldMod.terrain().byId.get("flerin");
-        int minuteOfDay = DailyRoutine.minuteOfDay(world.getTimeOfDay());
-        long worldDay = VerdenCalendar.atWorldTicks(world.getTime()).dayOfWorld();
+        ServerWorld overworld = world.getServer().getOverworld();
+        int minuteOfDay = DailyRoutine.minuteOfDay(overworld.getTimeOfDay());
+        long worldDay = VerdenCalendar.atWorldTicks(persistentTime).dayOfWorld();
 
         // A ausência de Flerin não deve suspender as rotinas das outras localidades.
         // Cada subsistema resolve sua própria região e só depende dos chunks já carregados.
@@ -419,7 +421,7 @@ public final class ResidentRoutineService {
                 continue;
             }
             int waypoint = world.isThundering() || world.isRaining() ? 0
-                    : Math.floorMod((int) (world.getTime() / 600L)
+                    : Math.floorMod((int) (PlayerProgressState.persistentWorldTime(world) / 600L)
                             + Math.floorMod(guard.getUuid().hashCode(), route.length), route.length);
             int x = gateX + route[waypoint][0];
             int z = gateSouth + route[waypoint][1];
