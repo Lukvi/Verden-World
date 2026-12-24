@@ -54,6 +54,11 @@ public final class AbilityAdaptationPolicy {
                 && description.equals("Energia mística o envolve, criando uma barreira que resiste a 5 golpes, por 4 minutos.")) {
             return Optional.of(new Adaptation("hit_shield", 0, 0));
         }
+        if (characterClass.equals("Paladino") && subclass.equals("Paladino Divino")
+                && ability.equals("Aura Protetora")
+                && description.equals("Torna-se invulnerável a qualquer dano por 5 minutos (1 vez ao dia).")) {
+            return Optional.of(new Adaptation("timed_invulnerability", 0, 0));
+        }
         return Optional.empty();
     }
 }
