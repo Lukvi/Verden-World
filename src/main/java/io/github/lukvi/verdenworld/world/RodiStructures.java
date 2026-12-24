@@ -26,24 +26,19 @@ public final class RodiStructures {
     }
 
     private static void canals(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
-        // Dois canais longitudinais e dois transversais, estreitos e navegáveis por pequenas embarcações.
-        for (int k : new int[]{-1,1}) {
-            canal(t,cx+k*58,cz-165,cx+k*58,cz+165,minX,minZ,maxX,maxZ,out);
-            canal(t,cx-165,cz+k*58,cx+165,cz+k*58,minX,minZ,maxX,maxZ,out);
-        }
-    }
-    private static void canal(VerdenTerrain t,int x0,int z0,int x1,int z1,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
-        boolean vertical=x0==x1;
-        for(int i=0;i<=330;i++) for(int w=-2;w<=2;w++) {
-            int x=x0+(vertical?0:i*(x1>x0?1:-1))+(vertical?w:0);
-            int z=z0+(vertical?i*(z1>z0?1:-1):0)+(vertical?0:w);
-            if(x<minX||x>maxX||z<minZ||z>maxZ) continue;
-            Column c=t.sample(x,z); if(c.sea) continue;
-            int bed=c.surface-2;
-            put(out,x,bed,z,"minecraft:mud_bricks",minX,minZ,maxX,maxZ);
-            put(out,x,c.surface-1,z,"minecraft:water",minX,minZ,maxX,maxZ);
-            put(out,x,c.surface,z,"minecraft:water",minX,minZ,maxX,maxZ);
-            if(Math.abs(w)==2) put(out,x,bed+1,z,"minecraft:mossy_stone_bricks",minX,minZ,maxX,maxZ);
+        // Rodi não cria cursos d'água artificiais em linhas retas. A água e o leito
+        // vêm exclusivamente da hidrografia do mapa; aqui só marcamos margens existentes.
+        int x0=Math.max(minX,cx-HALF), x1=Math.min(maxX,cx+HALF);
+        int z0=Math.max(minZ,cz-HALF), z1=Math.min(maxZ,cz+HALF);
+        for(int x=x0;x<=x1;x++) for(int z=z0;z<=z1;z++) {
+            Column c=t.sample(x,z);
+            if(!c.river || !c.hasWater()) continue;
+            boolean edge=false;
+            for(int[] d:new int[][]{{1,0},{-1,0},{0,1},{0,-1}}) {
+                Column n=t.sample(x+d[0],z+d[1]);
+                if(!n.river || !n.hasWater()) { edge=true; break; }
+            }
+            if(edge) put(out,x,c.surface+1,z,"minecraft:mossy_stone_bricks",minX,minZ,maxX,maxZ);
         }
     }
     private static void streets(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
@@ -95,9 +90,12 @@ public final class RodiStructures {
                 boolean door=dz==6&&Math.abs(dx)<=1&&dy<=2;
                 if(!door) put(out,cx+dx,base+dy,cz+dz,window?"minecraft:dark_oak_trapdoor[open=false]":wall,minX,minZ,maxX,maxZ);
             }
-            int edgeDist=Math.min(Math.abs(dx),Math.abs(dz));
-            if(edgeDist==0) put(out,cx+dx,base+7,cz+dz,"minecraft:dark_oak_stairs",minX,minZ,maxX,maxZ);
-            else if(edgeDist==1) put(out,cx+dx,base+8,cz+dz,"minecraft:dark_oak_planks",minX,minZ,maxX,maxZ);
+            // Telhado completo de duas águas: cada faixa cobre toda a profundidade,
+            // subindo até a cumeeira central; não deixa o miolo da casa aberto.
+            int roofY=base+7+(7-Math.abs(dx))/2;
+            String roofBlock=Math.abs(dx)==7 ? "minecraft:dark_oak_stairs[facing="+(dx<0?"east":"west")+",half=bottom,shape=straight,waterlogged=false]" : "minecraft:dark_oak_planks";
+            for(int rz=-6;rz<=6;rz++)
+                put(out,cx+dx,roofY,cz+rz,roofBlock,minX,minZ,maxX,maxZ);
         }
         // Sacadas pequenas com floreiras: detalhe recorrente nas fachadas de Rodi.
         for(int bx:new int[]{-4,4}) {
