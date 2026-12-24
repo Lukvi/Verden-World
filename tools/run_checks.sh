@@ -1629,8 +1629,11 @@ assert "if (!ResidentHomeAssignmentService.ensureHome(world, resident, flerin)) 
 assert "if (!ResidentHomeAssignmentService.ensureHome(world, resident, villaes)) continue;" not in source, (
     "a falta de cama não pode impedir Lina de trabalhar na taverna"
 )
-assert source.count('resident.updateRoutineDestination("rest_without_home:" + activity.name());') == 2, (
-    "rotinas de Flerin e Villaes precisam de destino estável para descanso sem cama"
+assert 'String restKey = "rest_without_home:" + activity.name();' in source, (
+    "rotina de Flerin precisa de destino estável para descanso sem cama"
+)
+assert 'resident.updateRoutineDestination("rest_without_home:" + activity.name());' in source, (
+    "rotina de Villaes precisa de destino estável para descanso sem cama"
 )
 assert source.count("resident.performRoutineActivity(activity);") >= 4, (
     "trabalho/social e descanso devem continuar acionando atividades"
