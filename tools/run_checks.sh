@@ -1680,6 +1680,11 @@ assert arrival < production < activity, (
 assert "if (activity == DailyRoutine.Activity.WORK)" in villaes_routine, (
     "a produção não deve ser disparada durante descanso ou convívio"
 )
+panel = Path("src/main/java/io/github/lukvi/verdenworld/client/VerdenPanelScreen.java").read_text(encoding="utf-8")
+kitchen = panel.split("private void renderKitchen", 1)[1].split("private void drawAction", 1)[0]
+assert "Taverna de Villaes: defumador + baú/barril próximo." in kitchen
+assert "Insumos da taverna: tigela, carne assada, cenoura e batata." in kitchen
+assert "PANEL_W - 44" in kitchen, "instruções de cozinha devem respeitar a largura do painel"
 print("ResidentRoutineService: residentes nomeados e Lina continuam ativos sem cama.")
 print("VillaesWorkshopRoutineChecks: a chegada ao trabalho aciona a produção física.")
 PY
