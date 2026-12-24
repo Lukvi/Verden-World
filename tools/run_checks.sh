@@ -682,7 +682,7 @@ assert "ServerWorld overworld = world.getServer().getOverworld();" in tick, "Ove
 assert "DailyRoutine.minuteOfDay(overworld.getTimeOfDay())" in tick, "hora da agenda diverge do relógio do painel"
 assert "VerdenCalendar.atWorldTicks(persistentTime).dayOfWorld()" in tick, "dia da agenda diverge do calendário persistente"
 assert "DailyRoutine.minuteOfDay(world.getTimeOfDay())" not in tick and "VerdenCalendar.atWorldTicks(world.getTime())" not in tick, "agenda ainda usa relógio local da dimensão"
-patrol = source.split("private static void tickNagdaarPatrols", 1)[1].split("private static BlockPos discoverHomeAnchor", 1)[0]
+patrol = source.split("private static void tickNagdaarPatrols", 1)[1].split("private static BlockPos findNearestBedApproach", 1)[0]
 assert "PlayerProgressState.persistentWorldTime(world)" in patrol, "patrulha não usa relógio global"
 assert "long now = world.getTime();" not in patrol, "cooldown da patrulha ainda usa relógio local"
 PY
