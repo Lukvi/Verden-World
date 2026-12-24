@@ -161,7 +161,7 @@ public final class ResidentRoutineService {
                     default -> null;
                 };
                 if (routine == null) continue;
-                if (resident.getHomeAnchor() == null) resident.setHomeAnchor(resident.getBlockPos());
+                if (!ResidentHomeAssignmentService.ensureHome(world, resident, flerin)) continue;
                 DailyRoutine.Segment currentSegment = routine.segmentAt(minuteOfDay);
                 String destination = eventDestination != null ? eventDestination
                         : currentSegment == null ? null : currentSegment.destinationId();
@@ -183,8 +183,11 @@ public final class ResidentRoutineService {
                 // Não descarte a busca da cama só porque o pátio residencial
                 // sugerido não tem um bloco caminhável naquele instante.
                 if (activity == DailyRoutine.Activity.HOME || activity == DailyRoutine.Activity.REST) {
+                    // HOME significa a casa atribuída ao próprio morador, nunca
+                    // um ponto genérico da vila nem a cama aleatória de terceiros.
                     BlockPos bedApproach = findNearestBedApproach(world, resident);
-                    if (bedApproach != null) safeTarget = bedApproach;
+                    if (bedApproach == null) continue;
+                    safeTarget = bedApproach;
                 }
                 if (safeTarget == null) continue;
 
@@ -247,6 +250,8 @@ public final class ResidentRoutineService {
                     location.x + 112, world.getTopY(), location.z + 112);
             for (VerdenResidentEntity resident : world.getEntitiesByType(VerdenWorldMod.RESIDENT,
                     area, ResidentRoutineService::usesAmbientRoutine)) {
+                if (!"traveler".equals(resident.getProfileId())
+                        && !ResidentHomeAssignmentService.ensureHome(world, resident, location)) continue;
                 int spreadX = Math.floorMod(resident.getUuid().hashCode(), 17) - 8;
                 int spreadZ = Math.floorMod(resident.getUuid().hashCode() >>> 4, 17) - 8;
                 int scheduleOffset = io.github.lukvi.verdenworld.core.AmbientRoutinePlanner
