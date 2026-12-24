@@ -5,8 +5,8 @@ public final class AbilityAdaptationPolicyChecks {
         var mageRay = AbilityAdaptationPolicy.resolve("Mago", "Mago Arcano", "Raio de Luz",
                 "Dispara uma rajada mágica (dano 1d16).").orElseThrow();
         require(mageRay.effect().equals("light_ray"), "Mago Arcano deve usar o raio adaptado");
-        require(mageRay.price() == 5 && mageRay.auraCost() == 15 && mageRay.cooldownTicks() == 40,
-                "parâmetros atuais do raio devem permanecer identificados como adaptação");
+        require(mageRay.auraCost() == 15 && mageRay.cooldownTicks() == 40,
+                "Aura e recarga do raio permanecem parâmetros de adaptação, sem preço de compra");
 
         var sorcererRay = AbilityAdaptationPolicy.resolve("Feiticeiro", "Feiticeiro Evocador", "Raio de Luz",
                 "Dispara feixe mágico (dano 1d16).").orElseThrow();
