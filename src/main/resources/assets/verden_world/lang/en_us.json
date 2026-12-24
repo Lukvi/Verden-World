@@ -171,5 +171,4 @@
   "message.verden_world.ability.block_broken": "The impact broke %s.",
   "screen.verden_world.grimoire.open": "Open grimoire",
   "hud.verden_world.ability_empty": "Empty",
-  "message.verden_world.resident.relationship.reputation": "Trust in %s has grown: +%s regional reputation (%s/100)."
-}
+  "message.verden_world.resident.relationship.reputation": "Trust in %s has grown: +%s regional reputation (%s/100).",\n  "introduction.verden.accessibility.captions_on": "Captions on",\n  "introduction.verden.accessibility.captions_off": "Captions off",\n  "introduction.verden.caption.city": "Ambient sound: city activity",\n  "introduction.verden.caption.transition": "Sound: impact and transition",\n  "introduction.verden.caption.hall": "Ambient sound: quiet hall",\n  "introduction.verden.caption.arrival": "Sound: arrival and welcome"\n}\n

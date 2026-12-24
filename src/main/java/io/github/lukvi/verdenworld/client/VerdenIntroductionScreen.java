@@ -30,6 +30,7 @@ public final class VerdenIntroductionScreen extends Screen {
     private static boolean fastText;
     private static boolean reducedFlashes;
     private static boolean soundEnabled = true;
+    private static boolean soundCaptions = true;
     private static SoundEvent activeSound;
 
     public VerdenIntroductionScreen(int stage, int choice) {
@@ -111,6 +112,7 @@ public final class VerdenIntroductionScreen extends Screen {
             context.fill(0, 0, width, height, (alpha << 24) | tint);
         }
         if (stage <= 1) drawCinematicBars(context);
+        renderSoundCaption(context);
         if (stage == 1 && age < (reducedFlashes ? 5 : 14)) {
             int duration = reducedFlashes ? 5 : 14;
             int peakAlpha = reducedFlashes ? 42 : 128;
@@ -127,6 +129,27 @@ public final class VerdenIntroductionScreen extends Screen {
         context.fill(0, height - bar, width, height, 0xE9000000);
         context.fill(0, bar, width, bar + 1, 0x33E8D7B2);
         context.fill(0, height - bar - 1, width, height - bar, 0x33E8D7B2);
+    }
+
+    /** Legendas visuais dos efeitos sonoros, independentes do volume do jogo. */
+    private void renderSoundCaption(DrawContext context) {
+        if (!soundCaptions || age > 60) return;
+        String key = switch (stage) {
+            case 0 -> "introduction.verden.caption.city";
+            case 1 -> "introduction.verden.caption.transition";
+            case 2 -> "introduction.verden.caption.hall";
+            case 6 -> "introduction.verden.caption.arrival";
+            default -> null;
+        };
+        if (key == null) return;
+        String caption = tr(key);
+        int boxWidth = Math.min(width - 40, textRenderer.getWidth(caption) + 24);
+        int left = (width - boxWidth) / 2;
+        int top = Math.max(66, height / 5);
+        context.fill(left, top, left + boxWidth, top + 22, 0xB20A1110);
+        context.fill(left, top, left + boxWidth, top + 1, 0xFFD0AE70);
+        context.drawCenteredTextWithShadow(textRenderer, Text.literal(caption),
+                width / 2, top + 7, 0xFFF4E9D2);
     }
 
     private void renderDialogue(DrawContext g, int mouseX, int mouseY) {
@@ -184,6 +207,7 @@ public final class VerdenIntroductionScreen extends Screen {
         if (stage < 99) drawButton(g, 30, 18, 92, 20, tr("introduction.verden.action.skip"), mouseX, mouseY);
         // Opções de acessibilidade permanecem disponíveis durante toda a introdução.
         drawButton(g, 30, 42, 78, 18, soundEnabled ? tr("introduction.verden.accessibility.sound_on") : tr("introduction.verden.accessibility.sound_off"), mouseX, mouseY);
+        drawButton(g, 114, 42, 112, 18, soundCaptions ? tr("introduction.verden.accessibility.captions_on") : tr("introduction.verden.accessibility.captions_off"), mouseX, mouseY);
         drawButton(g, width - 194, 12, 82, 18, fastText ? tr("introduction.verden.accessibility.fast_text") : tr("introduction.verden.accessibility.normal_text"), mouseX, mouseY);
         drawButton(g, width - 106, 12, 94, 18, reducedFlashes ? tr("introduction.verden.accessibility.reduced_flash") : tr("introduction.verden.accessibility.normal_flash"), mouseX, mouseY);
         String keyboardHint = stage == 2 || stage == 4
@@ -268,6 +292,10 @@ public final class VerdenIntroductionScreen extends Screen {
             if (soundEnabled) playStageSound(stage); else stopActiveSound();
             return true;
         }
+        if (mouseY >= 42 && mouseY <= 60 && mouseX >= 114 && mouseX <= 226) {
+            soundCaptions = !soundCaptions;
+            return true;
+        }
         if (mouseY >= 12 && mouseY <= 30 && mouseX >= width - 194 && mouseX <= width - 112) {
             fastText = !fastText;
             return true;
@@ -309,6 +337,10 @@ public final class VerdenIntroductionScreen extends Screen {
         }
         if (keyCode == GLFW.GLFW_KEY_R) {
             reducedFlashes = !reducedFlashes;
+            return true;
+        }
+        if (keyCode == GLFW.GLFW_KEY_C) {
+            soundCaptions = !soundCaptions;
             return true;
         }
         if (keyCode == GLFW.GLFW_KEY_M) {

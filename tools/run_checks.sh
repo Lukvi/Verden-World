@@ -1866,6 +1866,10 @@ assert "GLFW.GLFW_KEY_M" in screen
 mute_key = screen.split("if (keyCode == GLFW.GLFW_KEY_M)", 1)[1].split("if (keyCode == GLFW.GLFW_KEY_ESCAPE)", 1)[0]
 assert "else {\n                stopActiveSound();\n            }" in mute_key, "atalho M deve interromper o áudio ativo ao silenciar"
 assert 'tr("introduction.verden.accessibility.sound_on")' in screen and 'tr("introduction.verden.accessibility.sound_off")' in screen
+assert 'tr("introduction.verden.accessibility.captions_on")' in screen and 'tr("introduction.verden.accessibility.captions_off")' in screen, "legendas de som sem controle localizado"
+assert 'renderSoundCaption(context)' in screen and 'GLFW.GLFW_KEY_C' in screen, "legendas de som sem renderização ou atalho"
+for key in ("caption.city", "caption.transition", "caption.hall", "caption.arrival"):
+    assert f'"introduction.verden.{key}"' in pt and f'"introduction.verden.{key}"' in en, f"legenda ausente em PT/EN: {key}"
 assert "if (!soundEnabled) return;" in screen
 assert "stopActiveSound();" in screen
 assert "getSoundManager().stopSounds(" in screen and "activeSound.getId(), SoundCategory.MASTER" in screen
