@@ -119,6 +119,7 @@ Nenhum desses materiais precisa estar pronto para iniciar a prova técnica. O au
 - [x] Fonte primária da geometria e das animações disponível em JSON no próprio repositório.
 - [ ] Refinamento facial, mãos e acabamento de tecido.
 - [ ] Prova visual em cliente e ajuste de proporções.
+- [ ] Áudio original da introdução (ambiente urbano, transição e salão); ainda não existem arquivos OGG próprios para essas cenas.
 - [x] Verificação automatizada de JSON, rig, nomes de animação, ossos e assinatura/dimensão do PNG integrada a `tools/run_checks.sh`.
 
 O autor não precisa instalar ferramentas gráficas. A produção dos modelos, texturas e animações deve continuar diretamente nos arquivos JSON/PNG/OGG do repositório; Blockbench e Blender não fazem parte do fluxo obrigatório nem são dependências do projeto. O teste dentro do Minecraft será solicitado apenas quando houver build de teste.
