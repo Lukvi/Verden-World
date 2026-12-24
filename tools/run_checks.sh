@@ -2250,7 +2250,7 @@ import json
 from pathlib import Path
 service = Path("src/main/java/io/github/lukvi/verdenworld/event/MarketVendorService.java").read_text(encoding="utf-8")
 profile = Path("src/main/java/io/github/lukvi/verdenworld/entity/ResidentProfile.java").read_text(encoding="utf-8")
-assert 'Text.translatable("dialogue.verden_world.market_vendor.greeting")' in service
+assert '"dialogue.verden_world.market_vendor.greeting"' in service, "saudação localizada deve ser enviada pelo comerciante"
 assert "ResidentProfile.MARKET_VENDOR.firstGreeting()" not in service
 
 assert 'vendor.setCustomName(Text.translatable("entity.verden_world.market_vendor", Text.literal(location.name)))' in service
