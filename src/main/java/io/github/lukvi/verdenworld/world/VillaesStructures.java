@@ -203,8 +203,8 @@ public final class VillaesStructures {
         put(out,x,base+1,z,"verden_world:tavern_table",minX,minZ,maxX,maxZ);
         put(out,x-1,base+1,z,"verden_world:tavern_table",minX,minZ,maxX,maxZ);
         put(out,x+1,base+1,z,"verden_world:tavern_table",minX,minZ,maxX,maxZ);
-        put(out,x-2,base+1,z,"minecraft:spruce_stairs[facing=east,half=bottom,shape=straight,waterlogged=false]",minX,minZ,maxX,maxZ);
-        put(out,x+2,base+1,z,"minecraft:spruce_stairs[facing=west,half=bottom,shape=straight,waterlogged=false]",minX,minZ,maxX,maxZ);
+        put(out,x-2,base+1,z,"verden_world:tavern_stool",minX,minZ,maxX,maxZ);
+        put(out,x+2,base+1,z,"verden_world:tavern_stool",minX,minZ,maxX,maxZ);
         put(out,x-4,base+1,z-2,"minecraft:barrel[facing=up,open=false]",minX,minZ,maxX,maxZ);
         put(out,x+4,base+1,z-2,"minecraft:barrel[facing=up,open=false]",minX,minZ,maxX,maxZ);
         put(out,x+4,base+1,z+2,"minecraft:smoker[facing=west,lit=false]",minX,minZ,maxX,maxZ);
