@@ -13,6 +13,7 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
+import org.lwjgl.glfw.GLFW;
 
 public final class VerdenPanelScreen extends Screen {
     private enum Tab { HOME, LIFE, WORLD, PERSON, REQUESTS, KITCHEN, RPG, JOURNEY }
@@ -231,6 +232,9 @@ public final class VerdenPanelScreen extends Screen {
         context.drawTextWithShadow(textRenderer, Text.literal("DIÁRIO DE JORNADA"), left + 91, top + 9, 0xFFE3E0D1);
         context.fill(left + 88, top + 8, left + 89, top + 21, 0x887F9A70);
         drawHeaderEtching(context);
+        context.drawTextWithShadow(textRenderer,
+                Text.literal("← → abas · Tab percorre · Esc fecha"),
+                left + 244, top + 10, 0xFFBFCBBE);
         context.fill(left + PANEL_W - 27, top + 5, left + PANEL_W - 5, top + 25, 0xFF26382E);
         context.drawCenteredTextWithShadow(textRenderer, Text.literal("×"),
                 left + PANEL_W - 16, top + 10, 0xFFFFE8C2);
@@ -635,6 +639,24 @@ public final class VerdenPanelScreen extends Screen {
     }
 
     @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
+            return super.keyPressed(keyCode, scanCode, modifiers);
+        }
+        if (keyCode == GLFW.GLFW_KEY_LEFT || keyCode == GLFW.GLFW_KEY_RIGHT
+                || keyCode == GLFW.GLFW_KEY_TAB
+                || keyCode == GLFW.GLFW_KEY_HOME || keyCode == GLFW.GLFW_KEY_END) {
+            int direction = (keyCode == GLFW.GLFW_KEY_LEFT
+                    || (keyCode == GLFW.GLFW_KEY_TAB && (modifiers & GLFW.GLFW_MOD_SHIFT) != 0)) ? -1 : 1;
+            if (keyCode == GLFW.GLFW_KEY_HOME) activeTab = Tab.values()[0];
+            else if (keyCode == GLFW.GLFW_KEY_END) activeTab = Tab.values()[Tab.values().length - 1];
+            else activeTab = Tab.values()[Math.floorMod(activeTab.ordinal() + direction, Tab.values().length)];
+            return true;
+        }
+        return super.keyPressed(keyCode, scanCode, modifiers);
+    }
+
+    @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (button != 0) return super.mouseClicked(mouseX, mouseY, button);
         if (mouseX >= left + PANEL_W - 22 && mouseX <= left + PANEL_W - 5
@@ -700,6 +722,7 @@ public final class VerdenPanelScreen extends Screen {
                 return true;
             }
             var classes = new java.util.ArrayList<>(rpgCanon.classes().values());
+            if (classes.isEmpty()) return true;
             if (selectedRpgSubclass != null) {
                 var selectedClass = classes.get(Math.floorMod(selectedRpgClass, classes.size()));
                 var selectedSubclass = selectedClass.subclasses().get(selectedRpgSubclass);
