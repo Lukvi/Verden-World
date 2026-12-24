@@ -186,5 +186,8 @@
   "screen.verden_world.grimoire.rule.daily": "Uses: %s/day",
   "screen.verden_world.grimoire.rule.weekly": "Uses: %s/week",
   "screen.verden_world.grimoire.rule.hits": "Durability: %s hits",
-  "screen.verden_world.grimoire.rule.unspecified": "No explicit numeric limit in the Tome"
+  "screen.verden_world.grimoire.rule.unspecified": "No explicit numeric limit in the Tome",
+  "message.verden_world.combat.shield_absorbed": "The barrier absorbed a hit.",
+  "message.verden_world.combat.shield_created": "Barrier created: withstands %s hits.",
+  "message.verden_world.combat.shield_created_timed": "Barrier created: withstands %s hits for %s minutes."
 }
