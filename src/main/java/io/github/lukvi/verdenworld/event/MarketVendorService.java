@@ -22,7 +22,7 @@ import net.minecraft.world.Heightmap;
 import net.minecraft.world.World;
 
 /**
- * Comerciantes físicos nas praças de mercado documentadas de Flerin, Veroogh e Jord.
+ * Comerciantes físicos nas praças de mercado de Flerin, Veroogh, Jord e Villaes.
  * A presença e o atendimento são adaptações de gameplay; as transações continuam
  * sendo validadas pelo mercado regional e pela aba Mundo do painel /verden.
  */
