@@ -40,14 +40,19 @@ public final class GrimoireScreen extends Screen {
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        context.fill(0, 0, width, height, 0xA8000000);
-        context.fill(left - 3, top - 3, left + PANEL_W + 3, top + PANEL_H + 3, 0xFF17130F);
-        context.fill(left, top, left + PANEL_W, top + PANEL_H, 0xFF30271F);
-        context.fill(left + 2, top + 2, left + PANEL_W - 2, top + 32, 0xFF59432D);
+        context.fill(0, 0, width, height, 0xC0101713);
+        context.fill(left - 5, top - 5, left + PANEL_W + 5, top + PANEL_H + 5, 0xFF101713);
+        context.fill(left - 3, top - 3, left + PANEL_W + 3, top + PANEL_H + 3, 0xFF8B7048);
+        context.fill(left - 1, top - 1, left + PANEL_W + 1, top + PANEL_H + 1, 0xFF17221C);
+        context.fill(left, top, left + PANEL_W, top + PANEL_H, 0xFF202A25);
+        context.fill(left + 2, top + 2, left + PANEL_W - 2, top + 32, 0xFF30463B);
+        context.fill(left + 2, top + 30, left + PANEL_W - 2, top + 32, 0xFF80613B);
+        context.fill(left + 10, top + 7, left + 12, top + 26, 0xFFE3BC78);
         context.drawTextWithShadow(textRenderer, Text.literal("GRIMÓRIO DE VERDEN"),
-                left + 14, top + 11, 0xFFFFD88A);
+                left + 18, top + 11, 0xFFFFD88A);
         context.drawTextWithShadow(textRenderer, Text.literal("Compêndio de consulta · registros do Tomo"),
-                left + 16, top + 43, 0xFFD8C9A8);
+                left + 16, top + 43, 0xFFD8D8C9);
+        context.fill(left + 14, top + 58, left + PANEL_W - 14, top + 59, 0xFF526454);
 
         RpgCanon.CharacterClass characterClass = classes.get(Math.floorMod(classIndex, classes.size()));
         List<RpgCanon.Subclass> subclasses = new ArrayList<>(characterClass.subclasses().values());
@@ -106,8 +111,11 @@ public final class GrimoireScreen extends Screen {
     }
 
     private void drawButton(DrawContext context, int x, int y, int width, int height, String label) {
-        context.fill(x, y, x + width, y + height, 0xFF59432D);
-        context.drawCenteredTextWithShadow(textRenderer, Text.literal(label), x + width / 2, y + 6, 0xFFFFE4AD);
+        context.fill(x, y, x + width, y + height, 0xFF111914);
+        context.fill(x + 1, y + 1, x + width - 1, y + height - 1, 0xFF536B57);
+        context.fill(x + 1, y + 1, x + width - 1, y + 2, 0xFFE3BC78);
+        context.drawCenteredTextWithShadow(textRenderer, Text.literal(label), x + width / 2,
+                y + Math.max(2, (height - 9) / 2), 0xFFFFE4AD);
     }
 
     private String abilityId(String characterClass, String subclass, String ability) {
@@ -120,6 +128,8 @@ public final class GrimoireScreen extends Screen {
     }
 
     private void drawSelector(DrawContext context, String label, String value, int y) {
+        context.fill(left + 14, y - 5, left + PANEL_W - 14, y + 19, 0xFF29372F);
+        context.fill(left + 14, y - 5, left + 16, y + 19, 0xFF80613B);
         context.drawTextWithShadow(textRenderer, Text.literal(label), left + 18, y, 0xFFBFB39C);
         context.drawTextWithShadow(textRenderer, Text.literal("‹"), left + 111, y, 0xFFFFD98E);
         context.drawTextWithShadow(textRenderer,
