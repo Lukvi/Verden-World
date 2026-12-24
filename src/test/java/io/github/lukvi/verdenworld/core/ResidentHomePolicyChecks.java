@@ -19,6 +19,17 @@ public final class ResidentHomePolicyChecks {
         require(!ResidentHomePolicy.isWithinDiscoveryBounds(Integer.MIN_VALUE, 64, 0,
                         Integer.MAX_VALUE, 64, 0),
                 "extreme coordinates cannot overflow the radius check");
+        require(ResidentHomePolicy.isWithinAssignmentBounds(0, 64, 0, 48, 80, -48),
+                "house assignment reaches existing homes across a settlement block");
+        require(ResidentHomePolicy.isWithinAssignmentBounds(0, 64, 0, 0, 48, 0),
+                "house assignment reaches basements");
+        require(!ResidentHomePolicy.isWithinAssignmentBounds(0, 64, 0, 49, 64, 0),
+                "house assignment excludes homes beyond its bounded radius");
+        require(!ResidentHomePolicy.isWithinAssignmentBounds(0, 64, 0, 0, 81, 0),
+                "house assignment excludes excessive vertical distance");
+        require(!ResidentHomePolicy.isWithinAssignmentBounds(Integer.MIN_VALUE, 64, 0,
+                        Integer.MAX_VALUE, 64, 0),
+                "house assignment coordinates cannot overflow");
         System.out.println("ResidentHomePolicyChecks: OK");
     }
 
