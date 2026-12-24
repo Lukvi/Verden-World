@@ -1,6 +1,7 @@
 package io.github.lukvi.verdenworld.client;
 
 import io.github.lukvi.verdenworld.VerdenWorldMod;
+import io.github.lukvi.verdenworld.core.AuraHudPolicy;
 import io.github.lukvi.verdenworld.client.VerdenResidentRenderer;
 import io.github.lukvi.verdenworld.client.cinematic.LysCinematicRenderer;
 import io.github.lukvi.verdenworld.network.VerdenPanelPayload;
@@ -76,8 +77,8 @@ public final class VerdenWorldClient implements ClientModInitializer {
         EntityRendererRegistry.register(VerdenWorldMod.RESIDENT, VerdenResidentRenderer::new);
         EntityRendererRegistry.register(VerdenWorldMod.LYCANTHROPE, VerdenLycanthropeRenderer::new);
         ClientPlayNetworking.registerGlobalReceiver(VerdenAuraPayload.ID, (payload, context) -> {
-            maximumAura = Math.max(1, payload.maximum());
-            currentAura = Math.max(0, Math.min(payload.current(), maximumAura));
+            maximumAura = AuraHudPolicy.normalizeMaximum(payload.maximum());
+            currentAura = AuraHudPolicy.normalizeCurrent(payload.current(), maximumAura);
         });
         ClientPlayNetworking.registerGlobalReceiver(VerdenLycanthropyPayload.ID, (payload, context) ->
                 LycanthropyClientState.update(payload.entityId(), payload.transformed()));
@@ -89,8 +90,7 @@ public final class VerdenWorldClient implements ClientModInitializer {
 
             int x = client.getWindow().getScaledWidth() / 2 - 65;
             int y = client.getWindow().getScaledHeight() - 67;
-            // Multiplique em long para evitar overflow em payloads extremos.
-            int percentage = (int) ((long) currentAura * 100L / Math.max(1, maximumAura));
+            int percentage = AuraHudPolicy.percentage(currentAura, maximumAura);
 
             // Moldura própria do HUD: placa escura, filete violeta e cristal pixelado.
             drawContext.fill(x + 2, y + 2, x + 132, y + 30, 0x88000000);
@@ -104,7 +104,7 @@ public final class VerdenWorldClient implements ClientModInitializer {
                     Text.literal("AURA  " + currentAura + " / " + maximumAura),
                     x + 27, y + 4, 0xFFE9D8F7);
 
-            int filledSegments = percentage * 12 / 100;
+            int filledSegments = AuraHudPolicy.filledSegments(currentAura, maximumAura, 12);
             for (int segment = 0; segment < 12; segment++) {
                 int segmentX = x + 27 + segment * 8;
                 int color = segment < filledSegments ? 0xFFB77CE0 : 0xFF493D52;
