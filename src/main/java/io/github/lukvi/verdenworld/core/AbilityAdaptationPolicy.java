@@ -4,7 +4,7 @@ import java.util.Optional;
 
 /**
  * Allowlist de adaptações jogáveis verificadas contra o texto do Tomo.
- * Preços, Aura e recargas são parâmetros técnicos de gameplay, não regras canônicas.
+ * Aura e recargas são parâmetros técnicos de gameplay, não regras canônicas.
  * Habilidades fora desta lista permanecem consultáveis no códice, mas não são executáveis.
  */
 public final class AbilityAdaptationPolicy {
@@ -32,7 +32,7 @@ public final class AbilityAdaptationPolicy {
         if (characterClass.equals("Feiticeiro") && subclass.equals("Feiticeiro Evocador")
                 && ability.equals("Raio de Luz")
                 && description.equals("Dispara feixe mágico (dano 1d16).")) {
-            return Optional.of(new Adaptation("light_ray", 5, 15, 40));
+            return Optional.of(new Adaptation("light_ray", 15, 40));
         }
         if (characterClass.equals("Mago") && subclass.equals("Mago Vulcânico")
                 && ability.equals("Bola de Fogo")
