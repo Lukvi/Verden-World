@@ -1232,7 +1232,8 @@ routine = Path("src/main/java/io/github/lukvi/verdenworld/event/ResidentRoutineS
 entity = Path("src/main/java/io/github/lukvi/verdenworld/entity/VerdenResidentEntity.java").read_text(encoding="utf-8")
 assert "HOME_ASSIGNMENT_RADIUS = 48" in policy
 assert "resident.setHomeAnchor(chosen)" in assignment
-assert "isAvailable(world, head, residents)" in assignment, "uma cama não pode ser atribuída a dois moradores"
+assert "isAvailable(world, head, residents)" in assignment, "uma casa não pode ser atribuída a dois moradores"
+assert "isSameHouseReservation" in assignment and "HOME_BUILDING_EXCLUSION_RADIUS = 8" in policy, "duas camas no mesmo edifício não podem virar duas casas"
 assert "normalized.getX() >> 4, normalized.getZ() >> 4" in assignment, "endereço legado deve aguardar a metade oposta carregada"
 availability = assignment[assignment.index("private static boolean isAvailable"): ]
 chunk_guard = availability.index("isChunkLoaded(head.getX() >> 4, head.getZ() >> 4)")
