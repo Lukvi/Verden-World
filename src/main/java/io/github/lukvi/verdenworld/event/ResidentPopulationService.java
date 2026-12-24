@@ -111,6 +111,10 @@ public final class ResidentPopulationService {
             resident.assignProfile(ResidentProfile.VILLAES_TAVERN_HOST);
             resident.assignIdentity(location.id);
             resident.refreshPositionAndAngles(x + 0.5, y, z + 0.5, 180.0F, 0.0F);
+            if (!ResidentHomeAssignmentService.ensureHome(world, resident, location)) {
+                resident.discard();
+                continue;
+            }
             // A checagem de dois blocos livres não cobre toda a hitbox do NPC.
             // Rejeita toldos, paredes e móveis que avancem sobre a entrada.
             if (!world.isSpaceEmpty(resident)) {
@@ -211,6 +215,10 @@ public final class ResidentPopulationService {
             resident.setCustomNameVisible(false);
             resident.refreshPositionAndAngles(x + 0.5, y, z + 0.5,
                     (float) Math.floorMod(location.id.hashCode() * 31 + residents.size() * 47, 360), 0.0F);
+            if (!traveler && !ResidentHomeAssignmentService.ensureHome(world, resident, location)) {
+                resident.discard();
+                continue;
+            }
             if (!world.isSpaceEmpty(resident)) {
                 resident.discard();
                 continue;
