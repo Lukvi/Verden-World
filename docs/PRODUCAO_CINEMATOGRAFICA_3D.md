@@ -7,7 +7,7 @@ A abertura deve parecer parte do Minecraft: volumes cúbicos, proporções estil
 ## Estado implementado
 
 - A rua moderna e o acidente são cenários 3D temporários construídos por código com blocos Minecraft.
-- O carro percorre a rua por atualizações determinísticas de sua composição cúbica; a figura do protagonista ainda é uma representação simples.
+- Dois carros cúbicos percorrem faixas paralelas em sentidos opostos por atualizações determinísticas de suas composições; a figura do protagonista ainda é uma representação simples.
 - A câmera da rua começa em plano diagonal e acompanha a aproximação do veículo com um dolly curto; o impacto usa um enquadramento baixo e tremor amortecido.
 - O salão branco é um set tridimensional isolado por jogador, com piso, colunas, arcos, claraboia e iluminação.
 - Lys é uma entidade 3D GeckoLib com geometria cúbica, textura própria e animações de boas-vindas, fala, explicação, empatia e despedida.
