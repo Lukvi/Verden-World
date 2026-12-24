@@ -18,10 +18,16 @@ public final class RelationshipMilestonePolicyChecks {
                 "deve anunciar o marco de amizade profunda");
         check(RelationshipMilestonePolicy.shouldAnnounce(99, 100),
                 "deve anunciar o marco máximo de afinidade");
-        check(!RelationshipMilestonePolicy.shouldAnnounce(24, 26),
-                "não deve anunciar marco ultrapassado por alteração de afinidade");
-        check(!RelationshipMilestonePolicy.shouldAnnounce(4, 6),
-                "não deve anunciar um marco que não foi alcançado exatamente");
+        check(RelationshipMilestonePolicy.shouldAnnounce(24, 26),
+                "deve anunciar um marco ultrapassado por ganho de afinidade");
+        check(RelationshipMilestonePolicy.shouldAnnounce(4, 6),
+                "deve anunciar mesmo quando um ganho atravessa um marco");
+        check(RelationshipMilestonePolicy.highestCrossedMilestone(9, 26) == 25,
+                "um ganho que cruza vários marcos deve anunciar o maior estágio alcançado");
+        check(RelationshipMilestonePolicy.highestCrossedMilestone(49, 100) == 100,
+                "um ganho grande deve anunciar o maior marco alcançado");
+        check(RelationshipMilestonePolicy.highestCrossedMilestone(10, 10) == -1,
+                "afinidade estável não cruza marcos");
         check(!RelationshipMilestonePolicy.shouldAnnounce(0, 1),
                 "a primeira apresentação não é um marco");
         check(!RelationshipMilestonePolicy.shouldAnnounce(6, 5),
