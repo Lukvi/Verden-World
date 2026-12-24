@@ -122,8 +122,8 @@ public final class TerrainDiagnostics {
         out.append("- Amostras sobre água nos traçados principais: ").append(primaryStats.waterSamples()).append(".\n");
         out.append("- Maior sequência contínua de amostras aquáticas: ").append(primaryStats.maxWaterRun()).append(".\n");
         out.append("\n## Travessias por rota principal\n\n");
-        out.append("| Rota | Mar | Lago | Rio | Amostras aquáticas | Maior sequência aquática | Inclinação média | Pico local | Trechos íngremes |\\n");
-        out.append("|---|---:|---:|---:|---:|---:|---:|---:|---:|\\n");
+        out.append("| Rota | Mar | Lago | Rio | Amostras aquáticas | Maior sequência aquática | Inclinação média | Pico local | Trechos íngremes |\n");
+        out.append("|---|---:|---:|---:|---:|---:|---:|---:|---:|\n");
         for (var route : primaryStats.routes()) {
             out.append("| ").append(route.name()).append(" | ").append(route.sea() ? "sim" : "não")
                     .append(" | ").append(route.lake() ? "sim" : "não")
@@ -132,7 +132,7 @@ public final class TerrainDiagnostics {
                     .append(" | ").append(route.maxWaterRun())
                     .append(" | ").append(String.format(Locale.ROOT, "%.3f", route.meanAbsoluteGrade()))
                     .append(" | ").append(String.format(Locale.ROOT, "%.2f", route.maxAbsoluteGrade()))
-                    .append(" | ").append(route.steepSamples()).append(" |\\n");
+                    .append(" | ").append(route.steepSamples()).append(" |\n");
         }
         out.append("> Contagem de projeto, não garantia de continuidade navegável: rotas principais dependem de endpoints válidos e ligações regionais são filtradas por terra firme.\n\n");
         out.append("## Pontos que merecem revisão\n\n");
