@@ -156,7 +156,9 @@ public final class VerdenIntroductionScreen extends Screen {
     }
 
     private void renderDialogue(DrawContext g, int mouseX, int mouseY) {
-        int panelHeight = Math.min(PANEL_HEIGHT, Math.max(96, height / 4));
+        int choiceStage = stage == 2 || stage == 4 ? 1 : 0;
+        int panelHeight = Math.min(choiceStage == 1 ? 150 : PANEL_HEIGHT,
+                Math.max(choiceStage == 1 ? 138 : 96, height / 4));
         int panelTop = height - panelHeight - 8;
         int panelLeft = Math.max(18, width / 14);
         int panelRight = width - panelLeft;
@@ -257,7 +259,7 @@ public final class VerdenIntroductionScreen extends Screen {
     private void drawChoice(DrawContext g, int index, String label, int panelTop, int mouseX, int mouseY) {
         int col = index % 2, row = index / 2;
         int panelLeft = Math.max(18, width / 14);\n        int panelWidth = width - panelLeft * 2;\n        int x = panelLeft + 12 + col * (panelWidth / 2);
-        int y = panelTop + 64 + row * 18;
+        int y = panelTop + 88 + row * 18;
         drawButton(g, x, y, (panelWidth - 36) / 2, 17, label, mouseX, mouseY);
     }
 
@@ -319,7 +321,7 @@ public final class VerdenIntroductionScreen extends Screen {
         if (stage == 2 || stage == 4) {
             for (int i = 0; i < 4; i++) {
                 int panelLeft = Math.max(18, width / 14);\n                int panelWidth = width - panelLeft * 2;\n                int x = panelLeft + 12 + (i % 2) * (panelWidth / 2);
-                int y = panelTop + 64 + (i / 2) * 18;
+                int y = panelTop + 88 + (i / 2) * 18;
                 if (mouseX >= x && mouseX <= x + (panelWidth - 36) / 2 && mouseY >= y && mouseY <= y + 17) {
                     requestAction(stage, i);
                     return true;
