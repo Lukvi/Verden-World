@@ -63,11 +63,11 @@ public final class ResidentRoutineService {
             segment(1140, 1440, DailyRoutine.Activity.HOME, "home")
     ));
     private static final DailyRoutine LINA = new DailyRoutine(List.of(
-            segment(0, 360, DailyRoutine.Activity.REST, "tavern"),
+            segment(0, 360, DailyRoutine.Activity.HOME, "home"),
             segment(360, 720, DailyRoutine.Activity.WORK, "tavern"),
             segment(720, 900, DailyRoutine.Activity.SOCIAL, "tavern"),
             segment(900, 1200, DailyRoutine.Activity.WORK, "tavern"),
-            segment(1200, 1440, DailyRoutine.Activity.REST, "tavern")
+            segment(1200, 1440, DailyRoutine.Activity.HOME, "home")
     ));
 
     private record CachedApproach(String key, String dimension, BlockPos position, long expiresAt) { }
@@ -76,7 +76,6 @@ public final class ResidentRoutineService {
     private static final long WORK_CACHE_TTL = 200L;
     private static final Map<UUID, CachedApproach> BED_APPROACH_CACHE = new LinkedHashMap<>(64, 0.75F, true);
     private static final Map<UUID, CachedApproach> WORK_APPROACH_CACHE = new LinkedHashMap<>(64, 0.75F, true);
-    private static final Map<UUID, CachedApproach> HOME_DISCOVERY_CACHE = new LinkedHashMap<>(64, 0.75F, true);
     /** Recarga global por mundo para impedir que vários guardas disparem o mesmo aviso. */
     private static final Map<ServerWorld, Long> NAGDAAR_ALERT_COOLDOWNS = new WeakHashMap<>();
 
@@ -342,17 +341,25 @@ public final class ResidentRoutineService {
 
         Box area = new Box(villaes.x - 96, world.getBottomY(), villaes.z - 96,
                 villaes.x + 96, world.getTopY(), villaes.z + 96);
-        int x = villaes.x + 58;
-        int z = villaes.z + 60;
-        BlockPos safeTarget = findWalkablePosition(world, x, z, 4);
-        if (safeTarget == null) return;
-        x = safeTarget.getX();
-        z = safeTarget.getZ();
-        int y = safeTarget.getY();
-        String destinationKey = "tavern:" + x + ":" + z;
         for (VerdenResidentEntity resident : world.getEntitiesByType(VerdenWorldMod.RESIDENT,
                 area, candidate -> candidate.isAlive()
                         && "villaes_tavern_host".equals(candidate.getProfileId()))) {
+            if (!ResidentHomeAssignmentService.ensureHome(world, resident, villaes)) continue;
+            BlockPos safeTarget;
+            if (activity == DailyRoutine.Activity.HOME || activity == DailyRoutine.Activity.REST) {
+                safeTarget = findNearestBedApproach(world, resident);
+                if (safeTarget == null) continue;
+            } else {
+                int targetX = villaes.x + 58;
+                int targetZ = villaes.z + 60;
+                safeTarget = findWalkablePosition(world, targetX, targetZ, 4);
+                if (safeTarget == null) continue;
+            }
+            int x = safeTarget.getX();
+            int z = safeTarget.getZ();
+            int y = safeTarget.getY();
+            String destinationKey = (activity == DailyRoutine.Activity.HOME
+                    || activity == DailyRoutine.Activity.REST ? "home:" : "tavern:") + x + ":" + z;
             boolean destinationChanged = resident.updateRoutineDestination(destinationKey);
             double distance = resident.squaredDistanceTo(x + 0.5, y, z + 0.5);
             if (distance <= 4.0) {
@@ -430,71 +437,6 @@ public final class ResidentRoutineService {
                 guard.getNavigation().startMovingTo(x + 0.5, y, z + 0.5, 0.72);
             }
         }
-    }
-
-    /**
-     * Descobre uma cama já existente perto do figurante e guarda sua posição
-     * como endereço residencial. Resultados negativos também ficam em cache
-     * por alguns segundos para não repetir a varredura a cada atualização.
-     */
-    private static BlockPos discoverHomeAnchor(ServerWorld world, VerdenResidentEntity resident) {
-        BlockPos existing = resident.getHomeAnchor();
-        long now = world.getTime();
-        if (existing != null) {
-            if (!world.getChunkManager().isChunkLoaded(existing.getX() >> 4, existing.getZ() >> 4)
-                    || world.getBlockState(existing).isIn(BlockTags.BEDS)) return existing;
-            // Se a cama foi removida, o endereço pode ser redescoberto sem
-            // manter o morador preso a uma posição residencial obsoleta.
-            resident.clearHomeAnchor();
-            HOME_DISCOVERY_CACHE.remove(resident.getUuid());
-            BED_APPROACH_CACHE.remove(resident.getUuid());
-        }
-        String dimension = world.getRegistryKey().getValue().toString();
-        CachedApproach cached = HOME_DISCOVERY_CACHE.get(resident.getUuid());
-        if (cached != null
-                && io.github.lukvi.verdenworld.core.DimensionCachePolicy.matches(cached.dimension(), dimension)
-                && now < cached.expiresAt()) {
-            BlockPos position = cached.position();
-            if (position == null) return null;
-            if (world.getChunkManager().isChunkLoaded(position.getX() >> 4, position.getZ() >> 4)
-                    && world.getBlockState(position).isIn(BlockTags.BEDS)) {
-                resident.setHomeAnchor(position);
-                return position;
-            }
-            HOME_DISCOVERY_CACHE.remove(resident.getUuid());
-        } else if (cached != null) {
-            HOME_DISCOVERY_CACHE.remove(resident.getUuid());
-        }
-
-        BlockPos origin = resident.getBlockPos();
-        BlockPos nearest = null;
-        double bestDistance = Double.MAX_VALUE;
-        for (int dx = -ResidentHomePolicy.HORIZONTAL_RADIUS; dx <= ResidentHomePolicy.HORIZONTAL_RADIUS; dx++)
-            for (int dz = -ResidentHomePolicy.HORIZONTAL_RADIUS; dz <= ResidentHomePolicy.HORIZONTAL_RADIUS; dz++)
-            for (int dy = ResidentHomePolicy.MIN_VERTICAL_OFFSET;
-                 dy <= ResidentHomePolicy.MAX_VERTICAL_OFFSET; dy++) {
-                BlockPos candidate = origin.add(dx, dy, dz);
-                if (!ResidentHomePolicy.isWithinDiscoveryBounds(origin.getX(), origin.getY(), origin.getZ(),
-                        candidate.getX(), candidate.getY(), candidate.getZ())) continue;
-                if (!world.getChunkManager().isChunkLoaded(candidate.getX() >> 4, candidate.getZ() >> 4)
-                        || !world.getBlockState(candidate).isIn(BlockTags.BEDS)) continue;
-                double distance = resident.squaredDistanceTo(candidate.getX() + 0.5,
-                        candidate.getY() + 0.5, candidate.getZ() + 0.5);
-                if (distance < bestDistance) {
-                    bestDistance = distance;
-                    nearest = candidate.toImmutable();
-                }
-            }
-
-        HOME_DISCOVERY_CACHE.put(resident.getUuid(),
-                new CachedApproach("ambient_home", dimension, nearest,
-                        now + RoutineCachePolicy.cacheDuration(BED_CACHE_TTL, nearest != null)));
-        while (HOME_DISCOVERY_CACHE.size() > MAX_CACHED_APPROACHES) {
-            UUID eldest = HOME_DISCOVERY_CACHE.keySet().iterator().next();
-            HOME_DISCOVERY_CACHE.remove(eldest);
-        }
-        if (nearest != null) resident.setHomeAnchor(nearest);
-        return nearest;
     }
 
     /**
