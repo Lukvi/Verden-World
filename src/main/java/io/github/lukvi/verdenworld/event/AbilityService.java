@@ -59,7 +59,8 @@ public final class AbilityService {
                     ServerPlayNetworking.send(player, new VerdenAuraPayload(
                             state.aura(player.getUuid()), state.maxAura(),
                             equippedAbilityName(equipped, 0), equippedAbilityName(equipped, 1),
-                            equippedAbilityName(equipped, 2), equippedAbilityName(equipped, 3)));
+                            equippedAbilityName(equipped, 2), equippedAbilityName(equipped, 3),
+                            packCooldownSeconds(state, player, equipped, worldTime)));
                 }
             }
         });
@@ -283,6 +284,21 @@ public final class AbilityService {
         if (slot < 0 || slot >= equipped.size()) return "";
         AbilityInfo ability = find(equipped.get(slot));
         return ability == null ? "" : ability.name();
+    }
+
+    /** Quatro contadores de segundos em bytes, sem criar um payload por espaço. */
+    private static int packCooldownSeconds(PlayerProgressState state, ServerPlayerEntity player,
+                                           java.util.List<String> equipped, long worldTime) {
+        int packed = 0;
+        for (int slot = 0; slot < SLOT_COUNT; slot++) {
+            int seconds = 0;
+            if (slot < equipped.size()) {
+                long ticks = state.remainingAbilityCooldownTicks(player.getUuid(), equipped.get(slot), worldTime);
+                seconds = (int) Math.min(255L, (ticks + 19L) / 20L);
+            }
+            packed |= (seconds & 0xFF) << (slot * 8);
+        }
+        return packed;
     }
 
     private static AbilityInfo find(String id) {
