@@ -391,8 +391,25 @@ public final class VerooghStructures {
                     put(out, x, base + y, z, window ? "minecraft:light_blue_stained_glass_pane" : wall,
                             minX, minZ, maxX, maxZ);
                 }
-                put(out, x, base + height + 1, z, "minecraft:quartz_slab", minX, minZ, maxX, maxZ);
             }
+        // Telhados de duas águas em quartzito: as residências deixam de terminar
+        // numa laje plana e ganham beiral, frontão e cumeeira contínua.
+        int roofX0=x0-1, roofX1=x1+1, roofZ0=z0-1, roofZ1=z1+1;
+        int roofHalf=(roofX1-roofX0)/2;
+        for(int dx=-roofHalf;dx<=roofHalf;dx++) {
+            int x=cx+dx, rise=(roofHalf-Math.abs(dx)+1)/4, roofY=base+height+1+rise;
+            String roof=dx<0?"minecraft:quartz_stairs[facing=west]"
+                    :dx>0?"minecraft:quartz_stairs[facing=east]":"minecraft:quartz_block";
+            for(int z=roofZ0;z<=roofZ1;z++)
+                put(out,x,roofY,z,roof,minX,minZ,maxX,maxZ);
+            int gable=Math.max(0,roofHalf-Math.abs(dx))/4;
+            for(int dy=0;dy<gable;dy++) {
+                put(out,x,base+height+1+dy,roofZ0,"minecraft:quartz_bricks",minX,minZ,maxX,maxZ);
+                put(out,x,base+height+1+dy,roofZ1,"minecraft:quartz_bricks",minX,minZ,maxX,maxZ);
+            }
+        }
+        for(int z=roofZ0;z<=roofZ1;z++)
+            put(out,cx,base+height+1+(roofHalf+1)/4,z,"minecraft:quartz_block",minX,minZ,maxX,maxZ);
         // Balcões pequenos e suportes de colunas nas fachadas.
         for (int x : new int[]{cx - w / 2 + 2, cx + w / 2 - 2}) {
             put(out, x, base + 2, z1 + 1, "minecraft:quartz_slab", minX, minZ, maxX, maxZ);
