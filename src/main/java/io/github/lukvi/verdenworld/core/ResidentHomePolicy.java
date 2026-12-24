@@ -6,8 +6,8 @@ package io.github.lukvi.verdenworld.core;
  */
 public final class ResidentHomePolicy {
     public static final int HORIZONTAL_RADIUS = 12;
-    public static final int MIN_VERTICAL_OFFSET = -3;
-    public static final int MAX_VERTICAL_OFFSET = 4;
+    public static final int MIN_VERTICAL_OFFSET = -8;
+    public static final int MAX_VERTICAL_OFFSET = 8;
 
     private ResidentHomePolicy() { }
 
