@@ -193,10 +193,10 @@ final class IntroductionCitySceneBuilder {
         // Tráfego secundário em faixa paralela, seguindo no sentido oposto.
         // A separação lateral evita cruzar o veículo principal durante a cena.
         buildTrafficCar(w,b,stage == 0 ? 20 : -14);
+        if (stage <= 1) {
+            spawnIntroductionCrowd(w, b, owner);
+        }
         if (stage == 0) {
-            // Figurantes distribuidos pelas duas calçadas deixam a rua movimentada,
-            // sem bloquear as faixas dos veículos nem o trajeto dos atores.
-            buildStreetCrowd(w, b);
             buildPedestrian(w, b, -10, -6, 0);
             buildPedestrian(w, b, 10, 6, 1);
         }
@@ -223,7 +223,6 @@ final class IntroductionCitySceneBuilder {
         // apenas a faixa possível do veículo e a figura usada nos dois quadros.
         for (int carZ = -12; carZ <= 18; carZ++) clearCar(w, b, carZ);
         for (int carZ = -12; carZ <= 20; carZ++) clearCarAt(w, b, 5, carZ);
-        clearStreetCrowd(w, b);
         for (int x = -7; x <= -3; x++) for (int y = 1; y <= 3; y++)
             for (int z = 1; z <= 5; z++) {
                 BlockPos pos = b.add(x, y, z);
@@ -278,27 +277,6 @@ final class IntroductionCitySceneBuilder {
                 candidate -> owner.equals(candidate.getIntroductionCrowdOwner()))) {
             resident.discard();
         }
-    }
-
-    private static void buildStreetCrowd(ServerWorld w, BlockPos b) {
-        int[][] people = {
-                {-10, -22}, {-10, -13}, {-10, 13}, {-10, 22},
-                {10, -22}, {10, -13}, {10, 13}, {10, 22},
-                {-14, -22}, {-14, -13}, {-14, 13}, {-14, 22},
-                {14, -22}, {14, -13}, {14, 13}, {14, 22}
-        };
-        for (int i = 0; i < people.length; i++)
-            buildPedestrian(w, b, people[i][0], people[i][1], i + 2);
-    }
-
-    private static void clearStreetCrowd(ServerWorld w, BlockPos b) {
-        int[][] people = {
-                {-10, -22}, {-10, -13}, {-10, 13}, {-10, 22},
-                {10, -22}, {10, -13}, {10, 13}, {10, 22},
-                {-14, -22}, {-14, -13}, {-14, 13}, {-14, 22},
-                {14, -22}, {14, -13}, {14, 13}, {14, 22}
-        };
-        for (int[] person : people) clearPedestrian(w, b, person[0], person[1]);
     }
 
     private static void buildPedestrian(ServerWorld w, BlockPos b, int x, int z, int gait) {
