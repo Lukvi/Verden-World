@@ -35,3 +35,11 @@ A camada regional combina frequências continentais, colinas locais e campos de 
 A geração procedural não pode ser considerada visualmente aprovada apenas por passar nos testes. É necessário criar um mundo novo e conferir continuidade das estradas em encostas, encaixe das fundações, telhados/fundações entre chunks, proporção dos bairros, margens do lago e diversidade de relevo em viagens longas.
 
 Nenhuma arquitetura, costume ou distribuição urbana sem fonte foi promovida a cânone por esta revisão.
+
+## Infraestrutura global e interiores
+
+- A malha viária curvada conecta quinze pares de localidades; as ligações já cobertas deixam de receber uma segunda estrada reta sobreposta.
+- Placas direcionais, abrigos, pontes e propriedades rurais dão escala ao espaço entre cidades.
+- Moradias e edifícios de serviço recebem mobiliário interno determinístico: camas completas, armazenamento, mesas, bancos, estações de trabalho, estantes e iluminação.
+- A Interseção dos Rios, Muzaloth e o entorno do Templo Casthiel recebem estruturas dedicadas.
+- Pré-visualizações superiores da implantação são produzidas no CI como artefato separado; ainda não substituem teste dentro do Minecraft.
