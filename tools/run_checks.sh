@@ -1370,7 +1370,10 @@ assert "state.get(BedBlock.PART) != BedPart.HEAD" in availability, "validar que 
 assert "ResidentHomeAssignmentService.ensureHome(world, resident, locality)" in spawn
 assert "ResidentHomeAssignmentService.ensureHome(world, resident, location)" in population
 assert "resident.setHomeAnchor(resident.getBlockPos())" not in routine, "spawn não é endereço residencial"
-assert "if (bedApproach == null) continue;" in routine, "HOME não pode cair num ponto genérico"
+assert "if (bedApproach == null) {" in routine, "HOME sem cama deve usar fallback explícito"
+assert 'String restKey = "rest_without_home:" + activity.name();' in routine, (
+    "descanso sem moradia deve permanecer no local atual, sem inventar endereço"
+)
 assert 'segment(0, 360, DailyRoutine.Activity.HOME, "home")' in routine, "Lina deve começar o dia em sua própria casa"
 assert 'segment(1200, 1440, DailyRoutine.Activity.HOME, "home")' in routine, "Lina deve retornar para casa ao fim do expediente"
 assert "BlockPos homeAnchor = resident.getHomeAnchor()" in routine, "figurantes só descansam na residência atribuída"
