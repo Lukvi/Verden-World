@@ -242,6 +242,17 @@ public final class VerdenResidentEntity extends VillagerEntity {
                 // Um gesto ocasional dá variedade visual sem criar diálogo ou
                 // personalidade canônica para figurantes de gameplay.
                 if (random.nextInt(4) == 0) swingHand(Hand.MAIN_HAND);
+            } else {
+                // Quando não há outro residente para conversar, o morador
+                // reconhece um visitante próximo em vez de olhar para o vazio.
+                var nearbyPlayer = getWorld().getPlayers().stream()
+                        .filter(player -> !player.isSpectator())
+                        .min(java.util.Comparator.comparingDouble(this::squaredDistanceTo))
+                        .orElse(null);
+                if (nearbyPlayer != null && squaredDistanceTo(nearbyPlayer) <= 49.0D) {
+                    getLookControl().lookAt(nearbyPlayer, 25.0F, 25.0F);
+                    if (random.nextInt(4) == 0) swingHand(Hand.MAIN_HAND);
+                }
             }
             return;
         }
