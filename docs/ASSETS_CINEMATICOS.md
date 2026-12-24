@@ -139,7 +139,7 @@ A geometria usa a API de partes do Minecraft apenas como base técnica. O modelo
 - [x] Teste estático de dimensões, correspondência do atlas e empacotamento RGB.
 - [ ] Ajuste de UV por inspeção visual no cliente Minecraft.
 - [ ] Animação de ataque e investida.
-- [ ] Efeito de ondas como habilidade de encontro, sem spawn automático em localidade não confirmada.
+- [x] Pulso de ondas como habilidade de encontro: partículas de água, afastamento do alvo e recarga; não causa dano adicional nem define spawn automático.
 - [ ] Áudio original de rugido; não usar som de criatura vanilla como substituto final.
 
 A geometria e o comportamento são adaptações de gameplay baseadas na descrição literária da serpente marinha. A existência da criatura é canônica; distribuição geográfica, frequência de encontros, valores de combate e efeitos de habilidade são decisões de implementação ainda sujeitas a validação.
