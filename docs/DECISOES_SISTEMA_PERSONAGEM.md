@@ -1,0 +1,73 @@
+# Decisões do sistema de personagem
+
+## Decisões confirmadas pelo autor
+
+Estas regras são decisões de produto para o Sistema de Personagem de Verden-World e prevalecem sobre propostas anteriores incompatíveis.
+
+| Tema | Decisão |
+|---|---|
+| Nível geral | Ilimitado, sem nível máximo fixo |
+| Atributos | Pontos livres distribuídos manualmente pelo jogador |
+| Redistribuição | Permitida por meio de um item específico consumível |
+| Morte | Não remove XP, níveis, pontos de atributo, habilidades ou maestrias |
+
+## Regras obrigatórias de implementação
+
+### Nível geral ilimitado
+- Não implementar um teto de nível como 100, 200 ou outro valor fixo.
+- A progressão deve continuar após qualquer marco de nível.
+- A curva de XP deve crescer de maneira sustentável, sem tornar os primeiros níveis excessivamente lentos nem permitir evolução trivial nos níveis altos.
+- O nível deve ser derivado do XP total, evitando armazenar XP e nível como valores independentes que possam divergir.
+- A implementação deve usar aritmética segura (long, verificações de overflow e saturação defensiva) para saves de longa duração. Um limite técnico de representação numérica não deve ser apresentado como nível máximo de gameplay.
+- XP do personagem, XP vanilla do Minecraft e XP das habilidades de atividades devem permanecer economias distintas.
+
+### Distribuição livre de atributos
+- Os pontos concedidos para atributos ficam disponíveis para distribuição manual na ficha.
+- O jogador escolhe quais atributos aumentar; não há distribuição automática baseada em classe, raça, arma ou atividade.
+- A interface deve mostrar pontos disponíveis, valores atuais e efeitos derivados antes da confirmação.
+- O servidor valida toda alteração; o cliente nunca decide ou persiste os valores definitivos.
+- A quantidade de pontos concedida, os atributos finais e a curva de XP são parâmetros de balanceamento a definir antes da implementação final. Esta decisão não autoriza inventar valores canônicos.
+
+### Redistribuição por item
+- A redistribuição não é gratuita pela interface.
+- Uma operação de redistribuição exige um item próprio, consumido pelo servidor somente depois de validar a operação.
+- A falha de validação não pode consumir o item nem alterar a ficha.
+- A redistribuição altera a distribuição dos pontos de atributo, mas não apaga XP, nível, habilidades, maestrias, magias aprendidas, conquistas ou histórico.
+- Nome, aparência, receita/origem e custo do item ficam pendentes de definição de gameplay.
+
+### Morte sem perda de progressão
+- Morrer não remove XP de personagem, nível, pontos livres, atributos distribuídos, habilidades, maestrias, magias aprendidas, títulos ou conquistas.
+- Não criar penalidade de morte própria para o sistema de personagem.
+- As consequências normais configuradas pelo Minecraft/modpack (por exemplo, drops de inventário) permanecem independentes; não devem ser confundidas com perda de progressão.
+
+## Separação dos sistemas existentes
+
+O projeto já possui progressão de atividades (PlayerProgress / SkillProgress), ficha de RPG baseada no catálogo canônico e progressão de habilidades/magias. Essas partes não são intercambiáveis:
+
+- **Nível geral do personagem:** progressão ampla e ilimitada, ainda a ser implementada como sistema próprio.
+- **Atributos:** pontos distribuíveis pelo jogador, ainda a serem implementados e integrados aos cálculos de combate e sobrevivência.
+- **Habilidades de atividades:** a progressão cozy existente, atualmente com níveis próprios limitados a 10 e marcos de maestria próprios. Não alterar esse limite por inferência a partir da decisão de nível geral ilimitado.
+- **Ficha canônica:** raça, classe, subclasse e perícias são dados da referência RPG e devem continuar fiéis ao catálogo canônico. A liberdade de distribuir atributos não remove escolhas canônicas nem cria restrições de equipamento.
+- **Magias e habilidades de classe:** aprendizado e uso devem continuar respeitando o catálogo canônico; atributos poderão influenciar cálculos quando houver regra de gameplay validada.
+
+## Persistência e segurança
+
+- Todos os dados pertencentes ao personagem devem ser persistidos por UUID no estado do mundo.
+- Morte, respawn, reconexão e reinicialização do servidor não podem reiniciar nem reduzir a progressão.
+- Migrações de save devem preservar dados antigos; ausência de novos campos deve produzir valores iniciais seguros.
+- Operações de distribuição e redistribuição são autoritativas no servidor e devem ser atômicas.
+- Testes de núcleo devem cobrir progressão além do antigo nível 100, distribuição de pontos, redistribuição válida/inválida, consumo atômico do item e preservação integral após morte/respawn.
+
+## Ordem de implementação
+
+1. Definir e testar a curva ilimitada de XP e o modelo de pontos disponíveis.
+2. Persistir XP geral, nível derivado, atributos distribuídos e pontos livres.
+3. Integrar a ficha e a interface /verden para consulta e distribuição manual.
+4. Implementar o item de redistribuição com validação e consumo atômico.
+5. Integrar atributos aos cálculos de vida, combate, defesa, magia e atividades sem contradizer o cânone.
+6. Garantir explicitamente que morte/respawn não modifica nenhum dado de progressão.
+7. Balancear com testes de jogo e manter os sistemas de atividades e ficha canônica separados.
+
+## Estado
+
+Este documento registra as quatro decisões confirmadas. Ele não afirma que as funcionalidades descritas já estejam implementadas. Os parâmetros numéricos e a identidade do item de redistribuição continuam pendentes de projeto e validação.
