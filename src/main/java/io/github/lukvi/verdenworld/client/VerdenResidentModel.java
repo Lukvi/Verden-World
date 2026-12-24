@@ -86,8 +86,18 @@ public final class VerdenResidentModel extends EntityModel<VerdenResidentEntity>
                 * 1.4F * walk;
 
         // O gesto de atendimento é discreto e exclusivo do perfil de comerciante.
+        rightArm.yaw = 0.0F;
+        rightArm.roll = 0.0F;
         if (ResidentProfile.MARKET_VENDOR.id().equals(entity.getProfileId())) {
             rightArm.pitch += MathHelper.sin(animationProgress * 0.075F) * 0.12F;
+        } else if (ResidentProfile.VILLAES_TAVERN_HOST.id().equals(entity.getProfileId())
+                && walk < 0.15F) {
+            // Lina mantém uma saudação baixa e acolhedora quando está parada;
+            // ao caminhar, os braços voltam à passada normal.
+            float greeting = animationProgress * 0.055F;
+            rightArm.pitch = -0.42F + MathHelper.sin(greeting) * 0.10F;
+            rightArm.roll = -0.28F + MathHelper.cos(greeting) * 0.08F;
+            rightArm.yaw = MathHelper.sin(greeting * 0.7F) * 0.16F;
         }
     }
 
