@@ -467,7 +467,7 @@ public final class VerdenPanelScreen extends Screen {
             return;
         }
         int pageCount = Math.max(1, (relationships.length + 1) / 2);
-        relationshipPage = Math.floorMod(relationshipPage, pageCount);
+        relationshipPage = Math.max(0, Math.min(relationshipPage, pageCount - 1));
         if (pageCount > 1) {
             drawAction(context, left + PANEL_W - 66, top + 201, 20, 15, "‹",
                     mouseX, mouseY, relationshipPage == 0);
