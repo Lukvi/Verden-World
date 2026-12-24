@@ -72,3 +72,10 @@
 - Fabric API 0.116.19+1.21.1 satisfaz a versão mínima declarada pelo Naturalist.
 - Resourceful Lib declara MIT no manifesto. OmegaConfig declara apenas `LICENSE` no campo de licença do manifesto e o JAR recebido não contém texto de licença identificável; confirmar os termos na fonte oficial antes de redistribuir ou adaptar.
 - Não adicionar bibliotecas duplicadas ao perfil: usar uma única cópia por mod ID e respeitar a versão mais alta exigida pelo conjunto selecionado.
+
+## 19. Estado atual das integrações externas — dezembro de 2026
+
+- **Fauna complementar:** `WildlifePopulationService` agora contabiliza entidades `MobEntity` do grupo `CREATURE` dentro do raio de controle, em vez de contar apenas uma lista fechada de espécies vanilla. Isso faz com que criaturas passivas de Naturalist e Mo' Animals também ocupem o limite local. A geração autoral do Verden continua escolhendo espécies vanilla; os mods externos continuam responsáveis por suas próprias espécies e regras de spawn. Pesos, biomas e densidade ainda precisam de testes in-game.
+- **NPCs e diálogos:** o Verden não registra bindings genéricos para `minecraft:villager`. Seus residentes herdam `VillagerEntity` e já interceptam interação para serviços próprios; um binding amplo do RPG Dialogue poderia capturar cliques destinados a residentes Verden e aldeões vanilla. O serviço de compatibilidade agora emite um aviso explícito sobre esse risco. A ponte de diálogo deve usar seleção de entidade específica e preservar a precedência dos serviços existentes.
+- **Geração de mundo:** Mo' Structures, Better Dungeons, MVS, Structory e Towns and Towers permanecem detectados como complementos opcionais. A detecção não significa que seus geradores estejam harmonizados. A validação exige mundos descartáveis separados e inspeção de densidade/posicionamento antes de qualquer perfil combinado.
+- **Validação:** a CI do commit de detecção `8d4ebab1` foi concluída com sucesso. As alterações seguintes de fauna e avisos de interação ainda aguardam conclusão da CI; não há validação in-game registrada para este lote.
