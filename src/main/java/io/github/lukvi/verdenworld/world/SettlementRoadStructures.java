@@ -88,6 +88,17 @@ public final class SettlementRoadStructures {
                 out.set(x, y + 1, z, post);
                 out.set(x, y + 2, z, post);
                 out.set(x, y + 3, z, "verden_world:street_lamp");
+
+                // Banco público no lado oposto do cruzamento; adaptação urbana de gameplay.
+                int benchX = ix - sideX * (halfWidth + 3);
+                int benchZ = iz - sideZ * (halfWidth + 3);
+                if (benchX >= minX && benchX <= maxX && benchZ >= minZ && benchZ <= maxZ
+                        && Math.abs(benchX - location.x) <= radius
+                        && Math.abs(benchZ - location.z) <= radius) {
+                    terrain.sample(benchX, benchZ, column);
+                    if (!column.sea && !column.hasWater() && !column.river && !column.lake && !column.beach)
+                        out.set(benchX, column.surface + 1, benchZ, "verden_world:verden_bench");
+                }
             }
         }
     }
