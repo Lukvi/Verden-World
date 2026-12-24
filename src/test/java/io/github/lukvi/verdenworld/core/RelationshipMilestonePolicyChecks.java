@@ -45,7 +45,7 @@ public final class RelationshipMilestonePolicyChecks {
         check(RelationshipMilestonePolicy.reputationReward(0) == 0
                         && RelationshipMilestonePolicy.reputationReward(15) == 0,
                 "marcos inexistentes não concedem reputação");
-                System.out.println("RelationshipMilestonePolicyChecks: OK");
+        System.out.println("RelationshipMilestonePolicyChecks: OK");
     }
 
     private static void check(boolean condition, String message) {
