@@ -106,6 +106,30 @@ public final class ResidentConversationService {
                 default -> "Nossa conversa já virou parte dos meus dias. Obrigado pela companhia.";
             };
         }
+        if (affinity == 25) {
+            return switch (profileId) {
+                case "amalia" -> "Já passamos por muitas manhãs e conversas. Se algum dia precisar de um lugar acolhedor, minha porta estará aberta.";
+                case "tomas" -> "Você já é quase parte da paisagem daqui! Quando quiser, posso compartilhar algumas dicas do campo.";
+                case "ivo" -> "Poucas pessoas conquistam minha confiança com tanta constância. Se precisar de ajuda com algum projeto, conversaremos.";
+                default -> "Nossa convivência já é importante para mim. Conte comigo quando precisar.";
+            };
+        }
+        if (affinity == 50) {
+            return switch (profileId) {
+                case "amalia" -> "Sua amizade significa muito para mim. Guarde um pouco de tempo para descansar e conversar quando passar por aqui.";
+                case "tomas" -> "É uma alegria poder chamar você de amigo. A próxima boa história que eu ouvir será sua!";
+                case "ivo" -> "Considero você alguém em quem posso confiar. Não digo isso levianamente.";
+                default -> "Você se tornou uma presença muito querida por aqui. Obrigado por estar por perto.";
+            };
+        }
+        if (affinity == 100) {
+            return switch (profileId) {
+                case "amalia" -> "Não tenho palavras para agradecer por tantos momentos de amizade. Você sempre será bem-vindo.";
+                case "tomas" -> "Se existe alguém que já conhece minhas histórias, é você! Nossa amizade é especial.";
+                case "ivo" -> "Você conquistou minha confiança por completo. É bom saber que posso contar com você.";
+                default -> "Nossa amizade chegou a um ponto raro. Obrigado por construir isso comigo.";
+            };
+        }
         return "";
     }
 
