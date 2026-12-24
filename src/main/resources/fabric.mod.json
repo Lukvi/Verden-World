@@ -43,6 +43,7 @@
     "modernfix": "*",
     "sodium": "*",
     "immediatelyfast": "*",
-    "entityculling": "*"
+    "entityculling": "*",
+    "roadweaver": "*"
   }
 }
