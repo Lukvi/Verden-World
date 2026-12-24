@@ -2,6 +2,13 @@ package io.github.lukvi.verdenworld.entity;
 
 import io.github.lukvi.verdenworld.core.LeviathanSurgePolicy;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.MovementType;
+import net.minecraft.entity.ai.control.AquaticMoveControl;
+import net.minecraft.entity.ai.control.YawAdjustingLookControl;
+import net.minecraft.entity.ai.pathing.EntityNavigation;
+import net.minecraft.entity.ai.pathing.SwimNavigation;
+import net.minecraft.entity.mob.Monster;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.ai.goal.LookAtEntityGoal;
 import net.minecraft.entity.ai.goal.MeleeAttackGoal;
@@ -19,11 +26,35 @@ import net.minecraft.world.World;
  * A entidade é uma adaptação de gameplay; sua presença não é fixada em uma
  * localidade ou cena que os livros não confirmem.
  */
-public final class VerdenLeviathanEntity extends WaterCreatureEntity {
+public final class VerdenLeviathanEntity extends WaterCreatureEntity implements Monster {
     private int waveSurgeCooldown;
     public VerdenLeviathanEntity(EntityType<? extends WaterCreatureEntity> type, World world) {
         super(type, world);
         experiencePoints = 35;
+        moveControl = new AquaticMoveControl(this, 85, 10, 0.1F, 0.5F, true);
+        lookControl = new YawAdjustingLookControl(this, 10);
+    }
+
+    /** Sem navegação aquática a serpente não encontrava caminho dentro d'água. */
+    @Override
+    protected EntityNavigation createNavigation(World world) {
+        return new SwimNavigation(this, world);
+    }
+
+    @Override
+    public void travel(Vec3d movementInput) {
+        if (canMoveVoluntarily() && isTouchingWater()) {
+            updateVelocity(getMovementSpeed(), movementInput);
+            move(MovementType.SELF, getVelocity());
+            setVelocity(getVelocity().multiply(0.9));
+        } else {
+            super.travel(movementInput);
+        }
+    }
+
+    @Override
+    protected boolean isDisallowedInPeaceful() {
+        return true;
     }
 
     @Override

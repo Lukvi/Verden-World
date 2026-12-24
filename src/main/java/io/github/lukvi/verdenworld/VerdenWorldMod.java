@@ -364,6 +364,8 @@ public class VerdenWorldMod implements ModInitializer {
         LycanthropeEncounterService.register();
         LycanthropyService.register();
         WorldEventService.register();
+        MedievalContent.register();
+        FaunaContent.register();
         RegionalMarketTradeService.register();
         MarketVendorService.register();
         RegionalEconomyService.register();

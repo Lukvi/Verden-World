@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "AA ",
+    "LGA",
+    " G "
+  ],
+  "key": {
+    "A": {
+      "item": "verden_world:antler"
+    },
+    "L": {
+      "item": "minecraft:leather"
+    },
+    "G": {
+      "item": "minecraft:gold_nugget"
+    }
+  },
+  "result": {
+    "id": "verden_world:hunting_horn",
+    "count": 1
+  }
+}

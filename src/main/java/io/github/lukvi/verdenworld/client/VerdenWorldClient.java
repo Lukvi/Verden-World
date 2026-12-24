@@ -135,6 +135,8 @@ public final class VerdenWorldClient implements ClientModInitializer {
         });
         EntityRendererRegistry.register(VerdenWorldMod.RESIDENT, VerdenResidentRenderer::new);
         EntityRendererRegistry.register(VerdenWorldMod.LYCANTHROPE, VerdenLycanthropeRenderer::new);
+        MedievalClient.register();
+        FaunaClient.register();
         ClientPlayNetworking.registerGlobalReceiver(VerdenAuraPayload.ID, (payload, context) -> {
             maximumAura = AuraHudPolicy.normalizeMaximum(payload.maximum());
             currentAura = AuraHudPolicy.normalizeCurrent(payload.current(), maximumAura);
