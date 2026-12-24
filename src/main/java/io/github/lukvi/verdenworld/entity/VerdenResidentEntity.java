@@ -25,6 +25,7 @@ import io.github.lukvi.verdenworld.core.TravelerDeparturePolicy;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.World;
 import net.minecraft.server.world.ServerWorld;
+import java.util.UUID;
 
 /**
  * Habitante de Verden: mantém a IA social, agenda e navegação base de um aldeão,
@@ -42,6 +43,10 @@ public final class VerdenResidentEntity extends VillagerEntity {
     private long travelerDepartureTick = Long.MAX_VALUE;
     private ResidentIdentity identity;
     private boolean identityEquipmentAssigned;
+    private UUID introductionCrowdOwner;
+    private BlockPos introductionCrowdAnchor;
+    private BlockPos introductionCrowdTarget;
+    private int introductionCrowdSlot = -1;
     private BlockPos routineStorageCache;
     private long routineStorageCacheUntil;
     private boolean routineStorageScanCached;
@@ -55,6 +60,23 @@ public final class VerdenResidentEntity extends VillagerEntity {
         super.initDataTracker(builder);
         builder.add(PROFILE_ID, ResidentProfile.AMALIA.id());
     }
+
+    /** Marca um figurante temporário da abertura, sem lhe atribuir profissão ou equipamento de combate. */
+    public void assignIntroductionCrowd(UUID owner, BlockPos anchor, int slot, ResidentProfile profile) {
+        if (owner == null || anchor == null || profile == null || slot < 0) {
+            throw new IllegalArgumentException("Dados inválidos para figurante cinematográfico");
+        }
+        introductionCrowdOwner = owner;
+        introductionCrowdAnchor = anchor.toImmutable();
+        introductionCrowdTarget = null;
+        introductionCrowdSlot = slot;
+        dataTracker.set(PROFILE_ID, profile.id());
+        setCustomNameVisible(false);
+        setPersistent();
+    }
+
+    public UUID getIntroductionCrowdOwner() { return introductionCrowdOwner; }
+    public int getIntroductionCrowdSlot() { return introductionCrowdSlot; }
 
     public void assignProfile(ResidentProfile profile) {
         dataTracker.set(PROFILE_ID, profile.id());
@@ -359,6 +381,36 @@ public final class VerdenResidentEntity extends VillagerEntity {
     public void tick() {
         super.tick();
         if (getWorld().isClient || !isAlive()) return;
+        if (introductionCrowdOwner != null) {
+            // Figurantes da abertura passeiam apenas em um pequeno retângulo da calçada
+            // que lhes foi reservado. Não recebem rotinas, casas ou profissões do mundo.
+            if (introductionCrowdAnchor != null && introductionCrowdTarget == null && age % 100 == 0) {
+                introductionCrowdTarget = introductionCrowdAnchor.add(
+                        random.nextInt(3) - 1, 0, random.nextInt(5) - 2);
+            }
+            if (introductionCrowdTarget != null) {
+                double tx = introductionCrowdTarget.getX() + 0.5;
+                double ty = introductionCrowdTarget.getY();
+                double tz = introductionCrowdTarget.getZ() + 0.5;
+                if (squaredDistanceTo(tx, ty, tz) <= 1.25D) {
+                    introductionCrowdTarget = null;
+                    getNavigation().stop();
+                } else {
+                    getNavigation().startMovingTo(tx, ty, tz, 0.38D);
+                }
+            }
+            if (age % 80 == 0 && random.nextInt(3) == 0) {
+                VerdenResidentEntity neighbor = getWorld().getEntitiesByClass(
+                        VerdenResidentEntity.class, getBoundingBox().expand(6.0D),
+                        candidate -> candidate != this && candidate.isAlive()
+                                && candidate.introductionCrowdOwner != null
+                                && introductionCrowdOwner.equals(candidate.introductionCrowdOwner))
+                        .stream().min((a, b) -> Double.compare(squaredDistanceTo(a), squaredDistanceTo(b)))
+                        .orElse(null);
+                if (neighbor != null) getLookControl().lookAt(neighbor, 25.0F, 25.0F);
+            }
+            return;
+        }
         if (ResidentProfile.TRAVELER.id().equals(getProfileId()) && age % 100 == 0) {
             boolean playerNearby = getWorld().getPlayers().stream()
                     .anyMatch(player -> squaredDistanceTo(player) <= 48.0D * 48.0D);
@@ -406,6 +458,15 @@ public final class VerdenResidentEntity extends VillagerEntity {
     public void writeCustomDataToNbt(NbtCompound nbt) {
         super.writeCustomDataToNbt(nbt);
         nbt.putString("verden_resident_profile", getProfileId());
+        if (introductionCrowdOwner != null) {
+            nbt.putString("verden_intro_crowd_owner", introductionCrowdOwner.toString());
+            nbt.putInt("verden_intro_crowd_slot", introductionCrowdSlot);
+        }
+        if (introductionCrowdAnchor != null) {
+            nbt.putInt("verden_intro_crowd_x", introductionCrowdAnchor.getX());
+            nbt.putInt("verden_intro_crowd_y", introductionCrowdAnchor.getY());
+            nbt.putInt("verden_intro_crowd_z", introductionCrowdAnchor.getZ());
+        }
         nbt.putString("verden_routine_destination", routineDestination);
         nbt.putLong("verden_last_workshop_production", lastWorkshopProductionTick);
         NbtCompound workshopTicks = new NbtCompound();
@@ -432,6 +493,18 @@ public final class VerdenResidentEntity extends VillagerEntity {
         if (nbt.contains("verden_resident_profile")) {
             dataTracker.set(PROFILE_ID, nbt.getString("verden_resident_profile"));
         }
+        introductionCrowdOwner = null;
+        if (nbt.contains("verden_intro_crowd_owner")) {
+            try { introductionCrowdOwner = UUID.fromString(nbt.getString("verden_intro_crowd_owner")); }
+            catch (IllegalArgumentException ignored) { introductionCrowdOwner = null; }
+        }
+        introductionCrowdSlot = nbt.contains("verden_intro_crowd_slot")
+                ? nbt.getInt("verden_intro_crowd_slot") : -1;
+        introductionCrowdAnchor = nbt.contains("verden_intro_crowd_x")
+                && nbt.contains("verden_intro_crowd_y") && nbt.contains("verden_intro_crowd_z")
+                ? new BlockPos(nbt.getInt("verden_intro_crowd_x"), nbt.getInt("verden_intro_crowd_y"),
+                        nbt.getInt("verden_intro_crowd_z")) : null;
+        introductionCrowdTarget = null;
         routineDestination = nbt.getString("verden_routine_destination");
         lastWorkshopProductionTick = nbt.contains("verden_last_workshop_production")
                 ? nbt.getLong("verden_last_workshop_production") : Long.MIN_VALUE;
