@@ -1526,7 +1526,7 @@ assert "private int waveSurgeCooldown" in entity, "Leviatã precisa limitar a fr
 assert "isTouchingWater()" in entity, "onda deve depender do ambiente aquático"
 assert "ParticleTypes.SPLASH" in entity, "onda deve ter feedback visual próprio de água"
 assert "player.takeKnockback(LeviathanSurgePolicy.KNOCKBACK_STRENGTH" in entity, "onda deve afastar o alvo com força centralizada na política"
-assert "waveSurgeCooldown = 160" in entity, "onda deve respeitar intervalo de recarga"
+assert "waveSurgeCooldown = LeviathanSurgePolicy.COOLDOWN_TICKS" in entity, "onda deve usar intervalo de recarga centralizado"
 
 assert "registerTexture(ID, new NativeImageBackedTexture(image))" in texture
 assert "LeviathanTexture.register();" in renderer
