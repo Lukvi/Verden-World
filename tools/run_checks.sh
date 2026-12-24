@@ -595,6 +595,8 @@ assert "matchesCharacterPath(state, player.getUuid(), ability)" in service, "hab
 assert "learnGrimoireAbility" in service and "knowsGrimoireAbility" in service, "posse do grimório deve ter API própria"
 assert "AbilityRuleProfile.parse(description)" in screen, "o Tomo deve resumir somente limites explícitos"
 assert "ruleSummary(ability.description())" in screen, "a interface deve exibir os dados extraídos do texto canônico"
+assert "if (y >= 252 && y <= 276)" in screen, "a área clicável deve acompanhar a posição dos botões"
+assert "private static final int PANEL_H = 306;" in screen, "o painel deve comportar o resumo de regras"
 assert 'countMonters(player) < price' in service, "o servidor deve continuar validando o saldo real"
 PY
 
