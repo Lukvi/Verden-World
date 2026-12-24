@@ -88,7 +88,7 @@ public record ResidentProfile(
      * Nagdaar. Não é personagem nomeado nem define uniforme ou hierarquia canônica.
      */
     public static final ResidentProfile NAGDAAR_PATROL = new ResidentProfile(
-            "nagdaar_patrol", "Guarda da patrulha", VerdenWorldMod.id("textures/entity/residents/local.png"),
+            "nagdaar_patrol", "Guarda da patrulha", VerdenWorldMod.id("textures/entity/residents/nagdaar_patrol_procedural"),
             "Patrulha local", "Atento e reservado", "Vigilância das ruas e do portão",
             "Responde de forma breve e mantém atenção ao entorno.",
             "Saudações. Estou em serviço. Mantenha-se atento ao circular pela cidade.",
