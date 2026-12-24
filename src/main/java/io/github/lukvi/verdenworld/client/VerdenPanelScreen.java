@@ -594,7 +594,7 @@ public final class VerdenPanelScreen extends Screen {
             index++;
         }
         drawAction(context, left + 20, top + 226, 132, 16,
-                "Abrir grimório", mouseX, mouseY);
+                Text.translatable("screen.verden_world.grimoire.open").getString(), mouseX, mouseY);
     }
 
     private void renderKitchen(DrawContext context) {
