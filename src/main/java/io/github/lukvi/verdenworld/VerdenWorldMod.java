@@ -329,6 +329,7 @@ public class VerdenWorldMod implements ModInitializer {
         PayloadTypeRegistry.playC2S().register(VerdenAbilityPayload.ID, VerdenAbilityPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(WorldEventCreatePayload.ID, WorldEventCreatePayload.CODEC);
         PayloadTypeRegistry.playC2S().register(MarketTradePayload.ID, MarketTradePayload.CODEC);
+        MedievalContent.register();
         CommunityRequestService.register();
         ExplorationService.register();
         CharacterSheetService.register();

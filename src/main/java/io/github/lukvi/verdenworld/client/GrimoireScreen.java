@@ -2,6 +2,7 @@ package io.github.lukvi.verdenworld.client;
 
 import io.github.lukvi.verdenworld.VerdenWorldMod;
 import io.github.lukvi.verdenworld.core.RpgCanon;
+import io.github.lukvi.verdenworld.core.GrimoireSpells;
 import io.github.lukvi.verdenworld.network.VerdenAbilityPayload;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import java.text.Normalizer;
@@ -19,12 +20,28 @@ public final class GrimoireScreen extends Screen {
     private static final int PANEL_W = 390;
     private static final int PANEL_H = 286;
     private final RpgCanon canon = VerdenWorldMod.rpgCanon();
-    private final List<RpgCanon.CharacterClass> classes = new ArrayList<>(canon.classes().values());
+    private final List<RpgCanon.CharacterClass> classes = withGrimoire(canon);
     private int classIndex;
     private int subclassIndex;
     private int abilityIndex;
     private int left;
     private int top;
+
+    /** As magias do Grimório abrem a tela; as habilidades de classe vêm depois. */
+    private static List<RpgCanon.CharacterClass> withGrimoire(RpgCanon canon) {
+        var categories = new java.util.LinkedHashMap<String, List<RpgCanon.Ability>>();
+        for (var spell : GrimoireSpells.ALL)
+            categories.computeIfAbsent(spell.category(), ignored -> new ArrayList<>()).add(new RpgCanon.Ability(
+                    spell.name(), spell.description() + " (" + spell.price() + " Mønters, "
+                    + spell.auraCost() + " de Aura)"));
+        var subclasses = new java.util.LinkedHashMap<String, RpgCanon.Subclass>();
+        categories.forEach((name, spells) -> subclasses.put(name, new RpgCanon.Subclass(name, "", "", "", spells)));
+        var result = new ArrayList<RpgCanon.CharacterClass>();
+        result.add(new RpgCanon.CharacterClass(GrimoireSpells.BOOK, 0,
+                "Magias que qualquer um pode estudar, pagando em Mønters.", subclasses));
+        result.addAll(canon.classes().values());
+        return result;
+    }
 
     public GrimoireScreen() {
         super(Text.translatable("item.verden_world.grimoire"));
@@ -82,7 +99,7 @@ public final class GrimoireScreen extends Screen {
         List<RpgCanon.Ability> abilities = subclass.abilities();
         abilityIndex = abilities.isEmpty() ? 0 : Math.floorMod(abilityIndex, abilities.size());
 
-        drawSelector(context, tr("screen.verden_world.grimoire.path"), characterClass.name() + " · CAC " + characterClass.cac(),
+        drawSelector(context, tr("screen.verden_world.grimoire.path"), characterClass.cac() == 0 ? characterClass.name() : characterClass.name() + " · CAC " + characterClass.cac(),
                 top + 72);
         drawSelector(context, tr("screen.verden_world.grimoire.trail"), subclass.name(), top + 104);
 

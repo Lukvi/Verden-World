@@ -48,6 +48,7 @@ public final class AbilityService {
     }
 
     public static void register() {
+        SpellCaster.register();
         // O tick é global: jogadores em Nether/End também regeneram Aura.
         // O relógio do Overworld mantém uma única referência temporal persistente.
         ServerTickEvents.END_SERVER_TICK.register(server -> {
@@ -95,11 +96,23 @@ public final class AbilityService {
             player.sendMessage(Text.translatable("message.verden_world.ability.not_adapted"), true);
             return;
         }
+        // Magias do Grimório podem ser aprendidas por qualquer personagem.
+        boolean spell = ability.effect().startsWith("spell:");
         var sheet = state.characterSheet(player.getUuid());
-        if (!sheet.getString("class").equals(ability.characterClass())
-                || !sheet.getString("subclass").equals(ability.subclass())) {
+        if (!spell && (!sheet.getString("class").equals(ability.characterClass())
+                || !sheet.getString("subclass").equals(ability.subclass()))) {
             player.sendMessage(Text.translatable("message.verden_world.ability.wrong_path"), true);
             return;
+        }
+        // O Thu'um não se compra: exige o coração de um dragão, consumido no aprendizado.
+        if (ability.effect().equals("spell:thuum") && !player.getAbilities().creativeMode) {
+            var heart = io.github.lukvi.verdenworld.MedievalContent.DRAGON_HEART;
+            if (player.getInventory().count(heart) == 0) {
+                player.sendMessage(Text.translatable("message.verden_world.spell.need_heart"), true);
+                return;
+            }
+            net.minecraft.inventory.Inventories.remove(player.getInventory(),
+                    stack -> stack.isOf(heart), 1, false);
         }
         int price = ability.price();
         if (!player.getAbilities().creativeMode && countMonters(player) < price) {
@@ -145,6 +158,8 @@ public final class AbilityService {
 
     private static boolean execute(ServerPlayerEntity player, AbilityInfo ability) {
         ServerWorld world = player.getServerWorld();
+        if (ability.effect().startsWith("spell:"))
+            return SpellCaster.cast(player, ability.effect().substring(6), findTarget(player, 18.0, false));
         switch (ability.effect()) {
             case "light_ray" -> {
                 LivingEntity target = findTarget(player, 18.0, false);
@@ -367,6 +382,11 @@ public final class AbilityService {
     }
 
     private static AbilityInfo find(String id) {
+        var spell = io.github.lukvi.verdenworld.core.GrimoireSpells.byId(id);
+        if (spell != null)
+            return new AbilityInfo(id, io.github.lukvi.verdenworld.core.GrimoireSpells.BOOK, spell.category(),
+                    spell.name(), spell.description(), spell.price(), spell.auraCost(), spell.cooldownTicks(),
+                    "spell:" + spell.key());
         RpgCanon canon = VerdenWorldMod.rpgCanon();
         for (RpgCanon.CharacterClass characterClass : canon.classes().values()) {
             for (RpgCanon.Subclass subclass : characterClass.subclasses().values()) {

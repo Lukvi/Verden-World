@@ -51,6 +51,15 @@ public final class VerdenWorldClient implements ClientModInitializer {
     /** Sigilos pixel art de cada família de habilidade, desenhados sem sprites vanilla. */
     private static void drawAbilityGlyph(net.minecraft.client.gui.DrawContext context, int x, int y,
                                          String effect) {
+        if (effect.startsWith("spell:")) {
+            // Cada magia tem um tom próprio derivado da chave; o desenho é uma estrela do grimório.
+            int color = 0xFF000000 | net.minecraft.util.math.MathHelper.hsvToRgb(Math.floorMod(effect.hashCode(), 360) / 360.0F, 0.5F, 0.95F);
+            context.fill(x + 4, y, x + 6, y + 10, color);
+            context.fill(x, y + 4, x + 10, y + 6, color);
+            context.fill(x + 2, y + 2, x + 8, y + 8, color);
+            context.fill(x + 4, y + 4, x + 6, y + 6, 0xFFFFFFFF);
+            return;
+        }
         switch (effect) {
             case "fireball" -> {
                 context.fill(x + 4, y, x + 6, y + 3, 0xFFFFD16A);
@@ -104,6 +113,7 @@ public final class VerdenWorldClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        MedievalClient.register();
         // A folhagem possui pixels transparentes; cutout evita um bloco opaco ao redor das folhas.
         BlockRenderLayerMap.INSTANCE.putBlock(VerdenWorldMod.VERDEN_PLANTER, RenderLayer.getCutout());
         EntityModelLayerRegistry.registerModelLayer(CargoCartModel.LAYER, CargoCartModel::getTexturedModelData);

@@ -23,6 +23,7 @@ public final class VerdenIntroductionScreen extends Screen {
     private final int choice;
     private int age;
     private boolean waiting;
+    private boolean textRevealed;
     private boolean waitingTimedOut;
     private int waitingTicks;
     private boolean previousHudHidden;
@@ -122,7 +123,7 @@ public final class VerdenIntroductionScreen extends Screen {
     }
 
     private void drawCinematicBars(DrawContext context) {
-        int bar = Math.max(12, height / 16);
+        int bar = Math.max(12, height / 16) * Math.min(age + 1, 12) / 12;
         context.fill(0, 0, width, bar, 0xE9000000);
         context.fill(0, height - bar, width, height, 0xE9000000);
         context.fill(0, bar, width, bar + 1, 0x33E8D7B2);
@@ -161,9 +162,7 @@ public final class VerdenIntroductionScreen extends Screen {
                 width / 2 - progressWidth / 2 + (int)(progressWidth * Math.min(1.0, (stage + 1) / 7.0)),
                 panelTop + 20, 0xFFD0AE70);
         String full = narrative();
-        int visible = Math.min(full.length(), Math.max(1, age / (fastText ? 1 : 2) + 1));
-        String shown = full.substring(0, visible);
-        drawWrapped(g, shown, 38, panelTop + 34, width - 76,
+        drawTyped(g, full, visibleCharacters(full), 38, panelTop + 34, width - 76,
                 stage == 2 || stage == 4 ? 6 : 8, 13, 0xFFF0EEE8);
 
         if (stage == 2) {
@@ -197,6 +196,32 @@ public final class VerdenIntroductionScreen extends Screen {
                     width / 2, panelTop + 100, 0xFFFFD18A);
         }
         if (waiting) g.drawCenteredTextWithShadow(textRenderer, Text.literal("…"), width / 2, height - 14, 0xFFFFFFFF);
+    }
+
+    private int visibleCharacters(String full) {
+        if (textRevealed) return full.length();
+        return Math.min(full.length(), age * (fastText ? 3 : 1) + 1);
+    }
+
+    /** Primeiro clique ou Enter mostra o texto inteiro; só o seguinte avança. */
+    private boolean revealPendingText() {
+        String full = narrative();
+        if (visibleCharacters(full) >= full.length()) return false;
+        textRevealed = true;
+        return true;
+    }
+
+    /** Quebra o texto completo antes de revelar, para as palavras não saltarem de linha. */
+    private void drawTyped(DrawContext g, String full, int visible, int x, int y, int maxWidth,
+                           int maxLines, int lineHeight, int color) {
+        var lines = textRenderer.getTextHandler().wrapLines(full, maxWidth, net.minecraft.text.Style.EMPTY);
+        int remaining = visible;
+        for (int i = 0; i < Math.min(lines.size(), maxLines) && remaining > 0; i++) {
+            String line = lines.get(i).getString();
+            g.drawTextWithShadow(textRenderer, Text.literal(line.substring(0, Math.min(remaining, line.length()))),
+                    x, y + i * lineHeight, color);
+            remaining -= line.length() + 1;
+        }
     }
 
     private static String tr(String key) { return Text.translatable(key).getString(); }
@@ -280,6 +305,7 @@ public final class VerdenIntroductionScreen extends Screen {
             requestAction(-1, -1);
             return true;
         }
+        if (revealPendingText()) return true;
         int panelTop = height - PANEL_HEIGHT - 10;
         if (stage == 2 || stage == 4) {
             for (int i = 0; i < 4; i++) {
@@ -340,6 +366,7 @@ public final class VerdenIntroductionScreen extends Screen {
         }
         if (keyCode == GLFW.GLFW_KEY_ENTER || keyCode == GLFW.GLFW_KEY_KP_ENTER
                 || keyCode == GLFW.GLFW_KEY_SPACE) {
+            if (revealPendingText()) return true;
             requestAction(stage, -1);
             return true;
         }
