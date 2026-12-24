@@ -5,7 +5,9 @@ import io.github.lukvi.verdenworld.core.Trees;
 import io.github.lukvi.verdenworld.core.VerdenTerrain;
 import java.nio.file.Path;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 
 /** Confere se casas e locais de trabalho recebem interiores determinísticos e acessíveis. */
 public final class SettlementInteriorChecks {
@@ -45,8 +47,12 @@ public final class SettlementInteriorChecks {
         for (Location city : terrain.locations) {
             if (!city.isCapital() && !"cidade-montanha".equals(city.kind)) continue;
             int radius = city.isCapital() ? 340 : 310;
-            Map<String,String> blocks = new HashMap<>();
-            Trees.Sink sink = (x,y,z,id) -> blocks.put(x+","+y+","+z,id);
+            Set<String> furniture = new HashSet<>();
+            Trees.Sink sink = (x,y,z,id) -> {
+                if (id.startsWith("handcrafted:") || id.startsWith("another_furniture:")
+                        || id.startsWith("immersive_furniture:"))
+                    furniture.add(x+","+y+","+z);
+            };
             if ("nagdaar".equals(city.id))
                 NagdaarStructures.render(terrain,city.x-radius,city.z-radius,city.x+radius,city.z+radius,sink);
             else if ("jord".equals(city.id))
@@ -55,9 +61,7 @@ public final class SettlementInteriorChecks {
                 VerooghStructures.render(terrain,city.x-radius,city.z-radius,city.x+radius,city.z+radius,sink);
             else if ("montainezz".equals(city.id))
                 MontainezzStructures.render(terrain,city.x-radius,city.z-radius,city.x+radius,city.z+radius,sink);
-            modFurniture += (int) blocks.values().stream().filter(v ->
-                    v.startsWith("handcrafted:") || v.startsWith("another_furniture:")
-                            || v.startsWith("immersive_furniture:")).count();
+            modFurniture += furniture.size();
         }
         if (modFurniture < 200)
             throw new AssertionError("Capitais precisam gerar pelo menos 200 peças reais de mobiliário dos mods; obtido: "+modFurniture);
