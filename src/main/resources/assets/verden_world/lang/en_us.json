@@ -192,5 +192,7 @@
   "message.verden_world.combat.shield_created_timed": "Barrier created: withstands %s hits for %s minutes.",
   "item.verden_world.attribute_respec_seal": "Seal of Reorientation",
   "message.verden_world.ability.daily_limit": "You have already used this ability the maximum of %s time(s) today.",
-  "message.verden_world.combat.invulnerability_created": "Protective Aura active for %s minutes."
+  "message.verden_world.combat.invulnerability_created": "Protective Aura active for %s minutes.",
+  "message.verden_world.character.combat_experience": "+%s journey XP for a combat victory.",
+  "message.verden_world.character.level_up": "Your journey reached level %s · +1 attribute point."
 }
