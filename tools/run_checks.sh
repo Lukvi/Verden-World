@@ -1702,7 +1702,7 @@ assert "if (activity == DailyRoutine.Activity.WORK)" in villaes_routine, (
 )
 panel = Path("src/main/java/io/github/lukvi/verdenworld/client/VerdenPanelScreen.java").read_text(encoding="utf-8")
 kitchen = panel.split("private void renderKitchen", 1)[1].split("private void drawAction", 1)[0]
-assert "Taverna de Villaes: defumador + baú/barril próximo." in kitchen
+assert "Lina: agache e interaja para pedir ensopado (4 Mønters)." in kitchen
 assert "Insumos da taverna: tigela, carne assada, cenoura e batata." in kitchen
 assert "PANEL_W - 44" in kitchen, "instruções de cozinha devem respeitar a largura do painel"
 routine_offsets = source[source.index("private static int[] destinationOffset"):]
