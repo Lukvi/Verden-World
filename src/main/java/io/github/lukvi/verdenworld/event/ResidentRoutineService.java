@@ -288,19 +288,9 @@ public final class ResidentRoutineService {
                         communityEvent, scheduleOffset);
                 DailyRoutine.Activity activity = plan.activity();
 
-                // O assento é temporário: ao mudar para trabalho, viagem ou descanso,
-                // o morador retoma a navegação normal em vez de permanecer montado.
-                if (activity != DailyRoutine.Activity.SOCIAL
-                        && resident.getVehicle() instanceof TavernSeatEntity) {
-                    resident.stopRiding();
-                } else if (activity == DailyRoutine.Activity.SOCIAL
-                        && resident.getVehicle() instanceof TavernSeatEntity) {
-                    // Mantém o morador no banco escolhido enquanto a agenda social
-                    // continuar. Sem este ramo, a busca exclui o próprio assento como
-                    // ocupado e pode redirecionar a entidade a outro banco a cada ciclo.
-                    resident.performRoutineActivity(activity);
-                    continue;
-                }
+                // A rotina genérica e a dos moradores nomeados usam a mesma
+                // regra para preservar o assento social ou liberá-lo ao trocar de atividade.
+                if (keepResidentOnParkBench(resident, activity)) continue;
 
                 if (plan.remainInPlace()) {
                     // Figurantes genéricos também procuram uma cama real quando
