@@ -42,6 +42,7 @@ public final class RegionalMarketTradeService {
             new Good("verden_world:wooden_crate", VerdenWorldMod.WOODEN_CRATE_ITEM),
             new Good("minecraft:bone_meal", Items.BONE_MEAL),
             new Good("minecraft:oak_planks", Items.OAK_PLANKS),
+            new Good("minecraft:baked_potato", Items.BAKED_POTATO),
             new Good("minecraft:torch", Items.TORCH)
     );
 
