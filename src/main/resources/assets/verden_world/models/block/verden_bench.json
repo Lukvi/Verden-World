@@ -1,7 +1,7 @@
 {
   "textures": {
-    "wood": "verden_world:block/wooden_crate",
-    "particle": "verden_world:block/wooden_crate"
+    "wood": "verden_world:block/verden_bench",
+    "particle": "verden_world:block/verden_bench"
   },
   "elements": [
     {
