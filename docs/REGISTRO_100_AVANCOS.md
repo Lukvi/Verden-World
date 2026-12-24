@@ -266,3 +266,5 @@ Este registro contabiliza entregas funcionais, recursos, integrações e verific
 213. A tela da introdução encerra o áudio exclusivo da etapa ao ser removida, incluindo avanço, conclusão ou pulo da sequência. O check estrutural protege a limpeza do som junto com a restauração de HUD e campo de visão. Melhoria técnica de acessibilidade/imersão, sem alteração do conteúdo canônico.
 
 214. A barra de habilidades impede equipar a mesma habilidade em vários espaços: ao escolher outro espaço, a habilidade é movida e o anterior é liberado. A política normaliza listas antigas ou incompletas, mantém o limite de espaços e possui testes próprios. Adaptação de gameplay/UI, sem alterar as regras canônicas do Tomo.
+
+215. O HUD de magia passa a exibir o atalho atualmente configurado pelo jogador em cada espaço da barra, em vez de presumir Z/X/C/V. Isso mantém os indicadores coerentes com remapeamentos e controles personalizados. Melhoria de interface/acessibilidade, sem alteração de cânone ou de mecânica.
