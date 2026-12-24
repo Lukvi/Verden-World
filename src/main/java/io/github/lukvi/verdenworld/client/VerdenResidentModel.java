@@ -96,8 +96,10 @@ public final class VerdenResidentModel extends EntityModel<VerdenResidentEntity>
         patrolShield.visible = patrol;
         patrolSpear.visible = patrol;
         boolean vendor = ResidentProfile.MARKET_VENDOR.id().equals(entity.getProfileId());
-        vendorCap.visible = vendor;
-        vendorApron.visible = vendor;
+        boolean tavernHost = ResidentProfile.VILLAES_TAVERN_HOST.id().equals(entity.getProfileId());
+        // Lina compartilha os acessórios estruturais do avental, mas mantém sua textura própria.
+        vendorCap.visible = vendor || tavernHost;
+        vendorApron.visible = vendor || tavernHost;
         head.pitch = headPitch * 0.017453292F;
         head.roll = MathHelper.sin(animationProgress * 0.035F) * 0.018F;
         body.yaw = MathHelper.sin(animationProgress * 0.025F) * 0.012F;
