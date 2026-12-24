@@ -1079,19 +1079,22 @@ item_path = root / "resources/assets/verden_world/models/item/verden_bench.json"
 state_path = root / "resources/assets/verden_world/blockstates/verden_bench.json"
 texture_path = root / "resources/assets/verden_world/textures/block/verden_bench.png"
 recipe_path = root / "resources/data/verden_world/recipe/verden_bench.json"
+loot_path = root / "resources/data/verden_world/loot_table/blocks/verden_bench.json"
 sit_path = Path("modpack/config/sitoneverything.json")
 assert "Registry.register(Registries.BLOCK, id(\"verden_bench\"), VERDEN_BENCH);" in mod
 assert "Registry.register(Registries.ITEM, id(\"verden_bench\"), VERDEN_BENCH_ITEM);" in mod
 assert "entries.add(VERDEN_BENCH_ITEM);" in mod
 assert "getOutlineShape" in bench and "getCollisionShape" in bench and "VoxelShapes.union" in bench
 assert 'out.set(benchX, column.surface + 1, benchZ, "verden_world:verden_bench");' in roads
-assert all(p.is_file() for p in (model_path, item_path, state_path, texture_path, recipe_path))
+assert all(p.is_file() for p in (model_path, item_path, state_path, texture_path, recipe_path, loot_path))
 model = json.loads(model_path.read_text(encoding="utf-8"))
 assert len(model["elements"]) == 6
 assert model["textures"]["wood"] == "verden_world:block/verden_bench"
 assert "minecraft:block/" not in json.dumps(model), "banco próprio não pode herdar modelo vanilla"
 recipe = json.loads(recipe_path.read_text(encoding="utf-8"))
 assert recipe["result"]["id"] == "verden_world:verden_bench"
+loot = json.loads(loot_path.read_text(encoding="utf-8"))
+assert loot["pools"][0]["entries"][0]["name"] == "verden_world:verden_bench"
 sit = json.loads(sit_path.read_text(encoding="utf-8"))
 assert "verden_world:verden_bench" in sit["allow"]["blocks"], "banco precisa ser reconhecido como assento"
 PY
