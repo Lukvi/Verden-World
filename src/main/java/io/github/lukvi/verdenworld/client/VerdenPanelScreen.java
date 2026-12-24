@@ -737,7 +737,7 @@ public final class VerdenPanelScreen extends Screen {
                 var characterClass = classes.get(Math.floorMod(selectedRpgClass, classes.size()));
                 int index = 0;
                 for (var subclass : characterClass.subclasses().values()) {
-                    int y = top + 163 + index * 25;
+                    int y = top + 160 + index * 22;
                     if (index < 3 && mouseX >= left + 16 && mouseX <= left + PANEL_W - 16
                             && mouseY >= y - 2 && mouseY <= y + 19) {
                         selectedRpgSubclass = subclass.name();
