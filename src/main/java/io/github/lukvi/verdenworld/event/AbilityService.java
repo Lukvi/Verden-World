@@ -120,7 +120,7 @@ public final class AbilityService {
         if (ability == null) return;
         boolean innatePath = matchesCharacterPath(state, player.getUuid(), ability);
         boolean owned = io.github.lukvi.verdenworld.core.AbilityOwnershipPolicy.canUse(
-                ability.origin(), state.knowsAbility(player.getUuid(), abilityId), innatePath);
+                ability.origin(), state.knowsGrimoireAbility(player.getUuid(), abilityId), innatePath);
         if (!owned) {
             player.sendMessage(Text.translatable("message.verden_world.ability.wrong_path"), true);
             return;
