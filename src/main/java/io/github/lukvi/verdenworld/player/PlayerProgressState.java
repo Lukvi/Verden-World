@@ -125,14 +125,16 @@ public final class PlayerProgressState extends PersistentState {
         String region = regionId == null ? "" : regionId.trim().toLowerCase(java.util.Locale.ROOT);
         List<RegionalNews> visible = new ArrayList<>();
         for (WorldEvent event : worldEvents) {
-            if (event.endDayExclusive() <= currentDay) continue;
             if (event.regionId().equals(region)) {
-                visible.add(new RegionalNews(event, "moradores locais", event.startDay()));
+                long arrivalDay = event.startDay();
+                if (event.isNewsVisibleOn(currentDay, arrivalDay)) {
+                    visible.add(new RegionalNews(event, "moradores locais", arrivalDay));
+                }
                 continue;
             }
             for (WorldNewsDelivery delivery : worldNews) {
                 if (delivery.eventId().equals(event.id()) && delivery.regionId().equals(region)
-                        && delivery.arrivalDay() <= currentDay) {
+                        && event.isNewsVisibleOn(currentDay, delivery.arrivalDay())) {
                     visible.add(new RegionalNews(event, delivery.carrier(), delivery.arrivalDay()));
                     break;
                 }
