@@ -29,6 +29,9 @@ public final class VerdenMapScreen extends Screen {
     private final boolean hasDiscoverySnapshot;
     private Location selected;
     private int scroll;
+    private static boolean atlasGuideSeen;
+    private boolean guideVisible;
+    private int guidePage;
     private int mapX, mapY, scale, listX, listY, visibleRows;
 
     public VerdenMapScreen() {
@@ -109,6 +112,7 @@ public final class VerdenMapScreen extends Screen {
 
     @Override
     protected void init() {
+        guideVisible = !atlasGuideSeen;
         scale = Math.max(1, Math.min(3, Math.min((width - 190) / MAP_W, (height - 100) / MAP_H)));
         mapX = Math.max(12, (width - (MAP_W * scale + 170)) / 2);
         mapY = Math.max(38, (height - MAP_H * scale) / 2);
@@ -143,6 +147,7 @@ public final class VerdenMapScreen extends Screen {
         drawRivers(context);
         drawMarkers(context, mouseX, mouseY);
         drawPlayerMarker(context);
+        if (guideVisible) drawAtlasGuide(context);
         context.fill(listX - 7, mapY - 5, width - 8, height - 12, 0xFF101713);
         context.fill(listX - 5, mapY - 3, width - 10, height - 14, 0xFF26352C);
         context.fill(listX - 5, mapY - 3, width - 10, mapY + 15, 0xFF354B3D);
@@ -226,6 +231,51 @@ public final class VerdenMapScreen extends Screen {
         return km + " km em linha reta · " + bearing;
     }
 
+
+    private void drawAtlasGuide(DrawContext context) {
+        int boxWidth = Math.min(330, width - 28);
+        int left = (width - boxWidth) / 2;
+        int top = Math.max(42, height / 2 - 62);
+        context.fill(left - 3, top - 3, left + boxWidth + 3, top + 91, 0xD9000000);
+        context.fill(left, top, left + boxWidth, top + 88, 0xF01B2821);
+        context.fill(left, top, left + boxWidth, top + 2, 0xFFE3BC78);
+        String[] headings = {"SEU ATLAS", "COMO LER O MAPA", "DESCUBRA VERDEN"};
+        String[][] lines = {
+                {"Esta é a visão geral do mundo. Flerin é o seu ponto de partida.",
+                 "O mapa usa o mesmo terreno do mundo gerado; não é um mapa inventado."},
+                {"★ indica capitais; pontos menores indicam outras localidades.",
+                 "Selecione um marcador ou nome para consultar região e coordenadas.",
+                 "O símbolo azul mostra sua posição atual."},
+                {"Localidades descobertas ficam destacadas em verde.",
+                 "A distância é em linha reta, não uma promessa de estrada caminhável.",
+                 "Explore no seu ritmo. O Atlas estará disponível sempre que precisar."}
+        };
+        context.drawCenteredTextWithShadow(textRenderer, Text.literal(headings[guidePage]),
+                width / 2, top + 10, 0xFFFFDFA0);
+        int lineY = top + 29;
+        for (String line : lines[guidePage]) {
+            context.drawCenteredTextWithShadow(textRenderer,
+                    Text.literal(textRenderer.trimToWidth(line, boxWidth - 20)),
+                    width / 2, lineY, 0xFFE8E0CF);
+            lineY += 13;
+        }
+        context.drawCenteredTextWithShadow(textRenderer,
+                Text.literal(guidePage == 2 ? "Enter: começar a explorar  ·  Esc: fechar guia"
+                        : "Enter / Espaço: próximo  ·  Esc: fechar guia"),
+                width / 2, top + 73, 0xFFE3BC78);
+    }
+
+    private void advanceAtlasGuide() {
+        if (!guideVisible) return;
+        if (guidePage < 2) guidePage++;
+        else dismissAtlasGuide();
+    }
+
+    private void dismissAtlasGuide() {
+        guideVisible = false;
+        atlasGuideSeen = true;
+    }
+
     private void selectLocation(int index) {
         if (locations.isEmpty()) return;
         int bounded = Math.max(0, Math.min(locations.size() - 1, index));
@@ -236,6 +286,11 @@ public final class VerdenMapScreen extends Screen {
 
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (guideVisible) {
+            if (keyCode == GLFW.GLFW_KEY_ENTER || keyCode == GLFW.GLFW_KEY_SPACE) { advanceAtlasGuide(); return true; }
+            if (keyCode == GLFW.GLFW_KEY_ESCAPE) { dismissAtlasGuide(); return true; }
+            return true;
+        }
         if (keyCode == GLFW.GLFW_KEY_ESCAPE) return super.keyPressed(keyCode, scanCode, modifiers);
         int current = Math.max(0, locations.indexOf(selected));
         if (keyCode == GLFW.GLFW_KEY_UP) {
