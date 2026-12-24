@@ -65,13 +65,13 @@ public final class ResidentAidService {
         long day = VerdenCalendar.atWorldTicks(PlayerProgressState.persistentWorldTime(player.getServerWorld())).dayOfWorld();
         PlayerProgressState.VillagerBond previousBond =
                 ResidentConversationService.recordInteraction(player, resident, progress, day);
-        ResidentConversationService.announceMilestone(player, resident, previousBond);
 
         String thanks = healingBonus > 0.0F
                 ? ": Obrigado por compartilhar sua comida. Nossa amizade torna esses gestos ainda mais especiais."
                 : ": Obrigado por compartilhar sua comida. Isso ajudou bastante.";
         player.sendMessage(Text.literal(resident.getResidentProfile().displayName() + thanks)
                 .formatted(Formatting.GREEN), false);
+        ResidentConversationService.announceMilestone(player, resident, previousBond);
         return true;
     }
 }
