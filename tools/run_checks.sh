@@ -1471,7 +1471,7 @@ from pathlib import Path
 path = Path("docs/REGISTRO_100_AVANCOS.md")
 numbers = []
 for line_number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
-    match = re.match(r"^(\\d+)\\.\\s+", line)
+    match = re.match(r"^(\d+)\.\s+", line)
     if match:
         numbers.append((int(match.group(1)), line_number))
 seen = {}
