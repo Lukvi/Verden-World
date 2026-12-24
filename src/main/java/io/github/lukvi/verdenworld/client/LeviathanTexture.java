@@ -36,7 +36,7 @@ final class LeviathanTexture {
                 if (y >= 9 && y <= 11 && (x >= 14 && x <= 18 || x >= 110 && x <= 114)) {
                     red = 24; green = 18; blue = 20;
                 }
-                image.setColor(x, y, 0xFF000000 | red << 16 | green << 8 | blue);
+                image.setColor(x, y, 0xFF000000 | blue << 16 | green << 8 | red);
             }
         }
         MinecraftClient.getInstance().getTextureManager()
