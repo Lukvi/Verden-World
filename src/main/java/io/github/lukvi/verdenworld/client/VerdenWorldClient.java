@@ -33,9 +33,8 @@ public final class VerdenWorldClient implements ClientModInitializer {
     private static final KeyBinding[] ABILITY_KEYS = new KeyBinding[4];
     private static volatile int currentAura = 100;
     private static volatile int maximumAura = 100;
-    private static void drawAuraGlyph(net.minecraft.client.gui.DrawContext context, int x, int y) {
-        int glow = 0xFFB77CE0;
-        int core = 0xFFEAD0FF;
+    private static void drawAuraGlyph(net.minecraft.client.gui.DrawContext context, int x, int y,
+                                      int glow, int core) {
         context.fill(x + 4, y, x + 8, y + 2, glow);
         context.fill(x + 2, y + 2, x + 10, y + 5, glow);
         context.fill(x + 1, y + 5, x + 11, y + 9, glow);
@@ -93,26 +92,33 @@ public final class VerdenWorldClient implements ClientModInitializer {
             int x = client.getWindow().getScaledWidth() / 2 - 65;
             int y = client.getWindow().getScaledHeight() - 67;
             int percentage = AuraHudPolicy.percentage(currentAura, maximumAura);
+            boolean lowAura = percentage <= 25;
+            int auraGlow = lowAura ? 0xFFE18B62 : 0xFFB77CE0;
+            int auraCore = lowAura ? 0xFFFFD2A6 : 0xFFEAD0FF;
+            int auraHighlight = lowAura ? 0xFFFFE2C5 : 0xFFE4BFFF;
+            int auraFrame = lowAura ? 0xFFC36C4F : 0xFF9B68C9;
 
-            // Moldura própria do HUD: placa escura, filete violeta e cristal pixelado.
+            // O tom violeta muda para âmbar quando a reserva está baixa; sem flashes
+            // ou pulsos, mantendo o alerta legível e confortável.
             drawContext.fill(x + 2, y + 2, x + 132, y + 30, 0x88000000);
             drawContext.fill(x, y, x + 130, y + 28, 0xE510171D);
             drawContext.fill(x + 1, y + 1, x + 129, y + 27, 0xFF28302F);
-            drawContext.fill(x + 1, y + 1, x + 129, y + 2, 0xFF9B68C9);
-            drawContext.fill(x + 1, y + 26, x + 129, y + 27, 0xFF55406D);
+            drawContext.fill(x + 1, y + 1, x + 129, y + 2, auraFrame);
+            drawContext.fill(x + 1, y + 26, x + 129, y + 27,
+                    lowAura ? 0xFF704334 : 0xFF55406D);
 
-            drawAuraGlyph(drawContext, x + 8, y + 7);
+            drawAuraGlyph(drawContext, x + 8, y + 7, auraGlow, auraCore);
             drawContext.drawTextWithShadow(client.textRenderer,
                     Text.literal("AURA  " + currentAura + " / " + maximumAura),
-                    x + 27, y + 4, 0xFFE9D8F7);
+                    x + 27, y + 4, lowAura ? 0xFFFFD2B7 : 0xFFE9D8F7);
 
             int filledSegments = AuraHudPolicy.filledSegments(currentAura, maximumAura, 12);
             for (int segment = 0; segment < 12; segment++) {
                 int segmentX = x + 27 + segment * 8;
-                int color = segment < filledSegments ? 0xFFB77CE0 : 0xFF493D52;
+                int color = segment < filledSegments ? auraGlow : 0xFF493D52;
                 drawContext.fill(segmentX, y + 17, segmentX + 7, y + 23, color);
                 if (segment < filledSegments)
-                    drawContext.fill(segmentX + 1, y + 17, segmentX + 6, y + 18, 0xFFE4BFFF);
+                    drawContext.fill(segmentX + 1, y + 17, segmentX + 6, y + 18, auraHighlight);
             }
 
             if (LycanthropyClientState.isTransformed(client.player.getUuid())) {
