@@ -44,6 +44,7 @@ public final class ResidentSpawnService {
             if (!world.isSpaceEmpty(resident)) continue;
             if (world.spawnEntity(resident)) return true;
         }
+        resident.discard();
         return false;
     }
 
