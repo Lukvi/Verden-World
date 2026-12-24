@@ -1,6 +1,7 @@
 package io.github.lukvi.verdenworld.event;
 
 import io.github.lukvi.verdenworld.VerdenWorldMod;
+import io.github.lukvi.verdenworld.particle.VerdenParticles;
 import io.github.lukvi.verdenworld.core.RpgCanon;
 import io.github.lukvi.verdenworld.core.DiceRollPolicy;
 import io.github.lukvi.verdenworld.network.VerdenAbilityPayload;
@@ -16,7 +17,7 @@ import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.HitResult;
 import net.minecraft.world.RaycastContext;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.particle.ParticleTypes;
+import net.minecraft.particle.SimpleParticleType;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
@@ -136,6 +137,7 @@ public final class AbilityService {
             return;
         }
         if (!execute(player, ability)) return;
+        spawnCastingMotes(player, ability.effect());
         state.spendAura(player.getUuid(), ability.auraCost());
         state.setAbilityCooldown(player.getUuid(), ability.id(), now + ability.cooldownTicks());
         player.sendMessage(Text.translatable("message.verden_world.ability.used", ability.name(), ability.auraCost()), true);
@@ -146,7 +148,7 @@ public final class AbilityService {
         switch (ability.effect()) {
             case "light_ray" -> {
                 LivingEntity target = findTarget(player, 18.0, false);
-                if (impactBlockIfFirst(player, target, 18.0, 1.0F)) break;
+                if (impactBlockIfFirst(player, target, 18.0, 1.0F, VerdenParticles.LIGHT_SHARD)) break;
                 if (target == null) {
                     player.sendMessage(Text.translatable("message.verden_world.ability.no_target"), true);
                     return false;
@@ -154,14 +156,14 @@ public final class AbilityService {
                 float damage = rollCanonicalDamage(ability, player);
                 if (damage <= 0.0F) return false;
                 if (!target.damage(player.getDamageSources().magic(), damage)) return false;
-                world.spawnParticles(ParticleTypes.END_ROD, target.getX(), target.getBodyY(0.55),
+                world.spawnParticles(VerdenParticles.LIGHT_SHARD, target.getX(), target.getBodyY(0.55),
                         target.getZ(), 18, 0.25, 0.35, 0.25, 0.035);
                 world.playSound(null, target.getBlockPos(), net.minecraft.sound.SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME,
                         net.minecraft.sound.SoundCategory.PLAYERS, 0.75F, 1.35F);
             }
             case "fireball" -> {
                 LivingEntity target = findTarget(player, 18.0, false);
-                if (impactBlockIfFirst(player, target, 18.0, 2.0F)) break;
+                if (impactBlockIfFirst(player, target, 18.0, 2.0F, VerdenParticles.FIRE_SPARK)) break;
                 if (target == null) {
                     player.sendMessage(Text.translatable("message.verden_world.ability.no_target"), true);
                     return false;
@@ -169,10 +171,9 @@ public final class AbilityService {
                 float damage = rollCanonicalDamage(ability, player);
                 if (damage <= 0.0F) return false;
                 if (!target.damage(player.getDamageSources().magic(), damage)) return false;
-                world.spawnParticles(ParticleTypes.FLAME, target.getX(), target.getBodyY(0.5),
+                world.spawnParticles(VerdenParticles.FIRE_SPARK, target.getX(), target.getBodyY(0.5),
                         target.getZ(), 28, 0.45, 0.4, 0.45, 0.06);
-                world.spawnParticles(ParticleTypes.LAVA, target.getX(), target.getBodyY(0.5),
-                        target.getZ(), 5, 0.25, 0.25, 0.25, 0.02);
+                
                 world.playSound(null, target.getBlockPos(), net.minecraft.sound.SoundEvents.ENTITY_BLAZE_SHOOT,
                         net.minecraft.sound.SoundCategory.PLAYERS, 0.85F, 0.8F);
             }
@@ -184,7 +185,7 @@ public final class AbilityService {
                     return false;
                 }
                 target.heal(2.0F);
-                world.spawnParticles(ParticleTypes.HEART, target.getX(), target.getBodyY(0.7),
+                world.spawnParticles(VerdenParticles.HEALING_MOTE, target.getX(), target.getBodyY(0.7),
                         target.getZ(), 6, 0.35, 0.4, 0.35, 0.02);
                 world.playSound(null, target.getBlockPos(), net.minecraft.sound.SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME,
                         net.minecraft.sound.SoundCategory.PLAYERS, 0.8F, 1.0F);
@@ -195,6 +196,21 @@ public final class AbilityService {
             }
         }
         return true;
+    }
+
+    /** Pequena manifestação no instante da conjuração, distinta do impacto no alvo. */
+    private static void spawnCastingMotes(ServerPlayerEntity player, String effect) {
+        SimpleParticleType particle = switch (effect) {
+            case "fireball" -> VerdenParticles.FIRE_SPARK;
+            case "light_ray" -> VerdenParticles.LIGHT_SHARD;
+            case "healing_ally" -> VerdenParticles.HEALING_MOTE;
+            default -> null;
+        };
+        if (particle == null) return;
+        int count = effect.equals("light_ray") ? 9 : 7;
+        player.getServerWorld().spawnParticles(particle,
+                player.getX(), player.getBodyY(0.72), player.getZ(),
+                count, 0.24, 0.22, 0.24, 0.018);
     }
 
     private static float rollCanonicalDamage(AbilityInfo ability, ServerPlayerEntity player) {
@@ -249,7 +265,7 @@ public final class AbilityService {
      * criatura atrás dele. Feitiços não atravessam paredes nem ignoram moradores.
      */
     private static boolean impactBlockIfFirst(ServerPlayerEntity player, LivingEntity target,
-                                               double range, float maxHardness) {
+                                               double range, float maxHardness, SimpleParticleType impactParticle) {
         Vec3d start = player.getEyePos();
         Vec3d end = start.add(player.getRotationVec(1.0F).normalize().multiply(range));
         BlockHitResult hit = player.getWorld().raycast(new RaycastContext(start, end,
@@ -269,7 +285,7 @@ public final class AbilityService {
         }
         boolean broken = player.getWorld().breakBlock(pos, true, player);
         if (broken) {
-            player.getServerWorld().spawnParticles(ParticleTypes.POOF,
+            player.getServerWorld().spawnParticles(impactParticle,
                     hit.getPos().x, hit.getPos().y, hit.getPos().z,
                     8, 0.18, 0.18, 0.18, 0.025);
             player.sendMessage(Text.translatable("message.verden_world.ability.block_broken", state.getBlock().getName()), true);
