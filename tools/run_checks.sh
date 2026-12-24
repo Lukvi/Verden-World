@@ -453,7 +453,7 @@ echo "[checks] relógio global das rotinas de residentes"
 python3 - <<\PY
 from pathlib import Path
 source = Path("src/main/java/io/github/lukvi/verdenworld/event/ResidentRoutineService.java").read_text(encoding="utf-8")
-tick = source.split("private static void tick(ServerWorld world)", 1)[1].split("private static void tickAmbient", 1)[0]
+tick = source.split("private static void tick(ServerWorld world)", 1)[1].split("private static void tickAmbientResidents", 1)[0]
 assert "long persistentTime = PlayerProgressState.persistentWorldTime(world);" in tick, "agenda não usa o relógio persistente"
 assert "if (persistentTime % 100L != 0L) return;" in tick, "frequência da agenda não usa o relógio global"
 assert "ServerWorld overworld = world.getServer().getOverworld();" in tick, "Overworld não foi selecionado como referência do dia"
