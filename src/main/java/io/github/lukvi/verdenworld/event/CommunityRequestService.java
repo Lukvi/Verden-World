@@ -53,7 +53,10 @@ public final class CommunityRequestService {
     public static Request regionalRequest(String region, long day, PlayerProgressState state) {
         String normalizedRegion = region.toLowerCase(java.util.Locale.ROOT);
         String regionKey = normalizedRegion.replaceAll("[^a-z0-9]+", "_").replaceAll("^_+|_+$", "");
-        for (WorldEvent event : state.worldEvents().activeOn(day, normalizedRegion)) {
+        // Se vários acontecimentos se sobrepõem, o pedido deve refletir o
+        // mais recente, não ficar preso indefinidamente ao evento mais antigo.
+        for (WorldEvent event : state.worldEvents().activeOn(day, normalizedRegion).stream()
+                .sorted(io.github.lukvi.verdenworld.core.WorldNewsOrderingPolicy.mostRecentFirst()).toList()) {
             String id = "regional_" + regionKey + "_" + event.id();
             Request request = switch (event.category()) {
                 case TRADE -> new Request(id, "Preparar carga para os mercadores",
