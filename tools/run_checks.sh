@@ -1400,6 +1400,8 @@ entity = Path("src/main/java/io/github/lukvi/verdenworld/entity/VerdenLeviathanE
 mod = Path("src/main/java/io/github/lukvi/verdenworld/VerdenWorldMod.java").read_text(encoding="utf-8")
 client = Path("src/main/java/io/github/lukvi/verdenworld/client/VerdenWorldClient.java").read_text(encoding="utf-8")
 assert "TexturedModelData.of(data, 128, 128)" in model, "atlas do modelo deve ser 128x128"
+assert "jaw = head.getChild(\"jaw\")" in model, "mandíbula deve ser vinculada ao modelo"
+assert "jaw.pitch = 0.035F" in model, "mandíbula deve possuir animação procedural"
 assert "new NativeImage(128, 128, true)" in texture, "textura procedural deve ser 128x128 RGBA"
 assert "0xFF000000 | blue << 16 | green << 8 | red" in texture, "NativeImage requer canais empacotados em ABGR"
 assert "128x128" in texture, "documentação da textura deve refletir as dimensões reais"
