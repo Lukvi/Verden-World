@@ -585,10 +585,13 @@ from pathlib import Path
 screen = Path("src/main/java/io/github/lukvi/verdenworld/client/GrimoireScreen.java").read_text(encoding="utf-8")
 panel = Path("src/main/java/io/github/lukvi/verdenworld/client/VerdenPanelScreen.java").read_text(encoding="utf-8")
 service = Path("src/main/java/io/github/lukvi/verdenworld/event/AbilityService.java").read_text(encoding="utf-8")
-assert 'drawButton(context, left + 16, top + 238, 142, 20, tr("screen.verden_world.grimoire.learn"))' in screen
+assert 'drawButton(context, left + 16, top + 238, 142, 20, tr("screen.verden_world.grimoire.equip"))' in screen
 assert "esmeraldas" not in screen, "a interface não pode exibir moeda diferente da cobrada pelo servidor"
 assert "learnPrice" not in screen, "preços duplicados na tela podem divergir das regras do servidor"
 assert 'case "learn" -> learn(player, state, payload.abilityId())' in service
+assert "AbilityOwnershipPolicy.canLearn(ability.origin())" in service, "habilidades inatas não podem ser compradas no grimório"
+assert "matchesCharacterPath(state, player.getUuid(), ability)" in service, "habilidades inatas exigem ficha compatível"
+assert "learnGrimoireAbility" in service and "knowsGrimoireAbility" in service, "posse do grimório deve ter API própria"
 assert 'countMonters(player) < price' in service, "o servidor deve continuar validando o saldo real"
 PY
 
