@@ -159,7 +159,7 @@ public final class AbilityService {
                 LivingEntity target = findTarget(player, 18.0, false);
                 if (impactBlockIfFirst(player, target, 18.0, 2.0F)) break;
                 if (target == null) {
-                    player.sendMessage(Text.literal("Não há alvo à sua frente."), true);
+                    player.sendMessage(Text.translatable("message.verden_world.ability.no_target"), true);
                     return false;
                 }
                 float damage = rollCanonicalDamage(ability, player);
