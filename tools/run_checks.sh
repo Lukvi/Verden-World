@@ -1180,3 +1180,16 @@ assert "ExplorationScanPolicy.shouldScan(persistentTime)" in exploration
 assert "VerdenCalendar.atWorldTicks(persistentTime).dayOfWorld()" in exploration
 assert "VerdenCalendar.atWorldTicks(world.getTime())" not in exploration
 PY
+
+# Casas em mais de um pavimento: camas e oficinas não podem ser limitadas à altura do telhado.
+echo "[checks] rotinas: busca vertical de camas e oficinas"
+python3 - <<\\PY
+from pathlib import Path
+policy = Path("src/main/java/io/github/lukvi/verdenworld/core/ResidentHomePolicy.java").read_text(encoding="utf-8")
+service = Path("src/main/java/io/github/lukvi/verdenworld/event/ResidentRoutineService.java").read_text(encoding="utf-8")
+assert "MIN_VERTICAL_OFFSET = -8" in policy and "MAX_VERTICAL_OFFSET = 8" in policy
+assert "dy = ResidentHomePolicy.MIN_VERTICAL_OFFSET" in service
+assert "dy <= ResidentHomePolicy.MAX_VERTICAL_OFFSET" in service
+assert "for (int dy = -10; dy <= 4; dy++)" in service, "oficinas precisam alcançar interiores abaixo do telhado"
+assert "isChunkLoaded" in service and "findWalkablePositionAtY" in service
+PY
