@@ -16,7 +16,7 @@ public final class TerrainDiagnosticsChecks {
         if (!Files.isRegularFile(csv) || Files.readAllLines(csv).size() < 5)
             throw new AssertionError("CSV sem assentamentos");
         String svg = Files.readString(map);
-            if (!line.startsWith("\"montainezz\",")) continue;
+        if (!svg.startsWith("<svg") || !svg.contains("VERDEN") || !svg.contains("Jord"))
             throw new AssertionError("mapa SVG incompleto");
         String text = Files.readString(report);
         if (!text.contains("Declividade") || !text.toLowerCase(java.util.Locale.ROOT).contains("platô") || !text.contains("Veroogh"))
