@@ -44,6 +44,16 @@ public final class AbilityAdaptationPolicy {
                 && description.equals("Cura individual de 2 HP por aliado.")) {
             return Optional.of(new Adaptation("healing_ally", 18, 100));
         }
+        if (characterClass.equals("Mago") && subclass.equals("Mago Vulcânico")
+                && ability.equals("Escudo de Fogo")
+                && description.equals("Cria uma barreira ígnea que resiste a 2 golpes.")) {
+            return Optional.of(new Adaptation("hit_shield", 0, 0));
+        }
+        if (characterClass.equals("Monge") && subclass.equals("Monge Alcoólatra")
+                && ability.equals("Chi Etílico")
+                && description.equals("Energia mística o envolve, criando uma barreira que resiste a 5 golpes, por 4 minutos.")) {
+            return Optional.of(new Adaptation("hit_shield", 0, 0));
+        }
         return Optional.empty();
     }
 }
