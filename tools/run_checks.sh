@@ -377,25 +377,18 @@ header = atlas.read_bytes()[:24]
 assert header[:8] == bytes([137, 80, 78, 71, 13, 10, 26, 10]), "atlas de itens não é PNG"
 assert (int.from_bytes(header[16:20], "big"), int.from_bytes(header[20:24], "big")) == (224, 96), "atlas de itens fora da dimensão 224x96"
 # Calendário e ensopado usam ícones individuais próprios, sem depender do atlas legado.
-python3 - <<'PY'
-import json, struct
-from pathlib import Path
-root = Path("src/main/resources/assets/verden_world")
 for name in ("calendar", "travel_stew"):
-    texture_path = root / f"textures/item/{name}.png"
-    model_path = root / f"models/item/{name}.json"
+    texture_path = resources / f"assets/verden_world/textures/item/{name}.png"
+    model_path = resources / f"assets/verden_world/models/item/{name}.json"
     assert texture_path.is_file(), f"ícone pixel-art próprio ausente: {name}"
     data = texture_path.read_bytes()
     assert data.startswith(bytes.fromhex("89504e470d0a1a0a")), f"{name} não é PNG"
-    assert struct.unpack(">II", data[16:24]) == (16, 16), f"{name} precisa ser 16x16"
+    assert (int.from_bytes(data[16:20], "big"), int.from_bytes(data[20:24], "big")) == (16, 16), f"{name} precisa ser 16x16"
     model = json.loads(model_path.read_text(encoding="utf-8"))
     assert model["textures"]["layer0"] == f"verden_world:item/{name}"
     assert model["textures"]["particle"] == f"verden_world:item/{name}"
     for face in ("north", "south"):
         assert model["elements"][0]["faces"][face]["uv"] == [0, 0, 16, 16]
-print("VerdenItemIconChecks: calendário e ensopado usam pixel art própria 16x16.")
-PY
-
 # O caixote do mod precisa de uma textura própria; não pode herdar o barril vanilla.
 crate_texture = resources / "assets/verden_world/textures/block/wooden_crate.png"
 crate_model_path = resources / "assets/verden_world/models/block/wooden_crate.json"
