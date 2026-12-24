@@ -21,6 +21,17 @@ public final class MarketVendorPresencePolicyChecks {
         require(!MarketVendorPresencePolicy.shouldKeepVendorEntity(true, false, false),
                 "área vazia remove também a entidade principal");
 
+        require(MarketVendorPresencePolicy.compareKeeperPriority(4.0, "b", 9.0, "a") < 0,
+                "entidade mais próxima da banca é a representante");
+        require(MarketVendorPresencePolicy.compareKeeperPriority(9.0, "a", 4.0, "b") > 0,
+                "entidade mais distante perde prioridade");
+        require(MarketVendorPresencePolicy.compareKeeperPriority(4.0, "a", 4.0, "b") < 0,
+                "UUID desempata posições igualmente próximas de forma estável");
+        require(MarketVendorPresencePolicy.compareKeeperPriority(Double.NaN, "a", 4.0, "b") > 0,
+                "distância inválida não substitui representante válida");
+        require(MarketVendorPresencePolicy.compareKeeperPriority(-1.0, "a", Double.POSITIVE_INFINITY, "b") == 0,
+                "distâncias inválidas têm prioridade equivalente e usam desempate estável");
+
         double radius = MarketVendorPresencePolicy.SERVICE_RADIUS_BLOCKS;
         require(MarketVendorPresencePolicy.countsAsNearbyCustomer(false, 0, 0),
                 "jogador ativo junto à banca conta como cliente");
