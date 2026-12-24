@@ -245,8 +245,7 @@ public final class VerdenIntroductionScreen extends Screen {
         }
         if (keyCode == GLFW.GLFW_KEY_ESCAPE) return true;
         if (keyCode == GLFW.GLFW_KEY_S) {
-            waiting = true;
-            ClientPlayNetworking.send(new VerdenIntroductionActionPayload(-1, -1));
+            requestAction(-1, -1);
             return true;
         }
         if (stage == 2 || stage == 4) {
@@ -264,8 +263,7 @@ public final class VerdenIntroductionScreen extends Screen {
         }
         if (keyCode == GLFW.GLFW_KEY_ENTER || keyCode == GLFW.GLFW_KEY_KP_ENTER
                 || keyCode == GLFW.GLFW_KEY_SPACE) {
-            waiting = true;
-            ClientPlayNetworking.send(new VerdenIntroductionActionPayload(stage, -1));
+            requestAction(stage, -1);
             return true;
         }
         return super.keyPressed(keyCode, scanCode, modifiers);
