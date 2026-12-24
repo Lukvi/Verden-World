@@ -40,6 +40,7 @@ public final class NagdaarStructures {
     private static void poorHouse(VerdenTerrain t,int cx,int cz,int w,int d,int h,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
         Column c=t.sample(cx,cz); if(c.sea||c.hasWater()) return;
         int base=c.surface+1,x0=cx-w/2,x1=x0+w-1,z0=cz-d/2,z1=z0+d-1;
+        prepareHouseGround(t,x0,z0,x1,z1,base,5,minX,minZ,maxX,maxZ,out);
         String wall=(h&1)==0?"minecraft:stone_bricks":"minecraft:cobblestone";
         for(int x=Math.max(minX,x0);x<=Math.min(maxX,x1);x++) for(int z=Math.max(minZ,z0);z<=Math.min(maxZ,z1);z++) {
             put(out,x,base,z,"minecraft:stone",minX,minZ,maxX,maxZ);
@@ -76,6 +77,18 @@ public final class NagdaarStructures {
         }
     
         SettlementInteriorStructures.furnishHome(t,cx,cz,w,d,h,minX,minZ,maxX,maxZ,out);
+    }
+
+    /** Fundação e limpeza do lote: o piso fica nivelado e não herda grama do terreno. */
+    private static void prepareHouseGround(VerdenTerrain t,int x0,int z0,int x1,int z1,int floor,int wallHeight,
+                                            int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
+        for(int x=Math.max(minX,x0);x<=Math.min(maxX,x1);x++) for(int z=Math.max(minZ,z0);z<=Math.min(maxZ,z1);z++) {
+            Column c=t.sample(x,z); if(c.sea||c.hasWater()) continue;
+            for(int y=c.surface+1;y<floor;y++) put(out,x,y,z,"minecraft:stone",minX,minZ,maxX,maxZ);
+            if(c.surface>=floor) for(int y=floor;y<=c.surface;y++) put(out,x,y,z,"minecraft:air",minX,minZ,maxX,maxZ);
+            if(x>x0&&x<x1&&z>z0&&z<z1)
+                for(int y=floor+1;y<floor+wallHeight;y++) put(out,x,y,z,"minecraft:air",minX,minZ,maxX,maxZ);
+        }
     }
 
     private static void wealthyDistrict(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
