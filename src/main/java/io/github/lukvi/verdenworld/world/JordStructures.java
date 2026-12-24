@@ -143,6 +143,7 @@ public final class JordStructures {
         for (int sx : new int[]{-1, 1}) for (int sz : new int[]{-1, 1})
             castleTower(t, cx + sx * 56, cz + sz * 43, base, 31, minX, minZ, maxX, maxZ, out);
         castleTower(t, cx, cz - 3, base, 42, minX, minZ, maxX, maxZ, out);
+        castleGreatHall(t, cx, cz + 1, base, minX, minZ, maxX, maxZ, out);
         // Pátio e portão de ferro voltados para a cidade.
         for (int x = cx - 15; x <= cx + 15; x++) {
             for (int z = cz + hz + 1; z <= cz + hz + 25; z++) {
@@ -158,6 +159,61 @@ public final class JordStructures {
             put(out, x, base + 10, cz + hz + 1, "minecraft:polished_blackstone_bricks", minX, minZ, maxX, maxZ);
         for (int x = cx - 24; x <= cx + 24; x += 12)
             put(out, x, base + 18, cz + hz - 1, "minecraft:gray_banner", minX, minZ, maxX, maxZ);
+    }
+
+    /** Grande salão interno do Castelo do Crepúsculo: piso, paredes, trono, conselho e iluminação. */
+    private static void castleGreatHall(VerdenTerrain t, int cx, int cz, int base,
+                                        int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
+        int hx = 21, hz = 14;
+        for (int x = cx - hx; x <= cx + hx; x++) {
+            for (int z = cz - hz; z <= cz + hz; z++) {
+                boolean edge = x == cx - hx || x == cx + hx || z == cz - hz || z == cz + hz;
+                put(out, x, base, z, "minecraft:polished_blackstone_bricks", minX, minZ, maxX, maxZ);
+                if (edge) for (int y = 1; y <= 9; y++) {
+                    boolean doorway = z == cz + hz && Math.abs(x - cx) <= 2 && y <= 4;
+                    if (doorway) continue;
+                    boolean window = y >= 4 && y <= 7 && (x == cx - hx || x == cx + hx)
+                            && Math.floorMod(z - cz, 7) >= 2 && Math.floorMod(z - cz, 7) <= 4;
+                    put(out, x, base + y, z, window ? "minecraft:purple_stained_glass_pane"
+                            : "minecraft:polished_blackstone_bricks", minX, minZ, maxX, maxZ);
+                }
+            }
+        }
+        // Cobertura alta e contínua, com vigas aparentes e lanternas pendentes.
+        for (int x = cx - hx; x <= cx + hx; x++) for (int z = cz - hz; z <= cz + hz; z++) {
+            put(out, x, base + 10, z, "minecraft:polished_blackstone_brick_slab[type=bottom]",
+                    minX, minZ, maxX, maxZ);
+        }
+        for (int x : new int[]{cx - 14, cx - 7, cx, cx + 7, cx + 14}) {
+            put(out, x, base + 9, cz, "minecraft:polished_blackstone_bricks", minX, minZ, maxX, maxZ);
+        }
+        // Estrado e assento do governante na extremidade norte.
+        for (int dx = -5; dx <= 5; dx++) for (int dz = -2; dz <= 1; dz++)
+            put(out, cx + dx, base + 1, cz - 10 + dz, "minecraft:polished_blackstone",
+                    minX, minZ, maxX, maxZ);
+        put(out, cx, base + 2, cz - 10, "minecraft:dark_oak_stairs[facing=south,half=bottom,shape=straight]",
+                minX, minZ, maxX, maxZ);
+        put(out, cx, base + 3, cz - 11, "minecraft:dark_oak_trapdoor[ facing=north,half=bottom,open=false,powered=false,waterlogged=false]".replace("[ facing", "[facing"),
+                minX, minZ, maxX, maxZ);
+        for (int dx : new int[]{-3, 3}) {
+            put(out, cx + dx, base + 2, cz - 10, "minecraft:polished_blackstone_brick_wall",
+                    minX, minZ, maxX, maxZ);
+            put(out, cx + dx, base + 3, cz - 10, "minecraft:purple_banner",
+                    minX, minZ, maxX, maxZ);
+        }
+        // Mesa de conselho, assentos e mesas laterais.
+        for (int z = cz - 3; z <= cz + 4; z += 2) {
+            put(out, cx, base + 1, z, "verden_world:tavern_table", minX, minZ, maxX, maxZ);
+            put(out, cx - 2, base + 1, z, "another_furniture:oak_chair", minX, minZ, maxX, maxZ);
+            put(out, cx + 2, base + 1, z, "another_furniture:oak_chair", minX, minZ, maxX, maxZ);
+        }
+        for (int x : new int[]{cx - 15, cx + 15}) {
+            put(out, x, base + 1, cz - 2, "minecraft:bookshelf", minX, minZ, maxX, maxZ);
+            put(out, x, base + 1, cz + 3, "minecraft:chest", minX, minZ, maxX, maxZ);
+            put(out, x, base + 5, cz, "minecraft:lantern[hanging=true]", minX, minZ, maxX, maxZ);
+        }
+        for (int x : new int[]{cx - 10, cx, cx + 10})
+            put(out, x, base + 9, cz + 6, "minecraft:lantern[hanging=true]", minX, minZ, maxX, maxZ);
     }
 
     private static void castleTower(VerdenTerrain t, int cx, int cz, int base, int height,
