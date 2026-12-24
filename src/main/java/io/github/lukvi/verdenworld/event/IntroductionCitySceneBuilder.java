@@ -170,7 +170,7 @@ final class IntroductionCitySceneBuilder {
         building(w,b,12,23,2,20,11,Blocks.TERRACOTTA,Blocks.ORANGE_STAINED_GLASS);
         fill(w,b,-20,-15,2,-7,-7,Blocks.GLASS);
         fill(w,b,15,20,2,-5,-5,Blocks.GLASS);
-        for(int x:new int[]{-10,10}) for(int z:new int[]{-15,12}) {
+        for(int x:new int[]{-10,10}) for(int z:new int[]{-18,18}) {
             fill(w,b,x-1,x+1,1,z-1,z+1,Blocks.SMOOTH_STONE);
             put(w,b,x,2,z,Blocks.OAK_LOG); put(w,b,x,3,z,Blocks.OAK_LOG);
             fill(w,b,x-2,x+2,4,z-2,z+2,Blocks.OAK_LEAVES);
@@ -185,6 +185,9 @@ final class IntroductionCitySceneBuilder {
         // A separação lateral evita cruzar o veículo principal durante a cena.
         buildTrafficCar(w,b,stage == 0 ? 20 : -14);
         if (stage == 0) {
+            // Figurantes distribuidos pelas duas calçadas deixam a rua movimentada,
+            // sem bloquear as faixas dos veículos nem o trajeto dos atores.
+            buildStreetCrowd(w, b);
             buildPedestrian(w, b, -10, -6, 0);
             buildPedestrian(w, b, 10, 6, 1);
         }
@@ -211,6 +214,7 @@ final class IntroductionCitySceneBuilder {
         // apenas a faixa possível do veículo e a figura usada nos dois quadros.
         for (int carZ = -12; carZ <= 18; carZ++) clearCar(w, b, carZ);
         for (int carZ = -12; carZ <= 20; carZ++) clearCarAt(w, b, 5, carZ);
+        clearStreetCrowd(w, b);
         for (int x = -7; x <= -3; x++) for (int y = 1; y <= 3; y++)
             for (int z = 1; z <= 5; z++) {
                 BlockPos pos = b.add(x, y, z);
@@ -220,8 +224,23 @@ final class IntroductionCitySceneBuilder {
                         || block == Blocks.BLACK_CONCRETE) put(w, b, x, y, z, Blocks.AIR);
             }
     }
+    private static void buildStreetCrowd(ServerWorld w, BlockPos b) {
+        int[][] people = {{-10, -22}, {-10, -13}, {-10, 13}, {-10, 22},
+                {10, -22}, {10, -13}, {10, 13}, {10, 22}};
+        for (int i = 0; i < people.length; i++)
+            buildPedestrian(w, b, people[i][0], people[i][1], i + 2);
+    }
+
+    private static void clearStreetCrowd(ServerWorld w, BlockPos b) {
+        int[][] people = {{-10, -22}, {-10, -13}, {-10, 13}, {-10, 22},
+                {10, -22}, {10, -13}, {10, 13}, {10, 22}};
+        for (int[] person : people) clearPedestrian(w, b, person[0], person[1]);
+    }
+
     private static void buildPedestrian(ServerWorld w, BlockPos b, int x, int z, int gait) {
-        Block shirt = x < 0 ? Blocks.CYAN_CONCRETE : Blocks.LIME_CONCRETE;
+        Block[] shirts = {Blocks.CYAN_CONCRETE, Blocks.LIME_CONCRETE, Blocks.YELLOW_CONCRETE,
+                Blocks.ORANGE_CONCRETE, Blocks.PURPLE_CONCRETE};
+        Block shirt = shirts[Math.floorMod(gait, shirts.length)];
         Block head = Blocks.TERRACOTTA;
         Block trousers = Blocks.GRAY_CONCRETE;
         int armSwing = (gait & 1) == 0 ? 1 : -1;
@@ -242,8 +261,9 @@ final class IntroductionCitySceneBuilder {
                 if (w.getBlockEntity(pos) != null) continue;
                 Block block = w.getBlockState(pos).getBlock();
                 if (block == Blocks.TERRACOTTA || block == Blocks.CYAN_CONCRETE
-                        || block == Blocks.LIME_CONCRETE || block == Blocks.GRAY_CONCRETE
-                        || block == Blocks.BLACK_CONCRETE) {
+                        || block == Blocks.LIME_CONCRETE || block == Blocks.YELLOW_CONCRETE
+                        || block == Blocks.ORANGE_CONCRETE || block == Blocks.PURPLE_CONCRETE
+                        || block == Blocks.GRAY_CONCRETE || block == Blocks.BLACK_CONCRETE) {
                     w.setBlockState(pos, Blocks.AIR.getDefaultState(), Block.NOTIFY_ALL);
                 }
             }
@@ -309,6 +329,7 @@ final class IntroductionCitySceneBuilder {
                 || block == Blocks.BLACK_CONCRETE || block == Blocks.RED_CONCRETE
                 || block == Blocks.RED_STAINED_GLASS || block == Blocks.YELLOW_CONCRETE
                 || block == Blocks.REDSTONE_BLOCK || block == Blocks.LIME_CONCRETE
-                || block == Blocks.CYAN_CONCRETE;
+                || block == Blocks.CYAN_CONCRETE || block == Blocks.ORANGE_CONCRETE
+                || block == Blocks.PURPLE_CONCRETE || block == Blocks.YELLOW_CONCRETE;
     }
 }
