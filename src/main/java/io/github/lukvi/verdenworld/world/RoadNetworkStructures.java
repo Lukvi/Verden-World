@@ -140,7 +140,19 @@ public final class RoadNetworkStructures {
             }
             if (best > 1050.0 * 1050.0) continue;
             double window = Math.min(0.20, 1050.0 / length + 1.0 / 128.0);
-            double from = Math.max(0, bestT - window), to = Math.min(1, bestT + window);
+            // As estradas inter-regionais terminam antes do tecido construído.
+            // As ruas próprias de cada cidade fazem a ligação final entre portão,
+            // bairros e praça central sem cortar lotes residenciais.
+            double trimA = a.isCapital() ? 270.0
+                    : "cidade-montanha".equals(a.kind) ? 230.0 : Math.max(48.0, a.flatRadius + 16.0);
+            double trimB = b.isCapital() ? 270.0
+                    : "cidade-montanha".equals(b.kind) ? 230.0 : Math.max(48.0, b.flatRadius + 16.0);
+            double routeStart = Math.min(0.45, trimA / length);
+            double routeEnd = Math.max(0.55, 1.0 - trimB / length);
+            if (routeStart >= routeEnd) continue;
+            double from = Math.max(routeStart, bestT - window);
+            double to = Math.min(routeEnd, bestT + window);
+            if (from > to) continue;
             int steps = Math.max(1, (int)Math.ceil((to - from) * length / 1.5));
             for (int i = 0; i <= steps; i++) {
                 double q = from + (to - from) * i / steps;
