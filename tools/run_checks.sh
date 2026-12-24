@@ -1237,5 +1237,10 @@ assert "ResidentHomeAssignmentService.ensureHome(world, resident, locality)" in 
 assert "ResidentHomeAssignmentService.ensureHome(world, resident, location)" in population
 assert "resident.setHomeAnchor(resident.getBlockPos())" not in routine, "spawn não é endereço residencial"
 assert "if (bedApproach == null) continue;" in routine, "HOME não pode cair num ponto genérico"
+assert 'segment(0, 360, DailyRoutine.Activity.HOME, "home")' in routine, "Lina deve começar o dia em sua própria casa"
+assert 'segment(1200, 1440, DailyRoutine.Activity.HOME, "home")' in routine, "Lina deve retornar para casa ao fim do expediente"
+assert "BlockPos homeAnchor = resident.getHomeAnchor()" in routine, "figurantes só descansam na residência atribuída"
+assert "discoverHomeAnchor" not in routine, "não pode existir redescoberta de cama aleatória"
+
 assert 'nbt.putInt("verden_home_x", savedHome.getX())' in entity, "endereço residencial deve persistir no NBT"
 PY
