@@ -14,6 +14,9 @@ public final class TravelerEventDialoguePolicyChecks {
                 TravelerEventDialoguePolicy.travelHint(
                         List.of(activeTravel, futureTravel, finishedTravel, activeTrade), 9)),
                 "somente eventos de viagem ativos geram a dica");
+        require(TravelerEventDialoguePolicy.activeTravelEvent(
+                List.of(activeTravel, futureTravel, finishedTravel, activeTrade), 9) == activeTravel,
+                "a política retorna o mesmo evento selecionado para evitar rumores duplicados");
         require(TravelerEventDialoguePolicy.travelHint(
                 List.of(futureTravel, finishedTravel, activeTrade), 9) == null,
                 "eventos futuros, encerrados ou de comércio não geram dica");
