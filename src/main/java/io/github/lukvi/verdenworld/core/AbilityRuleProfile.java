@@ -55,7 +55,7 @@ public record AbilityRuleProfile(
                 || DiceRollPolicy.parseFirst(description).isPresent()) families.add(Family.OFFENSE);
         if (text.matches("(?s).*(cura|curar|restaura|curativa|cura.*vida|rouba vida|absorve).*"))
             families.add(Family.HEALING);
-        if (text.matches("(?s).*(escudo|barreira|proteç|proteg|deflet|resiste|invulner|imune|imunidade|esquiva).*"))
+        if (text.matches("(?s).*(escudo|barreira|proteç|proteg|deflet|resiste|invulner|imune|imunidade|esquiva|dificulta ataques).*"))
             families.add(Family.DEFENSE);
         if (text.matches("(?s).*(invoca|conjura|evoca|golem|totem|fantasma de guerra|demônio).*"))
             families.add(Family.SUMMON);
