@@ -1226,6 +1226,22 @@ for hint in ("coelho assado", "torta de abóbora", "ensopado de viagem", "raçã
     assert hint in conversation, f"orientação ao jogador desatualizada: {hint}"
 PY
 
+echo "[checks] mercado: todos os produtos são negociáveis pelo painel"
+python3 - <<'PY'
+from pathlib import Path
+import re
+market = Path("src/main/java/io/github/lukvi/verdenworld/core/RegionalMarket.java").read_text(encoding="utf-8")
+panel = Path("src/main/java/io/github/lukvi/verdenworld/client/VerdenPanelScreen.java").read_text(encoding="utf-8")
+trade = Path("src/main/java/io/github/lukvi/verdenworld/event/RegionalMarketTradeService.java").read_text(encoding="utf-8")
+goods = re.findall(r'new Good\("(.*?)", "(.*?)"', market)
+mappings = dict(re.findall(r'case "(.*?)" -> "(.*?)";', panel))
+trade_ids = set(re.findall(r'new Good\("(.*?)", Items\.', trade))
+assert goods, "catálogo regional vazio"
+for item_id, label in goods:
+    assert mappings.get(label) == item_id, f"produto sem mapeamento correto no painel: {label} ({item_id})"
+    assert item_id in trade_ids, f"produto sem suporte de transação no servidor: {item_id}"
+PY
+
 echo "[checks] mercado: ciclo de vida dos comerciantes físicos"
 python3 - <<'PY'
 from pathlib import Path
