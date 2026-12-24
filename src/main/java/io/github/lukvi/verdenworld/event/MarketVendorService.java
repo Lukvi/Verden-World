@@ -120,7 +120,7 @@ public final class MarketVendorService {
             vendor.assignIdentity(location.id);
             vendor.addCommandTag("verden_market_vendor");
             vendor.addCommandTag(stallTag);
-            vendor.setCustomName(Text.literal("Mercador de " + location.name));
+            vendor.setCustomName(Text.translatable("entity.verden_world.market_vendor", Text.literal(location.name)));
             vendor.setCustomNameVisible(true);
             vendor.setAiDisabled(true);
             vendor.refreshPositionAndAngles(feet.getX() + 0.5, y, feet.getZ() + 0.5, 180.0F, 0.0F);
