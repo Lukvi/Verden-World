@@ -14,6 +14,8 @@ Instruções: [MODS_OBRIGATORIOS.md](MODS_OBRIGATORIOS.md).
 
 **Integração de assentos implementada:** residentes podem procurar e ocupar autonomamente cadeiras próximas durante atividades de descanso, permanência em casa e convivência. A IA tenta usar, nesta ordem, assentos do Another Furniture, Handcrafted e Immersive Furniture, respeitando os espaços livres e as entidades oficiais de cada mod; ao mudar para trabalho ou viagem, libera o assento. O jogador também pode conduzir um residente com guia até uma cadeira do Another Furniture. A integração usa reflexão e não exige APIs dos mods parceiros no classpath de compilação. A interação e as animações ainda precisam de teste visual dentro do cliente Minecraft.
 
+**Uso em estruturas geradas:** interiores residenciais e locais de trabalho agora colocam blocos reais do Another Furniture e do Handcrafted (cadeiras, mesas, prateleiras, gavetas, escrivaninhas e bancos), mantendo itens próprios de Verden onde têm função específica. Esses blocos deixam de ser apenas dependências instaladas e passam a compor as casas. Immersive Furniture continua conectado à rotina de assentos; a colocação automática de peças da biblioteca online ainda exige integração de dados/BlockEntity e não é declarada como concluída.
+
 ## 2. Vida cotidiana e jogabilidade
 
 | Mod e versão para 1.21.1 | Instalação | Uso pretendido | Estado |
