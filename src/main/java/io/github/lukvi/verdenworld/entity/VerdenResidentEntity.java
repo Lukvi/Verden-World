@@ -397,10 +397,12 @@ public final class VerdenResidentEntity extends VillagerEntity {
                 if (squaredDistanceTo(tx, ty, tz) <= 1.25D) {
                     introductionCrowdTarget = null;
                     getNavigation().stop();
-                } else {
+                } else if (age % 5 == 0) {
                     getNavigation().startMovingTo(tx, ty, tz,
                             0.30D + Math.floorMod(introductionCrowdSlot, 4) * 0.04D);
                 }
+            } else {
+                getNavigation().stop();
             }
             if (age % 80 == 0 && random.nextInt(3) == 0) {
                 VerdenResidentEntity neighbor = getWorld().getEntitiesByClass(
