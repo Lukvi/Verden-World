@@ -1393,7 +1393,8 @@ assert "int filledSegments = AuraHudPolicy.filledSegments(currentAura, maximumAu
 assert "segment < 12" in client
 assert "AuraHudPolicy.normalizeMaximum(payload.maximum())" in client
 assert "AuraHudPolicy.normalizeCurrent(payload.current(), maximumAura)" in client
-assert "AuraHudPolicy.percentage(currentAura, maximumAura)" in client
+assert "AuraHudPolicy.isLow(currentAura, maximumAura)" in client
+assert "lowAura ? 0xFFE18B62 : 0xFFB77CE0" in client, "estado baixo deve usar âmbar e estado normal violeta"
 assert "AuraHudPolicy.filledSegments(currentAura, maximumAura, 12)" in client
 assert "if (client.player == null || client.options.hudHidden) return;" in client
 PY
