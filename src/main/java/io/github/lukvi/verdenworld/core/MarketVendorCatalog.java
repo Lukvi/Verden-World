@@ -3,7 +3,7 @@ package io.github.lukvi.verdenworld.core;
 import java.util.List;
 
 /**
- * Bancas atendidas por comerciantes físicos em capitais e povoados com praça.
+ * Dezenove bancas atendidas por comerciantes físicos em Flerin, Veroogh, Jord e Villaes.
  * Coordenadas relativas às localidades; são adaptações de gameplay, não pontos canônicos.
  */
 public final class MarketVendorCatalog {
