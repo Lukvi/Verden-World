@@ -466,7 +466,6 @@ public final class NagdaarStructures {
         put(out,cx-2,base+2,cz+2,"another_furniture:oak_chair",minX,minZ,maxX,maxZ);
         put(out,cx+2,base+2,cz+2,"handcrafted:oak_chair",minX,minZ,maxX,maxZ);
         put(out,cx,base+7,cz,"minecraft:lantern[hanging=true]",minX,minZ,maxX,maxZ);
-        SettlementInteriorStructures.furnishWorkplace(t,cx,cz,28,24,2,minX,minZ,maxX,maxZ,out);
     }
 
     private static int mix(int x,int z) { int h=x*0x45d9f3b+z*0x119de1f3; h=(h^(h>>>16))*0x45d9f3b; return h^(h>>>16); }
