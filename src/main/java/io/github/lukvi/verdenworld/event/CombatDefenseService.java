@@ -12,12 +12,14 @@ public final class CombatDefenseService {
 
     public static void register() {
         ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> {
-            if (!(entity instanceof ServerPlayerEntity player) || amount <= 0.0F
-                    || source.getAttacker() == null) return true;
+            if (!(entity instanceof ServerPlayerEntity player) || amount <= 0.0F) return true;
 
             PlayerProgressState state = PlayerProgressState.get(player.getServerWorld());
             long now = PlayerProgressState.persistentWorldTime(player.getServerWorld());
-            if (!state.consumeCombatShieldHit(player.getUuid(), now)) return true;
+            // Aura Protetora declara invulnerabilidade a qualquer dano, inclusive ambiental.
+            if (state.isAbilityInvulnerable(player.getUuid(), now)) return false;
+            // Barreiras por golpes só consomem carga em ataques com uma entidade agressora.
+            if (source.getAttacker() == null || !state.consumeCombatShieldHit(player.getUuid(), now)) return true;
 
             player.sendMessage(Text.translatable("message.verden_world.combat.shield_absorbed"), true);
             player.getServerWorld().spawnParticles(VerdenParticles.LIGHT_SHARD,
