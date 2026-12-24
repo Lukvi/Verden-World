@@ -12,7 +12,11 @@ import net.minecraft.util.math.Box;
 
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.List;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Set;
+import java.util.HashSet;
+import java.util.UUID;
 
 /**
  * Atribui a cada habitante permanente uma cama de uma casa já construída.
@@ -20,7 +24,18 @@ import java.util.List;
  * pelo serviço e cada edifício residencial tem um único proprietário.
  */
 public final class ResidentHomeAssignmentService {
+    private static final int MAX_DISCOVERY_RETRIES = 2048;
+    private static final Map<UUID, Long> DISCOVERY_RETRY_AFTER = new LinkedHashMap<>(64, 0.75F, true);
+
     private ResidentHomeAssignmentService() { }
+
+    private static void deferDiscovery(UUID residentId, long now) {
+        DISCOVERY_RETRY_AFTER.put(residentId, ResidentHomePolicy.nextDiscoveryRetry(now));
+        while (DISCOVERY_RETRY_AFTER.size() > MAX_DISCOVERY_RETRIES) {
+            UUID eldest = DISCOVERY_RETRY_AFTER.keySet().iterator().next();
+            DISCOVERY_RETRY_AFTER.remove(eldest);
+        }
+    }
 
     public static boolean ensureHome(ServerWorld world, VerdenResidentEntity resident, Location locality) {
         if (resident == null || !resident.isAlive() || locality == null
@@ -36,6 +51,7 @@ public final class ResidentHomeAssignmentService {
                 candidate -> candidate.isAlive() && candidate != resident);
 
         BlockPos current = resident.getHomeAnchor();
+        long now = world.getTime();
         if (current != null) {
             if (!world.getChunkManager().isChunkLoaded(current.getX() >> 4, current.getZ() >> 4)) {
                 return true; // endereço persistido, chunk ainda não carregado
@@ -47,28 +63,39 @@ public final class ResidentHomeAssignmentService {
             }
             if (normalized != null && isAvailable(world, normalized, residents)) {
                 resident.setHomeAnchor(normalized);
+                DISCOVERY_RETRY_AFTER.remove(resident.getUuid());
                 return true;
             }
             resident.clearHomeAnchor(); // migra endereços antigos e libera camas ocupadas
         }
-        List<BlockPos> homes = new ArrayList<>();
+        Long retryAfter = DISCOVERY_RETRY_AFTER.get(resident.getUuid());
+        if (retryAfter != null && ResidentHomePolicy.isDiscoveryCoolingDown(now, retryAfter)) return false;
+        if (retryAfter != null) DISCOVERY_RETRY_AFTER.remove(resident.getUuid());
+
+        // HashSet evita buscas lineares repetidas quando camas de um mesmo edifício
+        // são encontradas em mais de uma varredura de bloco.
+        Set<BlockPos> homes = new HashSet<>();
         BlockPos origin = resident.getBlockPos();
         for (int dx = -ResidentHomePolicy.HOME_ASSIGNMENT_RADIUS;
              dx <= ResidentHomePolicy.HOME_ASSIGNMENT_RADIUS; dx++) {
+            int candidateX = origin.getX() + dx;
             for (int dz = -ResidentHomePolicy.HOME_ASSIGNMENT_RADIUS;
                  dz <= ResidentHomePolicy.HOME_ASSIGNMENT_RADIUS; dz++) {
+                int candidateZ = origin.getZ() + dz;
+                // Uma consulta por coluna horizontal, não por bloco vertical.
+                // Chunks descarregados são ignorados sem provocar carregamento.
+                if (!world.getChunkManager().isChunkLoaded(candidateX >> 4, candidateZ >> 4)) continue;
                 for (int dy = ResidentHomePolicy.HOME_ASSIGNMENT_MIN_VERTICAL_OFFSET;
                      dy <= ResidentHomePolicy.HOME_ASSIGNMENT_MAX_VERTICAL_OFFSET; dy++) {
                     BlockPos candidate = origin.add(dx, dy, dz);
                     if (!ResidentHomePolicy.isWithinAssignmentBounds(origin.getX(), origin.getY(), origin.getZ(),
                             candidate.getX(), candidate.getY(), candidate.getZ())) continue;
-                    if (!world.getChunkManager().isChunkLoaded(candidate.getX() >> 4, candidate.getZ() >> 4)) continue;
                     var state = world.getBlockState(candidate);
                     if (!state.isIn(BlockTags.BEDS)) continue;
                     BlockPos head = state.get(BedBlock.PART) == BedPart.FOOT
                             ? candidate.offset(state.get(BedBlock.FACING)) : candidate;
                     if (!isAvailable(world, head, residents)) continue;
-                    if (!homes.contains(head)) homes.add(head);
+                    homes.add(head.toImmutable());
                 }
             }
         }
@@ -76,7 +103,11 @@ public final class ResidentHomeAssignmentService {
         BlockPos chosen = homes.stream().min(Comparator.comparingDouble(
                 pos -> resident.squaredDistanceTo(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5)))
                 .orElse(null);
-        if (chosen == null) return false;
+        if (chosen == null) {
+            deferDiscovery(resident.getUuid(), now);
+            return false;
+        }
+        DISCOVERY_RETRY_AFTER.remove(resident.getUuid());
         resident.setHomeAnchor(chosen);
         return true;
     }
