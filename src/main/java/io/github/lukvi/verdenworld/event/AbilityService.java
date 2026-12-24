@@ -212,6 +212,30 @@ public final class AbilityService {
                 world.playSound(null, target.getBlockPos(), net.minecraft.sound.SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME,
                         net.minecraft.sound.SoundCategory.PLAYERS, 0.8F, 1.0F);
             }
+            case "hit_shield" -> {
+                var profile = io.github.lukvi.verdenworld.core.AbilityRuleProfile.parse(ability.description());
+                if (profile.hitsToBreak().isEmpty()) {
+                    player.sendMessage(Text.translatable("message.verden_world.ability.not_adapted"), true);
+                    return false;
+                }
+                int hits = profile.hitsToBreak().getAsInt();
+                int durationSeconds = profile.durationSeconds().orElse(0);
+                long now = PlayerProgressState.persistentWorldTime(world);
+                long expiresAt = durationSeconds > 0 ? now + durationSeconds * 20L : 0L;
+                PlayerProgressState.get(world).applyCombatShield(player.getUuid(), hits, expiresAt);
+                SimpleParticleType shieldParticle = ability.name().equals("Escudo de Fogo")
+                        ? VerdenParticles.FIRE_SPARK : VerdenParticles.LIGHT_SHARD;
+                world.spawnParticles(shieldParticle, player.getX(), player.getBodyY(0.7), player.getZ(),
+                        18, 0.42, 0.55, 0.42, 0.035);
+                world.playSound(null, player.getBlockPos(), net.minecraft.sound.SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME,
+                        net.minecraft.sound.SoundCategory.PLAYERS, 0.9F, 1.15F);
+                if (durationSeconds > 0) {
+                    player.sendMessage(Text.translatable("message.verden_world.combat.shield_created_timed",
+                            hits, durationSeconds / 60), true);
+                } else {
+                    player.sendMessage(Text.translatable("message.verden_world.combat.shield_created", hits), true);
+                }
+            }
             default -> {
                 player.sendMessage(Text.translatable("message.verden_world.ability.not_playable"), true);
                 return false;
