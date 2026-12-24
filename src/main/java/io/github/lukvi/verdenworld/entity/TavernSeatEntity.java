@@ -19,7 +19,7 @@ public final class TavernSeatEntity extends Entity {
     public void tick() {
         super.tick();
         if (getWorld().isClient) return;
-        if (getPassengerList().isEmpty() || !getWorld().getBlockState(getBlockPos().down())
+        if (getPassengerList().isEmpty() || !getWorld().getBlockState(getBlockPos())
                 .isOf(io.github.lukvi.verdenworld.VerdenWorldMod.TAVERN_STOOL)) {
             discard();
         }
