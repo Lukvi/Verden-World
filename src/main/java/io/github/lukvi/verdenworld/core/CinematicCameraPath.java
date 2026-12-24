@@ -2,8 +2,8 @@ package io.github.lukvi.verdenworld.core;
 
 /**
  * Trajetória determinística da câmera da introdução.
- * Coordenadas relativas ao cenário: na rua, a origem é a base da cidade;
- * no salão, é a base da sala e a câmera orbita Lys.
+ * Coordenadas relativas ao cenário: na rua, a câmera acompanha o carro;
+ * no salão, percorre planos curtos ao redor de Lys.
  */
 public final class CinematicCameraPath {
     private CinematicCameraPath() { }
@@ -18,22 +18,28 @@ public final class CinematicCameraPath {
         long ticks = Math.max(0L, elapsedTicks);
         double progress = smooth(Math.min(1.0, ticks / 100.0));
 
-        // A primeira parte acompanha a rua e mantém o veículo no eixo da visão.
+        // Plano de abertura: a câmera observa a rua em diagonal e acompanha
+        // o avanço real do veículo, em vez de deixar o carro atravessar um quadro fixo.
         if (stage == 0) {
-            double sway = Math.sin(ticks * 0.035);
-            return new Pose(sway * 0.035, 1.0, 19.5 - 0.18 * progress,
-                    wrapDegrees(180.0F + (float) (sway * 0.22)),
-                    4.0F + (float) (sway * 0.08));
+            double carZ = -12.0 + Math.min(30.0, ticks / 2.0);
+            double cameraX = lerp(8.5, 6.8, progress);
+            double cameraY = 2.35 + Math.sin(ticks * 0.025) * 0.035;
+            double cameraZ = lerp(21.5, 19.0, progress);
+            return lookAt(cameraX, cameraY, cameraZ,
+                    0.0, 2.35, carZ, 0.0F, 0.0F);
         }
 
-        // O impacto usa um único tremor amortecido, não flashes repetitivos.
+        // Plano de impacto: aproximação baixa do carro e tremor único,
+        // amortecido rapidamente para não causar desconforto visual.
         if (stage == 1) {
             double decay = 1.0 - Math.min(1.0, ticks / 55.0);
-            double shake = Math.sin(ticks * 0.85) * 0.07 * decay;
-            double bob = Math.cos(ticks * 0.9) * 0.018 * decay;
-            return new Pose(shake, 1.0 + bob, 19.5 - 0.10 * progress,
-                    wrapDegrees(180.0F + (float) (Math.sin(ticks * 0.8) * 5.0 * decay)),
-                    4.0F + (float) (Math.cos(ticks * 0.75) * 3.2 * decay));
+            double shake = Math.sin(ticks * 0.85) * 0.055 * decay;
+            double bob = Math.cos(ticks * 0.9) * 0.025 * decay;
+            Pose aimed = lookAt(5.4 + shake, 1.45 + bob, 22.5,
+                    0.0, 1.75, 16.0, 0.0F, 0.0F);
+            return new Pose(aimed.x(), aimed.y(), aimed.z(),
+                    wrapDegrees(aimed.yaw() + (float) (Math.sin(ticks * 0.8) * 3.8 * decay)),
+                    aimed.pitch() + (float) (Math.cos(ticks * 0.75) * 2.4 * decay));
         }
 
         Shot shot = switch (stage) {
@@ -57,6 +63,18 @@ public final class CinematicCameraPath {
         float pitch = (float) -Math.toDegrees(
                 Math.atan2(shot.targetHeight() - eyeY, Math.hypot(x, z)));
         return new Pose(x, y, z, yaw, pitch);
+    }
+
+    private static Pose lookAt(double x, double y, double z,
+                               double targetX, double targetY, double targetZ,
+                               float yawOffset, float pitchOffset) {
+        double dx = targetX - x;
+        double dy = targetY - (y + 1.62);
+        double dz = targetZ - z;
+        double horizontal = Math.hypot(dx, dz);
+        float yaw = (float) Math.toDegrees(Math.atan2(dx, -dz));
+        float pitch = (float) -Math.toDegrees(Math.atan2(dy, horizontal));
+        return new Pose(x, y, z, wrapDegrees(yaw + yawOffset), pitch + pitchOffset);
     }
 
     private static float wrapDegrees(float degrees) {
