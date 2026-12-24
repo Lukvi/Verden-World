@@ -44,6 +44,13 @@ public class CoreChecks {
         VerdenTerrain t2 = VerdenTerrain.loadFromDir(Path.of(a[0]));
         Column c = new Column(), d = new Column();
 
+        check(MiningToolPolicy.awardsMiningExperience(true, true),
+                "mineração concede XP ao quebrar bloco minerável com picareta na mão principal");
+        check(!MiningToolPolicy.awardsMiningExperience(true, false),
+                "picareta apenas na mão secundária não concede XP de mineração");
+        check(!MiningToolPolicy.awardsMiningExperience(false, true),
+                "picareta não concede XP ao quebrar bloco que não é minerável por picareta");
+
         // 0c. progressão RPG: habilidades sobem por uso, sem classe obrigatória.
         SkillProgress emptySkill = SkillProgress.empty();
         check(emptySkill.level() == 0 && emptySkill.experience() == 0L, "habilidade começa no nível zero");
