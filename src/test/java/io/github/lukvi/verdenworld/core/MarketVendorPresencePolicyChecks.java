@@ -12,6 +12,15 @@ public final class MarketVendorPresencePolicyChecks {
         require(!MarketVendorPresencePolicy.shouldKeepPresent(false, false),
                 "mercador não permanece quando a banca está fechada e vazia");
 
+        require(MarketVendorPresencePolicy.shouldKeepVendorEntity(true, true, false),
+                "banca ativa mantém uma única entidade de comerciante");
+        require(!MarketVendorPresencePolicy.shouldKeepVendorEntity(true, true, true),
+                "entidades duplicadas da mesma banca são descartadas");
+        require(!MarketVendorPresencePolicy.shouldKeepVendorEntity(false, true, false),
+                "fechamento remove também a entidade principal");
+        require(!MarketVendorPresencePolicy.shouldKeepVendorEntity(true, false, false),
+                "área vazia remove também a entidade principal");
+
         double radius = MarketVendorPresencePolicy.SERVICE_RADIUS_BLOCKS;
         require(MarketVendorPresencePolicy.countsAsNearbyCustomer(false, 0, 0),
                 "jogador ativo junto à banca conta como cliente");
