@@ -391,6 +391,11 @@ public final class ResidentRoutineService {
             double distance = resident.squaredDistanceTo(x + 0.5, y, z + 0.5);
             if (distance <= 4.0) {
                 resident.getNavigation().stop();
+                if (activity == DailyRoutine.Activity.WORK) {
+                    // A chegada à taverna é o gatilho da produção física;
+                    // a oficina ainda valida estação, depósito, insumos e cooldown.
+                    ResidentWorkshopService.tryProduce(world, resident);
+                }
                 resident.performRoutineActivity(activity);
             } else if (destinationChanged || resident.getNavigation().isIdle()) {
                 resident.getNavigation().startMovingTo(x + 0.5, y, z + 0.5, 0.65);
