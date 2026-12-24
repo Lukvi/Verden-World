@@ -21,8 +21,9 @@ public final class JordStructures {
         if (city == null || maxX < city.x - HALF_X - 12 || minX > city.x + HALF_X + 12
                 || maxZ < city.z - HALF_Z - 12 || minZ > city.z + HALF_Z + 12) return;
 
-        castle(t, city.x + 45, city.z - 55, minX, minZ, maxX, maxZ, out);
+        // Ruas primeiro; o castelo e os edifícios têm prioridade sobre o piso viário.
         streets(t, city.x, city.z, minX, minZ, maxX, maxZ, out);
+        castle(t, city.x + 45, city.z - 55, minX, minZ, maxX, maxZ, out);
         market(t, city.x - 145, city.z + 105, minX, minZ, maxX, maxZ, out);
         barracks(t, city.x + 170, city.z + 75, minX, minZ, maxX, maxZ, out);
         for (int gx = -3; gx <= 3; gx++) for (int gz = -3; gz <= 3; gz++) {
