@@ -257,23 +257,17 @@ hall_prepare = hall_scene[hall_scene.index("static void prepare"):hall_scene.ind
 assert city_prepare.index("isRegionEmpty(world, base)") < city_prepare.index("buildStreet(world, base, stage)")
 assert hall_prepare.index("isHallRegionEmpty(world, base)") < hall_prepare.index("buildHall(world, base)")
 
-# Uma região cinematográfica ocupada deve encerrar a introdução com segurança,
-# sem aplicar a câmera a um cenário que não foi construído.
-echo "[checks] introdução: fallback para região cinematográfica ocupada"
-python3 - <<\PY
-from pathlib import Path
-service = Path("src/main/java/io/github/lukvi/verdenworld/event/IntroductionService.java").read_text(encoding="utf-8")
-assert "private static boolean prepareStage(" in service, "preparação de cena deve informar se a região foi reivindicada"
-assert "ownsCurrentScene(state, player, sceneStage)" in service, "tick precisa verificar posse antes de mover a câmera"
-assert "if (!ownsCurrentScene(state, player, sceneStage)" in service, "cena sem posse não pode receber atualização cinematográfica"
-assert "abortBlockedIntroduction(player, state);" in service, "região ocupada deve ter fallback explícito"
-abort = service[service.index("private static void abortBlockedIntroduction"):service.index("private static void sendAuthoritativeProgress")]
+# Fallback seguro: região ocupada encerra a introdução sem mover a câmera
+# para um cenário que não foi construído nem tocar em blocos de terceiros.
+assert "private static boolean prepareStage(" in intro_service
+assert "ownsCurrentScene(state, player, sceneStage)" in intro_service
+assert "if (!ownsCurrentScene(state, player, sceneStage)" in intro_service
+assert "abortBlockedIntroduction(player, state);" in intro_service
+abort = intro_service[intro_service.index("private static void abortBlockedIntroduction"):intro_service.index("private static void sendAuthoritativeProgress")]
 assert "IntroductionCameraDirector.clear(player)" in abort
 assert "IntroductionSceneBuilder.finish(player)" in abort
 assert "state.set(player.getUuid(), 99, -1)" in abort
-assert "VerdenIntroductionPayload(99, -1)" in abort, "cliente precisa receber conclusão autoritativa"
-PY
-
+assert "VerdenIntroductionPayload(99, -1)" in abort
 # A aba Pessoa deve refletir a ficha RPG persistida, sem deslocar os campos
 # anteriores do protocolo de snapshot do painel.
 panel_source = Path("src/main/java/io/github/lukvi/verdenworld/client/VerdenPanelScreen.java").read_text(encoding="utf-8")
