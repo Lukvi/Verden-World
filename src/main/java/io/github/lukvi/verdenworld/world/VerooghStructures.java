@@ -350,6 +350,8 @@ public final class VerooghStructures {
             case 2 -> put(out, cx + 2, base + 1, cz + 2, "minecraft:loom", minX, minZ, maxX, maxZ);
             default -> put(out, cx + 2, base + 1, cz + 2, "minecraft:lectern", minX, minZ, maxX, maxZ);
         }
+    
+        SettlementInteriorStructures.furnishHome(t,cx,cz,w,d,hash,minX,minZ,maxX,maxZ,out);
     }
 
     private static void put(Trees.Sink out, int x, int y, int z, String id,
