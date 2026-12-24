@@ -1008,7 +1008,13 @@ assert "VoxelShapes.union" in lamp, "poste precisa de colisão proporcional à s
 assert 'out.set(x, y + 3, z, "verden_world:street_lamp");' in roads
 for path in (model_path, item_path, state_path):
     assert path.is_file(), f"asset ausente: {path}"
-model = model_path.read_text(encoding="utf-8")
-assert '"elements"' in model and '"verden_world:block/fairy_lamp"' in model
-assert "minecraft:block/lantern" not in model, "poste próprio não pode herdar o modelo vanilla"
+import json
+model = json.loads(model_path.read_text(encoding="utf-8"))
+assert model.get("elements") and model["textures"].get("0") == "verden_world:block/fairy_lamp"
+assert "minecraft:block/lantern" not in str(model), "poste próprio não pode herdar o modelo vanilla"
+# A forma física deve reproduzir cada cuboide visível, inclusive o braço lateral.
+for element in model["elements"]:
+    bounds = element["from"] + element["to"]
+    shape = "VoxelShapes.cuboid(" + ", ".join(f"{value}.0D / 16.0D" for value in bounds) + ")"
+    assert shape in lamp, f"colisão do poste não acompanha o cuboide {bounds}"
 PY
