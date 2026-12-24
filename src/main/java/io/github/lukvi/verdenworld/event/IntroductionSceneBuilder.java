@@ -108,6 +108,11 @@ final class IntroductionSceneBuilder {
     }
 
     private static void set(ServerWorld world, BlockPos pos, net.minecraft.block.BlockState block) {
+        if (world.getBlockEntity(pos) != null) return;
+        var current = world.getBlockState(pos).getBlock();
+        if (current != Blocks.AIR && current != Blocks.SMOOTH_QUARTZ && current != Blocks.QUARTZ_BLOCK
+                && current != Blocks.QUARTZ_PILLAR && current != Blocks.WHITE_STAINED_GLASS
+                && current != Blocks.SEA_LANTERN) return;
         world.setBlockState(pos, block, Block.NOTIFY_ALL);
     }
 
