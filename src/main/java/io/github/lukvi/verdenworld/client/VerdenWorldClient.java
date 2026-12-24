@@ -1,6 +1,7 @@
 package io.github.lukvi.verdenworld.client;
 
 import io.github.lukvi.verdenworld.VerdenWorldMod;
+import io.github.lukvi.verdenworld.particle.VerdenParticles;
 import io.github.lukvi.verdenworld.core.AuraHudPolicy;
 import io.github.lukvi.verdenworld.client.VerdenResidentRenderer;
 import io.github.lukvi.verdenworld.client.cinematic.LysCinematicRenderer;
@@ -11,6 +12,7 @@ import io.github.lukvi.verdenworld.network.VerdenAuraPayload;
 import io.github.lukvi.verdenworld.network.VerdenIntroductionPayload;
 import io.github.lukvi.verdenworld.network.VerdenLycanthropyPayload;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.fabricmc.fabric.api.client.particle.v1.ParticleFactoryRegistry;
 import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.text.Text;
@@ -82,6 +84,13 @@ public final class VerdenWorldClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        ParticleFactoryRegistry factories = ParticleFactoryRegistry.getInstance();
+        factories.register(VerdenParticles.FIRE_SPARK, sprites -> (type, world, x, y, z, vx, vy, vz) ->
+                new VerdenMagicParticle(world, x, y, z, vx, vy, vz, sprites, 0xFF8738, 0.13F, 18));
+        factories.register(VerdenParticles.LIGHT_SHARD, sprites -> (type, world, x, y, z, vx, vy, vz) ->
+                new VerdenMagicParticle(world, x, y, z, vx, vy, vz, sprites, 0xDCC6FF, 0.105F, 14));
+        factories.register(VerdenParticles.HEALING_MOTE, sprites -> (type, world, x, y, z, vx, vy, vz) ->
+                new VerdenMagicParticle(world, x, y, z, vx, vy, vz, sprites, 0x72E0A7, 0.12F, 22));
         // A folhagem possui pixels transparentes; cutout evita um bloco opaco ao redor das folhas.
         BlockRenderLayerMap.INSTANCE.putBlock(VerdenWorldMod.VERDEN_PLANTER, RenderLayer.getCutout());
         EntityModelLayerRegistry.registerModelLayer(CargoCartModel.LAYER, CargoCartModel::getTexturedModelData);
