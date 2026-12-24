@@ -355,3 +355,7 @@ O perfil de comerciante agora utiliza uma textura pixel art procedural própria 
 ### Atenção social dos moradores
 
 Durante atividades sociais, um residente continua priorizando outro morador próximo. Quando não há companhia local, passa a reconhecer o jogador mais próximo dentro de sete blocos, orientando o olhar e podendo fazer um gesto discreto. Jogadores espectadores são ignorados. É feedback de convivência de gameplay, sem criar falas ou relações canônicas.
+
+### Atenção social com linha de visão
+
+O reconhecimento de jogadores durante atividades sociais agora exige proximidade de até sete blocos e linha de visão real. O residente escolhe o jogador visível mais próximo, ignora espectadores e não tenta olhar através de paredes para um jogador que esteja obstruído. É um refinamento de comportamento de gameplay, sem estabelecer relações canônicas.
