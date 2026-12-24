@@ -7,6 +7,7 @@ import io.github.lukvi.verdenworld.client.VerdenResidentRenderer;
 import io.github.lukvi.verdenworld.client.cinematic.LysCinematicRenderer;
 import io.github.lukvi.verdenworld.network.VerdenPanelPayload;
 import io.github.lukvi.verdenworld.network.VerdenCharacterSheetPayload;
+import io.github.lukvi.verdenworld.network.VerdenCharacterProgressPayload;
 import io.github.lukvi.verdenworld.network.VerdenAbilityPayload;
 import io.github.lukvi.verdenworld.network.VerdenAuraPayload;
 import io.github.lukvi.verdenworld.network.VerdenIntroductionPayload;
@@ -228,6 +229,10 @@ public final class VerdenWorldClient implements ClientModInitializer {
         });
         ClientPlayNetworking.registerGlobalReceiver(VerdenCharacterSheetPayload.ID, (payload, context) ->
                 context.client().setScreen(new CharacterSheetScreen(payload.data())));
+        ClientPlayNetworking.registerGlobalReceiver(VerdenCharacterProgressPayload.ID, (payload, context) -> {
+            if (context.client().currentScreen instanceof CharacterDevelopmentScreen screen) screen.updateData(payload.data());
+            else context.client().setScreen(new CharacterDevelopmentScreen(payload.data()));
+        });
         ClientPlayNetworking.registerGlobalReceiver(VerdenPanelPayload.ID, (payload, context) -> {
             int activeTab = context.client().currentScreen instanceof VerdenPanelScreen panel
                     ? panel.currentTabIndex() : payload.initialTab();

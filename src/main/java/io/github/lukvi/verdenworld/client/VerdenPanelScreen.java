@@ -6,6 +6,7 @@ import io.github.lukvi.verdenworld.core.SkillProgress;
 import io.github.lukvi.verdenworld.network.VerdenRequestPayload;
 import io.github.lukvi.verdenworld.network.MarketTradePayload;
 import io.github.lukvi.verdenworld.network.VerdenCharacterSheetOpenPayload;
+import io.github.lukvi.verdenworld.network.VerdenCharacterProgressActionPayload;
 import java.util.Locale;
 import java.util.Set;
 import java.util.HashSet;
@@ -442,6 +443,7 @@ public final class VerdenPanelScreen extends Screen {
         context.drawTextWithShadow(textRenderer, Text.literal("Moradores conhecidos: " + knownVillagers),
                 left + 22, top + 142, 0xFFD0C5B1);
         drawAction(context, left + 22, top + 151, 132, 18, "Editar ficha RPG", -1, -1);
+        drawAction(context, left + 162, top + 151, 132, 18, "Desenvolver personagem", -1, -1);
 
         String sheetLine = characterRace.isBlank() || characterClass.isBlank()
                 ? "Ficha RPG ainda não criada."
@@ -717,10 +719,13 @@ public final class VerdenPanelScreen extends Screen {
                 return true;
             }
         }
-        if (activeTab == Tab.PERSON && mouseX >= left + 22 && mouseX <= left + 154
-                && mouseY >= top + 151 && mouseY <= top + 170) {
-            ClientPlayNetworking.send(new VerdenCharacterSheetOpenPayload());
-            return true;
+        if (activeTab == Tab.PERSON && mouseY >= top + 151 && mouseY <= top + 170) {
+            if (mouseX >= left + 22 && mouseX <= left + 154) {
+                ClientPlayNetworking.send(new VerdenCharacterSheetOpenPayload()); return true;
+            }
+            if (mouseX >= left + 162 && mouseX <= left + 294) {
+                ClientPlayNetworking.send(new VerdenCharacterProgressActionPayload("open", "")); return true;
+            }
         }
         if (activeTab == Tab.WORLD && mouseX >= left + 22 && mouseX <= left + 134
                 && mouseY >= top + 151 && mouseY <= top + 169) {

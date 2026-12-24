@@ -40,6 +40,10 @@ import io.github.lukvi.verdenworld.item.LycanthropyAntidoteItem;
 import io.github.lukvi.verdenworld.item.VerdenMapItem;
 import io.github.lukvi.verdenworld.item.VerdenTravelCompassItem;
 import io.github.lukvi.verdenworld.item.GrimoireItem;
+import io.github.lukvi.verdenworld.item.AttributeRespecSealItem;
+import io.github.lukvi.verdenworld.event.CharacterProgressService;
+import io.github.lukvi.verdenworld.network.VerdenCharacterProgressPayload;
+import io.github.lukvi.verdenworld.network.VerdenCharacterProgressActionPayload;
 import io.github.lukvi.verdenworld.item.VerdenHealingPotionItem;
 import io.github.lukvi.verdenworld.item.FerticiliosPotionItem;
 import io.github.lukvi.verdenworld.item.BinkySummonItem;
@@ -107,6 +111,7 @@ public class VerdenWorldMod implements ModInitializer {
     public static final Item ROAD_SIGN = new net.minecraft.item.SignItem(
             new Item.Settings().maxCount(16), Blocks.DARK_OAK_SIGN, Blocks.DARK_OAK_WALL_SIGN);
     public static final Item GRIMOIRE = new GrimoireItem(new Item.Settings().maxCount(1));
+    public static final Item ATTRIBUTE_RESPEC_SEAL = new AttributeRespecSealItem(new Item.Settings().maxCount(1));
     public static final Item CARGO_CART = new CargoCartItem(new Item.Settings().maxCount(1));
     /** Moeda física canônica de Verden; jogadores não recebem saldo inicial. */
     public static final Item MONTER = new Item(new Item.Settings());
@@ -181,6 +186,7 @@ public class VerdenWorldMod implements ModInitializer {
                 entries.add(TRAVEL_COMPASS);
                 entries.add(ROAD_SIGN);
                 entries.add(GRIMOIRE);
+                entries.add(ATTRIBUTE_RESPEC_SEAL);
                 entries.add(CALENDAR);
                 entries.add(CARGO_CART);
                 entries.add(MONTER);
@@ -263,6 +269,7 @@ public class VerdenWorldMod implements ModInitializer {
         Registry.register(Registries.ITEM, id("travel_compass"), TRAVEL_COMPASS);
         Registry.register(Registries.ITEM, id("road_sign"), ROAD_SIGN);
         Registry.register(Registries.ITEM, id("grimoire"), GRIMOIRE);
+        Registry.register(Registries.ITEM, id("attribute_respec_seal"), ATTRIBUTE_RESPEC_SEAL);
         Registry.register(Registries.ITEM_GROUP, id("verden"), VERDEN_GROUP);
         Registry.register(Registries.ITEM, id("cargo_cart"), CARGO_CART);
         Registry.register(Registries.ENTITY_TYPE, id("tavern_seat"), TAVERN_SEAT);
@@ -321,11 +328,13 @@ public class VerdenWorldMod implements ModInitializer {
                 .add(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, 0.85));
         PayloadTypeRegistry.playS2C().register(VerdenPanelPayload.ID, VerdenPanelPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(VerdenCharacterSheetPayload.ID, VerdenCharacterSheetPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(VerdenCharacterProgressPayload.ID, VerdenCharacterProgressPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(VerdenAuraPayload.ID, VerdenAuraPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(VerdenLycanthropyPayload.ID, VerdenLycanthropyPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(VerdenIntroductionPayload.ID, VerdenIntroductionPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(VerdenCharacterSheetSubmitPayload.ID, VerdenCharacterSheetSubmitPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(VerdenCharacterSheetOpenPayload.ID, VerdenCharacterSheetOpenPayload.CODEC);
+        PayloadTypeRegistry.playC2S().register(VerdenCharacterProgressActionPayload.ID, VerdenCharacterProgressActionPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(VerdenIntroductionActionPayload.ID, VerdenIntroductionActionPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(VerdenIdentitySubmitPayload.ID, VerdenIdentitySubmitPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(VerdenRequestPayload.ID, VerdenRequestPayload.CODEC);
@@ -335,6 +344,7 @@ public class VerdenWorldMod implements ModInitializer {
         CommunityRequestService.register();
         ExplorationService.register();
         CharacterSheetService.register();
+        CharacterProgressService.register();
         CharacterHealthService.register();
         IntroductionService.register();
         AbilityService.register();
