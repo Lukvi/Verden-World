@@ -31,6 +31,15 @@ public final class MarketAccessPolicyChecks {
                 "negative radius is rejected");
         require(!MarketAccessPolicy.isWithinStall(null, 213, 56, 0, 0, stalls, 12),
                 "null settlement is safe");
+        var villaesStall = MarketVendorCatalog.stalls().stream()
+                .filter(stall -> "villaes".equals(stall.locationId()))
+                .findFirst().orElseThrow();
+        require(MarketAccessPolicy.isWithinStall("villaes", villaesStall.xOffset(),
+                        villaesStall.zOffset(), 0, 0, MarketVendorCatalog.stalls(), 12),
+                "Villaes plaza stalls grant access in their own settlement");
+        require(!MarketAccessPolicy.isWithinStall("flerin", villaesStall.xOffset(),
+                        villaesStall.zOffset(), 0, 0, MarketVendorCatalog.stalls(), 12),
+                "Villaes stalls cannot grant access to another settlement");
         System.out.println("MarketAccessPolicyChecks: OK");
     }
 
