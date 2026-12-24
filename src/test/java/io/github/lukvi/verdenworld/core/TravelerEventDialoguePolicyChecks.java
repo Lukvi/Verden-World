@@ -18,7 +18,7 @@ public final class TravelerEventDialoguePolicyChecks {
                 List.of(futureTravel, finishedTravel, activeTrade), 9) == null,
                 "eventos futuros, encerrados ou de comércio não geram dica");
         require(TravelerEventDialoguePolicy.travelHint(
-                List.of(activeTravel, null), 9) != null,
+                java.util.Arrays.asList(activeTravel, null), 9) != null,
                 "evento nulo é ignorado");
         require(TravelerEventDialoguePolicy.travelHint(List.of(activeTravel), 11) == null,
                 "a dica termina junto com o evento");
