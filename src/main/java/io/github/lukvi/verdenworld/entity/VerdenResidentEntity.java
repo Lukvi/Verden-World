@@ -72,6 +72,7 @@ public final class VerdenResidentEntity extends VillagerEntity {
         introductionCrowdSlot = slot;
         dataTracker.set(PROFILE_ID, profile.id());
         setCustomNameVisible(false);
+        setInvulnerable(true);
         setPersistent();
     }
 
@@ -460,6 +461,7 @@ public final class VerdenResidentEntity extends VillagerEntity {
 
     @Override
     public ActionResult interactMob(PlayerEntity player, Hand hand) {
+        if (introductionCrowdOwner != null) return ActionResult.PASS;
         if (!getWorld().isClient && player instanceof ServerPlayerEntity serverPlayer) {
             if (io.github.lukvi.verdenworld.event.TavernService.tryServeTravelStew(serverPlayer, this))
                 return ActionResult.SUCCESS;
