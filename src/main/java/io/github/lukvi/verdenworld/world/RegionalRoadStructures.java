@@ -185,8 +185,12 @@ public final class RegionalRoadStructures {
             double ux = dx / length, uz = dz / length;
             // A rota regional termina na borda habitada, não atravessa o centro
             // da cidade. As ruas locais completam a ligação dentro do povoado.
-            double trimA = Math.min(Math.max(48.0, a.flatRadius + 16.0), originalDistance * 0.18);
-            double trimB = Math.min(Math.max(48.0, b.flatRadius + 16.0), originalDistance * 0.18);
+            double approachA = a.isCapital() ? 270.0
+                    : "cidade-montanha".equals(a.kind) ? 230.0 : Math.max(48.0, a.flatRadius + 16.0);
+            double approachB = b.isCapital() ? 270.0
+                    : "cidade-montanha".equals(b.kind) ? 230.0 : Math.max(48.0, b.flatRadius + 16.0);
+            double trimA = Math.min(approachA, originalDistance * 0.18);
+            double trimB = Math.min(approachB, originalDistance * 0.18);
             this.ax = (int)Math.round(a.x + ux * trimA);
             this.az = (int)Math.round(a.z + uz * trimA);
             this.bx = (int)Math.round(b.x - ux * trimB);
