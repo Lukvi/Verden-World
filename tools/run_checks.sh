@@ -288,7 +288,9 @@ car_cleanup_start = city_scene.index("private static void clearCar(")
 car_cleanup_end = city_scene.index("private static void clear(", car_cleanup_start)
 car_cleanup = city_scene[car_cleanup_start:car_cleanup_end]
 assert "Blocks.GRAY_CONCRETE" not in car_cleanup, "a limpeza do carro não pode deixar plataformas no asfalto"
-assert car_cleanup.count("Blocks.AIR") >= 3, "a limpeza deve remover carroceria, rodas e acessórios nos três níveis"
+assert "for (int y = 1; y <= 3; y++)" in car_cleanup, "a limpeza deve percorrer os três níveis do veículo"
+assert "w.getBlockEntity(pos) != null" in car_cleanup, "a limpeza do veículo deve preservar block entities"
+assert "Blocks.RED_CONCRETE" in car_cleanup and "Blocks.BLACK_CONCRETE" in car_cleanup, "a limpeza deve reconhecer somente blocos do veículo"
 assert "carZ-3,carZ+3" in car_cleanup, "a limpeza deve cobrir todo o comprimento do veículo"
 
 # Valida o modelo cinematográfico de Lys como asset cúbico de escala Minecraft.
