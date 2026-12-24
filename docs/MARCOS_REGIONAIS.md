@@ -18,3 +18,7 @@ As estruturas são adaptações de gameplay para dar presença física aos ponto
 
 ## Validação
 `RegionalLandmarkChecks` confirma que os 41 pontos estão presentes no atlas e que os povoados menores recebem construções. As prévias visuais incluem uma seleção representativa desses ambientes.
+
+## Cobertura integral do atlas
+
+A cobertura física é dividida entre 17 âncoras com estruturas próprias já existentes (capitais, cidades, Interseção dos Rios, Muzaloth e Templo Casthiel) e os 41 marcos regionais deste catálogo. O teste automatizado exige que a união corresponda aos **58/58 pontos** do atlas; a inclusão futura de uma nova localidade exige também decidir sua cobertura arquitetônica.
