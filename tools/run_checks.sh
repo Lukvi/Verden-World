@@ -1287,13 +1287,24 @@ PY
 
 echo "[checks] diálogo de ajuda acompanha os alimentos aceitos"
 python3 - <<'PY'
+import json
 from pathlib import Path
 conversation = Path("src/main/java/io/github/lukvi/verdenworld/event/ResidentConversationService.java").read_text(encoding="utf-8")
 aid = Path("src/main/java/io/github/lukvi/verdenworld/event/ResidentAidService.java").read_text(encoding="utf-8")
-for food in ("COOKED_RABBIT", "PUMPKIN_PIE", "TRAVEL_STEW", "MILITARY_RATION"):
-    assert food in aid, f"alimento ausente da ajuda: {food}"
-for hint in ("coelho assado", "torta de abóbora", "ensopado de viagem", "ração militar"):
-    assert hint in conversation, f"orientação ao jogador desatualizada: {hint}"
+assert 'Text.translatable("message.verden_world.resident.injured"' in conversation, \
+    "a orientação de ajuda precisa ser localizada"
+for food in ("COOKED_RABBIT", "PUMPKIN_PIE", "BAKED_POTATO", "APPLE", "CARROT",
+             "TRAVEL_STEW", "MILITARY_RATION"):
+    assert f"Items.{food}" in aid or f"VerdenWorldMod.{food}" in aid, f"alimento ausente da ajuda: {food}"
+expected_pt = ("coelho assado", "torta de abóbora", "batata assada", "maçã",
+               "cenoura", "ensopado de viagem", "ração militar")
+expected_en = ("cooked rabbit", "pumpkin pie", "baked potato", "apple",
+               "carrot", "travel stew", "military rations")
+for locale, expected in (("pt_br", expected_pt), ("en_us", expected_en)):
+    language = json.loads(Path(f"src/main/resources/assets/verden_world/lang/{locale}.json").read_text(encoding="utf-8"))
+    hint = language["message.verden_world.resident.injured"].lower()
+    for food in expected:
+        assert food in hint, f"orientação ausente em {locale}: {food}"
 PY
 
 echo "[checks] mercado: todos os produtos são negociáveis pelo painel"
