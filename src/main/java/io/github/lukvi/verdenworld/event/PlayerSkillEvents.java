@@ -95,9 +95,9 @@ public final class PlayerSkillEvents {
         if (state.getBlock() instanceof CropBlock crop && crop.isMature(state))
             return PlayerProgress.Skill.FARMING;
         if (state.isIn(BlockTags.LOGS)) return PlayerProgress.Skill.WOODCUTTING;
-        if (state.isIn(BlockTags.PICKAXE_MINEABLE)
-                && (player.getMainHandStack().isIn(ItemTags.PICKAXES)
-                || player.getOffHandStack().isIn(ItemTags.PICKAXES))) return PlayerProgress.Skill.MINING;
+        if (io.github.lukvi.verdenworld.core.MiningToolPolicy.awardsMiningExperience(
+                state.isIn(BlockTags.PICKAXE_MINEABLE),
+                player.getMainHandStack().isIn(ItemTags.PICKAXES))) return PlayerProgress.Skill.MINING;
         if (state.isIn(BlockTags.LEAVES) || state.isIn(BlockTags.FLOWERS))
             return PlayerProgress.Skill.FORAGING;
         return null;
