@@ -1080,6 +1080,17 @@ assert "effectiveHealing(missingHealth, healing, affinity)" in service
 assert "cura não pode ultrapassar a vida perdida" in test
 PY
 
+echo "[checks] diálogo de ajuda acompanha os alimentos aceitos"
+python3 - <<\\PY
+from pathlib import Path
+conversation = Path("src/main/java/io/github/lukvi/verdenworld/event/ResidentConversationService.java").read_text(encoding="utf-8")
+aid = Path("src/main/java/io/github/lukvi/verdenworld/event/ResidentAidService.java").read_text(encoding="utf-8")
+for food in ("COOKED_RABBIT", "PUMPKIN_PIE", "TRAVEL_STEW", "MILITARY_RATION"):
+    assert food in aid, f"alimento ausente da ajuda: {food}"
+for hint in ("coelho assado", "torta de abóbora", "ensopado de viagem", "ração militar"):
+    assert hint in conversation, f"orientação ao jogador desatualizada: {hint}"
+PY
+
 echo "[checks] mobiliário: banco público de Verden"
 python3 - <<\PY
 from pathlib import Path
