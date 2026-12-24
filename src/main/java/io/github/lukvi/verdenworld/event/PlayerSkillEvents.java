@@ -85,6 +85,7 @@ public final class PlayerSkillEvents {
             player.sendMessage(Text.literal("Sua jornada avançou para o nível "
                     + updatedCharacter.level() + " · +1 ponto de atributo.")
                     .formatted(Formatting.GOLD), false);
+            CharacterHealthService.apply(player);
         }
         if (updated.level() > previousLevel || updated.masteryBonus() > previousMastery) {
             StringBuilder notice = new StringBuilder(displayName(skill));

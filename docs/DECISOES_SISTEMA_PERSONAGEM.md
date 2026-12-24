@@ -14,6 +14,8 @@ Estas regras são decisões de produto para o Sistema de Personagem de Verden-Wo
 ## Regras obrigatórias de implementação
 
 ### Nível geral ilimitado
+- Implementação inicial: XP acumulado para o nível N = 100 × (N − 1)²; o nível é derivado por raiz inteira e armazenado com precisão arbitrária (`BigInteger`).
+- Cada nível acima do primeiro concede 1 ponto livre de atributo. Esse é o primeiro balanceamento funcional e pode ser ajustado em testes de jogo.
 - Não implementar um teto de nível como 100, 200 ou outro valor fixo.
 - A progressão deve continuar após qualquer marco de nível.
 - A curva de XP deve crescer de maneira sustentável, sem tornar os primeiros níveis excessivamente lentos nem permitir evolução trivial nos níveis altos.
@@ -69,5 +71,7 @@ O projeto já possui progressão de atividades (PlayerProgress / SkillProgress),
 7. Balancear com testes de jogo e manter os sistemas de atividades e ficha canônica separados.
 
 ## Estado
+
+A primeira implementação do núcleo já está na branch: XP geral separado, curva ilimitada com `BigInteger`, 1 ponto por nível, distribuição livre validada no servidor, tela de desenvolvimento no painel Pessoa, selo consumível com ícone pixel art próprio e integração do nível à fórmula canônica de HP. O selo ainda não possui receita ou fonte de obtenção em sobrevivência; isso será definido em uma etapa de conteúdo.
 
 Este documento registra as quatro decisões confirmadas. Ele não afirma que as funcionalidades descritas já estejam implementadas. Os parâmetros numéricos e a identidade do item de redistribuição continuam pendentes de projeto e validação.

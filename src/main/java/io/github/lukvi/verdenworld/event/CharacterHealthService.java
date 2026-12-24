@@ -10,8 +10,8 @@ import net.minecraft.server.network.ServerPlayerEntity;
 
 /**
  * Aplica a fórmula de HP do Tomo ao atributo real do jogador.
- * Nível 1 e bônus de equipamento zero são a base atual; evolução de nível e
- * bônus de equipamento serão conectados quando esses sistemas tiverem estado próprio.
+ * O nível geral usa a fórmula canônica do Tomo (nível × 5); o bônus de equipamento
+ * continua zero até existir um estado de equipamento próprio.
  */
 public final class CharacterHealthService {
     private static final double DEFAULT_BASE_HEALTH = 20.0;
@@ -29,8 +29,10 @@ public final class CharacterHealthService {
         if (!state.hasCharacterSheet(player.getUuid())) return;
 
         var sheet = state.characterSheet(player.getUuid());
+        int characterLevel = state.characterProgress(player.getUuid()).level()
+                .min(java.math.BigInteger.valueOf(Integer.MAX_VALUE)).intValue();
         var calculated = VerdenWorldMod.rpgCanon().calculateHealth(
-                sheet.getString("race"), sheet.getString("class"), 1, 0);
+                sheet.getString("race"), sheet.getString("class"), Math.max(1, characterLevel), 0);
         // Raças sem CVR canônico (como Nørder) não recebem fórmula inventada:
         // ao editar uma ficha anterior, retornam ao valor-base padrão do Minecraft.
         double targetMaximum = calculated.isPresent()

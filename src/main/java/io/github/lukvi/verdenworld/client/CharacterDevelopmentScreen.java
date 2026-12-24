@@ -59,7 +59,8 @@ public final class CharacterDevelopmentScreen extends Screen {
    int col=i%2,row=i/2,x=left+18+col*198,y=top+101+row*36;card(c,x,y,190,32,ACCENTS[row]);
    c.drawTextWithShadow(textRenderer,Text.literal(a[i].abbreviation()),x+9,y+6,ACCENTS[row]);
    c.drawTextWithShadow(textRenderer,Text.literal(a[i].displayName()),x+43,y+5,0xFFF1E8D6);
-   c.drawTextWithShadow(textRenderer,Text.literal("+"+fmt.format(values[i])),x+43,y+17,0xFFBFB9A8);
+   c.drawTextWithShadow(textRenderer,Text.literal(textRenderer.trimToWidth(a[i].description(),76)),x+43,y+17,0xFFBFB9A8);
+   c.drawTextWithShadow(textRenderer,Text.literal("+"+fmt.format(values[i])),x+120,y+17,0xFFFFE2B0);
    boolean enabled=points.signum()>0;int bx=x+159,by=y+7;
    c.fill(bx,by,bx+23,by+20,enabled?0xFF536A52:0xFF3A443C);
    c.fill(bx,by,bx+23,by+1,enabled?0xFFD9B66F:0xFF596057);
