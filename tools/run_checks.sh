@@ -1771,3 +1771,34 @@ assert "&& canSee(player)" in social
 assert "getLookControl().lookAt(nearbyPlayer, 25.0F, 25.0F)" in social
 print("Resident social focus: moradores, jogadores e espectadores tratados corretamente.")
 PY
+# Mobiliário urbano: jardineira de Verden usa geometria, colisão e texturas próprias.
+echo "[checks] mobiliário: jardineira cúbica e pixel art"
+python3 - <<'PY'
+from pathlib import Path
+import json, struct
+root = Path("src/main/resources")
+model = json.loads((root / "assets/verden_world/models/block/verden_planter.json").read_text(encoding="utf-8"))
+state = json.loads((root / "assets/verden_world/blockstates/verden_planter.json").read_text(encoding="utf-8"))
+item = json.loads((root / "assets/verden_world/models/item/verden_planter.json").read_text(encoding="utf-8"))
+recipe = json.loads((root / "data/verden_world/recipe/verden_planter.json").read_text(encoding="utf-8"))
+loot = json.loads((root / "data/verden_world/loot_table/blocks/verden_planter.json").read_text(encoding="utf-8"))
+java = Path("src/main/java/io/github/lukvi/verdenworld/block/VerdenPlanterBlock.java").read_text(encoding="utf-8")
+registry = Path("src/main/java/io/github/lukvi/verdenworld/VerdenWorldMod.java").read_text(encoding="utf-8")
+lang = json.loads((root / "assets/verden_world/lang/pt_br.json").read_text(encoding="utf-8"))
+for name in ("planter", "planter_foliage"):
+    data = (root / f"assets/verden_world/textures/block/verden_{name}.png").read_bytes()
+    assert data[:8] == b"\x89PNG\r\n\x1a\n", f"PNG inválido: {name}"
+    assert struct.unpack(">II", data[16:24]) == (16, 16), f"textura {name} deve ser 16x16"
+assert model["textures"]["pot"] == "verden_world:block/verden_planter"
+assert model["textures"]["foliage"] == "verden_world:block/verden_planter_foliage"
+assert len(model["elements"]) >= 5
+assert state["variants"][""]["model"] == "verden_world:block/verden_planter"
+assert item["parent"] == "verden_world:block/verden_planter"
+assert recipe["result"]["id"] == "verden_world:verden_planter"
+assert loot["pools"][0]["entries"][0]["name"] == "verden_world:verden_planter"
+assert "VoxelShapes.union" in java and "getCollisionShape" in java and "getOutlineShape" in java
+assert "VerdenPlanterBlock" in registry and 'id("verden_planter")' in registry
+assert "entries.add(VERDEN_PLANTER_ITEM)" in registry
+assert lang["block.verden_world.verden_planter"] == "Jardineira de Verden"
+print("VerdenPlanter: geometria, colisão, receita, loot, registro e duas texturas 16x16 OK.")
+PY

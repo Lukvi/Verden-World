@@ -43,4 +43,6 @@
   "message.verden_world.market_closed": "A banca está fechada. O mercado retorna às 06:00.",
   "message.verden_world.market_full": "O mercado está cheio deste produto e não pode aceitar mais unidades hoje.",
   "message.verden_world.market_overworld_only": "As bancas regionais só podem ser acessadas no Mundo Superior."
+,
+  "block.verden_world.verden_planter": "Jardineira de Verden"
 }

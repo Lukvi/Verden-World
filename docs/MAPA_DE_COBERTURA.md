@@ -367,3 +367,7 @@ Quando Lina conclui a venda do ensopado de viagem, a entrega agora recebe confir
 ### Otimização das rotinas ambientais
 
 Os destinos dos figurantes de localidades agora reutilizam por 200 ticks a aproximação caminhável calculada para cada residente e atividade. O cache é individual, limitado pela mesma política de capacidade já usada nas rotinas, considera a dimensão e só reutiliza posições em chunks carregados; a posição é revalidada antes do uso. Isso evita repetir a busca em raio de quatro blocos a cada ciclo de rotina, sem forçar geração de chunks nem manter destinos obsoletos por muito tempo. É uma otimização técnica de gameplay.
+
+### Jardineira urbana de Verden
+
+Adicionado um novo elemento de mobiliário para praças, ruas e pátios: jardineira em pedra com terra e folhagem cúbica em camadas. O bloco possui modelo JSON próprio, colisão correspondente ao vaso (sem transformar a folhagem em uma parede), textura pixel art de pedra e textura transparente dedicada às folhas. Pode ser fabricado com tijolos de pedra, quebrado para recuperar a própria peça e aparece no grupo de itens do mod. É conteúdo ambiental de gameplay, não uma nova referência canônica.

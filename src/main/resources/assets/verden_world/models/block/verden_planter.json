@@ -1,0 +1,265 @@
+{
+  "textures": {
+    "pot": "verden_world:block/verden_planter",
+    "foliage": "verden_world:block/verden_planter_foliage",
+    "particle": "verden_world:block/verden_planter"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        0,
+        4
+      ],
+      "to": [
+        15,
+        6,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#pot"
+        },
+        "south": {
+          "texture": "#pot"
+        },
+        "east": {
+          "texture": "#pot"
+        },
+        "west": {
+          "texture": "#pot"
+        },
+        "up": {
+          "texture": "#pot"
+        },
+        "down": {
+          "texture": "#pot"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        6,
+        3
+      ],
+      "to": [
+        16,
+        8,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#pot"
+        },
+        "south": {
+          "texture": "#pot"
+        },
+        "east": {
+          "texture": "#pot"
+        },
+        "west": {
+          "texture": "#pot"
+        },
+        "up": {
+          "texture": "#pot"
+        },
+        "down": {
+          "texture": "#pot"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        8,
+        4
+      ],
+      "to": [
+        14,
+        9,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#pot"
+        },
+        "south": {
+          "texture": "#pot"
+        },
+        "east": {
+          "texture": "#pot"
+        },
+        "west": {
+          "texture": "#pot"
+        },
+        "up": {
+          "texture": "#foliage"
+        },
+        "down": {
+          "texture": "#pot"
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        9,
+        7
+      ],
+      "to": [
+        9,
+        15,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#foliage"
+        },
+        "south": {
+          "texture": "#foliage"
+        },
+        "east": {
+          "texture": "#foliage"
+        },
+        "west": {
+          "texture": "#foliage"
+        },
+        "up": {
+          "texture": "#foliage"
+        },
+        "down": {
+          "texture": "#foliage"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        11,
+        7
+      ],
+      "to": [
+        8,
+        14,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#foliage"
+        },
+        "south": {
+          "texture": "#foliage"
+        },
+        "east": {
+          "texture": "#foliage"
+        },
+        "west": {
+          "texture": "#foliage"
+        },
+        "up": {
+          "texture": "#foliage"
+        },
+        "down": {
+          "texture": "#foliage"
+        }
+      }
+    },
+    {
+      "from": [
+        8,
+        12,
+        7
+      ],
+      "to": [
+        13,
+        15,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#foliage"
+        },
+        "south": {
+          "texture": "#foliage"
+        },
+        "east": {
+          "texture": "#foliage"
+        },
+        "west": {
+          "texture": "#foliage"
+        },
+        "up": {
+          "texture": "#foliage"
+        },
+        "down": {
+          "texture": "#foliage"
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        11,
+        3
+      ],
+      "to": [
+        9,
+        14,
+        8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#foliage"
+        },
+        "south": {
+          "texture": "#foliage"
+        },
+        "east": {
+          "texture": "#foliage"
+        },
+        "west": {
+          "texture": "#foliage"
+        },
+        "up": {
+          "texture": "#foliage"
+        },
+        "down": {
+          "texture": "#foliage"
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        11,
+        8
+      ],
+      "to": [
+        9,
+        14,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#foliage"
+        },
+        "south": {
+          "texture": "#foliage"
+        },
+        "east": {
+          "texture": "#foliage"
+        },
+        "west": {
+          "texture": "#foliage"
+        },
+        "up": {
+          "texture": "#foliage"
+        },
+        "down": {
+          "texture": "#foliage"
+        }
+      }
+    }
+  ]
+}
