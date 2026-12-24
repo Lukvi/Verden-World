@@ -30,9 +30,8 @@ public final class SettlementInteriorChecks {
         if (!homeA.equals(homeB)) throw new AssertionError("Mobiliário residencial não é determinístico.");
         if (homeA.values().stream().noneMatch(v -> v.contains("_bed[")))
             throw new AssertionError("Moradias precisam de camas com estados completos.");
-        System.out.println("DEBUG home blocks: "+homeA);
         if (homeA.values().stream().noneMatch(v -> v.equals("verden_world:tavern_table")))
-            throw new AssertionError("Moradias precisam de mobiliário próprio de Verden.");
+            throw new AssertionError("Moradias precisam de mobiliário próprio de Verden: " + homeA.values());
         if (homeA.values().stream().noneMatch(v -> v.equals("another_furniture:oak_chair"))
                 || homeA.values().stream().noneMatch(v -> v.equals("handcrafted:oak_chair")))
             throw new AssertionError("Moradias precisam usar assentos reais dos dois mods obrigatórios.");
