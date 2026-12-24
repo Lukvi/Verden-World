@@ -9,6 +9,7 @@ import io.github.lukvi.verdenworld.core.SkillProgress;
 import io.github.lukvi.verdenworld.core.WorldEvent;
 import io.github.lukvi.verdenworld.core.WorldEventCalendar;
 import io.github.lukvi.verdenworld.core.WorldNewsDelivery;
+import io.github.lukvi.verdenworld.core.WorldNewsOrderingPolicy;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.nbt.NbtLong;
@@ -140,8 +141,7 @@ public final class PlayerProgressState extends PersistentState {
                 }
             }
         }
-        visible.sort(Comparator.comparingLong((RegionalNews news) -> news.event().startDay())
-                .thenComparing(news -> news.event().id()));
+        visible.sort(Comparator.comparing(RegionalNews::event, WorldNewsOrderingPolicy.mostRecentFirst()));
         return visible.stream().limit(limit).toList();
     }
 
