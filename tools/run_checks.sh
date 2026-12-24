@@ -1137,6 +1137,18 @@ for hint in ("coelho assado", "torta de abóbora", "ensopado de viagem", "raçã
     assert hint in conversation, f"orientação ao jogador desatualizada: {hint}"
 PY
 
+echo "[checks] mercado: ciclo de vida dos comerciantes físicos"
+python3 - <<\\PY
+from pathlib import Path
+policy = Path("src/main/java/io/github/lukvi/verdenworld/core/MarketVendorPresencePolicy.java").read_text(encoding="utf-8")
+service = Path("src/main/java/io/github/lukvi/verdenworld/event/MarketVendorService.java").read_text(encoding="utf-8")
+test = Path("src/test/java/io/github/lukvi/verdenworld/core/MarketVendorCatalogChecks.java").read_text(encoding="utf-8")
+assert "return marketOpen && playerNearby;" in policy
+assert service.count("MarketVendorPresencePolicy.shouldKeepPresent(marketOpen, playerNearby)") == 2
+assert "existing.discard();" in service
+assert "MarketVendorPresencePolicy.shouldKeepPresent(false, true)" in test
+PY
+
 echo "[checks] mobiliário: banco público de Verden"
 python3 - <<\PY
 from pathlib import Path
