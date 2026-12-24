@@ -46,10 +46,10 @@ public final class ResidentConversationService {
         int crossedMilestone = RelationshipMilestonePolicy
                 .highestCrossedMilestone(previousAffinity, currentAffinity);
         if (crossedMilestone < 0) return;
-        String milestone = relationshipMilestone(resident.getResidentProfile().id(), crossedMilestone);
+        String milestone = relationshipMilestone(resident.getResidentProfile().id(), crossedMilestone,
+                resident.getResidentProfile().displayName());
         if (!milestone.isEmpty()) {
-            player.sendMessage(Text.literal(
-                    resident.getResidentProfile().displayName() + ": " + milestone), false);
+            player.sendMessage(Text.translatable(milestone), false);
         }
     }
 
@@ -67,8 +67,8 @@ public final class ResidentConversationService {
         player.sendMessage(Text.literal(profile.displayName() + ": " + line), false);
         announceMilestone(player, resident, previousBond);
         var identity = resident.getIdentity();
-        player.sendMessage(Text.literal("Raça: " + identity.race() + "  ·  Classe: "
-                + identity.characterClass() + "  ·  Subclasse: " + identity.subclass())
+        player.sendMessage(Text.translatable("message.verden_world.resident.identity",
+                identity.race(), identity.characterClass(), identity.subclass())
                 .formatted(net.minecraft.util.Formatting.GRAY), false);
         String observation = localObservation(player.getServerWorld().isThundering(),
                 player.getServerWorld().isRaining(),
@@ -77,8 +77,8 @@ public final class ResidentConversationService {
             player.sendMessage(Text.literal(profile.displayName() + ": " + observation), false);
         }
         if (resident.getMaxHealth() - resident.getHealth() >= 2.0F) {
-            player.sendMessage(Text.literal(profile.displayName()
-                    + ": Levei um ferimento. Se puder compartilhar algo, pão, carnes ou peixes cozidos, coelho assado, torta de abóbora, batata assada, maçã, cenoura, ensopado de viagem ou ração militar ajudam."), false);
+            player.sendMessage(Text.translatable("message.verden_world.resident.injured",
+                    profile.displayName()), false);
         }
 
         Location nearest = VerdenWorldMod.terrain().nearestLocation(player.getBlockX(), player.getBlockZ());
@@ -90,9 +90,8 @@ public final class ResidentConversationService {
                                     day, nearest.region.toLowerCase(java.util.Locale.ROOT)), day)
                     : null;
             if (travelEvent != null) {
-                String travelHint = "Ouvi dizer que há movimentação nas estradas por causa de "
-                        + travelEvent.title() + ".";
-                player.sendMessage(Text.literal(profile.displayName() + ": " + travelHint), false);
+                player.sendMessage(Text.translatable("message.verden_world.resident.travel_event",
+                        profile.displayName(), travelEvent.title()), false);
             }
             var regionalNews = state.regionalNews(nearest.region, day, 1);
             if (!regionalNews.isEmpty()) {
@@ -100,10 +99,11 @@ public final class ResidentConversationService {
                 boolean alreadyMentioned = travelEvent != null
                         && travelEvent.id().equals(news.event().id());
                 if (!alreadyMentioned) {
-                    String rumor = "moradores locais".equals(news.carrier())
-                            ? "Também ouvi falar de " + news.event().title() + "."
-                            : "Chegou notícia por " + news.carrier() + ": " + news.event().title() + ".";
-                    player.sendMessage(Text.literal(profile.displayName() + ": " + rumor), false);
+                    String rumorKey = "moradores locais".equals(news.carrier())
+                            ? "message.verden_world.resident.local_rumor"
+                            : "message.verden_world.resident.carried_rumor";
+                    player.sendMessage(Text.translatable(rumorKey, profile.displayName(),
+                            news.carrier(), news.event().title()), false);
                 }
             }
         }
@@ -113,47 +113,37 @@ public final class ResidentConversationService {
      * Marcos de afinidade são conteúdo original de gameplay dos perfis iniciais.
      * Não representam relações ou falas de personagens canônicos dos livros.
      */
-    private static String relationshipMilestone(String profileId, int affinity) {
-        if (affinity == 5) {
-            return switch (profileId) {
-                case "amalia" -> "Já consigo reconhecer seus passos. É bom quando alguém conhecido aparece.";
-                case "tomas" -> "Acho que já podemos nos considerar bons conhecidos! Sempre tenho uma história para contar.";
-                case "ivo" -> "Você voltou algumas vezes. Gosto de quem valoriza um trabalho bem-feito.";
-                default -> "É bom encontrar alguém conhecido por aqui.";
+    private static String relationshipMilestone(String profileId, int affinity, String displayName) {
+        if (affinity == 5) return switch (profileId) {
+                case "amalia" -> "message.verden_world.resident.relationship.amalia.5";
+                case "tomas" -> "message.verden_world.resident.relationship.tomas.5";
+                case "ivo" -> "message.verden_world.resident.relationship.ivo.5";
+                default -> "message.verden_world.resident.relationship.generic.5";
             };
-        }
-        if (affinity == 10) {
-            return switch (profileId) {
-                case "amalia" -> "Você já faz parte dos rostos que espero encontrar por aqui. Obrigada pela companhia.";
-                case "tomas" -> "Se precisar de uma mão, pode falar comigo. Já nos conhecemos há um bom tempo!";
-                case "ivo" -> "Não costumo dizer isso, mas confio em você. Obrigado por continuar voltando.";
-                default -> "Nossa conversa já virou parte dos meus dias. Obrigado pela companhia.";
+        if (affinity == 10) return switch (profileId) {
+                case "amalia" -> "message.verden_world.resident.relationship.amalia.10";
+                case "tomas" -> "message.verden_world.resident.relationship.tomas.10";
+                case "ivo" -> "message.verden_world.resident.relationship.ivo.10";
+                default -> "message.verden_world.resident.relationship.generic.10";
             };
-        }
-        if (affinity == 25) {
-            return switch (profileId) {
-                case "amalia" -> "Já passamos por muitas manhãs e conversas. Se algum dia precisar de um lugar acolhedor, minha porta estará aberta.";
-                case "tomas" -> "Você já é quase parte da paisagem daqui! Quando quiser, posso compartilhar algumas dicas do campo.";
-                case "ivo" -> "Poucas pessoas conquistam minha confiança com tanta constância. Se precisar de ajuda com algum projeto, conversaremos.";
-                default -> "Nossa convivência já é importante para mim. Conte comigo quando precisar.";
+        if (affinity == 25) return switch (profileId) {
+                case "amalia" -> "message.verden_world.resident.relationship.amalia.25";
+                case "tomas" -> "message.verden_world.resident.relationship.tomas.25";
+                case "ivo" -> "message.verden_world.resident.relationship.ivo.25";
+                default -> "message.verden_world.resident.relationship.generic.25";
             };
-        }
-        if (affinity == 50) {
-            return switch (profileId) {
-                case "amalia" -> "Sua amizade significa muito para mim. Guarde um pouco de tempo para descansar e conversar quando passar por aqui.";
-                case "tomas" -> "É uma alegria poder chamar você de amigo. A próxima boa história que eu ouvir será sua!";
-                case "ivo" -> "Considero você alguém em quem posso confiar. Não digo isso levianamente.";
-                default -> "Você se tornou uma presença muito querida por aqui. Obrigado por estar por perto.";
+        if (affinity == 50) return switch (profileId) {
+                case "amalia" -> "message.verden_world.resident.relationship.amalia.50";
+                case "tomas" -> "message.verden_world.resident.relationship.tomas.50";
+                case "ivo" -> "message.verden_world.resident.relationship.ivo.50";
+                default -> "message.verden_world.resident.relationship.generic.50";
             };
-        }
-        if (affinity == 100) {
-            return switch (profileId) {
-                case "amalia" -> "Não tenho palavras para agradecer por tantos momentos de amizade. Você sempre será bem-vindo.";
-                case "tomas" -> "Se existe alguém que já conhece minhas histórias, é você! Nossa amizade é especial.";
-                case "ivo" -> "Você conquistou minha confiança por completo. É bom saber que posso contar com você.";
-                default -> "Nossa amizade chegou a um ponto raro. Obrigado por construir isso comigo.";
+        if (affinity == 100) return switch (profileId) {
+                case "amalia" -> "message.verden_world.resident.relationship.amalia.100";
+                case "tomas" -> "message.verden_world.resident.relationship.tomas.100";
+                case "ivo" -> "message.verden_world.resident.relationship.ivo.100";
+                default -> "message.verden_world.resident.relationship.generic.100";
             };
-        }
         return "";
     }
 
@@ -162,14 +152,14 @@ public final class ResidentConversationService {
      * costumes ou acontecimentos fixos do cânone.
      */
     private static String localObservation(boolean thunder, boolean rain, long timeOfDay) {
-        if (thunder) return "Esse temporal está forte. Melhor procurar abrigo.";
-        if (rain) return "A chuva chegou. Espero que não atrapalhe seus planos.";
+        if (thunder) return "message.verden_world.resident.weather.thunder";
+        if (rain) return "message.verden_world.resident.weather.rain";
         long hour = Math.floorMod(timeOfDay, 24000L);
         if (hour >= 13000L && hour < 23000L) {
-            return "A noite está tranquila por aqui. Tenha cuidado ao seguir viagem.";
+            return "message.verden_world.resident.weather.night";
         }
         if (hour >= 6000L && hour < 12000L) {
-            return "O dia está bonito. É uma boa hora para cuidar das tarefas.";
+            return "message.verden_world.resident.weather.day";
         }
         return "";
     }
