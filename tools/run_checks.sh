@@ -1048,3 +1048,19 @@ assert "world.getFluidState(feet).isEmpty()" in source and "world.getFluidState(
 assert "ResidentPopulationService.isSafeResidentGround(world, feet.down())" in source, "posição do comerciante deve validar piso seguro"
 assert "refreshPositionAndAngles(feet.getX() + 0.5, y, feet.getZ() + 0.5" in source, "comerciante deve usar as coordenadas efetivamente resolvidas"
 PY
+
+# A introdução precisa recuperar o cliente se uma ação for perdida ou ficar obsoleta.
+echo "[checks] bloco Python 37"
+python3 - <<\PY
+from pathlib import Path
+screen = Path("src/main/java/io/github/lukvi/verdenworld/client/VerdenIntroductionScreen.java").read_text(encoding="utf-8")
+service = Path("src/main/java/io/github/lukvi/verdenworld/event/IntroductionService.java").read_text(encoding="utf-8")
+assert "ACTION_TIMEOUT_TICKS = 100" in screen, "ações da introdução precisam de timeout limitado"
+assert "if (waiting && ++waitingTicks >= ACTION_TIMEOUT_TICKS)" in screen, "timeout precisa liberar a tela"
+assert "waitingTimedOut = true;" in screen, "timeout precisa informar o jogador"
+assert "requestAction(-1, -1);" in screen and "requestAction(stage, -1);" in screen, "pular e avançar precisam usar o guardião de timeout"
+assert "requestAction(stage, selected);" in screen and "requestAction(stage, i);" in screen, "escolhas precisam usar o guardião de timeout"
+assert "private void requestAction(int requestedStage, int requestedChoice)" in screen, "envio deve centralizar a reinicialização do timeout"
+assert "sendAuthoritativeProgress(player, current);" in service, "servidor deve sincronizar estágio atual em ações obsoletas"
+assert "private static void sendAuthoritativeProgress" in service, "resposta de sincronização ausente"
+PY
