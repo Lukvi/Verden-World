@@ -7,7 +7,8 @@ import net.minecraft.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.entity.ai.goal.SwimAroundGoal;
 import net.minecraft.entity.mob.WaterCreatureEntity;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.sound.SoundEvents;
+import net.minecraft.particle.ParticleTypes;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.world.World;
 
 /**
@@ -18,6 +19,7 @@ import net.minecraft.world.World;
  * localidade ou cena que os livros não confirmem.
  */
 public final class VerdenLeviathanEntity extends WaterCreatureEntity {
+    private int waveSurgeCooldown;
     public VerdenLeviathanEntity(EntityType<? extends WaterCreatureEntity> type, World world) {
         super(type, world);
         experiencePoints = 35;
@@ -34,11 +36,27 @@ public final class VerdenLeviathanEntity extends WaterCreatureEntity {
     @Override
     public void tick() {
         super.tick();
-        if (!getWorld().isClient && isAlive() && getTarget() != null
-                && squaredDistanceTo(getTarget()) < 16.0
-                && age % 80 == 0) {
-            playSound(SoundEvents.ENTITY_ELDER_GUARDIAN_AMBIENT, 1.4F, 0.65F);
+        if (waveSurgeCooldown > 0) waveSurgeCooldown--;
+        if (getWorld().isClient || !isAlive() || !isTouchingWater()
+                || waveSurgeCooldown > 0 || !(getTarget() instanceof PlayerEntity player)
+                || squaredDistanceTo(player) > 64.0) return;
+
+        // Adaptação de gameplay da descrição literária de ondas fortes:
+        // uma descarga de água afasta quem se aproxima, sem criar dano arbitrário.
+        double dx = player.getX() - getX();
+        double dz = player.getZ() - getZ();
+        double length = Math.sqrt(dx * dx + dz * dz);
+        if (length < 0.001) {
+            dx = 1.0;
+            dz = 0.0;
+            length = 1.0;
         }
+        player.takeKnockback(1.15F, -dx / length, -dz / length);
+        if (getWorld() instanceof ServerWorld serverWorld) {
+            serverWorld.spawnParticles(ParticleTypes.SPLASH, getX(), getY() + 0.5, getZ(),
+                    42, 2.8, 0.45, 2.8, 0.12);
+        }
+        waveSurgeCooldown = 160;
     }
 
     @Override
