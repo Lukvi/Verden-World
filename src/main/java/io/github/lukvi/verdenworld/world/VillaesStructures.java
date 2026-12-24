@@ -74,6 +74,10 @@ public final class VillaesStructures {
                 put(out,x+post,base+1,z+5,"minecraft:spruce_fence",minX,minZ,maxX,maxZ);
                 put(out,x+post,base+2,z+5,"minecraft:spruce_fence",minX,minZ,maxX,maxZ);
             }
+            // Remove árvores e vegetação que possam ter sido geradas dentro da cabana.
+            for(int ix=-4;ix<=4;ix++) for(int iz=-3;iz<=3;iz++)
+                for(int y=base+1;y<=base+4;y++)
+                    put(out,x+ix,y,z+iz,"minecraft:air",minX,minZ,maxX,maxZ);
             furnishCabin(x, z, base, gx, gz, minX, minZ, maxX, maxZ, out);
             for(int dx:new int[]{-4,4})put(out,x+dx,base+1,z+6,"minecraft:barrel",minX,minZ,maxX,maxZ);
         }
