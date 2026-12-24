@@ -393,7 +393,7 @@ public final class VerdenPanelScreen extends Screen {
     }
 
     private void renderWorld(DrawContext context, int mouseX, int mouseY) {
-        heading(context, "Mundo", "Informações da sua jornada pelo continente.");
+        heading(context, "Mundo", "Bancas: comprar/vender · Depósito: baú/barril «Consignação».");
         context.drawTextWithShadow(textRenderer, Text.literal("Região mais próxima"), left + 22, top + 108, 0xFFBFB39C);
         context.drawTextWithShadow(textRenderer, Text.literal(nearestName + "  ·  " + nearestRegion),
                 left + 22, top + 121, 0xFFF0E5CE);
