@@ -111,7 +111,7 @@ public final class GrimoireScreen extends Screen {
             String selectedId = abilityId(characterClass.name(), subclass.name(), selected.name());
             // O servidor é a fonte de verdade para custo, pré-requisitos e disponibilidade.
             // Não duplicar preços nem inferir implementação pelo nome da habilidade na interface.
-            drawButton(context, left + 16, top + 238, 142, 20, tr("screen.verden_world.grimoire.learn"));
+            drawButton(context, left + 16, top + 238, 142, 20, tr("screen.verden_world.grimoire.equip"));
 
             for (int slot = 0; slot < 4; slot++)
                 drawButton(context, left + 164 + slot * 51, top + 238, 47, 20, Text.translatable("screen.verden_world.grimoire.slot", slot + 1).getString());
@@ -293,7 +293,7 @@ public final class GrimoireScreen extends Screen {
             return true;
         }
         if (keyCode == GLFW.GLFW_KEY_ENTER || keyCode == GLFW.GLFW_KEY_KP_ENTER) {
-            submitSelectedAbility("learn", -1);
+            submitSelectedAbility("equip", 0);
             return true;
         }
         if (keyCode >= GLFW.GLFW_KEY_1 && keyCode <= GLFW.GLFW_KEY_4) {
@@ -350,7 +350,7 @@ public final class GrimoireScreen extends Screen {
             RpgCanon.Ability ability = subclasses.get(subclassIndex).abilities().get(abilityIndex);
             String key = abilityId(classes.get(classIndex).name(), subclasses.get(subclassIndex).name(), ability.name());
             if (x >= 16 && x <= 158) {
-                ClientPlayNetworking.send(new VerdenAbilityPayload("learn", key, -1));
+                ClientPlayNetworking.send(new VerdenAbilityPayload("equip", key, 0));
                 return true;
             }
             if (x >= 164 && x < 368) {
