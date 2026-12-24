@@ -470,6 +470,18 @@ PY
 
 # Cura só é aplicada a aliado ferido e não consome Aura se o alvo for inválido.
 java -cp "$OUT" io.github.lukvi.verdenworld.core.AbilityEffectPolicyChecks
+# A interface do Grimório não deve duplicar custos ou regras do servidor.
+echo "[checks] grimório: regras de aprendizado autoritativas no servidor"
+python3 - <<'PY'
+from pathlib import Path
+screen = Path("src/main/java/io/github/lukvi/verdenworld/client/GrimoireScreen.java").read_text(encoding="utf-8")
+service = Path("src/main/java/io/github/lukvi/verdenworld/event/AbilityService.java").read_text(encoding="utf-8")
+assert 'drawButton(context, left + 16, top + 238, 142, 20, "APRENDER")' in screen
+assert "esmeraldas" not in screen, "a interface não pode exibir moeda diferente da cobrada pelo servidor"
+assert "learnPrice" not in screen, "preços duplicados na tela podem divergir das regras do servidor"
+assert 'case "learn" -> learn(player, state, payload.abilityId())' in service
+assert 'countMonters(player) < price' in service, "o servidor deve continuar validando o saldo real"
+PY
 
 # A progressão de amizade precisa anunciar marcos tanto em conversa quanto em ajuda.
 echo "[checks] convivência: anúncio de marcos em todos os caminhos"
