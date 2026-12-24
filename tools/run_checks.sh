@@ -196,6 +196,7 @@ PY
 echo "[checks] bloco Python 5"
 python3 - <<'PY'
 import json
+import re
 from pathlib import Path
 
 resources = Path("src/main/resources")
@@ -326,6 +327,12 @@ city_prepare = city_scene[city_scene.index("static void prepare"):city_scene.ind
 hall_prepare = hall_scene[hall_scene.index("static void prepare"):hall_scene.index("static void finish")]
 assert city_prepare.index("isRegionEmpty(world, base)") < city_prepare.index("buildStreet(world, base, stage, newlyClaimed, playerId)")
 assert "spawnIntroductionCrowd(w, b, owner)" in city_scene, "multidão 3D da abertura não é criada"
+street_build = city_scene[city_scene.index("private static void buildStreet"):city_scene.index("private static void clearDynamicElements")]
+assert "if (stage <= 1)" in street_build and "spawnIntroductionCrowd(w, b, owner)" in street_build, "multidão deve permanecer nos dois quadros da rua"
+offset_start = city_scene.index("INTRO_CROWD_OFFSETS")
+offset_end = city_scene.index("};", offset_start)
+crowd_slots = re.findall(r"\{\s*-?\d+\s*,\s*-?\d+\s*\}", city_scene[offset_start:offset_end])
+assert len(crowd_slots) == 14, f"esperados 14 slots de figurantes, encontrados {len(crowd_slots)}"
 assert "clearIntroductionCrowd(player.getServerWorld(), base(player), playerId)" in city_scene, "multidão não é removida ao sair da rua"
 assert "INTRO_CROWD_OFFSETS" in city_scene and "isChunkLoaded(worldX >> 4, worldZ >> 4)" in city_scene, "multidão deve usar posições limitadas sem forçar chunks"
 assert "assignIntroductionCrowd(owner, feet, slot" in city_scene, "figurantes precisam de dono e slot estável"
