@@ -100,7 +100,11 @@ final class IntroductionCitySceneBuilder {
         return true;
     }
     private static void put(ServerWorld w, BlockPos b, int x, int y, int z, Block s) {
-        w.setBlockState(b.add(x,y,z), s.getDefaultState(), Block.NOTIFY_ALL);
+        BlockPos pos = b.add(x,y,z);
+        if (w.getBlockEntity(pos) != null) return;
+        Block current = w.getBlockState(pos).getBlock();
+        if (current != Blocks.AIR && !isSceneBlock(current)) return;
+        w.setBlockState(pos, s.getDefaultState(), Block.NOTIFY_ALL);
     }
     private static void fill(ServerWorld w, BlockPos b, int x1, int x2, int y, int z1, int z2, Block s) {
         for (int x=x1;x<=x2;x++) for (int z=z1;z<=z2;z++) put(w,b,x,y,z,s);
