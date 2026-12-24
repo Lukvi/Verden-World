@@ -2,7 +2,11 @@ package io.github.lukvi.verdenworld.client;
 
 import io.github.lukvi.verdenworld.network.VerdenIntroductionActionPayload;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.sound.PositionedSoundInstance;
+import net.minecraft.sound.SoundEvent;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
 import org.lwjgl.glfw.GLFW;
@@ -24,11 +28,34 @@ public final class VerdenIntroductionScreen extends Screen {
     private int previousFov;
     private static boolean fastText;
     private static boolean reducedFlashes;
+    private static boolean soundEnabled = true;
 
     public VerdenIntroductionScreen(int stage, int choice) {
         super(Text.literal("Verden — Uma segunda vida"));
         this.stage = stage;
         this.choice = choice;
+        playStageSound(stage);
+    }
+
+    /** Efeitos curtos de transição; o controle usa o volume principal do Minecraft. */
+    private static void playStageSound(int stage) {
+        if (!soundEnabled) return;
+        SoundEvent sound = switch (stage) {
+            case 0 -> SoundEvents.BLOCK_NOTE_BLOCK_HARP;
+            case 1 -> SoundEvents.BLOCK_BEACON_DEACTIVATE;
+            case 2 -> SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME;
+            case 6 -> SoundEvents.BLOCK_BEACON_ACTIVATE;
+            default -> null;
+        };
+        if (sound == null) return;
+        float pitch = switch (stage) {
+            case 0 -> 0.82F;
+            case 1 -> 0.72F;
+            case 2 -> 1.08F;
+            default -> 1.22F;
+        };
+        MinecraftClient.getInstance().getSoundManager().play(
+                PositionedSoundInstance.master(sound, pitch, 0.28F));
     }
 
     @Override protected void init() {
@@ -144,11 +171,12 @@ public final class VerdenIntroductionScreen extends Screen {
         }
         if (stage < 99) drawButton(g, 30, 18, 92, 20, "Pular cena", mouseX, mouseY);
         // Opções de acessibilidade permanecem disponíveis durante toda a introdução.
+        drawButton(g, width - 278, 12, 78, 18, soundEnabled ? "Som ligado" : "Som mudo", mouseX, mouseY);
         drawButton(g, width - 194, 12, 82, 18, fastText ? "Texto rápido" : "Texto normal", mouseX, mouseY);
         drawButton(g, width - 106, 12, 94, 18, reducedFlashes ? "Flash reduzido" : "Flash normal", mouseX, mouseY);
         String keyboardHint = stage == 2 || stage == 4
-                ? "1–4: escolher  ·  F: texto  ·  R: flashes  ·  S: pular"
-                : "Enter/Espaço: avançar  ·  F: texto  ·  R: flashes  ·  S: pular";
+                ? "1–4: escolher  ·  F: texto  ·  R: flashes  ·  M: som  ·  S: pular"
+                : "Enter/Espaço: avançar  ·  F: texto  ·  R: flashes  ·  M: som  ·  S: pular";
         g.drawCenteredTextWithShadow(textRenderer, Text.literal(keyboardHint),
                 width / 2, height - 20, 0xFFD5CCB8);
         if (waitingTimedOut) {
@@ -221,6 +249,11 @@ public final class VerdenIntroductionScreen extends Screen {
 
     @Override public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (button != 0 || waiting) return true;
+        if (mouseY >= 12 && mouseY <= 30 && mouseX >= width - 278 && mouseX <= width - 200) {
+            soundEnabled = !soundEnabled;
+            if (soundEnabled) playStageSound(stage);
+            return true;
+        }
         if (mouseY >= 12 && mouseY <= 30 && mouseX >= width - 194 && mouseX <= width - 112) {
             fastText = !fastText;
             return true;
@@ -262,6 +295,11 @@ public final class VerdenIntroductionScreen extends Screen {
         }
         if (keyCode == GLFW.GLFW_KEY_R) {
             reducedFlashes = !reducedFlashes;
+            return true;
+        }
+        if (keyCode == GLFW.GLFW_KEY_M) {
+            soundEnabled = !soundEnabled;
+            if (soundEnabled) playStageSound(stage);
             return true;
         }
         if (keyCode == GLFW.GLFW_KEY_ESCAPE) return true;
