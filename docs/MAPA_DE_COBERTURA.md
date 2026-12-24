@@ -385,3 +385,7 @@ As rotinas noturnas e de descanso continuam procurando camas reais nas residênc
 ### Integração da cozinha com a consignação regional
 
 O ensopado de viagem preparado/obtido pelo jogador agora pode ser depositado em um contêiner identificado como consignação próximo a uma banca. A coleta transfere somente unidades efetivamente removidas para o estoque regional, respeitando cota, capacidade e persistência já existentes. O produto já possui cotação e negociação no mercado; esta alteração conecta também a entrega física. Trata-se de uma adaptação de gameplay, não de uma afirmação sobre costumes ou preços canônicos.
+
+### Orientação de consignação no painel
+
+A aba Mundo do painel `/verden` agora informa como preparar um depósito para o mercado regional: usar um baú ou barril com o nome personalizado «Consignação». A orientação fica junto das cotações e ações de compra/venda, reduzindo a dependência de documentação externa para descobrir a mecânica. O serviço continua validando a proximidade da banca, os produtos aceitos, a cota e o estoque persistente no servidor.
