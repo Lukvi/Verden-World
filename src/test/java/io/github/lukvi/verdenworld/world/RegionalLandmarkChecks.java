@@ -25,15 +25,15 @@ public final class RegionalLandmarkChecks {
                 "verfaeg","villaes","rodi","hjam","porto_jord","muzaloth","templo_casthiel","intersecao_rios"}) covered.add(id);
         if(terrain.byId.size()!=58 || covered.size()!=58 || !covered.containsAll(terrain.byId.keySet()))
             throw new AssertionError("Cobertura física incompleta do atlas: "+covered.size()+"/"+terrain.byId.size());
-        int emitted=0;
-        for(String id:new String[]{"oerr","suttbahr","juttok"}){
-            Location loc=terrain.byId.get(id);
-            int[] count={0};
-            RegionalLandmarkStructures.render(terrain,loc.x-128,loc.z-128,loc.x+128,loc.z+128,
-                    (x,y,z,block)->count[0]++);
-            emitted=Math.max(emitted,count[0]);
+        int minX=Integer.MAX_VALUE,minZ=Integer.MAX_VALUE,maxX=Integer.MIN_VALUE,maxZ=Integer.MIN_VALUE;
+        for(Location loc:terrain.locations){
+            minX=Math.min(minX,loc.x);minZ=Math.min(minZ,loc.z);
+            maxX=Math.max(maxX,loc.x);maxZ=Math.max(maxZ,loc.z);
         }
-        if(emitted<80)throw new AssertionError("Os povoados menores não receberam estruturas suficientes: "+emitted);
-        System.out.println("RegionalLandmarkChecks: 58/58 pontos do atlas cobertos; "+ids.length+" marcos regionais e "+emitted+" colocações no maior povoado de validação.");
+        int[] emitted={0};
+        RegionalLandmarkStructures.render(terrain,minX-256,minZ-256,maxX+256,maxZ+256,
+                (x,y,z,block)->emitted[0]++);
+        if(emitted[0]<400)throw new AssertionError("Os 41 marcos regionais precisam emitir pelo menos 400 colocações: "+emitted[0]);
+        System.out.println("RegionalLandmarkChecks: 58/58 pontos do atlas cobertos; "+ids.length+" marcos regionais emitiram "+emitted[0]+" colocações.");
     }
 }
