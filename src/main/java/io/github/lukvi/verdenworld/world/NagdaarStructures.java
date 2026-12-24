@@ -73,7 +73,7 @@ public final class NagdaarStructures {
             for(int dz=-d/2+2;dz<=d/2-2;dz++) {
                 int patch=mix(h+dx*13,dz*17-h);
                 if(Math.floorMod(patch,19)==0) {
-                    int roofY=base+6+(w/2-Math.abs(dx))/2;
+                    int roofY=base+6+(w/2+2-Math.abs(dx))/2;
                     String stain=Math.floorMod(patch>>>5,3)==0
                             ?"minecraft:moss_carpet":"minecraft:gray_carpet";
                     put(out,cx+dx,roofY,cz+dz,stain,minX,minZ,maxX,maxZ);
@@ -163,7 +163,7 @@ public final class NagdaarStructures {
             }
         }
         // Cumeeira contínua: o telhado permanece fechado entre chunks.
-        for(int z=z0;z<=z1;z++) put(out,cx,roofY+half/2,z,"minecraft:deepslate_tiles",minX,minZ,maxX,maxZ);
+        for(int z=z0;z<=z1;z++) put(out,cx,roofY+(half+1)/2,z,"minecraft:deepslate_tiles",minX,minZ,maxX,maxZ);
     }
 
     private static void streets(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
