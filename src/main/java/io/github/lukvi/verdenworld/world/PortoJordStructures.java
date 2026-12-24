@@ -54,6 +54,8 @@ public final class PortoJordStructures {
                 put(out, cx + dx, base + y, cz - hz, "minecraft:stone_bricks", minX, minZ, maxX, maxZ);
             put(out, cx + dx, base + 6, cz - hz, "minecraft:lantern", minX, minZ, maxX, maxZ);
         }
+    
+        SettlementInteriorStructures.furnishWorkplace(t,cx,cz,18,14,3,minX,minZ,maxX,maxZ,out);
     }
 
     private static void stores(VerdenTerrain t, int cx, int cz, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
@@ -72,6 +74,8 @@ public final class PortoJordStructures {
             }
         for (int dx : new int[]{-8, 0, 8}) for (int dz : new int[]{-5, 4})
             put(out, cx + dx, base + 1, cz + dz, "minecraft:barrel", minX, minZ, maxX, maxZ);
+    
+        SettlementInteriorStructures.furnishWorkplace(t,cx,cz,18,14,0,minX,minZ,maxX,maxZ,out);
     }
 
     private static void dock(VerdenTerrain t, int cx, int cz, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
