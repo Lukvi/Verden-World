@@ -18,8 +18,10 @@ public final class WorkshopProductionPolicyChecks {
         var carpenter = WorkshopProductionPolicy.recipe("ivo", "minecraft:crafting_table");
         require(carpenter != null && carpenter.outputCount() == 4
                 && "minecraft:oak_planks".equals(carpenter.outputItemId()), "carpenter lumber recipe");
-        var crateMaker = WorkshopProductionPolicy.recipe("ivo", "minecraft:crafting_table");
-        require(crateMaker != null && crateMaker.inputCount() == 8
+        var carpenterStages = WorkshopProductionPolicy.recipes("ivo", "minecraft:crafting_table");
+        require(carpenterStages.size() == 2, "carpenter has two sequential workshop stages");
+        var crateMaker = carpenterStages.get(1);
+        require(crateMaker.inputCount() == 8
                 && "minecraft:oak_planks".equals(crateMaker.inputItemId())
                 && "verden_world:wooden_crate".equals(crateMaker.outputItemId())
                 && crateMaker.outputCount() == 1, "carpenter crate supply-chain recipe");
