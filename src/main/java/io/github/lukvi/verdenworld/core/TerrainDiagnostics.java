@@ -85,7 +85,12 @@ public final class TerrainDiagnostics {
         out.append("> Análise dos dados do gerador de terreno e das coordenadas do atlas. Não mede fachadas, interiores, estética 3D nem colisões de construções.\n\n");
         out.append("- Escala: ").append(String.format(Locale.ROOT, "%.0f", terrain.bpp)).append(" blocos por pixel.\n");
         out.append("- Assentamentos avaliados: ").append(findings.size()).append(".\n");
-        out.append("- Ligações regionais previstas: ").append(io.github.lukvi.verdenworld.world.RegionalRoadStructures.connectionCount(terrain)).append(".\n\n");
+        int primaryRoutes = io.github.lukvi.verdenworld.world.RoadNetworkStructures.routeCount();
+        int regionalLinks = io.github.lukvi.verdenworld.world.RegionalRoadStructures.connectionCount(terrain);
+        out.append("- Rotas principais definidas: ").append(primaryRoutes).append(".\n");
+        out.append("- Ligações regionais adicionais previstas: ").append(regionalLinks).append(".\n");
+        out.append("- Total de traçados planejados: ").append(primaryRoutes + regionalLinks).append(".\n");
+        out.append("> Contagem de projeto, não garantia de continuidade navegável: rotas principais dependem de endpoints válidos e ligações regionais são filtradas por terra firme.\n\n");
         out.append("## Pontos que merecem revisão\n\n");
         boolean any = false;
         for (Finding f : findings) if (!f.issues.isEmpty()) {

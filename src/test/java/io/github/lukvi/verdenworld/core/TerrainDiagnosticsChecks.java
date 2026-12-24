@@ -21,6 +21,8 @@ public final class TerrainDiagnosticsChecks {
         String text = Files.readString(report);
         if (!text.contains("Declividade") || !text.toLowerCase(java.util.Locale.ROOT).contains("platô") || !text.contains("Veroogh"))
             throw new AssertionError("relatório não contém métricas essenciais");
+        if (!text.contains("Rotas principais definidas: 15") || !text.contains("Ligações regionais adicionais previstas:") || !text.contains("Total de traçados planejados:") || !text.contains("não garantia de continuidade navegável"))
+            throw new AssertionError("relatório não distingue rotas planejadas de conectividade real");
 
         // Montainezz é uma cidade de montanha, mas seus quarteirões precisam de
         // uma plataforma habitável; a encosta deve ficar fora do núcleo construído.
