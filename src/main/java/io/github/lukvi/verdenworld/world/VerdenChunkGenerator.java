@@ -275,6 +275,13 @@ public class VerdenChunkGenerator extends ChunkGenerator {
         pos.set(x,y,z);
         BlockState existing=chunk.getBlockState(pos);
         if(existing.isAir()||(allowWater&&"minecraft:water".equals(id))){chunk.setBlockState(pos,state(id),false);return;}
+        String existingId = Registries.BLOCK.getId(existing.getBlock()).toString();
+        // A arquitetura tem prioridade sobre o leito viário: quando uma parede,
+        // fundação ou piso ocupa uma célula pavimentada, substitui a pavimentação.
+        if (isRoadSurface(existingId)) {
+            chunk.setBlockState(pos,state(id),false);
+            return;
+        }
         if(isRoadSurface(id)&&y==terrain.surfaceY(x,z)&&existing.getFluidState().isEmpty())
             chunk.setBlockState(pos,state(id),false);
     }
@@ -282,7 +289,7 @@ public class VerdenChunkGenerator extends ChunkGenerator {
         return switch(id) {
             case "minecraft:dirt_path","minecraft:coarse_dirt","minecraft:gravel","minecraft:oak_planks","minecraft:cobblestone",
                  "minecraft:mossy_cobblestone","minecraft:mossy_stone_bricks","minecraft:stone_bricks",
-                 "minecraft:polished_andesite","minecraft:polished_diorite","minecraft:smooth_quartz",
+                 "minecraft:polished_andesite","minecraft:polished_diorite","minecraft:smooth_quartz","minecraft:quartz_bricks",
                  "minecraft:sandstone","minecraft:cut_sandstone","minecraft:polished_blackstone",
                  "minecraft:deepslate_bricks","minecraft:sand" -> true;
             default -> false;
