@@ -251,6 +251,8 @@ assert "isExistingHallScene(world, base)" in hall_scene and "state.returnPoint(p
 assert "world.getBlockState(pos).isAir()" in city_scene and "world.getBlockEntity(pos) != null" in city_scene
 assert "world.getBlockState(pos).isAir()" in hall_scene and "world.getBlockEntity(pos) != null" in hall_scene
 assert "if (newlyClaimed) clear(w,b);" in city_scene and "clearDynamicElements(w,b)" in city_scene
+assert "if (w.getBlockEntity(pos) != null) return;" in city_scene and "!isSceneBlock(current)" in city_scene
+assert "if (world.getBlockEntity(pos) != null) return;" in hall_scene and "current != Blocks.SEA_LANTERN) return;" in hall_scene
 assert "w.getBlockEntity(pos) != null" in city_scene and "isSceneBlock(current.getBlock())" in city_scene
 assert "world.getBlockEntity(pos) != null) continue;" in hall_scene
 assert "current.isOf(Blocks.SMOOTH_QUARTZ)" in hall_scene
