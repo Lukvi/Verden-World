@@ -62,6 +62,16 @@ mapped_ids = set(re.findall(r'case "(minecraft:[a-z0-9_]+)" -> Items\.', service
 assert recipe_ids, "nenhuma receita de oficina foi reconhecida pelo verificador"
 missing = sorted({item for pair in recipe_ids for item in pair} - mapped_ids)
 assert not missing, f"itens de receitas sem mapeamento no serviço físico: {missing}"
+market = Path("src/main/java/io/github/lukvi/verdenworld/core/RegionalMarket.java").read_text(encoding="utf-8")
+trade = Path("src/main/java/io/github/lukvi/verdenworld/event/RegionalMarketTradeService.java").read_text(encoding="utf-8")
+consignment = Path("src/main/java/io/github/lukvi/verdenworld/event/MarketConsignmentService.java").read_text(encoding="utf-8")
+outputs = {output for _, output in recipe_ids}
+market_ids = set(re.findall(r'new Good\("(minecraft:[a-z0-9_]+)"', market))
+trade_ids = set(re.findall(r'new Good\("(minecraft:[a-z0-9_]+)"', trade))
+consigned_ids = set(re.findall(r'new Product\("(minecraft:[a-z0-9_]+)"', consignment))
+assert outputs <= market_ids, f"saídas de oficina sem cotação regional: {sorted(outputs - market_ids)}"
+assert outputs <= trade_ids, f"saídas de oficina sem negociação: {sorted(outputs - trade_ids)}"
+assert outputs <= consigned_ids, f"saídas de oficina sem consignação: {sorted(outputs - consigned_ids)}"
 PY
 java -cp "$OUT" io.github.lukvi.verdenworld.core.WorkshopStoragePolicyChecks
 java -cp "$OUT" io.github.lukvi.verdenworld.core.WorkshopCooldownPolicyChecks
