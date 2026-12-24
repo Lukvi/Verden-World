@@ -9,6 +9,12 @@ public final class RoadNetworkChecks {
     private RoadNetworkChecks() { }
 
     public static void main(String[] args) throws Exception {
+        VerdenTerrain terrainForStats = VerdenTerrain.loadFromDir(Path.of("src/main/resources/verden_world/maps"));
+        RoadNetworkStructures.RouteStats routeStats = RoadNetworkStructures.routeStats(terrainForStats);
+        if (routeStats.defined() != 15 || routeStats.sampledPoints() <= 0 || routeStats.maxWaterRun() < 0
+                || routeStats.waterSamples() > routeStats.sampledPoints() || routeStats.crossingRiver() > routeStats.defined())
+            throw new AssertionError("As métricas de travessia precisam ser completas e coerentes.");
+
         if (RoadNetworkStructures.routeCount() != 15)
             throw new AssertionError("A rede principal/regional deve manter as 15 ligações cartografadas.");
         if (!RoadNetworkStructures.isCuratedConnection("flerin", "intersecao_rios")

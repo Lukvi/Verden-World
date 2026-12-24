@@ -39,11 +39,14 @@ public final class RoadNetworkStructures {
     }
 
     public static int routeCount() { return ROUTES.length; }
-    /** Mede endpoints e travessias aquáticas das rotas curvas, sem alterar o traçado. */
-    public record RouteStats(int defined, int missingEndpoints, int crossingSea, int crossingLake) { }
+    /** Mede endpoints, água e continuidade amostral das rotas curvas, sem alterar o traçado. */
+    public record RouteStats(int defined, int missingEndpoints, int crossingSea, int crossingLake,
+                             int crossingRiver, long sampledPoints, long waterSamples, int maxWaterRun) { }
 
     public static RouteStats routeStats(VerdenTerrain terrain) {
-        int missing = 0, seaRoutes = 0, lakeRoutes = 0;
+        int missing = 0, seaRoutes = 0, lakeRoutes = 0, riverRoutes = 0;
+        long sampledPoints = 0, waterSamples = 0;
+        int maxWaterRun = 0;
         for (Route route : ROUTES) {
             Point a = location(terrain, route.from), b = location(terrain, route.to);
             if (a == null || b == null) { missing++; continue; }
@@ -52,19 +55,30 @@ public final class RoadNetworkStructures {
             double bend = length * route.curve;
             Point control = new Point((a.x + b.x) * 0.5 - dz / length * bend,
                     (a.z + b.z) * 0.5 + dx / length * bend);
-            boolean sea = false, lake = false;
+            boolean sea = false, lake = false, river = false;
+            int waterRun = 0;
             int steps = Math.max(1, (int)Math.ceil(length));
             for (int i = 0; i <= steps; i++) {
                 double q = i / (double) steps;
                 Point point = bezier(a, control, b, q);
                 Column column = terrain.sample((int)Math.round(point.x), (int)Math.round(point.z));
+                sampledPoints++;
                 sea |= column.sea;
                 lake |= column.lake;
+                river |= column.river && column.hasWater();
+                boolean wet = column.sea || column.lake || (column.river && column.hasWater());
+                if (wet) {
+                    waterSamples++;
+                    waterRun++;
+                    maxWaterRun = Math.max(maxWaterRun, waterRun);
+                } else waterRun = 0;
             }
             if (sea) seaRoutes++;
             if (lake) lakeRoutes++;
+            if (river) riverRoutes++;
         }
-        return new RouteStats(ROUTES.length, missing, seaRoutes, lakeRoutes);
+        return new RouteStats(ROUTES.length, missing, seaRoutes, lakeRoutes, riverRoutes,
+                sampledPoints, waterSamples, maxWaterRun);
     }
 
     public static void render(VerdenTerrain t, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {

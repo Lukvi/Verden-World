@@ -95,6 +95,10 @@ public final class TerrainDiagnostics {
         out.append("- Rotas principais com endpoints ausentes: ").append(primaryStats.missingEndpoints()).append(".\n");
         out.append("- Rotas principais que cruzam mar: ").append(primaryStats.crossingSea()).append(".\n");
         out.append("- Rotas principais que cruzam lagos: ").append(primaryStats.crossingLake()).append(".\n");
+        out.append("- Rotas principais que cruzam rios: ").append(primaryStats.crossingRiver()).append(".\n");
+        out.append("- Amostras avaliadas nos traçados principais: ").append(primaryStats.sampledPoints()).append(".\n");
+        out.append("- Amostras sobre água nos traçados principais: ").append(primaryStats.waterSamples()).append(".\n");
+        out.append("- Maior sequência contínua de amostras aquáticas: ").append(primaryStats.maxWaterRun()).append(".\n");
         out.append("> Contagem de projeto, não garantia de continuidade navegável: rotas principais dependem de endpoints válidos e ligações regionais são filtradas por terra firme.\n\n");
         out.append("## Pontos que merecem revisão\n\n");
         boolean any = false;
