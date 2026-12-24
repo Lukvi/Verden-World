@@ -21,6 +21,21 @@ public final class TerrainDiagnosticsChecks {
         String text = Files.readString(report);
         if (!text.contains("Declividade") || !text.toLowerCase(java.util.Locale.ROOT).contains("platô") || !text.contains("Veroogh"))
             throw new AssertionError("relatório não contém métricas essenciais");
-        System.out.println("TerrainDiagnosticsChecks: relatório, CSV e mapa regional gerados.");
+
+        // Montainezz é uma cidade de montanha, mas seus quarteirões precisam de
+        // uma plataforma habitável; a encosta deve ficar fora do núcleo construído.
+        boolean foundMontainezz = false;
+        for (String line : Files.readAllLines(csv)) {
+            if (!line.startsWith("\\"montainezz\\",")) continue;
+            String[] fields = line.split(",", -1);
+            double meanSlope = Double.parseDouble(fields[10]);
+            int altitudeRange = Integer.parseInt(fields[9]) - Integer.parseInt(fields[8]);
+            if (meanSlope > 0.12 || altitudeRange > 30)
+                throw new AssertionError("núcleo de Montainezz ainda está íngreme demais: slope=" + meanSlope
+                        + ", amplitude=" + altitudeRange + " blocos");
+            foundMontainezz = true;
+        }
+        if (!foundMontainezz) throw new AssertionError("Montainezz ausente do CSV de diagnóstico");
+        System.out.println("TerrainDiagnosticsChecks: relatório, CSV, mapa regional e núcleo habitável de Montainezz OK.");
     }
 }
