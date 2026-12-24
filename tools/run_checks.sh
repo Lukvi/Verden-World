@@ -132,7 +132,10 @@ resident = Path("src/main/java/io/github/lukvi/verdenworld/entity/VerdenResident
 assert "shouldHandleOrder(String profileId, boolean explicitOrder)" in policy
 assert "isTavernHost(profileId) && explicitOrder" in policy
 assert "player.isSneaking()" in service, "pedido precisa de gesto explícito"
-assert "O ensopado de viagem custa " in service
+assert 'Text.translatable("message.verden_world.tavern.meal_unaffordable"' in service
+pt = Path("src/main/resources/assets/verden_world/lang/pt_br.json").read_text(encoding="utf-8")
+assert '"message.verden_world.tavern.meal_unaffordable": "Lina: O ensopado de viagem custa %s Mønters.' in pt
+assert "TavernServicePolicy.TRAVEL_STEW_PRICE" in service
 assert "Lina: agache e interaja para pedir ensopado (4 Mønters)." in panel
 assert "TavernService.tryServeTravelStew(serverPlayer, this)" in resident
 assert "ResidentConversationService.begin(serverPlayer, this)" in resident, "conversa normal deve continuar disponível"
