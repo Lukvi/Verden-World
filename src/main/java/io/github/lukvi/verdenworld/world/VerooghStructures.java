@@ -422,6 +422,7 @@ public final class VerooghStructures {
             default -> put(out, cx + 2, base + 1, cz + 2, "minecraft:lectern", minX, minZ, maxX, maxZ);
         }
     
+        SettlementInteriorStructures.clearHomeInterior(t,cx,cz,w,d,height,minX,minZ,maxX,maxZ,out);
         SettlementInteriorStructures.furnishHome(t,cx,cz,w,d,hash,minX,minZ,maxX,maxZ,out);
     }
 
