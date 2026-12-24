@@ -43,3 +43,16 @@ Nenhuma arquitetura, costume ou distribuição urbana sem fonte foi promovida a 
 - Moradias e edifícios de serviço recebem mobiliário interno determinístico: camas completas, armazenamento, mesas, bancos, estações de trabalho, estantes e iluminação.
 - A Interseção dos Rios, Muzaloth e o entorno do Templo Casthiel recebem estruturas dedicadas.
 - Pré-visualizações superiores da implantação são produzidas no CI como artefato separado; ainda não substituem teste dentro do Minecraft.
+
+## Correções da rodada de teste — 24/12/2026
+
+- Os dados-fonte e o arquivo de localidades embarcado foram alinhados. Os platôs agora usam raios menores: capitais 140/320, Montainezz 120/300, vilas 60/180, portos 80/200 e cidades/fortalezas especiais com valores próprios. O primeiro valor é o núcleo nivelado; o segundo é a transição para o relevo natural.
+- Nagdaar: ruas reposicionadas nos intervalos entre lotes, com vielas mais largas; variação de implantação aumentada; casas populares e mansões recebem telhados inclinados e chaminés; a torre de menagem ganhou cobertura e mobiliário.
+- Montainezz: três bairros residenciais compactos foram adicionados, com ruas internas e ligações às vias principais; as casas recebem telhados e interiores; bosques de cerejeiras usam troncos/folhas vanilla e pétalas em solo compatível. A neve do núcleo urbano foi quebrada por manchas de pedra, cascalho e terra compactada, mantendo o entorno frio.
+- Jord: ruas foram deslocadas para os intervalos entre os lotes; o Castelo do Crepúsculo recebeu um paço interno com salão, biblioteca, aposentos, cozinha, arsenal e telhado.
+- Veroogh: o palácio recebeu divisórias, cômodos funcionais, mobiliário, entrada e cobertura, preservando as torres como marcos acima do telhado.
+- Flerin e Villaes: interiores residenciais passaram a incorporar também peças de Handcrafted e Another Furniture.
+- Castelos, pátios e pisos podem substituir flores, neve e vegetação rasteira, sem sobrepor blocos sólidos nem água.
+- O sistema de residentes agora procura o piso térreo a partir da superfície geográfica, inclusive em casas; rotinas e bancos públicos usam a mesma referência, evitando o topo de telhados e muralhas. O limite foi ampliado para 16 moradores em vilas, 24 em Montainezz e 32 em capitais, com pequenos lotes de surgimento por ciclo.
+
+Estas alterações ainda exigem validação visual em mundo novo. A aprovação das verificações automáticas não substitui conferir a geração real, o desempenho e a navegação dos NPCs no Minecraft.
