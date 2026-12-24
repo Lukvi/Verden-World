@@ -368,6 +368,8 @@ public final class VerdenResidentEntity extends VillagerEntity {
     @Override
     public ActionResult interactMob(PlayerEntity player, Hand hand) {
         if (!getWorld().isClient && player instanceof ServerPlayerEntity serverPlayer) {
+            if (io.github.lukvi.verdenworld.event.TavernService.tryServeTravelStew(serverPlayer, this))
+                return ActionResult.SUCCESS;
             if (ResidentAidService.tryHelp(serverPlayer, this, hand)) return ActionResult.SUCCESS;
             ResidentConversationService.begin(serverPlayer, this);
         }
