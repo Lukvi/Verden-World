@@ -2492,6 +2492,7 @@ panel = Path("src/main/java/io/github/lukvi/verdenworld/client/VerdenPanelScreen
 assert "private int relationshipPage;" in panel
 assert "case PERSON -> renderPerson(context, mouseX, mouseY);" in panel
 assert "int pageCount = Math.max(1, (relationships.length + 1) / 2);" in panel
+assert "relationshipPage = Math.max(0, Math.min(relationshipPage, pageCount - 1));" in panel
 assert "int firstRelationship = relationshipPage * 2;" in panel
 assert "relationships[firstRelationship + i]" in panel
 assert "relationshipPage++;" in panel and "relationshipPage--;" in panel
