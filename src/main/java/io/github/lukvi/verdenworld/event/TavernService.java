@@ -25,16 +25,15 @@ public final class TavernService {
         if (!TavernServicePolicy.shouldHandleOrder(resident.getProfileId(), player.isSneaking())) return false;
         int available = countMonters(player);
         if (!TavernServicePolicy.canAffordMeal(available, player.getAbilities().creativeMode)) {
-            player.sendMessage(Text.literal("Lina: O ensopado de viagem custa "
-                    + TavernServicePolicy.TRAVEL_STEW_PRICE + " Mønters. Volte quando tiver o valor certinho.")
-                    .formatted(Formatting.GOLD), false);
+            player.sendMessage(Text.translatable("message.verden_world.tavern.meal_unaffordable",
+                    TavernServicePolicy.TRAVEL_STEW_PRICE).formatted(Formatting.GOLD), false);
             return true;
         }
 
         if (!player.getAbilities().creativeMode
                 && !removeMonters(player, TavernServicePolicy.TRAVEL_STEW_PRICE)) {
             // Revalida antes de entregar: uma falha de remoção nunca concede refeição gratuita.
-            player.sendMessage(Text.literal("Não foi possível concluir o pagamento. Tente novamente.")
+            player.sendMessage(Text.translatable("message.verden_world.tavern.payment_failed")
                     .formatted(Formatting.RED), false);
             return true;
         }
@@ -44,7 +43,7 @@ public final class TavernService {
         resident.swingHand(Hand.MAIN_HAND);
         resident.getWorld().playSound(null, resident.getBlockPos(), SoundEvents.ENTITY_VILLAGER_YES,
                 SoundCategory.NEUTRAL, 0.45F, 1.1F);
-        player.sendMessage(Text.literal("Lina: Aqui está seu ensopado. Que ele ajude a tornar sua viagem mais tranquila.")
+        player.sendMessage(Text.translatable("message.verden_world.tavern.meal_served")
                 .formatted(Formatting.GREEN), false);
         return true;
     }
