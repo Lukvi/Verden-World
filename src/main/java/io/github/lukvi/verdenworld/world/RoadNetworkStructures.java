@@ -51,7 +51,8 @@ public final class RoadNetworkStructures {
     public static int routeCount() { return ROUTES.length; }
     /** Mede endpoints, água e continuidade amostral das rotas curvas, sem alterar o traçado. */
     public record RouteWaterStats(String name, boolean sea, boolean lake, boolean river,
-                                  long sampledPoints, long waterSamples, int maxWaterRun) { }
+                                  long sampledPoints, long waterSamples, int maxWaterRun,
+                                  double meanAbsoluteGrade, double maxAbsoluteGrade, int steepSamples) { }
     public record RouteStats(int defined, int missingEndpoints, int crossingSea, int crossingLake,
                              int crossingRiver, long sampledPoints, long waterSamples, int maxWaterRun,
                              List<RouteWaterStats> routes) { }
@@ -72,6 +73,8 @@ public final class RoadNetworkStructures {
             boolean sea = false, lake = false, river = false;
             int waterRun = 0, routeMaxWaterRun = 0;
             long routeSamples = 0, routeWaterSamples = 0;
+            double gradeSum = 0.0, maxGrade = 0.0;
+            int gradeSamples = 0, steepSamples = 0, previousSurface = Integer.MIN_VALUE;
             int steps = Math.max(1, (int)Math.ceil(length));
             for (int i = 0; i <= steps; i++) {
                 double q = i / (double) steps;
@@ -82,6 +85,14 @@ public final class RoadNetworkStructures {
                 sea |= column.sea;
                 lake |= column.lake;
                 river |= column.river && column.hasWater();
+                if (previousSurface != Integer.MIN_VALUE) {
+                    double grade = Math.abs(column.surface - previousSurface);
+                    gradeSum += grade;
+                    maxGrade = Math.max(maxGrade, grade);
+                    gradeSamples++;
+                    if (grade > 0.15) steepSamples++;
+                }
+                previousSurface = column.surface;
                 boolean wet = column.sea || column.lake || (column.river && column.hasWater());
                 if (wet) {
                     waterSamples++;
@@ -95,7 +106,8 @@ public final class RoadNetworkStructures {
             if (lake) lakeRoutes++;
             if (river) riverRoutes++;
             routeDetails.add(new RouteWaterStats(route.name, sea, lake, river,
-                    routeSamples, routeWaterSamples, routeMaxWaterRun));
+                    routeSamples, routeWaterSamples, routeMaxWaterRun,
+                    gradeSamples == 0 ? 0.0 : gradeSum / gradeSamples, maxGrade, steepSamples));
         }
         return new RouteStats(ROUTES.length, missing, seaRoutes, lakeRoutes, riverRoutes,
                 sampledPoints, waterSamples, maxWaterRun, List.copyOf(routeDetails));

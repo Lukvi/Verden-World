@@ -15,7 +15,10 @@ public final class RoadNetworkChecks {
                 || routeStats.waterSamples() > routeStats.sampledPoints() || routeStats.crossingRiver() > routeStats.defined()
                 || routeStats.routes().size() != routeStats.defined()
                 || routeStats.routes().stream().mapToLong(RoadNetworkStructures.RouteWaterStats::sampledPoints).sum() != routeStats.sampledPoints()
-                || routeStats.routes().stream().mapToLong(RoadNetworkStructures.RouteWaterStats::waterSamples).sum() != routeStats.waterSamples())
+                || routeStats.routes().stream().mapToLong(RoadNetworkStructures.RouteWaterStats::waterSamples).sum() != routeStats.waterSamples()
+                || routeStats.routes().stream().anyMatch(r -> r.meanAbsoluteGrade() < 0.0
+                    || r.maxAbsoluteGrade() < r.meanAbsoluteGrade() || r.steepSamples() < 0
+                    || r.steepSamples() > r.sampledPoints()))
             throw new AssertionError("As métricas de travessia precisam ser completas e coerentes.");
 
         RoadConnectivityStructures.Stats connectivity = RoadConnectivityStructures.inspect(terrainForStats);
