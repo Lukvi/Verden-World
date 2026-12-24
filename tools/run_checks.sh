@@ -399,6 +399,18 @@ assert 'nbt.contains("verden_home_dimension")' in resident_entity_source, "leitu
 assert "getHomeAnchor();" in resident_entity_source, "validação dimensional do endereço residencial ausente"
 assert "homeAnchorDimension = getWorld().getRegistryKey().getValue().toString()" in resident_entity_source, "novo endereço não registra sua dimensão"
 
+# A descoberta residencial não deve varrer repetidamente milhares de blocos/chunks vazios.
+home_policy_source = Path("src/main/java/io/github/lukvi/verdenworld/core/ResidentHomePolicy.java").read_text(encoding="utf-8")
+home_assignment_source = Path("src/main/java/io/github/lukvi/verdenworld/event/ResidentHomeAssignmentService.java").read_text(encoding="utf-8")
+assert "HOME_DISCOVERY_RETRY_TICKS = 600L" in home_policy_source
+assert "nextDiscoveryRetry" in home_policy_source and "isDiscoveryCoolingDown" in home_policy_source
+assert "MAX_DISCOVERY_RETRIES = 2048" in home_assignment_source
+assert "if (current == null)" in home_assignment_source
+assert home_assignment_source.index("isDiscoveryCoolingDown(now, retryAfter)") < home_assignment_source.index("world.getEntitiesByType")
+assert "Set<BlockPos> homes = new HashSet<>()" in home_assignment_source
+assert home_assignment_source.index("isChunkLoaded(candidateX >> 4, candidateZ >> 4)") < home_assignment_source.index("world.getBlockState(candidate)")
+assert "deferDiscovery(resident.getUuid(), now)" in home_assignment_source
+
 # Oficinas respeitam limites por inventário e validação de cada slot.
 workshop_source = Path("src/main/java/io/github/lukvi/verdenworld/event/ResidentWorkshopService.java").read_text(encoding="utf-8")
 assert "inventory.getMaxCountPerStack()" in workshop_source, "limite por pilha do inventário ignorado"
