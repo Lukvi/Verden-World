@@ -191,5 +191,11 @@
   "introduction.verden.caption.arrival": "Som: chegada e acolhimento",
   "screen.verden_world.grimoire.equip": "EQUIPAR",
   "message.verden_world.ability.innate": "Essa habilidade é inata da sua classe e não pode ser comprada no grimório.",
-  "message.verden_world.ability.not_owned": "Você não possui essa habilidade ou não corresponde ao caminho exigido."
+  "message.verden_world.ability.not_owned": "Você não possui essa habilidade ou não corresponde ao caminho exigido.",
+  "screen.verden_world.grimoire.rule.damage": "Dano: %s",
+  "screen.verden_world.grimoire.rule.duration": "Duração: %s min",
+  "screen.verden_world.grimoire.rule.daily": "Usos: %s/dia",
+  "screen.verden_world.grimoire.rule.weekly": "Usos: %s/semana",
+  "screen.verden_world.grimoire.rule.hits": "Resistência: %s golpes",
+  "screen.verden_world.grimoire.rule.unspecified": "Sem limite numérico explícito no Tomo"
 }
