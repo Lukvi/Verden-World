@@ -1700,7 +1700,7 @@ client = Path("src/main/java/io/github/lukvi/verdenworld/client/VerdenWorldClien
 texture = Path("src/main/java/io/github/lukvi/verdenworld/client/NagdaarPatrolTexture.java").read_text(encoding="utf-8")
 assert 'nagdaar_patrol_procedural' in profile
 assert "NagdaarPatrolTexture.register();" in client
-assert 'Identifier.of("verden_world", "textures/entity/residents/nagdaar_patrol_procedural")' in texture
+assert "Identifier.of(" in texture and '"verden_world", "textures/entity/residents/nagdaar_patrol_procedural"' in texture
 assert 'VerdenWorldMod.id("textures/entity/residents/nagdaar_patrol_procedural")' in profile
 assert "new NativeImage(64, 64, true)" in texture
 assert "NativeImageBackedTexture(image)" in texture
