@@ -67,12 +67,12 @@ public final class FlerinStructures {
         int west = cx - CITY_HALF_X, east = cx + CITY_HALF_X;
         int north = cz - CITY_HALF_Z, south = cz + CITY_HALF_Z;
         for (int x = Math.max(minX, west); x <= Math.min(maxX, east); x++) {
-            if (north >= minZ && north <= maxZ && Math.abs(x - cx) > 8) wallColumn(t, x, north, minX, minZ, maxX, maxZ, out);
-            if (south >= minZ && south <= maxZ) wallColumn(t, x, south, minX, minZ, maxX, maxZ, out);
+            if (north >= minZ && north <= maxZ && Math.abs(x - cx) > 8) wallColumn(t, x, north, true, 1, minX, minZ, maxX, maxZ, out);
+            if (south >= minZ && south <= maxZ) wallColumn(t, x, south, true, -1, minX, minZ, maxX, maxZ, out);
         }
         for (int z = Math.max(minZ, north); z <= Math.min(maxZ, south); z++) {
-            if (west >= minX && west <= maxX && Math.abs(z - cz) > 8) wallColumn(t, west, z, minX, minZ, maxX, maxZ, out);
-            if (east >= minX && east <= maxX) wallColumn(t, east, z, minX, minZ, maxX, maxZ, out);
+            if (west >= minX && west <= maxX && Math.abs(z - cz) > 8) wallColumn(t, west, z, false, 1, minX, minZ, maxX, maxZ, out);
+            if (east >= minX && east <= maxX) wallColumn(t, east, z, false, -1, minX, minZ, maxX, maxZ, out);
         }
         // Portão norte (acesso a Djar), com duas torres e folha de madeira reforçada.
         if (north >= minZ && north <= maxZ) {
@@ -120,16 +120,42 @@ public final class FlerinStructures {
         }
     }
 
-    private static void wallColumn(VerdenTerrain t, int x, int z, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
+    /**
+     * Muralha principal em escala defensiva: cortina espessa, adarve contínuo,
+     * contrafortes externos e ameias alternadas. A espessura é uma adaptação
+     * arquitetônica de gameplay; a muralha monumental é parte da identidade de Flerin.
+     */
+    private static void wallColumn(VerdenTerrain t, int x, int z, boolean alongX, int inward,
+                                   int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
         Column c = t.sample(x, z);
         if (c.sea || c.hasWater()) return;
         int base = c.surface + 1;
-        for (int y = base; y < base + 12; y++) {
-            boolean trim = y == base || y == base + 5 || y == base + 11;
-            String block = trim ? "minecraft:cut_sandstone" : "minecraft:mud_bricks";
-            put(out, x, y, z, block, minX, minZ, maxX, maxZ);
+        for (int depth = 0; depth < 5; depth++) {
+            int px = alongX ? x : x + inward * depth;
+            int pz = alongX ? z + inward * depth : z;
+            for (int dy = 0; dy <= 17; dy++) {
+                boolean core = depth >= 1 && depth <= 3;
+                String block;
+                if (dy == 0 || dy == 5 || dy == 12 || dy == 17) block = "minecraft:cut_sandstone";
+                else if (core) block = "minecraft:mud_bricks";
+                else block = "minecraft:packed_mud";
+                put(out, px, base + dy, pz, block, minX, minZ, maxX, maxZ);
+            }
+            // Parapeito com ameias alternadas no lado externo e interno.
+            if (depth == 0 || depth == 4) {
+                put(out, px, base + 18, pz, "minecraft:cut_sandstone_slab", minX, minZ, maxX, maxZ);
+                if (Math.floorMod((alongX ? x : z) + depth, 2) == 0)
+                    for (int dy = 18; dy <= 20; dy++)
+                        put(out, px, base + dy, pz, "minecraft:cut_sandstone", minX, minZ, maxX, maxZ);
+            }
         }
-        if (Math.floorMod(x + z, 24) < 2) put(out, x, base + 12, z, "minecraft:chiseled_sandstone", minX, minZ, maxX, maxZ);
+        // Merlões maiores a cada quatro blocos dão ritmo à silhueta vista de longe.
+        if (Math.floorMod(alongX ? x : z, 4) == 0) {
+            int px = alongX ? x : x + inward * 2;
+            int pz = alongX ? z + inward * 2 : z;
+            put(out, px, base + 19, pz, "minecraft:chiseled_sandstone", minX, minZ, maxX, maxZ);
+            put(out, px, base + 20, pz, "minecraft:cut_sandstone", minX, minZ, maxX, maxZ);
+        }
     }
 
     private static void ziggurat(VerdenTerrain t, int cx, int cz, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
