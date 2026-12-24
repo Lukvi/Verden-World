@@ -127,10 +127,10 @@
           "texture": "#glass"
         },
         "up": {
-          "texture": "#metal"
+          "texture": "#glass"
         },
         "down": {
-          "texture": "#metal"
+          "texture": "#glass"
         }
       }
     },
