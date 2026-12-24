@@ -178,24 +178,57 @@ public final class VerdenPanelScreen extends Screen {
         context.fill(x + 4, y + 4, x + 8, y + 8, 0xFFFFE9B8);
     }
 
+    /** Cartão em camadas: sombra, superfície, filete superior e marca lateral dourada. */
     private void drawCard(DrawContext context, int x, int y, int w, int h) {
-        context.fill(x, y, x + w, y + h, COLOR_SURFACE_RAISED);
-        context.fill(x, y, x + 2, y + h, COLOR_GOLD_DARK);
-        context.fill(x + 3, y + h - 1, x + w, y + h, 0xFF35443A);
+        context.fill(x + 2, y + 2, x + w + 2, y + h + 2, 0x88000000);
+        context.fill(x, y, x + w, y + h, 0xFF18221D);
+        context.fill(x + 1, y + 1, x + w - 1, y + h - 1, COLOR_SURFACE_RAISED);
+        context.fill(x + 1, y + 1, x + w - 1, y + 2, 0xFF536451);
+        context.fill(x + 1, y + 1, x + 3, y + h - 1, COLOR_GOLD_DARK);
+        context.fill(x + 5, y + h - 2, x + w - 2, y + h - 1, 0xFF35443A);
+    }
+
+    /** Pequenos entalhes nos cantos dão à moldura a aparência de um diário artesanal. */
+    private void drawFrameCorners(DrawContext context) {
+        int gold = 0xFFB18A55;
+        int pale = 0xFF6F795F;
+        int x1 = left + 5, x2 = left + PANEL_W - 5;
+        int y1 = top + 5, y2 = top + PANEL_H - 5;
+        context.fill(x1, y1, x1 + 12, y1 + 1, gold);
+        context.fill(x1, y1, x1 + 1, y1 + 12, gold);
+        context.fill(x2 - 12, y1, x2, y1 + 1, gold);
+        context.fill(x2 - 1, y1, x2, y1 + 12, gold);
+        context.fill(x1, y2 - 1, x1 + 12, y2, pale);
+        context.fill(x1, y2 - 12, x1 + 1, y2, pale);
+        context.fill(x2 - 12, y2 - 1, x2, y2, pale);
+        context.fill(x2 - 1, y2 - 12, x2, y2, pale);
+    }
+
+    /** Textura discreta de pontos, desenhada deterministicamente para não piscar entre frames. */
+    private void drawHeaderEtching(DrawContext context) {
+        for (int i = 0; i < 18; i++) {
+            int x = left + PANEL_W - 126 + i * 5;
+            int y = top + 8 + (i % 3) * 5;
+            context.fill(x, y, x + 1, y + 1, i % 2 == 0 ? 0x557F9A70 : 0x44E3BC78);
+        }
     }
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
         context.fill(0, 0, width, height, 0xB8000000);
-        context.fill(left - 5, top - 5, left + PANEL_W + 5, top + PANEL_H + 5, 0xFF101713);
-        context.fill(left - 3, top - 3, left + PANEL_W + 3, top + PANEL_H + 3, 0xFF8B7048);
+        context.fill(left - 7, top - 7, left + PANEL_W + 7, top + PANEL_H + 7, 0xCC000000);
+        context.fill(left - 5, top - 5, left + PANEL_W + 5, top + PANEL_H + 5, 0xFF0B120E);
+        context.fill(left - 3, top - 3, left + PANEL_W + 3, top + PANEL_H + 3, 0xFF9A7A4C);
         context.fill(left - 1, top - 1, left + PANEL_W + 1, top + PANEL_H + 1, 0xFF17221C);
         context.fill(left, top, left + PANEL_W, top + PANEL_H, COLOR_SURFACE);
-        context.fill(left + 2, top + 2, left + PANEL_W - 2, top + 29, COLOR_FOREST);
+        context.fill(left + 2, top + 2, left + PANEL_W - 2, top + 29, 0xFF26392F);
+        context.fill(left + 2, top + 2, left + PANEL_W - 2, top + 3, 0xFF65745A);
         context.fill(left + 2, top + 27, left + PANEL_W - 2, top + 29, COLOR_GOLD_DARK);
         drawPixelSun(context, left + 10, top + 8);
-        context.drawTextWithShadow(textRenderer, Text.literal("VERDEN"), left + 29, top + 7, COLOR_GOLD);
-        context.drawTextWithShadow(textRenderer, Text.literal("DIÁRIO DE JORNADA"), left + 91, top + 9, 0xFFD6D8C9);
+        context.drawTextWithShadow(textRenderer, Text.literal("VERDEN"), left + 29, top + 6, COLOR_GOLD);
+        context.drawTextWithShadow(textRenderer, Text.literal("DIÁRIO DE JORNADA"), left + 91, top + 9, 0xFFE3E0D1);
+        context.fill(left + 88, top + 8, left + 89, top + 21, 0x887F9A70);
+        drawHeaderEtching(context);
         context.fill(left + PANEL_W - 27, top + 5, left + PANEL_W - 5, top + 25, 0xFF26382E);
         context.drawCenteredTextWithShadow(textRenderer, Text.literal("×"),
                 left + PANEL_W - 16, top + 10, 0xFFFFE8C2);
@@ -213,9 +246,11 @@ public final class VerdenPanelScreen extends Screen {
                     x + TAB_W / 2, y + 6, selected ? 0xFFFFE7B7 : 0xFFC7D0C5);
         }
         context.fill(left + 7, top + 58, left + PANEL_W - 7, top + PANEL_H - 8, 0xFF111B16);
+        context.fill(left + 8, top + 59, left + PANEL_W - 8, top + PANEL_H - 9, 0xFF354438);
         context.fill(left + 9, top + 60, left + PANEL_W - 9, top + PANEL_H - 10, COLOR_SURFACE);
-        context.fill(left + 14, top + 65, left + 15, top + PANEL_H - 15, 0xFF405346);
-        context.fill(left + PANEL_W - 15, top + 65, left + PANEL_W - 14, top + PANEL_H - 15, 0xFF405346);
+        context.fill(left + 14, top + 65, left + 15, top + PANEL_H - 15, 0xFF536451);
+        context.fill(left + PANEL_W - 15, top + 65, left + PANEL_W - 14, top + PANEL_H - 15, 0xFF536451);
+        drawFrameCorners(context);
 
         switch (activeTab) {
             case HOME -> renderHome(context);
@@ -242,7 +277,10 @@ public final class VerdenPanelScreen extends Screen {
 
     private void renderHome(DrawContext context) {
         heading(context, "Bem-vindo de volta, " + playerName, "Sua história em Verden continua no seu próprio ritmo.");
-        context.drawTextWithShadow(textRenderer, Text.literal("Hoje"), left + 22, top + 116, 0xFFBFB39C);
+        drawCard(context, left + 17, top + 107, PANEL_W - 34, 39);
+        drawCard(context, left + 17, top + 150, PANEL_W - 34, 43);
+        drawCard(context, left + 17, top + 197, PANEL_W - 34, 42);
+        context.drawTextWithShadow(textRenderer, Text.literal("HOJE"), left + 25, top + 115, 0xFFD5C39F);
         context.drawTextWithShadow(textRenderer, Text.literal("Mês " + month + "  ·  Dia " + day + "  ·  " + time),
                 left + 22, top + 130, 0xFFF0E5CE);
         context.drawTextWithShadow(textRenderer, Text.literal("Você está em " + nearestName + " — " + nearestRegion),
@@ -267,7 +305,7 @@ public final class VerdenPanelScreen extends Screen {
                 Text.literal(textRenderer.trimToWidth(discoveryLine, PANEL_W - 48)),
                 left + 22, top + 188, 0xFFBFB39C);
 
-        context.drawTextWithShadow(textRenderer, Text.literal("Agenda local"), left + 22, top + 204, 0xFFFFD98E);
+        context.drawTextWithShadow(textRenderer, Text.literal("AGENDA LOCAL"), left + 25, top + 204, 0xFFFFD98E);
         if (canManageEvents) drawAction(context, left + PANEL_W - 124, top + 198, 102, 19,
                 "Novo aviso", -1, -1);
         if (localEvents.length == 0) {
@@ -440,7 +478,7 @@ public final class VerdenPanelScreen extends Screen {
         for (int i = 0; i < REQUEST_IDS.length; i++) {
             int y = top + 105 + i * 32;
             boolean complete = (completedRequests & (1 << i)) != 0;
-            context.fill(left + 15, y - 4, left + PANEL_W - 15, y + 27, 0xFF373229);
+            drawCard(context, left + 15, y - 4, PANEL_W - 30, 31);
             context.drawTextWithShadow(textRenderer, Text.literal(REQUEST_TITLES[i]),
                     left + 23, y, complete ? 0xFF9CB78A : 0xFFFFE4AD);
             context.drawTextWithShadow(textRenderer, Text.literal(REQUEST_DETAILS[i]),
@@ -451,7 +489,7 @@ public final class VerdenPanelScreen extends Screen {
         if (regionalRequest.length >= 4) {
             int y = top + 205;
             boolean complete = Boolean.parseBoolean(regionalRequest[3]);
-            context.fill(left + 15, y - 4, left + PANEL_W - 15, y + 27, 0xFF403729);
+            drawCard(context, left + 15, y - 4, PANEL_W - 30, 31);
             context.drawTextWithShadow(textRenderer, Text.literal("Necessidade local · " + regionalRequest[1]),
                     left + 23, y, complete ? 0xFF9CB78A : 0xFFFFD98E);
             context.drawTextWithShadow(textRenderer, Text.literal(regionalRequest[2]),
