@@ -1579,6 +1579,7 @@ assert entity.index("TavernService.tryServeTravelStew") < entity.index("Resident
 assert '"villaes_tavern_host".equals(profileId)' in policy
 assert "TRAVEL_STEW_PRICE = 4" in policy
 assert "countMonters(player)" in service and "removeMonters(player, TavernServicePolicy.TRAVEL_STEW_PRICE)" in service
+assert "shouldHandleOrder(resident.getProfileId(), available," in service
 assert "offerOrDrop(new ItemStack(VerdenWorldMod.TRAVEL_STEW))" in service
 assert "canAffordMeal(available, player.getAbilities().creativeMode)" in service
 assert "if (!player.getAbilities().creativeMode" in service, "modo criativo não deve pagar moedas"
