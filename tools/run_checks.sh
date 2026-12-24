@@ -448,6 +448,23 @@ assert "PlayerProgressState.persistentWorldTime(world)" in world_events, "evento
 assert "ServerTickEvents.END_WORLD_TICK.register" not in world_events, "registro por dimensão pode duplicar eventos globais"
 PY
 
+# Rotinas de residentes usam o mesmo calendário persistente do painel, em todas as dimensões.
+echo "[checks] relógio global das rotinas de residentes"
+python3 - <<\PY
+from pathlib import Path
+source = Path("src/main/java/io/github/lukvi/verdenworld/event/ResidentRoutineService.java").read_text(encoding="utf-8")
+tick = source.split("private static void tick(ServerWorld world)", 1)[1].split("private static void tickAmbient", 1)[0]
+assert "long persistentTime = PlayerProgressState.persistentWorldTime(world);" in tick, "agenda não usa o relógio persistente"
+assert "if (persistentTime % 100L != 0L) return;" in tick, "frequência da agenda não usa o relógio global"
+assert "ServerWorld overworld = world.getServer().getOverworld();" in tick, "Overworld não foi selecionado como referência do dia"
+assert "DailyRoutine.minuteOfDay(overworld.getTimeOfDay())" in tick, "hora da agenda diverge do relógio do painel"
+assert "VerdenCalendar.atWorldTicks(persistentTime).dayOfWorld()" in tick, "dia da agenda diverge do calendário persistente"
+assert "world.getTimeOfDay()" not in tick and "VerdenCalendar.atWorldTicks(world.getTime())" not in tick, "agenda ainda usa relógio local da dimensão"
+patrol = source.split("private static void tickNagdaarPatrols", 1)[1].split("private static BlockPos discoverHomeAnchor", 1)[0]
+assert "PlayerProgressState.persistentWorldTime(world)" in patrol, "patrulha não usa relógio global"
+assert "long now = world.getTime();" not in patrol, "cooldown da patrulha ainda usa relógio local"
+PY
+
 # Rotinas descartam aproximações em cache quando a cama/oficina de origem foi removida.
 echo "[checks] bloco Python 12"
 python3 - <<\PY
