@@ -44,7 +44,8 @@ public final class MarketConsignmentService {
             new Product("minecraft:bread", Items.BREAD),
             new Product("minecraft:bone_meal", Items.BONE_MEAL),
             new Product("minecraft:oak_planks", Items.OAK_PLANKS),
-            new Product("minecraft:baked_potato", Items.BAKED_POTATO)
+            new Product("minecraft:baked_potato", Items.BAKED_POTATO),
+            new Product("verden_world:wooden_crate", VerdenWorldMod.WOODEN_CRATE_ITEM)
     );
 
     private MarketConsignmentService() { }
