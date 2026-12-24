@@ -120,6 +120,7 @@ public final class MarketVendorService {
                 vendor.discard();
             }
         }
+    }
 
     /**
      * A banca pode estar parcialmente ocupada por decoração ou por outro NPC.
@@ -138,6 +139,5 @@ public final class MarketVendorService {
         });
         return offset == null ? null : new BlockPos(offset.x(),
                 world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, offset.x(), offset.z()), offset.z());
-    }
     }
 }
