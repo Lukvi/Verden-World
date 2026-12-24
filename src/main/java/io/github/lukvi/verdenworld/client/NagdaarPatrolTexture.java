@@ -85,10 +85,10 @@ final class NagdaarPatrolTexture {
         fill(image, 51, 35, 61, 36, brass);
         fill(image, 53, 38, 59, 44, brass);
         fill(image, 55, 39, 57, 43, iron);
-        fill(image, 48, 48, 64, 64, leather);
-        fill(image, 54, 50, 58, 63, brass);
-        fill(image, 52, 48, 60, 51, iron);
-        fill(image, 53, 48, 59, 49, ironLight);
+        fill(image, 56, 48, 60, 64, leather);
+        fill(image, 56, 48, 60, 51, iron);
+        fill(image, 57, 48, 59, 50, ironLight);
+        fill(image, 56, 54, 60, 55, brass);
 
         // Pequenos pontos de costura e rebites para leitura em baixa resolução.
         for (int x = 20; x < 29; x += 4) {
