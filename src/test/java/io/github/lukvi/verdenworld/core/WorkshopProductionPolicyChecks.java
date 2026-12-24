@@ -10,6 +10,13 @@ public final class WorkshopProductionPolicyChecks {
         require(farm != null && farm.inputCount() == 4
                 && "minecraft:bone_meal".equals(farm.outputItemId()), "farmer compost byproduct");
 
+        var compostRecipes = WorkshopProductionPolicy.recipes("tomas", "minecraft:composter");
+        require(compostRecipes.size() == 2
+                        && "minecraft:wheat_seeds".equals(compostRecipes.get(0).inputItemId())
+                        && "minecraft:carrot".equals(compostRecipes.get(1).inputItemId())
+                        && "minecraft:bone_meal".equals(compostRecipes.get(1).outputItemId()),
+                "farmer can compost both seed surplus and carrot harvest");
+
         var cook = WorkshopProductionPolicy.recipe("tomas", "minecraft:smoker");
         require(cook != null && cook.inputCount() == 1
                 && "minecraft:potato".equals(cook.inputItemId())
@@ -54,7 +61,7 @@ public final class WorkshopProductionPolicyChecks {
         require(WorkshopProductionPolicy.minimumCooldownTicks(null) == Long.MAX_VALUE,
                 "null profile has no production schedule");
         var recipes = WorkshopProductionPolicy.recipes();
-        require(recipes.size() == 6, "six explicit profession recipes are supported");
+        require(recipes.size() == 7, "seven explicit profession recipes are supported");
         for (var recipe : recipes) {
             require(recipe.inputCount() > 0 && recipe.outputCount() > 0
                     && recipe.cooldownTicks() > 0, "recipe quantities and cooldown must be positive");
