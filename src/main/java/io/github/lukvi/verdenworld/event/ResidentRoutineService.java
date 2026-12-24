@@ -556,11 +556,11 @@ public final class ResidentRoutineService {
         String cacheKey = profile + ":" + targetX + ":" + targetY + ":" + targetZ;
         BlockPos approach = cachedApproach(WORK_APPROACH_CACHE, resident, world, cacheKey, WORK_CACHE_TTL,
                 candidate -> hasAdjacentWorkstation(world, profile, candidate)
-                        && claimWorkstationApproach(world, resident, candidate),
+                        && claimWorkstationApproach(world, resident, profile, candidate),
                 () -> scanNearestWorkstationApproach(world, resident, profile, targetX, targetY, targetZ));
         // A busca inicial ainda não passa pelo validador do cache; reivindique o
         // resultado também nesse caminho antes de entregá-lo à navegação.
-        if (approach != null && !claimWorkstationApproach(world, resident, approach)) {
+        if (approach != null && !claimWorkstationApproach(world, resident, profile, approach)) {
             WORK_APPROACH_CACHE.remove(resident.getUuid());
             return null;
         }
@@ -572,16 +572,21 @@ public final class ResidentRoutineService {
      * mundo, expira sozinha e só é renovada pelo próprio residente.
      */
     private static boolean claimWorkstationApproach(ServerWorld world, VerdenResidentEntity resident,
-                                                      BlockPos approach) {
+                                                      String profile, BlockPos approach) {
         if (isWorkstationApproachOccupied(world, resident, approach)) return false;
+        BlockPos station = findAdjacentWorkstation(world, profile, approach);
+        if (station == null) return false;
         long now = PlayerProgressState.persistentWorldTime(world);
         Map<BlockPos, WorkstationReservationPolicy.Reservation> reservations =
                 WORKSTATION_RESERVATIONS.computeIfAbsent(world, ignored -> new HashMap<>());
         reservations.entrySet().removeIf(entry ->
                 WorkstationReservationPolicy.isExpired(entry.getValue(), now));
-        WorkstationReservationPolicy.Reservation current = reservations.get(approach.toImmutable());
+        // A reserva pertence ao posto, não ao lado de aproximação: moradores
+        // diferentes não podem contornar a exclusividade chegando por faces opostas.
+        BlockPos reservationKey = station.toImmutable();
+        WorkstationReservationPolicy.Reservation current = reservations.get(reservationKey);
         if (!WorkstationReservationPolicy.isAvailable(current, resident.getUuid(), now)) return false;
-        reservations.put(approach.toImmutable(), WorkstationReservationPolicy.reserve(
+        reservations.put(reservationKey, WorkstationReservationPolicy.reserve(
                 resident.getUuid(), now, WORKSTATION_RESERVATION_TTL));
         return true;
     }
@@ -603,14 +608,19 @@ public final class ResidentRoutineService {
     }
 
     private static boolean hasAdjacentWorkstation(ServerWorld world, String profile, BlockPos approach) {
+        return findAdjacentWorkstation(world, profile, approach) != null;
+    }
+
+    private static BlockPos findAdjacentWorkstation(ServerWorld world, String profile, BlockPos approach) {
         int[][] sides = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
         for (int[] side : sides) {
             int x = approach.getX() + side[0];
             int z = approach.getZ() + side[1];
             if (!world.getChunkManager().isChunkLoaded(x >> 4, z >> 4)) continue;
-            if (isWorkstationFor(profile, world.getBlockState(new BlockPos(x, approach.getY(), z)))) return true;
+            BlockPos station = new BlockPos(x, approach.getY(), z);
+            if (isWorkstationFor(profile, world.getBlockState(station))) return station;
         }
-        return false;
+        return null;
     }
 
     private static BlockPos scanNearestWorkstationApproach(ServerWorld world, VerdenResidentEntity resident,
@@ -630,7 +640,7 @@ public final class ResidentRoutineService {
                         Map<BlockPos, WorkstationReservationPolicy.Reservation> reservations =
                                 WORKSTATION_RESERVATIONS.get(world);
                         WorkstationReservationPolicy.Reservation reservation = reservations == null
-                                ? null : reservations.get(approach.toImmutable());
+                                ? null : reservations.get(station.toImmutable());
                         long now = PlayerProgressState.persistentWorldTime(world);
                         if (WorkstationReservationPolicy.isAvailable(reservation, resident.getUuid(), now)) {
                             candidates.add(new RoutineDestinationResolver.Position(
