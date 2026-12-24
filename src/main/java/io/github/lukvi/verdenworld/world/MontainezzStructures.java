@@ -182,7 +182,7 @@ public final class MontainezzStructures {
         put(out, cx - 2, base + 1, cz - 7, "minecraft:chest", minX, minZ, maxX, maxZ);
         put(out, cx + 2, base + 1, cz - 7, "minecraft:barrel", minX, minZ, maxX, maxZ);
         // Fachada com escadaria larga e dois pilares de pedra clara.
-        for (int dx of new int[]{-12, 12}) {
+        for (int dx : new int[]{-12, 12}) {
             for (int y = 1; y <= 10; y++)
                 put(out, cx + dx, base + y, cz + 15, "minecraft:polished_andesite", minX, minZ, maxX, maxZ);
             put(out, cx + dx, base + 11, cz + 15, "minecraft:sea_lantern", minX, minZ, maxX, maxZ);
