@@ -20,8 +20,7 @@ public final class TavernServicePolicy {
      * Pedido exige intenção explícita: agachar e interagir com Lina.
      * Carregar moedas não deve interceptar uma conversa comum.
      */
-    public static boolean shouldHandleOrder(String profileId, int availableMonters,
-                                             boolean creativeMode, boolean explicitOrder) {
+    public static boolean shouldHandleOrder(String profileId, boolean explicitOrder) {
         return isTavernHost(profileId) && explicitOrder;
     }
 
