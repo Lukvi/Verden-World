@@ -25,8 +25,8 @@ public final class TavernService {
         int available = countMonters(player);
         if (!TavernServicePolicy.shouldHandleOrder(resident.getProfileId(), player.isSneaking())) return false;
         if (!TavernServicePolicy.canAffordMeal(available, player.getAbilities().creativeMode)) {
-            player.sendMessage(Text.literal("Lina: O cardápio de hoje tem ensopado de viagem por "
-                    + TavernServicePolicy.TRAVEL_STEW_PRICE + " Mønters. Agache-se e interaja comigo para fazer o pedido.")
+            player.sendMessage(Text.literal("Lina: O ensopado de viagem custa "
+                    + TavernServicePolicy.TRAVEL_STEW_PRICE + " Mønters. Volte quando tiver o valor certinho.")
                     .formatted(Formatting.GOLD), false);
             return true;
         }
