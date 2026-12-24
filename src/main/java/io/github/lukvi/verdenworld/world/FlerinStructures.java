@@ -981,6 +981,8 @@ public final class FlerinStructures {
             put(out, yardX, yard.surface + 2, yardZ, "minecraft:cactus", minX, minZ, maxX, maxZ);
             put(out, yardX + 2, yard.surface + 1, yardZ + 1, "minecraft:dead_bush", minX, minZ, maxX, maxZ);
         }
+    
+        SettlementInteriorStructures.furnishHome(t,cx,cz,width,depth,hash,minX,minZ,maxX,maxZ,out);
     }
 
     /** Mobiliário funcional e compacto das moradias dos cinco distritos. */
