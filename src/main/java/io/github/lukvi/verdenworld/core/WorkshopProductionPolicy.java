@@ -20,7 +20,11 @@ public final class WorkshopProductionPolicy {
             new Recipe("tomas", "minecraft:smoker", "minecraft:potato", 1,
                     "minecraft:baked_potato", 1, 1200),
             new Recipe("ivo", "minecraft:crafting_table", "minecraft:oak_log", 1,
-                    "minecraft:oak_planks", 4, 1200)
+                    "minecraft:oak_planks", 4, 1200),
+            // Segunda etapa do ofício: tábuas trabalhadas viram caixotes que
+            // podem seguir para o depósito de consignação do mercado regional.
+            new Recipe("ivo", "minecraft:crafting_table", "minecraft:oak_planks", 8,
+                    "verden_world:wooden_crate", 1, 1800)
     );
 
     private WorkshopProductionPolicy() { }
