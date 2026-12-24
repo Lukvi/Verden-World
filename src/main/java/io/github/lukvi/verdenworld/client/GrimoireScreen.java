@@ -261,7 +261,11 @@ public final class GrimoireScreen extends Screen {
 
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (classes.isEmpty()) return true;
+        // Nunca bloquear Escape: o jogador precisa conseguir fechar a tela mesmo
+        // quando o Tomo estiver sem dados.
+        if (keyCode == GLFW.GLFW_KEY_ESCAPE || classes.isEmpty()) {
+            return super.keyPressed(keyCode, scanCode, modifiers);
+        }
         RpgCanon.CharacterClass characterClass = classes.get(Math.floorMod(classIndex, classes.size()));
         List<RpgCanon.Subclass> subclasses = new ArrayList<>(characterClass.subclasses().values());
         if (keyCode == GLFW.GLFW_KEY_A || keyCode == GLFW.GLFW_KEY_D) {
@@ -277,7 +281,7 @@ public final class GrimoireScreen extends Screen {
             }
             return true;
         }
-        if (subclasses.isEmpty()) return true;
+        if (subclasses.isEmpty()) return super.keyPressed(keyCode, scanCode, modifiers);
         RpgCanon.Subclass subclass = subclasses.get(Math.floorMod(subclassIndex, subclasses.size()));
         List<RpgCanon.Ability> abilities = subclass.abilities();
         if (keyCode == GLFW.GLFW_KEY_LEFT || keyCode == GLFW.GLFW_KEY_RIGHT) {
