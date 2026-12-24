@@ -51,6 +51,9 @@ public final class WorldNewsNetwork {
         if (event == null || locations == null || departureDay < 1) throw new IllegalArgumentException("Dados de viagem inválidos");
         // A rede nunca pode transportar informação antes do acontecimento existir.
         departureDay = departureDay(departureDay, event.startDay());
+        // A rede nunca antecipa o início do acontecimento, mesmo que um chamador
+        // passe por engano o dia de publicação de um evento futuro.
+        long effectiveDepartureDay = departureDay(departureDay, event.startDay());
         Map<String, double[]> sums = new HashMap<>();
         Map<String, Boolean> coastal = new HashMap<>();
         Map<String, Integer> counts = new HashMap<>();
@@ -83,8 +86,8 @@ public final class WorldNewsNetwork {
             RegionCenter to = entry.getValue();
             double distance = Math.hypot(to.x - from.x, to.z - from.z);
             int travelDays = Math.max(1, (int) Math.ceil(distance / BLOCKS_PER_DAY));
-            long arrivalDay = arrivalDay(departureDay, travelDays);
-            String carrier = (from.coastal || to.coastal) ? "navio mercante"
+            long arrivalDay = arrivalDay(effectiveDepartureDay, travelDays);
+            String carrier = (from.coastal && to.coastal) ? "navio mercante"
                     : (distance > 140_000.0 ? "viajantes de longa distância" : "caravana mercante");
             deliveries.add(new WorldNewsDelivery(event.id(), destination, arrivalDay, carrier));
         }
