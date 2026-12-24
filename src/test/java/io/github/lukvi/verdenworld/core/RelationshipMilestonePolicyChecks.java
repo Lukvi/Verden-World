@@ -12,6 +12,14 @@ public final class RelationshipMilestonePolicyChecks {
                 "deve anunciar ao alcançar o segundo marco");
         check(!RelationshipMilestonePolicy.shouldAnnounce(10, 10),
                 "não deve repetir o segundo marco");
+        check(RelationshipMilestonePolicy.shouldAnnounce(24, 25),
+                "deve anunciar o marco de amizade próxima");
+        check(RelationshipMilestonePolicy.shouldAnnounce(49, 50),
+                "deve anunciar o marco de amizade profunda");
+        check(RelationshipMilestonePolicy.shouldAnnounce(99, 100),
+                "deve anunciar o marco máximo de afinidade");
+        check(!RelationshipMilestonePolicy.shouldAnnounce(24, 26),
+                "não deve anunciar marco ultrapassado por alteração de afinidade");
         check(!RelationshipMilestonePolicy.shouldAnnounce(4, 6),
                 "não deve anunciar um marco que não foi alcançado exatamente");
         check(!RelationshipMilestonePolicy.shouldAnnounce(0, 1),
