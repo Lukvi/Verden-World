@@ -40,3 +40,10 @@ RoadWeaver está marcado como sugestão opcional no `fabric.mod.json`, não como
 ## Biblioteca de modelos externos
 
 As fontes CC0 selecionadas para arquitetura e decoração estão documentadas em [docs/BIBLIOTECA_ASSETS_EXTERNOS.md](../docs/BIBLIOTECA_ASSETS_EXTERNOS.md). Os modelos originais ainda não foram adicionados ao resource pack: FBX/OBJ/glTF não são modelos de bloco vanilla, então precisam passar por importação, conversão, otimização e inspeção visual antes de qualquer integração.
+
+
+## MVS — Moog's Voyager Structures 4.2.9
+
+O JAR 4.2.9 foi recebido e inspecionado. Ele adiciona suas próprias estruturas usando blocos vanilla, mas seus templates NBT têm licença All Rights Reserved conforme o `COPYING.md` oficial. Por isso, o Verden-World não extrai nem redistribui esses arquivos. Se quiser testar o MVS, instale o JAR original e suas dependências exatamente como publicado pelo autor, somente numa instância/mundo descartável. A sugestão é opcional; o mod não é exigido pelo Verden-World.
+
+Não habilitar o MVS no save principal: seus structure sets podem gerar conteúdo sem curadoria em regiões que já possuem composição própria.
