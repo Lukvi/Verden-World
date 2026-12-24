@@ -171,7 +171,7 @@ public final class VerdenIntroductionScreen extends Screen {
         }
         if (stage < 99) drawButton(g, 30, 18, 92, 20, "Pular cena", mouseX, mouseY);
         // Opções de acessibilidade permanecem disponíveis durante toda a introdução.
-        drawButton(g, width - 278, 12, 78, 18, soundEnabled ? "Som ligado" : "Som mudo", mouseX, mouseY);
+        drawButton(g, 30, 42, 78, 18, soundEnabled ? "Som ligado" : "Som mudo", mouseX, mouseY);
         drawButton(g, width - 194, 12, 82, 18, fastText ? "Texto rápido" : "Texto normal", mouseX, mouseY);
         drawButton(g, width - 106, 12, 94, 18, reducedFlashes ? "Flash reduzido" : "Flash normal", mouseX, mouseY);
         String keyboardHint = stage == 2 || stage == 4
@@ -249,7 +249,7 @@ public final class VerdenIntroductionScreen extends Screen {
 
     @Override public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (button != 0 || waiting) return true;
-        if (mouseY >= 12 && mouseY <= 30 && mouseX >= width - 278 && mouseX <= width - 200) {
+        if (mouseY >= 42 && mouseY <= 60 && mouseX >= 30 && mouseX <= 108) {
             soundEnabled = !soundEnabled;
             if (soundEnabled) playStageSound(stage);
             return true;
