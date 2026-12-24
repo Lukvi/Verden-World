@@ -60,6 +60,13 @@
     "betterdungeons": "*",
     "yungsapi": ">=5.1.3",
     "omegaconfig": ">=1.5.1",
-    "resourcefullib": ">=3.0.0"
+    "resourcefullib": ">=3.0.0",
+    "cardinal-components": "*",
+    "commonnetworking": "*",
+    "kyaniteportals": "*",
+    "glitchcore": "*",
+    "terrablender": "*",
+    "cloth-config": ">=15.0.166",
+    "architectury": ">=13.0.12"
   }
 }

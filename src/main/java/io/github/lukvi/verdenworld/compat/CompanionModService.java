@@ -126,11 +126,34 @@ public final class CompanionModService {
                     + "58 localidades de Verden precisam de validação em mundos descartáveis."
             );
         }
-        if (isLoaded("roadweaver") || isLoaded("countryroads")) {
+        boolean roadWeaver = isLoaded("roadweaver");
+        boolean countryRoads = isLoaded("countryroads");
+        if (roadWeaver || countryRoads) {
+            VerdenWorldMod.LOG.info(
+                    "As localidades canônicas de Verden são compostas diretamente pelo gerador "
+                    + "autoral, não registradas como StructureStart. Seletores de estruturas dos "
+                    + "mods de estrada não as conectam automaticamente; a malha interurbana do "
+                    + "Verden continua sendo a referência para as cidades canônicas."
+            );
+        }
+        if (roadWeaver && countryRoads) {
             VerdenWorldMod.LOG.warn(
-                    "Gerador externo de estradas detectado junto à malha autoral. Não sobrepor "
-                    + "redes concorrentes: qualquer perfil que adote estradas externas deve "
-                    + "desativar explicitamente a rede regional equivalente do Verden."
+                    "RoadWeaver e Country Roads estão instalados juntos. No perfil recomendado, "
+                    + "Country Roads cuida apenas das ligações entre vilas externas; a previsão "
+                    + "automática do RoadWeaver fica desativada por config/roadweaver/roadweaver.json. "
+                    + "Confira também config/countryroads.json antes de criar um mundo novo."
+            );
+        } else if (roadWeaver) {
+            VerdenWorldMod.LOG.warn(
+                    "RoadWeaver está ativo sem Country Roads. A previsão automática pode criar "
+                    + "uma segunda malha fora das cidades canônicas; use uma seleção explícita de "
+                    + "estruturas e valide em mundo descartável."
+            );
+        } else if (countryRoads) {
+            VerdenWorldMod.LOG.info(
+                    "Country Roads selecionado para estradas entre vilas externas. As ruas e "
+                    + "ligações das localidades canônicas permanecem sob controle do Verden; "
+                    + "configurações de worldgen do Country Roads são copiadas ao criar cada mundo."
             );
         }
         if (isLoaded("archers") || isLoaded("armory_rpgs") || isLoaded("arsenal")
