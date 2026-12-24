@@ -115,3 +115,7 @@ O mod reporta no log quais complementos opcionais foram detectados no ambiente. 
 - A busca só consulta blocos em chunks já carregados. Um móvel ocupado não recebe outro residente; ao mudar de atividade, o morador desmonta e a entidade auxiliar do parceiro se limpa no tick seguinte.
 - A API é resolvida em runtime por reflexão, sem dependência de compilação. Incompatibilidades são registradas uma vez e não impedem o funcionamento das integrações Another Furniture e Handcrafted.
 - A integração foi baseada na API Fabric 1.21.1 do projeto parceiro; ainda requer validação em cliente Minecraft para confirmar posições e orientação de móveis reais.
+
+## 11. Modelos 3D externos
+
+Fontes CC0 aprovadas para avaliação, licenças, formatos, limitações de conversão e regras de procedência: [Biblioteca externa de assets](BIBLIOTECA_ASSETS_EXTERNOS.md). Os pacotes não são dependências Fabric nem podem ser carregados diretamente como modelos de bloco vanilla.
