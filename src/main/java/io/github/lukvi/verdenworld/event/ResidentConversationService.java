@@ -20,7 +20,7 @@ public final class ResidentConversationService {
      * uma única vez no primeiro encontro ou em cada novo dia de convivência.
      * A callback de aldeões vanilla não cobre esta entidade customizada.
      */
-    static void recordInteraction(
+    static PlayerProgressState.VillagerBond recordInteraction(
             ServerPlayerEntity player, VerdenResidentEntity resident,
             PlayerProgressState state, long day) {
         PlayerProgressState.VillagerBond previous =
@@ -33,22 +33,23 @@ public final class ResidentConversationService {
             PlayerSkillEvents.award(player.getServerWorld(), player,
                     io.github.lukvi.verdenworld.core.PlayerProgress.Skill.SOCIAL, experience);
         }
+        return previous;
+    }
 
-        // Toda forma de convivência (conversa ou ajuda) pode cruzar um marco.
-        // A notificação fica aqui para não depender do caminho de interação.
-        PlayerProgressState.VillagerBond current =
-                state.villagerBond(player.getUuid(), resident.getUuid());
+    /** Notifica marcos após qualquer interação, preservando a ordem natural do diálogo. */
+    static void announceMilestone(ServerPlayerEntity player, VerdenResidentEntity resident,
+                                  PlayerProgressState.VillagerBond previous) {
+        PlayerProgressState.VillagerBond current = PlayerProgressState.get(player.getServerWorld())
+                .villagerBond(player.getUuid(), resident.getUuid());
         int previousAffinity = previous == null ? 0 : previous.affinity();
         int currentAffinity = current == null ? 0 : current.affinity();
         int crossedMilestone = RelationshipMilestonePolicy
                 .highestCrossedMilestone(previousAffinity, currentAffinity);
-        if (crossedMilestone >= 0) {
-            String milestone = relationshipMilestone(
-                    resident.getResidentProfile().id(), crossedMilestone);
-            if (!milestone.isEmpty()) {
-                player.sendMessage(Text.literal(
-                        resident.getResidentProfile().displayName() + ": " + milestone), false);
-            }
+        if (crossedMilestone < 0) return;
+        String milestone = relationshipMilestone(resident.getResidentProfile().id(), crossedMilestone);
+        if (!milestone.isEmpty()) {
+            player.sendMessage(Text.literal(
+                    resident.getResidentProfile().displayName() + ": " + milestone), false);
         }
     }
 
@@ -59,11 +60,12 @@ public final class ResidentConversationService {
 
         // Conversa e ajuda usam o mesmo registro: primeiro encontro (+8 XP)
         // ou retorno em novo dia (+2 XP), sempre uma única vez por dia.
-        recordInteraction(player, resident, state, day);
+        PlayerProgressState.VillagerBond previousBond = recordInteraction(player, resident, state, day);
         PlayerProgressState.VillagerBond bond = state.villagerBond(player.getUuid(), resident.getUuid());
         int affinity = bond == null ? 0 : bond.affinity();
         String line = affinity >= 3 ? profile.familiarGreeting() : profile.firstGreeting();
         player.sendMessage(Text.literal(profile.displayName() + ": " + line), false);
+        announceMilestone(player, resident, previousBond);
         var identity = resident.getIdentity();
         player.sendMessage(Text.literal("Raça: " + identity.race() + "  ·  Classe: "
                 + identity.characterClass() + "  ·  Subclasse: " + identity.subclass())
