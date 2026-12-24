@@ -33,7 +33,22 @@ public final class AtlasNavigationPolicyChecks {
             rejected = true;
         }
         check(rejected, "transformação inválida rejeitada");
+        check(rejects(() -> AtlasNavigationPolicy.mapPoint(0, 0, Double.NaN, 0,
+                10, 320, 240, 320, 240)), "origem não finita rejeitada");
+        check(rejects(() -> AtlasNavigationPolicy.distanceBlocks(0, 0, Double.POSITIVE_INFINITY, 1)),
+                "distância com coordenada infinita rejeitada");
+        check(rejects(() -> AtlasNavigationPolicy.direction(0, 0, Double.NaN, 1)),
+                "rumo com coordenada NaN rejeitado");
         System.out.println("AtlasNavigationPolicyChecks: OK");
+    }
+
+    private static boolean rejects(Runnable action) {
+        try {
+            action.run();
+            return false;
+        } catch (IllegalArgumentException expected) {
+            return true;
+        }
     }
 
     private static void check(boolean condition, String message) {
