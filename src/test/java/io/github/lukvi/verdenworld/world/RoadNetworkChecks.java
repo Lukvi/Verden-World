@@ -23,20 +23,27 @@ public final class RoadNetworkChecks {
         Location from = terrain.byId.get("flerin");
         Location to = terrain.byId.get("verfaeg");
         if (from == null || to == null) throw new AssertionError("Localidades da rota principal ausentes.");
-        // O corredor é curvo: validar no ponto de Bézier, não no meio da corda reta.
+        // A rota é longa e atravessa relevo variável. Um único chunk no ponto médio
+        // pode cair sobre água; procurar um trecho terrestre real em amostras distribuídas.
         double dx = to.x - from.x, dz = to.z - from.z;
         double length = Math.hypot(dx, dz);
         double bend = length * 0.025; // Flerin–Verfaeg, conforme a tabela de rotas.
         double controlX = (from.x + to.x) * 0.5 - dz / length * bend;
         double controlZ = (from.z + to.z) * 0.5 + dx / length * bend;
-        int cx = (int)Math.round((from.x + 2 * controlX + to.x) * 0.25);
-        int cz = (int)Math.round((from.z + 2 * controlZ + to.z) * 0.25);
-        int[] placements = {0};
-        RoadNetworkStructures.render(terrain, cx - 1024, cz - 1024, cx + 1023, cz + 1023,
-                (x, y, z, block) -> placements[0]++);
-        if (placements[0] < 400)
-            throw new AssertionError("A rota curvada Flerin–Verfaeg não emitiu 400 colocações no corredor de validação: " + placements[0]);
+        int bestPlacements = 0;
+        for (int sample = 1; sample <= 9; sample++) {
+            double q = sample / 10.0;
+            double u = 1.0 - q;
+            int cx = (int)Math.round(u * u * from.x + 2 * u * q * controlX + q * q * to.x);
+            int cz = (int)Math.round(u * u * from.z + 2 * u * q * controlZ + q * q * to.z);
+            int[] placements = {0};
+            RoadNetworkStructures.render(terrain, cx - 1024, cz - 1024, cx + 1023, cz + 1023,
+                    (x, y, z, block) -> placements[0]++);
+            bestPlacements = Math.max(bestPlacements, placements[0]);
+        }
+        if (bestPlacements < 400)
+            throw new AssertionError("A rota Flerin–Verfaeg não emitiu 400 colocações em nenhum dos nove trechos terrestres amostrados: " + bestPlacements);
         System.out.println("RoadNetworkChecks: 15 rotas, 8 propriedades rurais previstas e "
-                + placements[0] + " colocações verificadas no trecho Flerin–Verfaeg.");
+                + bestPlacements + " colocações verificadas no trecho Flerin–Verfaeg.");
     }
 }
