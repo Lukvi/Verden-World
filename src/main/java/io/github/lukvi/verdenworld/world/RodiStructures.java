@@ -166,10 +166,10 @@ public final class RodiStructures {
         int deckY=canalWaterY(t,cx,cz)+1;
         for(int canalX:new int[]{-58,58}) for(int crossingZ:new int[]{-116,0,116})
             canalBridge(cx+canalX,cz+crossingZ,true,deckY,
-                    Math.floorMod(canalX+crossingZ,2)==0,minX,minZ,maxX,maxZ,out);
+                    Math.abs(canalX/58+crossingZ/116)%2==0,minX,minZ,maxX,maxZ,out);
         for(int canalZ:new int[]{-58,58}) for(int crossingX:new int[]{-116,0,116})
             canalBridge(cx+crossingX,cz+canalZ,false,deckY,
-                    Math.floorMod(canalZ+crossingX,2)!=0,minX,minZ,maxX,maxZ,out);
+                    Math.abs(canalZ/58+crossingX/116)%2==0,minX,minZ,maxX,maxZ,out);
     }
 
     private static void canalBridge(int cx,int cz,boolean vertical,int deckY,boolean stone,
@@ -179,7 +179,7 @@ public final class RodiStructures {
             int z=vertical?cz+along:cz+across;
             String deck=stone?"minecraft:stone_bricks":"minecraft:oak_planks";
             put(out,x,deckY,z,deck,minX,minZ,maxX,maxZ);
-            if(Math.abs(along)==2)
+            if(Math.abs(across)==3)
                 put(out,x,deckY+1,z,stone?"minecraft:stone_brick_wall":"minecraft:oak_fence",
                         minX,minZ,maxX,maxZ);
         }
