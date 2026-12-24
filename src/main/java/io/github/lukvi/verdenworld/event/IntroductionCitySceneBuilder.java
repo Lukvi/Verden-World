@@ -163,7 +163,26 @@ final class IntroductionCitySceneBuilder {
         fill(w,b,-2,2,3,carZ-3,carZ+3,Blocks.AIR);
     }
     private static void clear(ServerWorld w, BlockPos b) {
-        for(int x=-27;x<=27;x++) for(int z=-26;z<=26;z++) for(int y=0;y<=22;y++)
-            w.setBlockState(b.add(x,y,z),Blocks.AIR.getDefaultState(),Block.NOTIFY_ALL);
+        for(int x=-27;x<=27;x++) for(int z=-26;z<=26;z++) for(int y=0;y<=22;y++) {
+            BlockPos pos = b.add(x,y,z);
+            if (w.getBlockEntity(pos) != null) continue;
+            var current = w.getBlockState(pos);
+            if (isSceneBlock(current.getBlock())) {
+                w.setBlockState(pos,Blocks.AIR.getDefaultState(),Block.NOTIFY_ALL);
+            }
+        }
+    }
+
+    private static boolean isSceneBlock(Block block) {
+        return block == Blocks.GRAY_CONCRETE || block == Blocks.LIGHT_GRAY_CONCRETE
+                || block == Blocks.STONE || block == Blocks.WHITE_CONCRETE
+                || block == Blocks.BRICKS || block == Blocks.CYAN_STAINED_GLASS
+                || block == Blocks.LIGHT_BLUE_STAINED_GLASS || block == Blocks.SMOOTH_STONE
+                || block == Blocks.GLASS || block == Blocks.OAK_LOG || block == Blocks.OAK_LEAVES
+                || block == Blocks.IRON_BLOCK || block == Blocks.IRON_BARS || block == Blocks.SEA_LANTERN
+                || block == Blocks.TERRACOTTA || block == Blocks.BLUE_CONCRETE
+                || block == Blocks.BLACK_CONCRETE || block == Blocks.RED_CONCRETE
+                || block == Blocks.RED_STAINED_GLASS || block == Blocks.YELLOW_CONCRETE
+                || block == Blocks.REDSTONE_BLOCK;
     }
 }
