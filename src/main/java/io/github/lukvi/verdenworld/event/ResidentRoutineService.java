@@ -523,20 +523,20 @@ public final class ResidentRoutineService {
              dx <= ResidentHomePolicy.HORIZONTAL_RADIUS; dx++) {
             for (int dz = -ResidentHomePolicy.HORIZONTAL_RADIUS;
                  dz <= ResidentHomePolicy.HORIZONTAL_RADIUS; dz++) {
-            for (int dy = ResidentHomePolicy.MIN_VERTICAL_OFFSET;
-                 dy <= ResidentHomePolicy.MAX_VERTICAL_OFFSET; dy++) {
-                BlockPos bed = anchor.add(dx, dy, dz);
-                if (!world.getChunkManager().isChunkLoaded(bed.getX() >> 4, bed.getZ() >> 4)
-                        || !world.getBlockState(bed).isIn(BlockTags.BEDS)) continue;
-                int[][] sides = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
-                for (int[] side : sides) {
-                    BlockPos approach = findWalkablePositionAtY(world,
-                            bed.getX() + side[0], bed.getY(), bed.getZ() + side[1]);
-                    if (approach != null) candidates.add(new RoutineDestinationResolver.Position(
-                            approach.getX(), approach.getY(), approach.getZ()));
+                for (int dy = ResidentHomePolicy.MIN_VERTICAL_OFFSET;
+                     dy <= ResidentHomePolicy.MAX_VERTICAL_OFFSET; dy++) {
+                    BlockPos bed = anchor.add(dx, dy, dz);
+                    if (!world.getChunkManager().isChunkLoaded(bed.getX() >> 4, bed.getZ() >> 4)
+                            || !world.getBlockState(bed).isIn(BlockTags.BEDS)) continue;
+                    int[][] sides = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+                    for (int[] side : sides) {
+                        BlockPos approach = findWalkablePositionAtY(world,
+                                bed.getX() + side[0], bed.getY(), bed.getZ() + side[1]);
+                        if (approach != null) candidates.add(new RoutineDestinationResolver.Position(
+                                approach.getX(), approach.getY(), approach.getZ()));
+                    }
                 }
             }
-        }
         }
         RoutineDestinationResolver.Position nearest = RoutineDestinationResolver.nearest(
                 resident.getBlockX(), resident.getBlockY(), resident.getBlockZ(), candidates);
