@@ -74,7 +74,7 @@ final class IntroductionCitySceneBuilder {
         int nextTrafficZ = 20 - (int)Math.min(32, elapsed / 2);
         Integer previousTrafficZ = LAST_TRAFFIC_Z.get(id);
         if (previousTrafficZ != null && previousTrafficZ != nextTrafficZ) {
-            clearCarAt(player.getServerWorld(), base(player), 5, previousTrafficZ);
+            clearCarAt(player.getServerWorld(), base(player), 4, previousTrafficZ);
             buildTrafficCar(player.getServerWorld(), base(player), nextTrafficZ);
             LAST_TRAFFIC_Z.put(id, nextTrafficZ);
         }
