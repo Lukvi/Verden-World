@@ -16,6 +16,8 @@ final class IntroductionCitySceneBuilder {
     private static final Map<UUID, Long> START_TICKS = new ConcurrentHashMap<>();
     private static final Map<UUID, Integer> LAST_CAR_Z = new ConcurrentHashMap<>();
     private static final Map<UUID, Integer> LAST_TRAFFIC_Z = new ConcurrentHashMap<>();
+    private static final Map<UUID, Integer> LAST_PEDESTRIAN_A_Z = new ConcurrentHashMap<>();
+    private static final Map<UUID, Integer> LAST_PEDESTRIAN_B_Z = new ConcurrentHashMap<>();
     private IntroductionCitySceneBuilder() { }
     static BlockPos base(ServerPlayerEntity player) {
         int hash = player.getUuid().hashCode();
@@ -54,6 +56,8 @@ final class IntroductionCitySceneBuilder {
             START_TICKS.put(player.getUuid(), world.getTime());
             LAST_CAR_Z.put(player.getUuid(), -12);
             LAST_TRAFFIC_Z.put(player.getUuid(), 20);
+            LAST_PEDESTRIAN_A_Z.put(player.getUuid(), -6);
+            LAST_PEDESTRIAN_B_Z.put(player.getUuid(), 6);
         }
         player.teleport(world, base.getX() + .5, base.getY() + 1.0, base.getZ() + 19.5, 180.0F, 4.0F);
         player.setVelocity(0, 0, 0);
@@ -78,12 +82,28 @@ final class IntroductionCitySceneBuilder {
             buildTrafficCar(player.getServerWorld(), base(player), nextTrafficZ);
             LAST_TRAFFIC_Z.put(id, nextTrafficZ);
         }
+        // Pedestres percorrem as calçadas em ritmos diferentes. A atualização
+        // discreta mantém a cena leve e determinística, sem entidades ou IA globais.
+        if (elapsed % 9 == 0) {
+            int nextA = -6 + (int)((elapsed / 9) % 13);
+            int nextB = 6 - (int)((elapsed / 9) % 13);
+            Integer oldA = LAST_PEDESTRIAN_A_Z.get(id);
+            Integer oldB = LAST_PEDESTRIAN_B_Z.get(id);
+            if (oldA != null && oldA != nextA) clearPedestrian(player.getServerWorld(), base(player), -10, oldA);
+            if (oldB != null && oldB != nextB) clearPedestrian(player.getServerWorld(), base(player), 10, oldB);
+            buildPedestrian(player.getServerWorld(), base(player), -10, nextA, (int)(elapsed / 9));
+            buildPedestrian(player.getServerWorld(), base(player), 10, nextB, (int)(elapsed / 9) + 1);
+            LAST_PEDESTRIAN_A_Z.put(id, nextA);
+            LAST_PEDESTRIAN_B_Z.put(id, nextB);
+        }
     }
     static void clear(ServerPlayerEntity player) {
         UUID playerId = player.getUuid();
         START_TICKS.remove(playerId);
         LAST_CAR_Z.remove(playerId);
         LAST_TRAFFIC_Z.remove(playerId);
+        LAST_PEDESTRIAN_A_Z.remove(playerId);
+        LAST_PEDESTRIAN_B_Z.remove(playerId);
         IntroductionProgressState state = IntroductionProgressState.get(player.getServerWorld());
         if (!state.ownsCityScene(playerId)) return;
         clear(player.getServerWorld(), base(player));
@@ -164,6 +184,10 @@ final class IntroductionCitySceneBuilder {
         // Tráfego secundário em faixa paralela, seguindo no sentido oposto.
         // A separação lateral evita cruzar o veículo principal durante a cena.
         buildTrafficCar(w,b,stage == 0 ? 20 : -14);
+        if (stage == 0) {
+            buildPedestrian(w, b, -10, -6, 0);
+            buildPedestrian(w, b, 10, 6, 1);
+        }
         // Figura anônima em escala Minecraft. No segundo quadro, aparece caída
         // após o impacto, sem ferimentos gráficos nem identidade pré-definida.
         if(stage==0) {
@@ -196,6 +220,35 @@ final class IntroductionCitySceneBuilder {
                         || block == Blocks.BLACK_CONCRETE) put(w, b, x, y, z, Blocks.AIR);
             }
     }
+    private static void buildPedestrian(ServerWorld w, BlockPos b, int x, int z, int gait) {
+        Block shirt = x < 0 ? Blocks.CYAN_CONCRETE : Blocks.LIME_CONCRETE;
+        Block head = Blocks.TERRACOTTA;
+        Block trousers = Blocks.GRAY_CONCRETE;
+        int armSwing = (gait & 1) == 0 ? 1 : -1;
+        put(w, b, x, 4, z, head);
+        put(w, b, x, 3, z, shirt);
+        put(w, b, x - 1, 3, z, shirt);
+        put(w, b, x + 1, 3, z, shirt);
+        put(w, b, x - 1, 2, z + armSwing, trousers);
+        put(w, b, x + 1, 2, z - armSwing, trousers);
+        put(w, b, x - 1, 1, z - armSwing, Blocks.BLACK_CONCRETE);
+        put(w, b, x + 1, 1, z + armSwing, Blocks.BLACK_CONCRETE);
+    }
+
+    private static void clearPedestrian(ServerWorld w, BlockPos b, int x, int z) {
+        for (int dx = -1; dx <= 1; dx++) for (int y = 1; y <= 4; y++)
+            for (int dz = -1; dz <= 1; dz++) {
+                BlockPos pos = b.add(x + dx, y, z + dz);
+                if (w.getBlockEntity(pos) != null) continue;
+                Block block = w.getBlockState(pos).getBlock();
+                if (block == Blocks.TERRACOTTA || block == Blocks.CYAN_CONCRETE
+                        || block == Blocks.LIME_CONCRETE || block == Blocks.GRAY_CONCRETE
+                        || block == Blocks.BLACK_CONCRETE) {
+                    w.setBlockState(pos, Blocks.AIR.getDefaultState(), Block.NOTIFY_ALL);
+                }
+            }
+    }
+
     private static void buildCar(ServerWorld w, BlockPos b, int carZ) {
         buildCarAt(w, b, 0, carZ, Blocks.RED_CONCRETE,
                 Blocks.RED_STAINED_GLASS, Blocks.YELLOW_CONCRETE);
@@ -255,6 +308,6 @@ final class IntroductionCitySceneBuilder {
                 || block == Blocks.TERRACOTTA || block == Blocks.BLUE_CONCRETE
                 || block == Blocks.BLACK_CONCRETE || block == Blocks.RED_CONCRETE
                 || block == Blocks.RED_STAINED_GLASS || block == Blocks.YELLOW_CONCRETE
-                || block == Blocks.REDSTONE_BLOCK;
+                || block == Blocks.REDSTONE_BLOCK || block == Blocks.LIME_CONCRETE;
     }
 }
