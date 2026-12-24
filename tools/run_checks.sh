@@ -2464,7 +2464,7 @@ service = Path("src/main/java/io/github/lukvi/verdenworld/event/ResidentRoutineS
 parks = Path("src/main/java/io/github/lukvi/verdenworld/core/SettlementPocketParks.java").read_text(encoding="utf-8")
 assert "findParkBenchTarget(world, resident, location)" in service
 assert "findParkBenchTarget(world, resident, flerin)" in service
-assert "keepResidentOnParkBench(resident, activity)" in service
+assert service.count("keepResidentOnParkBench(resident, activity)") >= 2, "rotinas nomeadas e genéricas devem compartilhar a política de assento"
 assert "private static boolean keepResidentOnParkBench(VerdenResidentEntity resident," in service
 assert "trySeatResidentAtBench(world, resident, parkBench.bench())" in service
 assert "resident.startRiding(seat, true)" in service
