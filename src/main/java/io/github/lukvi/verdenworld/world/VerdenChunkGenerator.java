@@ -115,6 +115,7 @@ public class VerdenChunkGenerator extends ChunkGenerator {
             pos.set(x, y, z);
             if (chunk.getBlockState(pos).isAir()) chunk.setBlockState(pos, treeState(id), false);
         });
+        Set<Long> roadCells = new HashSet<>();
         io.github.lukvi.verdenworld.core.GroundCover.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), sampledColumns, (x, y, z, id) -> {
             placeStructureBlock(t, chunk, pos, roadCells, x, y, z, id, false);
         });
@@ -131,7 +132,6 @@ public class VerdenChunkGenerator extends ChunkGenerator {
                 chunk.setBlockState(pos, state(id), false);
             }
         });
-        Set<Long> roadCells = new HashSet<>();
         // Estradas principais curvadas: conectam capitais, cidades e a Interseção dos Rios.
         // São geradas antes das construções para que os edifícios mantenham prioridade.
         RoadNetworkStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(),
@@ -147,7 +147,7 @@ public class VerdenChunkGenerator extends ChunkGenerator {
         SettlementRoadStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(),
                 (x, y, z, id) -> placeRoadBlock(t, chunk, pos, roadCells, x, y, z, id));
         RegionalRoadStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(),
-                (x, y, z, id) -> placeRoadBlock(t, chunk, pos, x, y, z, id));
+                (x, y, z, id) -> placeRoadBlock(t, chunk, pos, roadCells, x, y, z, id));
         // Muzaloth e o cemitério próximo ao Templo Casthiel recebem marcos arquitetônicos próprios.
         NorthernLandmarksStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
             pos.set(x, y, z);
