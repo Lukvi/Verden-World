@@ -50,15 +50,15 @@ public final class FlerinStructures {
         // Lóros: casas compactas e vielas próximas ao portão oeste.
         districtHouses(terrain, lorosX, lorosZ, 112, 150, 15, 0, minX, minZ, maxX, maxZ, out);
         // Khemi: bairro residencial mais espaçoso, com hospedarias e tavernas.
-        districtHouses(terrain, khemiX, khemiZ, 104, 74, 28, 1, minX, minZ, maxX, maxZ, out);
+        districtHouses(terrain, khemiX, khemiZ, 104, 74, 20, 1, minX, minZ, maxX, maxZ, out);
         hospitalityBuildings(terrain, khemiX, khemiZ, minX, minZ, maxX, maxZ, out);
         // Djar: núcleo religioso ao norte, com templo e torre reconhecível no horizonte.
-        districtHouses(terrain, djarX, djarZ, 112, 82, 30, 2, minX, minZ, maxX, maxZ, out);
+        districtHouses(terrain, djarX, djarZ, 112, 82, 24, 2, minX, minZ, maxX, maxZ, out);
         djarTemple(terrain, djarX - 8, djarZ - 8, minX, minZ, maxX, maxZ, out);
         djarSquare(terrain, djarX - 8, djarZ - 8, minX, minZ, maxX, maxZ, out);
         decaistChurch(terrain, djarX + 70, djarZ + 15, minX, minZ, maxX, maxZ, out);
         // Akhen: setor comercial a leste, mais aberto e preenchido por bancas e lojas.
-        districtHouses(terrain, akhenX, akhenZ, 112, 98, 26, 3, minX, minZ, maxX, maxZ, out);
+        districtHouses(terrain, akhenX, akhenZ, 112, 98, 21, 3, minX, minZ, maxX, maxZ, out);
         marketStalls(terrain, akhenX, akhenZ, minX, minZ, maxX, maxZ, out);
         professionWorksites(terrain, flerin.x, flerin.z, minX, minZ, maxX, maxZ, out);
     }
@@ -683,7 +683,7 @@ public final class FlerinStructures {
         for (int ix = -nx / 2; ix <= nx / 2; ix++) for (int iz = -nz / 2; iz <= nz / 2; iz++) {
             int hash = mix(ix + style * 97, iz - style * 131);
             if (Math.floorMod(hash, style == 0 ? 7 : 5) == 0) continue;
-            int jitter = style == 0 ? 1 : 7;
+            int jitter = style == 0 ? 1 : 2;
             int hx = cx + ix * spacing + Math.floorMod(hash, jitter * 2 + 1) - jitter;
             int hz = cz + iz * spacing + Math.floorMod(hash >>> 5, jitter * 2 + 1) - jitter;
             // Reservar os grandes espaços públicos para evitar casas atravessando templos e mercados.
