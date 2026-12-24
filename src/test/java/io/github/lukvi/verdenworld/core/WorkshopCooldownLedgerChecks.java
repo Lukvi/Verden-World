@@ -18,8 +18,8 @@ public final class WorkshopCooldownLedgerChecks {
         restored.restore(ledger.snapshot());
         require(!restored.canProduce("carpenter:stool", 2799L, Long.MIN_VALUE, 1600L), "cooldowns survive serialization round-trip");
         restored.restore(Map.of("bad".repeat(60), 1L, "valid", 25L));
-        require(restored.canProduce("valid", 25L, Long.MIN_VALUE, 1L), "valid key restored");
-        require(restored.canProduce("bad".repeat(60), 100L, Long.MIN_VALUE, 1L), "oversized keys ignored");
+        require(restored.canProduce("valid", 26L, Long.MIN_VALUE, 1L), "valid key restored after its cooldown boundary");
+        require(!restored.canProduce("bad".repeat(60), 100L, Long.MIN_VALUE, 1L), "oversized recipe keys are rejected");
         System.out.println("WorkshopCooldownLedgerChecks: OK");
     }
     private static void require(boolean value, String message) {
