@@ -2657,3 +2657,7 @@ java -cp "$OUT" io.github.lukvi.verdenworld.world.SettlementInteriorChecks
 # O atlas inteiro precisa ter pontos de interesse físicos além dos grandes centros.
 echo "[checks] mundo: 41 marcos regionais e povoados menores"
 java -cp "$OUT" io.github.lukvi.verdenworld.world.RegionalLandmarkChecks
+
+# A arquitetura deve remover árvores autorais sem apagar decoração ou estruturas já colocadas.
+echo "[checks] mundo: precedência entre árvores, arquitetura e paisagismo"
+python3 tools/check_worldgen_vegetation.py
