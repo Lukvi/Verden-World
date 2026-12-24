@@ -44,6 +44,15 @@ final class MarketVendorTexture {
         fill(image, 19, 10, 22, 11, shadow);
         fill(image, 14, 13, 18, 14, umber);
 
+        // Aba e copa do gorro usam UVs de sobrecamada reservados do atlas.
+        fill(image, 32, 0, 60, 16, umber);
+        fill(image, 34, 1, 58, 3, canvas);
+        fill(image, 36, 3, 56, 5, canvasLight);
+        fill(image, 32, 7, 60, 9, brass);
+        fill(image, 48, 48, 64, 60, canvas);
+        fill(image, 50, 49, 62, 51, canvasLight);
+        fill(image, 50, 56, 62, 58, umber);
+
         // Camisa de linho, colete e avental frontal com bolso.
         fill(image, 16, 16, 40, 32, cream);
         fill(image, 17, 17, 39, 31, canvas);
