@@ -45,5 +45,6 @@
   "message.verden_world.market_overworld_only": "As bancas regionais só podem ser acessadas no Mundo Superior."
 ,
   "block.verden_world.verden_planter": "Jardineira de Verden",
-  "block.verden_world.tavern_table": "Mesa modular da taverna"
+  "block.verden_world.tavern_table": "Mesa modular da taverna",
+  "block.verden_world.tavern_stool": "Banqueta da taverna"
 }
