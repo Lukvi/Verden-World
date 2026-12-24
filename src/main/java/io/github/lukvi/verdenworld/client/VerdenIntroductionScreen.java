@@ -17,7 +17,7 @@ import org.lwjgl.glfw.GLFW;
  * diálogos progressivos e controles de acessibilidade.
  */
 public final class VerdenIntroductionScreen extends Screen {
-    private static final int PANEL_HEIGHT = 142;
+    private static final int PANEL_HEIGHT = 112;
     private static final int ACTION_TIMEOUT_TICKS = 100;
     private final int stage;
     private final int choice;
@@ -156,7 +156,8 @@ public final class VerdenIntroductionScreen extends Screen {
     }
 
     private void renderDialogue(DrawContext g, int mouseX, int mouseY) {
-        int panelTop = height - Math.min(PANEL_HEIGHT, Math.max(112, height / 3)) - 8;
+        int panelHeight = Math.min(PANEL_HEIGHT, Math.max(96, height / 4));
+        int panelTop = height - panelHeight - 8;
         int panelLeft = Math.max(18, width / 14);
         int panelRight = width - panelLeft;
         g.fill(panelLeft - 3, panelTop + 5, panelRight + 3, height - 7, 0x99000000);
@@ -256,8 +257,8 @@ public final class VerdenIntroductionScreen extends Screen {
     private void drawChoice(DrawContext g, int index, String label, int panelTop, int mouseX, int mouseY) {
         int col = index % 2, row = index / 2;
         int panelLeft = Math.max(18, width / 14);\n        int panelWidth = width - panelLeft * 2;\n        int x = panelLeft + 12 + col * (panelWidth / 2);
-        int y = panelTop + 84 + row * 21;
-        drawButton(g, x, y, (panelWidth - 36) / 2, 19, label, mouseX, mouseY);
+        int y = panelTop + 64 + row * 18;
+        drawButton(g, x, y, (panelWidth - 36) / 2, 17, label, mouseX, mouseY);
     }
 
     private void drawButton(DrawContext g, int x, int y, int w, int h, String label, int mouseX, int mouseY) {
@@ -313,12 +314,13 @@ public final class VerdenIntroductionScreen extends Screen {
             requestAction(-1, -1);
             return true;
         }
-        int panelTop = height - Math.min(PANEL_HEIGHT, Math.max(112, height / 3)) - 8;
+        int panelHeight = Math.min(PANEL_HEIGHT, Math.max(96, height / 4));
+        int panelTop = height - panelHeight - 8;
         if (stage == 2 || stage == 4) {
             for (int i = 0; i < 4; i++) {
                 int panelLeft = Math.max(18, width / 14);\n                int panelWidth = width - panelLeft * 2;\n                int x = panelLeft + 12 + (i % 2) * (panelWidth / 2);
-                int y = panelTop + 84 + (i / 2) * 21;
-                if (mouseX >= x && mouseX <= x + (panelWidth - 36) / 2 && mouseY >= y && mouseY <= y + 19) {
+                int y = panelTop + 64 + (i / 2) * 18;
+                if (mouseX >= x && mouseX <= x + (panelWidth - 36) / 2 && mouseY >= y && mouseY <= y + 17) {
                     requestAction(stage, i);
                     return true;
                 }
