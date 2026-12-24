@@ -1042,4 +1042,8 @@ assert "else" in branch, "falha de inserção precisa de caminho explícito de l
 assert "vendor.discard();" in branch, "comerciante não inserido precisa ser descartado"
 assert branch.index("world.spawnEntity(vendor)") < branch.index("vendor.discard();"), "descarte deve ocorrer somente após falha"
 assert "vendor.setAiDisabled(true);" in source, "não alterar a política atual de comerciante estático"
+assert "WalkableTargetResolver.nearest(targetX, targetZ, 4" in source, "banca deve procurar uma posição segura próxima"
+assert "isChunkLoaded(candidateX >> 4, candidateZ >> 4)" in source, "busca não pode forçar carregamento de chunks"
+assert "world.getFluidState(feet).isEmpty()" in source and "world.getFluidState(head).isEmpty()" in source, "posição do comerciante não pode conter fluidos"
+assert "ResidentPopulationService.isSafeResidentGround(world, feet.down())" in source, "posição do comerciante deve validar piso seguro"
 PY
