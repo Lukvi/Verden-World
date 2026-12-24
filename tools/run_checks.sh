@@ -1235,7 +1235,7 @@ panel = Path("src/main/java/io/github/lukvi/verdenworld/client/VerdenPanelScreen
 trade = Path("src/main/java/io/github/lukvi/verdenworld/event/RegionalMarketTradeService.java").read_text(encoding="utf-8")
 goods = re.findall(r'new Good\("(.*?)", "(.*?)"', market)
 mappings = dict(re.findall(r'case "(.*?)" -> "(.*?)";', panel))
-trade_ids = set(re.findall(r'new Good\("(.*?)", Items\.', trade))
+trade_ids = set(re.findall(r'new Good\("(.*?)",', trade))
 assert goods, "catálogo regional vazio"
 for item_id, label in goods:
     assert mappings.get(label) == item_id, f"produto sem mapeamento correto no painel: {label} ({item_id})"
