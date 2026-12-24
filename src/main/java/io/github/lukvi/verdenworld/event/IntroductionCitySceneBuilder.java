@@ -236,8 +236,12 @@ final class IntroductionCitySceneBuilder {
     }
 
     private static void clearStreetCrowd(ServerWorld w, BlockPos b) {
-        int[][] people = {{-10, -22}, {-10, -13}, {-10, 13}, {-10, 22},
-                {10, -22}, {10, -13}, {10, 13}, {10, 22}};
+        int[][] people = {
+                {-10, -22}, {-10, -13}, {-10, 13}, {-10, 22},
+                {10, -22}, {10, -13}, {10, 13}, {10, 22},
+                {-14, -22}, {-14, -13}, {-14, 13}, {-14, 22},
+                {14, -22}, {14, -13}, {14, 13}, {14, 22}
+        };
         for (int[] person : people) clearPedestrian(w, b, person[0], person[1]);
     }
 
