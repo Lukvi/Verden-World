@@ -7,7 +7,7 @@ Este catálogo separa o que está explicitamente descrito em *Prelúdio e Agouro
 | Entrada | Evidência narrativa | Estado no mod |
 |---|---|---|
 | Licantropos | Transformação de pessoas, garras, presas, grande porte, pele rígida e regeneração | Mob existente; modelo ainda provisório de lobo |
-| Leviatã | Serpente marinha com escamas, pescoço longo, olhos brilhantes, rugido e ondas fortes | Ainda não implementado |
+| Leviatã | Serpente marinha com escamas, pescoço longo, olhos brilhantes, rugido e ondas fortes | Entidade aquática e modelo cúbico próprios registrados; textura pixel art procedural. Spawn narrativo ainda não definido |
 | Pandarinos | Povo com aparência de panda, postura ereta; Yonjii é um indivíduo nomeado | Representação racial existe no sistema de identidade; modelo e NPC nomeado não implementados |
 | Tauren | Povo de grande estatura e chifres; Jason Thorne é um indivíduo nomeado | Representação racial existe no sistema de identidade; modelo e NPC nomeado não implementados |
 | Elfos | Povo longevo; o texto descreve um elfo submetido a uma coroa que drena vitalidade | Representação racial existe no sistema de identidade; aparência e coroa ainda não implementadas |
@@ -51,7 +51,7 @@ A existência de um personagem nos livros não define automaticamente onde ele d
 
 ## Próximos blocos de implementação
 
-1. Leviatã como criatura aquática, com modelo e comportamento próprios; evitar substituí-lo por um guardião genérico como solução final.
+1. Leviatã: entidade aquática, atributos, perseguição e ataque corpo a corpo, modelo cúbico segmentado com animação ondulatória e textura pixel art procedural. A aparição/spawn em localidades específicas permanece pendente de confirmação literária.
 2. NPCs nomeados com aparência, diálogo, rotina e presença espacial coerentes com o livro.
 3. Modelos distintos para pandarinos, tauren, elfos e anões.
 4. Equipamento de Dan com mecanismo de pressão e dardos como funcionalidades reais.
