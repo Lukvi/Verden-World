@@ -1290,6 +1290,8 @@ root = Path("src/main")
 mod = (root / "java/io/github/lukvi/verdenworld/VerdenWorldMod.java").read_text(encoding="utf-8")
 lamp = (root / "java/io/github/lukvi/verdenworld/block/VerdenStreetLampBlock.java").read_text(encoding="utf-8")
 roads = (root / "java/io/github/lukvi/verdenworld/world/SettlementRoadStructures.java").read_text(encoding="utf-8")
+assert "out.set(x, column.surface, z, avenue ? road : sidewalk);" in roads, "ruas e calçadas devem ficar niveladas com o terreno"
+assert "out.set(x, column.surface + 1, z, avenue ? road : sidewalk);" not in roads, "calçadas não podem ser plataformas sobre a grama"
 model_path = Path("src/main/resources/assets/verden_world/models/block/street_lamp.json")
 item_path = Path("src/main/resources/assets/verden_world/models/item/street_lamp.json")
 state_path = Path("src/main/resources/assets/verden_world/blockstates/street_lamp.json")
