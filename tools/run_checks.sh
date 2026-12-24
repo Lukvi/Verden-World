@@ -1368,7 +1368,7 @@ from pathlib import Path
 client = Path("src/main/java/io/github/lukvi/verdenworld/client/VerdenWorldClient.java").read_text(encoding="utf-8")
 assert "drawAuraGlyph(drawContext, x + 8, y + 7)" in client
 assert "private static void drawAuraGlyph(" in client
-assert "int filledSegments = percentage * 12 / 100;" in client
+assert "int filledSegments = AuraHudPolicy.filledSegments(currentAura, maximumAura, 12);" in client
 assert "segment < 12" in client
 assert "AuraHudPolicy.normalizeMaximum(payload.maximum())" in client
 assert "AuraHudPolicy.normalizeCurrent(payload.current(), maximumAura)" in client
