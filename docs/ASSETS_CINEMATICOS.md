@@ -135,6 +135,7 @@ A geometria usa a API de partes do Minecraft apenas como base técnica. O modelo
 - [x] Geometria cúbica segmentada construída diretamente com `ModelPartBuilder`.
 - [x] Sete segmentos corporais, cabeça, mandíbula, crista, nadadeiras e cauda.
 - [x] Animação ondulatória procedural aplicada ao corpo e à cauda.
+- [x] Movimento procedural sutil da mandíbula integrado ao ciclo de animação.
 - [x] Atlas 128×128 gerado por código Java, sem dependência de ferramentas externas.
 - [x] Teste estático de dimensões, correspondência do atlas e empacotamento ABGR exigido por NativeImage.
 - [ ] Ajuste de UV por inspeção visual no cliente Minecraft.
