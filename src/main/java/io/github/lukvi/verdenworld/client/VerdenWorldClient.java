@@ -65,6 +65,8 @@ public final class VerdenWorldClient implements ClientModInitializer {
         });
         EntityModelLayerRegistry.registerModelLayer(VerdenResidentModel.LAYER, VerdenResidentModel::getTexturedModelData);
         EntityModelLayerRegistry.registerModelLayer(VerdenLycanthropeModel.LAYER, VerdenLycanthropeModel::getTexturedModelData);
+        EntityModelLayerRegistry.registerModelLayer(VerdenLeviathanModel.LAYER, VerdenLeviathanModel::getTexturedModelData);
+        EntityRendererRegistry.register(VerdenWorldMod.LEVIATHAN, VerdenLeviathanRenderer::new);
         EntityModelLayerRegistry.registerModelLayer(LycanthropyPlayerModel.LAYER,
                 LycanthropyPlayerModel::getTexturedModelData);
         LivingEntityFeatureRendererRegistrationCallback.EVENT.register((entityType, entityRenderer,
