@@ -143,12 +143,12 @@ public final class VerdenIntroductionScreen extends Screen {
         g.fill(30, panelTop + 12, 36, panelTop + 18, 0xFFB8955D);
         g.fill(32, panelTop + 14, 34, panelTop + 16, 0xFFFFE7B7);
         String heading = switch (stage) {
-            case 0 -> "UM DIA COMUM";
-            case 1 -> "O ÚLTIMO INSTANTE";
-            case 2, 3 -> "O SALÃO DE LYS";
-            case 4, 5 -> "UMA PROPOSTA";
-            case 6 -> "UMA NOVA JORNADA";
-            default -> "VERDEN";
+            case 0 -> tr("introduction.verden.heading.0");
+            case 1 -> tr("introduction.verden.heading.1");
+            case 2, 3 -> tr("introduction.verden.heading.2");
+            case 4, 5 -> tr("introduction.verden.heading.4");
+            case 6 -> tr("introduction.verden.heading.6");
+            default -> tr("introduction.verden.heading.default");
         };
         g.drawTextWithShadow(textRenderer, Text.literal(heading), 42, panelTop + 14, 0xFFFFDFA2);
         if (stage >= 2 && stage < 99) {
@@ -167,57 +167,59 @@ public final class VerdenIntroductionScreen extends Screen {
                 stage == 2 || stage == 4 ? 6 : 8, 13, 0xFFF0EEE8);
 
         if (stage == 2) {
-            drawChoice(g, 0, "Onde estou?", panelTop, mouseX, mouseY);
-            drawChoice(g, 1, "Quem é você?", panelTop, mouseX, mouseY);
-            drawChoice(g, 2, "Eu morri?", panelTop, mouseX, mouseY);
-            drawChoice(g, 3, "Isso é um sonho?", panelTop, mouseX, mouseY);
+            drawChoice(g, 0, tr("introduction.verden.choice.where"), panelTop, mouseX, mouseY);
+            drawChoice(g, 1, tr("introduction.verden.choice.who"), panelTop, mouseX, mouseY);
+            drawChoice(g, 2, tr("introduction.verden.choice.died"), panelTop, mouseX, mouseY);
+            drawChoice(g, 3, tr("introduction.verden.choice.dream"), panelTop, mouseX, mouseY);
         } else if (stage == 4) {
-            drawChoice(g, 0, "Conte sobre o mundo.", panelTop, mouseX, mouseY);
-            drawChoice(g, 1, "E quanto à magia?", panelTop, mouseX, mouseY);
-            drawChoice(g, 2, "Posso viver em paz?", panelTop, mouseX, mouseY);
-            drawChoice(g, 3, "E se eu morrer de novo?", panelTop, mouseX, mouseY);
+            drawChoice(g, 0, tr("introduction.verden.choice.world"), panelTop, mouseX, mouseY);
+            drawChoice(g, 1, tr("introduction.verden.choice.magic"), panelTop, mouseX, mouseY);
+            drawChoice(g, 2, tr("introduction.verden.choice.peace"), panelTop, mouseX, mouseY);
+            drawChoice(g, 3, tr("introduction.verden.choice.death_again"), panelTop, mouseX, mouseY);
         } else {
-            String label = stage == 6 ? "Escolher meu nome" : stage == 0 ? "Continuar" :
-                    stage == 1 ? "Abrir os olhos" : "Continuar";
+            String label = stage == 6 ? tr("introduction.verden.action.choose_name") : stage == 0 ? tr("introduction.verden.action.continue") :
+                    stage == 1 ? tr("introduction.verden.action.open_eyes") : tr("introduction.verden.action.continue");
             drawButton(g, width - 198, height - 48, 162, 22, label, mouseX, mouseY);
         }
-        if (stage < 99) drawButton(g, 30, 18, 92, 20, "Pular cena", mouseX, mouseY);
+        if (stage < 99) drawButton(g, 30, 18, 92, 20, tr("introduction.verden.action.skip"), mouseX, mouseY);
         // Opções de acessibilidade permanecem disponíveis durante toda a introdução.
-        drawButton(g, 30, 42, 78, 18, soundEnabled ? "Som ligado" : "Som mudo", mouseX, mouseY);
-        drawButton(g, width - 194, 12, 82, 18, fastText ? "Texto rápido" : "Texto normal", mouseX, mouseY);
-        drawButton(g, width - 106, 12, 94, 18, reducedFlashes ? "Flash reduzido" : "Flash normal", mouseX, mouseY);
+        drawButton(g, 30, 42, 78, 18, soundEnabled ? tr("introduction.verden.accessibility.sound_on") : tr("introduction.verden.accessibility.sound_off"), mouseX, mouseY);
+        drawButton(g, width - 194, 12, 82, 18, fastText ? tr("introduction.verden.accessibility.fast_text") : tr("introduction.verden.accessibility.normal_text"), mouseX, mouseY);
+        drawButton(g, width - 106, 12, 94, 18, reducedFlashes ? tr("introduction.verden.accessibility.reduced_flash") : tr("introduction.verden.accessibility.normal_flash"), mouseX, mouseY);
         String keyboardHint = stage == 2 || stage == 4
-                ? "1–4: escolher  ·  F: texto  ·  R: flashes  ·  M: som  ·  S: pular"
-                : "Enter/Espaço: avançar  ·  F: texto  ·  R: flashes  ·  M: som  ·  S: pular";
+                ? tr("introduction.verden.hint.choices")
+                : tr("introduction.verden.hint.advance");
         g.drawCenteredTextWithShadow(textRenderer, Text.literal(keyboardHint),
                 width / 2, height - 20, 0xFFD5CCB8);
         if (waitingTimedOut) {
             g.drawCenteredTextWithShadow(textRenderer,
-                    Text.literal("A resposta demorou. Você pode tentar novamente."),
+                    Text.translatable("introduction.verden.timeout"),
                     width / 2, panelTop + 100, 0xFFFFD18A);
         }
         if (waiting) g.drawCenteredTextWithShadow(textRenderer, Text.literal("…"), width / 2, height - 14, 0xFFFFFFFF);
     }
 
+    private static String tr(String key) { return Text.translatable(key).getString(); }
+
     private String narrative() {
         return switch (stage) {
-            case 0 -> "A cidade segue seu ritmo. Pessoas passam apressadas, carros cruzam as ruas e você caminha sem imaginar que aquele dia será diferente de todos os outros. Por um instante, algo familiar chama sua atenção…";
-            case 1 -> "Um ruído repentino. Luzes se aproximam rápido demais. Você tenta reagir, mas tudo acontece num instante. O som da cidade desaparece. Depois, só resta silêncio.";
-            case 2 -> "Uma voz tranquila chega antes que você consiga entender o lugar. Calma. Você está seguro agora. Sei que deve estar assustado… e prometo tentar explicar tudo sem transformar isso numa palestra interminável.";
+            case 0 -> tr("introduction.verden.stage.0");
+            case 1 -> tr("introduction.verden.stage.1");
+            case 2 -> tr("introduction.verden.stage.2");
             case 3 -> switch (choice) {
-                case 0 -> "Você está em um lugar de passagem, longe de tudo que conhece. Eu sei que não é exatamente uma resposta muito útil. Vamos por partes, está bem?";
-                case 1 -> "Meu nome é Lys. Sou a deusa da vida e da luz. E, antes que pergunte, sim: eu sei que isso parece impossível. Também sei que você tem muitas perguntas.";
-                case 2 -> "Sim. Sinto muito. Você morreu no seu mundo. Não vou fingir que isso é pouca coisa, nem pedir que aceite tudo de uma vez.";
-                default -> "Se fosse um sonho, eu provavelmente teria escolhido uma decoração menos… branca. Mas não, isso está acontecendo. Você pode me perguntar o que quiser.";
+                case 0 -> tr("introduction.verden.stage.3.choice.0");
+                case 1 -> tr("introduction.verden.stage.3.choice.1");
+                case 2 -> tr("introduction.verden.stage.3.choice.2");
+                default -> tr("introduction.verden.stage.3.choice.3");
             };
-            case 4 -> "Existe um mundo chamado Verden. Ele tem cidades antigas, povos diferentes, florestas, mares, perigos e muitas possibilidades. Não vou escolher quem você será. Essa decisão continua sendo sua.";
+            case 4 -> tr("introduction.verden.stage.4");
             case 5 -> switch (choice) {
-                case 0 -> "Verden não é um cenário feito para uma única história. Há lugares movimentados, comunidades pequenas, caminhos difíceis e cantos tranquilos. Você poderá descobrir tudo no seu próprio ritmo.";
-                case 1 -> "A magia existe em Verden, mas não vou prometer que seja simples ou segura. Você poderá conhecê-la durante sua jornada, sem precisar decidir tudo agora.";
-                case 2 -> "Pode tentar construir uma vida tranquila, sim. Não existe uma obrigação de se tornar herói, salvar reinos ou aceitar uma missão só porque chegou aqui.";
-                default -> "Não tenho uma resposta que torne essa pergunta leve. Não quero assustar você, mas também não vou mentir. Por enquanto, concentre-se na oportunidade que está diante de você.";
+                case 0 -> tr("introduction.verden.stage.5.choice.0");
+                case 1 -> tr("introduction.verden.stage.5.choice.1");
+                case 2 -> tr("introduction.verden.stage.5.choice.2");
+                default -> tr("introduction.verden.stage.5.choice.3");
             };
-            case 6 -> "Não precisa ter todas as respostas agora. Escolha seu próprio caminho, conheça esse mundo e descubra o que deseja fazer dele. E… seja bem-vindo a Verden.";
+            case 6 -> tr("introduction.verden.stage.6");
             default -> "";
         };
     }
