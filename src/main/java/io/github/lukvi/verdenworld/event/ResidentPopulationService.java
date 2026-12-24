@@ -215,10 +215,10 @@ public final class ResidentPopulationService {
             resident.setCustomNameVisible(false);
             resident.refreshPositionAndAngles(x + 0.5, y, z + 0.5,
                     (float) Math.floorMod(location.id.hashCode() * 31 + residents.size() * 47, 360), 0.0F);
-            if (!traveler && !ResidentHomeAssignmentService.ensureHome(world, resident, location)) {
-                resident.discard();
-                continue;
-            }
+            // Uma cama é desejável, mas não requisito para a população ambiente.
+            // Cidades sem casas residenciais prontas ainda devem parecer habitadas;
+            // o serviço de rotina mantém esses moradores no local durante o descanso.
+            if (!traveler) ResidentHomeAssignmentService.ensureHome(world, resident, location);
             if (!world.isSpaceEmpty(resident)) {
                 resident.discard();
                 continue;
