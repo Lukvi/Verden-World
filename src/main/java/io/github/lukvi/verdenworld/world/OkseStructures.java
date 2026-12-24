@@ -94,6 +94,8 @@ public final class OkseStructures {
         // Varanda pequena e barris de apoio à atividade de pesca/comércio.
         for (int dx = -2; dx <= 2; dx++) put(out, cx + dx, base + 1, z1 + 2, "minecraft:oak_slab", minX, minZ, maxX, maxZ);
         put(out, cx + w / 2 + 1, base + 1, cz, "minecraft:barrel", minX, minZ, maxX, maxZ);
+    
+        SettlementInteriorStructures.furnishHome(t,cx,cz,w,d,h,minX,minZ,maxX,maxZ,out);
     }
 
     private static void gardens(VerdenTerrain t, int cx, int cz, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
@@ -252,6 +254,8 @@ public final class OkseStructures {
             put(out,x,base+1,z+d/2+2,"minecraft:hay_block",minX,minZ,maxX,maxZ);
             put(out,x+2,base+1,z+d/2+2,"minecraft:chest",minX,minZ,maxX,maxZ);
         }
+    
+        SettlementInteriorStructures.furnishWorkplace(t,cx,cz,18,14,2,minX,minZ,maxX,maxZ,out);
     }
 
     /** Pórticos floridos sobre algumas ruas: a identidade de Okse não fica restrita aos jardins privados. */
