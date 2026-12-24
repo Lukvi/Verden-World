@@ -3,6 +3,7 @@ package io.github.lukvi.verdenworld.event;
 import io.github.lukvi.verdenworld.VerdenWorldMod;
 import io.github.lukvi.verdenworld.core.Location;
 import io.github.lukvi.verdenworld.core.MarketVendorCatalog;
+import io.github.lukvi.verdenworld.core.MarketVendorPresencePolicy;
 import io.github.lukvi.verdenworld.core.WalkableTargetResolver;
 import io.github.lukvi.verdenworld.entity.ResidentProfile;
 import io.github.lukvi.verdenworld.entity.VerdenResidentEntity;
@@ -77,11 +78,10 @@ public final class MarketVendorService {
                     resident -> resident.isAlive() && resident.getCommandTags().contains(stallTag))
                     .stream().findFirst().orElse(null);
             if (existing != null) {
-                if (!marketOpen) {
+                if (!MarketVendorPresencePolicy.shouldKeepPresent(marketOpen, playerNearby)) {
                     existing.discard();
                     continue;
                 }
-                if (!playerNearby) continue;
                 if (world.getTime() % 20L == 0L) {
                     var customer = world.getPlayers().stream()
                             .filter(player -> existing.squaredDistanceTo(player) <= 64.0D)
@@ -95,7 +95,7 @@ public final class MarketVendorService {
 
             // Bancas fechadas não mantêm comerciantes parados durante a noite.
             // A presença de jogador só é necessária para materializar a entidade.
-            if (!marketOpen || !playerNearby
+            if (!MarketVendorPresencePolicy.shouldKeepPresent(marketOpen, playerNearby)
                     || !MarketVendorCatalog.shouldRefreshStalls(world.getTime())) continue;
             BlockPos feet = findVendorSpawnPosition(world, x, z);
             if (feet == null) continue;
