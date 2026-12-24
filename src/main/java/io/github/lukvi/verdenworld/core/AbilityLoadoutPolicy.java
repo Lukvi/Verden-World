@@ -1,7 +1,9 @@
 package io.github.lukvi.verdenworld.core;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /** Normalização do conjunto de habilidades equipadas; regra de interface/gameplay, não canônica. */
 public final class AbilityLoadoutPolicy {
@@ -29,10 +31,14 @@ public final class AbilityLoadoutPolicy {
             updated.add(existing == null ? "" : existing);
         }
 
+        // Saneia também barras antigas que já tenham sido salvas com duplicatas.
+        Set<String> seen = new HashSet<>();
         for (int index = 0; index < slotCount; index++) {
-            if (index != slot && abilityId.equals(updated.get(index))) {
-                updated.set(index, "");
-            }
+            String existing = updated.get(index);
+            if (!existing.isBlank() && !seen.add(existing)) updated.set(index, "");
+        }
+        for (int index = 0; index < slotCount; index++) {
+            if (index != slot && abilityId.equals(updated.get(index))) updated.set(index, "");
         }
         updated.set(slot, abilityId);
         return new Result(true, updated);
