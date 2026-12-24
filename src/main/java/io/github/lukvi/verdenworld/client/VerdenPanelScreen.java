@@ -67,6 +67,7 @@ public final class VerdenPanelScreen extends Screen {
     private int left;
     private int top;
     private int marketPage;
+    private int relationshipPage;
 
     public VerdenPanelScreen(String data) {
         this(data, 0);
@@ -264,7 +265,7 @@ public final class VerdenPanelScreen extends Screen {
             case HOME -> renderHome(context);
             case LIFE -> renderLife(context);
             case WORLD -> renderWorld(context, mouseX, mouseY);
-            case PERSON -> renderPerson(context);
+            case PERSON -> renderPerson(context, mouseX, mouseY);
             case REQUESTS -> renderRequests(context, mouseX, mouseY);
             case KITCHEN -> renderKitchen(context);
             case RPG -> renderRpg(context, mouseX, mouseY);
@@ -433,7 +434,7 @@ public final class VerdenPanelScreen extends Screen {
         }
     }
 
-    private void renderPerson(DrawContext context) {
+    private void renderPerson(DrawContext context, int mouseX, int mouseY) {
         heading(context, "Pessoa", "Seu personagem e os vínculos que construiu.");
         context.drawTextWithShadow(textRenderer, Text.literal("Nome: " + playerName), left + 22, top + 108, 0xFFF0E5CE);
         context.drawTextWithShadow(textRenderer, Text.literal("Posição: X " + playerX + "  ·  Z " + playerZ),
@@ -462,10 +463,24 @@ public final class VerdenPanelScreen extends Screen {
         if (relationships.length == 0) {
             context.drawTextWithShadow(textRenderer, Text.literal("Ainda não conhece nenhum morador de perto."),
                     left + 22, top + 222, 0xFFBFB39C);
+            relationshipPage = 0;
             return;
         }
-        for (int i = 0; i < Math.min(2, relationships.length); i++) {
-            String[] parts = relationships[i].split("~", 2);
+        int pageCount = Math.max(1, (relationships.length + 1) / 2);
+        relationshipPage = Math.floorMod(relationshipPage, pageCount);
+        if (pageCount > 1) {
+            drawAction(context, left + PANEL_W - 66, top + 201, 20, 15, "‹",
+                    mouseX, mouseY, relationshipPage == 0);
+            drawAction(context, left + PANEL_W - 43, top + 201, 20, 15, "›",
+                    mouseX, mouseY, relationshipPage >= pageCount - 1);
+            context.drawTextWithShadow(textRenderer,
+                    Text.literal((relationshipPage + 1) + "/" + pageCount),
+                    left + PANEL_W - 91, top + 205, 0xFFBFB39C);
+        }
+        int firstRelationship = relationshipPage * 2;
+        int visibleRelationships = Math.min(2, relationships.length - firstRelationship);
+        for (int i = 0; i < visibleRelationships; i++) {
+            String[] parts = relationships[firstRelationship + i].split("~", 2);
             String name = parts.length > 0 ? parts[0] : "Morador";
             int affinity = 1;
             if (parts.length > 1) {
@@ -687,6 +702,20 @@ public final class VerdenPanelScreen extends Screen {
                 && mouseY >= top + 190 && mouseY <= top + 209) {
             if (client != null) client.setScreen(new WorldEventEditorScreen(this, nearestRegion, worldDay + 1));
             return true;
+        }
+        if (activeTab == Tab.PERSON && relationships.length > 2
+                && mouseY >= top + 201 && mouseY <= top + 216) {
+            int pageCount = Math.max(1, (relationships.length + 1) / 2);
+            if (mouseX >= left + PANEL_W - 66 && mouseX <= left + PANEL_W - 46
+                    && relationshipPage > 0) {
+                relationshipPage--;
+                return true;
+            }
+            if (mouseX >= left + PANEL_W - 43 && mouseX <= left + PANEL_W - 23
+                    && relationshipPage < pageCount - 1) {
+                relationshipPage++;
+                return true;
+            }
         }
         if (activeTab == Tab.PERSON && mouseX >= left + 22 && mouseX <= left + 154
                 && mouseY >= top + 151 && mouseY <= top + 170) {
