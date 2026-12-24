@@ -329,7 +329,8 @@ public class VerdenChunkGenerator extends ChunkGenerator {
         }
         // Folhas, flores, neve e plantas naturais não podem deixar buracos no piso de
         // castelos, casas e pátios. Blocos sólidos de terreno/arquitetura continuam protegidos.
-        if(existing.isAir() || existing.isReplaceable() || (allowWater && "minecraft:water".equals(id))) {
+        if(existing.isAir() || (existing.isReplaceable() && existing.getFluidState().isEmpty())
+                || (allowWater && "minecraft:water".equals(id))) {
             chunk.setBlockState(pos, state(id), false);
             return;
         }
