@@ -18,7 +18,7 @@ public final class WorldNewsOrderingPolicyChecks {
                 "mesmo dia usa ID como desempate estável");
         check(ordered.get(1).id().equals("noticia_b"),
                 "desempate mantém ordem determinística");
-        check(ordered.get(2).id().equals("noticia_antiga") == false,
+        check(ordered.get(2).id().equals("noticia_nova"),
                 "notícias recentes aparecem antes das antigas");
         check(ordered.get(3).id().equals("noticia_antiga"),
                 "notícia mais antiga fica por último");
