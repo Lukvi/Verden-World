@@ -398,6 +398,33 @@ PY
 
 # Cura só é aplicada a aliado ferido e não consome Aura se o alvo for inválido.
 java -cp "$OUT" io.github.lukvi.verdenworld.core.AbilityEffectPolicyChecks
+
+# A progressão de amizade precisa anunciar marcos tanto em conversa quanto em ajuda.
+echo "[checks] convivência: anúncio de marcos em todos os caminhos"
+python3 - <<'PY'
+from pathlib import Path
+
+conversation = Path("src/main/java/io/github/lukvi/verdenworld/event/ResidentConversationService.java").read_text(encoding="utf-8")
+aid = Path("src/main/java/io/github/lukvi/verdenworld/event/ResidentAidService.java").read_text(encoding="utf-8")
+
+assert "static PlayerProgressState.VillagerBond recordInteraction(" in conversation, \
+    "o registro comum deve devolver o vínculo anterior para detectar o marco"
+assert "static void announceMilestone(" in conversation, \
+    "a notificação de marcos deve ter um único ponto de implementação"
+assert "announceMilestone(player, resident, previousBond);" in conversation, \
+    "conversas devem anunciar marcos de afinidade"
+assert "announceMilestone(player, resident, previousBond);" in aid, \
+    "ajudar residentes deve anunciar marcos de afinidade"
+greeting = conversation.index('player.sendMessage(Text.literal(profile.displayName() + ": " + line), false);')
+conversation_notice = conversation.index("announceMilestone(player, resident, previousBond);", greeting)
+assert greeting < conversation_notice, \
+    "o marco deve ser anunciado depois da saudação"
+thanks = aid.index('.formatted(Formatting.GREEN), false);')
+aid_notice = aid.index("announceMilestone(player, resident, previousBond);")
+assert thanks < aid_notice, \
+    "o agradecimento pela ajuda deve preceder o anúncio do marco"
+PY
+
 java -cp "$OUT" io.github.lukvi.verdenworld.core.VerdenCalendarChecks
 echo "[checks] bloco Python 10"
 python3 - <<\PY
