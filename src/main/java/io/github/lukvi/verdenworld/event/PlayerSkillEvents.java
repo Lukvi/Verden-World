@@ -1,6 +1,7 @@
 package io.github.lukvi.verdenworld.event;
 
 import io.github.lukvi.verdenworld.core.PlayerProgress;
+import io.github.lukvi.verdenworld.core.CharacterProgress;
 import io.github.lukvi.verdenworld.core.DailyCooldownPolicy;
 import io.github.lukvi.verdenworld.core.SkillProgress;
 import io.github.lukvi.verdenworld.core.VerdenCalendar;
@@ -77,6 +78,14 @@ public final class PlayerSkillEvents {
         int previousLevel = previous.level();
         int previousMastery = previous.masteryBonus();
         SkillProgress updated = saved.earn(player.getUuid(), skill, amount + previousMastery);
+        CharacterProgress previousCharacter = saved.characterProgress(player.getUuid());
+        CharacterProgress updatedCharacter = saved.earnCharacterExperience(
+                player.getUuid(), Math.max(1, amount / 2));
+        if (updatedCharacter.level().compareTo(previousCharacter.level()) > 0) {
+            player.sendMessage(Text.literal("Sua jornada avançou para o nível "
+                    + updatedCharacter.level() + " · +1 ponto de atributo.")
+                    .formatted(Formatting.GOLD), false);
+        }
         if (updated.level() > previousLevel || updated.masteryBonus() > previousMastery) {
             StringBuilder notice = new StringBuilder(displayName(skill));
             if (updated.level() > previousLevel) {

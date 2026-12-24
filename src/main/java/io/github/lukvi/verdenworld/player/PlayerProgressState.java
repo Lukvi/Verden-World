@@ -2,6 +2,7 @@ package io.github.lukvi.verdenworld.player;
 
 import io.github.lukvi.verdenworld.core.AbilityLoadoutPolicy;
 import io.github.lukvi.verdenworld.core.PlayerProgress;
+import io.github.lukvi.verdenworld.core.CharacterProgress;
 import io.github.lukvi.verdenworld.core.ExplorationProgress;
 import io.github.lukvi.verdenworld.core.LocationDiscoveryProgress;
 import io.github.lukvi.verdenworld.core.RegionalReputationPolicy;
@@ -38,6 +39,7 @@ public final class PlayerProgressState extends PersistentState {
     public record LycanthropyInfection(UUID entityId, long infectedDay, boolean transformed) { }
 
     private final Map<UUID, PlayerProgress> players = new HashMap<>();
+    private final Map<UUID, CharacterProgress> characterProgress = new HashMap<>();
     private final Map<UUID, ExplorationProgress> exploration = new HashMap<>();
     private final Map<UUID, LocationDiscoveryProgress> discoveredLocations = new HashMap<>();
     private final Map<UUID, Set<UUID>> knownVillagers = new HashMap<>();
@@ -271,6 +273,39 @@ public final class PlayerProgressState extends PersistentState {
 
     public PlayerProgress get(UUID playerId) {
         return players.getOrDefault(playerId, PlayerProgress.empty());
+    }
+
+    /** Progressão geral separada das maestrias de atividades. */
+    public CharacterProgress characterProgress(UUID playerId) {
+        return characterProgress.getOrDefault(playerId, CharacterProgress.empty());
+    }
+
+    public CharacterProgress earnCharacterExperience(UUID playerId, long amount) {
+        if (playerId == null || amount <= 0L) return characterProgress(playerId);
+        CharacterProgress before = characterProgress(playerId);
+        CharacterProgress after = before.addingExperience(amount);
+        if (after != before) { characterProgress.put(playerId, after); markDirty(); }
+        return after;
+    }
+
+    public boolean allocateCharacterAttribute(UUID playerId, CharacterProgress.Attribute attribute) {
+        if (playerId == null || attribute == null) return false;
+        try {
+            characterProgress.put(playerId, characterProgress(playerId).allocating(attribute, 1));
+            markDirty();
+            return true;
+        } catch (IllegalStateException | IllegalArgumentException invalid) { return false; }
+    }
+
+    /** Deve ser chamado somente após validar e consumir o Selo de Reorientação. */
+    public boolean resetCharacterAttributes(UUID playerId) {
+        if (playerId == null) return false;
+        CharacterProgress before = characterProgress(playerId);
+        CharacterProgress after = before.resettingAttributes();
+        if (after == before) return false;
+        characterProgress.put(playerId, after);
+        markDirty();
+        return true;
     }
 
     /** A ficha RPG é independente do restante do progresso do jogador. */
@@ -755,6 +790,25 @@ public final class PlayerProgressState extends PersistentState {
                 // Uma chave inválida não impede carregar o restante do progresso.
             }
         }
+        NbtCompound savedCharacterProgress = nbt.getCompound("character_progress");
+        for (String playerKey : savedCharacterProgress.getKeys()) {
+            try {
+                UUID playerId = UUID.fromString(playerKey);
+                NbtCompound saved = savedCharacterProgress.getCompound(playerKey);
+                Map<CharacterProgress.Attribute, java.math.BigInteger> attributes = new HashMap<>();
+                NbtCompound savedAttributes = saved.getCompound("attributes");
+                for (CharacterProgress.Attribute attribute : CharacterProgress.Attribute.values()) {
+                    if (!savedAttributes.contains(attribute.name())) continue;
+                    try {
+                        java.math.BigInteger value = new java.math.BigInteger(savedAttributes.getString(attribute.name()));
+                        if (value.signum() >= 0) attributes.put(attribute, value);
+                    } catch (NumberFormatException ignored) { }
+                }
+                state.characterProgress.put(playerId,
+                        CharacterProgress.restore(saved.getString("experience"), attributes));
+            } catch (IllegalArgumentException ignored) { }
+        }
+
         return state;
     }
 
@@ -851,6 +905,17 @@ public final class PlayerProgressState extends PersistentState {
         characterSheets.forEach((playerId, sheet) -> savedSheets.put(playerId.toString(), sheet.copy()));
         nbt.put("character_sheets", savedSheets);
 
+        NbtCompound savedCharacterProgress = new NbtCompound();
+        characterProgress.forEach((playerId, progress) -> {
+            NbtCompound saved = new NbtCompound();
+            saved.putString("experience", progress.experience().toString());
+            NbtCompound attributes = new NbtCompound();
+            progress.attributes().forEach((attribute, value) ->
+                    attributes.putString(attribute.name(), value.toString()));
+            saved.put("attributes", attributes);
+            savedCharacterProgress.put(playerId.toString(), saved);
+        });
+        nbt.put("character_progress", savedCharacterProgress);
 
         NbtCompound savedAura = new NbtCompound();
         Set<UUID> auraPlayers = new HashSet<>(aura.keySet());

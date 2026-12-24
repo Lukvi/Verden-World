@@ -1,0 +1,78 @@
+package io.github.lukvi.verdenworld.core;
+
+import java.math.BigDecimal;
+import java.math.BigInteger;
+import java.math.RoundingMode;
+import java.util.Collections;
+import java.util.EnumMap;
+import java.util.Map;
+import java.util.Objects;
+
+/** Progressão geral ilimitada, independente do XP vanilla e das maestrias de atividades. */
+public final class CharacterProgress {
+    public enum Attribute {
+        STRENGTH("Força","FOR","Potência física e esforço"),
+        DEXTERITY("Destreza","DES","Precisão e coordenação"),
+        VITALITY("Vitalidade","VIT","Resistência e vigor físico"),
+        INTELLIGENCE("Inteligência","INT","Estudo e raciocínio"),
+        WISDOM("Sabedoria","SAB","Percepção e discernimento"),
+        SPIRIT("Espírito","ESP","Afinidade e controle mágico"),
+        AGILITY("Agilidade","AGI","Mobilidade e reflexos"),
+        CHARISMA("Carisma","CAR","Presença e relações");
+        private final String displayName, abbreviation, description;
+        Attribute(String displayName,String abbreviation,String description) {
+            this.displayName=displayName; this.abbreviation=abbreviation; this.description=description;
+        }
+        public String displayName(){return displayName;}
+        public String abbreviation(){return abbreviation;}
+        public String description(){return description;}
+    }
+    private static final BigInteger HUNDRED=BigInteger.valueOf(100);
+    private static final CharacterProgress EMPTY=new CharacterProgress(BigInteger.ZERO,Map.of());
+    private final BigInteger experience;
+    private final Map<Attribute,BigInteger> attributes;
+    private CharacterProgress(BigInteger experience,Map<Attribute,BigInteger> values) {
+        this.experience=Objects.requireNonNull(experience,"experience");
+        if(experience.signum()<0) throw new IllegalArgumentException("XP não pode ser negativo");
+        EnumMap<Attribute,BigInteger> copy=new EnumMap<>(Attribute.class);
+        for(Attribute a:Attribute.values()){
+            BigInteger v=values.getOrDefault(a,BigInteger.ZERO);
+            if(v==null||v.signum()<0) throw new IllegalArgumentException("Atributo inválido: "+a);
+            copy.put(a,v);
+        }
+        this.attributes=Collections.unmodifiableMap(copy);
+    }
+    public static CharacterProgress empty(){return EMPTY;}
+    public static CharacterProgress restore(String xp,Map<Attribute,BigInteger> values){
+        BigInteger parsed;
+        try{parsed=new BigInteger(xp==null||xp.isBlank()?"0":xp);}catch(NumberFormatException ex){parsed=BigInteger.ZERO;}
+        return new CharacterProgress(parsed.signum()<0?BigInteger.ZERO:parsed,values==null?Map.of():values);
+    }
+    public BigInteger experience(){return experience;}
+    /** Level N starts at 100*(N-1)^2 XP. BigInteger keeps the curve unbounded. */
+    public BigInteger level(){return experience.divide(HUNDRED).sqrt().add(BigInteger.ONE);}
+    public BigInteger attribute(Attribute a){return attributes.get(Objects.requireNonNull(a));}
+    public Map<Attribute,BigInteger> attributes(){return attributes;}
+    public BigInteger allocatedPoints(){return attributes.values().stream().reduce(BigInteger.ZERO,BigInteger::add);}
+    public BigInteger availablePoints(){return level().subtract(BigInteger.ONE).subtract(allocatedPoints()).max(BigInteger.ZERO);}
+    public BigInteger experienceAtCurrentLevel(){
+        BigInteger n=level().subtract(BigInteger.ONE);return n.multiply(n).multiply(HUNDRED);
+    }
+    public BigInteger experienceForNextLevel(){BigInteger n=level();return n.multiply(n).multiply(HUNDRED);}
+    public BigInteger experienceIntoLevel(){return experience.subtract(experienceAtCurrentLevel()).max(BigInteger.ZERO);}
+    public BigInteger experienceRequiredForLevel(){return experienceForNextLevel().subtract(experienceAtCurrentLevel()).max(BigInteger.ONE);}
+    public double progressToNextLevel(){
+        return new BigDecimal(experienceIntoLevel()).divide(new BigDecimal(experienceRequiredForLevel()),8,RoundingMode.DOWN).doubleValue();
+    }
+    public CharacterProgress addingExperience(long amount){
+        if(amount<0)throw new IllegalArgumentException("XP negativo");return amount==0?this:new CharacterProgress(experience.add(BigInteger.valueOf(amount)),attributes);
+    }
+    public CharacterProgress allocating(Attribute a,int amount){
+        Objects.requireNonNull(a);if(amount<=0)throw new IllegalArgumentException("Quantidade inválida");
+        BigInteger cost=BigInteger.valueOf(amount);if(availablePoints().compareTo(cost)<0)throw new IllegalStateException("Pontos insuficientes");
+        EnumMap<Attribute,BigInteger> next=new EnumMap<>(Attribute.class);next.putAll(attributes);next.put(a,next.get(a).add(cost));
+        return new CharacterProgress(experience,next);
+    }
+    /** Devolve todos os pontos gastos sem remover XP, nível ou histórico. */
+    public CharacterProgress resettingAttributes(){return allocatedPoints().signum()==0?this:new CharacterProgress(experience,Map.of());}
+}
