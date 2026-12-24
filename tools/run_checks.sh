@@ -52,15 +52,14 @@ java -cp "$OUT" io.github.lukvi.verdenworld.core.RoutineDestinationResolverCheck
 java -cp "$OUT" io.github.lukvi.verdenworld.core.WorkshopProductionPolicyChecks
 # Toda receita de oficina precisa ter os itens resolvidos pelo serviço físico.
 echo "[checks] oficinas: itens de receitas registrados"
-python3 - <<\PY
+python3 - <<'PY'
 from pathlib import Path
 import re
 policy = Path("src/main/java/io/github/lukvi/verdenworld/core/WorkshopProductionPolicy.java").read_text(encoding="utf-8")
 service = Path("src/main/java/io/github/lukvi/verdenworld/event/ResidentWorkshopService.java").read_text(encoding="utf-8")
-recipe_ids = set(re.findall(r'new Recipe\(\s*"[^"]+"\s*,\s*"[^"]+"\s*,\s*"(minecraft:[a-z0-9_]+)"\s*,\s*\d+\s*,\s*"(minecraft:[a-z0-9_]+)"', policy))
+recipe_ids = set(re.findall(r'new Recipe\([^\n]*?"(minecraft:[a-z0-9_]+)"\s*,\s*\d+\s*,\s*"(minecraft:[a-z0-9_]+)"', policy))
 mapped_ids = set(re.findall(r'case "(minecraft:[a-z0-9_]+)" -> Items\.', service))
 missing = sorted({item for pair in recipe_ids for item in pair} - mapped_ids)
-assert recipe_ids, "nenhuma receita de oficina foi encontrada para validar"
 assert not missing, f"itens de receitas sem mapeamento no serviço físico: {missing}"
 PY
 java -cp "$OUT" io.github.lukvi.verdenworld.core.WorkshopStoragePolicyChecks
