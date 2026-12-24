@@ -12,8 +12,6 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.DoorBlock;
 import net.minecraft.block.enums.DoubleBlockHalf;
 import net.minecraft.block.StairsBlock;
-import net.minecraft.registry.Registries;
-import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
@@ -50,8 +48,7 @@ final class SettlementGenerator {
         if (l.pending || l.flatRadius <= 0) return false;
         return switch (l.kind) {
             case "capital", "cidade-montanha", "vila", "vila-porto", "vila-militar",
-                    "ilha-vila", "ilha-cidade", "ilha-porto (piratas)", "fortaleza",
-                    "fortaleza-torre", "torre", "minas", "reservas" -> true;
+                    "ilha-vila", "ilha-cidade", "ilha-porto (piratas)" -> true;
             default -> false;
         };
     }
@@ -165,7 +162,6 @@ final class SettlementGenerator {
         }
         // Paredes com pilares, janelas e entrada voltada para a rua mais próxima.
         int doorZ = h.z < l.z ? z1 : z0;
-        int doorX = h.x < l.x ? x1 : x0;
         for (int y = 1; y <= h.wallHeight; y++) {
             for (int x = x0; x <= x1; x++) {
                 wall(chunk, cp, x, floor + y, z0, p.wall, p.log, x == x0 || x == x1);
