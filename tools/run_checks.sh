@@ -66,6 +66,11 @@ from pathlib import Path
 import re
 policy = Path("src/main/java/io/github/lukvi/verdenworld/core/WorkshopProductionPolicy.java").read_text(encoding="utf-8")
 service = Path("src/main/java/io/github/lukvi/verdenworld/event/ResidentWorkshopService.java").read_text(encoding="utf-8")
+# Etapas em recarga não podem bloquear outra receita pronta do mesmo posto.
+loop_start = service.index("for (WorkshopProductionPolicy.Recipe recipe")
+loop_end = service.index("Item output = item(recipe.outputItemId());", loop_start)
+recipe_selection = service[loop_start:loop_end]
+assert "resident.canProduceWorkshopAt(world.getTime(), recipe.cooldownTicks())" in recipe_selection, "busca da oficina deve ignorar receitas cuja recarga individual ainda não terminou"
 item_pattern = r'((?:minecraft|verden_world):[a-z0-9_]+)'
 recipe_ids = set(re.findall(r'new Recipe\([^)]*?"' + item_pattern + r'"\s*,\s*\d+\s*,\s*"' + item_pattern + r'"', policy))
 mapped_ids = set(re.findall(r'case "' + item_pattern + r'" ->', service))
