@@ -30,6 +30,8 @@ public final class VerdenResidentModel extends EntityModel<VerdenResidentEntity>
     private final ModelPart leftArm;
     private final ModelPart rightLeg;
     private final ModelPart leftLeg;
+    private final ModelPart patrolShield;
+    private final ModelPart patrolSpear;
 
     public VerdenResidentModel(ModelPart root) {
         this.root = root;
@@ -39,6 +41,8 @@ public final class VerdenResidentModel extends EntityModel<VerdenResidentEntity>
         this.leftArm = root.getChild("left_arm");
         this.rightLeg = root.getChild("right_leg");
         this.leftLeg = root.getChild("left_leg");
+        this.patrolShield = leftArm.getChild("patrol_shield");
+        this.patrolSpear = rightArm.getChild("patrol_spear");
     }
 
     public static TexturedModelData getTexturedModelData() {
@@ -52,12 +56,18 @@ public final class VerdenResidentModel extends EntityModel<VerdenResidentEntity>
         root.addChild("body", ModelPartBuilder.create().uv(16, 16)
                         .cuboid(-4.0F, 0.0F, -2.0F, 8.0F, 12.0F, 4.0F),
                 ModelTransform.pivot(0.0F, 0.0F, 0.0F));
-        root.addChild("right_arm", ModelPartBuilder.create().uv(40, 16)
+        ModelPartData rightArm = root.addChild("right_arm", ModelPartBuilder.create().uv(40, 16)
                         .cuboid(-2.0F, -2.0F, -2.0F, 4.0F, 12.0F, 4.0F),
                 ModelTransform.pivot(-5.0F, 2.0F, 0.0F));
-        root.addChild("left_arm", ModelPartBuilder.create().uv(32, 48)
+        rightArm.addChild("patrol_spear", ModelPartBuilder.create().uv(48, 48)
+                        .cuboid(-0.5F, -15.0F, -0.5F, 1.0F, 15.0F, 1.0F),
+                ModelTransform.pivot(0.0F, 10.0F, -2.0F));
+        ModelPartData leftArm = root.addChild("left_arm", ModelPartBuilder.create().uv(32, 48)
                         .cuboid(-2.0F, -2.0F, -2.0F, 4.0F, 12.0F, 4.0F),
                 ModelTransform.pivot(5.0F, 2.0F, 0.0F));
+        leftArm.addChild("patrol_shield", ModelPartBuilder.create().uv(48, 32)
+                        .cuboid(-4.0F, -4.0F, -1.0F, 8.0F, 9.0F, 1.0F),
+                ModelTransform.pivot(0.0F, 6.0F, -2.0F));
         root.addChild("right_leg", ModelPartBuilder.create().uv(0, 16)
                         .cuboid(-2.0F, 0.0F, -2.0F, 4.0F, 12.0F, 4.0F),
                 ModelTransform.pivot(-1.9F, 12.0F, 0.0F));
@@ -71,6 +81,9 @@ public final class VerdenResidentModel extends EntityModel<VerdenResidentEntity>
     public void setAngles(VerdenResidentEntity entity, float limbAngle, float limbDistance,
                           float animationProgress, float headYaw, float headPitch) {
         head.yaw = headYaw * 0.017453292F;
+        boolean patrol = ResidentProfile.NAGDAAR_PATROL.id().equals(entity.getProfileId());
+        patrolShield.visible = patrol;
+        patrolSpear.visible = patrol;
         head.pitch = headPitch * 0.017453292F;
         head.roll = MathHelper.sin(animationProgress * 0.035F) * 0.018F;
         body.yaw = MathHelper.sin(animationProgress * 0.025F) * 0.012F;
