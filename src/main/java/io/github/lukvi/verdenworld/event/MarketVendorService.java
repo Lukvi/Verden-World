@@ -110,7 +110,7 @@ public final class MarketVendorService {
             vendor.setCustomName(Text.literal("Mercador de " + location.name));
             vendor.setCustomNameVisible(true);
             vendor.setAiDisabled(true);
-            vendor.refreshPositionAndAngles(x + 0.5, y, z + 0.5, 180.0F, 0.0F);
+            vendor.refreshPositionAndAngles(feet.getX() + 0.5, y, feet.getZ() + 0.5, 180.0F, 0.0F);
             if (world.isSpaceEmpty(vendor) && world.spawnEntity(vendor)) {
                 VerdenWorldMod.LOG.debug("Mercador de gameplay criado em {} na banca {}",
                         location.name, stall.index() + 1);
