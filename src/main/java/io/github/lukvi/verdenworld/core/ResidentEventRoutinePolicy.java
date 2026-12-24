@@ -22,6 +22,8 @@ public final class ResidentEventRoutinePolicy {
                         || event.category() == WorldEvent.Category.TRAVEL
                         || event.category() == WorldEvent.Category.DISCOVERY)
                 .max(Comparator.comparingLong(WorldEvent::startDay)
+                        // No mesmo dia, clima adverso prevalece sobre atividades comunitárias.
+                        .thenComparingInt(event -> event.category() == WorldEvent.Category.WEATHER ? 1 : 0)
                         .thenComparing(WorldEvent::id))
                 .map(event -> event.category() == WorldEvent.Category.WEATHER ? "home" : "square")
                 .orElse(null);
