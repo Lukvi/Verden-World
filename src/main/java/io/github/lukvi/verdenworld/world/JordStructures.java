@@ -143,6 +143,8 @@ public final class JordStructures {
         for (int sx : new int[]{-1, 1}) for (int sz : new int[]{-1, 1})
             castleTower(t, cx + sx * 56, cz + sz * 43, base, 31, minX, minZ, maxX, maxZ, out);
         castleTower(t, cx, cz - 3, base, 42, minX, minZ, maxX, maxZ, out);
+        // O pátio mantém-se aberto; o paço central recebe salões e alas interiores completas.
+        castleKeep(t, cx, cz + 20, minX, minZ, maxX, maxZ, out);
         // Pátio e portão de ferro voltados para a cidade.
         for (int x = cx - 15; x <= cx + 15; x++) {
             for (int z = cz + hz + 1; z <= cz + hz + 25; z++) {
@@ -158,6 +160,91 @@ public final class JordStructures {
             put(out, x, base + 10, cz + hz + 1, "minecraft:polished_blackstone_bricks", minX, minZ, maxX, maxZ);
         for (int x = cx - 24; x <= cx + 24; x += 12)
             put(out, x, base + 18, cz + hz - 1, "minecraft:gray_banner", minX, minZ, maxX, maxZ);
+    }
+
+    /** Paço habitável do Castelo do Crepúsculo: salões, alas e telhado fechado. */
+    private static void castleKeep(VerdenTerrain t, int cx, int cz, int minX, int minZ,
+                                   int maxX, int maxZ, Trees.Sink out) {
+        Column c = t.sample(cx, cz);
+        if (c.sea || c.hasWater()) return;
+        int base = c.surface + 1, hx = 21, hz = 15, height = 12;
+        int x0 = cx - hx, x1 = cx + hx, z0 = cz - hz, z1 = cz + hz;
+        for (int x = Math.max(minX, x0); x <= Math.min(maxX, x1); x++)
+            for (int z = Math.max(minZ, z0); z <= Math.min(maxZ, z1); z++) {
+                put(out, x, base, z, "minecraft:polished_blackstone_bricks", minX, minZ, maxX, maxZ);
+                boolean edge = x == x0 || x == x1 || z == z0 || z == z1;
+                if (edge) for (int y = 1; y <= height; y++) {
+                    boolean door = z == z1 && Math.abs(x - cx) <= 1 && y <= 2;
+                    boolean window = y >= 5 && y <= 8
+                            && ((z == z0 || z == z1) && Math.abs(x - cx) <= 2
+                            || (x == x0 || x == x1) && Math.abs(z - cz) <= 2);
+                    if (!door) put(out, x, base + y, z,
+                            window ? "minecraft:purple_stained_glass_pane"
+                                    : y == height ? "minecraft:chiseled_polished_blackstone"
+                                    : "minecraft:polished_blackstone_bricks",
+                            minX, minZ, maxX, maxZ);
+                }
+            }
+        // Divisórias baixas criam alas funcionais sem fechar o grande salão central.
+        for (int y = 1; y <= 5; y++) {
+            for (int z = cz - 10; z <= cz + 10; z++) {
+                if (Math.abs(z - cz) > 1) {
+                    put(out, cx - 11, base + y, z, "minecraft:polished_blackstone_bricks", minX, minZ, maxX, maxZ);
+                    put(out, cx + 11, base + y, z, "minecraft:polished_blackstone_bricks", minX, minZ, maxX, maxZ);
+                }
+            }
+            for (int x = cx - 11; x <= cx + 11; x++)
+                if (Math.abs(x - cx) > 1)
+                    put(out, x, base + y, cz, "minecraft:polished_blackstone_bricks", minX, minZ, maxX, maxZ);
+        }
+        put(out, cx, base + 1, z1, "minecraft:oak_door[facing=south,half=lower,hinge=left,open=false,powered=false]", minX, minZ, maxX, maxZ);
+        put(out, cx, base + 2, z1, "minecraft:oak_door[facing=south,half=upper,hinge=left,open=false,powered=false]", minX, minZ, maxX, maxZ);
+
+        // Salão do trono e mesa de conselho.
+        put(out, cx, base + 2, cz - 8, "minecraft:polished_blackstone_brick_stairs[facing=south]", minX, minZ, maxX, maxZ);
+        put(out, cx, base + 3, cz - 10, "minecraft:gray_banner", minX, minZ, maxX, maxZ);
+        put(out, cx, base + 1, cz + 4, "verden_world:tavern_table", minX, minZ, maxX, maxZ);
+        for (int dx : new int[]{-2, 2})
+            put(out, cx + dx, base + 1, cz + 4, "another_furniture:oak_chair", minX, minZ, maxX, maxZ);
+        // Biblioteca e sala de mapas na ala norte.
+        for (int z = cz - 12; z <= cz - 5; z += 2) {
+            put(out, cx + 15, base + 1, z, "minecraft:bookshelf", minX, minZ, maxX, maxZ);
+            put(out, cx + 17, base + 1, z, "minecraft:bookshelf", minX, minZ, maxX, maxZ);
+        }
+        put(out, cx + 15, base + 1, cz - 3, "minecraft:lectern", minX, minZ, maxX, maxZ);
+        put(out, cx + 17, base + 1, cz - 3, "minecraft:cartography_table", minX, minZ, maxX, maxZ);
+        // Quartos e armazenamento na ala sul.
+        put(out, cx + 15, base + 1, cz + 9, "minecraft:black_bed[facing=east,part=foot,occupied=false]", minX, minZ, maxX, maxZ);
+        put(out, cx + 16, base + 1, cz + 9, "minecraft:black_bed[facing=east,part=head,occupied=false]", minX, minZ, maxX, maxZ);
+        put(out, cx + 18, base + 1, cz + 9, "minecraft:chest", minX, minZ, maxX, maxZ);
+        put(out, cx - 15, base + 1, cz + 9, "minecraft:barrel", minX, minZ, maxX, maxZ);
+        put(out, cx - 17, base + 1, cz + 9, "minecraft:chest", minX, minZ, maxX, maxZ);
+        // Cozinha e arsenal na ala oeste.
+        put(out, cx - 15, base + 1, cz - 8, "minecraft:smoker", minX, minZ, maxX, maxZ);
+        put(out, cx - 17, base + 1, cz - 8, "minecraft:blast_furnace", minX, minZ, maxX, maxZ);
+        put(out, cx - 15, base + 1, cz - 5, "minecraft:cauldron", minX, minZ, maxX, maxZ);
+        put(out, cx - 17, base + 1, cz - 5, "minecraft:anvil", minX, minZ, maxX, maxZ);
+        put(out, cx - 16, base + 1, cz + 1, "minecraft:grindstone", minX, minZ, maxX, maxZ);
+        // Iluminação suspensa e mobiliário de mod para o salão.
+        for (int dx : new int[]{-8, 0, 8})
+            put(out, cx + dx, base + 9, cz + 2, "minecraft:lantern[hanging=true]", minX, minZ, maxX, maxZ);
+        SettlementInteriorStructures.furnishWorkplace(t, cx, cz, 42, 30, 3,
+                minX, minZ, maxX, maxZ, out);
+
+        // Telhado gótico de duas águas, com cumeeira alta e beirais.
+        int roofX0 = x0 - 1, roofX1 = x1 + 1, roofZ0 = z0 - 1, roofZ1 = z1 + 1;
+        int half = (roofX1 - roofX0) / 2;
+        for (int dx = -half; dx <= half; dx++) {
+            int x = cx + dx, rise = (half - Math.abs(dx) + 1) / 2;
+            int y = base + height + 1 + rise;
+            String stair = dx < 0 ? "minecraft:polished_blackstone_brick_stairs[facing=west]"
+                    : dx > 0 ? "minecraft:polished_blackstone_brick_stairs[facing=east]"
+                    : "minecraft:polished_blackstone_bricks";
+            for (int z = roofZ0; z <= roofZ1; z++) put(out, x, y, z, stair, minX, minZ, maxX, maxZ);
+        }
+        for (int z = roofZ0; z <= roofZ1; z++)
+            put(out, cx, base + height + 1 + (half + 1) / 2, z,
+                    "minecraft:polished_blackstone_bricks", minX, minZ, maxX, maxZ);
     }
 
     private static void castleTower(VerdenTerrain t, int cx, int cz, int base, int height,
