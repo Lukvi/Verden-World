@@ -1833,3 +1833,20 @@ assert texture[:8] == b"\\x89PNG\\r\\n\\x1a\\n"
 assert "getCollisionShape" in block, "folhagem não deve criar colisão invisível"
 print("VerdenPlanterRenderChecks: alpha e camada cutout registrados no cliente.")
 PY
+
+# Moradores não devem reservar simultaneamente o mesmo bloco de aproximação de cama.
+echo "[checks] descanso: aproximações de cama sem ocupação duplicada"
+python3 - <<'PY'
+from pathlib import Path
+source = Path("src/main/java/io/github/lukvi/verdenworld/event/ResidentRoutineService.java").read_text(encoding="utf-8")
+assert "private static boolean isBedApproachOccupied" in source
+occupied = source.split("private static boolean isBedApproachOccupied", 1)[1].split("private static boolean hasAdjacentBed", 1)[0]
+assert "new Box(approach)" in occupied
+assert "candidate != resident" in occupied and "candidate.isAlive()" in occupied
+assert "world.getChunkManager().isChunkLoaded" in occupied, "não consultar bloco/entidade em chunk descarregado"
+cache = source.split("private static BlockPos findNearestBedApproach", 1)[1].split("private static boolean isBedApproachOccupied", 1)[0]
+assert "!isBedApproachOccupied(world, resident, approach)" in cache, "cache precisa invalidar destino ocupado"
+scan = source.split("private static BlockPos scanNearestBedApproach", 1)[1].split("private static BlockPos findNearestWorkstationApproach", 1)[0]
+assert "approach != null && !isBedApproachOccupied(world, resident, approach)" in scan
+print("ResidentBedApproachChecks: posições de descanso exclusivas, cache revalidado e chunks seguros.")
+PY
