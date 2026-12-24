@@ -286,6 +286,26 @@ public final class VerdenTerrain {
         }
         if (wet && !c.river) { c.topBlock = "minecraft:sand"; c.fillerBlock = "minecraft:sand"; c.fillerDepth = 3; }
         if (c.flat > 0.6 && (cls == DESERT)) { /* cidades do deserto mantêm areia compactada: sem mudança no v0.1 */ }
+        softenMontainezzSnow(c, x, z);
+    }
+
+    /**
+     * O clima de Montainezz continua frio, mas o núcleo urbano não deve virar
+     * uma massa branca uniforme. Ruas, pátios e áreas pisadas expõem pedra,
+     * cascalho e terra compactada entre manchas de neve.
+     */
+    private void softenMontainezzSnow(Column c, int pixelX, int pixelZ) {
+        Location montainezz = byId.get("montainezz");
+        if (montainezz == null || !"minecraft:snow_block".equals(c.topBlock)) return;
+        int worldX = (int) Math.round((pixelX - ox) * bpp);
+        int worldZ = (int) Math.round((pixelZ - oy) * bpp);
+        if (Math.hypot(worldX - montainezz.x, worldZ - montainezz.z) > 260) return;
+        int surfacePatch = hash(worldX, 0, worldZ) % 100;
+        if (surfacePatch < 28) return; // neve preservada em manchas contínuas
+        c.topBlock = surfacePatch < 56 ? "minecraft:stone"
+                : surfacePatch < 80 ? "minecraft:gravel" : "minecraft:coarse_dirt";
+        c.fillerBlock = "minecraft:stone";
+        c.fillerDepth = 2;
     }
 
     /** Bloco (id) em (x,y,z) dado a coluna amostrada. "minecraft:air" acima da superfície/água. */
