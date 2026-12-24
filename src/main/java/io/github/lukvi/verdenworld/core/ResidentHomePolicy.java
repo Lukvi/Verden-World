@@ -16,6 +16,16 @@ public final class ResidentHomePolicy {
 
     private ResidentHomePolicy() { }
 
+
+    /** Impede que saves antigos reservem a mesma cama pela metade oposta. */
+    public static boolean isSameBedReservation(int headX, int headY, int headZ,
+                                               int footX, int footY, int footZ,
+                                               int assignedX, int assignedY, int assignedZ) {
+        boolean matchesHead = headX == assignedX && headY == assignedY && headZ == assignedZ;
+        boolean matchesFoot = footX == assignedX && footY == assignedY && footZ == assignedZ;
+        return matchesHead || matchesFoot;
+    }
+
     public static boolean isWithinAssignmentBounds(int originX, int originY, int originZ,
                                                    int candidateX, int candidateY, int candidateZ) {
         long dx = (long) candidateX - originX;
