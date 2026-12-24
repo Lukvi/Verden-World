@@ -80,6 +80,9 @@ public final class VerdenIntroductionScreen extends Screen {
     }
 
     @Override public void removed() {
+        // O som pertence à etapa/tela atual. Ao pular, concluir ou trocar de
+        // etapa, encerre-o junto com a interface para não vazar áudio da cena.
+        stopActiveSound();
         if (client != null) {
             client.options.hudHidden = previousHudHidden;
             client.options.getFov().setValue(previousFov);
