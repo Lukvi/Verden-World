@@ -78,7 +78,7 @@ public final class VerdenLeviathanModel extends EntityModel<VerdenLeviathanEntit
                         .cuboid(-1.5F, -1.0F, 0.0F, 3.0F, 12.0F, 8.0F)
                         .cuboid(-5.0F, 3.0F, 2.0F, 10.0F, 3.0F, 4.0F),
                 ModelTransform.pivot(0.0F, 0.0F, 39.0F));
-        return TexturedModelData.of(data, 128, 64);
+        return TexturedModelData.of(data, 128, 128);
     }
 
     @Override
