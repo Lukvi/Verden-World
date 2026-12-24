@@ -1215,3 +1215,23 @@ assert "dy <= ResidentHomePolicy.MAX_VERTICAL_OFFSET" in service
 assert "for (int dy = -10; dy <= 4; dy++)" in service, "oficinas precisam alcançar interiores abaixo do telhado"
 assert "isChunkLoaded" in service and "findWalkablePositionAtY" in service
 PY
+
+# A moradia deve ser atribuída a uma cama de casa existente, nunca ao ponto de spawn.
+echo "[checks] moradia: atribuição própria e persistente"
+python3 - <<\PY
+from pathlib import Path
+policy = Path("src/main/java/io/github/lukvi/verdenworld/core/ResidentHomePolicy.java").read_text(encoding="utf-8")
+assignment = Path("src/main/java/io/github/lukvi/verdenworld/event/ResidentHomeAssignmentService.java").read_text(encoding="utf-8")
+spawn = Path("src/main/java/io/github/lukvi/verdenworld/event/ResidentSpawnService.java").read_text(encoding="utf-8")
+population = Path("src/main/java/io/github/lukvi/verdenworld/event/ResidentPopulationService.java").read_text(encoding="utf-8")
+routine = Path("src/main/java/io/github/lukvi/verdenworld/event/ResidentRoutineService.java").read_text(encoding="utf-8")
+entity = Path("src/main/java/io/github/lukvi/verdenworld/entity/VerdenResidentEntity.java").read_text(encoding="utf-8")
+assert "HOME_ASSIGNMENT_RADIUS = 48" in policy
+assert "resident.setHomeAnchor(chosen)" in assignment
+assert "isAvailable(head, residents)" in assignment, "uma cama não pode ser atribuída a dois moradores"
+assert "ResidentHomeAssignmentService.ensureHome(world, resident, locality)" in spawn
+assert "ResidentHomeAssignmentService.ensureHome(world, resident, location)" in population
+assert "resident.setHomeAnchor(resident.getBlockPos())" not in routine, "spawn não é endereço residencial"
+assert "if (bedApproach == null) continue;" in routine, "HOME não pode cair num ponto genérico"
+assert 'nbt.putInt("verden_home_x", savedHome.getX())' in entity, "endereço residencial deve persistir no NBT"
+PY
