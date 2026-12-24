@@ -2401,6 +2401,7 @@ keys = [
     "screen.verden_world.grimoire.controls.primary", "screen.verden_world.grimoire.controls.secondary",
     "screen.verden_world.grimoire.empty_trail",
     "message.verden_world.ability.unknown", "message.verden_world.ability.already_learned",
+    "message.verden_world.ability.innate", "message.verden_world.ability.not_owned",
     "message.verden_world.ability.not_adapted", "message.verden_world.ability.wrong_path",
     "message.verden_world.ability.price", "message.verden_world.ability.learned",
     "message.verden_world.ability.equipped", "message.verden_world.ability.empty_slot",
@@ -2428,6 +2429,12 @@ for key in keys:
                     and f'Text.translatable("{key}"' in panel)), f"Grimório/painel sem usar tradução: {key}"
     else:
         assert f'Text.translatable("{key}"' in service, f"serviço sem usar tradução: {key}"
+
+assert 'AbilityOwnershipPolicy.canLearn(ability.origin())' in service, "habilidades inatas não podem entrar no fluxo de compra"
+assert 'Origin.CLASS_INNATE' in service, "catálogo de classes precisa marcar origem inata"
+assert 'state.equipAbility(player.getUuid(), slot, abilityId, SLOT_COUNT, innatePath)' in service, "equipamento de habilidade inata deve validar a ficha"
+assert 'submitSelectedAbility("equip", 0)' in screen, "Enter deve equipar a habilidade inata, não comprá-la"
+assert 'VerdenAbilityPayload("learn"' not in screen, "Tomo de classes não deve enviar pedidos de compra"
 print(f"GrimoireLocalizationChecks: {len(keys)} chaves e marcadores dinâmicos em PT-BR/EN-US.")
 PY
 
