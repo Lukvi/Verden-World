@@ -22,7 +22,12 @@ public final class MarketVendorCatalog {
             new Stall("veroogh", 2, -93, 96),
             new Stall("jord", 0, -158, 111),
             new Stall("jord", 1, -145, 111),
-            new Stall("jord", 2, -132, 111)
+            new Stall("jord", 2, -132, 111),
+            // Villaes possui uma praça central aberta de 17×17 blocos.
+            // Estas posições são adaptação de gameplay, não coordenadas canônicas.
+            new Stall("villaes", 0, -5, -5),
+            new Stall("villaes", 1, 5, -5),
+            new Stall("villaes", 2, 0, 5)
     );
 
     /** Horário de atendimento em minutos locais do dia; adaptação de gameplay. */
