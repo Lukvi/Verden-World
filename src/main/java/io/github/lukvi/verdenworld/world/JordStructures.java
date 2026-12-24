@@ -28,15 +28,17 @@ public final class JordStructures {
         barracks(t, city.x + 170, city.z + 75, minX, minZ, maxX, maxZ, out);
         for (int gx = -3; gx <= 3; gx++) for (int gz = -3; gz <= 3; gz++) {
             int h = mix(gx * 43 + 3, gz * 61 - 5);
-            int x = city.x + gx * 62 + Math.floorMod(h, 15) - 7;
-            int z = city.z + gz * 60 + Math.floorMod(h >>> 7, 15) - 7;
+            int rowStagger = Math.floorMod(gz, 2) == 0 ? -9 : 9;
+            int columnStagger = Math.floorMod(gx, 2) == 0 ? -4 : 4;
+            int x = city.x + gx * 62 + rowStagger + Math.floorMod(h, 11) - 5;
+            int z = city.z + gz * 60 + columnStagger + Math.floorMod(h >>> 7, 11) - 5;
             if (Math.abs(x - (city.x + 45)) < 90 && Math.abs(z - (city.z - 55)) < 82) continue;
             if (Math.abs(x - (city.x - 145)) < 42 && Math.abs(z - (city.z + 105)) < 32) continue;
             if (Math.abs(x - (city.x + 170)) < 34 && Math.abs(z - (city.z + 75)) < 26) continue;
-            if (Math.abs(x - (city.x - 215)) < 20 && Math.abs(z - (city.z - 105)) < 18) continue;
-            if (Math.abs(x - (city.x - 75)) < 20 && Math.abs(z - (city.z + 190)) < 18) continue;
-            building(t, x, z, 12 + Math.floorMod(h >>> 13, 6),
-                    10 + Math.floorMod(h >>> 19, 6), 10 + Math.floorMod(h >>> 25, 8),
+            if (Math.abs(x - (city.x - 215)) < 24 && Math.abs(z - (city.z - 105)) < 22) continue;
+            if (Math.abs(x - (city.x - 75)) < 24 && Math.abs(z - (city.z + 190)) < 22) continue;
+            building(t, x, z, 10 + Math.floorMod(h >>> 13, 9),
+                    9 + Math.floorMod(h >>> 19, 8), 9 + Math.floorMod(h >>> 25, 9),
                     h, minX, minZ, maxX, maxZ, out);
         }
         forge(t, city.x - 215, city.z - 105, minX, minZ, maxX, maxZ, out);
