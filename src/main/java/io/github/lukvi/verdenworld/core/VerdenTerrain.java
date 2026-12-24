@@ -95,7 +95,11 @@ public final class VerdenTerrain {
             if (loc.flatRadius <= 0) continue;
             double px = ox + loc.x / bpp, py = oy + loc.z / bpp;
             double t = (sdf.bilinear(px, py) - 32768) / 512.0;
-            if (t < 1.0) continue;
+            // Montainezz ocupa uma encosta alta: o centro habitável pode estar
+            // mais perto da linha costeira que as capitais de planície. Aceitamos
+            // qualquer centro em terra firme, mas nunca um ponto dentro d'água.
+            double minimumLand = "cidade-montanha".equals(loc.kind) ? 0.05 : 1.0;
+            if (t < minimumLand) continue;
             loc.targetY = (int) Math.max(66, Math.round(baseHeight(px, py)));
         }
     }
