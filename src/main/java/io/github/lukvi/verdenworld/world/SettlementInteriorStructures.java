@@ -81,7 +81,7 @@ public final class SettlementInteriorStructures {
         int floor = column.surface + 1;
         int west = cx - width / 2 + 2, east = cx + width / 2 - 2;
         int north = cz - depth / 2 + 2, south = cz + depth / 2 - 2;
-        int profession = Math.floorMod(role, 6);
+        int profession = Math.floorMod(role, 7);
 
         put(out, cx, floor + 1, north, "verden_world:tavern_table", minX, minZ, maxX, maxZ);
         put(out, cx - 1, floor + 1, north + 1, "another_furniture:oak_chair", minX, minZ, maxX, maxZ);
@@ -98,7 +98,8 @@ public final class SettlementInteriorStructures {
             case 2 -> "minecraft:lectern";
             case 3 -> "minecraft:cartography_table";
             case 4 -> "minecraft:composter";
-            default -> "minecraft:smoker";
+            case 5 -> "minecraft:smoker";
+            default -> "minecraft:stonecutter";
         };
         put(out, cx, floor + 1, south, station, minX, minZ, maxX, maxZ);
         put(out, west + 1, floor + 1, north, "minecraft:bookshelf", minX, minZ, maxX, maxZ);
@@ -126,9 +127,15 @@ public final class SettlementInteriorStructures {
                 put(out, cx + 1, floor + 1, south, "minecraft:hay_block", minX, minZ, maxX, maxZ);
                 put(out, east, floor + 1, cz, "minecraft:composter", minX, minZ, maxX, maxZ);
             }
-            default -> {
+            case 5 -> {
                 put(out, cx + 1, floor + 1, south, "minecraft:campfire[lit=false]", minX, minZ, maxX, maxZ);
                 put(out, east, floor + 1, cz, "minecraft:cauldron", minX, minZ, maxX, maxZ);
+            }
+            default -> {
+                put(out, cx + 1, floor + 1, south, "minecraft:crafting_table", minX, minZ, maxX, maxZ);
+                put(out, east, floor + 1, cz, "minecraft:stonecutter", minX, minZ, maxX, maxZ);
+                put(out, east - 1, floor + 1, cz, "minecraft:barrel[facing=up,open=false]", minX, minZ, maxX, maxZ);
+                put(out, cx + 1, floor + 1, cz - 1, "minecraft:spruce_log[axis=x]", minX, minZ, maxX, maxZ);
             }
         }
     }
