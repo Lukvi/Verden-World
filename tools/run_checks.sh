@@ -1460,3 +1460,31 @@ width, height = struct.unpack(">II", png[16:24])
 assert (width, height) == (128, 128), f"atlas de Lys deve ser 128x128, encontrado {width}x{height}"
 assert len(png) > 128, "atlas de Lys não pode ser vazio/truncado"
 PY
+
+# O registro de avanços é uma sequência numerada; IDs duplicados escondem trabalho e
+# dificultam retomar o histórico em ciclos automatizados.
+echo "[checks] Numeração única do registro de avanços"
+python3 - <<'PY'
+import re
+from pathlib import Path
+
+path = Path("docs/REGISTRO_100_AVANCOS.md")
+numbers = []
+for line_number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+    match = re.match(r"^(\\d+)\\.\\s+", line)
+    if match:
+        numbers.append((int(match.group(1)), line_number))
+seen = {}
+duplicates = []
+for number, line_number in numbers:
+    if number in seen:
+        duplicates.append((number, seen[number], line_number))
+    else:
+        seen[number] = line_number
+assert not duplicates, f"IDs duplicados no registro: {duplicates}"
+assert numbers, "o registro de avanços não pode ficar vazio"
+assert all(a[0] < b[0] for a, b in zip(numbers, numbers[1:])), (
+    "a numeração do registro deve ser estritamente crescente"
+)
+print(f"Registro validado: {len(numbers)} avanços, numeração única e crescente.")
+PY
