@@ -579,6 +579,7 @@ echo "[checks] grimório: regras de aprendizado autoritativas no servidor"
 python3 - <<'PY'
 from pathlib import Path
 screen = Path("src/main/java/io/github/lukvi/verdenworld/client/GrimoireScreen.java").read_text(encoding="utf-8")
+panel = Path("src/main/java/io/github/lukvi/verdenworld/client/VerdenPanelScreen.java").read_text(encoding="utf-8")
 service = Path("src/main/java/io/github/lukvi/verdenworld/event/AbilityService.java").read_text(encoding="utf-8")
 assert 'drawButton(context, left + 16, top + 238, 142, 20, tr("screen.verden_world.grimoire.learn"))' in screen
 assert "esmeraldas" not in screen, "a interface não pode exibir moeda diferente da cobrada pelo servidor"
@@ -2374,7 +2375,7 @@ for locale in ("pt_br", "en_us"):
                 "message.verden_world.ability.block_resisted", "message.verden_world.ability.block_broken"):
         assert "%s" in language[key], f"marcador dinâmico ausente: {locale}/{key}"
 for key in keys[:15]:
-    assert f'Text.translatable("{key}")' in screen or f'tr("{key}")' in screen, f"Grimório sem usar tradução: {key}"
+    assert f'Text.translatable("{key}")' in screen or f'tr("{key}")' in screen or (key == "screen.verden_world.grimoire.open" and f'Text.translatable("{key}")' in panel), f"Grimório/painel sem usar tradução: {key}"
 for key in keys[15:]:
     assert f'Text.translatable("{key}"' in service, f"serviço sem usar tradução: {key}"
 print(f"GrimoireLocalizationChecks: {len(keys)} chaves e marcadores dinâmicos em PT-BR/EN-US.")
