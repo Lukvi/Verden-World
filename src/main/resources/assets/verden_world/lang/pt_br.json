@@ -41,7 +41,7 @@
   "screen.verden_world.atlas.discovery_unknown": "Ainda não visitada",
   "message.verden_world.market_closed": "A banca está fechada. O mercado retorna às 06:00.",
   "entity.verden_world.market_vendor": "Mercador de %s",
-  "dialogue.verden_world.market_vendor.greeting": "Saudações! As bancas da cidade estão abertas. Posso mostrar os produtos disponíveis na região."
+  "dialogue.verden_world.market_vendor.greeting": "Saudações! As bancas da cidade estão abertas. Posso mostrar os produtos disponíveis na região.",
   "message.verden_world.market_full": "O mercado está cheio deste produto e não pode aceitar mais unidades hoje.",
   "message.verden_world.market_overworld_only": "As bancas regionais só podem ser acessadas no Mundo Superior.",
   "block.verden_world.verden_planter": "Jardineira de Verden",
