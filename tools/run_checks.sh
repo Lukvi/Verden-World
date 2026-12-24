@@ -122,12 +122,14 @@ echo "[checks] taverna: pedido explícito sem interceptar conversa"
 python3 - <<'PY'
 from pathlib import Path
 policy = Path("src/main/java/io/github/lukvi/verdenworld/core/TavernServicePolicy.java").read_text(encoding="utf-8")
+panel = Path("src/main/java/io/github/lukvi/verdenworld/client/VerdenPanelScreen.java").read_text(encoding="utf-8")
 service = Path("src/main/java/io/github/lukvi/verdenworld/event/TavernService.java").read_text(encoding="utf-8")
 resident = Path("src/main/java/io/github/lukvi/verdenworld/entity/VerdenResidentEntity.java").read_text(encoding="utf-8")
 assert "shouldHandleOrder(String profileId, boolean explicitOrder)" in policy
 assert "isTavernHost(profileId) && explicitOrder" in policy
 assert "player.isSneaking()" in service, "pedido precisa de gesto explícito"
 assert "O ensopado de viagem custa " in service
+assert "Lina: agache e interaja para pedir ensopado (4 Mønters)." in panel
 assert "TavernService.tryServeTravelStew(serverPlayer, this)" in resident
 assert "ResidentConversationService.begin(serverPlayer, this)" in resident, "conversa normal deve continuar disponível"
 print("Tavern interaction: pedido explícito e conversa preservada.")
