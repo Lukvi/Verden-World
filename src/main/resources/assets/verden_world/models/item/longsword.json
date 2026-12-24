@@ -2,5 +2,75 @@
   "parent": "minecraft:item/handheld",
   "textures": {
     "layer0": "verden_world:item/longsword"
+  },
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [
+        0,
+        -90,
+        55
+      ],
+      "translation": [
+        0,
+        5.75,
+        0.5
+      ],
+      "scale": [
+        1.1475,
+        1.1475,
+        0.85
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        0,
+        90,
+        -55
+      ],
+      "translation": [
+        0,
+        5.75,
+        0.5
+      ],
+      "scale": [
+        1.1475,
+        1.1475,
+        0.85
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        -90,
+        25
+      ],
+      "translation": [
+        1.13,
+        4.25,
+        1.13
+      ],
+      "scale": [
+        0.8228000000000001,
+        0.8228000000000001,
+        0.68
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        90,
+        -25
+      ],
+      "translation": [
+        1.13,
+        4.25,
+        1.13
+      ],
+      "scale": [
+        0.8228000000000001,
+        0.8228000000000001,
+        0.68
+      ]
+    }
   }
 }

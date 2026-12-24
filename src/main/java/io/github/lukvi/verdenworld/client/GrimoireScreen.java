@@ -10,6 +10,7 @@ import java.util.Locale;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
+import net.minecraft.util.Util;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
@@ -26,6 +27,7 @@ public final class GrimoireScreen extends Screen {
     private int abilityIndex;
     private int left;
     private int top;
+    private final long openedAt = Util.getMeasuringTimeMs();
 
     /** As magias do Grimório abrem a tela; as habilidades de classe vêm depois. */
     private static List<RpgCanon.CharacterClass> withGrimoire(RpgCanon canon) {
@@ -58,40 +60,36 @@ public final class GrimoireScreen extends Screen {
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        context.fill(0, 0, width, height, 0xC0101713);
-        context.fill(left - 5, top - 5, left + PANEL_W + 5, top + PANEL_H + 5, 0xFF101713);
-        context.fill(left - 3, top - 3, left + PANEL_W + 3, top + PANEL_H + 3, 0xFF8B7048);
-        context.fill(left - 1, top - 1, left + PANEL_W + 1, top + PANEL_H + 1, 0xFF17221C);
-        context.fill(left, top, left + PANEL_W, top + PANEL_H, 0xFF202A25);
-        context.fill(left + 2, top + 2, left + PANEL_W - 2, top + 32, 0xFF30463B);
-        context.fill(left + 2, top + 30, left + PANEL_W - 2, top + 32, 0xFF80613B);
-        context.fill(left + 10, top + 7, left + 12, top + 26, 0xFFE3BC78);
-        context.drawTextWithShadow(textRenderer, Text.translatable("screen.verden_world.grimoire.title"),
-                left + 18, top + 11, 0xFFFFD88A);
-        context.drawTextWithShadow(textRenderer, Text.translatable("screen.verden_world.grimoire.subtitle"),
-                left + 16, top + 43, 0xFFD8D8C9);
-        context.fill(left + 14, top + 58, left + PANEL_W - 14, top + 59, 0xFF526454);
+        // O livro surge aos poucos: o fundo escurece em um quarto de segundo.
+        float opening = Math.min(1.0F, (Util.getMeasuringTimeMs() - openedAt) / 250.0F);
+        context.fill(0, 0, width, height, (int) (0xC0 * opening) << 24 | 0x100C0A);
+        drawBook(context);
+        context.drawCenteredTextWithShadow(textRenderer, Text.translatable("screen.verden_world.grimoire.title"),
+                left + PANEL_W / 2, top + 11, 0xFFFFE2A0);
+        context.drawText(textRenderer, Text.translatable("screen.verden_world.grimoire.subtitle"),
+                left + 16, top + 43, 0xFF6B4A2B, false);
+        context.fill(left + 14, top + 58, left + PANEL_W - 14, top + 59, 0xFFA8845A);
 
         // Um Tomo incompleto ou um arquivo de dados temporariamente vazio não pode
         // derrubar a tela: apresente um estado vazio legível e preserve a navegação.
         if (classes.isEmpty()) {
-            context.fill(left + 14, top + 76, left + PANEL_W - 14, top + 266, 0xFF18221D);
-            context.fill(left + 18, top + 80, left + 20, top + 262, 0xFF80613B);
+            context.fill(left + 14, top + 76, left + PANEL_W - 14, top + 266, 0xFFDDC794);
+            context.fill(left + 18, top + 80, left + 20, top + 262, 0xFF8E6A3A);
             drawMagicSigil(context, left + 30, top + 94, "arcano");
-            context.drawTextWithShadow(textRenderer, Text.translatable("screen.verden_world.grimoire.empty.title"),
-                    left + 56, top + 98, 0xFFF0E5CE);
+            context.drawText(textRenderer, Text.translatable("screen.verden_world.grimoire.empty.title"),
+                    left + 56, top + 98, 0xFF2E1C10, false);
             drawWrapped(context, tr("screen.verden_world.grimoire.empty.description"),
-                    left + 30, top + 128, PANEL_W - 60, 4, 12, 0xFFBFB39C);
-            context.drawTextWithShadow(textRenderer, Text.translatable("screen.verden_world.grimoire.empty.abilities"),
-                    left + 30, top + 190, 0xFFBFB39C);
+                    left + 30, top + 128, PANEL_W - 60, 4, 12, 0xFF6B4A2B);
+            context.drawText(textRenderer, Text.translatable("screen.verden_world.grimoire.empty.abilities"),
+                    left + 30, top + 190, 0xFF6B4A2B, false);
             return;
         }
 
         RpgCanon.CharacterClass characterClass = classes.get(Math.floorMod(classIndex, classes.size()));
         List<RpgCanon.Subclass> subclasses = new ArrayList<>(characterClass.subclasses().values());
         if (subclasses.isEmpty()) {
-            context.drawTextWithShadow(textRenderer, Text.translatable("screen.verden_world.grimoire.empty.subclass"),
-                    left + 18, top + 90, 0xFFE5DDCC);
+            context.drawText(textRenderer, Text.translatable("screen.verden_world.grimoire.empty.subclass"),
+                    left + 18, top + 90, 0xFF3E2A18, false);
             return;
         }
         subclassIndex = Math.floorMod(subclassIndex, subclasses.size());
@@ -103,24 +101,24 @@ public final class GrimoireScreen extends Screen {
                 top + 72);
         drawSelector(context, tr("screen.verden_world.grimoire.trail"), subclass.name(), top + 104);
 
-        drawWrapped(context, characterClass.summary(), left + 18, top + 137, PANEL_W - 36, 2, 10, 0xFFBFB39C);
-        context.fill(left + 14, top + 163, left + PANEL_W - 14, top + 164, 0xFF756044);
+        drawWrapped(context, characterClass.summary(), left + 18, top + 137, PANEL_W - 36, 2, 10, 0xFF6B4A2B);
+        context.fill(left + 14, top + 163, left + PANEL_W - 14, top + 164, 0xFFA8845A);
 
-        context.drawTextWithShadow(textRenderer,
+        context.drawText(textRenderer,
                 Text.translatable("screen.verden_world.grimoire.ability_count", abilities.isEmpty() ? "0/0" : (abilityIndex + 1) + "/" + abilities.size()),
-                left + 18, top + 176, 0xFFFFD98E);
-        context.drawTextWithShadow(textRenderer, Text.literal("‹"), left + PANEL_W - 78, top + 176, 0xFFFFD98E);
-        context.drawTextWithShadow(textRenderer, Text.literal("›"), left + PANEL_W - 28, top + 176, 0xFFFFD98E);
+                left + 18, top + 176, 0xFF8A1F1F, false);
+        context.drawText(textRenderer, Text.literal("‹"), left + PANEL_W - 78, top + 176, 0xFF8A1F1F, false);
+        context.drawText(textRenderer, Text.literal("›"), left + PANEL_W - 28, top + 176, 0xFF8A1F1F, false);
 
         if (abilities.isEmpty()) {
-            context.drawTextWithShadow(textRenderer, Text.translatable("screen.verden_world.grimoire.no_trail_abilities"),
-                    left + 18, top + 196, 0xFFE5DDCC);
+            context.drawText(textRenderer, Text.translatable("screen.verden_world.grimoire.no_trail_abilities"),
+                    left + 18, top + 196, 0xFF3E2A18, false);
         } else {
             RpgCanon.Ability ability = abilities.get(abilityIndex);
             drawMagicSigil(context, left + 18, top + 196, ability.name() + " " + ability.description());
-            context.drawTextWithShadow(textRenderer, Text.literal(ability.name()),
-                    left + 40, top + 196, 0xFFF0E5CE);
-            drawWrapped(context, ability.description(), left + 40, top + 211, PANEL_W - 58, 2, 11, 0xFFE5DDCC);
+            context.drawText(textRenderer, Text.literal(ability.name()),
+                    left + 40, top + 196, 0xFF2E1C10, false);
+            drawWrapped(context, ability.description(), left + 40, top + 211, PANEL_W - 58, 2, 11, 0xFF3E2A18);
         }
 
         if (!abilities.isEmpty()) {
@@ -132,15 +130,15 @@ public final class GrimoireScreen extends Screen {
 
             for (int slot = 0; slot < 4; slot++)
                 drawButton(context, left + 164 + slot * 51, top + 238, 47, 20, tr("screen.verden_world.grimoire.slot", slot + 1));
-            context.drawTextWithShadow(textRenderer,
+            context.drawText(textRenderer,
                     Text.translatable("screen.verden_world.grimoire.controls.primary"),
-                    left + 18, top + 260, 0xFFBFB39C);
-            context.drawTextWithShadow(textRenderer,
+                    left + 18, top + 260, 0xFF6B4A2B, false);
+            context.drawText(textRenderer,
                     Text.translatable("screen.verden_world.grimoire.controls.secondary"),
-                    left + 18, top + 272, 0xFFBFB39C);
+                    left + 18, top + 272, 0xFF6B4A2B, false);
         } else {
-            context.drawTextWithShadow(textRenderer, Text.translatable("screen.verden_world.grimoire.empty_trail"),
-                    left + 18, top + 263, 0xFFBFB39C);
+            context.drawText(textRenderer, Text.translatable("screen.verden_world.grimoire.empty_trail"),
+                    left + 18, top + 263, 0xFF6B4A2B, false);
         }
     }
 
@@ -149,6 +147,28 @@ public final class GrimoireScreen extends Screen {
      * A classificação é apenas uma adaptação de interface; não altera o cânone nem a mecânica.
      */
     private static String tr(String key, Object... args) { return Text.translatable(key, args).getString(); }
+
+    /** Capa de couro com cantoneiras de latão, folhas empilhadas, pergaminho e fita marcadora. */
+    private void drawBook(DrawContext context) {
+        int right = left + PANEL_W, bottom = top + PANEL_H;
+        context.fill(left - 11, top - 9, right + 11, bottom + 11, 0xFF1C0F0A);
+        context.fill(left - 9, top - 7, right + 9, bottom + 9, 0xFF5A2E1E);
+        context.fill(left - 6, top - 4, right + 6, bottom + 6, 0xFF3D1F14);
+        for (int page = 4; page > 0; page--)
+            context.fill(left + page, top + page, right + page, bottom + page, page % 2 == 0 ? 0xFFC9B488 : 0xFFEADBB4);
+        context.fill(left, top, right, bottom, 0xFFE8D6AC);
+        context.fillGradient(left, top, right, bottom, 0x00FFF4D6, 0x30A07840);
+        context.fill(left, top, left + 6, bottom, 0x40603A20);
+        context.fill(left + 2, top + 2, right - 2, top + 30, 0xFF5A2E1E);
+        context.fill(left + 2, top + 30, right - 2, top + 32, 0xFFC49A4A);
+        context.fill(right - 44, bottom - 3, right - 34, bottom + 20, 0xFF8E2430);
+        context.fill(right - 44, bottom + 16, right - 40, bottom + 20, 0xFF3D1F14);
+        for (int x : new int[]{left - 9, right - 5})
+            for (int y : new int[]{top - 7, bottom - 5}) {
+                context.fill(x, y, x + 14, y + 14, 0xFFC49A4A);
+                context.fill(x + 4, y + 4, x + 10, y + 10, 0xFF7A5A24);
+            }
+    }
 
     private void drawMagicSigil(DrawContext context, int x, int y, String description) {
         String value = description.toLowerCase(Locale.ROOT);
@@ -195,7 +215,7 @@ public final class GrimoireScreen extends Screen {
 
     private void drawButton(DrawContext context, int x, int y, int width, int height, String label) {
         context.fill(x, y, x + width, y + height, 0xFF111914);
-        context.fill(x + 1, y + 1, x + width - 1, y + height - 1, 0xFF536B57);
+        context.fill(x + 1, y + 1, x + width - 1, y + height - 1, 0xFF6E3A24);
         context.fill(x + 1, y + 1, x + width - 1, y + 2, 0xFFE3BC78);
         context.drawCenteredTextWithShadow(textRenderer, Text.literal(label), x + width / 2,
                 y + Math.max(2, (height - 9) / 2), 0xFFFFE4AD);
@@ -211,14 +231,14 @@ public final class GrimoireScreen extends Screen {
     }
 
     private void drawSelector(DrawContext context, String label, String value, int y) {
-        context.fill(left + 14, y - 5, left + PANEL_W - 14, y + 19, 0xFF29372F);
-        context.fill(left + 14, y - 5, left + 16, y + 19, 0xFF80613B);
-        context.drawTextWithShadow(textRenderer, Text.literal(label), left + 18, y, 0xFFBFB39C);
-        context.drawTextWithShadow(textRenderer, Text.literal("‹"), left + 111, y, 0xFFFFD98E);
-        context.drawTextWithShadow(textRenderer,
+        context.fill(left + 14, y - 5, left + PANEL_W - 14, y + 19, 0xFFD9C290);
+        context.fill(left + 14, y - 5, left + 16, y + 19, 0xFF8E6A3A);
+        context.drawText(textRenderer, Text.literal(label), left + 18, y, 0xFF6B4A2B, false);
+        context.drawText(textRenderer, Text.literal("‹"), left + 111, y, 0xFF8A1F1F, false);
+        context.drawText(textRenderer,
                 Text.literal(textRenderer.trimToWidth(value, PANEL_W - 165)),
-                left + 128, y, 0xFFF0E5CE);
-        context.drawTextWithShadow(textRenderer, Text.literal("›"), left + PANEL_W - 27, y, 0xFFFFD98E);
+                left + 128, y, 0xFF2E1C10, false);
+        context.drawText(textRenderer, Text.literal("›"), left + PANEL_W - 27, y, 0xFF8A1F1F, false);
     }
 
     private void drawWrapped(DrawContext context, String value, int x, int y, int maxWidth,
@@ -275,7 +295,7 @@ public final class GrimoireScreen extends Screen {
             lines.set(last, visible + "…");
         }
         for (int i = 0; i < lines.size(); i++)
-            context.drawTextWithShadow(textRenderer, Text.literal(lines.get(i)), x, y + i * lineHeight, color);
+            context.drawText(textRenderer, Text.literal(lines.get(i)), x, y + i * lineHeight, color, false);
     }
 
     @Override
