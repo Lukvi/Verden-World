@@ -1615,3 +1615,25 @@ for token in ("Math.hypot", "Math.atan2", "Double.isFinite"):
     assert token in policy, f"política cartográfica incompleta: {token}"
 print("VerdenMapScreen: posição, rumo, distância e navegação verificados.")
 PY
+
+# Residentes nomeados e a responsável pela taverna também preservam a rotina
+# quando ainda não existe uma cama atribuída; o descanso fica no local seguro.
+echo "[checks] rotinas nomeadas sem moradia atribuída"
+python3 - <<'PY'
+from pathlib import Path
+
+source = Path("src/main/java/io/github/lukvi/verdenworld/event/ResidentRoutineService.java").read_text(encoding="utf-8")
+assert "if (!ResidentHomeAssignmentService.ensureHome(world, resident, flerin)) continue;" not in source, (
+    "a descoberta de cama não pode bloquear toda a rotina dos residentes de Flerin"
+)
+assert "if (!ResidentHomeAssignmentService.ensureHome(world, resident, villaes)) continue;" not in source, (
+    "a falta de cama não pode impedir Lina de trabalhar na taverna"
+)
+assert source.count('resident.updateRoutineDestination("rest_without_home:" + activity.name());') == 2, (
+    "rotinas de Flerin e Villaes precisam de destino estável para descanso sem cama"
+)
+assert source.count("resident.performRoutineActivity(activity);") >= 4, (
+    "trabalho/social e descanso devem continuar acionando atividades"
+)
+print("ResidentRoutineService: residentes nomeados e Lina continuam ativos sem cama.")
+PY
