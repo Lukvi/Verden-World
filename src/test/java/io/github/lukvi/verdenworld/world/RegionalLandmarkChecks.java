@@ -20,6 +20,11 @@ public final class RegionalLandmarkChecks {
             if(!unique.add(id))throw new AssertionError("Marco duplicado no catálogo: "+id);
             if(!terrain.byId.containsKey(id))throw new AssertionError("Marco ausente do atlas: "+id);
         }
+        Set<String> covered=new HashSet<>(unique);
+        for(String id:new String[]{"jord","nagdaar","flerin","veroogh","montainezz","geerd","hyjnottir","hejury","okse",
+                "verfaeg","villaes","rodi","hjam","porto_jord","muzaloth","templo_casthiel","intersecao_rios"}) covered.add(id);
+        if(terrain.byId.size()!=58 || covered.size()!=58 || !covered.containsAll(terrain.byId.keySet()))
+            throw new AssertionError("Cobertura física incompleta do atlas: "+covered.size()+"/"+terrain.byId.size());
         int emitted=0;
         for(String id:new String[]{"oerr","suttbahr","juttok"}){
             Location loc=terrain.byId.get(id);
@@ -29,6 +34,6 @@ public final class RegionalLandmarkChecks {
             emitted=Math.max(emitted,count[0]);
         }
         if(emitted<80)throw new AssertionError("Os povoados menores não receberam estruturas suficientes: "+emitted);
-        System.out.println("RegionalLandmarkChecks: "+ids.length+" pontos do atlas catalogados e "+emitted+" colocações no maior povoado de validação.");
+        System.out.println("RegionalLandmarkChecks: 58/58 pontos do atlas cobertos; "+ids.length+" marcos regionais e "+emitted+" colocações no maior povoado de validação.");
     }
 }
