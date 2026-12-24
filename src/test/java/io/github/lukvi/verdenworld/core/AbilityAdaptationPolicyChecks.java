@@ -39,6 +39,11 @@ public final class AbilityAdaptationPolicyChecks {
         require(AbilityAdaptationPolicy.resolve("Mago", "Mago de Gelo", "Escudo de Fogo",
                 "Cria uma barreira ígnea que resiste a 2 golpes.").isEmpty(),
                 "barreira não deve ser concedida fora da subclasse canônica");
+        var paladinAura = AbilityAdaptationPolicy.resolve("Paladino", "Paladino Divino", "Aura Protetora",
+                "Torna-se invulnerável a qualquer dano por 5 minutos (1 vez ao dia).").orElseThrow();
+        require(paladinAura.effect().equals("timed_invulnerability") && paladinAura.auraCost() == 0
+                        && paladinAura.cooldownTicks() == 0,
+                "Aura Protetora respeita a duração e o uso diário do Tomo sem recarga inventada");
         require(AbilityAdaptationPolicy.resolve("Mago", "Mago de Gelo", "Raio de Luz",
                 "Dispara uma rajada mágica (dano 1d16).").isEmpty(),
                 "nome repetido em outra subclasse não deve herdar adaptação automaticamente");
