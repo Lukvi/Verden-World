@@ -44,7 +44,8 @@ public final class FlerinChecks {
         long lanterns = whole.values().stream().filter("minecraft:lantern[hanging=true]"::equals).count();
         long kitchen = whole.values().stream().filter("minecraft:smoker"::equals).count();
         long readingRoom = whole.values().stream().filter("minecraft:lectern"::equals).count();
-        long tables = whole.values().stream().filter("minecraft:dark_oak_pressure_plate"::equals).count();
+        long tables = whole.values().stream().filter("verden_world:tavern_table"::equals).count();
+        long stools = whole.values().stream().filter("verden_world:tavern_stool"::equals).count();
         long churchBells = whole.values().stream().filter("minecraft:bell"::equals).count();
         long churchWindows = whole.values().stream().filter("minecraft:blue_stained_glass"::equals).count();
         long waterMirrors = whole.values().stream().filter("minecraft:water"::equals).count();
@@ -59,7 +60,8 @@ public final class FlerinChecks {
         check(lanterns >= 6, "a iluminação das hospedarias é suspensa");
         check(kitchen >= 1, "a taverna possui cozinha");
         check(readingRoom >= 1, "a segunda hospedaria possui sala de leitura");
-        check(tables >= 4, "os salões comuns possuem mesas");
+        check(tables >= 20, "as moradias dos distritos possuem mesas com modelo próprio");
+        check(stools >= 20, "as moradias dos distritos possuem banquetas interativas próprias");
         check(churchBells >= 1, "a igreja decaísta possui campanário com sino");
         check(churchWindows >= 8, "a igreja decaísta possui vitral geométrico");
         check(waterMirrors >= 20, "a Praça de Djar possui espelhos d'água");

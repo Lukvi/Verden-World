@@ -999,9 +999,10 @@ public final class FlerinStructures {
         // Um baú de pertences e uma pequena mesa deixam o cômodo utilizável.
         put(out, cx + 2, base + 1, cz - 1, "minecraft:chest[facing=west,type=single,waterlogged=false]",
                 minX, minZ, maxX, maxZ);
-        put(out, cx + 1, base + 1, cz + 1, "minecraft:dark_oak_pressure_plate", minX, minZ, maxX, maxZ);
-        put(out, cx + 1, base + 1, cz + 2, "minecraft:dark_oak_stairs[facing=north,half=bottom,shape=straight,waterlogged=false]",
-                minX, minZ, maxX, maxZ);
+        // Mesa e assento usam os modelos cúbicos próprios do mod; a banqueta
+        // continua interativa e pode ser ocupada pelo jogador.
+        put(out, cx + 1, base + 1, cz + 1, "verden_world:tavern_table", minX, minZ, maxX, maxZ);
+        put(out, cx + 1, base + 1, cz + 2, "verden_world:tavern_stool", minX, minZ, maxX, maxZ);
 
         // Cada bairro sugere uma rotina doméstica distinta sem inventar cânone.
         switch (style) {
