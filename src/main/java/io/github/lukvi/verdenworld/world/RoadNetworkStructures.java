@@ -143,10 +143,8 @@ public final class RoadNetworkStructures {
             // As estradas inter-regionais terminam antes do tecido construído.
             // As ruas próprias de cada cidade fazem a ligação final entre portão,
             // bairros e praça central sem cortar lotes residenciais.
-            double trimA = a.isCapital() ? 270.0
-                    : "cidade-montanha".equals(a.kind) ? 230.0 : Math.max(48.0, a.flatRadius + 16.0);
-            double trimB = b.isCapital() ? 270.0
-                    : "cidade-montanha".equals(b.kind) ? 230.0 : Math.max(48.0, b.flatRadius + 16.0);
+            double trimA = a.edgeTrim;
+            double trimB = b.edgeTrim;
             double routeStart = Math.min(0.45, trimA / length);
             double routeEnd = Math.max(0.55, 1.0 - trimB / length);
             if (routeStart >= routeEnd) continue;
@@ -339,7 +337,10 @@ public final class RoadNetworkStructures {
 
     private static Point location(VerdenTerrain t, String id) {
         var l = t.byId.get(id);
-        return l == null ? null : new Point(l.x, l.z);
+        if (l == null) return null;
+        double trim = l.isCapital() ? 270.0
+                : "cidade-montanha".equals(l.kind) ? 230.0 : Math.max(48.0, l.flatRadius + 16.0);
+        return new Point(l.x, l.z, trim);
     }
     private static Point bezier(Point a, Point c, Point b, double t) {
         double u = 1 - t;
@@ -349,8 +350,11 @@ public final class RoadNetworkStructures {
     private static double sq(double x) { return x * x; }
 
     private static final class Point {
-        final double x, z;
-        Point(double x, double z) { this.x = x; this.z = z; }
+        final double x, z, edgeTrim;
+        Point(double x, double z) { this(x, z, 0.0); }
+        Point(double x, double z, double edgeTrim) {
+            this.x = x; this.z = z; this.edgeTrim = edgeTrim;
+        }
     }
     private static final class Route {
         final String name, from, to;
