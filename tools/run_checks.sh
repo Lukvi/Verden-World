@@ -1838,7 +1838,7 @@ sounds = json.loads(Path("src/main/resources/assets/verden_world/sounds.json").r
 assert "private static boolean soundEnabled = true;" in screen
 assert "GLFW.GLFW_KEY_M" in screen
 mute_key = screen.split("if (keyCode == GLFW.GLFW_KEY_M)", 1)[1].split("if (keyCode == GLFW.GLFW_KEY_ESCAPE)", 1)[0]
-assert "else {\\n                stopActiveSound();\\n            }" in mute_key, "atalho M deve interromper o áudio ativo ao silenciar"
+assert "else {\n                stopActiveSound();\n            }" in mute_key, "atalho M deve interromper o áudio ativo ao silenciar"
 assert 'soundEnabled ? "Som ligado" : "Som mudo"' in screen
 assert "if (!soundEnabled) return;" in screen
 assert "stopActiveSound();" in screen
