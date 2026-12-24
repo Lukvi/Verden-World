@@ -25,6 +25,20 @@ public final class AbilityAdaptationPolicyChecks {
         require(AbilityAdaptationPolicy.resolve("Sacerdote", "Sacerdote Purificante", "Cura",
                 "Cura doenças e pragas.").isEmpty(),
                 "cura de doenças não pode ser convertida em cura de HP");
+        var fireShield = AbilityAdaptationPolicy.resolve("Mago", "Mago Vulcânico", "Escudo de Fogo",
+                "Cria uma barreira ígnea que resiste a 2 golpes.").orElseThrow();
+        require(fireShield.effect().equals("hit_shield") && fireShield.auraCost() == 0
+                        && fireShield.cooldownTicks() == 0,
+                "Escudo de Fogo usa somente as duas cargas descritas, sem custo ou recarga inventados");
+
+        var chiShield = AbilityAdaptationPolicy.resolve("Monge", "Monge Alcoólatra", "Chi Etílico",
+                "Energia mística o envolve, criando uma barreira que resiste a 5 golpes, por 4 minutos.")
+                .orElseThrow();
+        require(chiShield.effect().equals("hit_shield"),
+                "Chi Etílico usa a mesma resolução de barreira por golpes");
+        require(AbilityAdaptationPolicy.resolve("Mago", "Mago de Gelo", "Escudo de Fogo",
+                "Cria uma barreira ígnea que resiste a 2 golpes.").isEmpty(),
+                "barreira não deve ser concedida fora da subclasse canônica");
         require(AbilityAdaptationPolicy.resolve("Mago", "Mago de Gelo", "Raio de Luz",
                 "Dispara uma rajada mágica (dano 1d16).").isEmpty(),
                 "nome repetido em outra subclasse não deve herdar adaptação automaticamente");
