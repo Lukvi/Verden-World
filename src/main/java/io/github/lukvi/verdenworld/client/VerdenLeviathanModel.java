@@ -28,10 +28,12 @@ public final class VerdenLeviathanModel extends EntityModel<VerdenLeviathanEntit
     private final ModelPart tailFin;
     private final ModelPart leftFin;
     private final ModelPart rightFin;
+    private final ModelPart jaw;
 
     public VerdenLeviathanModel(ModelPart root) {
         this.root = root;
         head = root.getChild("head");
+        jaw = head.getChild("jaw");
         for (int i = 0; i < spine.length; i++) spine[i] = root.getChild("spine_" + i);
         tailFin = root.getChild("tail_fin");
         leftFin = root.getChild("left_fin");
@@ -86,6 +88,8 @@ public final class VerdenLeviathanModel extends EntityModel<VerdenLeviathanEntit
                           float animationProgress, float headYaw, float headPitch) {
         head.yaw = headYaw * 0.017453292F * 0.55F;
         head.pitch = headPitch * 0.017453292F * 0.45F;
+        // Movimento sutil da mandíbula dá vida à cabeça sem depender de animação externa.
+        jaw.pitch = 0.035F + Math.max(0.0F, MathHelper.sin(animationProgress * 0.11F)) * 0.14F;
         float swim = animationProgress * 0.16F;
         float amplitude = 0.10F + Math.min(1.0F, limbDistance) * 0.13F;
         for (int i = 0; i < spine.length; i++) {
