@@ -170,5 +170,6 @@
   "message.verden_world.ability.block_resisted": "The impact struck %s, but the material resisted.",
   "message.verden_world.ability.block_broken": "The impact broke %s.",
   "screen.verden_world.grimoire.open": "Open grimoire",
-  "hud.verden_world.ability_empty": "Empty"
+  "hud.verden_world.ability_empty": "Empty",
+  "message.verden_world.resident.relationship.reputation": "Trust in %s has grown: +%s regional reputation (%s/100)."
 }
