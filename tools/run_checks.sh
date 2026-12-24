@@ -1501,7 +1501,7 @@ assert "equippedAbilityNames = new String[] {" in client, "HUD deve receber espa
 assert 'Text.translatable("hud.verden_world.ability_empty")' in client, "slots vazios devem ter estado localizado"
 assert 'String[] abilityKeys = {"Z", "X", "C", "V"};' in client, "HUD deve exibir atalhos dos quatro slots"
 assert "client.textRenderer.trimToWidth(abilityName, 17)" in client, "nomes de habilidades devem caber no HUD"
-assert "int cooldownSeconds = (abilityCooldownsPacked >>> (slot * 8)) & 0xFF;" in client, "HUD deve decodificar recarga por espaço"
+assert "AbilityCooldownHudPolicy.secondsAt(abilityCooldownsPacked, slot)" in client, "HUD deve decodificar recarga por espaço"
 assert 'String cooldownLabel = cooldownSeconds + "s";' in client, "HUD deve mostrar segundos restantes"
 assert "abilityCooldownsPacked = payload.cooldownsPacked();" in client
 payload = Path("src/main/java/io/github/lukvi/verdenworld/network/VerdenAuraPayload.java").read_text(encoding="utf-8")
@@ -1510,6 +1510,13 @@ service = Path("src/main/java/io/github/lukvi/verdenworld/event/AbilityService.j
 assert "equippedAbilityName(equipped, 0)" in service and "equippedAbilityName(equipped, 3)" in service, "servidor deve sincronizar os quatro slots"
 assert "packCooldownSeconds(state, player, equipped, worldTime)" in service
 assert "state.remainingAbilityCooldownTicks(player.getUuid(), equipped.get(slot), worldTime)" in service
+assert 'return ability == null ? "" : ability.effect() + "|" + ability.name();' in service, "servidor deve enviar identidade visual da habilidade"
+assert 'case "fireball" -> {' in client and 'case "light_ray" -> {' in client and 'case "healing_ally" -> {' in client, "HUD deve desenhar sigilos próprios para cada família mágica"
+assert "drawAbilityGlyph(drawContext, slotX + 2, y + 43, effect);" in client
+cooldown_policy = Path("src/main/java/io/github/lukvi/verdenworld/core/AbilityCooldownHudPolicy.java").read_text(encoding="utf-8")
+assert "public static int secondsFromTicks(long ticks)" in cooldown_policy
+assert "public static int packSeconds(int[] seconds)" in cooldown_policy
+assert "public static int secondsAt(int packed, int slot)" in cooldown_policy
 state = Path("src/main/java/io/github/lukvi/verdenworld/player/PlayerProgressState.java").read_text(encoding="utf-8")
 assert "public long remainingAbilityCooldownTicks(" in state
 PY
