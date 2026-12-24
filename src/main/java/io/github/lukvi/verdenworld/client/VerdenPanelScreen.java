@@ -159,25 +159,63 @@ public final class VerdenPanelScreen extends Screen {
     @Override
     public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) { }
 
+    private static final int COLOR_INK = 0xFFE8E0CF;
+    private static final int COLOR_MUTED = 0xFFB9B7A7;
+    private static final int COLOR_GOLD = 0xFFE3BC78;
+    private static final int COLOR_GOLD_DARK = 0xFF80613B;
+    private static final int COLOR_FOREST = 0xFF30463B;
+    private static final int COLOR_FOREST_LIGHT = 0xFF405A49;
+    private static final int COLOR_SURFACE = 0xFF202A25;
+    private static final int COLOR_SURFACE_RAISED = 0xFF29362F;
+
+    private void drawPixelSun(DrawContext context, int x, int y) {
+        int gold = COLOR_GOLD;
+        context.fill(x + 4, y, x + 8, y + 2, gold);
+        context.fill(x + 2, y + 2, x + 10, y + 4, gold);
+        context.fill(x, y + 4, x + 12, y + 8, gold);
+        context.fill(x + 2, y + 8, x + 10, y + 10, gold);
+        context.fill(x + 4, y + 10, x + 8, y + 12, gold);
+        context.fill(x + 4, y + 4, x + 8, y + 8, 0xFFFFE9B8);
+    }
+
+    private void drawCard(DrawContext context, int x, int y, int w, int h) {
+        context.fill(x, y, x + w, y + h, COLOR_SURFACE_RAISED);
+        context.fill(x, y, x + 2, y + h, COLOR_GOLD_DARK);
+        context.fill(x + 3, y + h - 1, x + w, y + h, 0xFF35443A);
+    }
+
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        context.fill(0, 0, width, height, 0xA8000000);
-        context.fill(left - 3, top - 3, left + PANEL_W + 3, top + PANEL_H + 3, 0xFF171511);
-        context.fill(left, top, left + PANEL_W, top + PANEL_H, 0xFF302B22);
-        context.fill(left + 2, top + 2, left + PANEL_W - 2, top + 29, 0xFF4B3C2A);
-        context.drawTextWithShadow(textRenderer, Text.literal("VERDEN"), left + 12, top + 8, 0xFFFFD88A);
-        context.drawTextWithShadow(textRenderer, Text.literal("Caderno de jornada"), left + 75, top + 8, 0xFFD8C9A8);
-        context.drawTextWithShadow(textRenderer, Text.literal("×"), left + PANEL_W - 16, top + 7, 0xFFFFE8C2);
+        context.fill(0, 0, width, height, 0xB8000000);
+        context.fill(left - 5, top - 5, left + PANEL_W + 5, top + PANEL_H + 5, 0xFF101713);
+        context.fill(left - 3, top - 3, left + PANEL_W + 3, top + PANEL_H + 3, 0xFF8B7048);
+        context.fill(left - 1, top - 1, left + PANEL_W + 1, top + PANEL_H + 1, 0xFF17221C);
+        context.fill(left, top, left + PANEL_W, top + PANEL_H, COLOR_SURFACE);
+        context.fill(left + 2, top + 2, left + PANEL_W - 2, top + 29, COLOR_FOREST);
+        context.fill(left + 2, top + 27, left + PANEL_W - 2, top + 29, COLOR_GOLD_DARK);
+        drawPixelSun(context, left + 10, top + 8);
+        context.drawTextWithShadow(textRenderer, Text.literal("VERDEN"), left + 29, top + 7, COLOR_GOLD);
+        context.drawTextWithShadow(textRenderer, Text.literal("DIÁRIO DE JORNADA"), left + 91, top + 9, 0xFFD6D8C9);
+        context.fill(left + PANEL_W - 27, top + 5, left + PANEL_W - 5, top + 25, 0xFF26382E);
+        context.drawCenteredTextWithShadow(textRenderer, Text.literal("×"),
+                left + PANEL_W - 16, top + 10, 0xFFFFE8C2);
 
         for (int i = 0; i < TAB_NAMES.length; i++) {
             int x = left + 6 + i * TAB_STEP;
             int y = top + 35;
             boolean selected = activeTab.ordinal() == i;
-            context.fill(x, y, x + TAB_W, y + 19, selected ? 0xFF80633D : 0xFF39352D);
+            boolean hovered = mouseX >= x && mouseX < x + TAB_W && mouseY >= y && mouseY < y + 19;
+            int fill = selected ? COLOR_FOREST_LIGHT : hovered ? 0xFF394A3F : 0xFF29332D;
+            context.fill(x, y, x + TAB_W, y + 19, fill);
+            context.fill(x, y, x + TAB_W, y + 1, selected ? COLOR_GOLD : 0xFF4A594D);
+            if (selected) context.fill(x, y + 17, x + TAB_W, y + 19, COLOR_GOLD_DARK);
             context.drawCenteredTextWithShadow(textRenderer, Text.literal(TAB_NAMES[i]),
-                    x + TAB_W / 2, y + 6, selected ? 0xFFFFE4AD : 0xFFD2C9B8);
+                    x + TAB_W / 2, y + 6, selected ? 0xFFFFE7B7 : 0xFFC7D0C5);
         }
-        context.fill(left + 9, top + 59, left + PANEL_W - 9, top + PANEL_H - 10, 0xFF25231E);
+        context.fill(left + 7, top + 58, left + PANEL_W - 7, top + PANEL_H - 8, 0xFF111B16);
+        context.fill(left + 9, top + 60, left + PANEL_W - 9, top + PANEL_H - 10, COLOR_SURFACE);
+        context.fill(left + 14, top + 65, left + 15, top + PANEL_H - 15, 0xFF405346);
+        context.fill(left + PANEL_W - 15, top + 65, left + PANEL_W - 14, top + PANEL_H - 15, 0xFF405346);
 
         switch (activeTab) {
             case HOME -> renderHome(context);
@@ -194,8 +232,12 @@ public final class VerdenPanelScreen extends Screen {
     }
 
     private void heading(DrawContext context, String title, String subtitle) {
-        context.drawTextWithShadow(textRenderer, Text.literal(title), left + 20, top + 70, 0xFFFFD98E);
-        context.drawTextWithShadow(textRenderer, Text.literal(subtitle), left + 20, top + 84, 0xFFC9C0AE);
+        context.fill(left + 19, top + 68, left + 22, top + 88, COLOR_GOLD);
+        context.drawTextWithShadow(textRenderer, Text.literal(title), left + 28, top + 68, COLOR_GOLD);
+        context.drawTextWithShadow(textRenderer,
+                Text.literal(textRenderer.trimToWidth(subtitle, PANEL_W - 58)),
+                left + 28, top + 83, COLOR_MUTED);
+        context.fill(left + 28, top + 99, left + PANEL_W - 20, top + 100, 0xFF46564A);
     }
 
     private void renderHome(DrawContext context) {
@@ -530,8 +572,11 @@ public final class VerdenPanelScreen extends Screen {
     private void drawAction(DrawContext context, int x, int y, int w, int h,
                             String label, int mouseX, int mouseY, boolean disabled) {
         boolean hovered = !disabled && mouseX >= x && mouseX < x + w && mouseY >= y && mouseY < y + h;
-        context.fill(x, y, x + w, y + h, disabled ? 0xFF4A5742 : hovered ? 0xFF9A7547 : 0xFF6E5638);
-        context.drawCenteredTextWithShadow(textRenderer, Text.literal(label), x + w / 2, y + 6,
+        int base = disabled ? 0xFF344238 : hovered ? 0xFF9A7547 : 0xFF5B745F;
+        context.fill(x, y, x + w, y + h, 0xFF101713);
+        context.fill(x + 1, y + 1, x + w - 1, y + h - 1, base);
+        context.fill(x + 1, y + 1, x + w - 1, y + 2, disabled ? 0xFF667765 : COLOR_GOLD);
+        context.drawCenteredTextWithShadow(textRenderer, Text.literal(label), x + w / 2, y + Math.max(2, (h - 9) / 2),
                 disabled ? 0xFFB8C7AE : 0xFFFFE8C2);
     }
 
