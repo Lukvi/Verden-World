@@ -1,6 +1,6 @@
 package io.github.lukvi.verdenworld.core;
 
-/** Verifica continuidade, limites e estabilidade da trajetória cinematográfica. */
+/** Verifica continuidade, enquadramento e estabilidade da trajetória cinematográfica. */
 public final class CinematicCameraPathChecks {
     public static void main(String[] args) {
         for (int stage = 0; stage <= 6; stage++) {
@@ -20,10 +20,24 @@ public final class CinematicCameraPathChecks {
                     throw new AssertionError("câmera fora da órbita de Lys na etapa " + stage + ": " + radius);
             }
         }
-        CinematicCameraPath.Pose early = CinematicCameraPath.sample(1, 10);
-        CinematicCameraPath.Pose late = CinematicCameraPath.sample(1, 100);
-        if (angleDistance(late.yaw(), 180.0F) > angleDistance(early.yaw(), 180.0F) + 0.001F)
+
+        CinematicCameraPath.Pose streetStart = CinematicCameraPath.sample(0, 0);
+        CinematicCameraPath.Pose streetEnd = CinematicCameraPath.sample(0, 100);
+        if (Math.abs(streetEnd.yaw() - streetStart.yaw()) < 5.0F)
+            throw new AssertionError("câmera da rua deveria acompanhar o carro em movimento");
+        if (streetStart.x() < 6.0 || streetStart.x() > 10.0
+                || streetStart.z() < 18.0 || streetStart.z() > 24.0)
+            throw new AssertionError("plano inicial deveria observar a rua em diagonal");
+
+        CinematicCameraPath.Pose impactEarly = CinematicCameraPath.sample(1, 10);
+        CinematicCameraPath.Pose impactLate = CinematicCameraPath.sample(1, 100);
+        CinematicCameraPath.Pose impactRest = CinematicCameraPath.sample(1, 240);
+        if (angleDistance(impactLate.yaw(), impactRest.yaw())
+                > angleDistance(impactEarly.yaw(), impactRest.yaw()) + 0.001F)
             throw new AssertionError("tremor do impacto deveria amortecer");
+        if (Math.abs(impactLate.pitch() - impactRest.pitch())
+                > Math.abs(impactEarly.pitch() - impactRest.pitch()) + 0.001F)
+            throw new AssertionError("inclinação do impacto deveria estabilizar");
 
         CinematicCameraPath.Pose from = new CinematicCameraPath.Pose(1, 2, 3, 179.0F, 4.0F);
         CinematicCameraPath.Pose to = new CinematicCameraPath.Pose(5, 6, 7, -179.0F, -4.0F);
@@ -37,7 +51,7 @@ public final class CinematicCameraPathChecks {
         if (CinematicCameraPath.blend(from, to, -5.0).equals(to)
                 || !CinematicCameraPath.blend(from, to, Double.NaN).equals(from))
             throw new AssertionError("progresso inválido deve ser limitado de forma determinística");
-        System.out.println("CinematicCameraPathChecks: sete etapas, órbita, tremor e transições contínuas OK.");
+        System.out.println("CinematicCameraPathChecks: sete etapas, acompanhamento do carro, impacto e órbita de Lys OK.");
     }
 
     private static double angleDistance(float a, float b) {
