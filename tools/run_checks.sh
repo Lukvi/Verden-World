@@ -1660,3 +1660,21 @@ assert "rightArm.yaw = 0.0F;" in model and "rightArm.roll = 0.0F;" in model, (
 )
 print("VerdenResidentModel: saudação exclusiva de Lina validada.")
 PY
+
+# A introdução oferece controle explícito de áudio por mouse e teclado.
+echo "[checks] introdução: controle de áudio acessível"
+python3 - <<'PY'
+from pathlib import Path
+
+screen = Path("src/main/java/io/github/lukvi/verdenworld/client/VerdenIntroductionScreen.java").read_text(encoding="utf-8")
+assert "private static boolean soundEnabled = true;" in screen
+assert "GLFW.GLFW_KEY_M" in screen
+assert 'soundEnabled ? "Som ligado" : "Som mudo"' in screen
+assert "if (!soundEnabled) return;" in screen
+assert "PositionedSoundInstance.master(sound, pitch, 0.28F)" in screen
+for sound in ("BLOCK_NOTE_BLOCK_HARP", "BLOCK_BEACON_DEACTIVATE",
+              "BLOCK_AMETHYST_BLOCK_CHIME", "BLOCK_BEACON_ACTIVATE"):
+    assert "SoundEvents." + sound in screen, f"efeito ausente: {sound}"
+assert "M: som" in screen, "atalho de áudio deve aparecer nas instruções"
+print("VerdenIntroductionScreen: áudio opcional e acessível validado.")
+PY
