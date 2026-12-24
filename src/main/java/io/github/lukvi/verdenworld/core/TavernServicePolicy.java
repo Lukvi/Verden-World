@@ -16,7 +16,7 @@ public final class TavernServicePolicy {
         return creativeMode || availableMonters >= TRAVEL_STEW_PRICE;
     }
 
-    public static boolean shouldHandleOrder(String profileId, int availableMonters) {
-        return isTavernHost(profileId) && availableMonters > 0;
+    public static boolean shouldHandleOrder(String profileId, int availableMonters, boolean creativeMode) {
+        return isTavernHost(profileId) && (availableMonters > 0 || creativeMode);
     }
 }
