@@ -111,22 +111,22 @@ public class VerdenChunkGenerator extends ChunkGenerator {
             }
         }
         Set<Long> preArchitectureCells = new HashSet<>();
-        // Cobertura baixa e detalhes geológicos ocupam primeiro o solo; árvores são
-        // registradas separadamente para que edifícios possam remover apenas a vegetação
-        // natural gerada por Verden, sem apagar decoração ou arquitetura já construída.
+        // Árvores são registradas separadamente para que edifícios possam remover
+        // apenas a vegetação natural gerada por Verden. A cobertura do solo vem depois,
+        // mas continua respeitando árvores porque só ocupa células vazias.
         Set<Long> naturalTreeCells = new HashSet<>();
-        io.github.lukvi.verdenworld.core.GroundCover.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), sampledColumns, (x, y, z, id) -> {
-            placeStructureBlock(t, chunk, pos, preArchitectureCells, x, y, z, id, false);
-        });
-        SurfaceDetails.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
-            placeStructureBlock(t, chunk, pos, preArchitectureCells, x, y, z, id, false);
-        });
         Trees.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
             pos.set(x, y, z);
             if (chunk.getBlockState(pos).isAir()) {
                 chunk.setBlockState(pos, treeState(id), false);
                 naturalTreeCells.add(pos.asLong());
             }
+        });
+        io.github.lukvi.verdenworld.core.GroundCover.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), sampledColumns, (x, y, z, id) -> {
+            placeStructureBlock(t, chunk, pos, preArchitectureCells, x, y, z, id, false);
+        });
+        SurfaceDetails.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
+            placeStructureBlock(t, chunk, pos, preArchitectureCells, x, y, z, id, false);
         });
         WaterCover.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), sampledColumns, (x, y, z, id) -> {
             pos.set(x, y, z);

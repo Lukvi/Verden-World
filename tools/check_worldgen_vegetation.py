@@ -4,9 +4,9 @@ source = Path("src/main/java/io/github/lukvi/verdenworld/world/VerdenChunkGenera
 
 # A cobertura do solo deve ser assentada antes das árvores, e ambas antes das vias.
 order = [
+    source.index("Trees.render("),
     source.index("GroundCover.render("),
     source.index("SurfaceDetails.render("),
-    source.index("Trees.render("),
     source.index("RoadNetworkStructures.render("),
 ]
 assert order == sorted(order), "ordem de superfície/árvores/estradas foi alterada de forma insegura"
