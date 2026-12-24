@@ -33,7 +33,7 @@ public final class SettlementInteriorStructures {
         // Sala: mesa, assentos e tapete formam um conjunto, deixando o corredor central livre.
         put(out, cx, floor + 1, cz, "another_furniture:oak_table", minX, minZ, maxX, maxZ);
         put(out, cx - 1, floor + 1, cz, "minecraft:brown_carpet", minX, minZ, maxX, maxZ);
-        put(out, cx + 1, floor + 1, cz, "minecraft: brown_carpet".replace(" ", ""), minX, minZ, maxX, maxZ);
+        put(out, cx + 1, floor + 1, cz, "minecraft:brown_carpet", minX, minZ, maxX, maxZ);
         put(out, cx, floor + 1, cz - 1, "another_furniture:oak_chair", minX, minZ, maxX, maxZ);
         put(out, cx, floor + 1, cz + 1, "handcrafted:oak_bench", minX, minZ, maxX, maxZ);
 
