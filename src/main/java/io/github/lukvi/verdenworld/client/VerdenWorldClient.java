@@ -1,6 +1,7 @@
 package io.github.lukvi.verdenworld.client;
 
 import io.github.lukvi.verdenworld.VerdenWorldMod;
+import io.github.lukvi.verdenworld.core.AuraHudPolicy;
 import io.github.lukvi.verdenworld.particle.VerdenParticles;
 import io.github.lukvi.verdenworld.client.VerdenResidentRenderer;
 import io.github.lukvi.verdenworld.client.cinematic.LysCinematicRenderer;
