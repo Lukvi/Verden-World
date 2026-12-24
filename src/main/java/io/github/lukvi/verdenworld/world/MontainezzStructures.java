@@ -167,8 +167,8 @@ public final class MontainezzStructures {
             put(out, cx + 15, base + 1, z, "minecraft:bookshelf", minX, minZ, maxX, maxZ);
         }
         // Mesas de leitura em duas fileiras, com cadeiras e luminárias próprias.
-        for (int z of new int[]{cz - 3, cz + 5}) {
-            for (int x of new int[]{cx - 8, cx, cx + 8}) {
+        for (int z : new int[]{cz - 3, cz + 5}) {
+            for (int x : new int[]{cx - 8, cx, cx + 8}) {
                 put(out, x, base + 1, z, "handcrafted:oak_desk", minX, minZ, maxX, maxZ);
                 put(out, x, base + 1, z + 1, "another_furniture:oak_chair", minX, minZ, maxX, maxZ);
                 put(out, x, base + 4, z, "minecraft:lantern[hanging=true]", minX, minZ, maxX, maxZ);
