@@ -18,6 +18,11 @@ public final class AuraHudPolicy {
         return (int) ((long) safeCurrent * 100L / safeMaximum);
     }
 
+    /** Alerta visual discreto quando a reserva chega a um quarto ou menos. */
+    public static boolean isLow(int current, int maximum) {
+        return percentage(current, maximum) <= 25;
+    }
+
     public static int filledSegments(int current, int maximum, int segmentCount) {
         if (segmentCount <= 0) return 0;
         int safeMaximum = normalizeMaximum(maximum);
