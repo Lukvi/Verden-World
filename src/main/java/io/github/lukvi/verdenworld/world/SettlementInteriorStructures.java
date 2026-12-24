@@ -50,6 +50,7 @@ public final class SettlementInteriorStructures {
         // Espaço de refeição e descanso.
         put(out, cx, floor + 1, south, "another_furniture:oak_table", minX, minZ, maxX, maxZ);
         put(out, east, floor + 1, south, "another_furniture:oak_chair", minX, minZ, maxX, maxZ);
+        put(out, cx + width / 2 - 1, floor + 1, south, "handcrafted:oak_chair", minX, minZ, maxX, maxZ);
         put(out, west, floor + 1, south, Math.floorMod(variant, 3) == 0
                 ? "minecraft:smoker" : "minecraft:crafting_table", minX, minZ, maxX, maxZ);
 
