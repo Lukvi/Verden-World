@@ -581,9 +581,8 @@ public final class VerdenPanelScreen extends Screen {
                     left + 23, y + 10, 0xFFBFB39C);
             index++;
         }
-        context.drawTextWithShadow(textRenderer,
-                Text.literal("As regras e os limites de cada habilidade seguem o Tomo original."),
-                left + 20, top + 238, 0xFFBFB39C);
+        drawAction(context, left + 20, top + 232, 132, 18,
+                "Abrir grimório", mouseX, mouseY);
     }
 
     private void renderKitchen(DrawContext context) {
@@ -693,6 +692,11 @@ public final class VerdenPanelScreen extends Screen {
         }
 
         if (activeTab == Tab.RPG) {
+            if (mouseX >= left + 20 && mouseX <= left + 152
+                    && mouseY >= top + 232 && mouseY <= top + 250) {
+                if (client != null) client.setScreen(new GrimoireScreen());
+                return true;
+            }
             var classes = new java.util.ArrayList<>(rpgCanon.classes().values());
             if (selectedRpgSubclass != null) {
                 var selectedClass = classes.get(Math.floorMod(selectedRpgClass, classes.size()));
