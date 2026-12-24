@@ -20,13 +20,18 @@ for renderer in (
     "FlerinStructures", "OkseStructures", "PortoJordStructures", "JordStructures",
     "VerfaegStructures", "NagdaarStructures", "MontainezzStructures", "GeerdStructures",
     "VerooghStructures", "HyjnottirStructures", "HjamStructures", "HejuryStructures",
-    "RodiStructures", "VillaesStructures", "NoticeBoardStructures", "RegionalLandmarkStructures",
+    "RodiStructures", "VillaesStructures", "NoticeBoardStructures", "NorthernLandmarksStructures", "IntersectionStructures",
 ):
     start = source.index(renderer + ".render(")
     end = source.find("\n        });", start)
     assert end > start, f"callback de {renderer} não encontrado"
     callback = source[start:end]
     assert "placeArchitectureBlock(" in callback, f"{renderer} não limpa árvores autorais sob sua arquitetura"
+
+start = source.index("RegionalLandmarkStructures.render(")
+end = source.find("\\n        if (markers)", start)
+assert end > start
+assert "placeArchitectureBlock(" in source[start:end], "marcos regionais devem ocupar árvores autorais quando necessário"
 
 # Paisagismo posterior continua conservador e não apaga árvores por engano.
 for renderer in ("SettlementDressing.render(", "SettlementPocketParks.render("):
