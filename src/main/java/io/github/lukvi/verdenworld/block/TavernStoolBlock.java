@@ -1,14 +1,22 @@
 package io.github.lukvi.verdenworld.block;
 
+import io.github.lukvi.verdenworld.VerdenWorldMod;
+import io.github.lukvi.verdenworld.entity.TavernSeatEntity;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.ShapeContext;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.ActionResult;
+import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.util.shape.VoxelShapes;
 import net.minecraft.world.BlockView;
+import net.minecraft.world.World;
 
-/** Banqueta baixa de madeira para compor o mobiliário próprio da taverna de Villaes. */
+/** Banqueta baixa de madeira, com geometria própria e assento funcional. */
 public final class TavernStoolBlock extends Block {
     private static final VoxelShape SHAPE = VoxelShapes.union(
             Block.createCuboidShape(2, 8, 2, 14, 12, 14),
@@ -29,5 +37,33 @@ public final class TavernStoolBlock extends Block {
     @Override
     public VoxelShape getCollisionShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
         return SHAPE;
+    }
+
+    @Override
+    protected ActionResult onUse(BlockState state, World world, BlockPos pos,
+                                 PlayerEntity player, BlockHitResult hit) {
+        if (player.hasVehicle()) return ActionResult.PASS;
+        if (world.isClient) return ActionResult.SUCCESS;
+        if (!(world instanceof ServerWorld serverWorld)) return ActionResult.PASS;
+
+        Box seatArea = new Box(pos).expand(0.18D, 0.45D, 0.18D);
+        boolean occupied = !serverWorld.getOtherEntities(null, seatArea,
+                entity -> entity instanceof TavernSeatEntity && entity.hasPassengers()).isEmpty();
+        if (occupied) return ActionResult.CONSUME;
+
+        TavernSeatEntity seat = VerdenWorldMod.TAVERN_SEAT.create(serverWorld);
+        if (seat == null) return ActionResult.FAIL;
+        seat.refreshPositionAndAngles(pos.getX() + 0.5D, pos.getY() + 0.75D,
+                pos.getZ() + 0.5D, player.getYaw(), 0.0F);
+        seat.setNoGravity(true);
+        seat.setInvisible(true);
+        seat.setInvulnerable(true);
+        seat.setSilent(true);
+        if (!serverWorld.spawnEntity(seat)) return ActionResult.FAIL;
+        if (!player.startRiding(seat, true)) {
+            seat.discard();
+            return ActionResult.FAIL;
+        }
+        return ActionResult.CONSUME;
     }
 }
