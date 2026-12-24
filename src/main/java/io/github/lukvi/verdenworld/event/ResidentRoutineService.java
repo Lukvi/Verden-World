@@ -160,7 +160,9 @@ public final class ResidentRoutineService {
                     default -> null;
                 };
                 if (routine == null) continue;
-                if (!ResidentHomeAssignmentService.ensureHome(world, resident, flerin)) continue;
+                // A cama é preferível, mas a falta de uma residência construída
+                // não deve suspender o trabalho, a vida social ou o descanso do morador.
+                ResidentHomeAssignmentService.ensureHome(world, resident, flerin);
                 DailyRoutine.Segment currentSegment = routine.segmentAt(minuteOfDay);
                 String destination = eventDestination != null ? eventDestination
                         : currentSegment == null ? null : currentSegment.destinationId();
@@ -179,7 +181,13 @@ public final class ResidentRoutineService {
                     // um ponto genérico da vila nem a cama aleatória de terceiros.
                     // Evita procurar um waypoint genérico que seria descartado logo depois.
                     BlockPos bedApproach = findNearestBedApproach(world, resident);
-                    if (bedApproach == null) continue;
+                    if (bedApproach == null) {
+                        String restKey = "rest_without_home:" + activity.name();
+                        resident.updateRoutineDestination(restKey);
+                        resident.getNavigation().stop();
+                        resident.performRoutineActivity(activity);
+                        continue;
+                    }
                     safeTarget = bedApproach;
                 } else {
                     // Para trabalho e convívio, procura um bloco realmente caminhável
@@ -346,11 +354,18 @@ public final class ResidentRoutineService {
         for (VerdenResidentEntity resident : world.getEntitiesByType(VerdenWorldMod.RESIDENT,
                 area, candidate -> candidate.isAlive()
                         && "villaes_tavern_host".equals(candidate.getProfileId()))) {
-            if (!ResidentHomeAssignmentService.ensureHome(world, resident, villaes)) continue;
+            // A responsável continua atendendo a taverna mesmo se ainda não
+            // houver cama atribuível; a rotina doméstica usa fallback seguro.
+            ResidentHomeAssignmentService.ensureHome(world, resident, villaes);
             BlockPos safeTarget;
             if (activity == DailyRoutine.Activity.HOME || activity == DailyRoutine.Activity.REST) {
                 safeTarget = findNearestBedApproach(world, resident);
-                if (safeTarget == null) continue;
+                if (safeTarget == null) {
+                    resident.updateRoutineDestination("rest_without_home:" + activity.name());
+                    resident.getNavigation().stop();
+                    resident.performRoutineActivity(activity);
+                    continue;
+                }
             } else {
                 int targetX = villaes.x + 58;
                 int targetZ = villaes.z + 60;
