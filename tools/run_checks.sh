@@ -1508,3 +1508,26 @@ assert handler >= 0 and click_guard > handler, "cliques precisam ser ignorados c
 assert click_access < 0 or click_access > click_guard, "a guarda de clique deve preceder qualquer acesso indexado"
 print("GrimoireScreen: renderização e interação vazias protegidas.")
 PY
+
+# Moradores ambientes podem viver em localidades sem casas prontas; a falta de cama
+# não pode impedir o spawn nem congelar suas rotinas diurnas.
+echo "[checks] população ambiente sem requisito artificial de moradia"
+python3 - <<'PY'
+from pathlib import Path
+
+population = Path("src/main/java/io/github/lukvi/verdenworld/event/ResidentPopulationService.java").read_text(encoding="utf-8")
+routine = Path("src/main/java/io/github/lukvi/verdenworld/event/ResidentRoutineService.java").read_text(encoding="utf-8")
+assert "if (!traveler) ResidentHomeAssignmentService.ensureHome(world, resident, location);" in population
+assert "if (!traveler && !ResidentHomeAssignmentService.ensureHome" not in population
+assert "resident.discard();" not in population.split(
+    "if (!traveler) ResidentHomeAssignmentService.ensureHome(world, resident, location);", 1
+)[1].split("if (!world.isSpaceEmpty(resident))", 1)[0], (
+    "falha ao encontrar cama não deve descartar o figurante ambiente"
+)
+assert 'if (!"traveler".equals(resident.getProfileId()))' in routine
+assert "&& !ResidentHomeAssignmentService.ensureHome(world, resident, location)) continue;" not in routine
+rest = routine.split("if (plan.remainInPlace())", 1)[1].split("// Os destinos variam", 1)[0]
+assert "homeAnchor == null ? null" in rest, "morador sem casa deve ser tratado sem endereço"
+assert "resident.getNavigation().stop();" in rest, "descanso sem cama deve permanecer seguro no local"
+print("ResidentPopulationService/ResidentRoutineService: moradores sem cama continuam ativos.")
+PY
