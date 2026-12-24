@@ -17,7 +17,7 @@ import java.util.List;
 /**
  * Atribui a cada habitante permanente uma cama de uma casa já construída.
  * A posição atribuída é persistida na entidade; nenhuma cama/casa é criada
- * pelo serviço e dois habitantes não recebem a mesma cama.
+ * pelo serviço e cada edifício residencial tem um único proprietário.
  */
 public final class ResidentHomeAssignmentService {
     private ResidentHomeAssignmentService() { }
@@ -95,7 +95,6 @@ public final class ResidentHomeAssignmentService {
         if (!world.getChunkManager().isChunkLoaded(head.getX() >> 4, head.getZ() >> 4)) return false;
         var state = world.getBlockState(head);
         if (!state.isIn(BlockTags.BEDS) || state.get(BedBlock.PART) != BedPart.HEAD) return false;
-        BlockPos foot = head.offset(state.get(BedBlock.FACING).getOpposite());
         for (VerdenResidentEntity other : residents) {
             BlockPos assigned = other.getHomeAnchor();
             if (assigned != null && ResidentHomePolicy.isSameHouseReservation(
