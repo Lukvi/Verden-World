@@ -750,6 +750,7 @@ station = source.split("private static Station findStation", 1)[1].split("privat
 assert station.index("isChunkLoaded") < station.index("stationId(world, cursor)"), "busca de oficina lê estação antes de validar chunk"
 storage = source.split("private static Inventory findStorage", 1)[1].split("private static boolean isMarketConsignmentStorage", 1)[0]
 assert storage.index("isChunkLoaded") < storage.index("world.getBlockState(cursor)"), "busca de depósito lê bloco antes de validar chunk"
+assert "for (int dx = -4; dx <= 4; dx++)" in storage and "for (int dz = -4; dz <= 4; dz++)" in storage, "depósito da taverna precisa ser alcançável a quatro blocos da estação"
 consignment = source.split("private static boolean isMarketConsignmentStorage", 1)[1].split("private static Item item", 1)[0]
 assert consignment.index("isChunkLoaded") < consignment.index("world.getTopY"), "validação do depósito consulta altura em chunk descarregado"
 
