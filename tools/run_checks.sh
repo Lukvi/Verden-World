@@ -407,6 +407,9 @@ assert "nextDiscoveryRetry" in home_policy_source and "isDiscoveryCoolingDown" i
 assert "MAX_DISCOVERY_RETRIES = 2048" in home_assignment_source
 assert "if (current == null)" in home_assignment_source
 assert home_assignment_source.index("isDiscoveryCoolingDown(now, retryAfter)") < home_assignment_source.index("world.getEntitiesByType")
+home_assignment_flow = home_assignment_source.split("private static List<VerdenResidentEntity> nearbyResidents", 1)[0]
+assert "world.getEntitiesByType" not in home_assignment_flow, "consultas espaciais devem ficar isoladas no helper lazy"
+assert "residents = nearbyResidents(world, resident, locality)" in home_assignment_flow, "busca de moradores deve ser sob demanda"
 assert "Set<BlockPos> homes = new HashSet<>()" in home_assignment_source
 assert home_assignment_source.index("isChunkLoaded(candidateX >> 4, candidateZ >> 4)") < home_assignment_source.index("world.getBlockState(candidate)")
 assert "deferDiscovery(resident.getUuid(), now)" in home_assignment_source
