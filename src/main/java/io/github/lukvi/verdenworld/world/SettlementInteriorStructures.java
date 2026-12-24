@@ -63,7 +63,7 @@ public final class SettlementInteriorStructures {
         if (width >= 9 && depth >= 9) {
             put(out, west + 1, floor + 1, south - 1, "minecraft:bookshelf", minX, minZ, maxX, maxZ);
             put(out, east - 1, floor + 1, north + 2, "handcrafted:oak_nightstand", minX, minZ, maxX, maxZ);
-            put(out, cx, floor + 1, north + 2, "handcrafted:oak_bench", minX, minZ, maxX, maxZ);
+            put(out, cx, floor + 1, north + 1, "minecraft:bookshelf", minX, minZ, maxX, maxZ);
         }
         // Residências grandes ganham um segundo ponto de armazenamento e iluminação.
         if (width >= 12 && depth >= 12) {
