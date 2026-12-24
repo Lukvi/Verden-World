@@ -8,10 +8,12 @@ public final class TavernServicePolicyChecks {
         check(TavernServicePolicy.isTavernHost("villaes_tavern_host"), "Lina pode atender pedidos");
         check(!TavernServicePolicy.isTavernHost("market_vendor"), "mercadores comuns não usam balcão da taverna");
         check(!TavernServicePolicy.isTavernHost(null), "perfil ausente não é estalajadeiro");
-        check(TavernServicePolicy.shouldHandleOrder("villaes_tavern_host", 1),
+        check(TavernServicePolicy.shouldHandleOrder("villaes_tavern_host", 1, false),
                 "moeda no inventário direciona a interação para o pedido");
-        check(!TavernServicePolicy.shouldHandleOrder("villaes_tavern_host", 0),
+        check(!TavernServicePolicy.shouldHandleOrder("villaes_tavern_host", 0, false),
                 "sem Mønters a interação continua sendo conversa");
+        check(TavernServicePolicy.shouldHandleOrder("villaes_tavern_host", 0, true),
+                "modo criativo pode pedir refeição sem moeda");
         check(!TavernServicePolicy.shouldHandleOrder("local", 10),
                 "moedas não ativam pedido em residentes comuns");
         check(!TavernServicePolicy.canAffordMeal(3, false), "três Mønters não pagam a refeição");
