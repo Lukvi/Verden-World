@@ -47,6 +47,8 @@ public final class SettlementInteriorStructures {
         // Mesa de Verden preserva a identidade do projeto; a peça do mod
         // funciona como apoio lateral e não substitui o móvel interativo próprio.
         put(out, cx, floor + 1, cz, "verden_world:tavern_table", minX, minZ, maxX, maxZ);
+        // Uma pequena mesa lateral própria do Verden também equipa o canto de trabalho.
+        put(out, cx - width / 2 + 1, floor + 1, cz, "verden_world:tavern_table", minX, minZ, maxX, maxZ);
         // Espaço de refeição e descanso.
         put(out, cx, floor + 1, south, "another_furniture:oak_table", minX, minZ, maxX, maxZ);
         put(out, east, floor + 1, south, "another_furniture:oak_chair", minX, minZ, maxX, maxZ);
