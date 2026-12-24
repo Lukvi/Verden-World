@@ -2344,6 +2344,7 @@ python3 - <<'PY'
 import json
 from pathlib import Path
 screen = Path("src/main/java/io/github/lukvi/verdenworld/client/GrimoireScreen.java").read_text(encoding="utf-8")
+panel = Path("src/main/java/io/github/lukvi/verdenworld/client/VerdenPanelScreen.java").read_text(encoding="utf-8")
 service = Path("src/main/java/io/github/lukvi/verdenworld/event/AbilityService.java").read_text(encoding="utf-8")
 keys = [
     "screen.verden_world.grimoire.title", "screen.verden_world.grimoire.subtitle", "screen.verden_world.grimoire.open",
