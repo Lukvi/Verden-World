@@ -35,6 +35,7 @@ public final class VerdenWorldClient implements ClientModInitializer {
     private static final KeyBinding[] ABILITY_KEYS = new KeyBinding[4];
     private static volatile int currentAura = 100;
     private static volatile int maximumAura = 100;
+    private static volatile String[] equippedAbilityNames = {"", "", "", ""};
     private static void drawAuraGlyph(net.minecraft.client.gui.DrawContext context, int x, int y,
                                       int glow, int core) {
         context.fill(x + 4, y, x + 8, y + 2, glow);
@@ -90,17 +91,24 @@ public final class VerdenWorldClient implements ClientModInitializer {
         ClientPlayNetworking.registerGlobalReceiver(VerdenAuraPayload.ID, (payload, context) -> {
             maximumAura = AuraHudPolicy.normalizeMaximum(payload.maximum());
             currentAura = AuraHudPolicy.normalizeCurrent(payload.current(), maximumAura);
+            equippedAbilityNames = new String[] {
+                    payload.slot1(), payload.slot2(), payload.slot3(), payload.slot4()
+            };
         });
         ClientPlayNetworking.registerGlobalReceiver(VerdenLycanthropyPayload.ID, (payload, context) ->
                 LycanthropyClientState.update(payload.entityId(), payload.transformed()));
-        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) ->
-                LycanthropyClientState.clear());
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
+            LycanthropyClientState.clear();
+            currentAura = 100;
+            maximumAura = 100;
+            equippedAbilityNames = new String[] {"", "", "", ""};
+        });
         HudRenderCallback.EVENT.register((drawContext, tickCounter) -> {
             MinecraftClient client = MinecraftClient.getInstance();
             if (client.player == null || client.options.hudHidden) return;
 
             int x = client.getWindow().getScaledWidth() / 2 - 65;
-            int y = client.getWindow().getScaledHeight() - 67;
+            int y = client.getWindow().getScaledHeight() - 91;
             boolean lowAura = AuraHudPolicy.isLow(currentAura, maximumAura);
             int auraGlow = lowAura ? 0xFFE18B62 : 0xFFB77CE0;
             int auraCore = lowAura ? 0xFFFFD2A6 : 0xFFEAD0FF;
@@ -128,6 +136,27 @@ public final class VerdenWorldClient implements ClientModInitializer {
                 drawContext.fill(segmentX, y + 17, segmentX + 7, y + 23, color);
                 if (segment < filledSegments)
                     drawContext.fill(segmentX + 1, y + 17, segmentX + 6, y + 18, auraHighlight);
+            }
+
+            // Quatro espaços sincronizados com o estado persistente do servidor.
+            // Os nomes são abreviados pelo renderizador para caber sem cobrir a hotbar.
+            String[] abilityKeys = {"Z", "X", "C", "V"};
+            for (int slot = 0; slot < 4; slot++) {
+                int slotX = x + slot * 33;
+                drawContext.fill(slotX, y + 31, slotX + 31, y + 54, 0xE510171D);
+                drawContext.fill(slotX + 1, y + 32, slotX + 30, y + 53, 0xFF28302F);
+                drawContext.fill(slotX + 1, y + 32, slotX + 30, y + 33, 0xFF76558F);
+                drawContext.drawTextWithShadow(client.textRenderer, abilityKeys[slot],
+                        slotX + 3, y + 36, 0xFFEAD0FF);
+                String abilityName = equippedAbilityNames[slot];
+                if (abilityName == null || abilityName.isBlank()) {
+                    Text empty = Text.translatable("hud.verden_world.ability_empty");
+                    drawContext.drawText(client.textRenderer, empty, slotX + 12, y + 36, 0xFF9B9B9B, false);
+                } else {
+                    String shortName = client.textRenderer.trimToWidth(abilityName, 17);
+                    drawContext.drawText(client.textRenderer, shortName, slotX + 3, y + 44,
+                            0xFFF1E8F7, false);
+                }
             }
 
             if (LycanthropyClientState.isTransformed(client.player.getUuid())) {
