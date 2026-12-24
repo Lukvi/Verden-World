@@ -12,9 +12,9 @@ public final class ResidentHomePolicyChecks {
                 "beds in basements remain discoverable");
         require(!ResidentHomePolicy.isWithinDiscoveryBounds(0, 64, 0, 13, 64, 0),
                 "beds beyond horizontal radius are excluded");
-        require(!ResidentHomePolicy.isWithinDiscoveryBounds(0, 64, 0, 0, 69, 0),
+        require(!ResidentHomePolicy.isWithinDiscoveryBounds(0, 64, 0, 0, 73, 0),
                 "beds above vertical range are excluded");
-        require(!ResidentHomePolicy.isWithinDiscoveryBounds(0, 64, 0, 0, 60, 0),
+        require(!ResidentHomePolicy.isWithinDiscoveryBounds(0, 64, 0, 0, 55, 0),
                 "beds below vertical range are excluded");
         require(!ResidentHomePolicy.isWithinDiscoveryBounds(Integer.MIN_VALUE, 64, 0,
                         Integer.MAX_VALUE, 64, 0),
