@@ -120,10 +120,15 @@ public final class VerdenMapScreen extends Screen {
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        context.fill(0, 0, width, height, 0xF0181B1B);
-        context.drawCenteredTextWithShadow(textRenderer, Text.literal("ATLAS DE VERDEN"), width / 2, 12, 0xFFF0D9A0);
+        context.fill(0, 0, width, height, 0xF0111915);
+        context.fill(8, 7, width - 8, 32, 0xFF263A30);
+        context.fill(8, 30, width - 8, 32, 0xFF8B7048);
+        context.drawCenteredTextWithShadow(textRenderer, Text.literal("ATLAS DE VERDEN"),
+                width / 2, 12, 0xFFFFDFA0);
         context.drawTextWithShadow(textRenderer, Text.literal("Norte ↑"), mapX, mapY - 15, 0xFFE8E0C8);
-        context.fill(mapX - 2, mapY - 2, mapX + MAP_W * scale + 2, mapY + MAP_H * scale + 2, 0xFFB99B68);
+        context.fill(mapX - 5, mapY - 5, mapX + MAP_W * scale + 5, mapY + MAP_H * scale + 5, 0xFF101713);
+        context.fill(mapX - 3, mapY - 3, mapX + MAP_W * scale + 3, mapY + MAP_H * scale + 3, 0xFF92764A);
+        context.fill(mapX - 1, mapY - 1, mapX + MAP_W * scale + 1, mapY + MAP_H * scale + 1, 0xFF26372D);
         for (int py = 0; py < MAP_H; py++) for (int px = 0; px < MAP_W; px++) {
             int col = MAP_COLORS[py * MAP_W + px];
             int x = mapX + px * scale, y = mapY + py * scale;
@@ -131,15 +136,23 @@ public final class VerdenMapScreen extends Screen {
         }
         drawRivers(context);
         drawMarkers(context, mouseX, mouseY);
-        context.fill(listX - 5, mapY - 3, width - 8, height - 12, 0xCC292B28);
-        context.drawTextWithShadow(textRenderer, Text.literal("LOCALIDADES"), listX, listY - 15, 0xFFF0D9A0);
+        context.fill(listX - 7, mapY - 5, width - 8, height - 12, 0xFF101713);
+        context.fill(listX - 5, mapY - 3, width - 10, height - 14, 0xFF26352C);
+        context.fill(listX - 5, mapY - 3, width - 10, mapY + 15, 0xFF354B3D);
+        context.drawTextWithShadow(textRenderer, Text.literal("LOCALIDADES"), listX, listY - 15, 0xFFFFDFA0);
         for (int i = 0; i < visibleRows; i++) {
             int index = scroll + i;
             if (index >= locations.size()) break;
             Location loc = locations.get(index);
             int y = listY + i * 12;
             boolean active = loc == selected;
-            if (active) context.fill(listX - 2, y - 1, width - 12, y + 11, 0xFF62533A);
+            boolean hovered = mouseX >= listX - 3 && mouseX < width - 10
+                    && mouseY >= y - 1 && mouseY < y + 11;
+            if (active || hovered) {
+                context.fill(listX - 3, y - 1, width - 12, y + 11,
+                        active ? 0xFF5B6848 : 0xFF394A3E);
+                context.fill(listX - 3, y - 1, listX - 1, y + 11, active ? 0xFFE3BC78 : 0xFF71836D);
+            }
             boolean discovered = discoveredLocationIds.contains(loc.id);
             int color = discovered ? 0xFFB9D99A : loc.isCapital() ? 0xFFFFD779 : 0xFFE4E0D2;
             String marker = discovered ? "✓ " : loc.isCapital() ? "★ " : "• ";
@@ -147,16 +160,18 @@ public final class VerdenMapScreen extends Screen {
         }
         int detailY = mapY + MAP_H * scale + 12;
         if (selected != null) {
+            context.fill(mapX - 3, detailY - 5, mapX + MAP_W * scale + 3, detailY + 37, 0xFF1E2B24);
+            context.fill(mapX - 3, detailY - 5, mapX + MAP_W * scale + 3, detailY - 4, 0xFF8B7048);
             String line = selected.name + "  ·  " + selected.region;
-            context.drawTextWithShadow(textRenderer, Text.literal(line), mapX, detailY, 0xFFFFD98C);
+            context.drawTextWithShadow(textRenderer, Text.literal(line), mapX + 5, detailY, 0xFFFFD98C);
             context.drawTextWithShadow(textRenderer,
                     Text.literal("X " + selected.x + "  Z " + selected.z + "  ·  " + selected.status),
-                    mapX, detailY + 12, 0xFFD7D3C8);
+                    mapX + 5, detailY + 12, 0xFFD7D3C8);
             if (hasDiscoverySnapshot) {
                 boolean discovered = discoveredLocationIds.contains(selected.id);
                 context.drawTextWithShadow(textRenderer,
                         Text.translatable(discovered ? "screen.verden_world.atlas.discovery_registered" : "screen.verden_world.atlas.discovery_unknown"),
-                        mapX, detailY + 24, discovered ? 0xFFB9D99A : 0xFFBFB39C);
+                        mapX + 5, detailY + 24, discovered ? 0xFFB9D99A : 0xFFBFB39C);
             }
         }
         context.drawTextWithShadow(textRenderer, Text.literal("Clique numa localidade para consultar. Role a lista para ver todas."),
