@@ -337,17 +337,16 @@ public final class AbilityService {
                 for (RpgCanon.Ability ability : subclass.abilities()) {
                     String key = id(characterClass.name(), subclass.name(), ability.name());
                     if (!key.equals(id)) continue;
-                    return switch (ability.name()) {
-                        case "Raio de Luz" -> new AbilityInfo(key, characterClass.name(), subclass.name(),
-                                ability.name(), ability.description(), 5, 15, 40, "light_ray");
-                        case "Bola de Fogo" -> new AbilityInfo(key, characterClass.name(), subclass.name(),
-                                ability.name(), ability.description(), 7, 22, 80, "fireball");
-                        case "Cura" -> new AbilityInfo(key, characterClass.name(), subclass.name(),
-                                ability.name(), ability.description(), 6, 18, 100,
-                                ability.description().contains("2 HP por aliado") ? "healing_ally" : "unimplemented");
-                        default -> new AbilityInfo(key, characterClass.name(), subclass.name(),
-                                ability.name(), ability.description(), 5, 15, 60, "unimplemented");
-                    };
+                    var adaptation = io.github.lukvi.verdenworld.core.AbilityAdaptationPolicy.resolve(
+                            characterClass.name(), subclass.name(), ability.name(), ability.description());
+                    if (adaptation.isEmpty()) {
+                        return new AbilityInfo(key, characterClass.name(), subclass.name(),
+                                ability.name(), ability.description(), 5, 0, 0, "unimplemented");
+                    }
+                    var supported = adaptation.get();
+                    return new AbilityInfo(key, characterClass.name(), subclass.name(),
+                            ability.name(), ability.description(), supported.price(), supported.auraCost(),
+                            supported.cooldownTicks(), supported.effect());
                 }
             }
         }
