@@ -880,10 +880,11 @@ assert consignment.index("isChunkLoaded") < consignment.index("world.getTopY"), 
 # A introdução não pode truncar os diálogos longos nem deslocar os hitboxes das escolhas.
 intro = Path("src/main/java/io/github/lukvi/verdenworld/client/VerdenIntroductionScreen.java").read_text(encoding="utf-8")
 assert "stopActiveSound();" in intro.split("@Override public void removed()", 1)[1].split("@Override public void tick()", 1)[0], "áudio da introdução deve parar quando a tela é removida"
-assert "PANEL_HEIGHT = 190" in intro, "painel cinematográfico não reserva altura para legendas"
-assert "stage == 2 || stage == 4 ? 6 : 8" in intro, "diálogo não reserva linhas suficientes para cada estágio"
-assert "int y = panelTop + 118 + row * 23;" in intro, "botões de escolha não acompanham a área ampliada"
-assert "int y = panelTop + 118 + (i / 2) * 23;" in intro, "áreas de clique das escolhas não acompanham os botões"
+assert "PANEL_HEIGHT = 112" in intro, "diálogo comum deve usar painel compacto"
+assert "choiceStage == 1 ? 150 : PANEL_HEIGHT" in intro, "etapas com escolhas precisam reservar altura própria"
+assert "int y = panelTop + 88 + row * 18;" in intro, "botões de escolha não acompanham o painel compacto"
+assert "int y = panelTop + 88 + (i / 2) * 18;" in intro, "áreas de clique das escolhas não acompanham os botões"
+assert "client.currentScreen != null) return;" in Path("src/main/java/io/github/lukvi/verdenworld/client/VerdenWorldClient.java").read_text(encoding="utf-8"), "HUD não deve cobrir telas abertas"
 PY
 
 # Residentes usam o SeatEntity oficial do Another Furniture apenas em descanso/social,
