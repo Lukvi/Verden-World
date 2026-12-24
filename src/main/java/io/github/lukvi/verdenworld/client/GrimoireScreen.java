@@ -9,6 +9,7 @@ import java.util.Locale;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
+import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -114,8 +115,12 @@ public final class GrimoireScreen extends Screen {
 
             for (int slot = 0; slot < 4; slot++)
                 drawButton(context, left + 164 + slot * 51, top + 238, 47, 20, "SLOT " + (slot + 1));
-            context.drawTextWithShadow(textRenderer, Text.literal("Z / X / C / V: usar habilidades equipadas"),
-                    left + 18, top + 263, 0xFFBFB39C);
+            context.drawTextWithShadow(textRenderer,
+                    Text.literal("Z/X/C/V: usar · A/D: caminho · W/S: trilha"),
+                    left + 18, top + 260, 0xFFBFB39C);
+            context.drawTextWithShadow(textRenderer,
+                    Text.literal("←/→: habilidade · Enter: aprender · 1–4: equipar"),
+                    left + 18, top + 272, 0xFFBFB39C);
         } else {
             context.drawTextWithShadow(textRenderer, Text.literal("Esta trilha ainda não possui habilidades listadas."),
                     left + 18, top + 263, 0xFFBFB39C);
@@ -252,6 +257,57 @@ public final class GrimoireScreen extends Screen {
         }
         for (int i = 0; i < lines.size(); i++)
             context.drawTextWithShadow(textRenderer, Text.literal(lines.get(i)), x, y + i * lineHeight, color);
+    }
+
+    @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (classes.isEmpty()) return true;
+        RpgCanon.CharacterClass characterClass = classes.get(Math.floorMod(classIndex, classes.size()));
+        List<RpgCanon.Subclass> subclasses = new ArrayList<>(characterClass.subclasses().values());
+        if (keyCode == GLFW.GLFW_KEY_A || keyCode == GLFW.GLFW_KEY_D) {
+            classIndex = Math.floorMod(classIndex + (keyCode == GLFW.GLFW_KEY_A ? -1 : 1), classes.size());
+            subclassIndex = 0;
+            abilityIndex = 0;
+            return true;
+        }
+        if (keyCode == GLFW.GLFW_KEY_W || keyCode == GLFW.GLFW_KEY_S) {
+            if (!subclasses.isEmpty()) {
+                subclassIndex = Math.floorMod(subclassIndex + (keyCode == GLFW.GLFW_KEY_W ? -1 : 1), subclasses.size());
+                abilityIndex = 0;
+            }
+            return true;
+        }
+        if (subclasses.isEmpty()) return true;
+        RpgCanon.Subclass subclass = subclasses.get(Math.floorMod(subclassIndex, subclasses.size()));
+        List<RpgCanon.Ability> abilities = subclass.abilities();
+        if (keyCode == GLFW.GLFW_KEY_LEFT || keyCode == GLFW.GLFW_KEY_RIGHT) {
+            if (!abilities.isEmpty()) {
+                abilityIndex = Math.floorMod(abilityIndex + (keyCode == GLFW.GLFW_KEY_LEFT ? -1 : 1), abilities.size());
+            }
+            return true;
+        }
+        if (keyCode == GLFW.GLFW_KEY_ENTER || keyCode == GLFW.GLFW_KEY_KP_ENTER) {
+            submitSelectedAbility("learn", -1);
+            return true;
+        }
+        if (keyCode >= GLFW.GLFW_KEY_1 && keyCode <= GLFW.GLFW_KEY_4) {
+            submitSelectedAbility("equip", keyCode - GLFW.GLFW_KEY_1);
+            return true;
+        }
+        return super.keyPressed(keyCode, scanCode, modifiers);
+    }
+
+    private void submitSelectedAbility(String action, int slot) {
+        if (classes.isEmpty()) return;
+        RpgCanon.CharacterClass characterClass = classes.get(Math.floorMod(classIndex, classes.size()));
+        List<RpgCanon.Subclass> subclasses = new ArrayList<>(characterClass.subclasses().values());
+        if (subclasses.isEmpty()) return;
+        RpgCanon.Subclass subclass = subclasses.get(Math.floorMod(subclassIndex, subclasses.size()));
+        List<RpgCanon.Ability> abilities = subclass.abilities();
+        if (abilities.isEmpty()) return;
+        RpgCanon.Ability ability = abilities.get(Math.floorMod(abilityIndex, abilities.size()));
+        String key = abilityId(characterClass.name(), subclass.name(), ability.name());
+        ClientPlayNetworking.send(new VerdenAbilityPayload(action, key, slot));
     }
 
     @Override
