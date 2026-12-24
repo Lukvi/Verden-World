@@ -33,6 +33,11 @@ public final class RodiStructures {
         for(int x=x0;x<=x1;x++) for(int z=z0;z<=z1;z++) {
             Column c=t.sample(x,z);
             if(!c.river || !c.hasWater()) continue;
+            // Reemite a água exatamente no leito já definido por rivers.txt e
+            // VerdenTerrain. Isso mantém a estrutura autocontida nos previews e
+            // nos testes sem desenhar canais novos nem deslocar a hidrografia.
+            for(int y=c.surface+1;y<=c.water;y++)
+                put(out,x,y,z,"minecraft:water",minX,minZ,maxX,maxZ);
             boolean edge=false;
             for(int[] d:new int[][]{{1,0},{-1,0},{0,1},{0,-1}}) {
                 Column n=t.sample(x+d[0],z+d[1]);
