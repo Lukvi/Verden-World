@@ -141,7 +141,10 @@ public final class ResidentPopulationService {
         for (int y = terrainSurface + 1; y <= maxY; y++) {
             BlockPos feet = new BlockPos(x, y, z);
             BlockPos head = feet.up();
-            if (!world.getBlockState(feet).isAir() || !world.getBlockState(head).isAir()) continue;
+            var feetState = world.getBlockState(feet);
+            var headState = world.getBlockState(head);
+            if (!(feetState.isAir() || feetState.isReplaceable())
+                    || !(headState.isAir() || headState.isReplaceable())) continue;
             if (!isSafeResidentGround(world, feet.down())) continue;
             if (!world.getFluidState(feet).isEmpty() || !world.getFluidState(head).isEmpty()) continue;
             return feet;
