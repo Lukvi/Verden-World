@@ -381,7 +381,7 @@ assert notice_model["textures"]["particle"] == "verden_world:block/notice_board_
 crate_item = json.loads((resources / "assets/verden_world/models/item/wooden_crate.json").read_text(encoding="utf-8"))
 assert crate_item["parent"] == "verden_world:block/wooden_crate", "item do caixote não reutiliza o modelo próprio"
 # Todos os perfis de residentes usam texturas próprias RGBA 64x64, incluindo o fallback local.
-resident_skins = ["amalia", "tomas", "ivo", "local", "market_vendor"]
+resident_skins = ["amalia", "tomas", "ivo", "local"]
 for skin_name in resident_skins:
     skin = resources / f"assets/verden_world/textures/entity/residents/{skin_name}.png"
     assert skin.is_file(), f"skin de residente ausente: {skin_name}"
@@ -389,6 +389,7 @@ for skin_name in resident_skins:
 profile_source = Path("src/main/java/io/github/lukvi/verdenworld/entity/ResidentProfile.java").read_text(encoding="utf-8")
 for skin_name in resident_skins:
     assert f"textures/entity/residents/{skin_name}.png" in profile_source, f"perfil não aponta para a skin {skin_name}"
+assert "textures/entity/residents/market_vendor_procedural" in profile_source, "perfil do comerciante não aponta para a textura procedural dedicada"
 renderer_source = Path("src/main/java/io/github/lukvi/verdenworld/client/VerdenResidentRenderer.java").read_text(encoding="utf-8")
 assert "entity.getResidentProfile().skin()" in renderer_source, "renderer não utiliza a skin do perfil"
 assert "DefaultSkinHelper" not in renderer_source and "PlayerEntityModel" not in renderer_source, "residentes ainda dependem de aparência vanilla"
