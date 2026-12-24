@@ -1369,6 +1369,7 @@ assert "drawAuraGlyph(drawContext, x + 8, y + 7)" in client
 assert "private static void drawAuraGlyph(" in client
 assert "int filledSegments = percentage * 12 / 100;" in client
 assert "segment < 12" in client
-assert "currentAura * 100 / maximumAura" in client
+assert "currentAura = Math.max(0, Math.min(payload.current(), maximumAura));" in client
+assert "(long) currentAura * 100L / Math.max(1, maximumAura)" in client, "percentual da Aura deve evitar overflow inteiro"
 assert "if (client.player == null || client.options.hudHidden) return;" in client
 PY
