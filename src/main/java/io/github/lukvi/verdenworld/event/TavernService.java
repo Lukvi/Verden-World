@@ -20,7 +20,8 @@ public final class TavernService {
         if (!TavernServicePolicy.isTavernHost(resident.getProfileId())) return false;
 
         int available = countMonters(player);
-        if (!TavernServicePolicy.shouldHandleOrder(resident.getProfileId(), available)) return false;
+        if (!TavernServicePolicy.shouldHandleOrder(resident.getProfileId(), available,
+                player.getAbilities().creativeMode)) return false;
         if (!TavernServicePolicy.canAffordMeal(available, player.getAbilities().creativeMode)) {
             player.sendMessage(Text.literal("Um ensopado de viagem custa "
                     + TavernServicePolicy.TRAVEL_STEW_PRICE + " Mønters.")
