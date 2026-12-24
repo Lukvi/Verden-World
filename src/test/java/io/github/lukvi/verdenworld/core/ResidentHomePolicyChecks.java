@@ -50,6 +50,14 @@ public final class ResidentHomePolicyChecks {
         require(!ResidentHomePolicy.isWithinAssignmentBounds(Integer.MIN_VALUE, 64, 0,
                         Integer.MAX_VALUE, 64, 0),
                 "house assignment coordinates cannot overflow");
+        require(!ResidentHomePolicy.isDiscoveryCoolingDown(100L, 100L),
+                "home discovery can retry exactly at the cooldown boundary");
+        require(ResidentHomePolicy.isDiscoveryCoolingDown(99L, 100L),
+                "home discovery waits before the retry boundary");
+        require(ResidentHomePolicy.nextDiscoveryRetry(100L) == 700L,
+                "missing home retries after the bounded interval");
+        require(ResidentHomePolicy.nextDiscoveryRetry(Long.MAX_VALUE - 10L) == Long.MAX_VALUE,
+                "retry timestamp saturates instead of overflowing");
         System.out.println("ResidentHomePolicyChecks: OK");
     }
 
