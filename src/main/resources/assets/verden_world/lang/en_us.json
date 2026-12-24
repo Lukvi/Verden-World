@@ -30,6 +30,7 @@
   "screen.verden_world.atlas.discovery_registered": "Recorded in travel journal",
   "screen.verden_world.atlas.discovery_unknown": "Not yet visited",
   "message.verden_world.market_closed": "This stall is closed. The market reopens at 06:00.",
+  "dialogue.verden_world.market_vendor.greeting": "Greetings! The town stalls are open. I can show you the goods available in this region."
   "message.verden_world.market_full": "The market is full of this product and cannot accept more units today.",
   "message.verden_world.market_overworld_only": "Regional stalls can only be accessed in the Overworld.",
   "block.verden_world.tavern_table": "Tavern table module",
