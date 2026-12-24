@@ -1064,3 +1064,34 @@ assert "private void requestAction(int requestedStage, int requestedChoice)" in 
 assert "sendAuthoritativeProgress(player, current);" in service, "servidor deve sincronizar estágio atual em ações obsoletas"
 assert "private static void sendAuthoritativeProgress" in service, "resposta de sincronização ausente"
 PY
+
+# Banco público: geometria, textura, receita, assento e integração nas ruas.
+echo "[checks] mobiliário: banco público de Verden"
+python3 - <<\PY
+from pathlib import Path
+import json
+root = Path("src/main")
+mod = (root / "java/io/github/lukvi/verdenworld/VerdenWorldMod.java").read_text(encoding="utf-8")
+roads = (root / "java/io/github/lukvi/verdenworld/world/SettlementRoadStructures.java").read_text(encoding="utf-8")
+bench = (root / "java/io/github/lukvi/verdenworld/block/VerdenBenchBlock.java").read_text(encoding="utf-8")
+model_path = root / "resources/assets/verden_world/models/block/verden_bench.json"
+item_path = root / "resources/assets/verden_world/models/item/verden_bench.json"
+state_path = root / "resources/assets/verden_world/blockstates/verden_bench.json"
+texture_path = root / "resources/assets/verden_world/textures/block/verden_bench.png"
+recipe_path = root / "resources/data/verden_world/recipe/verden_bench.json"
+sit_path = Path("modpack/config/sitoneverything.json")
+assert "Registry.register(Registries.BLOCK, id(\"verden_bench\"), VERDEN_BENCH);" in mod
+assert "Registry.register(Registries.ITEM, id(\"verden_bench\"), VERDEN_BENCH_ITEM);" in mod
+assert "entries.add(VERDEN_BENCH_ITEM);" in mod
+assert "getOutlineShape" in bench and "getCollisionShape" in bench and "VoxelShapes.union" in bench
+assert 'out.set(benchX, column.surface + 1, benchZ, "verden_world:verden_bench");' in roads
+assert all(p.is_file() for p in (model_path, item_path, state_path, texture_path, recipe_path))
+model = json.loads(model_path.read_text(encoding="utf-8"))
+assert len(model["elements"]) == 6
+assert model["textures"]["wood"] == "verden_world:block/verden_bench"
+assert "minecraft:block/" not in json.dumps(model), "banco próprio não pode herdar modelo vanilla"
+recipe = json.loads(recipe_path.read_text(encoding="utf-8"))
+assert recipe["result"]["id"] == "verden_world:verden_bench"
+sit = json.loads(sit_path.read_text(encoding="utf-8"))
+assert "verden_world:verden_bench" in sit["allow"]["blocks"], "banco precisa ser reconhecido como assento"
+PY
