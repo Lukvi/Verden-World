@@ -23,7 +23,11 @@ public final class HjamStructures {
             {-82,8},{-55,70},{18,88},{78,62},
             {-112,82},{-115,-55},{112,-90},{125,105}
         };
-        for(int i=0;i<homes.length;i++) house(t,loc.x+homes[i][0],loc.z+homes[i][1],11+(i%3)*2,10+(i%2)*2,i,minX,minZ,maxX,maxZ,out);
+        for(int i=0;i<homes.length;i++) {
+            int hx=loc.x+homes[i][0]*3/4, hz=loc.z+homes[i][1]*3/4;
+            branch(t,loc.x,loc.z,hx,hz,minX,minZ,maxX,maxZ,out);
+            house(t,hx,hz,11+(i%3)*2,10+(i%2)*2,i,minX,minZ,maxX,maxZ,out);
+        }
         // O texto mostra comerciantes chegando em montarias com cestos e sacolas.
         // A área de troca é representada por tendas temporárias, não por um mercado permanente canônico.
         caravanStall(t,loc.x-43,loc.z-5,0,minX,minZ,maxX,maxZ,out);
