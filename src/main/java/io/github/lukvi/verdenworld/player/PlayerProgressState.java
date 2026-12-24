@@ -344,6 +344,15 @@ public final class PlayerProgressState extends PersistentState {
     public boolean knowsAbility(UUID playerId, String abilityId) {
         return learnedAbilities.getOrDefault(playerId, Set.of()).contains(abilityId);
     }
+
+    /** Propriedade persistida de habilidades adquiridas pelo grimório (compra ou Mestre). */
+    public boolean learnGrimoireAbility(UUID playerId, String abilityId) {
+        return learnAbility(playerId, abilityId);
+    }
+
+    public boolean knowsGrimoireAbility(UUID playerId, String abilityId) {
+        return knowsAbility(playerId, abilityId);
+    }
     public Set<String> learnedAbilities(UUID playerId) {
         return Set.copyOf(learnedAbilities.getOrDefault(playerId, Set.of()));
     }
