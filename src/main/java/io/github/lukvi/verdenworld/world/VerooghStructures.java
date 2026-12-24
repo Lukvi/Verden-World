@@ -173,7 +173,10 @@ public final class VerooghStructures {
 
     private static void mainRoads(VerdenTerrain t, int cx, int cz, int px, int pz,
                                   int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
-        road(t, cx + 20, cz + 235, px, pz + 85, 8, minX, minZ, maxX, maxZ, out);
+        // Avenida do portão acompanha o intervalo entre colunas de lotes;
+        // a última perna conecta ao palácio sem cortar as casas residenciais.
+        road(t, cx + 27, cz + 235, cx + 27, pz + 85, 8, minX, minZ, maxX, maxZ, out);
+        road(t, cx + 27, pz + 85, px, pz + 85, 8, minX, minZ, maxX, maxZ, out);
         road(t, cx - 290, cz + 20, cx + 290, cz + 20, 6, minX, minZ, maxX, maxZ, out);
         road(t, cx - 260, cz - 120, cx + 260, cz - 120, 5, minX, minZ, maxX, maxZ, out);
         road(t, cx - 170, cz - 210, cx + 170, cz - 210, 5, minX, minZ, maxX, maxZ, out);
