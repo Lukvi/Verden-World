@@ -311,7 +311,11 @@ public final class VerdenIntroductionScreen extends Screen {
         }
         if (keyCode == GLFW.GLFW_KEY_M) {
             soundEnabled = !soundEnabled;
-            if (soundEnabled) playStageSound(stage);
+            if (soundEnabled) {
+                playStageSound(stage);
+            } else {
+                stopActiveSound();
+            }
             return true;
         }
         if (keyCode == GLFW.GLFW_KEY_ESCAPE) return true;
