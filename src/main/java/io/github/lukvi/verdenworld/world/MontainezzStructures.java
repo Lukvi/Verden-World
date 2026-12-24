@@ -115,6 +115,12 @@ public final class MontainezzStructures {
         for (int y = base + 4; y <= base + 7; y++)
             put(out, chimneyX, y, chimneyZ, "minecraft:stone_brick_wall", minX, minZ, maxX, maxZ);
         put(out, chimneyX, base + 8, chimneyZ, "minecraft:campfire[lit=true]", minX, minZ, maxX, maxZ);
+        // Limpa o volume interno para que folhas e plantas geradas antes da casa
+        // não ocupem quartos nem impeçam a colocação do mobiliário.
+        for (int x = x0 + 1; x < x1; x++)
+            for (int z = z0 + 1; z < z1; z++)
+                for (int y = base + 1; y <= base + 4; y++)
+                    put(out, x, y, z, "minecraft:air", minX, minZ, maxX, maxZ);
         put(out, cx, base + 4, cz, "minecraft:lantern[hanging=true]", minX, minZ, maxX, maxZ);
         SettlementInteriorStructures.furnishHome(t, cx, cz, w, d, hash, minX, minZ, maxX, maxZ, out);
     }
