@@ -39,6 +39,29 @@ public final class SettlementInteriorChecks {
         if (work.values().stream().noneMatch(v -> v.equals("handcrafted:oak_desk"))
                 || work.values().stream().noneMatch(v -> v.equals("another_furniture:oak_shelf")))
             throw new AssertionError("Locais de trabalho precisam de mobiliário funcional dos mods parceiros.");
-        System.out.println("SettlementInteriorChecks: "+homeA.size()+" colocações residenciais e "+work.size()+" de serviço; determinismo confirmado.");
+        // Verifica o resultado das plantas reais, não só o helper isolado:
+        // as capitais precisam gerar centenas de peças dos mods de mobiliário.
+        int modFurniture = 0;
+        for (Location city : terrain.locations) {
+            if (!city.isCapital() && !"cidade-montanha".equals(city.kind)) continue;
+            int radius = city.isCapital() ? 340 : 310;
+            Map<String,String> blocks = new HashMap<>();
+            Trees.Sink sink = (x,y,z,id) -> blocks.put(x+","+y+","+z,id);
+            if ("nagdaar".equals(city.id))
+                NagdaarStructures.render(terrain,city.x-radius,city.z-radius,city.x+radius,city.z+radius,sink);
+            else if ("jord".equals(city.id))
+                JordStructures.render(terrain,city.x-radius,city.z-radius,city.x+radius,city.z+radius,sink);
+            else if ("veroogh".equals(city.id))
+                VerooghStructures.render(terrain,city.x-radius,city.z-radius,city.x+radius,city.z+radius,sink);
+            else if ("montainezz".equals(city.id))
+                MontainezzStructures.render(terrain,city.x-radius,city.z-radius,city.x+radius,city.z+radius,sink);
+            modFurniture += (int) blocks.values().stream().filter(v ->
+                    v.startsWith("handcrafted:") || v.startsWith("another_furniture:")
+                            || v.startsWith("immersive_furniture:")).count();
+        }
+        if (modFurniture < 200)
+            throw new AssertionError("Capitais precisam gerar pelo menos 200 peças reais de mobiliário dos mods; obtido: "+modFurniture);
+        System.out.println("SettlementInteriorChecks: "+homeA.size()+" colocações residenciais e "+work.size()
+                +" de serviço; "+modFurniture+" peças dos mods em plantas urbanas reais; determinismo confirmado.");
     }
 }
