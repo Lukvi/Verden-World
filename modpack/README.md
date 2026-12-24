@@ -47,3 +47,16 @@ As fontes CC0 selecionadas para arquitetura e decoração estão documentadas em
 O JAR 4.2.9 foi recebido e inspecionado. Ele adiciona suas próprias estruturas usando blocos vanilla, mas seus templates NBT têm licença All Rights Reserved conforme o `COPYING.md` oficial. Por isso, o Verden-World não extrai nem redistribui esses arquivos. Se quiser testar o MVS, instale o JAR original e suas dependências exatamente como publicado pelo autor, somente numa instância/mundo descartável. A sugestão é opcional; o mod não é exigido pelo Verden-World.
 
 Não habilitar o MVS no save principal: seus structure sets podem gerar conteúdo sem curadoria em regiões que já possuem composição própria.
+
+
+## Towns and Towers 1.13.11 — complemento opcional
+
+O JAR Fabric/NeoForge 1.13.11 foi inspecionado para Minecraft 1.21.1. Ele deve ser instalado **intacto**, baixado da [página oficial do projeto](https://modrinth.com/mod/towns-and-towers), com [CristelLib](https://modrinth.com/mod/cristellib) 3.1.7 ou superior.
+
+- Mod ID: `t_and_t`.
+- Dependência: `cristellib >= 3.1.7`.
+- Licença declarada no próprio JAR: **CC BY-NC-ND 4.0**.
+- O JAR contém templates NBT próprios; eles não podem ser copiados, modificados ou redistribuídos dentro do Verden-World. O mod original pode ser incluído no modpack sem alterações, observando a atribuição e os demais termos da licença.
+- O Verden-World pode ser modificado para detectar e conviver com Towns and Towers; qualquer adaptação será feita do nosso lado, sem alterar o JAR parceiro.
+
+**Estado:** aprovado para perfil de teste isolado, ainda não aprovado para o perfil principal. Antes de recomendar o uso conjunto, comparar a geração de vilas, postos de saqueadores e navios com o mapa, as cidades e as estruturas próprias de Verden. Não testar em save importante.
