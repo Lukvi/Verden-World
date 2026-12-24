@@ -45,9 +45,7 @@ public final class ResidentWorkshopService {
     public static boolean tryProduce(ServerWorld world, VerdenResidentEntity resident) {
         if (resident == null || !resident.isAlive() || resident.isRemoved()) return false;
         long now = world.getTime();
-        long minimumCooldown = WorkshopProductionPolicy.minimumCooldownTicks(resident.getProfileId());
-        if (minimumCooldown == Long.MAX_VALUE
-                || !resident.canProduceWorkshopAt(now, minimumCooldown)) return false;
+        if (!resident.canProduceAnyWorkshopAt(now, resident.getProfileId())) return false;
         FailedSearchKey searchKey = new FailedSearchKey(resident.getUuid(),
                 world.getRegistryKey().getValue().toString());
         long lastFailedSearch = LAST_FAILED_SEARCH_TICKS.getOrDefault(searchKey, Long.MIN_VALUE);
@@ -60,7 +58,7 @@ public final class ResidentWorkshopService {
         }
         LAST_FAILED_SEARCH_TICKS.remove(searchKey);
         WorkshopProductionPolicy.Recipe recipe = station.recipe();
-        if (recipe == null || !resident.canProduceWorkshopAt(now, recipe.cooldownTicks())) return false;
+        if (recipe == null || !resident.canProduceWorkshopAt(now, recipe)) return false;
 
         Inventory storage = station.storage();
         Item output = item(recipe.outputItemId());
@@ -95,7 +93,7 @@ public final class ResidentWorkshopService {
         }
 
         storage.markDirty();
-        resident.markWorkshopProduction(now);
+        resident.markWorkshopProduction(now, recipe);
         return true;
     }
 
@@ -120,7 +118,7 @@ public final class ResidentWorkshopService {
                         : WorkshopProductionPolicy.recipes(resident.getProfileId(), id)) {
                     // Não deixe uma etapa com recarga longa bloquear outra receita
                     // pronta no mesmo posto (ex.: móveis e caixotes do carpinteiro).
-                    if (!resident.canProduceWorkshopAt(world.getTime(), recipe.cooldownTicks())) continue;
+                    if (!resident.canProduceWorkshopAt(world.getTime(), recipe)) continue;
                     Item output = item(recipe.outputItemId());
                     if (output == null) continue;
 
