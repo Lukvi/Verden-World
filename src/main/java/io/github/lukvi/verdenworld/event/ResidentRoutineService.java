@@ -240,13 +240,10 @@ public final class ResidentRoutineService {
             if (location == null || !world.getChunkManager().isChunkLoaded(location.x >> 4, location.z >> 4)) continue;
             var localEvents = PlayerProgressState.get(world).worldEvents().activeOn(
                     worldDay, location.region.toLowerCase(java.util.Locale.ROOT));
-            boolean weatherEvent = localEvents.stream()
-                    .anyMatch(event -> event.category() == WorldEvent.Category.WEATHER);
-            boolean communityEvent = localEvents.stream().anyMatch(event ->
-                    event.category() == WorldEvent.Category.COMMUNITY
-                            || event.category() == WorldEvent.Category.TRADE
-                            || event.category() == WorldEvent.Category.TRAVEL
-                            || event.category() == WorldEvent.Category.DISCOVERY);
+            String eventDestination = ResidentEventRoutinePolicy.destination(localEvents, worldDay,
+                    world.isThundering() || world.isRaining());
+            boolean weatherEvent = "home".equals(eventDestination);
+            boolean communityEvent = "square".equals(eventDestination);
             Box area = new Box(location.x - 112, world.getBottomY(), location.z - 112,
                     location.x + 112, world.getTopY(), location.z + 112);
             for (VerdenResidentEntity resident : world.getEntitiesByType(VerdenWorldMod.RESIDENT,
@@ -331,10 +328,11 @@ public final class ResidentRoutineService {
         if (segment == null) return;
 
         DailyRoutine.Activity activity = segment.activity();
-        if (world.isThundering() || world.isRaining()
-                || localEvents.stream().anyMatch(event -> event.category() == WorldEvent.Category.WEATHER)) {
+        String eventDestination = ResidentEventRoutinePolicy.destination(localEvents, worldDay,
+                world.isThundering() || world.isRaining());
+        if ("home".equals(eventDestination)) {
             activity = DailyRoutine.Activity.REST;
-        } else if (!localEvents.isEmpty()) {
+        } else if ("square".equals(eventDestination)) {
             activity = DailyRoutine.Activity.SOCIAL;
         }
 
