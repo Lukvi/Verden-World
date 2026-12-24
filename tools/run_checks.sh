@@ -579,7 +579,7 @@ python3 - <<'PY'
 from pathlib import Path
 screen = Path("src/main/java/io/github/lukvi/verdenworld/client/GrimoireScreen.java").read_text(encoding="utf-8")
 service = Path("src/main/java/io/github/lukvi/verdenworld/event/AbilityService.java").read_text(encoding="utf-8")
-assert 'drawButton(context, left + 16, top + 238, 142, 20, "APRENDER")' in screen
+assert 'drawButton(context, left + 16, top + 238, 142, 20, tr("screen.verden_world.grimoire.learn"))' in screen
 assert "esmeraldas" not in screen, "a interface não pode exibir moeda diferente da cobrada pelo servidor"
 assert "learnPrice" not in screen, "preços duplicados na tela podem divergir das regras do servidor"
 assert 'case "learn" -> learn(player, state, payload.abilityId())' in service
@@ -591,7 +591,7 @@ echo "[checks] painel RPG: acesso ao grimório"
 python3 - <<'PY'
 from pathlib import Path
 panel = Path("src/main/java/io/github/lukvi/verdenworld/client/VerdenPanelScreen.java").read_text(encoding="utf-8")
-assert '"Abrir grimório"' in panel, "a aba RPG deve oferecer acesso ao Grimório"
+assert 'Text.translatable("screen.verden_world.grimoire.open")' in panel, "a aba RPG deve oferecer acesso localizado ao Grimório"
 assert "new GrimoireScreen()" in panel, "o atalho deve abrir a tela funcional do Grimório"
 PY
 
@@ -630,7 +630,7 @@ healing = source.split('case "healing_ally" -> {', 1)[1].split('default -> {', 1
 assert "AbilityEffectPolicy" in healing and "canApplyAllyHealing" in healing, "cura não valida vínculo e vida do aliado"
 assert "player.isTeammate(target)" in healing, "cura não valida equipe"
 assert "target.heal(2.0F)" in healing, "cura não respeita os 2 HP descritos no Tomo"
-assert "Mire em um aliado ferido da sua equipe." in healing, "feedback de alvo inválido ausente"
+assert 'Text.translatable("message.verden_world.ability.ally_heal_target")' in healing, "feedback localizado de alvo inválido ausente"
 assert "canSelectCombatTarget(living instanceof Hostile" in source, "ataques não restringem alvos a criaturas hostis ou jogadores adversários"
 assert "canSelectTarget(player.isTeammate(living), true)" in source, "cura não restringe a seleção a aliados"
 assert "findTarget(player, 18.0, false)" in source, "ataques não solicitam alvos hostis"
@@ -1605,7 +1605,7 @@ guard = source.find("if (classes.isEmpty())")
 indexed_access = source.find("classes.get(Math.floorMod(classIndex, classes.size()))")
 assert guard >= 0, "GrimoireScreen precisa tratar classes vazias"
 assert indexed_access > guard, "a guarda de classes vazias deve vir antes do acesso indexado"
-assert "Nenhuma habilidade disponível" in source, "estado vazio precisa de mensagem legível"
+assert 'Text.translatable("screen.verden_world.grimoire.empty.abilities")' in source, "estado vazio precisa de mensagem localizada"
 handler = source.find("public boolean mouseClicked(")
 click_guard = source.find("if (classes.isEmpty()) return true;", handler)
 click_access = source.find("classes.get(", handler)
@@ -2322,7 +2322,7 @@ from pathlib import Path
 screen = Path("src/main/java/io/github/lukvi/verdenworld/client/GrimoireScreen.java").read_text(encoding="utf-8")
 service = Path("src/main/java/io/github/lukvi/verdenworld/event/AbilityService.java").read_text(encoding="utf-8")
 keys = [
-    "screen.verden_world.grimoire.title", "screen.verden_world.grimoire.subtitle",
+    "screen.verden_world.grimoire.title", "screen.verden_world.grimoire.subtitle", "screen.verden_world.grimoire.open",
     "screen.verden_world.grimoire.empty.title", "screen.verden_world.grimoire.empty.description",
     "screen.verden_world.grimoire.empty.abilities", "screen.verden_world.grimoire.empty.subclass",
     "screen.verden_world.grimoire.path", "screen.verden_world.grimoire.trail",
