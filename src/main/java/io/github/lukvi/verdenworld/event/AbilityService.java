@@ -137,6 +137,11 @@ public final class AbilityService {
     }
 
     private static void use(ServerPlayerEntity player, PlayerProgressState state, int slot) {
+        if (!io.github.lukvi.verdenworld.core.AbilityActivationPolicy.canActivate(
+                player.isAlive(), player.isSpectator())) {
+            player.sendMessage(Text.translatable("message.verden_world.ability.not_playable"), true);
+            return;
+        }
         if (slot < 0 || slot >= SLOT_COUNT) return;
         var equipped = state.equippedAbilities(player.getUuid());
         if (slot >= equipped.size() || equipped.get(slot).isBlank()) {
