@@ -19,6 +19,12 @@ public final class NagdaarStructures {
         Location loc=t.byId.get("nagdaar");
         if(loc==null||maxX<loc.x-HALF_X-8||minX>loc.x+HALF_X+8||maxZ<loc.z-HALF_Z-8||minZ>loc.z+HALF_Z+8) return;
         lowerCity(t,loc.x-95,loc.z+20,minX,minZ,maxX,maxZ,out);
+        // Outros bairros populares ocupam os quadrantes vazios da muralha,
+        // mantendo vielas próprias em vez de uma única fileira de casas.
+        poorQuarter(t,loc.x-160,loc.z-120,17,minX,minZ,maxX,maxZ,out);
+        poorQuarter(t,loc.x+155,loc.z+115,31,minX,minZ,maxX,maxZ,out);
+        poorQuarter(t,loc.x+170,loc.z-165,53,minX,minZ,maxX,maxZ,out);
+        poorTavern(t,loc.x-20,loc.z+112,minX,minZ,maxX,maxZ,out);
         wealthyDistrict(t,loc.x+160,loc.z-30,minX,minZ,maxX,maxZ,out);
         citadel(t,loc.x+45,loc.z-28,minX,minZ,maxX,maxZ,out);
         streets(t,loc.x,loc.z,minX,minZ,maxX,maxZ,out);
@@ -35,6 +41,97 @@ public final class NagdaarStructures {
             int w=7+Math.floorMod(h>>>13,3),d=7+Math.floorMod(h>>>18,3);
             poorHouse(t,x,z,w,d,h,minX,minZ,maxX,maxZ,out);
         }
+    }
+
+    /** Quarteirão popular de 5x5 lotes, com becos de três blocos entre fachadas. */
+    private static void poorQuarter(VerdenTerrain t,int cx,int cz,int seed,int minX,int minZ,
+                                    int maxX,int maxZ,Trees.Sink out) {
+        for(int gx=-2;gx<=2;gx++) for(int gz=-2;gz<=2;gz++) {
+            int h=mix(gx+seed,gz-seed);
+            if(Math.floorMod(h,8)==0) continue;
+            int x=cx+gx*17+Math.floorMod(h>>>4,5)-2;
+            int z=cz+gz*17+Math.floorMod(h>>>9,5)-2;
+            int w=7+Math.floorMod(h>>>13,3),d=7+Math.floorMod(h>>>18,3);
+            poorHouse(t,x,z,w,d,h,minX,minZ,maxX,maxZ,out);
+        }
+        for(int gx=-2;gx<2;gx++) {
+            int baseX=cx+gx*17+8;
+            for(int z=cz-44;z<=cz+44;z++) {
+                int x=baseX+Math.floorMod(mix(Math.floorDiv(z,11),gx+seed),3)-1;
+                for(int lane=-1;lane<=1;lane++) laneTile(t,x+lane,z,minX,minZ,maxX,maxZ,out);
+            }
+        }
+        for(int gz=-2;gz<2;gz++) {
+            int baseZ=cz+gz*17+8;
+            for(int x=cx-44;x<=cx+44;x++) {
+                int z=baseZ+Math.floorMod(mix(Math.floorDiv(x,13),gz+seed),3)-1;
+                for(int lane=-1;lane<=1;lane++) laneTile(t,x,z+lane,minX,minZ,maxX,maxZ,out);
+            }
+        }
+        for(int gx=-2;gx<2;gx++) for(int gz=-2;gz<2;gz++)
+            if(Math.floorMod(gx+gz+seed,3)==0)
+                alleyLamp(t,cx+gx*17+8,cz+gz*17+8,minX,minZ,maxX,maxZ,out);
+    }
+
+    private static void alleyLamp(VerdenTerrain t,int x,int z,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
+        Column c=t.sample(x,z);
+        if(c.sea||c.hasWater()||c.river||c.lake) return;
+        for(int y=1;y<=3;y++) put(out,x,c.surface+y,z,"minecraft:cobblestone_wall",minX,minZ,maxX,maxZ);
+        put(out,x,c.surface+4,z,"minecraft:lantern",minX,minZ,maxX,maxZ);
+    }
+
+    /** Taverna popular com salão aquecido, balcão, cozinha e móveis dos mods. */
+    private static void poorTavern(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
+        Column c=t.sample(cx,cz);
+        if(c.sea||c.hasWater()) return;
+        int base=c.surface+1,w=15,d=13,x0=cx-w/2,x1=x0+w-1,z0=cz-d/2,z1=z0+d-1;
+        for(int x=Math.max(minX,x0);x<=Math.min(maxX,x1);x++)
+            for(int z=Math.max(minZ,z0);z<=Math.min(maxZ,z1);z++) {
+                put(out,x,base,z,"minecraft:dark_oak_planks",minX,minZ,maxX,maxZ);
+                boolean edge=x==x0||x==x1||z==z0||z==z1;
+                if(edge) for(int y=1;y<=5;y++) {
+                    boolean door=z==z1&&x==cx&&y<=2;
+                    boolean window=y>=2&&y<=3&&((z==z0||z==z1)&&Math.abs(x-cx)==3
+                            ||(x==x0||x==x1)&&Math.abs(z-cz)==3);
+                    if(!door) put(out,x,base+y,z,window?"minecraft:gray_stained_glass_pane":"minecraft:cobblestone",
+                            minX,minZ,maxX,maxZ);
+                }
+            }
+        for(int x=x0+1;x<x1;x++) for(int z=z0+1;z<z1;z++)
+            for(int y=base+1;y<=base+5;y++) put(out,x,y,z,"minecraft:air",minX,minZ,maxX,maxZ);
+        put(out,cx,base+1,z1,"minecraft:spruce_door[facing=south,half=lower,hinge=left,open=false,powered=false]",minX,minZ,maxX,maxZ);
+        put(out,cx,base+2,z1,"minecraft:spruce_door[facing=south,half=upper,hinge=left,open=false,powered=false]",minX,minZ,maxX,maxZ);
+        int roofX0=x0-1,roofX1=x1+1,roofZ0=z0-1,roofZ1=z1+1,half=(roofX1-roofX0)/2;
+        for(int dx=-half;dx<=half;dx++) {
+            int x=cx+dx,rise=(half-Math.abs(dx)+1)/2,roofY=base+6+rise;
+            String stair=dx<0?"minecraft:deepslate_tile_stairs[facing=west]"
+                    :dx>0?"minecraft:deepslate_tile_stairs[facing=east]":"minecraft:deepslate_tiles";
+            for(int z=roofZ0;z<=roofZ1;z++) put(out,x,roofY,z,stair,minX,minZ,maxX,maxZ);
+            int gable=(half-Math.abs(dx)+1)/2;
+            for(int dy=0;dy<gable;dy++) {
+                put(out,x,base+6+dy,roofZ0,"minecraft:deepslate_bricks",minX,minZ,maxX,maxZ);
+                put(out,x,base+6+dy,roofZ1,"minecraft:deepslate_bricks",minX,minZ,maxX,maxZ);
+            }
+        }
+        for(int z=roofZ0;z<=roofZ1;z++) put(out,cx,base+6+(half+1)/2,z,"minecraft:deepslate_tiles",minX,minZ,maxX,maxZ);
+        // Salão e mesas.
+        put(out,cx,base+1,cz+2,"verden_world:tavern_table",minX,minZ,maxX,maxZ);
+        put(out,cx-2,base+1,cz+2,"another_furniture:oak_chair",minX,minZ,maxX,maxZ);
+        put(out,cx+2,base+1,cz+2,"handcrafted:oak_chair",minX,minZ,maxX,maxZ);
+        put(out,cx,base+1,cz-2,"verden_world:tavern_table",minX,minZ,maxX,maxZ);
+        put(out,cx-2,base+1,cz-2,"verden_world:tavern_stool",minX,minZ,maxX,maxZ);
+        put(out,cx+2,base+1,cz-2,"verden_world:tavern_stool",minX,minZ,maxX,maxZ);
+        // Cozinha, balcão e armazenamento.
+        put(out,cx-5,base+1,cz-4,"minecraft:smoker",minX,minZ,maxX,maxZ);
+        put(out,cx-3,base+1,cz-4,"minecraft:campfire",minX,minZ,maxX,maxZ);
+        put(out,cx+5,base+1,cz-4,"minecraft:barrel",minX,minZ,maxX,maxZ);
+        put(out,cx+5,base+1,cz-2,"minecraft:chest",minX,minZ,maxX,maxZ);
+        put(out,cx+5,base+1,cz+3,"handcrafted:oak_shelf",minX,minZ,maxX,maxZ);
+        put(out,cx-5,base+1,cz+3,"another_furniture:oak_drawer",minX,minZ,maxX,maxZ);
+        for(int y=base+4;y<=base+9;y++) put(out,x0+1,y,z0+1,"minecraft:cobblestone_wall",minX,minZ,maxX,maxZ);
+        put(out,x0+1,base+10,z0+1,"minecraft:campfire[lit=true]",minX,minZ,maxX,maxZ);
+        put(out,cx,base+4,cz,"minecraft:lantern[hanging=true]",minX,minZ,maxX,maxZ);
+        alleyLamp(t,cx+11,cz+10,minX,minZ,maxX,maxZ,out);
     }
 
     private static void poorHouse(VerdenTerrain t,int cx,int cz,int w,int d,int h,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
