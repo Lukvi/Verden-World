@@ -2159,5 +2159,5 @@ assert 'String rumor =' not in source
 assert "Text.translatable(milestone)" in source
 assert "Text.translatable(rumorKey" in source
 assert "localObservation(" in source and "Text.translatable(observation, profile.displayName())" in source
-print("ResidentDialogueLocalizationChecks: 29 chaves em PT-BR/EN-US e falas contextuais localizadas.")
+print("ResidentDialogueLocalizationChecks: 53 chaves em PT-BR/EN-US, incluindo saudações, clima, rumores e marcos de afinidade.")
 PY
