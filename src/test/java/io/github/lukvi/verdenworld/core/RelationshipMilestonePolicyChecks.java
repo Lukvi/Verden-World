@@ -32,7 +32,20 @@ public final class RelationshipMilestonePolicyChecks {
                 "a primeira apresentação não é um marco");
         check(!RelationshipMilestonePolicy.shouldAnnounce(6, 5),
                 "redução de afinidade não anuncia marco");
-        System.out.println("RelationshipMilestonePolicyChecks: OK");
+        check(RelationshipMilestonePolicy.reputationReward(5) == 1,
+                "o primeiro vínculo deve conceder reputação local modesta");
+        check(RelationshipMilestonePolicy.reputationReward(10) == 1,
+                "o segundo marco deve conceder reputação local");
+        check(RelationshipMilestonePolicy.reputationReward(25) == 2,
+                "a amizade próxima deve conceder reputação maior");
+        check(RelationshipMilestonePolicy.reputationReward(50) == 2,
+                "a amizade profunda mantém recompensa controlada");
+        check(RelationshipMilestonePolicy.reputationReward(100) == 3,
+                "o vínculo máximo concede a maior recompensa prevista");
+        check(RelationshipMilestonePolicy.reputationReward(0) == 0
+                        && RelationshipMilestonePolicy.reputationReward(15) == 0,
+                "marcos inexistentes não concedem reputação");
+                System.out.println("RelationshipMilestonePolicyChecks: OK");
     }
 
     private static void check(boolean condition, String message) {
