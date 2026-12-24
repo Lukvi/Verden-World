@@ -168,5 +168,6 @@
   "message.verden_world.ability.no_damage_roll": "The canonical description of this ability contains no recognized damage roll.",
   "message.verden_world.ability.damage_roll": "Damage roll (%s): %s",
   "message.verden_world.ability.block_resisted": "The impact struck %s, but the material resisted.",
-  "message.verden_world.ability.block_broken": "The impact broke %s."
+  "message.verden_world.ability.block_broken": "The impact broke %s.",
+  "screen.verden_world.grimoire.open": "Open grimoire"
 }
