@@ -797,7 +797,7 @@ assert "if (removed != ingredient.count())" in transaction, "produção não con
 assert "if (inserted != recipe.outputCount())" in transaction, "produção não confere inserção integral da saída"
 assert transaction.count("restoreStorage(storage, before);") == 2, "falhas de entrada e saída devem restaurar o depósito"
 assert transaction.index("if (removed != ingredient.count())") < transaction.index("int inserted = insertItems"), "saída não pode ser criada após consumo parcial"
-assert transaction.index("if (inserted != recipe.outputCount())") < transaction.index("resident.markWorkshopProduction(now);"), "cooldown só pode avançar após produção integral"
+assert transaction.index("if (inserted != recipe.outputCount())") < transaction.index("resident.markWorkshopProduction(now, recipe);"), "cooldown só pode avançar após produção integral"
 restore_start = source.index("private static void restoreStorage")
 restore = source[restore_start:]
 assert "inventory.setStack(slot, snapshot.get(slot).copy())" in restore, "rollback não restaura todos os slots"
