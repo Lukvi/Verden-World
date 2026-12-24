@@ -10,7 +10,6 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 
-import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -42,6 +41,16 @@ public final class ResidentHomeAssignmentService {
                 || "traveler".equals(resident.getProfileId())
                 || resident.getProfileId().endsWith("_patrol")) return false;
 
+        BlockPos current = resident.getHomeAnchor();
+        long now = world.getTime();
+        // Moradores sem endereço aguardam o prazo antes de repetir a varredura
+        // e a consulta espacial de todos os residentes próximos.
+        if (current == null) {
+            Long retryAfter = DISCOVERY_RETRY_AFTER.get(resident.getUuid());
+            if (retryAfter != null && ResidentHomePolicy.isDiscoveryCoolingDown(now, retryAfter)) return false;
+            if (retryAfter != null) DISCOVERY_RETRY_AFTER.remove(resident.getUuid());
+        }
+
         // Inclui residentes que estão trabalhando fora do bairro, mas continuam
         // reservando sua casa. A busca é só de entidades residentes já carregadas.
         Box localityArea = new Box(locality.x - 512, world.getBottomY(), locality.z - 512,
@@ -49,9 +58,6 @@ public final class ResidentHomeAssignmentService {
         List<VerdenResidentEntity> residents = world.getEntitiesByType(
                 io.github.lukvi.verdenworld.VerdenWorldMod.RESIDENT, localityArea,
                 candidate -> candidate.isAlive() && candidate != resident);
-
-        BlockPos current = resident.getHomeAnchor();
-        long now = world.getTime();
         if (current != null) {
             if (!world.getChunkManager().isChunkLoaded(current.getX() >> 4, current.getZ() >> 4)) {
                 return true; // endereço persistido, chunk ainda não carregado
