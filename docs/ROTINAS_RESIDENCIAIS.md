@@ -1,16 +1,13 @@
-# Rotinas residenciais dos habitantes
+# Moradias próprias dos habitantes
 
-As rotinas noturnas dos residentes nomeados de Flerin já procuram camas reais próximas ao endereço residencial persistido. A camada de figurantes agora utiliza a mesma regra de forma conservadora:
+Cada morador permanente recebe um endereço residencial próprio a partir de uma casa já construída na localidade. O endereço salvo é a posição da cama (normalizada para a parte principal da cama), não a posição em que o NPC apareceu.
 
-- Durante descanso noturno ou clima adverso, um figurante procura uma cama já construída em um raio horizontal de 12 blocos e entre 8 blocos abaixo e 8 acima, alcançando quartos em andares superiores e porões.
-- A busca só consulta chunks já carregados; não força geração nem carregamento de terreno.
-- Quando encontra uma cama, salva sua posição como endereço residencial no NBT do habitante e procura um dos lados caminháveis para se aproximar.
-- A aproximação usa a altura real do bloco da cama ou estação, em vez do topo indicado pelo heightmap; a busca de oficinas alcança até 10 blocos abaixo da superfície, evitando que o NPC tente subir ao telhado para trabalhar.
-- A descoberta (inclusive resultado negativo) e o ponto de aproximação usam caches limitados por entidade, evitando varreduras repetidas.
-- Se não houver cama utilizável por perto, o habitante mantém o comportamento anterior e descansa onde está. Nenhuma cama ou casa é criada automaticamente.
+- A atribuição procura camas em casas existentes num raio horizontal limitado de 48 blocos e até 16 blocos acima/abaixo do ponto de surgimento.
+- Cada cama só pode ser atribuída a um morador por vez; residentes já carregados reservam seus endereços.
+- O endereço é persistido no NBT da entidade e validado quando o chunk da casa está carregado.
+- Moradores antigos cujo endereço apontava apenas para o ponto de spawn passam por migração: o endereço incorreto é descartado e uma cama residencial disponível é atribuída.
+- Se não houver casa disponível, um novo habitante permanente não é criado naquele ponto. Viajantes e patrulhas não recebem uma casa civil por esse sistema.
+- Na agenda, atividades HOME/REST levam à própria cama atribuída. O NPC não substitui a residência por uma cama aleatória próxima ou por um waypoint genérico da cidade.
+- A busca de aproximação à cama continua usando o raio local de 12 blocos e não força carregamento de chunks.
 
-Os horários, os raios de busca e a escolha de cama são adaptações de gameplay, não afirmações sobre costumes ou moradias canônicas dos livros.
-
-- As transições de trabalho, convivência e deslocamento dos figurantes recebem uma variação determinística de até 45 minutos por identidade. A janela de descanso e a resposta a clima/eventos permanecem prioritárias, evitando que grupos inteiros do mesmo perfil mudem de atividade simultaneamente.
-
-- O deslocamento individual é limitado a ±45 minutos e aplicado somente aos marcos internos da agenda diurna; a janela noturna permanece entre 20:00 e 06:00. Eventos comunitários continuam sincronizando os moradores durante o dia, enquanto chuva e clima adverso mantêm prioridade sobre qualquer atividade.
+A atribuição de residência é uma adaptação de gameplay. Ela não cria fatos sobre moradias, famílias ou personagens canônicos dos livros.
