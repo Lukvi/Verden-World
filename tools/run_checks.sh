@@ -28,6 +28,7 @@ java -cp "$OUT" io.github.lukvi.verdenworld.core.CinematicCameraPathChecks
 # A lista de bancas deve permanecer estável e sem coordenadas repetidas.
 java -cp "$OUT" io.github.lukvi.verdenworld.core.MarketVendorCatalogChecks
 java -cp "$OUT" io.github.lukvi.verdenworld.core.DailyRoutineChecks
+java -cp "$OUT" io.github.lukvi.verdenworld.core.ResidentEventRoutinePolicyChecks
 java -cp "$OUT" io.github.lukvi.verdenworld.core.RoutineCachePolicyChecks
 # A cama real deve ser considerada mesmo quando o waypoint genérico da agenda é inválido.
 echo "[checks] rotina: prioridade de cama real"
