@@ -133,5 +133,7 @@
   "introduction.verden.accessibility.normal_flash": "Normal flash",
   "introduction.verden.hint.choices": "1–4: choose  ·  F: text  ·  R: flashes  ·  M: sound  ·  S: skip",
   "introduction.verden.hint.advance": "Enter/Space: continue  ·  F: text  ·  R: flashes  ·  M: sound  ·  S: skip",
-  "introduction.verden.timeout": "The response took too long. You can try again."
+  "introduction.verden.timeout": "The response took too long. You can try again.",
+  "hud.verden_world.aura": "AURA  %s / %s",
+  "hud.verden_world.beast_form": "Beast form"
 }
