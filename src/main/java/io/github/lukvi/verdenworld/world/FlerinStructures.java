@@ -1064,6 +1064,12 @@ public final class FlerinStructures {
         // continua interativa e pode ser ocupada pelo jogador.
         put(out, cx + 1, base + 1, cz + 1, "verden_world:tavern_table", minX, minZ, maxX, maxZ);
         put(out, cx + 1, base + 1, cz + 2, "verden_world:tavern_stool", minX, minZ, maxX, maxZ);
+        // Mobiliário dos mods externos amplia os interiores sem substituir os
+        // modelos interativos próprios do Verden.
+        put(out, cx - 3, base + 1, cz - 1, "handcrafted:oak_nightstand", minX, minZ, maxX, maxZ);
+        put(out, cx + 3, base + 1, cz - 1, "another_furniture:oak_drawer", minX, minZ, maxX, maxZ);
+        put(out, cx - 3, base + 1, cz + 1, "handcrafted:oak_shelf", minX, minZ, maxX, maxZ);
+        put(out, cx + 1, base + 1, cz + 3, "another_furniture:oak_chair", minX, minZ, maxX, maxZ);
 
         // Cada bairro sugere uma rotina doméstica distinta sem inventar cânone.
         switch (style) {
