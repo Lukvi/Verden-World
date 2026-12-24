@@ -1826,7 +1826,7 @@ assert 'vendor_apron", ModelPartBuilder.create().uv(0, 32)' in model, "avental 3
 assert "fill(image, 0, 32, 14, 52, canvas)" in texture, "avental deve ter pixels na região UV reservada"
 assert "fill(image, 32, 0, 60, 16, umber)" in texture and "fill(image, 48, 48, 64, 60, canvas)" in texture, "UVs do gorro precisam de pixels próprios"
 assert "vendorCap.visible = vendor || tavernHost;" in model and "vendorApron.visible = vendor || tavernHost;" in model
- assert 'boolean tavernHost = ResidentProfile.VILLAES_TAVERN_HOST.id().equals(entity.getProfileId());' in model
+assert 'boolean tavernHost = ResidentProfile.VILLAES_TAVERN_HOST.id().equals(entity.getProfileId());' in model
 for material in ("canvas", "umber", "brass", "cream", "leather"):
     assert "int " + material + " =" in texture, f"paleta ausente: {material}"
 print("MarketVendorTexture: textura própria, acessórios e visibilidade condicional OK.")
