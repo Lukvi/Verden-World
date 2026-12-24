@@ -74,12 +74,18 @@ public final class MarketVendorService {
             String stallTag = stall.tag();
             Box area = new Box(x - 4, world.getBottomY(), z - 4,
                     x + 4, world.getTopY(), z + 4);
-            VerdenResidentEntity existing = world.getEntitiesByType(VerdenWorldMod.RESIDENT, area,
-                    resident -> resident.isAlive() && resident.getCommandTags().contains(stallTag))
-                    .stream().findFirst().orElse(null);
-            if (existing != null) {
+            var existingVendors = world.getEntitiesByType(VerdenWorldMod.RESIDENT, area,
+                    resident -> resident.isAlive() && resident.getCommandTags().contains(stallTag));
+            if (!existingVendors.isEmpty()) {
+                VerdenResidentEntity existing = existingVendors.get(0);
+                for (int index = 0; index < existingVendors.size(); index++) {
+                    VerdenResidentEntity candidate = existingVendors.get(index);
+                    if (!MarketVendorPresencePolicy.shouldKeepVendorEntity(
+                            marketOpen, playerNearby, index > 0)) {
+                        candidate.discard();
+                    }
+                }
                 if (!MarketVendorPresencePolicy.shouldKeepPresent(marketOpen, playerNearby)) {
-                    existing.discard();
                     continue;
                 }
                 if (world.getTime() % 20L == 0L) {
