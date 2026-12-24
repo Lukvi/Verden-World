@@ -351,7 +351,12 @@ public final class PlayerProgressState extends PersistentState {
         return List.copyOf(equippedAbilities.getOrDefault(playerId, List.of()));
     }
     public boolean equipAbility(UUID playerId, int slot, String abilityId, int slotCount) {
-        if (!knowsAbility(playerId, abilityId)) return false;
+        return equipAbility(playerId, slot, abilityId, slotCount, false);
+    }
+
+    /** A ficha pode equipar capacidades inatas sem gravá-las como compras do grimório. */
+    public boolean equipAbility(UUID playerId, int slot, String abilityId, int slotCount, boolean innate) {
+        if (!innate && !knowsAbility(playerId, abilityId)) return false;
         AbilityLoadoutPolicy.Result result = AbilityLoadoutPolicy.equip(
                 equippedAbilities.getOrDefault(playerId, List.of()), abilityId, slot, slotCount);
         if (!result.valid()) return false;
