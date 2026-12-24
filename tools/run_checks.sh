@@ -1714,6 +1714,7 @@ from pathlib import Path
 texture = Path("src/main/java/io/github/lukvi/verdenworld/client/LinaTexture.java").read_text(encoding="utf-8")
 profile = Path("src/main/java/io/github/lukvi/verdenworld/entity/ResidentProfile.java").read_text(encoding="utf-8")
 client = Path("src/main/java/io/github/lukvi/verdenworld/client/VerdenWorldClient.java").read_text(encoding="utf-8")
+model = Path("src/main/java/io/github/lukvi/verdenworld/client/VerdenResidentModel.java").read_text(encoding="utf-8")
 assert "new NativeImage(64, 64, true)" in texture
 assert "lina_procedural" in texture
 for color in ("teal", "ochre", "cream", "copper", "hairLight"):
@@ -1721,6 +1722,9 @@ for color in ("teal", "ochre", "cream", "copper", "hairLight"):
 assert '"villaes_tavern_host", "Lina", VerdenWorldMod.id("textures/entity/residents/lina_procedural")' in profile
 assert "LinaTexture.register();" in client
 assert client.index("LinaTexture.register();") < client.index("EntityRendererRegistry.register(VerdenWorldMod.RESIDENT")
+assert "boolean tavernHost = ResidentProfile.VILLAES_TAVERN_HOST.id().equals(entity.getProfileId());" in model
+assert "vendorCap.visible = vendor || tavernHost;" in model
+assert "vendorApron.visible = vendor || tavernHost;" in model
 print("LinaTexture: atlas 64x64, paleta própria, perfil e registro cliente validados.")
 PY
 
