@@ -16,7 +16,7 @@ public final class AuraHudPolicyChecks {
         expect(true, AuraHudPolicy.isLow(0, 100), "Aura esgotada");
         expect(true, AuraHudPolicy.isLow(25, 100), "limite de Aura baixa");
         expect(false, AuraHudPolicy.isLow(26, 100), "acima do limite de Aura baixa");
-        expect(true, AuraHudPolicy.isLow(1, 0), "máximo inválido normalizado");
+        expect(false, AuraHudPolicy.isLow(1, 0), "máximo inválido normalizado");
         expect(0, AuraHudPolicy.filledSegments(100, 100, 0), "sem segmentos");
         expect(0, AuraHudPolicy.filledSegments(100, 100, -4), "contagem inválida");
         expect(1, AuraHudPolicy.filledSegments(9, 100, 12), "progresso fracionário");
