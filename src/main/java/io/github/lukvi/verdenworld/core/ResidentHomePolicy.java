@@ -14,6 +14,10 @@ public final class ResidentHomePolicy {
     public static final int HOME_ASSIGNMENT_MIN_VERTICAL_OFFSET = -16;
     public static final int HOME_ASSIGNMENT_MAX_VERTICAL_OFFSET = 16;
 
+    /** Reserva espacial para que duas camas do mesmo edifício não virem duas casas. */
+    public static final int HOME_BUILDING_EXCLUSION_RADIUS = 8;
+    public static final int HOME_BUILDING_VERTICAL_EXCLUSION = 6;
+
     private ResidentHomePolicy() { }
 
 
@@ -24,6 +28,16 @@ public final class ResidentHomePolicy {
         boolean matchesHead = headX == assignedX && headY == assignedY && headZ == assignedZ;
         boolean matchesFoot = footX == assignedX && footY == assignedY && footZ == assignedZ;
         return matchesHead || matchesFoot;
+    }
+
+    public static boolean isSameHouseReservation(int homeX, int homeY, int homeZ,
+                                                 int assignedX, int assignedY, int assignedZ) {
+        long dx = (long) homeX - assignedX;
+        long dy = (long) homeY - assignedY;
+        long dz = (long) homeZ - assignedZ;
+        return Math.abs(dx) <= HOME_BUILDING_EXCLUSION_RADIUS
+                && Math.abs(dz) <= HOME_BUILDING_EXCLUSION_RADIUS
+                && Math.abs(dy) <= HOME_BUILDING_VERTICAL_EXCLUSION;
     }
 
     public static boolean isWithinAssignmentBounds(int originX, int originY, int originZ,
