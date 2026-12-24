@@ -83,6 +83,7 @@ public final class VerdenWorldClient implements ClientModInitializer {
         MarketVendorTexture.register();
         LinaTexture.register();
         TavernTableTexture.register();
+        TavernStoolTexture.register();
         EntityRendererRegistry.register(VerdenWorldMod.RESIDENT, VerdenResidentRenderer::new);
         EntityRendererRegistry.register(VerdenWorldMod.LYCANTHROPE, VerdenLycanthropeRenderer::new);
         ClientPlayNetworking.registerGlobalReceiver(VerdenAuraPayload.ID, (payload, context) -> {
