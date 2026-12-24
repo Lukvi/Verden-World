@@ -1980,6 +1980,8 @@ client = Path("src/main/java/io/github/lukvi/verdenworld/client/VerdenWorldClien
 renderer = Path("src/main/java/io/github/lukvi/verdenworld/client/TavernSeatRenderer.java").read_text(encoding="utf-8")
 assert "ActionResult onUse(" in block and "player.startRiding(seat, true)" in block
 assert "entity instanceof TavernSeatEntity && entity.hasPassengers()" in block
+assert "pos.getX() + 0.35D" in block and "pos.getX() + 0.65D" in block
+assert "pos.getZ() + 0.35D" in block and "pos.getZ() + 0.65D" in block
 assert "VerdenWorldMod.TAVERN_SEAT.create(serverWorld)" in block
 assert "getPassengerList().isEmpty()" in entity and "discard();" in entity
 assert "getBlockState(getBlockPos())" in entity and "TAVERN_STOOL" in entity
