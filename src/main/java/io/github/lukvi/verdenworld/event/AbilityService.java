@@ -283,7 +283,7 @@ public final class AbilityService {
     private static String equippedAbilityName(java.util.List<String> equipped, int slot) {
         if (slot < 0 || slot >= equipped.size()) return "";
         AbilityInfo ability = find(equipped.get(slot));
-        return ability == null ? "" : ability.name();
+        return ability == null ? "" : ability.effect() + "|" + ability.name();
     }
 
     /** Quatro contadores de segundos em bytes, sem criar um payload por espaço. */
