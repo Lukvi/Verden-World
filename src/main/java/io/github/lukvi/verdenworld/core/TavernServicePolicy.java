@@ -16,6 +16,16 @@ public final class TavernServicePolicy {
         return creativeMode || availableMonters >= TRAVEL_STEW_PRICE;
     }
 
+    /**
+     * Pedido exige intenção explícita: agachar e interagir com Lina.
+     * Carregar moedas não deve interceptar uma conversa comum.
+     */
+    public static boolean shouldHandleOrder(String profileId, int availableMonters,
+                                             boolean creativeMode, boolean explicitOrder) {
+        return isTavernHost(profileId) && explicitOrder;
+    }
+
+    /** Compatibilidade com verificações antigas do fluxo automático por saldo. */
     public static boolean shouldHandleOrder(String profileId, int availableMonters, boolean creativeMode) {
         return isTavernHost(profileId) && (availableMonters > 0 || creativeMode);
     }
