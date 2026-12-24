@@ -46,6 +46,7 @@ import io.github.lukvi.verdenworld.item.ExplosiveDartItem;
 import net.minecraft.item.SwordItem;
 import net.minecraft.item.ToolMaterials;
 import io.github.lukvi.verdenworld.entity.VerdenCargoCartEntity;
+import io.github.lukvi.verdenworld.entity.TavernSeatEntity;
 import io.github.lukvi.verdenworld.item.CargoCartItem;
 import io.github.lukvi.verdenworld.network.VerdenPanelPayload;
 import io.github.lukvi.verdenworld.network.VerdenCharacterSheetPayload;
@@ -209,6 +210,11 @@ public class VerdenWorldMod implements ModInitializer {
             .create(VerdenCargoCartEntity::new, SpawnGroup.MISC)
             .dimensions(1.8F, 0.8F).maxTrackingRange(10).trackingTickInterval(3)
             .build("verden_world:cargo_cart");
+    /** Assento temporário para banquetas próprias; não é uma entidade visível do mundo. */
+    public static final EntityType<TavernSeatEntity> TAVERN_SEAT = EntityType.Builder
+            .create(TavernSeatEntity::new, SpawnGroup.MISC)
+            .dimensions(0.01F, 0.01F).maxTrackingRange(8).trackingTickInterval(20)
+            .build("verden_world:tavern_seat");
     public static final EntityType<VerdenLycanthropeEntity> LYCANTHROPE = EntityType.Builder
             .create(VerdenLycanthropeEntity::new, SpawnGroup.MONSTER)
             .dimensions(1.15F, 2.25F).maxTrackingRange(48).trackingTickInterval(2)
@@ -256,6 +262,7 @@ public class VerdenWorldMod implements ModInitializer {
         Registry.register(Registries.ITEM, id("grimoire"), GRIMOIRE);
         Registry.register(Registries.ITEM_GROUP, id("verden"), VERDEN_GROUP);
         Registry.register(Registries.ITEM, id("cargo_cart"), CARGO_CART);
+        Registry.register(Registries.ENTITY_TYPE, id("tavern_seat"), TAVERN_SEAT);
         Registry.register(Registries.ITEM, id("monter"), MONTER);
         Registry.register(Registries.ITEM, id("travel_stew"), TRAVEL_STEW);
         Registry.register(Registries.ITEM, id("lycanthropy_antidote"), LYCANTHROPY_ANTIDOTE);
