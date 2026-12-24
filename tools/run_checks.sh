@@ -178,7 +178,8 @@ echo "[checks] bloco Python 3"
 python3 - <<'PY'
 from pathlib import Path
 source = Path("src/main/java/io/github/lukvi/verdenworld/event/ResidentRoutineService.java").read_text(encoding="utf-8")
-assert source.count("ResidentPopulationService.isSafeResidentGround(world, floor)") == 2, "rotinas ainda aceitam piso perigoso em algum resolvedor"
+assert source.count("ResidentPopulationService.isSafeResidentGround(world, floor)") == 1, "destinos no nível de camas/oficinas devem preservar o piso seguro"
+assert "ResidentPopulationService.findSafeStandPosition(world, x, z)" in source, "destinos ambientais devem usar o resolvedor de piso sem altura de telhado"
 assert "world.getBlockState(floor).isSolidBlock(world, floor)" not in source, "validação simplificada de piso reapareceu nas rotinas"
 assert "AMBIENT_APPROACH_CACHE" in source and "AMBIENT_CACHE_TTL = 200L" in source, "cache curto de destinos ambientais ausente"
 ambient = source.split("private static void tickAmbientResidents", 1)[1].split("private static boolean usesAmbientRoutine", 1)[0]
@@ -1095,7 +1096,7 @@ spawn = named.index("if (world.spawnEntity(resident))")
 rejected = named[collision:named.index("}", collision) + 1]
 assert collision < spawn, "anfitrião de Villaes deve validar a hitbox antes do spawn"
 assert "resident.discard();" in rejected and "continue;" in rejected, "anfitriã rejeitada por colisão deve ser descartada"
-assert "if (!isSafeResidentGround(world, floor)) continue;" in named, "a validação de piso seguro deve ser preservada"
+assert "findSafeStandPosition(world, x, z)" in named and "if (feet == null) continue;" in named, "morador nomeado deve usar o resolvedor de piso seguro"
 PY
 
 
@@ -1146,8 +1147,12 @@ for label, body in (("patrulha de Nagdaar", patrol), ("habitantes ambientais", a
     collision = body.index("if (!world.isSpaceEmpty(")
     spawn = body.index("world.spawnEntity(")
     assert collision < spawn, f"{label} deve validar a hitbox antes do spawn"
-    assert "if (!world.getFluidState(feet).isEmpty()" in body, f"{label} deve rejeitar fluidos nos pés"
-    assert "isSafeResidentGround(world," in body, f"{label} deve preservar a validação de piso seguro"
+    assert "findSafeStandPosition(world, x, z)" in body, f"{label} deve usar o resolvedor central de piso"
+helper_start = population.index("static BlockPos findSafeStandPosition")
+helper_end = population.index("static boolean isSafeResidentGround", helper_start)
+helper = population[helper_start:helper_end]
+assert "isSafeResidentGround(world, feet.down())" in helper, "resolvedor deve validar o bloco de apoio"
+assert "world.getFluidState(feet).isEmpty()" in helper and "world.getFluidState(head).isEmpty()" in helper, "resolvedor deve rejeitar fluidos"
 PY
 
 # Residentes iniciais usam pontos próximos seguros e verificam a hitbox antes do spawn.
@@ -1160,15 +1165,19 @@ helper_end = spawn.index("public static void spawnInitialResidents", helper_star
 helper = spawn[helper_start:helper_end]
 for required in (
     "isChunkLoaded(x >> 4, z >> 4)",
-    "world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z)",
-    "ResidentPopulationService.isSafeResidentGround(world, floor)",
-    "world.getFluidState(feet).isEmpty()",
-    "world.getFluidState(head).isEmpty()",
+    "ResidentPopulationService.findSafeStandPosition(world, x, z)",
     "world.isSpaceEmpty(resident)",
     "world.spawnEntity(resident)"
 ):
     assert required in helper, f"spawn inicial sem validação: {required}"
 assert helper.index("world.isSpaceEmpty(resident)") < helper.index("world.spawnEntity(resident)"), "hitbox deve ser validada antes do spawn"
+population = Path("src/main/java/io/github/lukvi/verdenworld/event/ResidentPopulationService.java").read_text(encoding="utf-8")
+safe_start = population.index("static BlockPos findSafeStandPosition")
+safe_end = population.index("static boolean isSafeResidentGround", safe_start)
+safe = population[safe_start:safe_end]
+assert "VerdenWorldMod.terrain().sample(x, z).surface" in safe, "spawn deve partir da superfície geográfica, não do telhado"
+assert "isSafeResidentGround(world, feet.down())" in safe, "spawn deve preservar o piso seguro"
+assert "world.getFluidState(feet).isEmpty()" in safe and "world.getFluidState(head).isEmpty()" in safe, "spawn deve rejeitar fluidos"
 assert "world.getChunk(x >> 4, z >> 4);" in spawn, "o chunk do ponto inicial deve continuar preparado"
 PY
 
