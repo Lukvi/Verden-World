@@ -89,6 +89,11 @@ public final class VillaesStructures {
         put(out,x-3,base+1,z-2,bed+"[facing=south,part=foot,occupied=false]",minX,minZ,maxX,maxZ);
         put(out,x-3,base+1,z-1,bed+"[facing=south,part=head,occupied=false]",minX,minZ,maxX,maxZ);
         put(out,x+3,base+1,z-2,"minecraft:chest[facing=north,type=single,waterlogged=false]",minX,minZ,maxX,maxZ);
+        // Pequenos móveis dos mods de decoração: criados como peças úteis, não só blocos vazios.
+        put(out,x-2,base+1,z-2,"handcrafted:oak_nightstand",minX,minZ,maxX,maxZ);
+        put(out,x+2,base+1,z-3,"another_furniture:oak_drawer",minX,minZ,maxX,maxZ);
+        put(out,x-2,base+1,z+2,"another_furniture:oak_chair",minX,minZ,maxX,maxZ);
+        put(out,x+1,base+1,z-3,"handcrafted:oak_shelf",minX,minZ,maxX,maxZ);
         put(out,x,base+4,z,"minecraft:lantern[hanging=true]",minX,minZ,maxX,maxZ);
         if(variant==0) {
             put(out,x+2,base+1,z+2,"minecraft:smoker[facing=north,lit=false]",minX,minZ,maxX,maxZ);
