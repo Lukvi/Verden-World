@@ -2376,8 +2376,37 @@ for locale in ("pt_br", "en_us"):
                 "message.verden_world.ability.block_resisted", "message.verden_world.ability.block_broken"):
         assert "%s" in language[key], f"marcador dinâmico ausente: {locale}/{key}"
 for key in keys[:15]:
-    assert f'Text.translatable("{key}")' in screen or f'tr("{key}")' in screen or (key == "screen.verden_world.grimoire.open" and f'Text.translatable("{key}")' in panel), f"Grimório/painel sem usar tradução: {key}"
+    assert f'Text.translatable("{key}"' in screen or f'tr("{key}"' in screen or (key == "screen.verden_world.grimoire.open" and f'Text.translatable("{key}"' in panel), f"Grimório/painel sem usar tradução: {key}"
 for key in keys[15:]:
     assert f'Text.translatable("{key}"' in service, f"serviço sem usar tradução: {key}"
 print(f"GrimoireLocalizationChecks: {len(keys)} chaves e marcadores dinâmicos em PT-BR/EN-US.")
+PY
+
+
+# Partículas mágicas próprias: registro, atlas, fábrica e uso real no combate.
+echo "[checks] magia: partículas pixel art registradas e integradas"
+python3 - <<'PY'
+import base64, json
+from pathlib import Path
+particles = Path("src/main/java/io/github/lukvi/verdenworld/particle/VerdenParticles.java").read_text(encoding="utf-8")
+client = Path("src/main/java/io/github/lukvi/verdenworld/client/VerdenWorldClient.java").read_text(encoding="utf-8")
+particle = Path("src/main/java/io/github/lukvi/verdenworld/client/VerdenMagicParticle.java").read_text(encoding="utf-8")
+service = Path("src/main/java/io/github/lukvi/verdenworld/event/AbilityService.java").read_text(encoding="utf-8")
+build = Path("build.gradle").read_text(encoding="utf-8")
+assert all(name in particles for name in ("FIRE_SPARK", "LIGHT_SHARD", "HEALING_MOTE"))
+assert "Registry.register(Registries.PARTICLE_TYPE" in particles
+assert "ParticleFactoryRegistry.getInstance()" in client
+assert all(f"factories.register(VerdenParticles.{name}" in client for name in ("FIRE_SPARK", "LIGHT_SHARD", "HEALING_MOTE"))
+assert "setSprite(sprites)" in particle and "ParticleTextureSheet.PARTICLE_SHEET_TRANSLUCENT" in particle
+assert "setAlpha(1.0F - progress * progress)" in particle
+assert "spawnCastingMotes(player, ability.effect())" in service
+assert all(f"VerdenParticles.{name}" in service for name in ("FIRE_SPARK", "LIGHT_SHARD", "HEALING_MOTE"))
+assert "ParticleTypes." not in service, "efeitos de habilidade ainda dependem de partículas vanilla"
+for name in ("fire_spark", "light_shard", "healing_mote"):
+    data = json.loads(Path(f"src/main/resources/assets/verden_world/particles/{name}.json").read_text(encoding="utf-8"))
+    assert data["textures"] == ["verden_world:arcane_spark"]
+png = base64.b64decode(Path("tools/assets/arcane_spark.png.b64").read_text(encoding="utf-8").strip())
+assert png.startswith(b"\\x89PNG\\r\\n\\x1a\\n") and len(png) > 100, "textura de partícula não é PNG válido"
+assert "arcane_spark.png.b64" in build and "Base64.getDecoder().decode" in build
+print("VerdenMagicParticleChecks: três famílias mágicas, textura própria e conjuração/impacto integrados.")
 PY
