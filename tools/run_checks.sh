@@ -1123,3 +1123,20 @@ assert loot["pools"][0]["entries"][0]["name"] == "verden_world:verden_bench"
 sit = json.loads(sit_path.read_text(encoding="utf-8"))
 assert "verden_world:verden_bench" in sit["allow"]["blocks"], "banco precisa ser reconhecido como assento"
 PY
+
+# Progressão e exploração: ferramenta efetiva e relógio persistente.
+echo "[checks] progressão: ferramenta correta para XP de mineração"
+python3 - <<\PY
+from pathlib import Path
+skill = Path("src/main/java/io/github/lukvi/verdenworld/event/PlayerSkillEvents.java").read_text(encoding="utf-8")
+policy = Path("src/main/java/io/github/lukvi/verdenworld/core/MiningToolPolicy.java").read_text(encoding="utf-8")
+assert "MiningToolPolicy.awardsMiningExperience(" in skill
+assert "player.getMainHandStack().isIn(ItemTags.PICKAXES)" in skill
+assert "player.getOffHandStack()" not in skill, "picareta na mão secundária não pode conceder XP por mineração"
+assert "pickaxeMineable && mainHandPickaxe" in policy
+exploration = Path("src/main/java/io/github/lukvi/verdenworld/event/ExplorationService.java").read_text(encoding="utf-8")
+assert "long persistentTime = PlayerProgressState.persistentWorldTime(world);" in exploration
+assert "ExplorationScanPolicy.shouldScan(persistentTime)" in exploration
+assert "VerdenCalendar.atWorldTicks(persistentTime).dayOfWorld()" in exploration
+assert "VerdenCalendar.atWorldTicks(world.getTime())" not in exploration
+PY
