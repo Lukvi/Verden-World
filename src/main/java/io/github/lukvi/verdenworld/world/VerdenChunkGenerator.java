@@ -128,6 +128,10 @@ public class VerdenChunkGenerator extends ChunkGenerator {
         SurfaceDetails.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
             placeStructureBlock(t, chunk, pos, preArchitectureCells, x, y, z, id, false);
         });
+        // Pontos de apoio distribuídos nas bordas habitáveis; ruas e arquitetura mantêm prioridade.
+        io.github.lukvi.verdenworld.core.SettlementAmenityStructures.render(t, cp.getStartX(), cp.getStartZ(),
+                cp.getEndX(), cp.getEndZ(), (x, y, z, id) ->
+                        placeStructureBlock(t, chunk, pos, preArchitectureCells, x, y, z, id, false));
         WaterCover.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), sampledColumns, (x, y, z, id) -> {
             pos.set(x, y, z);
             BlockState existing = chunk.getBlockState(pos);

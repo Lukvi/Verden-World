@@ -68,6 +68,17 @@ public final class SettlementDressingChecks {
                 (x, y, z, id) -> sampleRepeat.put(x + "," + y + "," + z, id));
         if (!sampleChunk.equals(sampleRepeat))
             throw new AssertionError("decoração de chunk não é determinística");
+
+        Map<String, String> amenities = new HashMap<>();
+        SettlementAmenityStructures.render(terrain, -280_000, -210_000, 280_000, 210_000,
+                (x,y,z,id) -> amenities.put(x+","+y+","+z,id));
+        if (amenities.size() < 100) throw new AssertionError("menos de 100 pontos de apoio: "+amenities.size());
+        if (amenities.values().stream().distinct().count() < 8)
+            throw new AssertionError("variedade insuficiente de pontos de apoio");
+        Map<String,String> repeatAmenities = new HashMap<>();
+        SettlementAmenityStructures.render(terrain, -280_000, -210_000, 280_000, 210_000,
+                (x,y,z,id) -> repeatAmenities.put(x+","+y+","+z,id));
+        if (!amenities.equals(repeatAmenities)) throw new AssertionError("pontos de apoio não determinísticos");
         System.out.println("SettlementDressingChecks: " + whole.size()
                 + " detalhes únicos, " + plants + " elementos vegetais; determinismo e bordas OK.");
     }
