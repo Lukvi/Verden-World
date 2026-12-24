@@ -599,13 +599,13 @@ public final class VerdenPanelScreen extends Screen {
         heading(context, "Caderno de cozinha", "Receitas e descobertas culinárias.");
         context.drawTextWithShadow(textRenderer, Text.literal("Ensopado de viagem"),
                 left + 22, top + 112, 0xFFFFE4AD);
-        context.drawTextWithShadow(textRenderer, Text.literal("Base: tigela + ingrediente principal + cenoura + batata."),
+        context.drawTextWithShadow(textRenderer, Text.literal(textRenderer.trimToWidth("Base: tigela + ingrediente principal + cenoura + batata.", PANEL_W - 44)),
                 left + 22, top + 130, 0xFFF0E5CE);
-        context.drawTextWithShadow(textRenderer, Text.literal("Carnes e peixes: boi, frango, coelho, porco, carneiro, bacalhau, salmão e peixe tropical."),
+        context.drawTextWithShadow(textRenderer, Text.literal(textRenderer.trimToWidth("Carnes e peixes: boi, frango, coelho, porco, carneiro, bacalhau, salmão e peixe tropical.", PANEL_W - 44)),
                 left + 22, top + 148, 0xFFF0E5CE);
-        context.drawTextWithShadow(textRenderer, Text.literal("Opções vegetais: beterraba, cenoura e batata; ou batata assada, beterraba e cenoura."),
+        context.drawTextWithShadow(textRenderer, Text.literal(textRenderer.trimToWidth("Opções vegetais: beterraba, cenoura e batata; ou batata assada, beterraba e cenoura.", PANEL_W - 44)),
                 left + 22, top + 166, 0xFFF0E5CE);
-        context.drawTextWithShadow(textRenderer, Text.literal("Receitas de gameplay · preparo na bancada de trabalho."),
+        context.drawTextWithShadow(textRenderer, Text.literal(textRenderer.trimToWidth("Receitas de gameplay · preparo na bancada de trabalho.", PANEL_W - 44)),
                 left + 22, top + 184, 0xFFBFB39C);
         context.drawTextWithShadow(textRenderer,
                 Text.literal(textRenderer.trimToWidth("Lina: agache e interaja para pedir ensopado (4 Mønters).", PANEL_W - 44)),
