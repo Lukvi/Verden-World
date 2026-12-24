@@ -51,9 +51,15 @@ public final class NagdaarStructures {
                 boolean window=y==3&&((z==z0||z==z1)&&Math.abs(x-cx)<=1);
                 if(!door) put(out,x,base+y,z,window?"minecraft:iron_bars":wall,minX,minZ,maxX,maxZ);
             }
-            int dist=Math.min(Math.min(x-x0,x1-x),Math.min(z-z0,z1-z));
-            put(out,x,base+5,z,dist<=1?"minecraft:deepslate_tiles":"minecraft:deepslate_tiles",minX,minZ,maxX,maxZ);
         }
+        // Cobertura inclinada de ardósia: substitui o antigo teto plano que deixava
+        // a cidade baixa com silhuetas de caixas.
+        gabledRoof(cx,cz,w,d,base+5,minX,minZ,maxX,maxZ,out);
+        // Chaminé curta e irregular, com fumaça visual de uma lareira doméstica.
+        int chimneyX=x0+1, chimneyZ=z0+1;
+        for(int y=base+4;y<=base+7;y++)
+            put(out,chimneyX,y,chimneyZ,"minecraft:cobblestone_wall",minX,minZ,maxX,maxZ);
+        put(out,chimneyX,base+8,chimneyZ,"minecraft:campfire[lit=true]",minX,minZ,maxX,maxZ);
         // Mobiliário mínimo: casas pequenas, mas habitáveis, sem interiores vazios.
         int insideX=cx, insideZ=cz;
         put(out,insideX,base+1,insideZ,"minecraft:crafting_table",minX,minZ,maxX,maxZ);
@@ -67,7 +73,7 @@ public final class NagdaarStructures {
             for(int dz=-d/2+2;dz<=d/2-2;dz++) {
                 int patch=mix(h+dx*13,dz*17-h);
                 if(Math.floorMod(patch,19)==0) {
-                    int roofY=base+6;
+                    int roofY=base+6+(w/2-Math.abs(dx))/2;
                     String stain=Math.floorMod(patch>>>5,3)==0
                             ?"minecraft:moss_carpet":"minecraft:gray_carpet";
                     put(out,cx+dx,roofY,cz+dz,stain,minX,minZ,maxX,maxZ);
@@ -122,9 +128,8 @@ public final class NagdaarStructures {
                 boolean door=z==z1&&Math.abs(x-cx)<=2&&y<=4;
                 if(!door) put(out,x,base+y,z,y==6?"minecraft:chiseled_stone_bricks":"minecraft:stone_bricks",minX,minZ,maxX,maxZ);
             }
-            int dist=Math.min(Math.min(x-x0,x1-x),Math.min(z-z0,z1-z));
-            put(out,x,base+7,z,"minecraft:deepslate_tiles",minX,minZ,maxX,maxZ);
         }
+        gabledRoof(cx,cz,w,d,base+7,minX,minZ,maxX,maxZ,out);
         for(int dx:new int[]{-w/2+3,w/2-3}) for(int dz:new int[]{-d/2+3,d/2-3}) {
             put(out,cx+dx,base+1,cz+dz,"minecraft:lantern",minX,minZ,maxX,maxZ);
         }
@@ -135,6 +140,30 @@ public final class NagdaarStructures {
         put(out,cx+2,base+1,cz+2,"minecraft:crafting_table",minX,minZ,maxX,maxZ);
     
         SettlementInteriorStructures.furnishHome(t,cx,cz,w,d,h+2,minX,minZ,maxX,maxZ,out);
+    }
+
+    /** Telhado de duas águas com beirais e frontões fechados. */
+    private static void gabledRoof(int cx,int cz,int w,int d,int roofY,
+                                   int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
+        int x0=cx-w/2-1, x1=cx+w/2+1;
+        int z0=cz-d/2-1, z1=cz+d/2+1;
+        int half=(x1-x0)/2;
+        for(int dx=-half;dx<=half;dx++) {
+            int x=cx+dx;
+            int rise=(half-Math.abs(dx)+1)/2;
+            int y=roofY+rise;
+            String stair=dx<0?"minecraft:deepslate_tile_stairs[facing=west]"
+                    :dx>0?"minecraft:deepslate_tile_stairs[facing=east]":"minecraft:deepslate_tiles";
+            for(int z=z0;z<=z1;z++) put(out,x,y,z,stair,minX,minZ,maxX,maxZ);
+            // Frontões de pedra fecham as extremidades sob as águas do telhado.
+            int gableHeight=Math.max(0,half-Math.abs(dx))/2;
+            for(int dy=0;dy<gableHeight;dy++) {
+                put(out,x,roofY+dy,z0,"minecraft:deepslate_bricks",minX,minZ,maxX,maxZ);
+                put(out,x,roofY+dy,z1,"minecraft:deepslate_bricks",minX,minZ,maxX,maxZ);
+            }
+        }
+        // Cumeeira contínua: o telhado permanece fechado entre chunks.
+        for(int z=z0;z<=z1;z++) put(out,cx,roofY+half/2,z,"minecraft:deepslate_tiles",minX,minZ,maxX,maxZ);
     }
 
     private static void streets(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
