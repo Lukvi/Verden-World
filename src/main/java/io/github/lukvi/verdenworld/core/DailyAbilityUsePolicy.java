@@ -16,6 +16,7 @@ public final class DailyAbilityUsePolicy {
 
     public static boolean canUse(Usage current, long day, int dailyLimit) {
         if (day < 1 || dailyLimit < 1 || dailyLimit > 100) return false;
+        if (current != null && current.day() > day) return false;
         int used = current != null && current.day() == day ? current.count() : 0;
         return used < dailyLimit;
     }
