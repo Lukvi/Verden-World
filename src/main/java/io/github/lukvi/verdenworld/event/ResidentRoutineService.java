@@ -179,12 +179,15 @@ public final class ResidentRoutineService {
                         ? ("home".equals(eventDestination) ? DailyRoutine.Activity.HOME : DailyRoutine.Activity.SOCIAL)
                         : currentSegment == null ? null : currentSegment.activity();
                 if (activity != DailyRoutine.Activity.WORK) releaseWorkstationReservation(world, resident);
+                if (keepResidentOnParkBench(resident, activity)) continue;
                 if (destination == null) continue;
 
                 int[] offset = destinationOffset(resident.getProfileId(), destination);
                 int x = flerin.x + offset[0];
                 int z = flerin.z + offset[1];
 
+                ParkBenchTarget parkBench = activity == DailyRoutine.Activity.SOCIAL
+                        ? findParkBenchTarget(world, resident, flerin) : null;
                 BlockPos safeTarget;
                 if (activity == DailyRoutine.Activity.HOME || activity == DailyRoutine.Activity.REST) {
                     // HOME significa a casa atribuída ao próprio morador, nunca
@@ -203,7 +206,8 @@ public final class ResidentRoutineService {
                     // Para trabalho e convívio, procura um bloco realmente caminhável
                     // perto do destino. A busca não carrega chunks à força e evita
                     // água, paredes, tetos baixos ou bordas sem piso.
-                    safeTarget = findWalkablePosition(world, x, z, 4);
+                    safeTarget = parkBench != null ? parkBench.approach()
+                            : findWalkablePosition(world, x, z, 4);
                     if (safeTarget == null) continue;
                 }
 
@@ -222,6 +226,9 @@ public final class ResidentRoutineService {
                     resident.getNavigation().stop();
                     if (activity == DailyRoutine.Activity.WORK) {
                         ResidentWorkshopService.tryProduce(world, resident);
+                    }
+                    if (parkBench != null && !(resident.getVehicle() instanceof TavernSeatEntity)) {
+                        trySeatResidentAtBench(world, resident, parkBench.bench());
                     }
                     resident.performRoutineActivity(activity);
                 } else if (destinationChanged || resident.getNavigation().isIdle()) {
@@ -357,6 +364,21 @@ public final class ResidentRoutineService {
                 }
             }
         }
+    }
+
+    /**
+     * Conserva o residente no banco durante a janela social e libera o assento
+     * quando a agenda muda. A entidade temporária remove a si mesma ao ficar vazia.
+     */
+    private static boolean keepResidentOnParkBench(VerdenResidentEntity resident,
+                                                    DailyRoutine.Activity activity) {
+        if (!(resident.getVehicle() instanceof TavernSeatEntity)) return false;
+        if (activity == DailyRoutine.Activity.SOCIAL) {
+            resident.performRoutineActivity(activity);
+            return true;
+        }
+        resident.stopRiding();
+        return false;
     }
 
     /** Alvos de bancos gerados deterministicamente nos pequenos parques públicos. */
