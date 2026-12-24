@@ -201,5 +201,7 @@
   "message.verden_world.combat.shield_absorbed": "A barreira absorveu um golpe.",
   "message.verden_world.combat.shield_created": "Barreira criada: resiste a %s golpes.",
   "message.verden_world.combat.shield_created_timed": "Barreira criada: resiste a %s golpes por %s minutos.",
-  "item.verden_world.attribute_respec_seal": "Selo de Reorientação"
+  "item.verden_world.attribute_respec_seal": "Selo de Reorientação",
+  "message.verden_world.ability.daily_limit": "Você já usou esta habilidade o máximo de %s vez(es) hoje.",
+  "message.verden_world.combat.invulnerability_created": "Aura Protetora ativa por %s minutos."
 }
