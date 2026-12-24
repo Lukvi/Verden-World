@@ -182,4 +182,11 @@
   "message.verden_world.ability.block_broken": "O impacto quebrou %s.",
   "screen.verden_world.grimoire.open": "Abrir grimório",
   "hud.verden_world.ability_empty": "Vazio",
-  "message.verden_world.resident.relationship.reputation": "A confiança de %s aumentou: +%s reputação regional (%s/100).",\n  "introduction.verden.accessibility.captions_on": "Legendas ligadas",\n  "introduction.verden.accessibility.captions_off": "Legendas desligadas",\n  "introduction.verden.caption.city": "Som ambiente: movimento da cidade",\n  "introduction.verden.caption.transition": "Som: impacto e transição",\n  "introduction.verden.caption.hall": "Som ambiente: salão sereno",\n  "introduction.verden.caption.arrival": "Som: chegada e acolhimento"\n}\n
+  "message.verden_world.resident.relationship.reputation": "A confiança de %s aumentou: +%s reputação regional (%s/100).",
+  "introduction.verden.accessibility.captions_on": "Legendas ligadas",
+  "introduction.verden.accessibility.captions_off": "Legendas desligadas",
+  "introduction.verden.caption.city": "Som ambiente: movimento da cidade",
+  "introduction.verden.caption.transition": "Som: impacto e transição",
+  "introduction.verden.caption.hall": "Som ambiente: salão sereno",
+  "introduction.verden.caption.arrival": "Som: chegada e acolhimento"
+}
