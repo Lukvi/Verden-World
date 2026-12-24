@@ -1705,6 +1705,13 @@ kitchen = panel.split("private void renderKitchen", 1)[1].split("private void dr
 assert "Lina: agache e interaja para pedir ensopado (4 Mønters)." in kitchen
 assert "Insumos da taverna: tigela, carne assada, cenoura e batata." in kitchen
 assert "PANEL_W - 44" in kitchen, "instruções de cozinha devem respeitar a largura do painel"
+for recipe_line in ("Base: tigela + ingrediente principal + cenoura + batata.",
+                    "Carnes e peixes: boi, frango, coelho, porco, carneiro, bacalhau, salmão e peixe tropical.",
+                    "Opções vegetais: beterraba, cenoura e batata; ou batata assada, beterraba e cenoura.",
+                    "Receitas de gameplay · preparo na bancada de trabalho."):
+    assert f'textRenderer.trimToWidth("{recipe_line}", PANEL_W - 44)' in kitchen, (
+        f"linha culinária deve ser limitada à largura do painel: {recipe_line}"
+    )
 routine_offsets = source[source.index("private static int[] destinationOffset"):]
 assert 'case "bakery" -> new int[]{100, -98};' in routine_offsets
 assert 'case "fields" -> new int[]{260, 190};' in routine_offsets
