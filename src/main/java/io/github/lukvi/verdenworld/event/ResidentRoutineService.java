@@ -374,7 +374,8 @@ public final class ResidentRoutineService {
             if (!world.getChunkManager().isChunkLoaded(x >> 4, z >> 4)) continue;
             int benchY = world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z) - 1;
             BlockPos bench = new BlockPos(x, benchY, z);
-            if (!world.getBlockState(bench).isOf(VerdenWorldMod.VERDEN_BENCH)) continue;
+            if (!world.getBlockState(bench).isOf(VerdenWorldMod.VERDEN_BENCH)
+                    || isParkBenchOccupied(world, bench)) continue;
             for (int[] direction : directions) {
                 BlockPos approach = findWalkablePositionAtY(world,
                         x + direction[0], benchY, z + direction[1]);
@@ -395,11 +396,7 @@ public final class ResidentRoutineService {
                                                 BlockPos bench) {
         if (resident.getVehicle() != null
                 || !world.getBlockState(bench).isOf(VerdenWorldMod.VERDEN_BENCH)) return;
-        Box seatArea = new Box(bench.getX() + 0.2D, bench.getY() + 0.45D, bench.getZ() + 0.2D,
-                bench.getX() + 0.8D, bench.getY() + 0.9D, bench.getZ() + 0.8D);
-        boolean occupied = !world.getOtherEntities(null, seatArea,
-                entity -> entity instanceof TavernSeatEntity && entity.hasPassengers()).isEmpty();
-        if (occupied) return;
+        if (isParkBenchOccupied(world, bench)) return;
 
         TavernSeatEntity seat = VerdenWorldMod.TAVERN_SEAT.create(world);
         if (seat == null) return;
@@ -407,6 +404,14 @@ public final class ResidentRoutineService {
                 bench.getZ() + 0.5D, resident.getYaw(), 0.0F);
         if (!world.spawnEntity(seat)) return;
         if (!resident.startRiding(seat, true)) seat.discard();
+    }
+
+    /** A mesma verificação é usada na escolha do destino e no embarque para evitar filas em bancos ocupados. */
+    private static boolean isParkBenchOccupied(ServerWorld world, BlockPos bench) {
+        Box seatArea = new Box(bench.getX() + 0.2D, bench.getY() + 0.45D, bench.getZ() + 0.2D,
+                bench.getX() + 0.8D, bench.getY() + 0.9D, bench.getZ() + 0.8D);
+        return !world.getOtherEntities(null, seatArea,
+                entity -> entity instanceof TavernSeatEntity && entity.hasPassengers()).isEmpty();
     }
 
     private static boolean usesAmbientRoutine(VerdenResidentEntity resident) {
