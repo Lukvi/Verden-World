@@ -84,28 +84,21 @@ public final class ResidentConversationService {
         Location nearest = VerdenWorldMod.terrain().nearestLocation(player.getBlockX(), player.getBlockZ());
         // Mundos ainda sem localidades carregadas não devem interromper a conversa.
         if (nearest != null) {
-            if (ResidentProfile.TRAVELER.id().equals(profile.id())) {
-                var activeEvents = state.worldEvents().activeOn(
-                        day, nearest.region.toLowerCase(java.util.Locale.ROOT));
-                var travelEvent = io.github.lukvi.verdenworld.core.TravelerEventDialoguePolicy
-                        .activeTravelEvent(activeEvents, day);
-                if (travelEvent != null) {
-                    String travelHint = "Ouvi dizer que há movimentação nas estradas por causa de "
-                            + travelEvent.title() + ".";
-                    player.sendMessage(Text.literal(profile.displayName() + ": " + travelHint), false);
-                }
+            var travelEvent = ResidentProfile.TRAVELER.id().equals(profile.id())
+                    ? io.github.lukvi.verdenworld.core.TravelerEventDialoguePolicy.activeTravelEvent(
+                            state.worldEvents().activeOn(
+                                    day, nearest.region.toLowerCase(java.util.Locale.ROOT)), day)
+                    : null;
+            if (travelEvent != null) {
+                String travelHint = "Ouvi dizer que há movimentação nas estradas por causa de "
+                        + travelEvent.title() + ".";
+                player.sendMessage(Text.literal(profile.displayName() + ": " + travelHint), false);
             }
             var regionalNews = state.regionalNews(nearest.region, day, 1);
             if (!regionalNews.isEmpty()) {
                 PlayerProgressState.RegionalNews news = regionalNews.get(0);
-                boolean alreadyMentioned = ResidentProfile.TRAVELER.id().equals(profile.id())
-                        && io.github.lukvi.verdenworld.core.TravelerEventDialoguePolicy
-                                .activeTravelEvent(state.worldEvents().activeOn(
-                                        day, nearest.region.toLowerCase(java.util.Locale.ROOT)), day) != null
-                        && io.github.lukvi.verdenworld.core.TravelerEventDialoguePolicy
-                                .activeTravelEvent(state.worldEvents().activeOn(
-                                        day, nearest.region.toLowerCase(java.util.Locale.ROOT)), day)
-                                .id().equals(news.event().id());
+                boolean alreadyMentioned = travelEvent != null
+                        && travelEvent.id().equals(news.event().id());
                 if (!alreadyMentioned) {
                     String rumor = "moradores locais".equals(news.carrier())
                             ? "Também ouvi falar de " + news.event().title() + "."
