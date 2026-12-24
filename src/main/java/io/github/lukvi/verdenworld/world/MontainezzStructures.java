@@ -25,6 +25,7 @@ public final class MontainezzStructures {
         academy(t, city.x - 70, city.z + 42, minX, minZ, maxX, maxZ, out);
         infirmary(t, city.x + 82, city.z + 42, minX, minZ, maxX, maxZ, out);
         peaceHouse(t, city.x + 238, city.z - 178, minX, minZ, maxX, maxZ, out);
+        scriptorium(t, city.x - 210, city.z + 160, minX, minZ, maxX, maxZ, out);
 
         smallTemple(t, city.x - 175, city.z - 110, minX, minZ, maxX, maxZ, out);
         smallTemple(t, city.x + 15, city.z - 178, minX, minZ, maxX, maxZ, out);
@@ -137,6 +138,66 @@ public final class MontainezzStructures {
         }
         for (int x = cx - 10; x <= cx + 10; x++)
             put(out, x, base + 10, cz - 14, "minecraft:stone_brick_slab", minX, minZ, maxX, maxZ);
+    }
+
+
+    /** Arquivo e scriptorium da Academia: leitura, cópia de mapas e estudo em grupo. */
+    private static void scriptorium(VerdenTerrain t, int cx, int cz, int minX, int minZ,
+                                    int maxX, int maxZ, Trees.Sink out) {
+        Column ground = t.sample(cx, cz);
+        if (ground.sea || ground.hasWater()) return;
+        building(t, cx, cz, 38, 28, 9, "minecraft:spruce_planks", "minecraft:chiseled_stone_bricks",
+                minX, minZ, maxX, maxZ, out);
+        int base = ground.surface + 1;
+        // Volume interno livre para circulação e para o mobiliário do arquivo.
+        for (int x = Math.max(minX, cx - 17); x <= Math.min(maxX, cx + 17); x++)
+            for (int z = Math.max(minZ, cz - 12); z <= Math.min(maxZ, cz + 12); z++) {
+                Column inside = t.sample(x, z);
+                if (inside.sea || inside.hasWater()) continue;
+                for (int y = base + 1; y <= base + 8; y++)
+                    put(out, x, y, z, "minecraft:air", minX, minZ, maxX, maxZ);
+            }
+        // Estantes contínuas nas paredes laterais e ao fundo.
+        for (int x = cx - 15; x <= cx + 15; x += 3) {
+            put(out, x, base + 1, cz - 10, "handcrafted:oak_shelf", minX, minZ, maxX, maxZ);
+            put(out, x, base + 2, cz - 10, "minecraft:bookshelf", minX, minZ, maxX, maxZ);
+        }
+        for (int z = cz - 7; z <= cz + 7; z += 3) {
+            put(out, cx - 15, base + 1, z, "minecraft:bookshelf", minX, minZ, maxX, maxZ);
+            put(out, cx + 15, base + 1, z, "minecraft:bookshelf", minX, minZ, maxX, maxZ);
+        }
+        // Mesas de leitura em duas fileiras, com cadeiras e luminárias próprias.
+        for (int z of new int[]{cz - 3, cz + 5}) {
+            for (int x of new int[]{cx - 8, cx, cx + 8}) {
+                put(out, x, base + 1, z, "handcrafted:oak_desk", minX, minZ, maxX, maxZ);
+                put(out, x, base + 1, z + 1, "another_furniture:oak_chair", minX, minZ, maxX, maxZ);
+                put(out, x, base + 4, z, "minecraft:lantern[hanging=true]", minX, minZ, maxX, maxZ);
+            }
+        }
+        // Mesa cartográfica central e púlpitos para consulta de volumes.
+        put(out, cx, base + 1, cz + 1, "minecraft:cartography_table", minX, minZ, maxX, maxZ);
+        put(out, cx - 4, base + 1, cz + 1, "minecraft:lectern", minX, minZ, maxX, maxZ);
+        put(out, cx + 4, base + 1, cz + 1, "minecraft:lectern", minX, minZ, maxX, maxZ);
+        put(out, cx, base + 1, cz - 7, "verden_world:tavern_table", minX, minZ, maxX, maxZ);
+        put(out, cx - 2, base + 1, cz - 7, "minecraft:chest", minX, minZ, maxX, maxZ);
+        put(out, cx + 2, base + 1, cz - 7, "minecraft:barrel", minX, minZ, maxX, maxZ);
+        // Fachada com escadaria larga e dois pilares de pedra clara.
+        for (int dx of new int[]{-12, 12}) {
+            for (int y = 1; y <= 10; y++)
+                put(out, cx + dx, base + y, cz + 15, "minecraft:polished_andesite", minX, minZ, maxX, maxZ);
+            put(out, cx + dx, base + 11, cz + 15, "minecraft:sea_lantern", minX, minZ, maxX, maxZ);
+        }
+        for (int step = 1; step <= 4; step++)
+            for (int dx = -4; dx <= 4; dx++) {
+                int sx = cx + dx, sz = cz + 14 + step;
+                Column stair = t.sample(sx, sz);
+                if (!stair.sea && !stair.hasWater())
+                    put(out, sx, stair.surface, sz, "minecraft:stone_brick_stairs[facing=south]",
+                            minX, minZ, maxX, maxZ);
+            }
+        for (int dx : new int[]{-17, 17})
+            for (int dz : new int[]{-11, 11})
+                put(out, cx + dx, base + 10, cz + dz, "minecraft:lantern", minX, minZ, maxX, maxZ);
     }
 
     private static void smallTemple(VerdenTerrain t, int cx, int cz, int minX, int minZ,
