@@ -37,6 +37,21 @@ public final class WorkstationReservationPolicyChecks {
         check(active.size() == 1 && active.containsKey("tavern"),
                 "liberação total não pode afetar a reserva de outro morador");
 
+        Map<String, WorkstationReservationPolicy.Reservation> contested = new HashMap<>();
+        contested.put("bakery", WorkstationReservationPolicy.reserve(amalia, 100L, 240L));
+        contested.put("forge", WorkstationReservationPolicy.reserve(tomas, 100L, 240L));
+        check(!WorkstationReservationPolicy.tryReserve(contested, "forge", amalia, 120L, 240L),
+                "morador não pode tomar estação reservada por outro");
+        check(contested.containsKey("bakery") && contested.get("bakery").owner().equals(amalia),
+                "falha ao trocar para estação ocupada deve preservar a reserva anterior");
+        check(contested.get("forge").owner().equals(tomas),
+                "tentativa recusada não pode alterar a reserva do proprietário atual");
+        check(WorkstationReservationPolicy.tryReserve(contested, "oven", amalia, 120L, 240L),
+                "morador deve poder trocar para uma estação livre");
+        check(!contested.containsKey("bakery") && contested.containsKey("forge")
+                        && contested.get("oven").owner().equals(amalia),
+                "troca bem-sucedida libera apenas reservas antigas do solicitante");
+
         WorkstationReservationPolicy.Reservation nearLimit =
                 WorkstationReservationPolicy.reserve(amalia, Long.MAX_VALUE - 5L, 20L);
         check(nearLimit.expiresAt() == Long.MAX_VALUE,

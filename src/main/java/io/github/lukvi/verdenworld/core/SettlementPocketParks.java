@@ -51,11 +51,11 @@ public final class SettlementPocketParks {
         }
         // Bancos e iluminação ficam nas laterais do caminho; não alteram a topografia.
         placeIfDry(terrain, cx - 2, cz + 2, baseY, minX, minZ, maxX, maxZ, out,
-                "minecraft:oak_stairs[facing=east]");
+                "verden_world:verden_bench");
         placeIfDry(terrain, cx + 2, cz + 2, baseY, minX, minZ, maxX, maxZ, out,
-                "minecraft:oak_stairs[facing=west]");
-        placeIfDry(terrain, cx - 3, cz - 3, baseY, minX, minZ, maxX, maxZ, out, "minecraft:oak_fence");
-        placeIfDry(terrain, cx - 3, cz - 3, baseY + 1, minX, minZ, maxX, maxZ, out, "minecraft:lantern");
+                "verden_world:verden_bench");
+        placeIfDry(terrain, cx - 3, cz - 3, baseY, minX, minZ, maxX, maxZ, out,
+                "verden_world:street_lamp");
     }
 
     private static void placeIfDry(VerdenTerrain terrain, int x, int z, int baseY,
@@ -64,7 +64,7 @@ public final class SettlementPocketParks {
         if (x < minX || x > maxX || z < minZ || z > maxZ) return;
         Column c = terrain.sample(x, z);
         if (!dryGrass(c) || Math.abs(c.surface - baseY) > 2) return;
-        int y = block.equals("minecraft:lantern") ? c.surface + 2 : c.surface + 1;
+        int y = c.surface + 1;
         out.set(x, y, z, block);
     }
 

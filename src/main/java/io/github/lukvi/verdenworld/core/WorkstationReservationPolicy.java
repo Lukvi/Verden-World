@@ -37,6 +37,22 @@ public final class WorkstationReservationPolicy {
         return before - reservations.size();
     }
 
+    /**
+     * Troca a reserva de forma atômica: se a nova estação estiver ocupada por
+     * outro morador, a reserva anterior do solicitante permanece intacta.
+     */
+    public static <K> boolean tryReserve(Map<K, Reservation> reservations, K key,
+                                         UUID owner, long now, long duration) {
+        Objects.requireNonNull(reservations, "reservations");
+        Objects.requireNonNull(key, "key");
+        Objects.requireNonNull(owner, "owner");
+        Reservation current = reservations.get(key);
+        if (!isAvailable(current, owner, now)) return false;
+        releaseOtherReservations(reservations, owner, key);
+        reservations.put(key, reserve(owner, now, duration));
+        return true;
+    }
+
     public static Reservation reserve(UUID owner, long now, long duration) {
         Objects.requireNonNull(owner, "owner");
         if (duration <= 0) throw new IllegalArgumentException("Duração da reserva deve ser positiva");

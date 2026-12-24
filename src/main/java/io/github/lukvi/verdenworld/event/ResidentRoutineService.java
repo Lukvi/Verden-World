@@ -589,15 +589,10 @@ public final class ResidentRoutineService {
         // A reserva pertence ao posto, não ao lado de aproximação: moradores
         // diferentes não podem contornar a exclusividade chegando por faces opostas.
         BlockPos reservationKey = station.toImmutable();
-        // Um residente só pode manter uma estação reservada por vez.
-        // Isso evita deixar a bancada anterior bloqueada ao trocar de destino.
-        WorkstationReservationPolicy.releaseOtherReservations(
-                reservations, resident.getUuid(), reservationKey);
-        WorkstationReservationPolicy.Reservation current = reservations.get(reservationKey);
-        if (!WorkstationReservationPolicy.isAvailable(current, resident.getUuid(), now)) return false;
-        reservations.put(reservationKey, WorkstationReservationPolicy.reserve(
-                resident.getUuid(), now, WORKSTATION_RESERVATION_TTL));
-        return true;
+        // A troca é atômica: se o novo posto estiver ocupado, o residente
+        // conserva a reserva que já tinha em vez de ficar sem estação.
+        return WorkstationReservationPolicy.tryReserve(
+                reservations, reservationKey, resident.getUuid(), now, WORKSTATION_RESERVATION_TTL);
     }
 
     private static boolean isWorkstationApproachOccupied(ServerWorld world, VerdenResidentEntity resident,

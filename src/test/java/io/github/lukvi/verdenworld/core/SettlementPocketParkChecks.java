@@ -11,11 +11,11 @@ public final class SettlementPocketParkChecks {
         Map<String, String> whole = new HashMap<>();
         SettlementPocketParks.render(terrain, -120_000, -120_000, 120_000, 120_000,
                 (x, y, z, id) -> whole.put(x + "," + y + "," + z, id));
-        long benches = whole.values().stream().filter(v -> v.startsWith("minecraft:oak_stairs[")).count();
-        long lamps = whole.values().stream().filter(v -> v.equals("minecraft:lantern")).count();
+        long benches = whole.values().stream().filter(v -> v.equals("verden_world:verden_bench")).count();
+        long lamps = whole.values().stream().filter(v -> v.equals("verden_world:street_lamp")).count();
         long paths = whole.values().stream().filter(v -> v.equals("minecraft:gravel")).count();
-        if (benches < 2) throw new AssertionError("bancos insuficientes nos jardins: " + benches);
-        if (lamps < 1) throw new AssertionError("nenhuma lanterna nos jardins");
+        if (benches < 2) throw new AssertionError("bancos próprios de Verden insuficientes nos jardins: " + benches);
+        if (lamps < 1) throw new AssertionError("nenhum poste próprio de Verden nos jardins");
         if (paths < 20) throw new AssertionError("caminhos de jardins insuficientes: " + paths);
         Map<String, String> repeat = new HashMap<>();
         SettlementPocketParks.render(terrain, -120_000, -120_000, 120_000, 120_000,
