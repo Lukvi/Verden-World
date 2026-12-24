@@ -64,11 +64,11 @@ public final class MarketVendorService {
             if (location == null || location.pending) continue;
             int x = location.x + stall.xOffset();
             int z = location.z + stall.zOffset();
-            boolean playerNearby = world.getPlayers().stream().anyMatch(player -> {
-                double dx = player.getX() - (x + 0.5);
-                double dz = player.getZ() - (z + 0.5);
-                return dx * dx + dz * dz <= 144.0 * 144.0;
-            });
+            boolean playerNearby = world.getPlayers().stream().anyMatch(player ->
+                    MarketVendorPresencePolicy.countsAsNearbyCustomer(
+                            player.isSpectator(),
+                            player.getX() - (x + 0.5),
+                            player.getZ() - (z + 0.5)));
             if (!world.getChunkManager().isChunkLoaded(x >> 4, z >> 4)) continue;
 
             String stallTag = stall.tag();
