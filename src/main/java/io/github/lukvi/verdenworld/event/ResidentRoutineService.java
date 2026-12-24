@@ -9,7 +9,6 @@ import io.github.lukvi.verdenworld.core.WalkableTargetResolver;
 import io.github.lukvi.verdenworld.core.RoutineCachePolicy;
 import io.github.lukvi.verdenworld.core.RoutineDestinationResolver;
 import io.github.lukvi.verdenworld.core.ResidentHomePolicy;
-import io.github.lukvi.verdenworld.core.WorldEvent;
 import io.github.lukvi.verdenworld.core.ResidentEventRoutinePolicy;
 import io.github.lukvi.verdenworld.player.PlayerProgressState;
 import io.github.lukvi.verdenworld.entity.VerdenResidentEntity;
