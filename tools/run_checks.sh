@@ -1013,6 +1013,9 @@ model = json.loads(model_path.read_text(encoding="utf-8"))
 assert model.get("elements"), "modelo próprio precisa conter cuboides"
 assert model["textures"].get("metal") == "verden_world:block/street_lamp_metal"
 assert model["textures"].get("glass") == "verden_world:block/street_lamp_glass"
+assert all(face["texture"] == "#glass" for face in model["elements"][3]["faces"].values()), "cúpula deve usar a textura de vidro própria"
+assert all(face["texture"] == "#metal" for index, element in enumerate(model["elements"]) if index != 3
+           for face in element["faces"].values()), "estrutura deve usar a textura metálica própria"
 assert Path("src/main/resources/assets/verden_world/textures/block/street_lamp_metal.png").is_file()
 assert Path("src/main/resources/assets/verden_world/textures/block/street_lamp_glass.png").is_file()
 assert "minecraft:block/lantern" not in str(model), "poste próprio não pode herdar o modelo vanilla"
