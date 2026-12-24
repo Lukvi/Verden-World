@@ -57,8 +57,9 @@ from pathlib import Path
 import re
 policy = Path("src/main/java/io/github/lukvi/verdenworld/core/WorkshopProductionPolicy.java").read_text(encoding="utf-8")
 service = Path("src/main/java/io/github/lukvi/verdenworld/event/ResidentWorkshopService.java").read_text(encoding="utf-8")
-recipe_ids = set(re.findall(r'new Recipe\([^\n]*?"(minecraft:[a-z0-9_]+)"\s*,\s*\d+\s*,\s*"(minecraft:[a-z0-9_]+)"', policy))
+recipe_ids = set(re.findall(r'new Recipe\([^)]*?"(minecraft:[a-z0-9_]+)"\s*,\s*\d+\s*,\s*"(minecraft:[a-z0-9_]+)"', policy))
 mapped_ids = set(re.findall(r'case "(minecraft:[a-z0-9_]+)" -> Items\.', service))
+assert recipe_ids, "nenhuma receita de oficina foi reconhecida pelo verificador"
 missing = sorted({item for pair in recipe_ids for item in pair} - mapped_ids)
 assert not missing, f"itens de receitas sem mapeamento no serviço físico: {missing}"
 PY
