@@ -1,6 +1,5 @@
 {
   "entity.verden_world.leviathan": "Leviatã",
-
   "generator.verden_world.verden": "Verden",
   "block.verden_world.notice_board": "Quadro de avisos de Verden",
   "block.verden_world.fairy_lamp": "Lamparina de pó de fada",
@@ -42,9 +41,9 @@
   "screen.verden_world.atlas.discovery_unknown": "Ainda não visitada",
   "message.verden_world.market_closed": "A banca está fechada. O mercado retorna às 06:00.",
   "message.verden_world.market_full": "O mercado está cheio deste produto e não pode aceitar mais unidades hoje.",
-  "message.verden_world.market_overworld_only": "As bancas regionais só podem ser acessadas no Mundo Superior."
-,
+  "message.verden_world.market_overworld_only": "As bancas regionais só podem ser acessadas no Mundo Superior.",
   "block.verden_world.verden_planter": "Jardineira de Verden",
   "block.verden_world.tavern_table": "Mesa modular da taverna",
-  "block.verden_world.tavern_stool": "Banqueta da taverna"
+  "block.verden_world.tavern_stool": "Banqueta da taverna",
+  "message.verden_world.tavern_stool.occupied": "Este assento já está ocupado."
 }
