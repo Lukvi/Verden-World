@@ -50,12 +50,13 @@ public final class CompanionModService {
         report("Mods complementares de geração", WORLDGEN);
         report("Bibliotecas complementares", COMPANION_LIBRARIES);
 
-        if (isLoaded("rpg_villagers") || isLoaded("rpg_errands")) {
+        if (isLoaded("rpg_dialogue") || isLoaded("rpg_villagers") || isLoaded("rpg_errands")) {
             VerdenWorldMod.LOG.warn(
-                    "Ecossistema RPG Villagers/Errands detectado. Verden já possui residentes, "
-                    + "rotinas, população e economia próprios. Mantenha os NPCs externos em papéis "
-                    + "separados até validar uma ponte de entidades; não duplique residentes nem "
-                    + "presuma que diálogos e tarefas já estejam integrados."
+                    "Ecossistema RPG Dialogue/Villagers/Errands detectado. Os residentes de Verden "
+                    + "herdam a entidade VillagerEntity e já tratam hospedagem, ajuda e conversas "
+                    + "próprias no clique direito. Um binding genérico para minecraft:villager pode "
+                    + "capturar interações vanilla e de Verden; não registre esse binding. A ponte "
+                    + "com residentes exige binding específico e preservação da ordem das interações."
             );
         }
         if (isLoaded("naturalist") || isLoaded("moanimals")) {
