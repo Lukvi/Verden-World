@@ -184,13 +184,15 @@ public final class VerdenWorldClient implements ClientModInitializer {
 
             // Quatro espaços sincronizados com o estado persistente do servidor.
             // Os nomes são abreviados pelo renderizador para caber sem cobrir a hotbar.
-            String[] abilityKeys = {"Z", "X", "C", "V"};
-            for (int slot = 0; slot < 4; slot++) {
+            for (int slot = 0; slot < ABILITY_KEYS.length; slot++) {
                 int slotX = x + slot * 33;
                 drawContext.fill(slotX, y + 31, slotX + 31, y + 54, 0xE510171D);
                 drawContext.fill(slotX + 1, y + 32, slotX + 30, y + 53, 0xFF28302F);
                 drawContext.fill(slotX + 1, y + 32, slotX + 30, y + 33, 0xFF76558F);
-                drawContext.drawTextWithShadow(client.textRenderer, abilityKeys[slot],
+                // Exibe a tecla realmente configurada pelo jogador, inclusive remapeamentos.
+                String keyLabel = client.textRenderer.trimToWidth(
+                        ABILITY_KEYS[slot].getBoundKeyLocalizedText().getString(), 22);
+                drawContext.drawTextWithShadow(client.textRenderer, Text.literal(keyLabel),
                         slotX + 3, y + 36, 0xFFEAD0FF);
                 int cooldownSeconds = io.github.lukvi.verdenworld.core.AbilityCooldownHudPolicy.secondsAt(abilityCooldownsPacked, slot);
                 if (cooldownSeconds > 0) {
