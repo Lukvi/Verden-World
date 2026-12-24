@@ -174,7 +174,7 @@ public final class StructurePreview {
                  "minecraft:smooth_quartz","minecraft:quartz_bricks","minecraft:sandstone",
                  "minecraft:cut_sandstone","minecraft:polished_blackstone","minecraft:deepslate_bricks",
                  "minecraft:sand" -> true;
-            default -> block.startsWith("minecraft:farmland");
+            default -> false;
         };
     }
 
