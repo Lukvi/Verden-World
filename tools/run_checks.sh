@@ -1024,3 +1024,18 @@ for element in model["elements"]:
     shape = "VoxelShapes.cuboid(" + ", ".join(coordinate(value) for value in bounds) + ")"
     assert shape in lamp, f"colisão do poste não acompanha o cuboide {bounds}"
 PY
+
+# Comerciantes rejeitados por colisão/inserção precisam ser descartados.
+echo "[checks] bloco Python 36"
+python3 - <<\PY
+from pathlib import Path
+source = Path("src/main/java/io/github/lukvi/verdenworld/event/MarketVendorService.java").read_text(encoding="utf-8")
+marker = "if (world.isSpaceEmpty(vendor) && world.spawnEntity(vendor))"
+start = source.index(marker)
+end = source.index("\\n            }", start) + len("\\n            }")
+branch = source[start:end]
+assert "vendor.discard();" in branch, "comerciante não inserido precisa ser descartado"
+assert "else" in branch, "falha de inserção precisa de caminho explícito de limpeza"
+assert branch.index("world.spawnEntity(vendor)") < branch.index("vendor.discard();"), "descarte deve ocorrer somente após falha"
+assert "vendor.setAiDisabled(true);" in source, "não alterar a política atual de comerciante estático"
+PY
