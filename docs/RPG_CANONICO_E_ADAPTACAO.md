@@ -79,6 +79,12 @@ Os limites extraídos não são convertidos em recargas arbitrárias: "2 vezes a
 
 **CAC não é classe de armadura.** No Tomo, CAC participa da fórmula de HP junto de CVR, equipamento e nível. Não será usado como defesa, chance de esquiva ou redução de dano. O sistema numérico de defesa/armadura só será implementado quando as regras de combate e os valores de equipamento estiverem confirmados nas fontes do RPG.
 
+### Invulnerabilidade e usos diários
+
+**Paladino Divino — Aura Protetora** também está adaptada: cancela qualquer fonte de dano por cinco minutos e só pode ser ativada uma vez por dia. A contagem diária é persistida por personagem e usa o índice de dia do calendário de Verden; a proteção expira pelo relógio persistente do Overworld. O limite diário é extraído da descrição, não convertido em cooldown.
+
+O registro diário agora é genérico: qualquer habilidade futura cuja descrição traga "N vezes ao dia" terá a contagem validada no servidor e salva no progresso. Limites semanais são extraídos e mostrados no Compêndio, mas ainda não são aplicados ao runtime enquanto a duração da semana não estiver definida nas regras disponíveis; não vou presumir que seja um ciclo de sete dias.
+
 ### Primeiras defesas por quantidade de golpes
 
 Duas habilidades inatas já possuem adaptação jogável de barreira, usando exatamente os limites registrados no Tomo:
