@@ -119,3 +119,16 @@ O mod reporta no log quais complementos opcionais foram detectados no ambiente. 
 ## 11. Modelos 3D externos
 
 Fontes CC0 aprovadas para avaliação, licenças, formatos, limitações de conversão e regras de procedência: [Biblioteca externa de assets](BIBLIOTECA_ASSETS_EXTERNOS.md). Os pacotes não são dependências Fabric nem podem ser carregados diretamente como modelos de bloco vanilla.
+
+
+## 12. Estruturas adicionais — MVS 4.2.9 (avaliação isolada)
+
+- Mod recebido para inspeção: **Moog's Voyager Structures 4.2.9-1.21 Fabric**, mod ID `mvs`, Minecraft 1.21.1, Fabric. A descrição do JAR anuncia 80+ estruturas feitas com blocos e entidades vanilla.
+- Fonte: [repositório oficial](https://github.com/Moog-s-Mods/MoogsVoyagerStructures) e [página do projeto](https://www.curseforge.com/minecraft/mc-mods/moogs-voyager-structures).
+- O JAR contém 251 templates NBT, além de definições de worldgen, pools, tags de biomas e structure sets. Os templates examinados incluem casas, celeiros, barracas, fontes, poços, acampamentos, ruínas e construções de exploração. Os arquivos usam blocos vanilla e DataVersion 3953 (compatível com a geração de dados de 1.21.1).
+- **Restrição decisiva de licença:** o arquivo `COPYING.md` do repositório oficial esclarece que os arquivos `.nbt` são © FinnDog (Moog), All Rights Reserved. Não podem ser extraídos, redistribuídos, modificados ou incorporados a outro mod/modpack sem permissão escrita. A declaração LGPL-3.0 do manifesto/JAR não cobre os templates NBT. Portanto, nenhum NBT do MVS será copiado para Verden-World.
+- O mod pode ser instalado separadamente, sem modificar seu JAR, para o próprio MVS fornecer as estruturas. Foi adicionado apenas como sugestão opcional (`suggests.mvs`), nunca como dependência obrigatória.
+- **Risco de integração:** o MVS possui seus próprios structure sets e pode gerar construções em biomas do Overworld. No gerador customizado de Verden, isso pode adicionar estruturas sem curadoria, sobrepor o desenho das cidades ou poluir áreas naturais. A instalação deve ser avaliada em mundo descartável, nunca no save principal.
+- Próximo teste: verificar quais biomas do Verden recebem as tags do MVS e se o perfil permite restringir a geração a áreas rurais/exploratórias, mantendo capitais, cidades e localidades canônicas livres. Não habilitar globalmente antes dessa inspeção.
+
+**Resultado:** pacote inspecionado; templates NBT identificados; reutilização direta bloqueada pela licença; mod opcional documentado para teste isolado. Nenhuma estrutura MVS foi incorporada ao JAR do Verden-World.
