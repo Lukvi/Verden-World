@@ -44,6 +44,7 @@
     "sodium": "*",
     "immediatelyfast": "*",
     "entityculling": "*",
-    "roadweaver": "*"
+    "roadweaver": "*",
+    "mvs": "*"
   }
 }
