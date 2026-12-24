@@ -144,5 +144,7 @@
   "introduction.verden.accessibility.normal_flash": "Flash normal",
   "introduction.verden.hint.choices": "1–4: escolher  ·  F: texto  ·  R: flashes  ·  M: som  ·  S: pular",
   "introduction.verden.hint.advance": "Enter/Espaço: avançar  ·  F: texto  ·  R: flashes  ·  M: som  ·  S: pular",
-  "introduction.verden.timeout": "A resposta demorou. Você pode tentar novamente."
+  "introduction.verden.timeout": "A resposta demorou. Você pode tentar novamente.",
+  "hud.verden_world.aura": "AURA  %s / %s",
+  "hud.verden_world.beast_form": "Forma bestial"
 }
