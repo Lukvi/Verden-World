@@ -22,8 +22,8 @@ public final class TavernService {
     public static boolean tryServeTravelStew(ServerPlayerEntity player, VerdenResidentEntity resident) {
         if (!TavernServicePolicy.isTavernHost(resident.getProfileId())) return false;
 
-        int available = countMonters(player);
         if (!TavernServicePolicy.shouldHandleOrder(resident.getProfileId(), player.isSneaking())) return false;
+        int available = countMonters(player);
         if (!TavernServicePolicy.canAffordMeal(available, player.getAbilities().creativeMode)) {
             player.sendMessage(Text.literal("Lina: O ensopado de viagem custa "
                     + TavernServicePolicy.TRAVEL_STEW_PRICE + " Mønters. Volte quando tiver o valor certinho.")
