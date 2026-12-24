@@ -795,9 +795,11 @@ population = Path("src/main/java/io/github/lukvi/verdenworld/event/ResidentPopul
 start = population.index("private static void spawnNamedResidents")
 end = population.index("private static void spawnNagdaarPatrol", start)
 named = population[start:end]
-collision = named.index("if (!world.isSpaceEmpty(resident)) continue;")
+collision = named.index("if (!world.isSpaceEmpty(resident))")
 spawn = named.index("if (world.spawnEntity(resident))")
+rejected = named[collision:named.index("}", collision) + 1]
 assert collision < spawn, "anfitrião de Villaes deve validar a hitbox antes do spawn"
+assert "resident.discard();" in rejected and "continue;" in rejected, "anfitriã rejeitada por colisão deve ser descartada"
 assert "if (!isSafeResidentGround(world, floor)) continue;" in named, "a validação de piso seguro deve ser preservada"
 PY
 
