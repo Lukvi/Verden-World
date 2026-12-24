@@ -22,6 +22,9 @@ public final class RoadNetworkChecks {
         if (connectivity.settlements() < 10 || connectivity.primaryLinks() + connectivity.missingEndpoints() != 15
                 || connectivity.components() < 1 || connectivity.components() > connectivity.settlements()
                 || connectivity.isolated() > connectivity.settlements()
+                || connectivity.deadEnds() > connectivity.settlements()
+                || connectivity.accessByLocation().size() != connectivity.settlements()
+                || connectivity.accessByLocation().stream().anyMatch(a -> a.degree() < 0)
                 || connectivity.componentMembers().stream().mapToInt(java.util.List::size).sum() != connectivity.settlements())
             throw new AssertionError("o diagnóstico topológico precisa contabilizar todas as localidades e componentes.");
         if (connectivity.regionalLinks() != RegionalRoadStructures.connectionCount(terrainForStats))

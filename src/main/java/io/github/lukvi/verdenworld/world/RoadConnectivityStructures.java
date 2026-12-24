@@ -18,9 +18,11 @@ import java.util.Set;
 public final class RoadConnectivityStructures {
     private RoadConnectivityStructures() { }
 
+    public record Access(String locationId, int degree) { }
     public record Stats(int settlements, int primaryLinks, int regionalLinks,
-                        int missingEndpoints, int components, int isolated,
-                        List<List<String>> componentMembers, List<String> isolatedIds) { }
+                        int missingEndpoints, int components, int isolated, int deadEnds,
+                        List<List<String>> componentMembers, List<String> isolatedIds,
+                        List<Access> accessByLocation) { }
 
     public static Stats inspect(VerdenTerrain terrain) {
         Map<String, Location> nodes = new HashMap<>();
@@ -48,6 +50,16 @@ public final class RoadConnectivityStructures {
             regional++;
         }
 
+        List<Access> access = new ArrayList<>();
+        int deadEnds = 0;
+        List<String> accessIds = new ArrayList<>(nodes.keySet());
+        accessIds.sort(String::compareTo);
+        for (String id : accessIds) {
+            int degree = graph.get(id).size();
+            access.add(new Access(id, degree));
+            if (degree == 1) deadEnds++;
+        }
+
         Set<String> visited = new HashSet<>();
         List<List<String>> components = new ArrayList<>();
         List<String> isolated = new ArrayList<>();
@@ -72,7 +84,7 @@ public final class RoadConnectivityStructures {
         components.sort(Comparator.<List<String>>comparingInt(List::size).reversed()
                 .thenComparing(component -> component.get(0)));
         return new Stats(nodes.size(), primary, regional, missing, components.size(),
-                isolated.size(), List.copyOf(components), List.copyOf(isolated));
+                isolated.size(), deadEnds, List.copyOf(components), List.copyOf(isolated), List.copyOf(access));
     }
 
     private static void connect(Map<String, Set<String>> graph, String a, String b) {
