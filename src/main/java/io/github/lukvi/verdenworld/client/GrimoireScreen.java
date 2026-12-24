@@ -114,7 +114,7 @@ public final class GrimoireScreen extends Screen {
             drawButton(context, left + 16, top + 238, 142, 20, tr("screen.verden_world.grimoire.learn"));
 
             for (int slot = 0; slot < 4; slot++)
-                drawButton(context, left + 164 + slot * 51, top + 238, 47, 20, tr("screen.verden_world.grimoire.slot", slot + 1));
+                drawButton(context, left + 164 + slot * 51, top + 238, 47, 20, Text.translatable("screen.verden_world.grimoire.slot", slot + 1).getString());
             context.drawTextWithShadow(textRenderer,
                     Text.translatable("screen.verden_world.grimoire.controls.primary"),
                     left + 18, top + 260, 0xFFBFB39C);
