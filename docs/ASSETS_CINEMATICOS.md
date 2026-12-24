@@ -128,3 +128,18 @@ O autor não precisa instalar ferramentas gráficas. A produção dos modelos, t
 Os moradores usam a geometria cúbica própria de `VerdenResidentModel`, definida diretamente em Java com `ModelPartBuilder`; o renderer não instancia `PlayerEntityModel`. A textura é selecionada pelo `ResidentProfile`, usando PNGs próprios versionados em `textures/entity/residents/`. O mercador possui skin pixel art 64×64 dedicada e um gesto de atendimento discreto. Os testes de recursos verificam presença, integridade PNG, dimensão e ligação entre perfil, modelo e renderer.
 
 A geometria usa a API de partes do Minecraft apenas como base técnica. O modelo final, suas proporções, a seleção de textura e os movimentos são controlados pelo código do mod. O licantropo também possui geometria humanoide cúbica própria em `VerdenLycanthropeModel` e atlas pixel art RGBA 128×128 (`textures/entity/lycanthrope.png`); `WolfEntity` é usado somente para navegação e seleção de alvos. O formato bípede e a pelagem cinza são adaptações visuais de gameplay, enquanto porte, musculatura, olhos negros, garras, presas e regeneração seguem as referências dos livros.
+
+## Leviatã — modelo cúbico procedural
+
+- [x] Entidade aquática registrada com atributos próprios.
+- [x] Geometria cúbica segmentada construída diretamente com `ModelPartBuilder`.
+- [x] Sete segmentos corporais, cabeça, mandíbula, crista, nadadeiras e cauda.
+- [x] Animação ondulatória procedural aplicada ao corpo e à cauda.
+- [x] Atlas 128×128 gerado por código Java, sem dependência de ferramentas externas.
+- [x] Teste estático de dimensões, correspondência do atlas e empacotamento RGB.
+- [ ] Ajuste de UV por inspeção visual no cliente Minecraft.
+- [ ] Animação de ataque e investida.
+- [ ] Efeito de ondas como habilidade de encontro, sem spawn automático em localidade não confirmada.
+- [ ] Áudio original de rugido; não usar som de criatura vanilla como substituto final.
+
+A geometria e o comportamento são adaptações de gameplay baseadas na descrição literária da serpente marinha. A existência da criatura é canônica; distribuição geográfica, frequência de encontros, valores de combate e efeitos de habilidade são decisões de implementação ainda sujeitas a validação.
