@@ -21,7 +21,7 @@ public final class CompanionModService {
             "immediatelyfast", "entityculling"
     );
     private static final List<String> WORLDGEN = List.of(
-            "t_and_t", "mvs", "roadweaver"
+            "t_and_t", "mvs", "roadweaver", "countryroads"
     );
     private static final List<String> WORLDGEN_LIBRARIES = List.of(
             "cristellib", "cloth-config"
@@ -50,10 +50,11 @@ public final class CompanionModService {
                     + "planejadas de Verden; mantenha-o apenas em perfil/mundo de teste até validar."
             );
         }
-        if (isLoaded("roadweaver")) {
+        if (isLoaded("roadweaver") || isLoaded("countryroads")) {
             VerdenWorldMod.LOG.warn(
-                    "RoadWeaver detectado junto à malha viária própria de Verden. "
-                    + "Não habilite ambos os geradores de estradas no mesmo perfil."
+                    "Gerador externo de estradas detectado junto à malha viária própria de Verden. "
+                    + "A integração precisa de um perfil que desative a rede própria antes de ativar "
+                    + "as estradas externas; não combine as duas gerações no mundo principal."
             );
         }
     }
