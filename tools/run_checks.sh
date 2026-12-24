@@ -1725,6 +1725,9 @@ assert 'case "fields" -> new int[]{260, 190};' in routine_offsets
 assert 'case "workshop" -> new int[]{-300, -100};' in routine_offsets
 life = panel.split("private void renderLife", 1)[1].split("private void renderWorld", 1)[0]
 assert "Ofícios de Flerin:" in life and "PANEL_W - 44" in life
+assert "Ivo · tábuas, mesas, banquetas e caixotes." in life, (
+    "painel deve listar todos os produtos atuais do carpinteiro"
+)
 print("ResidentRoutineService: residentes nomeados e Lina continuam ativos sem cama.")
 print("VillaesWorkshopRoutineChecks: a chegada ao trabalho aciona a produção física.")
 PY
