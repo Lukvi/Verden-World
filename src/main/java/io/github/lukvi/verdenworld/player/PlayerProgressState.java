@@ -1,5 +1,6 @@
 package io.github.lukvi.verdenworld.player;
 
+import io.github.lukvi.verdenworld.core.AbilityLoadoutPolicy;
 import io.github.lukvi.verdenworld.core.PlayerProgress;
 import io.github.lukvi.verdenworld.core.ExplorationProgress;
 import io.github.lukvi.verdenworld.core.LocationDiscoveryProgress;
