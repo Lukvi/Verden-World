@@ -130,8 +130,7 @@ public final class RegionalRoadStructures {
             terrain.sample(x, z, col);
             if (col.sea) continue;
             boolean bridge = col.river || col.lake || col.hasWater();
-            int y = bridge ? Math.max(col.surface, col.water) + 1 : col.surface;
-            String block = bridge ? "minecraft:oak_planks" : "minecraft:coarse_dirt";
+            int bridgeY = bridge ? Math.max(col.surface, col.water) + 1 : 0;
             double length = Math.hypot(dx, dz);
             int px = length == 0 ? 0 : (int) Math.round(-dz / length);
             int pz = length == 0 ? 1 : (int) Math.round(dx / length);
@@ -140,7 +139,14 @@ public final class RegionalRoadStructures {
                 if (rx < minX || rx > maxX || rz < minZ || rz > maxZ) continue;
                 terrain.sample(rx, rz, col);
                 if (col.sea && !bridge) continue;
-                int roadY = bridge ? y : col.surface;
+                int roadY = bridge ? bridgeY : col.surface;
+                String block = bridge ? "minecraft:oak_planks"
+                        : (w == 0 ? "minecraft:gravel" : "minecraft:coarse_dirt");
+                // A estrada substitui a superfície e abre gabarito para passagem:
+                // árvores e folhagem não podem permanecer atravessando a faixa.
+                for (int clear = 1; clear <= 5; clear++)
+                    if (roadY + clear < VerdenTerrain.MAX_Y)
+                        out.set(rx, roadY + clear, rz, "minecraft:air");
                 out.set(rx, roadY, rz, block);
             }
         }
@@ -158,9 +164,20 @@ public final class RegionalRoadStructures {
         final Location a, b;
         final int ax, az, bx, bz;
         final double distance;
-        Edge(Location a, Location b, double distance) {
-            this.a = a; this.b = b; this.ax = a.x; this.az = a.z; this.bx = b.x; this.bz = b.z;
-            this.distance = distance;
+        Edge(Location a, Location b, double originalDistance) {
+            this.a = a; this.b = b;
+            double dx = b.x - a.x, dz = b.z - a.z;
+            double length = Math.max(1.0, originalDistance);
+            double ux = dx / length, uz = dz / length;
+            // A rota regional termina na borda habitada, não atravessa o centro
+            // da cidade. As ruas locais completam a ligação dentro do povoado.
+            double trimA = Math.min(Math.max(48.0, a.flatRadius + 16.0), originalDistance * 0.18);
+            double trimB = Math.min(Math.max(48.0, b.flatRadius + 16.0), originalDistance * 0.18);
+            this.ax = (int)Math.round(a.x + ux * trimA);
+            this.az = (int)Math.round(a.z + uz * trimA);
+            this.bx = (int)Math.round(b.x - ux * trimB);
+            this.bz = (int)Math.round(b.z - uz * trimB);
+            this.distance = Math.hypot(this.bx - this.ax, this.bz - this.az);
         }
     }
 }
