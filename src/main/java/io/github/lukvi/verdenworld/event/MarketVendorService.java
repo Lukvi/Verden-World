@@ -3,6 +3,7 @@ package io.github.lukvi.verdenworld.event;
 import io.github.lukvi.verdenworld.VerdenWorldMod;
 import io.github.lukvi.verdenworld.core.Location;
 import io.github.lukvi.verdenworld.core.MarketVendorCatalog;
+import io.github.lukvi.verdenworld.core.WalkableTargetResolver;
 import io.github.lukvi.verdenworld.entity.ResidentProfile;
 import io.github.lukvi.verdenworld.entity.VerdenResidentEntity;
 import io.github.lukvi.verdenworld.world.VerdenChunkGenerator;
@@ -96,13 +97,9 @@ public final class MarketVendorService {
             // A presença de jogador só é necessária para materializar a entidade.
             if (!marketOpen || !playerNearby
                     || !MarketVendorCatalog.shouldRefreshStalls(world.getTime())) continue;
-            int y = world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z);
-            BlockPos feet = new BlockPos(x, y, z);
-            BlockPos head = feet.up();
-            BlockPos floor = feet.down();
-            if (!world.getBlockState(feet).isAir() || !world.getBlockState(head).isAir()
-                    || !world.getFluidState(feet).isEmpty() || !world.getFluidState(head).isEmpty()
-                    || !ResidentPopulationService.isSafeResidentGround(world, floor)) continue;
+            BlockPos feet = findVendorSpawnPosition(world, x, z);
+            if (feet == null) continue;
+            int y = feet.getY();
 
             VerdenResidentEntity vendor = VerdenWorldMod.RESIDENT.create(world);
             if (vendor == null) continue;
@@ -123,5 +120,24 @@ public final class MarketVendorService {
                 vendor.discard();
             }
         }
+
+    /**
+     * A banca pode estar parcialmente ocupada por decoração ou por outro NPC.
+     * Procura um piso seguro próximo sem carregar chunks e sem abandonar a banca
+     * inteira por causa de um único bloco inválido.
+     */
+    private static BlockPos findVendorSpawnPosition(ServerWorld world, int targetX, int targetZ) {
+        var offset = WalkableTargetResolver.nearest(targetX, targetZ, 4, (candidateX, candidateZ) -> {
+            if (!world.getChunkManager().isChunkLoaded(candidateX >> 4, candidateZ >> 4)) return false;
+            int y = world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, candidateX, candidateZ);
+            BlockPos feet = new BlockPos(candidateX, y, candidateZ);
+            BlockPos head = feet.up();
+            return world.getBlockState(feet).isAir() && world.getBlockState(head).isAir()
+                    && world.getFluidState(feet).isEmpty() && world.getFluidState(head).isEmpty()
+                    && ResidentPopulationService.isSafeResidentGround(world, feet.down());
+        });
+        return offset == null ? null : new BlockPos(offset.x(),
+                world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, offset.x(), offset.z()), offset.z());
+    }
     }
 }
