@@ -71,6 +71,14 @@ A criação/edição da ficha e a consulta do códice são fluxos distintos: con
 
 A fórmula canônica de HP já é aplicada ao atributo de vida máxima do jogador no servidor quando a ficha é salva, ao entrar no mundo e após renascer. A adaptação atual usa nível 1 e bônus de equipamento zero, preserva a proporção de vida atual quando o máximo muda e limita valores ao intervalo aceito pelo atributo do Minecraft. Raças sem CVR definido, como Nørder, permanecem no valor-base padrão do Minecraft; nenhum coeficiente é inventado. Progressão de nível e bônus de equipamento ainda não estão conectados a essa fórmula.
 
+### Leitura estruturada de limites do Tomo
+
+O Compêndio agora extrai e exibe, sem reescrever a descrição original, os dados que o próprio texto explicita: expressão de dano, duração em minutos, usos por dia/semana e resistência em golpes. Também classifica as famílias de efeito para orientar a implementação (ofensa, cura, defesa, invocação, controle, mobilidade, furtividade, ressurreição e utilidade). Essa classificação é metadado de interface, não concede efeitos automaticamente.
+
+Os limites extraídos não são convertidos em recargas arbitrárias: "2 vezes ao dia" continua sendo um limite diário no texto, não um cooldown escolhido pelo mod. A aplicação runtime dos usos diários/semanais depende de conectar o registro ao calendário de Verden, sem trocar o dia canônico por um dia Minecraft. Invocações, condições e defesas ainda exigem implementações específicas que respeitem alvo, duração, resistência e exceções descritas.
+
+**CAC não é classe de armadura.** No Tomo, CAC participa da fórmula de HP junto de CVR, equipamento e nível. Não será usado como defesa, chance de esquiva ou redução de dano. O sistema numérico de defesa/armadura só será implementado quando as regras de combate e os valores de equipamento estiverem confirmados nas fontes do RPG.
+
 ### Rolagem de dano das habilidades
 
 As habilidades ofensivas já adaptadas que possuem expressão de dano explícita no Tomo passam a rolar essa expressão em vez de usar um número fixo de dano no Minecraft. A leitura reconhece dados como `1d10` e `1d16`, além de modificadores explícitos, e rejeita expressões fora dos limites seguros. A rolagem é feita pelo gerador aleatório do jogador. Isso não cria dados para habilidades cuja descrição não informa dano; elas continuam sem adaptação ofensiva até que a regra esteja definida.
