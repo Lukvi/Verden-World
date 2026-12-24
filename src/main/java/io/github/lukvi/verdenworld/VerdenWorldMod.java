@@ -16,6 +16,7 @@ import io.github.lukvi.verdenworld.event.ExplorationService;
 import io.github.lukvi.verdenworld.event.CommunityRequestService;
 import io.github.lukvi.verdenworld.event.CharacterSheetService;
 import io.github.lukvi.verdenworld.event.CharacterHealthService;
+import io.github.lukvi.verdenworld.event.CharacterAttributeService;
 import io.github.lukvi.verdenworld.event.IntroductionService;
 import io.github.lukvi.verdenworld.event.AbilityService;
 import io.github.lukvi.verdenworld.event.CombatDefenseService;
@@ -346,6 +347,7 @@ public class VerdenWorldMod implements ModInitializer {
         CharacterSheetService.register();
         CharacterProgressService.register();
         CharacterHealthService.register();
+        CharacterAttributeService.register();
         IntroductionService.register();
         AbilityService.register();
         CombatDefenseService.register();

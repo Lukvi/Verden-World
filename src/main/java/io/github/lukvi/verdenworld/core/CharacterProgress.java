@@ -11,14 +11,14 @@ import java.util.Objects;
 /** Progressão geral ilimitada, independente do XP vanilla e das maestrias de atividades. */
 public final class CharacterProgress {
     public enum Attribute {
-        STRENGTH("Força","FOR","Potência física e esforço"),
-        DEXTERITY("Destreza","DES","Precisão e coordenação"),
-        VITALITY("Vitalidade","VIT","Resistência e vigor físico"),
-        INTELLIGENCE("Inteligência","INT","Estudo e raciocínio"),
-        WISDOM("Sabedoria","SAB","Percepção e discernimento"),
-        SPIRIT("Espírito","ESP","Afinidade e controle mágico"),
-        AGILITY("Agilidade","AGI","Mobilidade e reflexos"),
-        CHARISMA("Carisma","CAR","Presença e relações");
+        STRENGTH("Força","FOR","Dano corpo a corpo +1% por ponto (máx. +50%)"),
+        DEXTERITY("Destreza","DES","Velocidade de ataque +0,5% por ponto (máx. +25%)"),
+        VITALITY("Vitalidade","VIT","Vida máxima +0,5 por ponto (máx. +40)"),
+        INTELLIGENCE("Inteligência","INT","Magia +0,5% dano e -0,5% custo de Aura por ponto"),
+        WISDOM("Sabedoria","SAB","Regenera Aura mais rápido: -1 tick por ponto (mín. 40)"),
+        SPIRIT("Espírito","ESP","Aura máxima +2 por ponto (máx. +100)"),
+        AGILITY("Agilidade","AGI","Velocidade de movimento +0,5% por ponto (máx. +25%)"),
+        CHARISMA("Carisma","CAR","Afinidade diária +1 a cada 10 pontos (máx. +3)");
         private final String displayName, abbreviation, description;
         Attribute(String displayName,String abbreviation,String description) {
             this.displayName=displayName; this.abbreviation=abbreviation; this.description=description;

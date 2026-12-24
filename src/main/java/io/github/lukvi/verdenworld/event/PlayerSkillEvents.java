@@ -2,6 +2,7 @@ package io.github.lukvi.verdenworld.event;
 
 import io.github.lukvi.verdenworld.core.PlayerProgress;
 import io.github.lukvi.verdenworld.core.CharacterProgress;
+import io.github.lukvi.verdenworld.core.CharacterAttributePolicy;
 import io.github.lukvi.verdenworld.core.DailyCooldownPolicy;
 import io.github.lukvi.verdenworld.core.SkillProgress;
 import io.github.lukvi.verdenworld.core.VerdenCalendar;
@@ -56,9 +57,12 @@ public final class PlayerSkillEvents {
                 long day = VerdenCalendar.atWorldTicks(worldTick).dayOfWorld();
                 PlayerProgressState.VillagerBond previous =
                         saved.villagerBond(player.getUuid(), villager.getUuid());
+                int affinityGain = 1 + CharacterAttributePolicy.charismaAffinityBonus(
+                        saved.characterProgress(player.getUuid()).attribute(CharacterProgress.Attribute.CHARISMA));
                 boolean firstMeeting = saved.interactWithVillager(player.getUuid(), villager.getUuid(),
                         (villager.getCustomName() != null ? villager.getCustomName().getString()
-                                : "Morador (" + villager.getBlockX() + ", " + villager.getBlockZ() + ")"), day);
+                                : "Morador (" + villager.getBlockX() + ", " + villager.getBlockZ() + ")"),
+                        day, affinityGain);
                 // O primeiro encontro vale mais; um novo dia de convivência concede uma pequena recompensa.
                 if (firstMeeting) {
                     award(serverWorld, serverPlayer, PlayerProgress.Skill.SOCIAL, 8);

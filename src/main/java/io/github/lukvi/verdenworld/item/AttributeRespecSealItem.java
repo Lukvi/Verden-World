@@ -1,5 +1,7 @@
 package io.github.lukvi.verdenworld.item;
 import io.github.lukvi.verdenworld.event.CharacterProgressService;
+import io.github.lukvi.verdenworld.event.CharacterAttributeService;
+import io.github.lukvi.verdenworld.event.CharacterHealthService;
 import io.github.lukvi.verdenworld.player.PlayerProgressState;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
@@ -25,7 +27,11 @@ public final class AttributeRespecSealItem extends Item {
   if(!user.getAbilities().creativeMode)stack.decrement(1);
   user.sendMessage(Text.literal("Seus atributos foram reorganizados. Seu nível e sua experiência permanecem intactos.")
    .formatted(Formatting.GREEN),false);
-  if(user instanceof net.minecraft.server.network.ServerPlayerEntity player)CharacterProgressService.sync(player);
+  if(user instanceof net.minecraft.server.network.ServerPlayerEntity player){
+   CharacterAttributeService.apply(player);
+   CharacterHealthService.apply(player);
+   CharacterProgressService.sync(player);
+  }
   return TypedActionResult.success(stack,false);
  }
 }

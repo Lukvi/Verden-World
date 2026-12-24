@@ -339,37 +339,61 @@ public final class PlayerProgressState extends PersistentState {
 
 
     public int aura(UUID playerId) { return aura.getOrDefault(playerId, MAX_AURA); }
+    public int aura(UUID playerId, int maximum) {
+        int safeMaximum = Math.max(1, maximum);
+        int current = aura.getOrDefault(playerId, safeMaximum);
+        if (current > safeMaximum) {
+            aura.put(playerId, safeMaximum);
+            markDirty();
+            return safeMaximum;
+        }
+        return Math.max(0, current);
+    }
     public int maxAura() { return MAX_AURA; }
+    public int maxAura(int spiritBonus) { return MAX_AURA + Math.max(0, Math.min(100, spiritBonus)); }
 
-    /** Recupera 1 ponto de Aura a cada 4 segundos de tempo do mundo. */
+    /** Recupera Aura usando a capacidade e o intervalo derivados dos atributos. */
     public int regenerateAura(UUID playerId, long worldTick) {
+        return regenerateAura(playerId, worldTick, MAX_AURA, AURA_REGEN_INTERVAL_TICKS);
+    }
+
+    public int regenerateAura(UUID playerId, long worldTick, int maximum, int intervalTicks) {
+        int safeMaximum = Math.max(1, maximum);
+        int safeInterval = Math.max(1, intervalTicks);
         long previous = lastAuraTick.getOrDefault(playerId, worldTick);
         if (!lastAuraTick.containsKey(playerId)) {
             lastAuraTick.put(playerId, worldTick);
-            aura.putIfAbsent(playerId, MAX_AURA);
+            aura.putIfAbsent(playerId, safeMaximum);
             markDirty();
-            return aura(playerId);
+            return aura(playerId, safeMaximum);
         }
-        if (aura(playerId) >= MAX_AURA) {
-            if (worldTick - previous >= AURA_REGEN_INTERVAL_TICKS) {
+        int current = aura(playerId, safeMaximum);
+        if (current >= safeMaximum) {
+            if (worldTick - previous >= safeInterval) {
                 lastAuraTick.put(playerId, worldTick);
                 markDirty();
             }
-            return MAX_AURA;
+            return safeMaximum;
         }
         long elapsed = Math.max(0L, worldTick - previous);
-        int restored = (int) Math.min(MAX_AURA, elapsed / AURA_REGEN_INTERVAL_TICKS);
+        int restored = (int) Math.min((long) (safeMaximum - current), elapsed / safeInterval);
         if (restored > 0) {
-            aura.put(playerId, Math.min(MAX_AURA, aura(playerId) + restored));
-            lastAuraTick.put(playerId, previous + (long) restored * AURA_REGEN_INTERVAL_TICKS);
+            aura.put(playerId, current + restored);
+            lastAuraTick.put(playerId, previous + (long) restored * safeInterval);
             markDirty();
         }
-        return aura(playerId);
+        return aura(playerId, safeMaximum);
     }
 
     public boolean spendAura(UUID playerId, int amount) {
-        if (amount < 0 || aura(playerId) < amount) return false;
-        aura.put(playerId, aura(playerId) - amount);
+        return spendAura(playerId, amount, MAX_AURA);
+    }
+
+    public boolean spendAura(UUID playerId, int amount, int maximum) {
+        if (amount < 0) return false;
+        int current = aura(playerId, maximum);
+        if (current < amount) return false;
+        aura.put(playerId, current - amount);
         markDirty();
         return true;
     }
@@ -535,19 +559,27 @@ public final class PlayerProgressState extends PersistentState {
 
     /** Registra uma conversa/interação por dia. A primeira apresentação também é guardada. */
     public boolean interactWithVillager(UUID playerId, UUID villagerId, String name, long worldDay) {
+        return interactWithVillager(playerId, villagerId, name, worldDay, 1);
+    }
+
+    /** O bônus de Carisma é aplicado uma vez por dia, sem permitir overflow de afinidade. */
+    public boolean interactWithVillager(UUID playerId, UUID villagerId, String name,
+                                        long worldDay, int affinityGain) {
         Set<UUID> contacts = knownVillagers.computeIfAbsent(playerId, ignored -> new HashSet<>());
         boolean firstMeeting = contacts.add(villagerId);
         Map<UUID, VillagerBond> bonds = villagerBonds.computeIfAbsent(playerId, ignored -> new HashMap<>());
         VillagerBond previous = bonds.get(villagerId);
         String safeName = name == null || name.isBlank() ? "Morador" : name;
+        int gain = Math.max(1, Math.min(4, affinityGain));
         if (previous == null) {
-            bonds.put(villagerId, new VillagerBond(villagerId, safeName, 1, worldDay));
+            bonds.put(villagerId, new VillagerBond(villagerId, safeName, gain, worldDay));
             markDirty();
             return firstMeeting;
         }
         if (worldDay > previous.lastInteractionDay()) {
-            bonds.put(villagerId, new VillagerBond(villagerId, safeName,
-                    previous.affinity() + 1, worldDay));
+            int nextAffinity = previous.affinity() > Integer.MAX_VALUE - gain
+                    ? Integer.MAX_VALUE : previous.affinity() + gain;
+            bonds.put(villagerId, new VillagerBond(villagerId, safeName, nextAffinity, worldDay));
             markDirty();
         } else if (!previous.name().equals(safeName)) {
             bonds.put(villagerId, new VillagerBond(villagerId, safeName,

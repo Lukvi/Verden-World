@@ -4,6 +4,8 @@ import io.github.lukvi.verdenworld.VerdenWorldMod;
 import io.github.lukvi.verdenworld.particle.VerdenParticles;
 import io.github.lukvi.verdenworld.core.RpgCanon;
 import io.github.lukvi.verdenworld.core.DiceRollPolicy;
+import io.github.lukvi.verdenworld.core.CharacterProgress;
+import io.github.lukvi.verdenworld.core.CharacterAttributePolicy;
 import io.github.lukvi.verdenworld.network.VerdenAbilityPayload;
 import io.github.lukvi.verdenworld.network.VerdenAuraPayload;
 import io.github.lukvi.verdenworld.player.PlayerProgressState;
@@ -54,11 +56,16 @@ public final class AbilityService {
             PlayerProgressState state = PlayerProgressState.get(overworld);
             long worldTime = overworld.getTime();
             for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
-                state.regenerateAura(player.getUuid(), worldTime);
+                CharacterProgress progress = state.characterProgress(player.getUuid());
+                int maximumAura = state.maxAura(CharacterAttributePolicy.spiritMaximumAuraBonus(
+                        progress.attribute(CharacterProgress.Attribute.SPIRIT)));
+                int regenerationInterval = CharacterAttributePolicy.auraRegenerationInterval(
+                        progress.attribute(CharacterProgress.Attribute.WISDOM));
+                state.regenerateAura(player.getUuid(), worldTime, maximumAura, regenerationInterval);
                 if (worldTime % 10L == 0L) {
                     var equipped = state.equippedAbilities(player.getUuid());
                     ServerPlayNetworking.send(player, new VerdenAuraPayload(
-                            state.aura(player.getUuid()), state.maxAura(),
+                            state.aura(player.getUuid(), maximumAura), maximumAura,
                             equippedAbilityName(equipped, 0), equippedAbilityName(equipped, 1),
                             equippedAbilityName(equipped, 2), equippedAbilityName(equipped, 3),
                             packCooldownSeconds(state, player, equipped, worldTime)));
@@ -150,8 +157,14 @@ public final class AbilityService {
             player.sendMessage(Text.translatable("message.verden_world.ability.cooldown"), true);
             return;
         }
-        if (state.aura(player.getUuid()) < ability.auraCost()) {
-            player.sendMessage(Text.translatable("message.verden_world.ability.insufficient_aura", state.aura(player.getUuid()), ability.auraCost()), true);
+        CharacterProgress progress = state.characterProgress(player.getUuid());
+        int maximumAura = state.maxAura(CharacterAttributePolicy.spiritMaximumAuraBonus(
+                progress.attribute(CharacterProgress.Attribute.SPIRIT)));
+        int currentAura = state.aura(player.getUuid(), maximumAura);
+        int auraCost = CharacterAttributePolicy.effectiveAuraCost(
+                ability.auraCost(), progress.attribute(CharacterProgress.Attribute.INTELLIGENCE));
+        if (currentAura < auraCost) {
+            player.sendMessage(Text.translatable("message.verden_world.ability.insufficient_aura", currentAura, auraCost), true);
             return;
         }
         var ruleProfile = io.github.lukvi.verdenworld.core.AbilityRuleProfile.parse(ability.description());
@@ -167,9 +180,9 @@ public final class AbilityService {
             return;
         }
         spawnCastingMotes(player, ability.effect());
-        state.spendAura(player.getUuid(), ability.auraCost());
+        state.spendAura(player.getUuid(), auraCost, maximumAura);
         state.setAbilityCooldown(player.getUuid(), ability.id(), now + ability.cooldownTicks());
-        player.sendMessage(Text.translatable("message.verden_world.ability.used", ability.name(), ability.auraCost()), true);
+        player.sendMessage(Text.translatable("message.verden_world.ability.used", ability.name(), auraCost), true);
     }
 
     private static boolean execute(ServerPlayerEntity player, AbilityInfo ability) {
@@ -305,7 +318,10 @@ public final class AbilityService {
             return 0.0F;
         }
         DiceRollPolicy.Expression dice = expression.get();
-        int result = DiceRollPolicy.roll(dice, sides -> player.getRandom().nextInt(sides) + 1);
+        int rolled = DiceRollPolicy.roll(dice, sides -> player.getRandom().nextInt(sides) + 1);
+        int result = Math.round(CharacterAttributePolicy.scaleMagicDamage(rolled,
+                PlayerProgressState.get(player.getServerWorld()).characterProgress(player.getUuid())
+                        .attribute(CharacterProgress.Attribute.INTELLIGENCE)));
         String notation = dice.dice() + "d" + dice.sides()
                 + (dice.modifier() > 0 ? "+" + dice.modifier()
                 : dice.modifier() < 0 ? Integer.toString(dice.modifier()) : "");

@@ -52,6 +52,25 @@ O projeto já possui progressão de atividades (PlayerProgress / SkillProgress),
 - **Ficha canônica:** raça, classe, subclasse e perícias são dados da referência RPG e devem continuar fiéis ao catálogo canônico. A liberdade de distribuir atributos não remove escolhas canônicas nem cria restrições de equipamento.
 - **Magias e habilidades de classe:** aprendizado e uso devem continuar respeitando o catálogo canônico; atributos poderão influenciar cálculos quando houver regra de gameplay validada.
 
+## Efeitos dos atributos — adaptação de gameplay
+
+Os efeitos abaixo são coeficientes próprios do mod para tornar a distribuição útil no Minecraft. Eles **não** são regras atribuídas ao Tomo nem alteram a ficha canônica. Todos usam saturação para impedir crescimento descontrolado:
+
+| Atributo | Efeito no jogo | Limite |
+|---|---|---|
+| Força | Dano corpo a corpo +1% por ponto | +50% |
+| Destreza | Velocidade de ataque +0,5% por ponto | +25% |
+| Vitalidade | Vida máxima +0,5 por ponto | +40 |
+| Inteligência | Dano mágico +0,5% e custo de Aura −0,5% por ponto | +25% em cada efeito |
+| Sabedoria | Reduz 1 tick do intervalo de regeneração de Aura por ponto | mínimo de 40 ticks (2 s) |
+| Espírito | Aura máxima +2 por ponto | +100 |
+| Agilidade | Velocidade de movimento +0,5% por ponto | +25% |
+| Carisma | Afinidade diária adicional +1 a cada 10 pontos, em interações já limitadas a uma por dia | +3 |
+
+Força, Destreza e Agilidade usam modificadores persistentes identificados pelo namespace do mod. Vitalidade soma vida máxima sem substituir a fórmula de HP do Tomo. Inteligência, Sabedoria e Espírito atuam no fluxo autoritativo de habilidades/Aura do servidor. Carisma só altera a afinidade diária com moradores, sem multiplicar XP Social.
+
+Os valores são parâmetros iniciais de balanceamento, cobertos por `CharacterAttributePolicyChecks`; devem ser reavaliados em testes de jogo. A redistribuição remove e reaplica os modificadores imediatamente.
+
 ## Persistência e segurança
 
 - Todos os dados pertencentes ao personagem devem ser persistidos por UUID no estado do mundo.
@@ -72,6 +91,6 @@ O projeto já possui progressão de atividades (PlayerProgress / SkillProgress),
 
 ## Estado
 
-A primeira implementação do núcleo já está na branch: XP geral separado, curva ilimitada com `BigInteger`, 1 ponto por nível, distribuição livre validada no servidor, tela de desenvolvimento no painel Pessoa, selo consumível com ícone pixel art próprio e integração do nível à fórmula canônica de HP. O selo ainda não possui receita ou fonte de obtenção em sobrevivência; isso será definido em uma etapa de conteúdo.
+A primeira implementação do núcleo já está na branch: XP geral separado, curva ilimitada com `BigInteger`, 1 ponto por nível, distribuição livre validada no servidor, tela de desenvolvimento no painel Pessoa, selo consumível com ícone pixel art próprio e integração do nível à fórmula canônica de HP. A primeira camada dos oito atributos também está conectada: modificadores de combate/mobilidade, vida, dano mágico, custo/regeneração/capacidade de Aura e afinidade diária. Os coeficientes são adaptações de gameplay e têm testes puros; ainda exigem validação de build e balanceamento em cliente. O selo ainda não possui receita ou fonte de obtenção em sobrevivência; isso será definido em uma etapa de conteúdo.
 
 Este documento registra as quatro decisões confirmadas. Ele não afirma que as funcionalidades descritas já estejam implementadas. Os parâmetros numéricos e a identidade do item de redistribuição continuam pendentes de projeto e validação.

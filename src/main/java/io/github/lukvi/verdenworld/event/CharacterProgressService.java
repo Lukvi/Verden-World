@@ -23,6 +23,10 @@ public final class CharacterProgressService {
   PlayerProgressState state=PlayerProgressState.get(player.getServerWorld());
   if(!state.allocateCharacterAttribute(player.getUuid(),attribute))
    player.sendMessage(Text.literal("Você não possui pontos de atributo disponíveis.").formatted(Formatting.RED),true);
+  else {
+   CharacterAttributeService.apply(player);
+   CharacterHealthService.apply(player);
+  }
   sync(player);
  }
  public static void sync(ServerPlayerEntity player){
