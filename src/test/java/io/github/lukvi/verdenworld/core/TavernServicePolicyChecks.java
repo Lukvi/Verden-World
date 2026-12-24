@@ -14,7 +14,7 @@ public final class TavernServicePolicyChecks {
                 "sem Mønters a interação continua sendo conversa");
         check(TavernServicePolicy.shouldHandleOrder("villaes_tavern_host", 0, true),
                 "modo criativo pode pedir refeição sem moeda");
-        check(!TavernServicePolicy.shouldHandleOrder("local", 10),
+        check(!TavernServicePolicy.shouldHandleOrder("local", 10, false),
                 "moedas não ativam pedido em residentes comuns");
         check(!TavernServicePolicy.canAffordMeal(3, false), "três Mønters não pagam a refeição");
         check(TavernServicePolicy.canAffordMeal(4, false), "preço exato paga a refeição");
