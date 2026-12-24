@@ -26,6 +26,8 @@ public final class ResidentAidService {
             Map.entry(Items.COOKED_PORKCHOP, 8.0F),
             Map.entry(Items.COOKED_MUTTON, 7.0F),
             Map.entry(Items.COOKED_CHICKEN, 6.0F),
+            Map.entry(Items.COOKED_RABBIT, 5.0F),
+            Map.entry(Items.PUMPKIN_PIE, 8.0F),
             Map.entry(Items.COOKED_COD, 6.0F),
             Map.entry(Items.COOKED_SALMON, 7.0F),
             Map.entry(Items.BAKED_POTATO, 4.0F),
@@ -53,7 +55,10 @@ public final class ResidentAidService {
                 progress.villagerBond(player.getUuid(), resident.getUuid());
         int affinity = previous == null ? 0 : previous.affinity();
         float healingBonus = io.github.lukvi.verdenworld.core.ResidentAidPolicy.healingBonus(affinity);
-        resident.heal(healing + healingBonus);
+        float effectiveHealing = io.github.lukvi.verdenworld.core.ResidentAidPolicy
+                .effectiveHealing(missingHealth, healing, affinity);
+        if (effectiveHealing <= 0.0F) return false;
+        resident.heal(effectiveHealing);
         if (!player.getAbilities().creativeMode) offered.decrement(1);
 
         // Usa o mesmo caminho da conversa para não duplicar nem perder XP social.
