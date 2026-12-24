@@ -44,7 +44,7 @@ final class NagdaarPatrolTexture {
         fill(image, 14, 13, 18, 14, leather);
 
         // Peitoral acolchoado sob placas de ferro e tecido verde-musgo.
-        fill(image, 16, 16, 32, 32, moss);
+        fill(image, 16, 16, 40, 32, moss);
         fill(image, 18, 17, 30, 30, iron);
         fill(image, 19, 18, 29, 28, mossLight);
         fill(image, 18, 17, 30, 18, brass);
@@ -56,7 +56,7 @@ final class NagdaarPatrolTexture {
         fill(image, 16, 30, 32, 32, leather);
 
         // Mangas e braçadeiras, com punhos de couro.
-        fill(image, 40, 16, 48, 32, moss);
+        fill(image, 40, 16, 56, 32, moss);
         fill(image, 40, 17, 48, 21, iron);
         fill(image, 41, 18, 47, 19, brass);
         fill(image, 41, 22, 47, 27, mossLight);
