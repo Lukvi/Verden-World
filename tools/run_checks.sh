@@ -1146,7 +1146,10 @@ service = Path("src/main/java/io/github/lukvi/verdenworld/event/MarketVendorServ
 test = Path("src/test/java/io/github/lukvi/verdenworld/core/MarketVendorPresencePolicyChecks.java").read_text(encoding="utf-8")
 assert "return marketOpen && playerNearby;" in policy
 assert service.count("MarketVendorPresencePolicy.shouldKeepPresent(marketOpen, playerNearby)") == 2
-assert "existing.discard();" in service
+assert "candidate.discard();" in service
+assert "MarketVendorPresencePolicy.shouldKeepVendorEntity(" in service
+assert "var existingVendors =" in service
+assert "shouldKeepVendorEntity(true, true, true)" in test
 assert "countsAsNearbyCustomer(" in service
 assert "player.isSpectator()" in service
 assert "MarketVendorPresencePolicy.shouldKeepPresent(false, true)" in test
