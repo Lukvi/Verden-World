@@ -40,14 +40,17 @@ public final class WildlifePopulationService {
     }
 
     private static void tick(ServerWorld world) {
-        if (world.getTime() % SPAWN_INTERVAL_TICKS != 0L) return;
+        // A fauna acompanha o mesmo relógio persistente usado pelo calendário global,
+        // evitando ciclos diferentes quando o jogador alterna entre dimensões.
+        long persistentTime = PlayerProgressState.persistentWorldTime(world);
+        if (persistentTime % SPAWN_INTERVAL_TICKS != 0L) return;
         if (!(world.getChunkManager().getChunkGenerator() instanceof VerdenChunkGenerator)) return;
         // Adaptação de ambientação: durante tempestades fortes, novos grupos
         // não surgem ao ar livre; chuva comum apenas reduz a frequência.
         if (world.isThundering() || (world.isRaining() && world.random.nextBoolean())) return;
 
         VerdenTerrain terrain = VerdenWorldMod.terrain();
-        long day = VerdenCalendar.atWorldTicks(world.getTime()).dayOfWorld();
+        long day = VerdenCalendar.atWorldTicks(persistentTime).dayOfWorld();
         var eventCalendar = PlayerProgressState.get(world).worldEvents();
         for (ServerPlayerEntity player : world.getPlayers()) {
             if (player.isSpectator() || countNearbyWildlife(world, player) >= MAX_WILDLIFE_NEAR_PLAYER) continue;
