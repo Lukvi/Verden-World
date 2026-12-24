@@ -106,7 +106,8 @@ public final class SettlementRoadStructures {
     /** Índice da malha para coordenadas negativas, sem truncamento em direção a zero. */
     public static int firstGridIndex(int coordinate, int center, int spacing) {
         if (spacing <= 0) throw new IllegalArgumentException("spacing must be positive");
-        return Math.floorDiv(coordinate - center, spacing);
+        long index = Math.floorDiv((long) coordinate - center, (long) spacing);
+        return (int) Math.max(Integer.MIN_VALUE, Math.min(Integer.MAX_VALUE, index));
     }
 
     private static int laneDistance(int offset, int spacing) {
