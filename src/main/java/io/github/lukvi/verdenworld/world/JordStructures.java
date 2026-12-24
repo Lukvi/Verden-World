@@ -144,6 +144,11 @@ public final class JordStructures {
                             : "minecraft:polished_blackstone_bricks", minX, minZ, maxX, maxZ);
                 }
             }
+        // Pátio interno limpo: árvores e plantas não podem atravessar o castelo.
+        for (int x = Math.max(minX, cx - hx + 1); x < Math.min(maxX, cx + hx); x++)
+            for (int z = Math.max(minZ, cz - hz + 1); z < Math.min(maxZ, cz + hz); z++)
+                for (int y = base + 1; y <= base + 17; y++)
+                    put(out, x, y, z, "minecraft:air", minX, minZ, maxX, maxZ);
         // Quatro torres góticas e uma torre de menagem mais alta.
         for (int sx : new int[]{-1, 1}) for (int sz : new int[]{-1, 1})
             castleTower(t, cx + sx * 56, cz + sz * 43, base, 31, minX, minZ, maxX, maxZ, out);
@@ -190,6 +195,11 @@ public final class JordStructures {
                             minX, minZ, maxX, maxZ);
                 }
             }
+        // Remove vegetação herdada do terreno dentro do paço antes de construir as alas.
+        for (int x = Math.max(minX, x0 + 1); x < Math.min(maxX, x1); x++)
+            for (int z = Math.max(minZ, z0 + 1); z < Math.min(maxZ, z1); z++)
+                for (int y = base + 1; y < base + height; y++)
+                    put(out, x, y, z, "minecraft:air", minX, minZ, maxX, maxZ);
         // Divisórias baixas criam alas funcionais sem fechar o grande salão central.
         for (int y = 1; y <= 5; y++) {
             for (int z = cz - 10; z <= cz + 10; z++) {
