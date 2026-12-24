@@ -1746,3 +1746,18 @@ for material in ("canvas", "umber", "brass", "cream", "leather"):
     assert "int " + material + " =" in texture, f"paleta ausente: {material}"
 print("MarketVendorTexture: textura própria, acessórios e visibilidade condicional OK.")
 PY
+
+
+# Residentes em convívio reconhecem visitantes próximos quando não há outro morador.
+echo "[checks] rotina social: foco alternativo no jogador"
+python3 - <<'PY'
+from pathlib import Path
+source = Path("src/main/java/io/github/lukvi/verdenworld/entity/VerdenResidentEntity.java").read_text(encoding="utf-8")
+social = source[source.index('if (activity == DailyRoutine.Activity.SOCIAL)'):source.index('if (activity == DailyRoutine.Activity.SHOPPING)')]
+assert "if (neighbor != null)" in social
+assert "getWorld().getPlayers().stream()" in social
+assert ".filter(player -> !player.isSpectator())" in social
+assert "squaredDistanceTo(nearbyPlayer) <= 49.0D" in social
+assert "getLookControl().lookAt(nearbyPlayer, 25.0F, 25.0F)" in social
+print("Resident social focus: moradores, jogadores e espectadores tratados corretamente.")
+PY
