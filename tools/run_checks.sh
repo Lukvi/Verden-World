@@ -1686,6 +1686,12 @@ kitchen = panel.split("private void renderKitchen", 1)[1].split("private void dr
 assert "Taverna de Villaes: defumador + baú/barril próximo." in kitchen
 assert "Insumos da taverna: tigela, carne assada, cenoura e batata." in kitchen
 assert "PANEL_W - 44" in kitchen, "instruções de cozinha devem respeitar a largura do painel"
+routine_offsets = source[source.index("private static int[] destinationOffset"):]
+assert 'case "bakery" -> new int[]{100, -98};' in routine_offsets
+assert 'case "fields" -> new int[]{260, 190};' in routine_offsets
+assert 'case "workshop" -> new int[]{-300, -100};' in routine_offsets
+life = panel.split("private void renderLife", 1)[1].split("private void renderWorld", 1)[0]
+assert "Ofícios de Flerin:" in life and "PANEL_W - 44" in life
 print("ResidentRoutineService: residentes nomeados e Lina continuam ativos sem cama.")
 print("VillaesWorkshopRoutineChecks: a chegada ao trabalho aciona a produção física.")
 PY
@@ -1804,7 +1810,8 @@ assert ".uv(32, 0)" in model and ".uv(48, 48)" in model, "gorro deve usar UVs de
 assert 'vendor_apron", ModelPartBuilder.create().uv(0, 32)' in model, "avental 3D deve usar UV reservado"
 assert "fill(image, 0, 32, 14, 52, canvas)" in texture, "avental deve ter pixels na região UV reservada"
 assert "fill(image, 32, 0, 60, 16, umber)" in texture and "fill(image, 48, 48, 64, 60, canvas)" in texture, "UVs do gorro precisam de pixels próprios"
-assert "vendorCap.visible = vendor;" in model and "vendorApron.visible = vendor;" in model
+assert "vendorCap.visible = vendor || tavernHost;" in model and "vendorApron.visible = vendor || tavernHost;" in model
+ assert 'boolean tavernHost = ResidentProfile.VILLAES_TAVERN_HOST.id().equals(entity.getProfileId());' in model
 for material in ("canvas", "umber", "brass", "cream", "leather"):
     assert "int " + material + " =" in texture, f"paleta ausente: {material}"
 print("MarketVendorTexture: textura própria, acessórios e visibilidade condicional OK.")
