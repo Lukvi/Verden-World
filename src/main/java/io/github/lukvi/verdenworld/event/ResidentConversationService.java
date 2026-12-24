@@ -62,8 +62,8 @@ public final class ResidentConversationService {
         PlayerProgressState.VillagerBond previousBond = recordInteraction(player, resident, state, day);
         PlayerProgressState.VillagerBond bond = state.villagerBond(player.getUuid(), resident.getUuid());
         int affinity = bond == null ? 0 : bond.affinity();
-        String line = affinity >= 3 ? profile.familiarGreeting() : profile.firstGreeting();
-        player.sendMessage(Text.literal(profile.displayName() + ": " + line), false);
+        String greetingKey = greetingKey(profile.id(), affinity >= 3);
+        player.sendMessage(Text.translatable(greetingKey, profile.displayName()), false);
         announceMilestone(player, resident, previousBond);
         var identity = resident.getIdentity();
         player.sendMessage(Text.translatable("message.verden_world.resident.identity",
@@ -106,6 +106,18 @@ public final class ResidentConversationService {
                 }
             }
         }
+    }
+
+
+    /** Chaves de diálogo dos perfis de gameplay; não atribuem falas a personagens canônicos. */
+    private static String greetingKey(String profileId, boolean familiar) {
+        String profileKey = switch (profileId) {
+            case "amalia", "tomas", "ivo", "villaes_tavern_host",
+                    "local_warm", "local_brief", "local_curious", "local_cautious",
+                    "local", "nagdaar_patrol", "market_vendor", "traveler" -> profileId;
+            default -> "local";
+        };
+        return "dialogue.verden_world.resident." + profileKey + (familiar ? ".familiar" : ".first");
     }
 
     /**
