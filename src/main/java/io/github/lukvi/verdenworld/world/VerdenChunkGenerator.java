@@ -183,6 +183,10 @@ public class VerdenChunkGenerator extends ChunkGenerator {
             placeStructureBlock(t, chunk, pos, x, y, z, id, false);
         });
         // Quadros funcionais são colocados depois da arquitetura para não serem sobrescritos por casas/canais.
+        KingdomStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(),
+                (x, y, z, id) -> placeStructureBlock(t, chunk, pos, x, y, z, id, false));
+        StreetLife.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(),
+                (x, y, z, id) -> placeStructureBlock(t, chunk, pos, x, y, z, id, false));
         NoticeBoardStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
             placeStructureBlock(t, chunk, pos, x, y, z, id, false);
         });
