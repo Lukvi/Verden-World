@@ -18,6 +18,11 @@ public final class AbilityLoadoutPolicyChecks {
         require(repeated.valid() && repeated.slots().equals(moved.slots()),
                 "reequipar no mesmo espaço não deve alterar a configuração");
 
+        var legacyDuplicates = AbilityLoadoutPolicy.equip(List.of("fire", "fire", "heal", "heal"),
+                "wind", 3, 4);
+        require(legacyDuplicates.slots().equals(List.of("fire", "", "heal", "wind")),
+                "barras antigas devem remover duplicatas sem perder a primeira ocorrência");
+
         var padded = AbilityLoadoutPolicy.equip(List.of("fire"), "heal", 2, 4);
         require(padded.slots().equals(List.of("fire", "", "heal", "")),
                 "listas curtas devem ser completadas até o número de espaços");
