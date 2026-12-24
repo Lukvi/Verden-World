@@ -1590,6 +1590,10 @@ assert "TRAVEL_STEW_PRICE = 4" in policy
 assert "countMonters(player)" in service and "removeMonters(player, TavernServicePolicy.TRAVEL_STEW_PRICE)" in service
 assert "shouldHandleOrder(resident.getProfileId(), available," in service
 assert "offerOrDrop(new ItemStack(VerdenWorldMod.TRAVEL_STEW))" in service
+assert "resident.swingHand(Hand.MAIN_HAND)" in service
+assert "SoundEvents.ENTITY_VILLAGER_YES" in service
+assert "SoundCategory.NEUTRAL, 0.45F, 1.1F" in service
+assert service.index("offerOrDrop(new ItemStack(VerdenWorldMod.TRAVEL_STEW))") < service.index("resident.swingHand(Hand.MAIN_HAND)")
 assert "canAffordMeal(available, player.getAbilities().creativeMode)" in service
 assert "if (!player.getAbilities().creativeMode" in service, "modo criativo não deve pagar moedas"
 assert "if (remaining != 0) return false;" in service, "pagamento parcial não pode concluir a compra"
