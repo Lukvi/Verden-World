@@ -59,8 +59,7 @@ public final class ResidentWorkshopService {
             return false;
         }
         LAST_FAILED_SEARCH_TICKS.remove(searchKey);
-        WorkshopProductionPolicy.Recipe recipe = WorkshopProductionPolicy.recipe(
-                resident.getProfileId(), station.id());
+        WorkshopProductionPolicy.Recipe recipe = station.recipe();
         if (recipe == null || !resident.canProduceWorkshopAt(now, recipe.cooldownTicks())) return false;
 
         Inventory storage = station.storage();
@@ -92,7 +91,8 @@ public final class ResidentWorkshopService {
         return true;
     }
 
-    private record Station(BlockPos position, String id, Inventory storage) { }
+    private record Station(BlockPos position, String id, Inventory storage,
+                           WorkshopProductionPolicy.Recipe recipe) { }
 
     private static Station findStation(ServerWorld world, VerdenResidentEntity resident) {
         Station best = null;
@@ -105,24 +105,25 @@ public final class ResidentWorkshopService {
                 if (!world.getChunkManager().isChunkLoaded(cursor.getX() >> 4, cursor.getZ() >> 4)) continue;
                 String id = stationId(world, cursor);
                 if (id == null) continue;
-                WorkshopProductionPolicy.Recipe recipe = WorkshopProductionPolicy.recipe(
-                        resident.getProfileId(), id);
-                if (recipe == null) continue;
-                Item input = item(recipe.inputItemId());
-                Item output = item(recipe.outputItemId());
-                if (input == null || output == null) continue;
+                // Um mesmo posto pode executar várias etapas do ofício. A primeira
+                // receita cujos insumos e espaço de saída existem no depósito é a
+                // etapa pronta; receitas sem materiais não bloqueiam as seguintes.
+                for (WorkshopProductionPolicy.Recipe recipe
+                        : WorkshopProductionPolicy.recipes(resident.getProfileId(), id)) {
+                    Item input = item(recipe.inputItemId());
+                    Item output = item(recipe.outputItemId());
+                    if (input == null || output == null) continue;
 
-                // Só considera a estação utilizável quando existe um armazenamento
-                // próximo com todos os insumos e espaço para a saída. Assim, uma
-                // oficina vazia não bloqueia outra oficina funcional ao lado.
-                Inventory storage = findStorage(world, cursor, input, recipe.inputCount(),
-                        output, recipe.outputCount());
-                if (storage == null) continue;
-                double distance = resident.squaredDistanceTo(cursor.getX() + 0.5,
-                        cursor.getY() + 0.5, cursor.getZ() + 0.5);
-                if (distance < bestDistance) {
-                    bestDistance = distance;
-                    best = new Station(cursor.toImmutable(), id, storage);
+                    Inventory storage = findStorage(world, cursor, input, recipe.inputCount(),
+                            output, recipe.outputCount());
+                    if (storage == null) continue;
+                    double distance = resident.squaredDistanceTo(cursor.getX() + 0.5,
+                            cursor.getY() + 0.5, cursor.getZ() + 0.5);
+                    if (distance < bestDistance) {
+                        bestDistance = distance;
+                        best = new Station(cursor.toImmutable(), id, storage, recipe);
+                    }
+                    break;
                 }
             }
         return best;
