@@ -92,9 +92,17 @@ public final class VerdenIntroductionScreen extends Screen {
 
     private void renderDialogue(DrawContext g, int mouseX, int mouseY) {
         int panelTop = height - PANEL_HEIGHT - 10;
-        g.fill(22, panelTop + 3, width - 22, height - 10, 0xB9161922);
-        g.fill(22, panelTop, width - 22, panelTop + 2, 0xFFD7C18F);
-        g.fill(22, panelTop + 2, 24, height - 10, 0x887E6948);
+        g.fill(18, panelTop + 5, width - 18, height - 7, 0x99000000);
+        g.fill(20, panelTop + 2, width - 20, height - 9, 0xD90B1118);
+        g.fill(22, panelTop, width - 22, height - 10, 0xD91A2029);
+        g.fill(22, panelTop, width - 22, panelTop + 2, 0xFFE7D2A4);
+        g.fill(22, panelTop + 2, width - 22, panelTop + 3, 0x886F7F70);
+        g.fill(22, panelTop + 3, 24, height - 10, 0xFF9B8057);
+        g.fill(width - 24, panelTop + 3, width - 22, height - 10, 0x665C725F);
+        g.fill(34, panelTop + 29, width - 34, panelTop + 30, 0x665E705F);
+        // Pequeno selo geométrico da cena, sem depender de texturas externas.
+        g.fill(30, panelTop + 12, 36, panelTop + 18, 0xFFB8955D);
+        g.fill(32, panelTop + 14, 34, panelTop + 16, 0xFFFFE7B7);
         String heading = switch (stage) {
             case 0 -> "UM DIA COMUM";
             case 1 -> "O ÚLTIMO INSTANTE";
@@ -103,7 +111,16 @@ public final class VerdenIntroductionScreen extends Screen {
             case 6 -> "UMA NOVA JORNADA";
             default -> "VERDEN";
         };
-        g.drawTextWithShadow(textRenderer, Text.literal(heading), 36, panelTop + 14, 0xFFFFDFA2);
+        g.drawTextWithShadow(textRenderer, Text.literal(heading), 42, panelTop + 14, 0xFFFFDFA2);
+        if (stage >= 2 && stage < 99) {
+            g.drawTextWithShadow(textRenderer, Text.literal("LYS"), width - 58, panelTop + 14, 0xFFD7DCCF);
+        }
+        int progressWidth = Math.max(24, Math.min(width - 100, 180));
+        g.fill(width / 2 - progressWidth / 2, panelTop + 19,
+                width / 2 + progressWidth / 2, panelTop + 20, 0x665D6A5E);
+        g.fill(width / 2 - progressWidth / 2, panelTop + 19,
+                width / 2 - progressWidth / 2 + (int)(progressWidth * Math.min(1.0, (stage + 1) / 7.0)),
+                panelTop + 20, 0xFFD0AE70);
         String full = narrative();
         int visible = Math.min(full.length(), Math.max(1, age / (fastText ? 1 : 2) + 1));
         String shown = full.substring(0, visible);
@@ -174,9 +191,13 @@ public final class VerdenIntroductionScreen extends Screen {
 
     private void drawButton(DrawContext g, int x, int y, int w, int h, String label, int mouseX, int mouseY) {
         boolean hover = mouseX >= x && mouseX <= x + w && mouseY >= y && mouseY <= y + h;
-        g.fill(x, y, x + w, y + h, hover ? 0xFF806544 : 0xFF514637);
-        g.fill(x, y, x + w, y + 1, 0xFFE3C78B);
-        g.fill(x, y + h - 1, x + w, y + h, 0xFF30271C);
+        int face = hover ? 0xFF806C4D : 0xFF465348;
+        g.fill(x + 2, y + 2, x + w + 2, y + h + 2, 0x88000000);
+        g.fill(x, y, x + w, y + h, 0xFF101713);
+        g.fill(x + 1, y + 1, x + w - 1, y + h - 1, face);
+        g.fill(x + 1, y + 1, x + w - 1, y + 2, 0xFFE3C78B);
+        g.fill(x + 1, y + h - 2, x + w - 1, y + h - 1, 0xFF292D27);
+        g.fill(x + 1, y + 2, x + 2, y + h - 2, hover ? 0xFFFFE2A8 : 0xFF8D9B7F);
         g.drawCenteredTextWithShadow(textRenderer, Text.literal(label), x + w / 2, y + (h - 8) / 2, 0xFFFFF1D4);
     }
 
