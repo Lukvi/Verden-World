@@ -15,6 +15,10 @@ public final class AuraHudPolicyChecks {
         expect(0, AuraHudPolicy.filledSegments(0, 100, 12), "medidor vazio");
         expect(0, AuraHudPolicy.filledSegments(100, 100, 0), "sem segmentos");
         expect(0, AuraHudPolicy.filledSegments(100, 100, -4), "contagem inválida");
+        expect(1, AuraHudPolicy.filledSegments(9, 100, 12), "progresso fracionário");
+        expect(Integer.MAX_VALUE - 1,
+                AuraHudPolicy.filledSegments(Integer.MAX_VALUE - 1, Integer.MAX_VALUE, Integer.MAX_VALUE),
+                "multiplicação de segmentos sem overflow");
         System.out.println("AuraHudPolicyChecks: normalização, limites e segmentos OK.");
     }
 
