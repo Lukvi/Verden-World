@@ -99,6 +99,16 @@ public final class TerrainDiagnostics {
         out.append("- Amostras avaliadas nos traçados principais: ").append(primaryStats.sampledPoints()).append(".\n");
         out.append("- Amostras sobre água nos traçados principais: ").append(primaryStats.waterSamples()).append(".\n");
         out.append("- Maior sequência contínua de amostras aquáticas: ").append(primaryStats.maxWaterRun()).append(".\n");
+        out.append("\n## Travessias por rota principal\n\n");
+        out.append("| Rota | Mar | Lago | Rio | Amostras aquáticas | Maior sequência aquática |\n");
+        out.append("|---|---:|---:|---:|---:|---:|\n");
+        for (var route : primaryStats.routes()) {
+            out.append("| ").append(route.name()).append(" | ").append(route.sea() ? "sim" : "não")
+                    .append(" | ").append(route.lake() ? "sim" : "não")
+                    .append(" | ").append(route.river() ? "sim" : "não")
+                    .append(" | ").append(route.waterSamples())
+                    .append(" | ").append(route.maxWaterRun()).append(" |\n");
+        }
         out.append("> Contagem de projeto, não garantia de continuidade navegável: rotas principais dependem de endpoints válidos e ligações regionais são filtradas por terra firme.\n\n");
         out.append("## Pontos que merecem revisão\n\n");
         boolean any = false;

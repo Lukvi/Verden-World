@@ -12,7 +12,10 @@ public final class RoadNetworkChecks {
         VerdenTerrain terrainForStats = VerdenTerrain.loadFromDir(Path.of("src/main/resources/verden_world/maps"));
         RoadNetworkStructures.RouteStats routeStats = RoadNetworkStructures.routeStats(terrainForStats);
         if (routeStats.defined() != 15 || routeStats.sampledPoints() <= 0 || routeStats.maxWaterRun() < 0
-                || routeStats.waterSamples() > routeStats.sampledPoints() || routeStats.crossingRiver() > routeStats.defined())
+                || routeStats.waterSamples() > routeStats.sampledPoints() || routeStats.crossingRiver() > routeStats.defined()
+                || routeStats.routes().size() != routeStats.defined()
+                || routeStats.routes().stream().mapToLong(RoadNetworkStructures.RouteWaterStats::sampledPoints).sum() != routeStats.sampledPoints()
+                || routeStats.routes().stream().mapToLong(RoadNetworkStructures.RouteWaterStats::waterSamples).sum() != routeStats.waterSamples())
             throw new AssertionError("As métricas de travessia precisam ser completas e coerentes.");
 
         if (RoadNetworkStructures.routeCount() != 15)
