@@ -50,16 +50,11 @@ public final class NagdaarStructures {
     }
 
     /** Quarteirão popular de 5x5 lotes, com becos de três blocos entre fachadas. */
+    /** Quarteirão popular de 5x5 lotes, com becos de três blocos entre fachadas. */
     private static void poorQuarter(VerdenTerrain t,int cx,int cz,int seed,int minX,int minZ,
                                     int maxX,int maxZ,Trees.Sink out) {
-        for(int gx=-2;gx<=2;gx++) for(int gz=-2;gz<=2;gz++) {
-            int h=mix(gx+seed,gz-seed);
-            if(Math.floorMod(h,8)==0) continue;
-            int x=cx+gx*17+Math.floorMod(h>>>4,5)-2;
-            int z=cz+gz*17+Math.floorMod(h>>>9,5)-2;
-            int w=7+Math.floorMod(h>>>13,3),d=7+Math.floorMod(h>>>18,3);
-            poorHouse(t,x,z,w,d,h,minX,minZ,maxX,maxZ,out);
-        }
+        // Primeiro abre os becos. As fachadas são colocadas depois e nunca
+        // recebem piso de rua por cima, mesmo quando um lote é irregular.
         for(int gx=-2;gx<2;gx++) {
             int baseX=cx+gx*17+8;
             for(int z=cz-44;z<=cz+44;z++) {
@@ -73,6 +68,16 @@ public final class NagdaarStructures {
                 int z=baseZ+Math.floorMod(mix(Math.floorDiv(x,13),gz+seed),3)-1;
                 for(int lane=-1;lane<=1;lane++) laneTile(t,x,z+lane,minX,minZ,maxX,maxZ,out);
             }
+        }
+        // Lotes escalonados em pequenos deslocamentos; vielas continuam estreitas.
+        for(int gx=-2;gx<=2;gx++) for(int gz=-2;gz<=2;gz++) {
+            int h=mix(gx+seed,gz-seed);
+            if(Math.floorMod(h,8)==0) continue;
+            int rowShift=Math.floorMod(gz,2)==0?-2:2;
+            int x=cx+gx*17+rowShift+Math.floorMod(h>>>4,5)-2;
+            int z=cz+gz*17+Math.floorMod(h>>>9,5)-2;
+            int w=7+Math.floorMod(h>>>13,3),d=7+Math.floorMod(h>>>18,3);
+            poorHouse(t,x,z,w,d,h,minX,minZ,maxX,maxZ,out);
         }
         for(int gx=-2;gx<2;gx++) for(int gz=-2;gz<2;gz++)
             if(Math.floorMod(gx+gz+seed,3)==0)
