@@ -1424,3 +1424,38 @@ assert "FabricDefaultAttributeRegistry.register(LEVIATHAN" in mod
 assert "extends WaterCreatureEntity" in entity
 assert "new ActiveTargetGoal<>(this, PlayerEntity.class, true)" in entity
 PY
+
+# Recursos cinematográficos de Lys: JSON válido, rig e animações coerentes.
+echo "[checks] Cinemática de Lys: rig, animações e atlas"
+python3 - <<'PY'
+import json
+import struct
+from pathlib import Path
+
+geo_path = Path("src/main/resources/assets/verden_world/geo/cinematic/lys.geo.json")
+animation_path = Path("src/main/resources/assets/verden_world/animations/cinematic/lys.animation.json")
+texture_path = Path("src/main/resources/assets/verden_world/textures/cinematic/lys/lys_base.png")
+entity_path = Path("src/main/java/io/github/lukvi/verdenworld/entity/LysCinematicEntity.java")
+
+geometry = json.loads(geo_path.read_text(encoding="utf-8"))
+animations = json.loads(animation_path.read_text(encoding="utf-8"))
+entity = entity_path.read_text(encoding="utf-8")
+bones = {bone["name"] for bone in geometry["minecraft:geometry"][0]["bones"]}
+animation_names = set(animations["animations"])
+required_animations = {
+    "animation.lys.idle", "animation.lys.speaking", "animation.lys.welcome",
+    "animation.lys.explain", "animation.lys.empathy", "animation.lys.farewell",
+}
+assert required_animations <= animation_names, "todas as animações principais de Lys devem existir"
+for name in required_animations:
+    assert name in entity, f"entidade não referencia a animação {name}"
+for animation_name, animation in animations["animations"].items():
+    for bone_name in (animation.get("bones") or {}):
+        assert bone_name in bones, f"{animation_name} referencia osso inexistente: {bone_name}"
+
+png = texture_path.read_bytes()
+assert png[:8] == b"\\x89PNG\\r\\n\\x1a\\n", "textura de Lys precisa ser PNG válido"
+width, height = struct.unpack(">II", png[16:24])
+assert (width, height) == (128, 128), f"atlas de Lys deve ser 128x128, encontrado {width}x{height}"
+assert len(png) > 128, "atlas de Lys não pode ser vazio/truncado"
+PY
