@@ -39,14 +39,9 @@ public abstract class StructureStartMixin {
         BlockBox bounds = current.getBoundingBox();
         if (bounds == null) return;
 
-        for (Location location : VerdenWorldMod.terrain().locations) {
-            if (StructurePlacementPolicy.overlapsReservedArea(
-                    location.pending, location.x, location.z, location.flatRadius,
-                    SETTLEMENT_BUFFER,
-                    bounds.getMinX(), bounds.getMinZ(), bounds.getMaxX(), bounds.getMaxZ())) {
-                ci.cancel();
-                return;
-            }
+        if (verden$isReserved(bounds)) {
+            ci.cancel();
+            return;
         }
 
         String currentId = String.valueOf(structureAccessor.getRegistryManager().get(RegistryKeys.STRUCTURE).getId(current.getStructure()));
@@ -54,7 +49,9 @@ public abstract class StructureStartMixin {
         for (StructureStart other : structureAccessor.getStructureStarts(chunkPos, candidate -> true)) {
             if (other == current) continue;
             BlockBox otherBounds = other.getBoundingBox();
-            if (otherBounds == null || !bounds.intersects(otherBounds)) continue;
+            // Uma estrutura que já será bloqueada por uma localidade não pode
+            // eliminar outra estrutura válida durante o desempate.
+            if (otherBounds == null || !bounds.intersects(otherBounds) || verden$isReserved(otherBounds)) continue;
 
             String otherId = String.valueOf(structureAccessor.getRegistryManager().get(RegistryKeys.STRUCTURE).getId(other.getStructure()));
             ChunkPos otherOrigin = other.getPos();
@@ -65,5 +62,18 @@ public abstract class StructureStartMixin {
                 return;
             }
         }
+    }
+
+    private static boolean verden$isReserved(BlockBox bounds) {
+        if (bounds == null) return false;
+        for (Location location : VerdenWorldMod.terrain().locations) {
+            if (StructurePlacementPolicy.overlapsReservedArea(
+                    location.pending, location.x, location.z, location.flatRadius,
+                    SETTLEMENT_BUFFER,
+                    bounds.getMinX(), bounds.getMinZ(), bounds.getMaxX(), bounds.getMaxZ())) {
+                return true;
+            }
+        }
+        return false;
     }
 }

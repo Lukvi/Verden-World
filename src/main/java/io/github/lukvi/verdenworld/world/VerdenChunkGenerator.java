@@ -134,6 +134,12 @@ public class VerdenChunkGenerator extends ChunkGenerator {
             if (id.startsWith("minecraft:farmland")) chunk.setBlockState(pos, state(id), false);
             else if (chunk.getBlockState(pos).isAir()) chunk.setBlockState(pos, state(id), false);
         });
+        // Vias locais e regionais são colocadas antes da arquitetura.
+        // Assim, os edifícios têm prioridade nos pontos em que suas plantas cruzam as ruas.
+        SettlementRoadStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(),
+                (x, y, z, id) -> placeRoadBlock(t, chunk, pos, x, y, z, id));
+        RegionalRoadStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(),
+                (x, y, z, id) -> placeRoadBlock(t, chunk, pos, x, y, z, id));
         // Muzaloth e o cemitério próximo ao Templo Casthiel recebem marcos arquitetônicos próprios.
         NorthernLandmarksStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
             pos.set(x, y, z);
@@ -218,18 +224,28 @@ public class VerdenChunkGenerator extends ChunkGenerator {
                 cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
                     placeStructureBlock(t, chunk, pos, x, y, z, id, false);
                 });
-        // Ruas locais entram por último: conectam bairros sem substituir casas, mobiliário ou cais.
-        SettlementRoadStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(),
-                (x, y, z, id) -> placeStructureBlock(t, chunk, pos, x, y, z, id, false));
-        // Caminhos regionais ligam povoados próximos dentro de cada região; pontes curtas cruzam rios.
-        RegionalRoadStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(),
-                (x, y, z, id) -> placeStructureBlock(t, chunk, pos, x, y, z, id, true));
         // Marcos regionais preenchem florestas, pântanos, ilhas, cavernas, montanhas e povoados menores.
         RegionalLandmarkStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(),
                 (x, y, z, id) -> placeStructureBlock(t, chunk, pos, x, y, z, id, false));
         if (markers) placeMarkers(t, chunk, cp, new Column(), pos);
         Heightmap.populateHeightmaps(chunk, java.util.EnumSet.of(Heightmap.Type.OCEAN_FLOOR_WG, Heightmap.Type.WORLD_SURFACE_WG));
         return CompletableFuture.completedFuture(chunk);
+    }
+
+    /**
+     * Renderiza vias antes das construções: substitui o terreno na superfície e limpa
+     * vegetação acima do leito. A arquitetura posterior pode então ocupar o mesmo espaço.
+     */
+    private void placeRoadBlock(VerdenTerrain terrain, Chunk chunk, BlockPos.Mutable pos,
+                                int x, int y, int z, String id) {
+        pos.set(x, y, z);
+        int surface = terrain.surfaceY(x, z);
+        if ("minecraft:air".equals(id)) {
+            if (y > surface) chunk.setBlockState(pos, Blocks.AIR.getDefaultState(), false);
+            return;
+        }
+        if (chunk.getBlockState(pos).isAir() || y == surface)
+            chunk.setBlockState(pos, state(id), false);
     }
 
     /** Pavimentação substitui o bloco superior do terreno para que ruas e calçadas fiquem niveladas. */
