@@ -38,8 +38,8 @@ public final class FlerinChecks {
         check(whole.equals(split), "Flerin gera a mesma arquitetura em janelas/chunks separados");
         check(whole.size() > 10_000, "a composição de Flerin não está vazia ou incompleta");
 
-        long beds = whole.values().stream().filter("minecraft:red_wool"::equals).count();
-        long linens = whole.values().stream().filter("minecraft:white_carpet"::equals).count();
+        long beds = whole.values().stream().filter("minecraft:orange_bed[part=foot,facing=north,occupied=false]"::equals).count();
+        long linens = whole.values().stream().filter("minecraft:orange_bed[part=head,facing=north,occupied=false]"::equals).count();
         long windows = whole.values().stream().filter("minecraft:orange_stained_glass"::equals).count();
         long lanterns = whole.values().stream().filter("minecraft:lantern[hanging=true]"::equals).count();
         long kitchen = whole.values().stream().filter("minecraft:smoker"::equals).count();
@@ -55,8 +55,8 @@ public final class FlerinChecks {
         long chamberDoors = whole.values().stream().filter(v -> v.startsWith("minecraft:dark_oak_door[")).count();
         long clearedInterior = whole.values().stream().filter("minecraft:air"::equals).count();
 
-        check(beds >= 6, "as duas hospedarias possuem camas");
-        check(linens >= 6, "as camas possuem roupa de cama");
+        check(beds >= 6, "as duas hospedarias possuem camas verdadeiras utilizáveis");
+        check(linens >= 6, "as camas possuem as duas partes corretamente posicionadas");
         check(windows >= 8, "as hospedarias possuem janelas âmbar");
         check(lanterns >= 6, "a iluminação das hospedarias é suspensa");
         check(kitchen >= 1, "a taverna possui cozinha");

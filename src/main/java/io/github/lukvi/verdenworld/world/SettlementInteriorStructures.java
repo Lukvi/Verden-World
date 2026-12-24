@@ -19,26 +19,56 @@ public final class SettlementInteriorStructures {
         int floor = column.surface + 1;
         int west = cx - width / 2 + 2, east = cx + width / 2 - 2;
         int north = cz - depth / 2 + 2, south = cz + depth / 2 - 2;
+        int style = Math.floorMod(variant, 4);
 
+        // Zona de descanso: a cama fica encostada à parede do fundo e não bloqueia a entrada.
         String[] beds = {"minecraft:red_bed", "minecraft:blue_bed", "minecraft:green_bed", "minecraft:brown_bed"};
-        String bed = beds[Math.floorMod(variant, beds.length)];
+        String bed = beds[style];
         put(out, west, floor + 1, north, bed + "[facing=east,part=foot,occupied=false]", minX, minZ, maxX, maxZ);
         put(out, west + 1, floor + 1, north, bed + "[facing=east,part=head,occupied=false]", minX, minZ, maxX, maxZ);
+        put(out, west + 2, floor + 1, north, "handcrafted:oak_nightstand", minX, minZ, maxX, maxZ);
         put(out, east, floor + 1, north, "minecraft:chest", minX, minZ, maxX, maxZ);
-        put(out, east, floor + 1, south, "verden_world:tavern_table", minX, minZ, maxX, maxZ);
-        // Móveis dos mods obrigatórios: assentos reais, prateleiras e armazenamento.
-        put(out, east - 1, floor + 1, south, "another_furniture:oak_chair", minX, minZ, maxX, maxZ);
-        put(out, west + 2, floor + 1, north + 2, "handcrafted:oak_chair", minX, minZ, maxX, maxZ);
-        put(out, west, floor + 1, south, Math.floorMod(variant, 3) == 0
-                ? "minecraft:smoker" : "minecraft:crafting_table", minX, minZ, maxX, maxZ);
-        put(out, west + 1, floor + 1, south, "minecraft:barrel", minX, minZ, maxX, maxZ);
-        put(out, west, floor + 1, north + 2, "handcrafted:oak_shelf", minX, minZ, maxX, maxZ);
-        put(out, east - 2, floor + 1, north, "handcrafted:oak_nightstand", minX, minZ, maxX, maxZ);
-        put(out, east, floor + 1, south - 2, "another_furniture:oak_drawer", minX, minZ, maxX, maxZ);
+        put(out, east - 1, floor + 1, north, "another_furniture:oak_drawer", minX, minZ, maxX, maxZ);
+
+        // Sala agrupada no lado oeste: o eixo central permanece livre como corredor.
+        put(out, cx - 1, floor + 1, cz, "verden_world:tavern_table", minX, minZ, maxX, maxZ);
+        put(out, cx - 2, floor + 1, cz, "minecraft:brown_carpet", minX, minZ, maxX, maxZ);
+        put(out, cx - 1, floor + 1, cz - 1, "another_furniture:oak_chair", minX, minZ, maxX, maxZ);
+        put(out, cx - 1, floor + 1, cz + 1, "handcrafted:oak_chair", minX, minZ, maxX, maxZ);
+        put(out, cx - 2, floor + 1, cz + 1, "handcrafted:oak_bench", minX, minZ, maxX, maxZ);
+
+        // A cozinha muda conforme a planta; não é apenas uma cópia de baús e bancadas.
+        switch (style) {
+            case 0 -> {
+                put(out, east, floor + 1, south, "minecraft:smoker[facing=north,lit=false]", minX, minZ, maxX, maxZ);
+                put(out, east - 1, floor + 1, south, "minecraft:crafting_table", minX, minZ, maxX, maxZ);
+                put(out, east, floor + 1, south - 1, "minecraft:barrel[facing=up,open=false]", minX, minZ, maxX, maxZ);
+                put(out, east - 1, floor + 1, south - 1, "minecraft:cauldron", minX, minZ, maxX, maxZ);
+            }
+            case 1 -> {
+                put(out, east, floor + 1, south, "minecraft:loom[facing=north]", minX, minZ, maxX, maxZ);
+                put(out, east - 1, floor + 1, south, "minecraft:barrel[facing=up,open=false]", minX, minZ, maxX, maxZ);
+                put(out, east, floor + 1, south - 1, "handcrafted:oak_shelf", minX, minZ, maxX, maxZ);
+            }
+            case 2 -> {
+                put(out, east, floor + 1, south, "minecraft:cartography_table", minX, minZ, maxX, maxZ);
+                put(out, east - 1, floor + 1, south, "minecraft:bookshelf", minX, minZ, maxX, maxZ);
+                put(out, east, floor + 1, south - 1, "minecraft:lectern[facing=north]", minX, minZ, maxX, maxZ);
+            }
+            default -> {
+                put(out, east, floor + 1, south, "minecraft:crafting_table", minX, minZ, maxX, maxZ);
+                put(out, east - 1, floor + 1, south, "minecraft:composter", minX, minZ, maxX, maxZ);
+                put(out, east, floor + 1, south - 1, "minecraft:barrel[facing=up,open=false]", minX, minZ, maxX, maxZ);
+            }
+        }
+
+        // Armazenamento e iluminação variam sem bloquear portas ou áreas de circulação.
+        put(out, west, floor + 1, south, "minecraft:barrel[facing=up,open=false]", minX, minZ, maxX, maxZ);
+        put(out, west + 1, floor + 1, south, "handcrafted:oak_shelf", minX, minZ, maxX, maxZ);
         put(out, cx, floor + 4, cz, "minecraft:lantern[hanging=true]", minX, minZ, maxX, maxZ);
         if (width >= 9 && depth >= 9) {
-            put(out, cx, floor + 1, cz + 1, "another_furniture:oak_table", minX, minZ, maxX, maxZ);
-            put(out, cx + 2, floor + 1, cz + 1, "handcrafted:oak_bench", minX, minZ, maxX, maxZ);
+            put(out, west, floor + 1, cz, "minecraft:bookshelf", minX, minZ, maxX, maxZ);
+            put(out, east, floor + 1, cz, "minecraft:flower_pot", minX, minZ, maxX, maxZ);
         }
     }
 
@@ -50,25 +80,63 @@ public final class SettlementInteriorStructures {
         int floor = column.surface + 1;
         int west = cx - width / 2 + 2, east = cx + width / 2 - 2;
         int north = cz - depth / 2 + 2, south = cz + depth / 2 - 2;
+        int profession = Math.floorMod(role, 7);
 
         put(out, cx, floor + 1, north, "verden_world:tavern_table", minX, minZ, maxX, maxZ);
         put(out, cx - 1, floor + 1, north + 1, "another_furniture:oak_chair", minX, minZ, maxX, maxZ);
         put(out, cx + 1, floor + 1, north + 1, "handcrafted:oak_chair", minX, minZ, maxX, maxZ);
         put(out, west, floor + 1, south, "minecraft:chest", minX, minZ, maxX, maxZ);
+        put(out, west + 1, floor + 1, south, "minecraft:barrel[facing=up,open=false]", minX, minZ, maxX, maxZ);
         put(out, east, floor + 1, south, "another_furniture:oak_drawer", minX, minZ, maxX, maxZ);
         put(out, east, floor + 1, north, "handcrafted:oak_desk", minX, minZ, maxX, maxZ);
         put(out, west, floor + 1, north, "another_furniture:oak_shelf", minX, minZ, maxX, maxZ);
-        String station = switch (Math.floorMod(role, 6)) {
-            case 0 -> "minecraft:cartography_table";
+
+        String station = switch (profession) {
+            case 0 -> "minecraft:smithing_table";
             case 1 -> "minecraft:loom";
             case 2 -> "minecraft:lectern";
-            case 3 -> "minecraft:smithing_table";
+            case 3 -> "minecraft:cartography_table";
             case 4 -> "minecraft:composter";
-            default -> "minecraft:smoker";
+            case 5 -> "minecraft:smoker";
+            default -> "minecraft:stonecutter";
         };
         put(out, cx, floor + 1, south, station, minX, minZ, maxX, maxZ);
         put(out, west + 1, floor + 1, north, "minecraft:bookshelf", minX, minZ, maxX, maxZ);
         put(out, cx, floor + 4, cz, "minecraft:lantern[hanging=true]", minX, minZ, maxX, maxZ);
+
+        // Cada oficina recebe uma bancada auxiliar e materiais coerentes com sua atividade.
+        switch (profession) {
+            case 0 -> {
+                put(out, cx + 1, floor + 1, south, "minecraft:anvil", minX, minZ, maxX, maxZ);
+                put(out, east, floor + 1, cz, "minecraft:lava_cauldron", minX, minZ, maxX, maxZ);
+            }
+            case 1 -> {
+                put(out, cx + 1, floor + 1, south, "minecraft:loom", minX, minZ, maxX, maxZ);
+                put(out, east, floor + 1, cz, "minecraft:white_wool", minX, minZ, maxX, maxZ);
+            }
+            case 2 -> {
+                put(out, cx + 1, floor + 1, south, "minecraft:bookshelf", minX, minZ, maxX, maxZ);
+                put(out, east, floor + 1, cz, "minecraft:lectern", minX, minZ, maxX, maxZ);
+            }
+            case 3 -> {
+                put(out, cx + 1, floor + 1, south, "minecraft:barrel[facing=up,open=false]", minX, minZ, maxX, maxZ);
+                put(out, east, floor + 1, cz, "minecraft:barrel[facing=up,open=false]", minX, minZ, maxX, maxZ);
+            }
+            case 4 -> {
+                put(out, cx + 1, floor + 1, south, "minecraft:hay_block", minX, minZ, maxX, maxZ);
+                put(out, east, floor + 1, cz, "minecraft:composter", minX, minZ, maxX, maxZ);
+            }
+            case 5 -> {
+                put(out, cx + 1, floor + 1, south, "minecraft:campfire[lit=false]", minX, minZ, maxX, maxZ);
+                put(out, east, floor + 1, cz, "minecraft:cauldron", minX, minZ, maxX, maxZ);
+            }
+            default -> {
+                put(out, cx + 1, floor + 1, south, "minecraft:crafting_table", minX, minZ, maxX, maxZ);
+                put(out, east, floor + 1, cz, "minecraft:stonecutter", minX, minZ, maxX, maxZ);
+                put(out, east - 1, floor + 1, cz, "minecraft:barrel[facing=up,open=false]", minX, minZ, maxX, maxZ);
+                put(out, cx + 1, floor + 1, cz - 1, "minecraft:spruce_log[axis=x]", minX, minZ, maxX, maxZ);
+            }
+        }
     }
 
     private static void put(Trees.Sink out, int x, int y, int z, String block,

@@ -12,6 +12,53 @@ public final class GroundCover {
             "minecraft:cornflower", "minecraft:oxeye_daisy", "minecraft:allium"
     };
 
+
+    /** Blocos baixos que só podem permanecer quando apoiados por solo natural. */
+    public static boolean isGroundVegetation(String id) {
+        return switch (id) {
+            case "minecraft:short_grass", "minecraft:tall_grass", "minecraft:fern", "minecraft:large_fern",
+                    "minecraft:dandelion", "minecraft:poppy", "minecraft:azure_bluet", "minecraft:cornflower",
+                    "minecraft:oxeye_daisy", "minecraft:allium", "minecraft:pink_tulip", "minecraft:white_tulip",
+                    "minecraft:orange_tulip", "minecraft:red_tulip", "minecraft:blue_orchid", "minecraft:pink_petals",
+                    "minecraft:moss_carpet", "minecraft:dead_bush", "minecraft:brown_mushroom",
+                    "minecraft:red_mushroom", "minecraft:sweet_berry_bush", "minecraft:snow" -> true;
+            default -> false;
+        };
+    }
+
+    /** Solo que sustenta vegetação viva; caminhos e pisos construídos são excluídos. */
+    public static boolean isNaturalGroundSupport(String id) {
+        return switch (id) {
+            case "minecraft:grass_block", "minecraft:dirt", "minecraft:coarse_dirt", "minecraft:rooted_dirt",
+                    "minecraft:podzol", "minecraft:mycelium", "minecraft:moss_block", "minecraft:mud",
+                    "minecraft:muddy_mangrove_roots", "minecraft:sand", "minecraft:red_sand",
+                    "minecraft:snow_block" -> true;
+            default -> false;
+        };
+    }
+
+    /** Neve fina também pode repousar sobre rocha, cascalho, argila, gelo e terracota naturais. */
+    private static boolean isSnowSupport(String id) {
+        return isNaturalGroundSupport(id) || switch (id) {
+            case "minecraft:stone", "minecraft:granite", "minecraft:diorite", "minecraft:andesite",
+                    "minecraft:deepslate", "minecraft:tuff", "minecraft:calcite", "minecraft:gravel",
+                    "minecraft:clay", "minecraft:ice", "minecraft:packed_ice", "minecraft:blue_ice",
+                    "minecraft:terracotta", "minecraft:white_terracotta", "minecraft:orange_terracotta",
+                    "minecraft:yellow_terracotta", "minecraft:red_terracotta", "minecraft:brown_terracotta" -> true;
+            default -> id != null && (id.endsWith("_stone") || id.endsWith("_bricks"));
+        };
+    }
+
+    public static boolean isSnowCover(String id) {
+        return "minecraft:snow".equals(id);
+    }
+
+    public static boolean hasValidSupport(String plantId, String supportId) {
+        if (supportId == null || "minecraft:air".equals(supportId) || "minecraft:water".equals(supportId)
+                || "minecraft:lava".equals(supportId)) return false;
+        return isSnowCover(plantId) ? isSnowSupport(supportId) : isNaturalGroundSupport(supportId);
+    }
+
     public static void render(VerdenTerrain t, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
         render(t, minX, minZ, maxX, maxZ, null, out);
     }

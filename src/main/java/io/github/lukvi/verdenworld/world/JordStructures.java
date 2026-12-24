@@ -40,6 +40,8 @@ public final class JordStructures {
         }
         forge(t, city.x - 215, city.z - 105, minX, minZ, maxX, maxZ, out);
         forge(t, city.x - 75, city.z + 190, minX, minZ, maxX, maxZ, out);
+        bakery(t, city.x + 235, city.z + 180, minX, minZ, maxX, maxZ, out);
+        clothier(t, city.x - 235, city.z + 185, minX, minZ, maxX, maxZ, out);
     }
 
     private static void streets(VerdenTerrain t, int cx, int cz, int minX, int minZ,
@@ -143,6 +145,7 @@ public final class JordStructures {
         for (int sx : new int[]{-1, 1}) for (int sz : new int[]{-1, 1})
             castleTower(t, cx + sx * 56, cz + sz * 43, base, 31, minX, minZ, maxX, maxZ, out);
         castleTower(t, cx, cz - 3, base, 42, minX, minZ, maxX, maxZ, out);
+        castleGreatHall(t, cx, cz + 27, base, minX, minZ, maxX, maxZ, out);
         // Pátio e portão de ferro voltados para a cidade.
         for (int x = cx - 15; x <= cx + 15; x++) {
             for (int z = cz + hz + 1; z <= cz + hz + 25; z++) {
@@ -158,6 +161,61 @@ public final class JordStructures {
             put(out, x, base + 10, cz + hz + 1, "minecraft:polished_blackstone_bricks", minX, minZ, maxX, maxZ);
         for (int x = cx - 24; x <= cx + 24; x += 12)
             put(out, x, base + 18, cz + hz - 1, "minecraft:gray_banner", minX, minZ, maxX, maxZ);
+    }
+
+    /** Grande salão interno do Castelo do Crepúsculo: piso, paredes, trono, conselho e iluminação. */
+    private static void castleGreatHall(VerdenTerrain t, int cx, int cz, int base,
+                                        int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
+        int hx = 21, hz = 14;
+        for (int x = cx - hx; x <= cx + hx; x++) {
+            for (int z = cz - hz; z <= cz + hz; z++) {
+                boolean edge = x == cx - hx || x == cx + hx || z == cz - hz || z == cz + hz;
+                put(out, x, base, z, "minecraft:polished_blackstone_bricks", minX, minZ, maxX, maxZ);
+                if (edge) for (int y = 1; y <= 9; y++) {
+                    boolean doorway = z == cz + hz && Math.abs(x - cx) <= 2 && y <= 4;
+                    if (doorway) continue;
+                    boolean window = y >= 4 && y <= 7 && (x == cx - hx || x == cx + hx)
+                            && Math.floorMod(z - cz, 7) >= 2 && Math.floorMod(z - cz, 7) <= 4;
+                    put(out, x, base + y, z, window ? "minecraft:purple_stained_glass_pane"
+                            : "minecraft:polished_blackstone_bricks", minX, minZ, maxX, maxZ);
+                }
+            }
+        }
+        // Cobertura alta e contínua, com vigas aparentes e lanternas pendentes.
+        for (int x = cx - hx; x <= cx + hx; x++) for (int z = cz - hz; z <= cz + hz; z++) {
+            put(out, x, base + 10, z, "minecraft:polished_blackstone_brick_slab[type=bottom]",
+                    minX, minZ, maxX, maxZ);
+        }
+        for (int x : new int[]{cx - 14, cx - 7, cx, cx + 7, cx + 14}) {
+            put(out, x, base + 9, cz, "minecraft:polished_blackstone_bricks", minX, minZ, maxX, maxZ);
+        }
+        // Estrado e assento do governante na extremidade norte.
+        for (int dx = -5; dx <= 5; dx++) for (int dz = -2; dz <= 1; dz++)
+            put(out, cx + dx, base + 1, cz - 10 + dz, "minecraft:polished_blackstone",
+                    minX, minZ, maxX, maxZ);
+        put(out, cx, base + 2, cz - 10, "minecraft:dark_oak_stairs[facing=south,half=bottom,shape=straight]",
+                minX, minZ, maxX, maxZ);
+        put(out, cx, base + 3, cz - 11, "minecraft:dark_oak_trapdoor[facing=north,half=bottom,open=false,powered=false,waterlogged=false]",
+                minX, minZ, maxX, maxZ);
+        for (int dx : new int[]{-3, 3}) {
+            put(out, cx + dx, base + 2, cz - 10, "minecraft:polished_blackstone_brick_wall",
+                    minX, minZ, maxX, maxZ);
+            put(out, cx + dx, base + 3, cz - 10, "minecraft:purple_banner",
+                    minX, minZ, maxX, maxZ);
+        }
+        // Mesa de conselho, assentos e mesas laterais.
+        for (int z = cz - 3; z <= cz + 4; z += 2) {
+            put(out, cx, base + 1, z, "verden_world:tavern_table", minX, minZ, maxX, maxZ);
+            put(out, cx - 2, base + 1, z, "another_furniture:oak_chair", minX, minZ, maxX, maxZ);
+            put(out, cx + 2, base + 1, z, "another_furniture:oak_chair", minX, minZ, maxX, maxZ);
+        }
+        for (int x : new int[]{cx - 15, cx + 15}) {
+            put(out, x, base + 1, cz - 2, "minecraft:bookshelf", minX, minZ, maxX, maxZ);
+            put(out, x, base + 1, cz + 3, "minecraft:chest", minX, minZ, maxX, maxZ);
+            put(out, x, base + 5, cz, "minecraft:lantern[hanging=true]", minX, minZ, maxX, maxZ);
+        }
+        for (int x : new int[]{cx - 10, cx, cx + 10})
+            put(out, x, base + 9, cz + 6, "minecraft:lantern[hanging=true]", minX, minZ, maxX, maxZ);
     }
 
     private static void castleTower(VerdenTerrain t, int cx, int cz, int base, int height,
@@ -275,6 +333,105 @@ public final class JordStructures {
         }
         put(out, cx + 5, base + 6, cz - 5, "minecraft:bricks", minX, minZ, maxX, maxZ);
         put(out, cx + 5, base + 7, cz - 5, "minecraft:campfire[lit=true]", minX, minZ, maxX, maxZ);
+    }
+
+
+    /** Padaria de bairro com balcão de venda, forno, estoque e pequena área de refeições. */
+    private static void bakery(VerdenTerrain t, int cx, int cz, int minX, int minZ,
+                               int maxX, int maxZ, Trees.Sink out) {
+        Column c = t.sample(cx, cz);
+        if (c.sea || c.hasWater() || c.beach) return;
+        int base = c.surface + 1, hx = 8, hz = 7, height = 7;
+        for (int x = Math.max(minX, cx - hx); x <= Math.min(maxX, cx + hx); x++)
+            for (int z = Math.max(minZ, cz - hz); z <= Math.min(maxZ, cz + hz); z++) {
+                boolean edge = Math.abs(x - cx) == hx || Math.abs(z - cz) == hz;
+                put(out, x, base, z, "minecraft:polished_deepslate", minX, minZ, maxX, maxZ);
+                if (edge) for (int y = 1; y <= height; y++) {
+                    boolean door = z == cz + hz && Math.abs(x - cx) <= 1 && y <= 3;
+                    boolean window = y >= 3 && y <= 5 && ((z == cz - hz || z == cz + hz)
+                            && Math.abs(x - cx) >= 3 && Math.abs(x - cx) <= 5);
+                    if (!door) put(out, x, base + y, z, window ? "minecraft:gray_stained_glass_pane"
+                            : "minecraft:deepslate_bricks", minX, minZ, maxX, maxZ);
+                }
+                int rise = Math.min(3, Math.min(Math.min(x - (cx - hx), cx + hx - x),
+                        Math.min(z - (cz - hz), cz + hz - z)));
+                put(out, x, base + height + 1 + rise, z,
+                        rise == 3 ? "minecraft:dark_oak_planks" : "minecraft:deepslate_tiles",
+                        minX, minZ, maxX, maxZ);
+                if (!edge) for (int y = base + 1; y <= base + height; y++)
+                    put(out, x, y, z, "minecraft:air", minX, minZ, maxX, maxZ);
+            }
+        // Balcão de atendimento voltado para a entrada, com espaço livre atrás.
+        put(out, cx - 3, base + 1, cz + 3, "handcrafted:oak_desk", minX, minZ, maxX, maxZ);
+        put(out, cx, base + 1, cz + 3, "another_furniture:oak_table", minX, minZ, maxX, maxZ);
+        put(out, cx + 3, base + 1, cz + 3, "handcrafted:oak_desk", minX, minZ, maxX, maxZ);
+        // Produção: duas estações de preparo e armazenamento separado dos alimentos.
+        put(out, cx - 5, base + 1, cz - 3, "minecraft:smoker[facing=east]", minX, minZ, maxX, maxZ);
+        put(out, cx - 3, base + 1, cz - 3, "minecraft:smoker[facing=east]", minX, minZ, maxX, maxZ);
+        put(out, cx + 5, base + 1, cz - 3, "minecraft:barrel[facing=up,open=false]", minX, minZ, maxX, maxZ);
+        put(out, cx + 5, base + 1, cz - 1, "minecraft:barrel[facing=up,open=false]", minX, minZ, maxX, maxZ);
+        put(out, cx + 3, base + 1, cz - 3, "handcrafted:oak_shelf", minX, minZ, maxX, maxZ);
+        put(out, cx - 1, base + 1, cz - 2, "another_furniture:oak_table", minX, minZ, maxX, maxZ);
+        put(out, cx - 1, base + 1, cz - 1, "another_furniture:oak_chair", minX, minZ, maxX, maxZ);
+        put(out, cx + 1, base + 1, cz - 2, "another_furniture:oak_chair", minX, minZ, maxX, maxZ);
+        put(out, cx, base + 5, cz, "minecraft:lantern[hanging=true]", minX, minZ, maxX, maxZ);
+        // Chaminé exterior com saída acima da cobertura.
+        for (int y = 1; y <= 10; y++)
+            put(out, cx - 6, base + y, cz - 5, "minecraft:bricks", minX, minZ, maxX, maxZ);
+        put(out, cx - 6, base + 11, cz - 5, "minecraft:campfire[lit=true]", minX, minZ, maxX, maxZ);
+        for (int dx : new int[]{-5, 5}) {
+            put(out, cx + dx, base + 1, cz + hz + 1, "minecraft:stone_brick_slab[type=top]", minX, minZ, maxX, maxZ);
+            put(out, cx + dx, base + 2, cz + hz + 1, "minecraft:flower_pot", minX, minZ, maxX, maxZ);
+        }
+        put(out, cx, base + 8, cz + hz + 1, "minecraft:dark_oak_sign", minX, minZ, maxX, maxZ);
+    }
+
+    /** Alfaiataria com área de costura, exposição e estoque em gavetas e prateleiras. */
+    private static void clothier(VerdenTerrain t, int cx, int cz, int minX, int minZ,
+                                 int maxX, int maxZ, Trees.Sink out) {
+        Column c = t.sample(cx, cz);
+        if (c.sea || c.hasWater() || c.beach) return;
+        int base = c.surface + 1, hx = 7, hz = 7, height = 7;
+        for (int x = Math.max(minX, cx - hx); x <= Math.min(maxX, cx + hx); x++)
+            for (int z = Math.max(minZ, cz - hz); z <= Math.min(maxZ, cz + hz); z++) {
+                boolean edge = Math.abs(x - cx) == hx || Math.abs(z - cz) == hz;
+                put(out, x, base, z, "minecraft:polished_deepslate", minX, minZ, maxX, maxZ);
+                if (edge) for (int y = 1; y <= height; y++) {
+                    boolean door = z == cz + hz && Math.abs(x - cx) <= 1 && y <= 3;
+                    boolean window = y >= 3 && y <= 5 && (x == cx - hx || x == cx + hx);
+                    if (!door) put(out, x, base + y, z, window ? "minecraft:purple_stained_glass_pane"
+                            : "minecraft:cobbled_deepslate", minX, minZ, maxX, maxZ);
+                }
+                int rise = Math.min(3, Math.min(Math.min(x - (cx - hx), cx + hx - x),
+                        Math.min(z - (cz - hz), cz + hz - z)));
+                put(out, x, base + height + 1 + rise, z,
+                        rise == 3 ? "minecraft:dark_oak_planks" : "minecraft:deepslate_tiles",
+                        minX, minZ, maxX, maxZ);
+                if (!edge) for (int y = base + 1; y <= base + height; y++)
+                    put(out, x, y, z, "minecraft:air", minX, minZ, maxX, maxZ);
+            }
+        // Bancada de trabalho e tear com área de circulação.
+        put(out, cx - 4, base + 1, cz - 3, "handcrafted:oak_desk", minX, minZ, maxX, maxZ);
+        put(out, cx - 1, base + 1, cz - 3, "minecraft:loom[facing=south]", minX, minZ, maxX, maxZ);
+        put(out, cx + 3, base + 1, cz - 3, "minecraft:loom[facing=south]", minX, minZ, maxX, maxZ);
+        put(out, cx + 5, base + 1, cz - 1, "another_furniture:oak_drawer", minX, minZ, maxX, maxZ);
+        put(out, cx + 5, base + 1, cz + 1, "handcrafted:oak_shelf", minX, minZ, maxX, maxZ);
+        // Exposição na frente e assentos de espera junto à parede.
+        put(out, cx - 4, base + 1, cz + 3, "another_furniture:oak_table", minX, minZ, maxX, maxZ);
+        put(out, cx + 1, base + 1, cz + 3, "another_furniture:oak_table", minX, minZ, maxX, maxZ);
+        put(out, cx - 4, base + 1, cz + 4, "another_furniture:oak_chair", minX, minZ, maxX, maxZ);
+        put(out, cx + 1, base + 1, cz + 4, "handcrafted:oak_bench", minX, minZ, maxX, maxZ);
+        put(out, cx - 5, base + 1, cz - 1, "minecraft:barrel[facing=up,open=false]", minX, minZ, maxX, maxZ);
+        put(out, cx, base + 5, cz, "minecraft:lantern[hanging=true]", minX, minZ, maxX, maxZ);
+        // Faixa de tecido colorida sob o beiral marca a loja na rua.
+        for (int dx = -5; dx <= 5; dx++)
+            put(out, cx + dx, base + 6, cz + hz + 1,
+                    Math.floorMod(dx, 2) == 0 ? "minecraft:purple_wool" : "minecraft:gray_wool",
+                    minX, minZ, maxX, maxZ);
+        for (int dx : new int[]{-6, 6})
+            put(out, cx + dx, base + 1, cz + hz + 1, "minecraft:stone_brick_slab[type=top]",
+                    minX, minZ, maxX, maxZ);
+        put(out, cx, base + 8, cz + hz + 1, "minecraft:dark_oak_sign", minX, minZ, maxX, maxZ);
     }
 
     private static void put(Trees.Sink out, int x, int y, int z, String id,

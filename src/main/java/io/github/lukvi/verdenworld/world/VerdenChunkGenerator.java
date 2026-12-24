@@ -227,9 +227,56 @@ public class VerdenChunkGenerator extends ChunkGenerator {
         // Marcos regionais preenchem florestas, pântanos, ilhas, cavernas, montanhas e povoados menores.
         RegionalLandmarkStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(),
                 (x, y, z, id) -> placeStructureBlock(t, chunk, pos, x, y, z, id, false));
+        // Última etapa: a decoração e as estradas já foram aplicadas; nenhuma planta fica suspensa sobre pisos.
+        // Remove plantas cujo solo foi substituído por ruas/edifícios e repara suportes ausentes.
+        sanitizeGroundVegetation(t, chunk, cp, pos);
         if (markers) placeMarkers(t, chunk, cp, new Column(), pos);
         Heightmap.populateHeightmaps(chunk, java.util.EnumSet.of(Heightmap.Type.OCEAN_FLOOR_WG, Heightmap.Type.WORLD_SURFACE_WG));
         return CompletableFuture.completedFuture(chunk);
+    }
+
+
+    /**
+     * Verifica a coluna inteira depois de todas as decorações. Isso cobre encostas, superfícies
+     * alteradas por estruturas e plantas posicionadas acima da altura teórica do terreno.
+     */
+    private void sanitizeGroundVegetation(VerdenTerrain terrain, Chunk chunk, ChunkPos cp, BlockPos.Mutable pos) {
+        Column column = new Column();
+        for (int lx = 0; lx < 16; lx++) for (int lz = 0; lz < 16; lz++) {
+            int x = cp.getStartX() + lx, z = cp.getStartZ() + lz;
+            terrain.sample(x, z, column);
+            // Cobertura e decoração rasteira são geradas junto à superfície; uma janela
+            // limitada evita varrer centenas de blocos vazios por coluna em cada chunk.
+            int minPlantY = Math.max(VerdenTerrain.MIN_Y + 1, column.surface - 2);
+            int maxPlantY = Math.min(VerdenTerrain.MAX_Y, column.surface + 17);
+            for (int y = minPlantY; y < maxPlantY; y++) {
+                pos.set(x, y, z);
+                BlockState plant = chunk.getBlockState(pos);
+                String plantId = Registries.BLOCK.getId(plant.getBlock()).toString();
+                if (!io.github.lukvi.verdenworld.core.GroundCover.isGroundVegetation(plantId)) continue;
+
+                pos.set(x, y - 1, z);
+                BlockState support = chunk.getBlockState(pos);
+                String supportId = Registries.BLOCK.getId(support.getBlock()).toString();
+
+                // Grama alta e samambaia grande ocupam dois blocos: a metade superior
+                // é válida somente quando repousa sobre a metade inferior da mesma planta.
+                if (plantId.equals(supportId)) continue;
+
+                if (support.isAir() && y == column.surface + 1) {
+                    String baseId = terrain.blockAt(column, x, column.surface, z);
+                    baseId = io.github.lukvi.verdenworld.core.ForestFloor.surfaceBlock(column, x, z, baseId);
+                    pos.set(x, column.surface, z);
+                    chunk.setBlockState(pos, state(baseId), false);
+                    continue;
+                }
+
+                if (!io.github.lukvi.verdenworld.core.GroundCover.hasValidSupport(plantId, supportId)) {
+                    pos.set(x, y, z);
+                    chunk.setBlockState(pos, Blocks.AIR.getDefaultState(), false);
+                }
+            }
+        }
     }
 
     /** Pavimentação substitui o bloco superior do terreno para que ruas e calçadas fiquem niveladas. */
