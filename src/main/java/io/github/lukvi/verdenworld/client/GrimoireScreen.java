@@ -84,9 +84,10 @@ public final class GrimoireScreen extends Screen {
                     left + 18, top + 196, 0xFFE5DDCC);
         } else {
             RpgCanon.Ability ability = abilities.get(abilityIndex);
+            drawMagicSigil(context, left + 18, top + 196, ability.name() + " " + ability.description());
             context.drawTextWithShadow(textRenderer, Text.literal(ability.name()),
-                    left + 18, top + 196, 0xFFF0E5CE);
-            drawWrapped(context, ability.description(), left + 18, top + 211, PANEL_W - 36, 2, 11, 0xFFE5DDCC);
+                    left + 40, top + 196, 0xFFF0E5CE);
+            drawWrapped(context, ability.description(), left + 40, top + 211, PANEL_W - 58, 2, 11, 0xFFE5DDCC);
         }
 
         if (!abilities.isEmpty()) {
@@ -104,6 +105,53 @@ public final class GrimoireScreen extends Screen {
             context.drawTextWithShadow(textRenderer, Text.literal("Esta trilha ainda não possui habilidades listadas."),
                     left + 18, top + 263, 0xFFBFB39C);
         }
+    }
+
+    /**
+     * Sigilos pixel art próprios para distinguir visualmente famílias de efeitos.
+     * A classificação é apenas uma adaptação de interface; não altera o cânone nem a mecânica.
+     */
+    private void drawMagicSigil(DrawContext context, int x, int y, String description) {
+        String value = description.toLowerCase(Locale.ROOT);
+        String[] pattern;
+        int primary;
+        int secondary;
+        int highlight = 0xFFFFE7C2;
+        if (value.contains("cura") || value.contains("curar") || value.contains("healing")) {
+            primary = 0xFF4F9B78; secondary = 0xFFA7E2B2;
+            pattern = new String[] {"00011000", "00011000", "00111100", "11111111",
+                    "11111111", "00111100", "00011000", "00011000"};
+        } else if (value.contains("fogo") || value.contains("chama") || value.contains("raio")
+                || value.contains("relâmpago") || value.contains("fire")) {
+            primary = 0xFFB85D36; secondary = 0xFFF0B45B;
+            pattern = new String[] {"00011000", "00111100", "00101100", "01101110",
+                    "01111110", "00111100", "00011000", "00010000"};
+        } else if (value.contains("barreira") || value.contains("escudo")
+                || value.contains("proteção") || value.contains("defesa")) {
+            primary = 0xFF477EAA; secondary = 0xFF9ED2E7;
+            pattern = new String[] {"00111100", "01111110", "11111111", "11111111",
+                    "01111110", "00111100", "00011000", "00011000"};
+        } else if (value.contains("invis") || value.contains("sombra") || value.contains("veneno")) {
+            primary = 0xFF70559A; secondary = 0xFFC3A7E8;
+            pattern = new String[] {"00011000", "01111110", "11011011", "10111101",
+                    "10111101", "11011011", "01111110", "00011000"};
+        } else {
+            primary = 0xFF8065B5; secondary = 0xFFC6B4EF;
+            pattern = new String[] {"00011000", "00111100", "01111110", "11111111",
+                    "11111111", "01111110", "00111100", "00011000"};
+        }
+        context.fill(x, y, x + 18, y + 18, 0xFF111914);
+        context.fill(x + 1, y + 1, x + 17, y + 17, 0xFF29332D);
+        for (int row = 0; row < pattern.length; row++) {
+            for (int col = 0; col < pattern[row].length(); col++) {
+                if (pattern[row].charAt(col) == '1') {
+                    int color = (row + col) % 3 == 0 ? secondary : primary;
+                    context.fill(x + 2 + col * 2, y + 2 + row * 2,
+                            x + 4 + col * 2, y + 4 + row * 2, color);
+                }
+            }
+        }
+        context.fill(x + 8, y + 8, x + 10, y + 10, highlight);
     }
 
     private void drawButton(DrawContext context, int x, int y, int width, int height, String label) {
