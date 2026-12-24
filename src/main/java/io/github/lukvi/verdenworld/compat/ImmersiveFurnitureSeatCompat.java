@@ -54,6 +54,7 @@ public final class ImmersiveFurnitureSeatCompat {
     private static Method poseOffset;
     private static Method poseType;
     private static Method poseRotation;
+    private static Method clampRotation;
     private static Field furnitureSize;
     private static boolean unavailable;
 
@@ -124,7 +125,10 @@ public final class ImmersiveFurnitureSeatCompat {
                 if (!(created instanceof net.minecraft.entity.Entity seat)) continue;
                 seat.setYaw(rotation);
                 if (!world.spawnEntity(seat)) continue;
-                if (resident.startRiding(seat, true)) return true;
+                if (resident.startRiding(seat, true)) {
+                    clampRotation.invoke(seat, resident);
+                    return true;
+                }
                 seat.discard();
             } catch (ReflectiveOperationException | RuntimeException | LinkageError exception) {
                 warn("não foi possível usar um assento do Immersive Furniture", exception);
@@ -183,6 +187,7 @@ public final class ImmersiveFurnitureSeatCompat {
             poseOffset = poseOffsetClass.getMethod("offset");
             poseType = poseOffsetClass.getMethod("pose");
             poseRotation = poseOffsetClass.getMethod("rotation");
+            clampRotation = sittingEntityClass.getMethod("clampRotation", net.minecraft.entity.Entity.class);
             getOffsetX = offsetHolderClass.getMethod("getSubOffsetX");
             getOffsetY = offsetHolderClass.getMethod("getSubOffsetY");
             getOffsetZ = offsetHolderClass.getMethod("getSubOffsetZ");
