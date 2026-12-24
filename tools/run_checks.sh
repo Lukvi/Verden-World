@@ -1856,6 +1856,41 @@ assert "entries.add(VERDEN_PLANTER_ITEM)" in registry
 assert lang["block.verden_world.verden_planter"] == "Jardineira de Verden"
 print("VerdenPlanter: geometria, colisão, receita, loot, registro e duas texturas 16x16 OK.")
 PY
+# A mesa da taverna usa geometria, colisão, textura e loot próprios do mod.
+echo "[checks] Villaes: mesa modular própria da taverna"
+python3 - <<'PY'
+from pathlib import Path
+import json
+
+root = Path("src/main/resources")
+block = Path("src/main/java/io/github/lukvi/verdenworld/block/TavernTableBlock.java").read_text(encoding="utf-8")
+texture = Path("src/main/java/io/github/lukvi/verdenworld/client/TavernTableTexture.java").read_text(encoding="utf-8")
+client = Path("src/main/java/io/github/lukvi/verdenworld/client/VerdenWorldClient.java").read_text(encoding="utf-8")
+registry = Path("src/main/java/io/github/lukvi/verdenworld/VerdenWorldMod.java").read_text(encoding="utf-8")
+structures = Path("src/main/java/io/github/lukvi/verdenworld/world/VillaesStructures.java").read_text(encoding="utf-8")
+model = json.loads((root / "assets/verden_world/models/block/tavern_table.json").read_text(encoding="utf-8"))
+state = json.loads((root / "assets/verden_world/blockstates/tavern_table.json").read_text(encoding="utf-8"))
+item = json.loads((root / "assets/verden_world/models/item/tavern_table.json").read_text(encoding="utf-8"))
+recipe = json.loads((root / "data/verden_world/recipe/tavern_table.json").read_text(encoding="utf-8"))
+loot = json.loads((root / "data/verden_world/loot_table/blocks/tavern_table.json").read_text(encoding="utf-8"))
+for locale in ("pt_br", "en_us"):
+    language = json.loads((root / f"assets/verden_world/lang/{locale}.json").read_text(encoding="utf-8"))
+    assert "block.verden_world.tavern_table" in language, f"mesa sem tradução: {locale}"
+assert "getOutlineShape" in block and "getCollisionShape" in block and "VoxelShapes.union" in block
+assert "new NativeImage(32, 32, true)" in texture and "tavern_table_procedural" in texture
+assert "TavernTableTexture.register();" in client
+assert "TavernTableBlock" in registry and 'id("tavern_table")' in registry
+assert "entries.add(TAVERN_TABLE_ITEM)" in registry
+assert state["variants"][""]["model"] == "verden_world:block/tavern_table"
+assert item["parent"] == "verden_world:block/tavern_table"
+assert len(model["elements"]) >= 2
+assert model["textures"]["wood"] == "verden_world:block/tavern_table_procedural"
+assert recipe["result"]["id"] == "verden_world:tavern_table" and recipe["result"]["count"] == 3
+assert loot["pools"][0]["entries"][0]["name"] == "verden_world:tavern_table"
+assert structures.count('"verden_world:tavern_table"') == 3, "a mesa modular deve ocupar três módulos na taverna"
+print("TavernTable: modelo cúbico, textura procedural, colisão, receita, loot e posicionamento OK.")
+PY
+
 # O CI deve propagar falhas de compilação mesmo quando o log passa por tee.
 echo "[checks] build: pipeline propaga falhas do Gradle"
 python3 - <<'PY'
