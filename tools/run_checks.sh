@@ -324,7 +324,12 @@ assert "world.getBlockEntity(pos) != null) continue;" in hall_scene
 assert "current.isOf(Blocks.SMOOTH_QUARTZ)" in hall_scene
 city_prepare = city_scene[city_scene.index("static void prepare"):city_scene.index("static void tick")]
 hall_prepare = hall_scene[hall_scene.index("static void prepare"):hall_scene.index("static void finish")]
-assert city_prepare.index("isRegionEmpty(world, base)") < city_prepare.index("buildStreet(world, base, stage, newlyClaimed)")
+assert city_prepare.index("isRegionEmpty(world, base)") < city_prepare.index("buildStreet(world, base, stage, newlyClaimed, playerId)")
+assert "spawnIntroductionCrowd(w, b, owner)" in city_scene, "multidão 3D da abertura não é criada"
+assert "clearIntroductionCrowd(player.getServerWorld(), base(player), playerId)" in city_scene, "multidão não é removida ao sair da rua"
+assert "INTRO_CROWD_OFFSETS" in city_scene and "isChunkLoaded(worldX >> 4, worldZ >> 4)" in city_scene, "multidão deve usar posições limitadas sem forçar chunks"
+assert "assignIntroductionCrowd(owner, feet, slot" in city_scene, "figurantes precisam de dono e slot estável"
+assert "verden_intro_crowd_owner" in Path("src/main/java/io/github/lukvi/verdenworld/entity/VerdenResidentEntity.java").read_text(encoding="utf-8"), "dono da multidão precisa persistir em NBT"
 assert hall_prepare.index("isHallRegionEmpty(world, base)") < hall_prepare.index("buildHall(world, base)")
 
 # Fallback seguro: região ocupada encerra a introdução sem mover a câmera
