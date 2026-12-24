@@ -36,6 +36,7 @@ public final class VerdenWorldClient implements ClientModInitializer {
     private static volatile int currentAura = 100;
     private static volatile int maximumAura = 100;
     private static volatile String[] equippedAbilityNames = {"", "", "", ""};
+    private static volatile int abilityCooldownsPacked;
     private static void drawAuraGlyph(net.minecraft.client.gui.DrawContext context, int x, int y,
                                       int glow, int core) {
         context.fill(x + 4, y, x + 8, y + 2, glow);
@@ -94,6 +95,7 @@ public final class VerdenWorldClient implements ClientModInitializer {
             equippedAbilityNames = new String[] {
                     payload.slot1(), payload.slot2(), payload.slot3(), payload.slot4()
             };
+            abilityCooldownsPacked = payload.cooldownsPacked();
         });
         ClientPlayNetworking.registerGlobalReceiver(VerdenLycanthropyPayload.ID, (payload, context) ->
                 LycanthropyClientState.update(payload.entityId(), payload.transformed()));
@@ -102,6 +104,7 @@ public final class VerdenWorldClient implements ClientModInitializer {
             currentAura = 100;
             maximumAura = 100;
             equippedAbilityNames = new String[] {"", "", "", ""};
+            abilityCooldownsPacked = 0;
         });
         HudRenderCallback.EVENT.register((drawContext, tickCounter) -> {
             MinecraftClient client = MinecraftClient.getInstance();
@@ -148,6 +151,13 @@ public final class VerdenWorldClient implements ClientModInitializer {
                 drawContext.fill(slotX + 1, y + 32, slotX + 30, y + 33, 0xFF76558F);
                 drawContext.drawTextWithShadow(client.textRenderer, abilityKeys[slot],
                         slotX + 3, y + 36, 0xFFEAD0FF);
+                int cooldownSeconds = (abilityCooldownsPacked >>> (slot * 8)) & 0xFF;
+                if (cooldownSeconds > 0) {
+                    String cooldownLabel = cooldownSeconds + "s";
+                    int labelWidth = client.textRenderer.getWidth(cooldownLabel);
+                    drawContext.drawTextWithShadow(client.textRenderer, cooldownLabel,
+                            slotX + 28 - labelWidth, y + 36, 0xFFFFC58A);
+                }
                 String abilityName = equippedAbilityNames[slot];
                 if (abilityName == null || abilityName.isBlank()) {
                     Text empty = Text.translatable("hud.verden_world.ability_empty");
