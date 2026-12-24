@@ -2375,9 +2375,9 @@ for locale in ("pt_br", "en_us"):
                 "message.verden_world.ability.used", "message.verden_world.ability.damage_roll",
                 "message.verden_world.ability.block_resisted", "message.verden_world.ability.block_broken"):
         assert "%s" in language[key], f"marcador dinâmico ausente: {locale}/{key}"
-for key in keys[:15]:
+for key in keys[:16]:
     assert f'Text.translatable("{key}"' in screen or f'tr("{key}"' in screen or (key == "screen.verden_world.grimoire.open" and f'Text.translatable("{key}"' in panel), f"Grimório/painel sem usar tradução: {key}"
-for key in keys[15:]:
+for key in keys[16:]:
     assert f'Text.translatable("{key}"' in service, f"serviço sem usar tradução: {key}"
 print(f"GrimoireLocalizationChecks: {len(keys)} chaves e marcadores dinâmicos em PT-BR/EN-US.")
 PY
