@@ -248,6 +248,10 @@ assert "ownsHallScene(playerId)" in hall_scene and "setHallSceneOwned(player.get
 assert "isRegionEmpty(world, base)" in city_scene and "isHallRegionEmpty(world, base)" in hall_scene
 assert "world.getBlockState(pos).isAir()" in city_scene and "world.getBlockEntity(pos) != null" in city_scene
 assert "world.getBlockState(pos).isAir()" in hall_scene and "world.getBlockEntity(pos) != null" in hall_scene
+assert "if (newlyClaimed) clear(w,b);" in city_scene and "clearDynamicElements(w,b)" in city_scene
+assert "w.getBlockEntity(pos) != null" in city_scene and "isSceneBlock(current.getBlock())" in city_scene
+assert "world.getBlockEntity(pos) != null) continue;" in hall_scene
+assert "current.isOf(Blocks.SMOOTH_QUARTZ)" in hall_scene
 city_prepare = city_scene[city_scene.index("static void prepare"):city_scene.index("static void tick")]
 hall_prepare = hall_scene[hall_scene.index("static void prepare"):hall_scene.index("static void finish")]
 assert city_prepare.index("isRegionEmpty(world, base)") < city_prepare.index("buildStreet(world, base, stage)")
