@@ -606,6 +606,10 @@ assert 'case "timed_invulnerability" ->' in service, "invulnerabilidade temporá
 assert "canUseDailyAbility" in service and "recordDailyAbilityUse" in service, "usos diários explícitos devem ser persistidos"
 assert "VerdenCalendar.atWorldTicks(now).dayOfWorld()" in service, "usos diários devem respeitar o dia de Verden"
 assert "isAbilityInvulnerable" in combat, "invulnerabilidade deve cancelar qualquer dano antes da barreira por golpes"
+progress = Path("src/main/java/io/github/lukvi/verdenworld/player/PlayerProgressState.java").read_text(encoding="utf-8")
+assert 'put("ability_daily_uses"' in progress and 'getCompound("ability_daily_uses")' in progress, "usos diários precisam sobreviver ao save/load"
+assert 'put("ability_invulnerability"' in progress and 'getCompound("ability_invulnerability")' in progress, "invulnerabilidade precisa sobreviver ao save/load"
+assert 'put("combat_shields"' in progress and 'getCompound("combat_shields")' in progress, "barreiras por golpes precisam sobreviver ao save/load"
 assert "if (y >= 252 && y <= 276)" in screen, "a área clicável deve acompanhar a posição dos botões"
 assert "private static final int PANEL_H = 306;" in screen, "o painel deve comportar o resumo de regras"
 assert 'countMonters(player) < price' in service, "o servidor deve continuar validando o saldo real"
