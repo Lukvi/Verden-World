@@ -32,6 +32,18 @@ public final class VerdenWorldClient implements ClientModInitializer {
     private static final KeyBinding[] ABILITY_KEYS = new KeyBinding[4];
     private static volatile int currentAura = 100;
     private static volatile int maximumAura = 100;
+    private static void drawAuraGlyph(net.minecraft.client.gui.DrawContext context, int x, int y) {
+        int glow = 0xFFB77CE0;
+        int core = 0xFFEAD0FF;
+        context.fill(x + 4, y, x + 8, y + 2, glow);
+        context.fill(x + 2, y + 2, x + 10, y + 5, glow);
+        context.fill(x + 1, y + 5, x + 11, y + 9, glow);
+        context.fill(x + 3, y + 9, x + 9, y + 12, glow);
+        context.fill(x + 5, y + 12, x + 7, y + 14, glow);
+        context.fill(x + 4, y + 3, x + 8, y + 9, core);
+        context.fill(x + 5, y + 9, x + 7, y + 11, core);
+    }
+
     @Override
     public void onInitializeClient() {
         EntityModelLayerRegistry.registerModelLayer(CargoCartModel.LAYER, CargoCartModel::getTexturedModelData);
@@ -74,16 +86,35 @@ public final class VerdenWorldClient implements ClientModInitializer {
         HudRenderCallback.EVENT.register((drawContext, tickCounter) -> {
             MinecraftClient client = MinecraftClient.getInstance();
             if (client.player == null || client.options.hudHidden) return;
-            int x = client.getWindow().getScaledWidth() / 2 - 50;
-            int y = client.getWindow().getScaledHeight() - 58;
-            drawContext.fill(x, y, x + 100, y + 5, 0xCC211B25);
-            int fill = Math.max(0, Math.min(100, currentAura * 100 / maximumAura));
-            drawContext.fill(x, y, x + fill, y + 5, 0xFF9B68C9);
+
+            int x = client.getWindow().getScaledWidth() / 2 - 65;
+            int y = client.getWindow().getScaledHeight() - 67;
+            int percentage = Math.max(0, Math.min(100, currentAura * 100 / maximumAura));
+
+            // Moldura própria do HUD: placa escura, filete violeta e cristal pixelado.
+            drawContext.fill(x + 2, y + 2, x + 132, y + 30, 0x88000000);
+            drawContext.fill(x, y, x + 130, y + 28, 0xE510171D);
+            drawContext.fill(x + 1, y + 1, x + 129, y + 27, 0xFF28302F);
+            drawContext.fill(x + 1, y + 1, x + 129, y + 2, 0xFF9B68C9);
+            drawContext.fill(x + 1, y + 26, x + 129, y + 27, 0xFF55406D);
+
+            drawAuraGlyph(drawContext, x + 8, y + 7);
             drawContext.drawTextWithShadow(client.textRenderer,
-                    Text.literal("Aura " + currentAura + "/" + maximumAura), x + 22, y - 11, 0xFFE6D7F5);
+                    Text.literal("AURA  " + currentAura + " / " + maximumAura),
+                    x + 27, y + 4, 0xFFE9D8F7);
+
+            int filledSegments = percentage * 12 / 100;
+            for (int segment = 0; segment < 12; segment++) {
+                int segmentX = x + 27 + segment * 8;
+                int color = segment < filledSegments ? 0xFFB77CE0 : 0xFF493D52;
+                drawContext.fill(segmentX, y + 17, segmentX + 7, y + 23, color);
+                if (segment < filledSegments)
+                    drawContext.fill(segmentX + 1, y + 17, segmentX + 6, y + 18, 0xFFE4BFFF);
+            }
+
             if (LycanthropyClientState.isTransformed(client.player.getUuid())) {
                 drawContext.drawTextWithShadow(client.textRenderer,
-                        Text.literal("Forma bestial"), x + 25, y - 24, 0xFFD77A72);
+                        Text.literal("Forma bestial"), x + 40, y - 12, 0xFFD77A72);
             }
         });
         ClientPlayNetworking.registerGlobalReceiver(VerdenIntroductionPayload.ID, (payload, context) -> {
