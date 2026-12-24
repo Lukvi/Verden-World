@@ -16,12 +16,15 @@ public final class CompanionModService {
     private static final List<String> GAMEPLAY = List.of(
             "sitoneverything", "farm_and_charm", "comforts", "ambientsounds"
     );
+    private static final List<String> AGRICULTURE_AND_COOKING = List.of(
+            "farmersdelight"
+    );
     private static final List<String> PERFORMANCE = List.of(
             "lithium", "ferritecore", "modernfix", "sodium",
             "immediatelyfast", "entityculling"
     );
     private static final List<String> WORLDGEN = List.of(
-            "t_and_t", "mvs", "roadweaver", "countryroads"
+            "t_and_t", "mvs", "roadweaver", "countryroads", "structory"
     );
     private static final List<String> WORLDGEN_LIBRARIES = List.of(
             "cristellib", "cloth-config"
@@ -32,6 +35,7 @@ public final class CompanionModService {
     public static void reportEnvironment() {
         report("Móveis obrigatórios", FURNITURE);
         report("Jogabilidade complementar", GAMEPLAY);
+        report("Agricultura e culinária", AGRICULTURE_AND_COOKING);
         report("Otimização complementar", PERFORMANCE);
         report("Bibliotecas opcionais", List.of("architectury", "creativecore"));
         report("Mods complementares de geração", WORLDGEN);
@@ -48,6 +52,13 @@ public final class CompanionModService {
             VerdenWorldMod.LOG.warn(
                     "Moog's Voyager Structures detectado. A geração adicional pode ocupar áreas "
                     + "planejadas de Verden; mantenha-o apenas em perfil/mundo de teste até validar."
+            );
+        }
+        if (isLoaded("structory")) {
+            VerdenWorldMod.LOG.warn(
+                    "Structory detectado. Suas estruturas permanecem sob controle do mod original; "
+                    + "o posicionamento em relação às localidades de Verden ainda precisa ser validado "
+                    + "em um mundo descartável."
             );
         }
         if (isLoaded("roadweaver") || isLoaded("countryroads")) {
