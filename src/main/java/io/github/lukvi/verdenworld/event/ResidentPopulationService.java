@@ -25,14 +25,17 @@ import java.util.Set;
 public final class ResidentPopulationService {
     private static final int PLAYER_RADIUS = 260;
     private static final int POPULATION_RADIUS = 96;
-    private static final int MAX_RESIDENTS_PER_LOCALITY = 10;
+    private static final int VILLAGE_RESIDENT_CAP = 16;
     private static final int[][] SPAWN_OFFSETS = {
             {-34, -18}, {-18, 31}, {27, -29}, {38, 16},
             {-48, 8}, {9, 48}, {51, -4}, {-8, -49},
             {-66, -32}, {-59, 42}, {63, 38}, {72, -18},
             {-27, 72}, {31, 69}, {-76, 5}, {5, -75},
             {-88, -18}, {-82, 58}, {84, 22}, {19, 88},
-            {-12, -88}, {91, -42}, {-91, 39}, {47, -86}
+            {-12, -88}, {91, -42}, {-91, 39}, {47, -86},
+            {-96, 0}, {96, 0}, {0, -96}, {0, 96},
+            {-68, -68}, {68, -68}, {-68, 68}, {68, 68},
+            {-45, -84}, {45, -84}, {-45, 84}, {45, 84}
     };
 
     private ResidentPopulationService() { }
@@ -193,6 +196,12 @@ public final class ResidentPopulationService {
         }
     }
 
+    private static int populationCap(Location location) {
+        if (location.isCapital()) return 32;
+        if ("cidade-montanha".equals(location.kind)) return 24;
+        return VILLAGE_RESIDENT_CAP;
+    }
+
     private static void populateOne(ServerWorld world, Location location) {
         spawnNamedResidents(world, location);
         if ("nagdaar".equals(location.id)) spawnNagdaarPatrol(world, location);
@@ -200,7 +209,7 @@ public final class ResidentPopulationService {
                 location.x + POPULATION_RADIUS, world.getTopY(), location.z + POPULATION_RADIUS);
         List<VerdenResidentEntity> residents = world.getEntitiesByType(
                 VerdenWorldMod.RESIDENT, area, VerdenResidentEntity::isAlive);
-        if (residents.size() >= MAX_RESIDENTS_PER_LOCALITY) return;
+        if (residents.size() >= populationCap(location)) return;
 
         int start = Math.floorMod(location.id.hashCode() + residents.size() * 3, SPAWN_OFFSETS.length);
         for (int attempt = 0; attempt < SPAWN_OFFSETS.length; attempt++) {
