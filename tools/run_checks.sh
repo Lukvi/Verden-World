@@ -1454,7 +1454,7 @@ for animation_name, animation in animations["animations"].items():
         assert bone_name in bones, f"{animation_name} referencia osso inexistente: {bone_name}"
 
 png = texture_path.read_bytes()
-assert png[:8] == b"\\x89PNG\\r\\n\\x1a\\n", "textura de Lys precisa ser PNG válido"
+assert png[:8] == bytes([137, 80, 78, 71, 13, 10, 26, 10]), "textura de Lys precisa ser PNG válido"
 width, height = struct.unpack(">II", png[16:24])
 assert (width, height) == (128, 128), f"atlas de Lys deve ser 128x128, encontrado {width}x{height}"
 assert len(png) > 128, "atlas de Lys não pode ser vazio/truncado"
