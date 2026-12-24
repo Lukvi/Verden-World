@@ -29,27 +29,27 @@ public final class CharacterHealthService {
         var attribute = player.getAttributeInstance(EntityAttributes.GENERIC_MAX_HEALTH);
         if (attribute == null) return;
         // Without an RPG sheet, preserve the base value established by Minecraft or other mods.
-        double targetBase = attribute.getBaseValue();
+        double targetMaximum = attribute.getBaseValue();
         if (state.hasCharacterSheet(player.getUuid())) {
-            targetBase = DEFAULT_BASE_HEALTH;
+            targetMaximum = DEFAULT_BASE_HEALTH;
             var sheet = state.characterSheet(player.getUuid());
             int level = state.characterProgress(player.getUuid()).level()
                     .min(java.math.BigInteger.valueOf(Integer.MAX_VALUE)).intValue();
             var calculated = VerdenWorldMod.rpgCanon().calculateHealth(
                     sheet.getString("race"), sheet.getString("class"), Math.max(1, level), 0);
-            if (calculated.isPresent()) targetBase = CharacterHealthPolicy.clampMaximumHealth(calculated.getAsInt());
+            if (calculated.isPresent()) targetMaximum = CharacterHealthPolicy.clampMaximumHealth(calculated.getAsInt());
         }
         double previousMaximum = attribute.getValue();
         float previousHealth = player.getHealth();
         attribute.removeModifier(VITALITY);
         double vitalityBonus = CharacterAttributePolicy.vitalityHealthBonus(
                 state.characterProgress(player.getUuid()).attribute(CharacterProgress.Attribute.VITALITY));
-        vitalityBonus = Math.min(vitalityBonus, Math.max(0.0D, CharacterHealthPolicy.MAXIMUM_HEALTH - targetBase));
+        vitalityBonus = Math.min(vitalityBonus, Math.max(0.0D, CharacterHealthPolicy.MAXIMUM_HEALTH - targetMaximum));
         if (vitalityBonus > 0.0D) {
             attribute.addPersistentModifier(new EntityAttributeModifier(
                     VITALITY, vitalityBonus, EntityAttributeModifier.Operation.ADD_VALUE));
         }
-        attribute.setBaseValue(targetBase);
+        attribute.setBaseValue(targetMaximum);
         player.setHealth(CharacterHealthPolicy.preserveHealthRatio(
                 previousHealth, previousMaximum, attribute.getValue()));
     }
