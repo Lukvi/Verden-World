@@ -32,6 +32,13 @@ jobs:
             echo "Maven Central limitou as requisições; nova tentativa $((attempt + 1))/3."
             sleep $((attempt * 20))
           done
+      - name: Gerar prévias arquitetônicas
+        run: bash tools/run_visual_previews.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verden-world-visual-previews
+          path: build/visual-previews/*.png
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with: { name: verden-world-jar, path: build/libs/*.jar }
       - uses: actions/upload-artifact@v4
