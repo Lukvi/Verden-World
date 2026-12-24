@@ -27,7 +27,26 @@ Instruções: [MODS_OBRIGATORIOS.md](MODS_OBRIGATORIOS.md).
 
 Farm & Charm usa licença personalizada; consulte as condições do projeto antes de redistribuir. SitOnEverything declara ARR e permite uso em modpacks. Comforts usa LGPL; AmbientSounds usa LGPL.
 
-## 3. Otimização
+## 3. Estradas e conectividade — experimental
+
+| Mod e versão | Instalação | Uso pretendido | Estado |
+|---|---|---|---|
+| [RoadWeaver 2.3.2 — Fabric 1.21.1](https://modrinth.com/mod/roadweaver/version/zeuoLu1S) | Cliente e servidor; licença MIT. | Avaliar caminhos entre estruturas, pontes, túneis, curvas Bezier, placas e decoração de beira de estrada. | **Somente perfil de teste isolado; não habilitar no mundo principal.** |
+
+RoadWeaver é um gerador automático de estradas, não apenas um pacote decorativo. Ele pode cortar/ater rar terreno, remover árvores e construir estradas entre estruturas detectadas. O README do projeto informa que as estradas não são geradas em chunks já carregados. Isso o torna inadequado como correção automática de um mundo existente.
+
+**Conflito conhecido com Verden:** o mod já possui `RoadNetworkStructures`, `RegionalRoadStructures` e `SettlementRoadStructures`. Executar RoadWeaver com a geração viária própria ligada pode sobrepor estradas, duplicar ligações ou produzir uma malha sem hierarquia. A configuração padrão de previsão de estruturas também precisa ser revisada para reconhecer IDs próprios de Verden, em vez de presumir apenas vilas vanilla.
+
+Procedimento de teste:
+1. Criar um mundo descartável com a mesma seed e configuração do perfil Verden.
+2. Desativar a camada viária própria apenas nesse perfil de teste, sem alterar o mundo principal.
+3. Configurar uma whitelist explícita de estruturas e excluir estruturas inadequadas.
+4. Comparar caminhos, pontes, cortes, aterros, largura, materiais e desempenho.
+5. Não aprovar a integração se a rede ignorar os caminhos canônicos/adaptados do atlas ou se alterar lotes e construções.
+
+Versão e coordenadas Modrinth: `maven.modrinth:6jk8Pote:zeuoLu1S`. A página da versão declara Fabric 1.21.1 e licença MIT. Não declarar a integração como concluída até o teste dentro do cliente.
+
+## 4. Otimização
 
 | Mod e versão para 1.21.1 | Instalação | Benefício | Estado |
 |---|---|---|---|
@@ -40,30 +59,33 @@ Farm & Charm usa licença personalizada; consulte as condições do projeto ante
 
 Não empilhar otimizadores sem comparar. Sodium, ImmediatelyFast e Entity Culling são principalmente otimizações de cliente; Lithium, FerriteCore e ModernFix também podem ajudar o servidor. O ganho varia conforme hardware, mundo e cena.
 
-## 4. Bibliotecas necessárias aos complementos
+## 5. Bibliotecas necessárias aos complementos
 
 - [Architectury API 13.0.11+ Fabric](https://modrinth.com/mod/architectury-api/version/13.0.11%2Bfabric): dependência de SitOnEverything na plataforma Fabric.
 - [CreativeCore 2.13.54 Fabric](https://modrinth.com/mod/creativecore/version/Ise84NW9): dependência de AmbientSounds para 1.21.1.
+- RoadWeaver declara `cloth-config2` em seu metadata Fabric de código-fonte; confirmar a dependência da versão distribuída antes de preparar o perfil definitivo.
 
 As bibliotecas são sugestões opcionais no Verden-World porque só são necessárias se o usuário instalar o complemento correspondente.
 
-## 5. Não incluir no pacote-base ainda
+## 6. Não incluir no pacote-base ainda
 
 - **C2ME:** paraleliza geração/carregamento de chunks. O gerador próprio e determinístico de Verden exige testes específicos de consistência, salvamento e geração antes de recomendar.
 - **Mods de estações:** Verden já tem calendário próprio. Não criar um segundo relógio/calendário independente.
 - **Mods de worldgen:** podem alterar o continente, biomas e localidades.
 - **Mods que alterem despawn, random ticks, IA de aldeões ou simulação de entidades:** podem interferir diretamente na população e nas rotinas.
+- **Terrano:** gerador completo do Overworld, licença ARR. Não converter o mundo atual nem substituir o gerador de Verden sem uma migração planejada e um mundo novo de teste.
 
-## 6. Plano de integração e validação
+## 7. Plano de integração e validação
 
 1. Inicializar um perfil limpo com os três mods obrigatórios; verificar tela inicial, carregamento de mundo, colocação/quebra de móveis, inventários e salvamento.
 2. Adicionar SitOnEverything + Architectury API. Testar jogadores sentando em blocos, entidades e conteúdo modificado. Testar a integração de residentes guiados com os SeatBlocks de Another Furniture; a acomodação manual já foi conectada por tag de entidade. A IA ainda não escolhe assentos por conta própria.
 3. Adicionar Farm & Charm + dependências próprias. Verificar cultivo, receitas, tags de alimentos, processamento e compatibilidade com itens/receitas de Verden.
 4. Adicionar Comforts. Testar saco de dormir e rede em viagem, multiplayer e preservação do ponto de renascimento. O mod atende descanso do jogador; não substitui rotina de sono de residentes.
 5. Medir baseline e depois instalar Lithium + FerriteCore + ModernFix. Em seguida, no cliente, Sodium + ImmediatelyFast + Entity Culling. Comparar FPS, memória, MSPT/TPS, inicialização e geração de chunks.
-6. Expandir vida cotidiana e ambiente em ciclos: gestos sociais e pausas de residentes; atividades agrícolas; animais e ecologia; sons ambientais no cliente; animações. Cada adição precisa de teste e não pode contradizer os livros.
+6. Testar RoadWeaver isoladamente, com a rede própria de Verden desativada apenas no perfil descartável; não ativar simultaneamente duas gerações de estradas.
+7. Expandir vida cotidiana e ambiente em ciclos: gestos sociais e pausas de residentes; atividades agrícolas; animais e ecologia; sons ambientais no cliente; animações. Cada adição precisa de teste e não pode contradizer os livros.
 
-## 7. Instrumentação do Verden-World
+## 8. Instrumentação do Verden-World
 
 O mod reporta no log quais complementos opcionais foram detectados no ambiente. Essa detecção é informativa: não carrega classes externas, não cria dependência de compilação e não significa que uma integração funcional esteja pronta.
 
@@ -75,7 +97,7 @@ O mod reporta no log quais complementos opcionais foram detectados no ambiente. 
 - Mods de jogabilidade que adicionem blocos/itens precisam estar presentes nos ambientes onde esses conteúdos são usados.
 - O conteúdo externo amplia a experiência; não substitui o cânone, o mapa ou os sistemas próprios de Verden.
 
-## 8. Animação 3D da introdução — obrigatória para o perfil cinematográfico
+## 9. Animação 3D da introdução — obrigatória para o perfil cinematográfico
 
 - [GeckoLib 4.9.6 — Fabric 1.21.1](https://modrinth.com/mod/geckolib/version/4.9.6): biblioteca de modelos e animações 3D por keyframes, com suporte a entidades, eventos de som e partículas. Licença MIT.
 - O Verden-World passa a declarar GeckoLib como dependência obrigatória porque a produção cinematográfica usará modelos animados. A versão está fixada em `gradle.properties`; não atualizar sem validar o build e os arquivos exportados.
@@ -85,8 +107,7 @@ O mod reporta no log quais complementos opcionais foram detectados no ambiente. 
 - Não distribuir JARs de bibliotecas dentro do repositório. O manifesto/modpack deve apontar para a página oficial e respeitar a licença.
 - Referências técnicas: [instalação oficial do GeckoLib](https://github.com/bernie-g/geckolib/wiki/Installation-%28Geckolib4%29) e [criação de modelos no Blockbench](https://github.com/bernie-g/geckolib/wiki/Making-Your-Models-%28Blockbench%29).
 
-
-## 9. Integração de assentos — Immersive Furniture
+## 10. Integração de assentos — Immersive Furniture
 
 - Os residentes procuram móveis próximos cuja classe base seja `BaseFurnitureBlock` e consultam a pose configurada em `FurnitureData`.
 - Apenas poses `SITTING` são usadas; camas e poses de descanso deitado não são tratadas como cadeiras.
