@@ -1496,6 +1496,14 @@ assert "AuraHudPolicy.isLow(currentAura, maximumAura)" in client
 assert "lowAura ? 0xFFE18B62 : 0xFFB77CE0" in client, "estado baixo deve usar âmbar e estado normal violeta"
 assert "AuraHudPolicy.filledSegments(currentAura, maximumAura, 12)" in client
 assert "if (client.player == null || client.options.hudHidden) return;" in client
+assert "equippedAbilityNames = new String[] {" in client, "HUD deve receber espaços equipados do servidor"
+assert 'Text.translatable("hud.verden_world.ability_empty")' in client, "slots vazios devem ter estado localizado"
+assert 'String[] abilityKeys = {"Z", "X", "C", "V"};' in client, "HUD deve exibir atalhos dos quatro slots"
+assert "client.textRenderer.trimToWidth(abilityName, 17)" in client, "nomes de habilidades devem caber no HUD"
+payload = Path("src/main/java/io/github/lukvi/verdenworld/network/VerdenAuraPayload.java").read_text(encoding="utf-8")
+assert "String slot1, String slot2, String slot3, String slot4" in payload, "payload deve transportar os quatro slots"
+service = Path("src/main/java/io/github/lukvi/verdenworld/event/AbilityService.java").read_text(encoding="utf-8")
+assert "equippedAbilityName(equipped, 0)" in service and "equippedAbilityName(equipped, 3)" in service, "servidor deve sincronizar os quatro slots"
 PY
 
 # Leviatã: atlas procedural deve corresponder ao modelo e preservar canais RGB.
