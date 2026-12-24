@@ -48,6 +48,11 @@ public final class SettlementRoadChecks {
                 || SettlementRoadStructures.firstGridIndex(-121, 0, 120) != -2
                 || SettlementRoadStructures.firstGridIndex(121, 0, 120) != 1)
             throw new AssertionError("a iluminação dos cruzamentos deve manter a malha em coordenadas negativas");
+        if (SettlementRoadStructures.firstGridIndex(Integer.MAX_VALUE, Integer.MIN_VALUE, 1)
+                != Integer.MAX_VALUE
+                || SettlementRoadStructures.firstGridIndex(Integer.MIN_VALUE, Integer.MAX_VALUE, 1)
+                != Integer.MIN_VALUE)
+            throw new AssertionError("índice da malha deve evitar overflow nas extremidades do mapa");
         boolean rejectedSpacing = false;
         try { SettlementRoadStructures.firstGridIndex(0, 0, 0); }
         catch (IllegalArgumentException expected) { rejectedSpacing = true; }
