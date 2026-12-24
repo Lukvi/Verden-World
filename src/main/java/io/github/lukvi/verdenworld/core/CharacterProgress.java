@@ -65,7 +65,14 @@ public final class CharacterProgress {
         return new BigDecimal(experienceIntoLevel()).divide(new BigDecimal(experienceRequiredForLevel()),8,RoundingMode.DOWN).doubleValue();
     }
     public CharacterProgress addingExperience(long amount){
-        if(amount<0)throw new IllegalArgumentException("XP negativo");return amount==0?this:new CharacterProgress(experience.add(BigInteger.valueOf(amount)),attributes);
+        if(amount<0)throw new IllegalArgumentException("XP negativo");
+        return addingExperience(BigInteger.valueOf(amount));
+    }
+    /** Permite registrar XP sem limite de long, mantendo a progressão realmente ilimitada. */
+    public CharacterProgress addingExperience(BigInteger amount){
+        Objects.requireNonNull(amount,"amount");
+        if(amount.signum()<0)throw new IllegalArgumentException("XP negativo");
+        return amount.signum()==0?this:new CharacterProgress(experience.add(amount),attributes);
     }
     public CharacterProgress allocating(Attribute a,int amount){
         Objects.requireNonNull(a);if(amount<=0)throw new IllegalArgumentException("Quantidade inválida");
