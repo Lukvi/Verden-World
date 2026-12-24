@@ -45,6 +45,8 @@
     "immediatelyfast": "*",
     "entityculling": "*",
     "roadweaver": "*",
-    "mvs": "*"
+    "mvs": "*",
+    "t_and_t": "*",
+    "cristellib": ">=3.1.7"
   }
 }
