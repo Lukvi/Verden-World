@@ -1,5 +1,6 @@
 package io.github.lukvi.verdenworld.core;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -7,8 +8,29 @@ import java.util.List;
  * São regras de gameplay, não receitas ou costumes afirmados pelos livros.
  */
 public final class WorkshopProductionPolicy {
+    public record Ingredient(String itemId, int count) { }
+
     public record Recipe(String profileId, String workstationId, String inputItemId,
-                         int inputCount, String outputItemId, int outputCount, int cooldownTicks) { }
+                         int inputCount, String outputItemId, int outputCount, int cooldownTicks,
+                         List<Ingredient> additionalInputs) {
+        public Recipe {
+            additionalInputs = additionalInputs == null ? List.of() : List.copyOf(additionalInputs);
+        }
+
+        public Recipe(String profileId, String workstationId, String inputItemId,
+                      int inputCount, String outputItemId, int outputCount, int cooldownTicks) {
+            this(profileId, workstationId, inputItemId, inputCount, outputItemId, outputCount,
+                    cooldownTicks, List.of());
+        }
+
+        /** Ingredientes completos, incluindo a matéria-prima principal legada. */
+        public List<Ingredient> inputs() {
+            List<Ingredient> all = new ArrayList<>(additionalInputs.size() + 1);
+            all.add(new Ingredient(inputItemId, inputCount));
+            all.addAll(additionalInputs);
+            return List.copyOf(all);
+        }
+    }
 
     private static final List<Recipe> RECIPES = List.of(
             new Recipe("amalia", "minecraft:furnace", "minecraft:wheat", 3,
@@ -27,7 +49,14 @@ public final class WorkshopProductionPolicy {
             // Segunda etapa do ofício: tábuas trabalhadas viram caixotes que
             // podem seguir para o depósito de consignação do mercado regional.
             new Recipe("ivo", "minecraft:crafting_table", "minecraft:oak_planks", 8,
-                    "verden_world:wooden_crate", 1, 1800)
+                    "verden_world:wooden_crate", 1, 1800),
+            // A hospedaria prepara o ensopado com a mesma combinação de ingredientes
+            // das receitas culinárias do mod; produção de gameplay, não cânone literário.
+            new Recipe("villaes_tavern_host", "minecraft:smoker", "minecraft:cooked_beef", 1,
+                    "verden_world:travel_stew", 1, 1800, List.of(
+                    new Ingredient("minecraft:bowl", 1),
+                    new Ingredient("minecraft:carrot", 1),
+                    new Ingredient("minecraft:potato", 1)))
     );
 
     private WorkshopProductionPolicy() { }

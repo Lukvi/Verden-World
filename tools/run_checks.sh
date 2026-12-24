@@ -432,6 +432,11 @@ assert "inventory.getMaxCountPerStack()" in workshop_source, "limite por pilha d
 assert workshop_source.count("inventory.isValid(slot, probe)") >= 2, "validação de slots não cobre entrada e saída"
 assert "Math.min(item.getMaxCount(), inventoryLimit)" in workshop_source, "capacidade de saída não respeita o limite do item"
 assert 'case "minecraft:carrot" -> Items.CARROT;' in workshop_source
+assert 'case "minecraft:bowl" -> Items.BOWL;' in workshop_source
+assert 'case "minecraft:cooked_beef" -> Items.COOKED_BEEF;' in workshop_source
+assert 'case "verden_world:travel_stew" -> VerdenWorldMod.TRAVEL_STEW;' in workshop_source
+assert "recipe.inputs()" in workshop_source
+assert "WorkshopStoragePolicy.canProduce(availableInputs" in workshop_source
 
 
 # O licantropo usa geometria e textura próprias, não o lobo vanilla como aparência final.
@@ -1869,4 +1874,25 @@ assert "verden_items" not in json.dumps(model), "moeda não deve depender do atl
 for face in ("north", "south"):
     assert model["elements"][0]["faces"][face]["uv"] == [0, 0, 16, 16]
 print("MonterAssetChecks: textura dourada própria 16x16 e modelo com UV completo.")
+PY
+
+
+echo "[checks] oficina da taverna: receita física de quatro ingredientes"
+python3 - <<'PY'
+from pathlib import Path
+policy = Path("src/main/java/io/github/lukvi/verdenworld/core/WorkshopProductionPolicy.java").read_text(encoding="utf-8")
+service = Path("src/main/java/io/github/lukvi/verdenworld/event/ResidentWorkshopService.java").read_text(encoding="utf-8")
+tests = Path("src/test/java/io/github/lukvi/verdenworld/core/WorkshopProductionPolicyChecks.java").read_text(encoding="utf-8")
+recipe = Path("src/main/resources/data/verden_world/recipe/travel_stew.json").read_text(encoding="utf-8")
+assert '"villaes_tavern_host"' in policy and '"verden_world:travel_stew"' in policy
+assert 'new Ingredient("minecraft:bowl", 1)' in policy
+assert 'new Ingredient("minecraft:carrot", 1)' in policy
+assert 'new Ingredient("minecraft:potato", 1)' in policy
+assert 'new Recipe("villaes_tavern_host", "minecraft:smoker"' in policy
+assert "for (WorkshopProductionPolicy.Ingredient ingredient : recipe.inputs())" in service
+assert "restoreStorage(storage, before);" in service
+assert '"minecraft:cooked_beef"' in recipe and '"minecraft:bowl"' in recipe
+assert '"minecraft:carrot"' in recipe and '"minecraft:potato"' in recipe
+assert "tavernStew.inputs().size() == 4" in tests
+print("TavernWorkshopChecks: produção multi-insumo e receita de ensopado conectadas.")
 PY

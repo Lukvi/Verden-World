@@ -20,6 +20,31 @@ public final class WorkshopStoragePolicyChecks {
                 "negative available input is rejected");
         require(!WorkshopStoragePolicy.canProduce(64, -1, 1, 1),
                 "negative capacity is rejected");
+        require(WorkshopStoragePolicy.canProduce(
+                        java.util.List.of(1, 1, 1, 1), 1,
+                        java.util.List.of(1, 1, 1, 1), 1),
+                "multi-ingredient recipe accepts exact stock and output capacity");
+        require(WorkshopStoragePolicy.canProduce(
+                        java.util.List.of(3, 2, 5), 8,
+                        java.util.List.of(1, 1, 4), 4),
+                "multi-ingredient recipe accepts ingredient surplus");
+        require(!WorkshopStoragePolicy.canProduce(
+                        java.util.List.of(1, 0, 1), 8,
+                        java.util.List.of(1, 1, 1), 1),
+                "one missing ingredient rejects the entire recipe");
+        require(!WorkshopStoragePolicy.canProduce(
+                        java.util.List.of(1, 1), 8,
+                        java.util.List.of(1, 1, 1), 1),
+                "ingredient count mismatch rejects malformed recipe");
+        require(!WorkshopStoragePolicy.canProduce(
+                        java.util.List.of(1, 1), 0,
+                        java.util.List.of(1, 1), 1),
+                "multi-ingredient recipe rejects full output storage");
+        require(!WorkshopStoragePolicy.canProduce(
+                        java.util.List.of(1, 1), 8,
+                        java.util.List.of(1, 0), 1),
+                "multi-ingredient recipe rejects non-positive ingredient counts");
+
         require(WorkshopStoragePolicy.shouldPreferConsignmentStorage(true, true, false),
                 "connected marked consignment storage is preferred over an ordinary chest");
         require(!WorkshopStoragePolicy.shouldPreferConsignmentStorage(true, false, false),

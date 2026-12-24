@@ -389,3 +389,7 @@ O ensopado de viagem preparado/obtido pelo jogador agora pode ser depositado em 
 ### Orientação de consignação no painel
 
 A aba Mundo do painel `/verden` agora informa como preparar um depósito para o mercado regional: usar um baú ou barril com o nome personalizado «Consignação». A orientação fica junto das cotações e ações de compra/venda, reduzindo a dependência de documentação externa para descobrir a mecânica. O serviço continua validando a proximidade da banca, os produtos aceitos, a cota e o estoque persistente no servidor.
+
+### Produção culinária com múltiplos ingredientes em Villaes
+
+A política de oficinas agora aceita receitas com vários insumos no mesmo depósito, verifica a quantidade de cada ingrediente e consome todos de forma transacional. Se faltar qualquer ingrediente ou espaço para o produto, o inventário é restaurado e o tempo de produção não avança. A responsável pela taverna de Villaes pode preparar ensopado de viagem em um defumador usando tigela, carne bovina assada, cenoura e batata, correspondendo à receita culinária já existente no mod. O produto segue para o mesmo sistema de estoque e consignação regional. É uma adaptação de gameplay para dar função produtiva à hospedaria; não estabelece detalhes canônicos sobre a personagem ou a rotina de Villaes.

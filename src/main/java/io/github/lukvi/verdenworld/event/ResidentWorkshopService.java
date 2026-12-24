@@ -63,9 +63,14 @@ public final class ResidentWorkshopService {
         if (recipe == null || !resident.canProduceWorkshopAt(now, recipe.cooldownTicks())) return false;
 
         Inventory storage = station.storage();
-        Item input = item(recipe.inputItemId());
         Item output = item(recipe.outputItemId());
-        if (input == null || output == null) return false;
+        if (output == null) return false;
+        List<Item> inputs = new ArrayList<>(recipe.inputs().size());
+        for (WorkshopProductionPolicy.Ingredient ingredient : recipe.inputs()) {
+            Item input = item(ingredient.itemId());
+            if (input == null) return false;
+            inputs.add(input);
+        }
 
         // A busca da estação já valida insumos e espaço, mas o inventário pode
         // mudar entre a descoberta e a produção. Trate a troca como transação:
@@ -75,10 +80,13 @@ public final class ResidentWorkshopService {
             before.add(storage.getStack(slot).copy());
         }
 
-        int removed = removeItems(storage, input, recipe.inputCount());
-        if (removed != recipe.inputCount()) {
-            restoreStorage(storage, before);
-            return false;
+        for (int index = 0; index < recipe.inputs().size(); index++) {
+            WorkshopProductionPolicy.Ingredient ingredient = recipe.inputs().get(index);
+            int removed = removeItems(storage, inputs.get(index), ingredient.count());
+            if (removed != ingredient.count()) {
+                restoreStorage(storage, before);
+                return false;
+            }
         }
         int inserted = insertItems(storage, output, recipe.outputCount());
         if (inserted != recipe.outputCount()) {
@@ -110,11 +118,10 @@ public final class ResidentWorkshopService {
                 // etapa pronta; receitas sem materiais não bloqueiam as seguintes.
                 for (WorkshopProductionPolicy.Recipe recipe
                         : WorkshopProductionPolicy.recipes(resident.getProfileId(), id)) {
-                    Item input = item(recipe.inputItemId());
                     Item output = item(recipe.outputItemId());
-                    if (input == null || output == null) continue;
+                    if (output == null) continue;
 
-                    Inventory storage = findStorage(world, cursor, input, recipe.inputCount(),
+                    Inventory storage = findStorage(world, cursor, recipe.inputs(),
                             output, recipe.outputCount());
                     if (storage == null) continue;
                     double distance = resident.squaredDistanceTo(cursor.getX() + 0.5,
@@ -142,7 +149,8 @@ public final class ResidentWorkshopService {
     }
 
     private static Inventory findStorage(ServerWorld world, BlockPos station,
-                                          Item input, int inputCount, Item output, int outputCount) {
+                                          List<WorkshopProductionPolicy.Ingredient> inputs,
+                                          Item output, int outputCount) {
         Inventory best = null;
         double bestDistance = Double.MAX_VALUE;
         boolean bestIsMarketConsignment = false;
@@ -154,9 +162,21 @@ public final class ResidentWorkshopService {
                 var state = world.getBlockState(cursor);
                 if (!state.isOf(Blocks.CHEST) && !state.isOf(Blocks.BARREL)) continue;
                 BlockEntity blockEntity = world.getBlockEntity(cursor);
-                if (!(blockEntity instanceof Inventory inventory)
-                        || !WorkshopStoragePolicy.canProduce(availableCount(inventory, input),
-                        freeCapacity(inventory, output), inputCount, outputCount)) continue;
+                if (!(blockEntity instanceof Inventory inventory)) continue;
+                List<Integer> availableInputs = new ArrayList<>(inputs.size());
+                List<Integer> requiredInputs = new ArrayList<>(inputs.size());
+                boolean supportedInputs = true;
+                for (WorkshopProductionPolicy.Ingredient ingredient : inputs) {
+                    Item input = item(ingredient.itemId());
+                    if (input == null) {
+                        supportedInputs = false;
+                        break;
+                    }
+                    availableInputs.add(availableCount(inventory, input));
+                    requiredInputs.add(ingredient.count());
+                }
+                if (!supportedInputs || !WorkshopStoragePolicy.canProduce(availableInputs,
+                        freeCapacity(inventory, output), requiredInputs, outputCount)) continue;
 
                 // Se houver um depósito explicitamente marcado e alcançável pela
                 // coleta do mercado, a oficina o prioriza. Baús comuns continuam
@@ -200,6 +220,8 @@ public final class ResidentWorkshopService {
     private static Item item(String id) {
         return switch (id) {
             case "minecraft:wheat" -> Items.WHEAT;
+            case "minecraft:bowl" -> Items.BOWL;
+            case "minecraft:cooked_beef" -> Items.COOKED_BEEF;
             case "minecraft:bread" -> Items.BREAD;
             case "minecraft:wheat_seeds" -> Items.WHEAT_SEEDS;
             case "minecraft:carrot" -> Items.CARROT;
@@ -209,6 +231,7 @@ public final class ResidentWorkshopService {
             case "minecraft:oak_log" -> Items.OAK_LOG;
             case "minecraft:oak_planks" -> Items.OAK_PLANKS;
             case "verden_world:wooden_crate" -> VerdenWorldMod.WOODEN_CRATE_ITEM;
+            case "verden_world:travel_stew" -> VerdenWorldMod.TRAVEL_STEW;
             default -> null;
         };
     }

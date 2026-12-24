@@ -33,6 +33,21 @@ public final class WorkshopProductionPolicyChecks {
                 && "verden_world:wooden_crate".equals(crateMaker.outputItemId())
                 && crateMaker.outputCount() == 1, "carpenter crate supply-chain recipe");
 
+        var tavernStew = WorkshopProductionPolicy.recipe("villaes_tavern_host", "minecraft:smoker");
+        require(tavernStew != null
+                        && "minecraft:cooked_beef".equals(tavernStew.inputItemId())
+                        && "verden_world:travel_stew".equals(tavernStew.outputItemId())
+                        && tavernStew.inputs().size() == 4,
+                "Villaes tavern produces travel stew from four physical ingredients");
+        require(tavernStew.inputs().get(1).itemId().equals("minecraft:bowl")
+                        && tavernStew.inputs().get(2).itemId().equals("minecraft:carrot")
+                        && tavernStew.inputs().get(3).itemId().equals("minecraft:potato"),
+                "travel stew uses bowl, cooked beef, carrot and potato");
+        require(WorkshopProductionPolicy.supportsWorkstation("villaes_tavern_host", "minecraft:smoker"),
+                "tavern host has a valid cooking workstation");
+        require(WorkshopProductionPolicy.minimumCooldownTicks("villaes_tavern_host") == 1800L,
+                "tavern stew production cooldown");
+
         require(WorkshopProductionPolicy.recipe("unknown", "minecraft:crafting_table") == null,
                 "unknown profession must not produce");
         require(WorkshopProductionPolicy.recipe("ivo", "minecraft:furnace") == null,
@@ -61,10 +76,14 @@ public final class WorkshopProductionPolicyChecks {
         require(WorkshopProductionPolicy.minimumCooldownTicks(null) == Long.MAX_VALUE,
                 "null profile has no production schedule");
         var recipes = WorkshopProductionPolicy.recipes();
-        require(recipes.size() == 7, "seven explicit profession recipes are supported");
+        require(recipes.size() == 8, "eight explicit profession recipes are supported");
         for (var recipe : recipes) {
             require(recipe.inputCount() > 0 && recipe.outputCount() > 0
                     && recipe.cooldownTicks() > 0, "recipe quantities and cooldown must be positive");
+            for (var ingredient : recipe.inputs()) {
+                require(ingredient.itemId() != null && !ingredient.itemId().isBlank()
+                        && ingredient.count() > 0, "every recipe ingredient must be valid");
+            }
         }
         require(WorkshopProductionPolicy.recipe(null, "minecraft:furnace") == null,
                 "null profile must be safe");
