@@ -254,7 +254,7 @@ public class VerdenChunkGenerator extends ChunkGenerator {
                 cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
                     placeStructureBlock(t, chunk, pos, preArchitectureCells, x, y, z, id, false);
                 });
-        // Marcos regionais preenchem florestas, pântanos, ilhas, cavernas, montanhas e povoados menores.
+        // Pontos utilitários de bairro, colocados por último e somente em células livres.\n        io.github.lukvi.verdenworld.core.SettlementLifeStructures.render(t, cp.getStartX(), cp.getStartZ(),\n                cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {\n                    pos.set(x, y, z);\n                    if (!preArchitectureCells.contains(pos.asLong()) && chunk.getBlockState(pos).isAir())\n                        chunk.setBlockState(pos, state(id), false);\n                });\n        // Marcos regionais preenchem florestas, pântanos, ilhas, cavernas, montanhas e povoados menores.
         RegionalLandmarkStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(),
                 (x, y, z, id) -> placeArchitectureBlock(t, chunk, pos, preArchitectureCells, naturalTreeCells, x, y, z, id, false));
         if (markers) placeMarkers(t, chunk, cp, new Column(), pos);

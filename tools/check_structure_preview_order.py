@@ -15,7 +15,7 @@ ordered = (
     "MontainezzStructures.render", "GeerdStructures.render", "VerooghStructures.render",
     "HyjnottirStructures.render", "HjamStructures.render", "HejuryStructures.render",
     "RodiStructures.render", "VillaesStructures.render", "NoticeBoardStructures.render",
-    "SettlementDressing.render", "SettlementPocketParks.render", "RegionalLandmarkStructures.render",
+    "SettlementDressing.render", "SettlementPocketParks.render", "SettlementLifeStructures.render", "RegionalLandmarkStructures.render",
 )
 positions = [method.index(name) for name in ordered]
 assert positions == sorted(positions), "ordem da prévia diverge da ordem do gerador real"
@@ -43,9 +43,9 @@ local = generator.index("SettlementRoadStructures.render(")
 regional = generator.index("RegionalRoadStructures.render(")
 architecture = generator.index("FlerinStructures.render(")
 dressing = generator.index("SettlementDressing.render(")
-parks = generator.index("SettlementPocketParks.render(")
+parks = generator.index("SettlementPocketParks.render(")\nlive = generator.index("SettlementLifeStructures.render(")
 landmarks = generator.index("RegionalLandmarkStructures.render(")
-assert road < local < regional < architecture < dressing < parks < landmarks
+assert road < local < regional < architecture < dressing < parks < live < landmarks
 # O gerador real só permite substituição de árvores no callback de Rodi.
 assert "RodiStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {" in generator
 assert "placeArchitectureBlock(t, chunk, pos, preArchitectureCells, naturalTreeCells, x, y, z, id, true);" in generator
