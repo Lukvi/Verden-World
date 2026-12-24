@@ -15,6 +15,7 @@ import java.util.concurrent.ConcurrentHashMap;
 final class IntroductionCitySceneBuilder {
     private static final Map<UUID, Long> START_TICKS = new ConcurrentHashMap<>();
     private static final Map<UUID, Integer> LAST_CAR_Z = new ConcurrentHashMap<>();
+    private static final Map<UUID, Integer> LAST_TRAFFIC_Z = new ConcurrentHashMap<>();
     private IntroductionCitySceneBuilder() { }
     static BlockPos base(ServerPlayerEntity player) {
         int hash = player.getUuid().hashCode();
@@ -49,7 +50,11 @@ final class IntroductionCitySceneBuilder {
                 new IntroductionProgressState.ReturnPoint(player.getX(), player.getY(), player.getZ(),
                         player.getYaw(), player.getPitch()));
         buildStreet(world, base, stage, newlyClaimed);
-        if (stage == 0) { START_TICKS.put(player.getUuid(), world.getTime()); LAST_CAR_Z.put(player.getUuid(), -12); }
+        if (stage == 0) {
+            START_TICKS.put(player.getUuid(), world.getTime());
+            LAST_CAR_Z.put(player.getUuid(), -12);
+            LAST_TRAFFIC_Z.put(player.getUuid(), 20);
+        }
         player.teleport(world, base.getX() + .5, base.getY() + 1.0, base.getZ() + 19.5, 180.0F, 4.0F);
         player.setVelocity(0, 0, 0);
         player.velocityModified = true;
@@ -66,11 +71,19 @@ final class IntroductionCitySceneBuilder {
             buildCar(player.getServerWorld(), base(player), nextZ);
             LAST_CAR_Z.put(id, nextZ);
         }
+        int nextTrafficZ = 20 - (int)Math.min(32, elapsed / 2);
+        Integer previousTrafficZ = LAST_TRAFFIC_Z.get(id);
+        if (previousTrafficZ != null && previousTrafficZ != nextTrafficZ) {
+            clearCarAt(player.getServerWorld(), base(player), 5, previousTrafficZ);
+            buildTrafficCar(player.getServerWorld(), base(player), nextTrafficZ);
+            LAST_TRAFFIC_Z.put(id, nextTrafficZ);
+        }
     }
     static void clear(ServerPlayerEntity player) {
         UUID playerId = player.getUuid();
         START_TICKS.remove(playerId);
         LAST_CAR_Z.remove(playerId);
+        LAST_TRAFFIC_Z.remove(playerId);
         IntroductionProgressState state = IntroductionProgressState.get(player.getServerWorld());
         if (!state.ownsCityScene(playerId)) return;
         clear(player.getServerWorld(), base(player));
@@ -148,6 +161,9 @@ final class IntroductionCitySceneBuilder {
             put(w,b,x,4,z,Blocks.IRON_BARS); put(w,b,x,5,z,Blocks.SEA_LANTERN);
         }
         buildCar(w,b,stage == 0 ? -12 : 16);
+        // Tráfego secundário em faixa paralela, seguindo no sentido oposto.
+        // A separação lateral evita cruzar o veículo principal durante a cena.
+        buildTrafficCar(w,b,stage == 0 ? 20 : -14);
         // Figura anônima em escala Minecraft. No segundo quadro, aparece caída
         // após o impacto, sem ferimentos gráficos nem identidade pré-definida.
         if(stage==0) {
@@ -170,6 +186,7 @@ final class IntroductionCitySceneBuilder {
         // Não apaga a rua inteira ao reconectar ou trocar de estágio: remove
         // apenas a faixa possível do veículo e a figura usada nos dois quadros.
         for (int carZ = -12; carZ <= 18; carZ++) clearCar(w, b, carZ);
+        for (int carZ = -12; carZ <= 20; carZ++) clearCarAt(w, b, 5, carZ);
         for (int x = -7; x <= -3; x++) for (int y = 1; y <= 3; y++)
             for (int z = 1; z <= 5; z++) {
                 BlockPos pos = b.add(x, y, z);
@@ -180,27 +197,42 @@ final class IntroductionCitySceneBuilder {
             }
     }
     private static void buildCar(ServerWorld w, BlockPos b, int carZ) {
-        fill(w,b,-2,2,1,carZ-3,carZ+3,Blocks.BLACK_CONCRETE);
-        fill(w,b,-2,2,2,carZ-2,carZ+2,Blocks.RED_CONCRETE);
-        fill(w,b,-1,1,3,carZ-1,carZ+1,Blocks.RED_STAINED_GLASS);
-        for(int x:new int[]{-2,2}) for(int z:new int[]{carZ-2,carZ+2}) put(w,b,x,1,z,Blocks.BLACK_CONCRETE);
-        fill(w,b,-1,1,2,carZ+3,carZ+3,Blocks.YELLOW_CONCRETE);
-        fill(w,b,-1,1,2,carZ-3,carZ-3,Blocks.REDSTONE_BLOCK);
+        buildCarAt(w, b, 0, carZ, Blocks.RED_CONCRETE,
+                Blocks.RED_STAINED_GLASS, Blocks.YELLOW_CONCRETE);
+    }
+    private static void buildTrafficCar(ServerWorld w, BlockPos b, int carZ) {
+        buildCarAt(w, b, 5, carZ, Blocks.LIGHT_GRAY_CONCRETE,
+                Blocks.BLUE_STAINED_GLASS, Blocks.SEA_LANTERN);
+    }
+    private static void buildCarAt(ServerWorld w, BlockPos b, int centerX, int carZ,
+                                   Block body, Block windows, Block headlights) {
+        fill(w,b,centerX-2,centerX+2,1,carZ-3,carZ+3,Blocks.BLACK_CONCRETE);
+        fill(w,b,centerX-2,centerX+2,2,carZ-2,carZ+2,body);
+        fill(w,b,centerX-1,centerX+1,3,carZ-1,carZ+1,windows);
+        for(int x:new int[]{centerX-2,centerX+2})
+            for(int z:new int[]{carZ-2,carZ+2}) put(w,b,x,1,z,Blocks.BLACK_CONCRETE);
+        fill(w,b,centerX-1,centerX+1,2,carZ+3,carZ+3,headlights);
+        fill(w,b,centerX-1,centerX+1,2,carZ-3,carZ-3,Blocks.REDSTONE_BLOCK);
     }
     private static void clearCar(ServerWorld w, BlockPos b, int carZ) {
+        clearCarAt(w, b, 0, carZ);
+    }
+    private static void clearCarAt(ServerWorld w, BlockPos b, int centerX, int carZ) {
         // Remove apenas os blocos pertencentes ao veículo. Faixas da rua,
         // block entities e construções de terceiros permanecem intactas.
-        for (int x = -2; x <= 2; x++) for (int z = carZ - 3; z <= carZ + 3; z++)
-            for (int y = 1; y <= 3; y++) {
-                BlockPos pos = b.add(x, y, z);
-                if (w.getBlockEntity(pos) != null) continue;
-                Block block = w.getBlockState(pos).getBlock();
-                if (block == Blocks.BLACK_CONCRETE || block == Blocks.RED_CONCRETE
-                        || block == Blocks.RED_STAINED_GLASS || block == Blocks.YELLOW_CONCRETE
-                        || block == Blocks.REDSTONE_BLOCK) {
-                    w.setBlockState(pos, Blocks.AIR.getDefaultState(), Block.NOTIFY_ALL);
+        for (int x = centerX - 2; x <= centerX + 2; x++)
+            for (int z = carZ - 3; z <= carZ + 3; z++)
+                for (int y = 1; y <= 3; y++) {
+                    BlockPos pos = b.add(x, y, z);
+                    if (w.getBlockEntity(pos) != null) continue;
+                    Block block = w.getBlockState(pos).getBlock();
+                    if (block == Blocks.BLACK_CONCRETE || block == Blocks.RED_CONCRETE
+                            || block == Blocks.RED_STAINED_GLASS || block == Blocks.YELLOW_CONCRETE
+                            || block == Blocks.REDSTONE_BLOCK || block == Blocks.LIGHT_GRAY_CONCRETE
+                            || block == Blocks.BLUE_STAINED_GLASS || block == Blocks.SEA_LANTERN) {
+                        w.setBlockState(pos, Blocks.AIR.getDefaultState(), Block.NOTIFY_ALL);
+                    }
                 }
-            }
     }
     private static void clear(ServerWorld w, BlockPos b) {
         for(int x=-27;x<=27;x++) for(int z=-26;z<=26;z++) for(int y=0;y<=22;y++) {
