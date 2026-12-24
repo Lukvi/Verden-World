@@ -46,7 +46,7 @@ Nenhuma arquitetura, costume ou distribuição urbana sem fonte foi promovida a 
 
 ## Correções da rodada de teste — 24/12/2026
 
-- Os dados-fonte e o arquivo de localidades embarcado foram alinhados. Os platôs agora usam raios menores: capitais 200/140, Montainezz 95/150, vilas 30/130, portos 40/150 e cidades/fortalezas especiais com valores próprios (valores do mapa-fonte, aplicados à escala global de 0,75). O primeiro valor é o núcleo nivelado; o segundo é a transição para o relevo natural.
+- Os dados-fonte e o arquivo de localidades embarcado foram alinhados. Os platôs agora usam raios menores: capitais 200/140, Montainezz 190/120, vilas 30/130, portos 40/150 e cidades/fortalezas especiais com valores próprios (valores do mapa-fonte, aplicados à escala global de 0,75). O primeiro valor é o núcleo nivelado; o segundo é a transição para o relevo natural.
 - Nagdaar: ruas reposicionadas nos intervalos entre lotes, com vielas mais largas; variação de implantação aumentada; casas populares e mansões recebem telhados inclinados e chaminés; a torre de menagem ganhou cobertura e mobiliário.
 - Montainezz: três bairros residenciais compactos foram adicionados, com ruas internas, ligações às vias principais, iluminação e uma taverna de montanha; as casas recebem telhados e interiores; bosques de cerejeiras usam troncos/folhas vanilla e pétalas em solo compatível. A neve do núcleo urbano foi quebrada por manchas de pedra, cascalho e terra compactada, mantendo o entorno frio.
 - Jord: ruas foram deslocadas para os intervalos entre os lotes; o Castelo do Crepúsculo recebeu um pequeno platô próprio e um paço interno com salão, biblioteca, aposentos, cozinha, arsenal e telhado.
@@ -61,3 +61,7 @@ Estas alterações ainda exigem validação visual em mundo novo. A aprovação 
 - Casas de Geerd, Hejury, Hjam, Hyjnottir, Okse, Rodi e Verfaeg: a geração agora limpa o volume interno antes de mobiliar, evitando árvores e plantas dentro dos cômodos. As casas de Jord e Veroogh recebem o mesmo tratamento.
 - Interiores residenciais: o layout compartilhado foi refeito para casas pequenas 7×7 e maiores, separando cama, baú, mesa, assento, estação doméstica, prateleira e gaveteiro; os móveis de Handcrafted e Another Furniture deixam de disputar as mesmas posições.
 - Verificação automatizada ampliada: SettlementInteriorChecks agora renderiza plantas reais de Nagdaar, Jord, Veroogh e Montainezz e contabiliza peças de mobiliário dos mods, exigindo pelo menos 200 colocações únicas nas plantas dessas cidades.
+- Nagdaar: as casas populares agora variam entre quatro alvenarias, três acabamentos de janela, quatro tipos de porta e quatro paletas de telhado inclinado; chaminés mudam de canto e fachadas recebem pequenos alpendres. O distrito rico mantém mansões com interiores limpos.
+- Jord: as cinco torres do Castelo do Crepúsculo receberam pisos internos em vários níveis, escadas, iluminação e armazenamento de guarnição; o paço central mantém salão, biblioteca, alojamento, cozinha e arsenal.
+- Veroogh: as casas residenciais trocaram lajes planas por telhados completos de duas águas em quartzito, com beirais e frontões; o palácio continua com suas alas e salas mobiliadas.
+- Villaes: as seis cabanas agora limpam árvores/folhagens internas antes de colocar cama, baú, mesa, gavetas, prateleiras, cadeiras e iluminação dos mods.
