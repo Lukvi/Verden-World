@@ -73,7 +73,8 @@ public final class StructurePreview {
 
         // Paisagismo é conservador: não remove árvores nem edifícios já implantados.
         SettlementDressing.render(t,minX,minZ,maxX,maxZ,conservative);
-        SettlementPocketParks.render(t,minX,minZ,maxX,maxZ,conservative);\n        SettlementLifeStructures.render(t,minX,minZ,maxX,maxZ,conservative);
+        SettlementPocketParks.render(t,minX,minZ,maxX,maxZ,conservative);
+        SettlementLifeStructures.render(t,minX,minZ,maxX,maxZ,conservative);
         RegionalLandmarkStructures.render(t,minX,minZ,maxX,maxZ,architecture);
     }
 
