@@ -1675,6 +1675,7 @@ assert "PositionedSoundInstance.master(sound, pitch, 0.28F)" in screen
 for sound in ("BLOCK_NOTE_BLOCK_HARP", "BLOCK_BEACON_DEACTIVATE",
               "BLOCK_AMETHYST_BLOCK_CHIME", "BLOCK_BEACON_ACTIVATE"):
     assert "SoundEvents." + sound in screen, f"efeito ausente: {sound}"
+assert "SoundEvents.BLOCK_NOTE_BLOCK_HARP.value()" in screen, "harpa usa RegistryEntry no Yarn 1.21.1"
 assert "M: som" in screen, "atalho de áudio deve aparecer nas instruções"
 print("VerdenIntroductionScreen: áudio opcional e acessível validado.")
 PY
