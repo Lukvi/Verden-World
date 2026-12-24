@@ -136,7 +136,7 @@ A geometria usa a API de partes do Minecraft apenas como base técnica. O modelo
 - [x] Sete segmentos corporais, cabeça, mandíbula, crista, nadadeiras e cauda.
 - [x] Animação ondulatória procedural aplicada ao corpo e à cauda.
 - [x] Atlas 128×128 gerado por código Java, sem dependência de ferramentas externas.
-- [x] Teste estático de dimensões, correspondência do atlas e empacotamento RGB.
+- [x] Teste estático de dimensões, correspondência do atlas e empacotamento ABGR exigido por NativeImage.
 - [ ] Ajuste de UV por inspeção visual no cliente Minecraft.
 - [ ] Animação de ataque e investida.
 - [x] Pulso de ondas como habilidade de encontro: partículas de água, afastamento do alvo e recarga; não causa dano adicional nem define spawn automático.
