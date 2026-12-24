@@ -39,7 +39,8 @@ public final class RegionalRoadChecks {
             }
         }
 
-        int minX = -40_000, minZ = 70_000, maxX = -39_872, maxZ = 70_128;
+        int minX = (int)Math.floor(midpointX) - 64, minZ = (int)Math.floor(midpointZ) - 64;
+        int maxX = minX + 127, maxZ = minZ + 127;
         Map<String, String> first = new HashMap<>();
         Map<String, String> second = new HashMap<>();
         Trees.Sink a = (x, y, z, block) -> first.put(x + "," + y + "," + z, block);
@@ -48,13 +49,24 @@ public final class RegionalRoadChecks {
         RegionalRoadStructures.render(terrain, minX, minZ, maxX, maxZ, b);
         if (!first.equals(second))
             throw new AssertionError("a rede regional precisa ser determinística entre gerações");
-        for (String key : first.keySet()) {
-            String[] xyz = key.split(",");
-            int x = Integer.parseInt(xyz[0]), z = Integer.parseInt(xyz[2]);
+        int roadBlocks = 0;
+        for (Map.Entry<String, String> entry : first.entrySet()) {
+            String[] xyz = entry.getKey().split(",");
+            int x = Integer.parseInt(xyz[0]), y = Integer.parseInt(xyz[1]), z = Integer.parseInt(xyz[2]);
             if (x < minX || x > maxX || z < minZ || z > maxZ)
-                throw new AssertionError("a estrada escapou dos limites do chunk: " + key);
+                throw new AssertionError("a estrada escapou dos limites do chunk: " + entry.getKey());
+            String block = entry.getValue();
+            if ("minecraft:coarse_dirt".equals(block) || "minecraft:gravel".equals(block)
+                    || "minecraft:oak_planks".equals(block)) {
+                roadBlocks++;
+                Column ground = terrain.sample(x, z);
+                if (!"minecraft:oak_planks".equals(block) && y != ground.surface)
+                    throw new AssertionError("estrada regional precisa ficar nivelada com o terreno em " + entry.getKey());
+            }
         }
-        System.out.println("RegionalRoadChecks: " + first.size()
-                + " blocos estáveis; todas as ligações verificadas bloco a bloco sem cruzar mar aberto.");
+        if (roadBlocks == 0)
+            throw new AssertionError("o trecho de estrada escolhido precisa produzir blocos reais, não só uma ligação abstrata");
+        System.out.println("RegionalRoadChecks: " + roadBlocks
+                + " blocos de estrada reais; determinismo, gabarito e ligações terrestres OK.");
     }
 }
