@@ -78,44 +78,44 @@ public final class AbilityService {
     private static void learn(ServerPlayerEntity player, PlayerProgressState state, String abilityId) {
         AbilityInfo ability = find(abilityId);
         if (ability == null) {
-            player.sendMessage(Text.literal("Essa habilidade não consta no Tomo."), true);
+            player.sendMessage(Text.translatable("message.verden_world.ability.unknown"), true);
             return;
         }
         if (state.knowsAbility(player.getUuid(), abilityId)) {
-            player.sendMessage(Text.literal("Você já aprendeu essa habilidade."), true);
+            player.sendMessage(Text.translatable("message.verden_world.ability.already_learned"), true);
             return;
         }
         if (ability.effect().equals("unimplemented")) {
-            player.sendMessage(Text.literal("Essa habilidade ainda está recebendo sua adaptação para Minecraft."), true);
+            player.sendMessage(Text.translatable("message.verden_world.ability.not_adapted"), true);
             return;
         }
         var sheet = state.characterSheet(player.getUuid());
         if (!sheet.getString("class").equals(ability.characterClass())
                 || !sheet.getString("subclass").equals(ability.subclass())) {
-            player.sendMessage(Text.literal("Você precisa da classe e subclasse correspondentes para aprender essa habilidade."), true);
+            player.sendMessage(Text.translatable("message.verden_world.ability.wrong_path"), true);
             return;
         }
         int price = ability.price();
         if (!player.getAbilities().creativeMode && countMonters(player) < price) {
-            player.sendMessage(Text.literal("Aprender essa habilidade custa " + price + " Mønters."), true);
+            player.sendMessage(Text.translatable("message.verden_world.ability.price", price), true);
             return;
         }
         if (!player.getAbilities().creativeMode) removeMonters(player, price);
         state.learnAbility(player.getUuid(), abilityId);
-        player.sendMessage(Text.literal("Habilidade aprendida: " + ability.name()).formatted(net.minecraft.util.Formatting.GREEN), true);
+        player.sendMessage(Text.translatable("message.verden_world.ability.learned", ability.name()).formatted(net.minecraft.util.Formatting.GREEN), true);
     }
 
     private static void equip(ServerPlayerEntity player, PlayerProgressState state, String abilityId, int slot) {
         if (slot < 0 || slot >= SLOT_COUNT || !state.knowsAbility(player.getUuid(), abilityId)) return;
         if (state.equipAbility(player.getUuid(), slot, abilityId, SLOT_COUNT))
-            player.sendMessage(Text.literal("Habilidade equipada no espaço " + (slot + 1) + "."), true);
+            player.sendMessage(Text.translatable("message.verden_world.ability.equipped", slot + 1), true);
     }
 
     private static void use(ServerPlayerEntity player, PlayerProgressState state, int slot) {
         if (slot < 0 || slot >= SLOT_COUNT) return;
         var equipped = state.equippedAbilities(player.getUuid());
         if (slot >= equipped.size() || equipped.get(slot).isBlank()) {
-            player.sendMessage(Text.literal("Esse espaço de habilidade está vazio."), true);
+            player.sendMessage(Text.translatable("message.verden_world.ability.empty_slot"), true);
             return;
         }
         AbilityInfo ability = find(equipped.get(slot));
@@ -124,18 +124,17 @@ public final class AbilityService {
         // para impedir que trocar de dimensão altere a duração da recuperação.
         long now = player.getServerWorld().getServer().getOverworld().getTime();
         if (state.isAbilityOnCooldown(player.getUuid(), ability.id(), now)) {
-            player.sendMessage(Text.literal("Essa habilidade ainda está se recuperando."), true);
+            player.sendMessage(Text.translatable("message.verden_world.ability.cooldown"), true);
             return;
         }
         if (state.aura(player.getUuid()) < ability.auraCost()) {
-            player.sendMessage(Text.literal("Aura insuficiente: " + state.aura(player.getUuid())
-                    + "/" + ability.auraCost() + "."), true);
+            player.sendMessage(Text.translatable("message.verden_world.ability.insufficient_aura", state.aura(player.getUuid()), ability.auraCost()), true);
             return;
         }
         if (!execute(player, ability)) return;
         state.spendAura(player.getUuid(), ability.auraCost());
         state.setAbilityCooldown(player.getUuid(), ability.id(), now + ability.cooldownTicks());
-        player.sendMessage(Text.literal(ability.name() + "  ·  -" + ability.auraCost() + " Aura"), true);
+        player.sendMessage(Text.translatable("message.verden_world.ability.used", ability.name(), ability.auraCost()), true);
     }
 
     private static boolean execute(ServerPlayerEntity player, AbilityInfo ability) {
@@ -145,7 +144,7 @@ public final class AbilityService {
                 LivingEntity target = findTarget(player, 18.0, false);
                 if (impactBlockIfFirst(player, target, 18.0, 1.0F)) break;
                 if (target == null) {
-                    player.sendMessage(Text.literal("Não há alvo à sua frente."), true);
+                    player.sendMessage(Text.translatable("message.verden_world.ability.no_target"), true);
                     return false;
                 }
                 float damage = rollCanonicalDamage(ability, player);
@@ -177,7 +176,7 @@ public final class AbilityService {
                 LivingEntity target = findTarget(player, 8.0, true);
                 if (target == null || !io.github.lukvi.verdenworld.core.AbilityEffectPolicy
                         .canApplyAllyHealing(player.isTeammate(target), target.getHealth(), target.getMaxHealth())) {
-                    player.sendMessage(Text.literal("Mire em um aliado ferido da sua equipe."), true);
+                    player.sendMessage(Text.translatable("message.verden_world.ability.ally_heal_target"), true);
                     return false;
                 }
                 target.heal(2.0F);
@@ -187,7 +186,7 @@ public final class AbilityService {
                         net.minecraft.sound.SoundCategory.PLAYERS, 0.8F, 1.0F);
             }
             default -> {
-                player.sendMessage(Text.literal("Essa habilidade ainda não recebeu uma adaptação jogável."), true);
+                player.sendMessage(Text.translatable("message.verden_world.ability.not_playable"), true);
                 return false;
             }
         }
@@ -197,7 +196,7 @@ public final class AbilityService {
     private static float rollCanonicalDamage(AbilityInfo ability, ServerPlayerEntity player) {
         var expression = DiceRollPolicy.parseFirst(ability.description());
         if (expression.isEmpty()) {
-            player.sendMessage(Text.literal("A descrição canônica desta habilidade não contém uma rolagem de dano reconhecida."), true);
+            player.sendMessage(Text.translatable("message.verden_world.ability.no_damage_roll"), true);
             return 0.0F;
         }
         DiceRollPolicy.Expression dice = expression.get();
@@ -205,7 +204,7 @@ public final class AbilityService {
         String notation = dice.dice() + "d" + dice.sides()
                 + (dice.modifier() > 0 ? "+" + dice.modifier()
                 : dice.modifier() < 0 ? Integer.toString(dice.modifier()) : "");
-        player.sendMessage(Text.literal("Rolagem de dano (" + notation + "): " + result)
+        player.sendMessage(Text.translatable("message.verden_world.ability.damage_roll", notation, result)
                 .formatted(net.minecraft.util.Formatting.GOLD), false);
         return result;
     }
@@ -261,8 +260,7 @@ public final class AbilityService {
         if (hardness < 0.0F || hardness > maxHardness
                 || player.getWorld().getBlockEntity(pos) != null
                 || !player.canModifyAt(player.getWorld(), pos)) {
-            player.sendMessage(Text.literal("O impacto atingiu " + state.getBlock().getName().getString()
-                    + ", mas o material resistiu."), true);
+            player.sendMessage(Text.translatable("message.verden_world.ability.block_resisted", state.getBlock().getName()), true);
             return true;
         }
         boolean broken = player.getWorld().breakBlock(pos, true, player);
@@ -270,7 +268,7 @@ public final class AbilityService {
             player.getServerWorld().spawnParticles(ParticleTypes.POOF,
                     hit.getPos().x, hit.getPos().y, hit.getPos().z,
                     8, 0.18, 0.18, 0.18, 0.025);
-            player.sendMessage(Text.literal("O impacto quebrou " + state.getBlock().getName().getString() + "."), true);
+            player.sendMessage(Text.translatable("message.verden_world.ability.block_broken", state.getBlock().getName()), true);
         }
         return true;
     }
