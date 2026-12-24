@@ -891,8 +891,8 @@ echo "[checks] bloco Python 22"
 python3 - <<'PY'
 from pathlib import Path
 screen = Path("src/main/java/io/github/lukvi/verdenworld/client/VerdenIntroductionScreen.java").read_text(encoding="utf-8")
-assert 'drawButton(g, width - 194, 12, 82, 18, fastText ? "Texto rápido" : "Texto normal"' in screen, "controle de velocidade do texto ausente"
-assert 'drawButton(g, width - 106, 12, 94, 18, reducedFlashes ? "Flash reduzido" : "Flash normal"' in screen, "controle de flashes ausente"
+assert 'tr("introduction.verden.accessibility.fast_text")' in screen and 'tr("introduction.verden.accessibility.normal_text")' in screen, "controle de velocidade do texto sem localização"
+assert 'tr("introduction.verden.accessibility.reduced_flash")' in screen and 'tr("introduction.verden.accessibility.normal_flash")' in screen, "controle de flashes sem localização"
 assert "if (stage <= 1 && mouseY >= 12" not in screen, "acessibilidade não pode desaparecer depois da cena urbana"
 assert "if (stage <= 1 && keyCode == GLFW.GLFW_KEY_F)" not in screen, "atalho de texto rápido deve funcionar durante toda a introdução"
 assert "if (stage <= 1 && keyCode == GLFW.GLFW_KEY_R)" not in screen, "atalho de flashes reduzidos deve funcionar durante toda a introdução"
@@ -1839,7 +1839,7 @@ assert "private static boolean soundEnabled = true;" in screen
 assert "GLFW.GLFW_KEY_M" in screen
 mute_key = screen.split("if (keyCode == GLFW.GLFW_KEY_M)", 1)[1].split("if (keyCode == GLFW.GLFW_KEY_ESCAPE)", 1)[0]
 assert "else {\n                stopActiveSound();\n            }" in mute_key, "atalho M deve interromper o áudio ativo ao silenciar"
-assert 'soundEnabled ? "Som ligado" : "Som mudo"' in screen
+assert 'tr("introduction.verden.accessibility.sound_on")' in screen and 'tr("introduction.verden.accessibility.sound_off")' in screen
 assert "if (!soundEnabled) return;" in screen
 assert "stopActiveSound();" in screen
 assert "getSoundManager().stopSounds(" in screen and "activeSound.getId(), SoundCategory.MASTER" in screen
@@ -2254,4 +2254,44 @@ for locale in ("pt_br", "en_us"):
     greeting = language.get("dialogue.verden_world.market_vendor.greeting", "")
     assert greeting.strip(), f"saudação do mercador ausente em {locale}"
 print("MarketVendorLocalizationChecks: saudação traduzida em PT-BR e EN-US.")
+PY
+
+
+# A narrativa e todos os controles da introdução devem existir nos dois idiomas.
+echo "[checks] introdução: localização integral PT-BR/EN-US"
+python3 - <<'PY'
+import json
+from pathlib import Path
+screen = Path("src/main/java/io/github/lukvi/verdenworld/client/VerdenIntroductionScreen.java").read_text(encoding="utf-8")
+pt = json.loads(Path("src/main/resources/assets/verden_world/lang/pt_br.json").read_text(encoding="utf-8"))
+en = json.loads(Path("src/main/resources/assets/verden_world/lang/en_us.json").read_text(encoding="utf-8"))
+keys = [
+    "introduction.verden.title",
+    "introduction.verden.stage.0", "introduction.verden.stage.1", "introduction.verden.stage.2",
+    "introduction.verden.stage.3.choice.0", "introduction.verden.stage.3.choice.1",
+    "introduction.verden.stage.3.choice.2", "introduction.verden.stage.3.choice.3",
+    "introduction.verden.stage.4", "introduction.verden.stage.5.choice.0",
+    "introduction.verden.stage.5.choice.1", "introduction.verden.stage.5.choice.2",
+    "introduction.verden.stage.5.choice.3", "introduction.verden.stage.6",
+    "introduction.verden.heading.0", "introduction.verden.heading.1",
+    "introduction.verden.heading.2", "introduction.verden.heading.4",
+    "introduction.verden.heading.6", "introduction.verden.heading.default",
+    "introduction.verden.choice.where", "introduction.verden.choice.who",
+    "introduction.verden.choice.died", "introduction.verden.choice.dream",
+    "introduction.verden.choice.world", "introduction.verden.choice.magic",
+    "introduction.verden.choice.peace", "introduction.verden.choice.death_again",
+    "introduction.verden.action.choose_name", "introduction.verden.action.continue",
+    "introduction.verden.action.open_eyes", "introduction.verden.action.skip",
+    "introduction.verden.accessibility.sound_on", "introduction.verden.accessibility.sound_off",
+    "introduction.verden.accessibility.fast_text", "introduction.verden.accessibility.normal_text",
+    "introduction.verden.accessibility.reduced_flash", "introduction.verden.accessibility.normal_flash",
+    "introduction.verden.hint.choices", "introduction.verden.hint.advance",
+    "introduction.verden.timeout"
+]
+missing = {locale: [key for key in keys if not data.get(key, "").strip()] for locale, data in (("pt_br", pt), ("en_us", en))}
+assert not any(missing.values()), f"chaves da introdução ausentes: {missing}"
+assert 'Text.translatable("introduction.verden.title")' in screen
+assert 'private static String tr(String key)' in screen
+assert 'tr("introduction.verden.stage.0")' in screen and 'tr("introduction.verden.stage.6")' in screen
+print(f"IntroductionLocalizationChecks: {len(keys)} chaves presentes em PT-BR e EN-US.")
 PY
