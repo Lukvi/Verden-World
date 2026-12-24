@@ -18,6 +18,18 @@ public final class ResidentHomePolicy {
     public static final int HOME_BUILDING_EXCLUSION_RADIUS = 8;
     public static final int HOME_BUILDING_VERTICAL_EXCLUSION = 6;
 
+    /** Intervalo de nova busca quando o morador ainda não encontrou uma cama construída. */
+    public static final long HOME_DISCOVERY_RETRY_TICKS = 600L;
+
+    public static boolean isDiscoveryCoolingDown(long currentTime, long retryAfter) {
+        return currentTime < retryAfter;
+    }
+
+    public static long nextDiscoveryRetry(long currentTime) {
+        return currentTime > Long.MAX_VALUE - HOME_DISCOVERY_RETRY_TICKS
+                ? Long.MAX_VALUE : currentTime + HOME_DISCOVERY_RETRY_TICKS;
+    }
+
     private ResidentHomePolicy() { }
 
 
