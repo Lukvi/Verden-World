@@ -812,7 +812,7 @@ assert 'drawButton(g, width - 106, 12, 94, 18, reducedFlashes ? "Flash reduzido"
 assert "if (stage <= 1 && mouseY >= 12" not in screen, "acessibilidade não pode desaparecer depois da cena urbana"
 assert "if (stage <= 1 && keyCode == GLFW.GLFW_KEY_F)" not in screen, "atalho de texto rápido deve funcionar durante toda a introdução"
 assert "if (stage <= 1 && keyCode == GLFW.GLFW_KEY_R)" not in screen, "atalho de flashes reduzidos deve funcionar durante toda a introdução"
-assert '"1–4: escolher  ·  F: texto  ·  R: flashes  ·  S: pular"' in screen, "escolhas não informam atalhos de acessibilidade"
+assert '"1–4: escolher  ·  F: texto  ·  R: flashes  ·  M: som  ·  S: pular"' in screen, "escolhas não informam todos os atalhos de acessibilidade"
 PY
 
 # Handcrafted fornece cadeiras pela interface SittableBlock e pela entidade Seat.
