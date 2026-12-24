@@ -14,15 +14,26 @@ public final class MarketVendorCatalog {
     }
 
     private static final List<Stall> STALLS = List.of(
+            // Akhen, setor comercial de Flerin: seis bancas físicas; o NPC fica
+            // na frente de cada toldo, sem ocupar o balcão ou o centro da banca.
             new Stall("flerin", 0, 213, 56),
             new Stall("flerin", 1, 257, 56),
-            new Stall("flerin", 2, 235, 103),
-            new Stall("veroogh", 0, -117, 96),
-            new Stall("veroogh", 1, -105, 96),
-            new Stall("veroogh", 2, -93, 96),
-            new Stall("jord", 0, -158, 111),
-            new Stall("jord", 1, -145, 111),
-            new Stall("jord", 2, -132, 111),
+            new Stall("flerin", 2, 213, 100),
+            new Stall("flerin", 3, 257, 100),
+            new Stall("flerin", 4, 235, 53),
+            new Stall("flerin", 5, 235, 103),
+            // Veroogh: cinco bancas na praça de mercado, com atendimento frontal.
+            new Stall("veroogh", 0, -129, 96),
+            new Stall("veroogh", 1, -117, 96),
+            new Stall("veroogh", 2, -105, 96),
+            new Stall("veroogh", 3, -93, 96),
+            new Stall("veroogh", 4, -81, 96),
+            // Jord: cinco bancas na praça de pedra escura.
+            new Stall("jord", 0, -171, 111),
+            new Stall("jord", 1, -158, 111),
+            new Stall("jord", 2, -145, 111),
+            new Stall("jord", 3, -132, 111),
+            new Stall("jord", 4, -119, 111),
             // Villaes possui uma praça central aberta de 17×17 blocos.
             // Estas posições são adaptação de gameplay, não coordenadas canônicas.
             new Stall("villaes", 0, -5, -5),
