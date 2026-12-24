@@ -576,7 +576,7 @@ assert "announceMilestone(player, resident, previousBond);" in conversation, \
     "conversas devem anunciar marcos de afinidade"
 assert "announceMilestone(player, resident, previousBond);" in aid, \
     "ajudar residentes deve anunciar marcos de afinidade"
-greeting = conversation.index('player.sendMessage(Text.literal(profile.displayName() + ": " + line), false);')
+greeting = conversation.index('player.sendMessage(Text.translatable(greetingKey, profile.displayName()), false);')
 conversation_notice = conversation.index("announceMilestone(player, resident, previousBond);", greeting)
 assert greeting < conversation_notice, \
     "o marco deve ser anunciado depois da saudação"
