@@ -1720,3 +1720,24 @@ for material in ("iron", "moss", "brass", "leather", "boot"):
 assert "PlayerEntityModel" not in texture
 print("NagdaarPatrolTexture: pixel art próprio e registro no cliente validados.")
 PY
+
+ 
+# O comerciante usa textura pixel art procedural e acessórios cúbicos próprios.
+echo "[checks] mercador: textura e modelo cúbicos dedicados"
+python3 - <<'PY'
+from pathlib import Path
+profile = Path("src/main/java/io/github/lukvi/verdenworld/entity/ResidentProfile.java").read_text(encoding="utf-8")
+client = Path("src/main/java/io/github/lukvi/verdenworld/client/VerdenWorldClient.java").read_text(encoding="utf-8")
+texture = Path("src/main/java/io/github/lukvi/verdenworld/client/MarketVendorTexture.java").read_text(encoding="utf-8")
+model = Path("src/main/java/io/github/lukvi/verdenworld/client/VerdenResidentModel.java").read_text(encoding="utf-8")
+assert 'textures/entity/residents/market_vendor_procedural' in profile
+assert "MarketVendorTexture.register();" in client
+assert "new NativeImage(64, 64, true)" in texture
+assert "NativeImageBackedTexture(image)" in texture
+assert 'Identifier.of(' in texture and '"verden_world", "textures/entity/residents/market_vendor_procedural"' in texture
+assert 'head.addChild("vendor_cap"' in model and 'body.addChild("vendor_apron"' in model
+assert "vendorCap.visible = vendor;" in model and "vendorApron.visible = vendor;" in model
+for material in ("canvas", "umber", "brass", "cream", "leather"):
+    assert "int " + material + " =" in texture, f"paleta ausente: {material}"
+print("MarketVendorTexture: textura própria, acessórios e visibilidade condicional OK.")
+PY
