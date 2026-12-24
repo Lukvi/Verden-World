@@ -35,11 +35,12 @@ final class IntroductionCitySceneBuilder {
             player.sendMessage(Text.literal("A área reservada à cena inicial está ocupada; ela não será sobrescrita."), false);
             return;
         }
-        if (!state.ownsCityScene(playerId)) state.setCitySceneOwned(playerId, true);
+        boolean newlyClaimed = !state.ownsCityScene(playerId);
+        if (newlyClaimed) state.setCitySceneOwned(playerId, true);
         if (state.returnPoint(playerId) == null) state.setReturnPoint(playerId,
                 new IntroductionProgressState.ReturnPoint(player.getX(), player.getY(), player.getZ(),
                         player.getYaw(), player.getPitch()));
-        buildStreet(world, base, stage);
+        buildStreet(world, base, stage, newlyClaimed);
         if (stage == 0) { START_TICKS.put(player.getUuid(), world.getTime()); LAST_CAR_Z.put(player.getUuid(), -12); }
         player.teleport(world, base.getX() + .5, base.getY() + 1.0, base.getZ() + 19.5, 180.0F, 4.0F);
         player.setVelocity(0, 0, 0);
@@ -94,8 +95,9 @@ final class IntroductionCitySceneBuilder {
             for(int z=z1+2;z<z2;z+=3){ put(w,b,x1,y,z,glass); put(w,b,x2,y,z,glass); }
         }
     }
-    private static void buildStreet(ServerWorld w, BlockPos b, int stage) {
-        clear(w,b);
+    private static void buildStreet(ServerWorld w, BlockPos b, int stage, boolean newlyClaimed) {
+        if (newlyClaimed) clear(w,b);
+        else clearDynamicElements(w,b);
         fill(w,b,-25,25,0,-24,24,Blocks.GRAY_CONCRETE);
         fill(w,b,-25,-8,1,-24,24,Blocks.LIGHT_GRAY_CONCRETE);
         fill(w,b,8,25,1,-24,24,Blocks.LIGHT_GRAY_CONCRETE);
@@ -137,6 +139,13 @@ final class IntroductionCitySceneBuilder {
             put(w,b,-3,1,5,Blocks.BLACK_CONCRETE);
         }
         // A composição permanece limpa e legível: o veículo e a figura contam a ação.
+    }
+    private static void clearDynamicElements(ServerWorld w, BlockPos b) {
+        // Não apaga a rua inteira ao reconectar ou trocar de estágio: remove
+        // apenas a faixa possível do veículo e a figura usada nos dois quadros.
+        for (int carZ = -12; carZ <= 18; carZ++) clearCar(w, b, carZ);
+        for (int x = -7; x <= -3; x++) for (int y = 1; y <= 3; y++)
+            for (int z = 1; z <= 5; z++) put(w, b, x, y, z, Blocks.AIR);
     }
     private static void buildCar(ServerWorld w, BlockPos b, int carZ) {
         fill(w,b,-2,2,1,carZ-3,carZ+3,Blocks.BLACK_CONCRETE);
