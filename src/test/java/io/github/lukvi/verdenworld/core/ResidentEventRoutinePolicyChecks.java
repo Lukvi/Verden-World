@@ -33,8 +33,8 @@ public final class ResidentEventRoutinePolicyChecks {
         require("home".equals(ResidentEventRoutinePolicy.destination(
                 List.of(sameDayTrade, sameDayWeather), 16, false)),
                 "clima prevalece sobre comércio quando começam no mesmo dia");
-        require("home".equals(ResidentEventRoutinePolicy.destination(
-                java.util.Arrays.asList(newerTrade, null), 13, false)) == false,
+        require("square".equals(ResidentEventRoutinePolicy.destination(
+                java.util.Arrays.asList(newerTrade, null), 13, false)),
                 "evento nulo é ignorado sem quebrar a rotina");
         require("home".equals(ResidentEventRoutinePolicy.destination(
                 List.of(newerTrade), 13, true)),
