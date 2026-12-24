@@ -1689,3 +1689,21 @@ for cue, vanilla in {
 assert "M: som" in screen, "atalho de áudio deve aparecer nas instruções"
 print("VerdenIntroductionScreen: áudio acessível, eventos isolados e sons registrados.")
 PY
+ 
+# A patrulha de Nagdaar tem identidade visual pixel art própria.
+echo "[checks] patrulha: textura procedural dedicada"
+python3 - <<'PY'
+from pathlib import Path
+
+profile = Path("src/main/java/io/github/lukvi/verdenworld/entity/ResidentProfile.java").read_text(encoding="utf-8")
+client = Path("src/main/java/io/github/lukvi/verdenworld/client/VerdenWorldClient.java").read_text(encoding="utf-8")
+texture = Path("src/main/java/io/github/lukvi/verdenworld/client/NagdaarPatrolTexture.java").read_text(encoding="utf-8")
+assert 'nagdaar_patrol_procedural' in profile
+assert "NagdaarPatrolTexture.register();" in client
+assert "new NativeImage(64, 64, true)" in texture
+assert "NativeImageBackedTexture(image)" in texture
+for material in ("iron", "moss", "brass", "leather", "boot"):
+    assert "int " + material + " =" in texture, f"paleta ausente: {material}"
+assert "PlayerEntityModel" not in texture
+print("NagdaarPatrolTexture: pixel art próprio e registro no cliente validados.")
+PY
