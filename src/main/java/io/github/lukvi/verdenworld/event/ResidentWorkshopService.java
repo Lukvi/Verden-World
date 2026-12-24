@@ -201,6 +201,8 @@ public final class ResidentWorkshopService {
             case "minecraft:wheat" -> Items.WHEAT;
             case "minecraft:bread" -> Items.BREAD;
             case "minecraft:wheat_seeds" -> Items.WHEAT_SEEDS;
+            case "minecraft:potato" -> Items.POTATO;
+            case "minecraft:baked_potato" -> Items.BAKED_POTATO;
             case "minecraft:bone_meal" -> Items.BONE_MEAL;
             case "minecraft:oak_log" -> Items.OAK_LOG;
             case "minecraft:oak_planks" -> Items.OAK_PLANKS;
