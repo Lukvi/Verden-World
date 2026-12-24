@@ -1517,7 +1517,7 @@ assert "128x128" in texture, "documentação da textura deve refletir as dimens�
 assert "private int waveSurgeCooldown" in entity, "Leviatã precisa limitar a frequência da onda"
 assert "isTouchingWater()" in entity, "onda deve depender do ambiente aquático"
 assert "ParticleTypes.SPLASH" in entity, "onda deve ter feedback visual próprio de água"
-assert "player.takeKnockback(1.15F" in entity, "onda deve afastar o alvo sem dano arbitrário"
+assert "player.takeKnockback(LeviathanSurgePolicy.KNOCKBACK_STRENGTH" in entity, "onda deve afastar o alvo com força centralizada na política"
 assert "waveSurgeCooldown = 160" in entity, "onda deve respeitar intervalo de recarga"
 
 assert "registerTexture(ID, new NativeImageBackedTexture(image))" in texture
