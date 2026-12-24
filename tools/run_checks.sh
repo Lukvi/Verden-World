@@ -345,7 +345,7 @@ texture_width = int.from_bytes(png_header[16:20], "big")
 texture_height = int.from_bytes(png_header[20:24], "big")
 assert (texture_width, texture_height) == (128, 128), "atlas de Lys deve permanecer em 128x128"
 # Os itens próprios usam um atlas pixel-art dedicado, não ícones vanilla.
-item_ids = ["calendar","world_map","travel_compass","road_sign","grimoire","cargo_cart","monter","travel_stew","lycanthropy_antidote","lumina","virtuosa","pressure_cylinder","explosive_dart","healing_potion","military_ration","ferticilios_potion","fairy_dust","black_leather_notebook","curved_dagger","binky_summon","vitality_draining_crown"]
+item_ids = ["calendar","world_map","travel_compass","road_sign","grimoire","cargo_cart","travel_stew","lycanthropy_antidote","lumina","virtuosa","pressure_cylinder","explosive_dart","healing_potion","military_ration","ferticilios_potion","fairy_dust","black_leather_notebook","curved_dagger","binky_summon","vitality_draining_crown"]
 atlas = resources / "assets/verden_world/textures/item/verden_items.png"
 assert atlas.is_file(), "atlas de ícones próprios ausente"
 header = atlas.read_bytes()[:24]
