@@ -85,7 +85,7 @@ public final class PortoJordStructures {
     private static void shipwright(VerdenTerrain t, int cx, int cz, int minX, int minZ,
                                    int maxX, int maxZ, Trees.Sink out) {
         if (!portBuilding(t, cx, cz, 14, 10, 8, "minecraft:spruce_planks",
-                "minecraft:dark_oak_planks", 3, minX, minZ, maxX, maxZ, out)) return;
+                "minecraft:dark_oak_planks", 6, minX, minZ, maxX, maxZ, out)) return;
         int base = t.sample(cx, cz).surface + 1;
         // Bancada externa de corte, cavaletes e madeira pronta para reparos.
         for (int dx : new int[]{-9, 9}) {
