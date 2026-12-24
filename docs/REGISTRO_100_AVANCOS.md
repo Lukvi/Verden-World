@@ -254,3 +254,5 @@ Este registro contabiliza entregas funcionais, recursos, integrações e verific
 
 
 208. Figurantes em rotinas sociais podem procurar e ocupar bancos públicos próprios dos parques de assentamento; assentos ocupados por jogadores ou outros moradores são respeitados, e o NPC desmonta ao mudar para outra atividade. É uma adaptação de gameplay, sem atribuir costumes canônicos às localidades.
+
+209. A seleção de bancos nas rotinas sociais agora exclui assentos já ocupados antes de definir o destino do morador. A mesma verificação é reutilizada no embarque para fechar a janela entre busca e uso; assim, figurantes procuram outro banco livre em vez de se acumularem diante de um assento ocupado por jogador ou NPC. Teste estrutural cobre a seleção e a validação final. É refinamento de gameplay, sem estabelecer costumes canônicos.
