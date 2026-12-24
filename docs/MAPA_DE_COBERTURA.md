@@ -359,3 +359,7 @@ Durante atividades sociais, um residente continua priorizando outro morador pró
 ### Atenção social com linha de visão
 
 O reconhecimento de jogadores durante atividades sociais agora exige proximidade de até sete blocos e linha de visão real. O residente escolhe o jogador visível mais próximo, ignora espectadores e não tenta olhar através de paredes para um jogador que esteja obstruído. É um refinamento de comportamento de gameplay, sem estabelecer relações canônicas.
+
+### Atendimento presencial na taverna
+
+Quando Lina conclui a venda do ensopado de viagem, a entrega agora recebe confirmação física e sonora: animação breve de braço e resposta vocal discreta. O feedback só ocorre depois da cobrança e da entrega do item, preservando a validação da transação no servidor. É apresentação de gameplay, não uma nova fala canônica.
