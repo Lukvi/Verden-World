@@ -701,9 +701,10 @@ assert "if (!sourceStillValid.test(cached.position()))" in cache, "cache positiv
 bed = source.split("private static BlockPos findNearestBedApproach", 1)[1].split("private static BlockPos scanNearestBedApproach", 1)[0]
 assert "approach -> hasAdjacentBed(world, approach)" in bed, "cache de cama não valida a cama original"
 work = source.split("private static BlockPos findNearestWorkstationApproach", 1)[1].split("private static BlockPos scanNearestWorkstationApproach", 1)[0]
-assert "approach -> hasAdjacentWorkstation(world, profile, approach)" in work, "cache de oficina não valida a estação original"
-for method in ("hasAdjacentBed", "hasAdjacentWorkstation"):
-    body = source.split("private static boolean " + method, 1)[1].split("\n    }", 1)[0]
+assert "candidate -> hasAdjacentWorkstation(world, profile, candidate)" in work, "cache de oficina não valida a estação original"
+assert "claimWorkstationApproach(world, resident, profile, candidate)" in work, "cache de oficina não reivindica a estação"
+for method in ("hasAdjacentBed", "findAdjacentWorkstation"):
+    body = source.split("private static " + ("boolean " if method == "hasAdjacentBed" else "BlockPos ") + method, 1)[1].split("\n    }", 1)[0]
     assert "isChunkLoaded" in body, f"{method} não protege a busca de chunks descarregados"
 PY
 
