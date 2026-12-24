@@ -16,15 +16,14 @@ public final class TavernService {
     private TavernService() { }
 
     /**
-     * Uma interação com Mønters no inventário solicita um ensopado de viagem.
-     * Sem moeda, o NPC mantém o fluxo normal de conversa.
+     * Agachar e interagir com Lina expressa a intenção de abrir um pedido.
+     * Sem essa ação explícita, a interação continua sendo uma conversa normal.
      */
     public static boolean tryServeTravelStew(ServerPlayerEntity player, VerdenResidentEntity resident) {
         if (!TavernServicePolicy.isTavernHost(resident.getProfileId())) return false;
 
         int available = countMonters(player);
-        if (!TavernServicePolicy.shouldHandleOrder(resident.getProfileId(), available,
-                player.getAbilities().creativeMode, player.isSneaking())) return false;
+        if (!TavernServicePolicy.shouldHandleOrder(resident.getProfileId(), player.isSneaking())) return false;
         if (!TavernServicePolicy.canAffordMeal(available, player.getAbilities().creativeMode)) {
             player.sendMessage(Text.literal("Lina: O cardápio de hoje tem ensopado de viagem por "
                     + TavernServicePolicy.TRAVEL_STEW_PRICE + " Mønters. Agache-se e interaja comigo para fazer o pedido.")
