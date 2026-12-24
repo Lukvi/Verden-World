@@ -27,8 +27,10 @@ public final class ResidentHomeAssignmentService {
                 || "traveler".equals(resident.getProfileId())
                 || resident.getProfileId().endsWith("_patrol")) return false;
 
-        Box localityArea = new Box(locality.x - 128, world.getBottomY(), locality.z - 128,
-                locality.x + 128, world.getTopY(), locality.z + 128);
+        // Inclui residentes que estão trabalhando fora do bairro, mas continuam
+        // reservando sua casa. A busca é só de entidades residentes já carregadas.
+        Box localityArea = new Box(locality.x - 512, world.getBottomY(), locality.z - 512,
+                locality.x + 512, world.getTopY(), locality.z + 512);
         List<VerdenResidentEntity> residents = world.getEntitiesByType(
                 io.github.lukvi.verdenworld.VerdenWorldMod.RESIDENT, localityArea,
                 candidate -> candidate.isAlive() && candidate != resident);
