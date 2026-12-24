@@ -43,7 +43,8 @@ local = generator.index("SettlementRoadStructures.render(")
 regional = generator.index("RegionalRoadStructures.render(")
 architecture = generator.index("FlerinStructures.render(")
 dressing = generator.index("SettlementDressing.render(")
-parks = generator.index("SettlementPocketParks.render(")\nlive = generator.index("SettlementLifeStructures.render(")
+parks = generator.index("SettlementPocketParks.render(")
+live = generator.index("SettlementLifeStructures.render(")
 landmarks = generator.index("RegionalLandmarkStructures.render(")
 assert road < local < regional < architecture < dressing < parks < live < landmarks
 # O gerador real só permite substituição de árvores no callback de Rodi.
