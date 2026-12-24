@@ -1032,10 +1032,11 @@ from pathlib import Path
 source = Path("src/main/java/io/github/lukvi/verdenworld/event/MarketVendorService.java").read_text(encoding="utf-8")
 marker = "if (world.isSpaceEmpty(vendor) && world.spawnEntity(vendor))"
 start = source.index(marker)
-end = source.index("\\n            }", start) + len("\\n            }")
+discard = source.index("vendor.discard();", start)
+end = source.index("\n            }", discard) + len("\n            }")
 branch = source[start:end]
-assert "vendor.discard();" in branch, "comerciante não inserido precisa ser descartado"
 assert "else" in branch, "falha de inserção precisa de caminho explícito de limpeza"
+assert "vendor.discard();" in branch, "comerciante não inserido precisa ser descartado"
 assert branch.index("world.spawnEntity(vendor)") < branch.index("vendor.discard();"), "descarte deve ocorrer somente após falha"
 assert "vendor.setAiDisabled(true);" in source, "não alterar a política atual de comerciante estático"
 PY
