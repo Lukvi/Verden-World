@@ -2142,6 +2142,16 @@ for locale in ("pt_br", "en_us"):
     for suffix in keys:
         key = "message.verden_world.resident." + suffix
         assert language.get(key), f"tradução ausente: {locale}/{key}"
+
+greeting_profiles = ("amalia", "tomas", "ivo", "villaes_tavern_host", "local_warm", "local_brief", "local_curious", "local_cautious", "local", "nagdaar_patrol", "market_vendor", "traveler")
+for locale in ("pt_br", "en_us"):
+    language = json.loads(Path(f"src/main/resources/assets/verden_world/lang/{locale}.json").read_text(encoding="utf-8"))
+    for profile in greeting_profiles:
+        for kind in ("first", "familiar"):
+            key = f"dialogue.verden_world.resident.{profile}.{kind}"
+            assert language.get(key) and "%s" in language[key], f"saudação ausente ou sem nome: {locale}/{key}"
+assert "greetingKey(profile.id(), affinity >= 3)" in source
+assert "Text.translatable(greetingKey, profile.displayName())" in source
 assert 'Text.literal("Raça:' not in source
 assert "Levei um ferimento" not in source
 assert "movimentação nas estradas" not in source
