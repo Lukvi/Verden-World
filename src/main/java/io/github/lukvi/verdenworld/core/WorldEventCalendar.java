@@ -37,16 +37,22 @@ public final class WorldEventCalendar {
         next.add(event);
         return new WorldEventCalendar(next);
     }
+    private static String normalizeRegion(String regionId) {
+        return regionId == null ? "" : regionId.trim().toLowerCase(java.util.Locale.ROOT);
+    }
+
     public List<WorldEvent> upcomingFrom(long day, String regionId, int limit) {
         if (limit < 0) throw new IllegalArgumentException("Limite negativo");
         if (limit == 0) return List.of();
+        String region = normalizeRegion(regionId);
         return events.stream().filter(e -> e.endDayExclusive() > day)
-                .filter(e -> regionId == null || regionId.isBlank() || e.regionId().equals(regionId))
+                .filter(e -> region.isBlank() || e.regionId().equals(region))
                 .limit(limit).toList();
     }
     public List<WorldEvent> activeOn(long day, String regionId) {
+        String region = normalizeRegion(regionId);
         return events.stream().filter(e -> e.includesDay(day))
-                .filter(e -> regionId == null || regionId.isBlank() || e.regionId().equals(regionId))
+                .filter(e -> region.isBlank() || e.regionId().equals(region))
                 .toList();
     }
 }
