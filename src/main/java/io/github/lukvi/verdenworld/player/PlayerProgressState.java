@@ -359,6 +359,11 @@ public final class PlayerProgressState extends PersistentState {
         markDirty();
         return true;
     }
+    public long remainingAbilityCooldownTicks(UUID playerId, String abilityId, long worldTick) {
+        long until = abilityCooldowns.getOrDefault(playerId, Map.of()).getOrDefault(abilityId, 0L);
+        return Math.max(0L, until - worldTick);
+    }
+
     public boolean isAbilityOnCooldown(UUID playerId, String abilityId, long worldTick) {
         return abilityCooldowns.getOrDefault(playerId, Map.of()).getOrDefault(abilityId, 0L) > worldTick;
     }
