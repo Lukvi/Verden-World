@@ -1503,7 +1503,7 @@ assert "AuraHudPolicy.filledSegments(currentAura, maximumAura, 12)" in client
 assert "if (client.player == null || client.options.hudHidden) return;" in client
 assert "equippedAbilityNames = new String[] {" in client, "HUD deve receber espaços equipados do servidor"
 assert 'Text.translatable("hud.verden_world.ability_empty")' in client, "slots vazios devem ter estado localizado"
-assert 'String[] abilityKeys = {"Z", "X", "C", "V"};' in client, "HUD deve exibir atalhos dos quatro slots"
+assert "ABILITY_KEYS[slot].getBoundKeyLocalizedText().getString()" in client, "HUD deve refletir remapeamentos de teclas"
 assert "client.textRenderer.trimToWidth(abilityName, 17)" in client, "nomes de habilidades devem caber no HUD"
 assert "AbilityCooldownHudPolicy.secondsAt(abilityCooldownsPacked, slot)" in client, "HUD deve decodificar recarga por espaço"
 assert 'String cooldownLabel = cooldownSeconds + "s";' in client, "HUD deve mostrar segundos restantes"
