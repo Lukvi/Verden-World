@@ -54,8 +54,10 @@ public final class ResidentConversationService {
                 + identity.characterClass() + "  ·  Subclasse: " + identity.subclass())
                 .formatted(net.minecraft.util.Formatting.GRAY), false);
         int previousAffinity = previousBond == null ? 0 : previousBond.affinity();
-        if (RelationshipMilestonePolicy.shouldAnnounce(previousAffinity, affinity)) {
-            String milestone = relationshipMilestone(profile.id(), affinity);
+        int crossedMilestone = RelationshipMilestonePolicy
+                .highestCrossedMilestone(previousAffinity, affinity);
+        if (crossedMilestone >= 0) {
+            String milestone = relationshipMilestone(profile.id(), crossedMilestone);
             if (!milestone.isEmpty()) {
                 player.sendMessage(Text.literal(profile.displayName() + ": " + milestone), false);
             }
