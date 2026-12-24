@@ -76,8 +76,8 @@ public final class VerdenWorldClient implements ClientModInitializer {
         EntityRendererRegistry.register(VerdenWorldMod.RESIDENT, VerdenResidentRenderer::new);
         EntityRendererRegistry.register(VerdenWorldMod.LYCANTHROPE, VerdenLycanthropeRenderer::new);
         ClientPlayNetworking.registerGlobalReceiver(VerdenAuraPayload.ID, (payload, context) -> {
-            currentAura = Math.max(0, payload.current());
             maximumAura = Math.max(1, payload.maximum());
+            currentAura = Math.max(0, Math.min(payload.current(), maximumAura));
         });
         ClientPlayNetworking.registerGlobalReceiver(VerdenLycanthropyPayload.ID, (payload, context) ->
                 LycanthropyClientState.update(payload.entityId(), payload.transformed()));
@@ -89,7 +89,8 @@ public final class VerdenWorldClient implements ClientModInitializer {
 
             int x = client.getWindow().getScaledWidth() / 2 - 65;
             int y = client.getWindow().getScaledHeight() - 67;
-            int percentage = Math.max(0, Math.min(100, currentAura * 100 / maximumAura));
+            // Multiplique em long para evitar overflow em payloads extremos.
+            int percentage = (int) ((long) currentAura * 100L / Math.max(1, maximumAura));
 
             // Moldura própria do HUD: placa escura, filete violeta e cristal pixelado.
             drawContext.fill(x + 2, y + 2, x + 132, y + 30, 0x88000000);
