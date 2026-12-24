@@ -2,6 +2,7 @@ package io.github.lukvi.verdenworld.client;
 
 import io.github.lukvi.verdenworld.VerdenWorldMod;
 import io.github.lukvi.verdenworld.core.Column;
+import io.github.lukvi.verdenworld.core.AtlasNavigationPolicy;
 import io.github.lukvi.verdenworld.core.Location;
 import io.github.lukvi.verdenworld.core.VerdenTerrain;
 import java.util.Comparator;
@@ -10,6 +11,8 @@ import java.util.Set;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
+import net.minecraft.world.World;
+import org.lwjgl.glfw.GLFW;
 
 /**
  * Atlas de visão geral derivado do mesmo VerdenTerrain usado pelo gerador.
@@ -126,6 +129,9 @@ public final class VerdenMapScreen extends Screen {
         context.drawCenteredTextWithShadow(textRenderer, Text.literal("ATLAS DE VERDEN"),
                 width / 2, 12, 0xFFFFDFA0);
         context.drawTextWithShadow(textRenderer, Text.literal("Norte ↑"), mapX, mapY - 15, 0xFFE8E0C8);
+        context.drawTextWithShadow(textRenderer,
+                Text.literal("◆ Você   ★ Capital   • Localidade"),
+                mapX + 70, mapY - 15, 0xFFE8E0C8);
         context.fill(mapX - 5, mapY - 5, mapX + MAP_W * scale + 5, mapY + MAP_H * scale + 5, 0xFF101713);
         context.fill(mapX - 3, mapY - 3, mapX + MAP_W * scale + 3, mapY + MAP_H * scale + 3, 0xFF92764A);
         context.fill(mapX - 1, mapY - 1, mapX + MAP_W * scale + 1, mapY + MAP_H * scale + 1, 0xFF26372D);
@@ -136,6 +142,7 @@ public final class VerdenMapScreen extends Screen {
         }
         drawRivers(context);
         drawMarkers(context, mouseX, mouseY);
+        drawPlayerMarker(context);
         context.fill(listX - 7, mapY - 5, width - 8, height - 12, 0xFF101713);
         context.fill(listX - 5, mapY - 3, width - 10, height - 14, 0xFF26352C);
         context.fill(listX - 5, mapY - 3, width - 10, mapY + 15, 0xFF354B3D);
@@ -160,23 +167,101 @@ public final class VerdenMapScreen extends Screen {
         }
         int detailY = mapY + MAP_H * scale + 12;
         if (selected != null) {
-            context.fill(mapX - 3, detailY - 5, mapX + MAP_W * scale + 3, detailY + 37, 0xFF1E2B24);
+            context.fill(mapX - 3, detailY - 5, mapX + MAP_W * scale + 3, detailY + 49, 0xFF1E2B24);
             context.fill(mapX - 3, detailY - 5, mapX + MAP_W * scale + 3, detailY - 4, 0xFF8B7048);
             String line = selected.name + "  ·  " + selected.region;
-            context.drawTextWithShadow(textRenderer, Text.literal(line), mapX + 5, detailY, 0xFFFFD98C);
+            context.drawTextWithShadow(textRenderer, Text.literal(textRenderer.trimToWidth(
+                    line, MAP_W * scale - 12)), mapX + 5, detailY, 0xFFFFD98C);
             context.drawTextWithShadow(textRenderer,
                     Text.literal("X " + selected.x + "  Z " + selected.z + "  ·  " + selected.status),
                     mapX + 5, detailY + 12, 0xFFD7D3C8);
+            String distance = selectedDistanceLabel();
+            if (distance != null) {
+                context.drawTextWithShadow(textRenderer,
+                        Text.literal(textRenderer.trimToWidth(distance, MAP_W * scale - 12)),
+                        mapX + 5, detailY + 24, 0xFFBFD9E5);
+            }
             if (hasDiscoverySnapshot) {
                 boolean discovered = discoveredLocationIds.contains(selected.id);
                 context.drawTextWithShadow(textRenderer,
                         Text.translatable(discovered ? "screen.verden_world.atlas.discovery_registered" : "screen.verden_world.atlas.discovery_unknown"),
-                        mapX + 5, detailY + 24, discovered ? 0xFFB9D99A : 0xFFBFB39C);
+                        mapX + 5, detailY + 36, discovered ? 0xFFB9D99A : 0xFFBFB39C);
             }
         }
-        context.drawTextWithShadow(textRenderer, Text.literal("Clique numa localidade para consultar. Role a lista para ver todas."),
-                mapX, height - 14, 0xFFB9B5AA);
+        context.drawTextWithShadow(textRenderer,
+                Text.literal(textRenderer.trimToWidth("Clique numa localidade · ↑/↓ selecionar · PgUp/PgDn navegar · Esc voltar",
+                        width - 24)), 12, height - 14, 0xFFB9B5AA);
         super.render(context, mouseX, mouseY, delta);
+    }
+
+    /** Marca a posição atual do jogador no mesmo referencial do terreno de Verden. */
+    private void drawPlayerMarker(DrawContext context) {
+        if (client == null || client.player == null || client.world == null
+                || client.world.getRegistryKey() != World.OVERWORLD) return;
+        AtlasNavigationPolicy.MapPoint point = AtlasNavigationPolicy.mapPoint(
+                client.player.getX(), client.player.getZ(), terrain.ox, terrain.oy,
+                terrain.bpp, terrain.width, terrain.height, MAP_W, MAP_H);
+        if (point.x() < 0 || point.x() >= MAP_W || point.y() < 0 || point.y() >= MAP_H) return;
+        int px = mapX + point.x() * scale;
+        int py = mapY + point.y() * scale;
+        int unit = Math.max(1, scale);
+        context.fill(px - 5 * unit, py - unit, px + 6 * unit, py + 2 * unit, 0xFF18201C);
+        context.fill(px - unit, py - 5 * unit, px + 2 * unit, py + 6 * unit, 0xFF18201C);
+        context.fill(px - 3 * unit, py - unit, px + 4 * unit, py + 2 * unit, 0xFFF2F0D9);
+        context.fill(px - unit, py - 3 * unit, px + 2 * unit, py + 4 * unit, 0xFFF2F0D9);
+        context.fill(px, py, px + unit, py + unit, 0xFF70D8E8);
+    }
+
+    /** Distância em linha reta e rumo aproximado; não promete uma rota caminhável. */
+    private String selectedDistanceLabel() {
+        if (client == null || client.player == null || client.world == null
+                || client.world.getRegistryKey() != World.OVERWORLD || selected == null) return null;
+        double distance = AtlasNavigationPolicy.distanceBlocks(
+                client.player.getX(), client.player.getZ(), selected.x, selected.z);
+        String bearing = AtlasNavigationPolicy.direction(
+                client.player.getX(), client.player.getZ(), selected.x, selected.z);
+        if (distance < 1000.0) return Math.round(distance) + " m em linha reta · " + bearing;
+        String km = String.format(java.util.Locale.ROOT, "%.1f", distance / 1000.0).replace('.', ',');
+        return km + " km em linha reta · " + bearing;
+    }
+
+    private void selectLocation(int index) {
+        if (locations.isEmpty()) return;
+        int bounded = Math.max(0, Math.min(locations.size() - 1, index));
+        selected = locations.get(bounded);
+        if (bounded < scroll) scroll = bounded;
+        else if (bounded >= scroll + visibleRows) scroll = bounded - visibleRows + 1;
+    }
+
+    @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (keyCode == GLFW.GLFW_KEY_ESCAPE) return super.keyPressed(keyCode, scanCode, modifiers);
+        int current = Math.max(0, locations.indexOf(selected));
+        if (keyCode == GLFW.GLFW_KEY_UP) {
+            selectLocation(current - 1);
+            return true;
+        }
+        if (keyCode == GLFW.GLFW_KEY_DOWN) {
+            selectLocation(current + 1);
+            return true;
+        }
+        if (keyCode == GLFW.GLFW_KEY_PAGE_UP) {
+            selectLocation(current - Math.max(1, visibleRows));
+            return true;
+        }
+        if (keyCode == GLFW.GLFW_KEY_PAGE_DOWN) {
+            selectLocation(current + Math.max(1, visibleRows));
+            return true;
+        }
+        if (keyCode == GLFW.GLFW_KEY_HOME) {
+            selectLocation(0);
+            return true;
+        }
+        if (keyCode == GLFW.GLFW_KEY_END) {
+            selectLocation(locations.size() - 1);
+            return true;
+        }
+        return super.keyPressed(keyCode, scanCode, modifiers);
     }
 
     /** Cursos d'água cartografados desenhados por cima do relevo para não sumirem na miniatura. */
