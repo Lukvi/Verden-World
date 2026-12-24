@@ -143,7 +143,7 @@ public final class JordStructures {
         for (int sx : new int[]{-1, 1}) for (int sz : new int[]{-1, 1})
             castleTower(t, cx + sx * 56, cz + sz * 43, base, 31, minX, minZ, maxX, maxZ, out);
         castleTower(t, cx, cz - 3, base, 42, minX, minZ, maxX, maxZ, out);
-        castleGreatHall(t, cx, cz + 1, base, minX, minZ, maxX, maxZ, out);
+        castleGreatHall(t, cx, cz + 27, base, minX, minZ, maxX, maxZ, out);
         // Pátio e portão de ferro voltados para a cidade.
         for (int x = cx - 15; x <= cx + 15; x++) {
             for (int z = cz + hz + 1; z <= cz + hz + 25; z++) {
@@ -193,7 +193,7 @@ public final class JordStructures {
                     minX, minZ, maxX, maxZ);
         put(out, cx, base + 2, cz - 10, "minecraft:dark_oak_stairs[facing=south,half=bottom,shape=straight]",
                 minX, minZ, maxX, maxZ);
-        put(out, cx, base + 3, cz - 11, "minecraft:dark_oak_trapdoor[ facing=north,half=bottom,open=false,powered=false,waterlogged=false]".replace("[ facing", "[facing"),
+        put(out, cx, base + 3, cz - 11, "minecraft:dark_oak_trapdoor[facing=north,half=bottom,open=false,powered=false,waterlogged=false]",
                 minX, minZ, maxX, maxZ);
         for (int dx : new int[]{-3, 3}) {
             put(out, cx + dx, base + 2, cz - 10, "minecraft:polished_blackstone_brick_wall",
