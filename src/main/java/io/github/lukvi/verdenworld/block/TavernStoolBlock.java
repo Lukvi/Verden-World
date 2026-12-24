@@ -11,6 +11,7 @@ import net.minecraft.util.ActionResult;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
+import net.minecraft.text.Text;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.util.shape.VoxelShapes;
 import net.minecraft.world.BlockView;
@@ -50,7 +51,10 @@ public final class TavernStoolBlock extends Block {
                 pos.getX() + 0.65D, pos.getY() + 0.85D, pos.getZ() + 0.65D);
         boolean occupied = !serverWorld.getOtherEntities(null, seatArea,
                 entity -> entity instanceof TavernSeatEntity && entity.hasPassengers()).isEmpty();
-        if (occupied) return ActionResult.CONSUME;
+        if (occupied) {
+            player.sendMessage(Text.translatable("message.verden_world.tavern_stool.occupied"), true);
+            return ActionResult.CONSUME;
+        }
 
         TavernSeatEntity seat = VerdenWorldMod.TAVERN_SEAT.create(serverWorld);
         if (seat == null) return ActionResult.FAIL;
