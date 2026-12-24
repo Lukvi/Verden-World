@@ -16,7 +16,7 @@ Atualizado em 2026-12-23. Esta auditoria compara o texto de *Verden Af — Prel�
 
 **Antes:** o mercado e os pedidos comunitários pagavam e cobravam esmeraldas, moeda vanilla que não pertence à economia descrita nos livros.
 
-**Agora:** existe o item físico `verden_world:monter`; compras, vendas e recompensas dos pedidos usam Mønters. O jogador não recebe moedas iniciais. O ícone atual reutiliza provisoriamente a textura vanilla de pepita de ouro; ainda falta a arte própria da moeda com o “M”.
+**Agora:** existe o item físico `verden_world:monter`; compras, vendas e recompensas dos pedidos usam Mønters. O jogador não recebe moedas iniciais. A moeda agora possui textura pixel art própria 16×16, com medalhão dourado e marca “M”, e modelo de item com UV completo. A textura não reutiliza o atlas vanilla nem o atlas provisório do mod.
 
 **Adaptação:** os preços dos quatro produtos do mercado e a fórmula de variação de estoque continuam sendo valores de gameplay, não preços canônicos. Os exemplos dos livros passam a servir como referências de escala, não como uma tabela universal de preços.
 

@@ -1852,3 +1852,20 @@ scan = source.split("private static BlockPos scanNearestBedApproach", 1)[1].spli
 assert "approach != null && !isBedApproachOccupied(world, resident, approach)" in scan
 print("ResidentBedApproachChecks: posições de descanso exclusivas, cache revalidado e chunks seguros.")
 PY
+# Mønter precisa de arte própria, não de um recorte do atlas provisório.
+echo "[checks] moeda: textura pixel art e modelo próprios"
+python3 - <<'PY'
+import json, struct
+from pathlib import Path
+root = Path("src/main/resources")
+model = json.loads((root / "assets/verden_world/models/item/monter.json").read_text(encoding="utf-8"))
+texture = (root / "assets/verden_world/textures/item/monter.png").read_bytes()
+assert texture.startswith(bytes.fromhex("89504e470d0a1a0a")), "textura Mønter não é PNG"
+assert struct.unpack(">II", texture[16:24]) == (16, 16), "ícone Mønter deve ser pixel art 16x16"
+assert model["textures"]["layer0"] == "verden_world:item/monter"
+assert model["textures"]["particle"] == "verden_world:item/monter"
+assert "verden_items" not in json.dumps(model), "moeda não deve depender do atlas provisório"
+for face in ("north", "south"):
+    assert model["elements"][0]["faces"][face]["uv"] == [0, 0, 16, 16]
+print("MonterAssetChecks: textura dourada própria 16x16 e modelo com UV completo.")
+PY

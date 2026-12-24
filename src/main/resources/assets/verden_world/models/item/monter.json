@@ -1,8 +1,8 @@
 {
   "gui_light": "front",
   "textures": {
-    "layer0": "verden_world:item/verden_items",
-    "particle": "verden_world:item/verden_items"
+    "layer0": "verden_world:item/monter",
+    "particle": "verden_world:item/monter"
   },
   "elements": [
     {
@@ -19,19 +19,19 @@
       "faces": {
         "north": {
           "uv": [
-            13.714285714285714,
+            0,
             0,
             16,
-            5.333333333333333
+            16
           ],
           "texture": "#layer0"
         },
         "south": {
           "uv": [
-            13.714285714285714,
+            0,
             0,
             16,
-            5.333333333333333
+            16
           ],
           "texture": "#layer0"
         }
