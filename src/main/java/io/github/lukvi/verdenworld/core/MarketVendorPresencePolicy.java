@@ -16,6 +16,12 @@ public final class MarketVendorPresencePolicy {
         return marketOpen && playerNearby;
     }
 
+    /** Só a primeira entidade de uma banca pode permanecer ativa. */
+    public static boolean shouldKeepVendorEntity(boolean marketOpen, boolean playerNearby,
+                                                 boolean duplicateEntity) {
+        return shouldKeepPresent(marketOpen, playerNearby) && !duplicateEntity;
+    }
+
     /** Espectadores não ativam serviços físicos nem mantêm comerciantes carregados. */
     public static boolean countsAsNearbyCustomer(boolean spectator, double dx, double dz) {
         if (spectator || !Double.isFinite(dx) || !Double.isFinite(dz)) return false;
