@@ -409,7 +409,11 @@ public final class RegionalLandmarkStructures {
         }
         for(int dx=-2;dx<=2;dx++)for(int dz=-2;dz<=2;dz++)
             if(Math.abs(dx)+Math.abs(dz)<=3)put(out,s.x+dx,y+3,s.z+dz,"minecraft:brown_wool",minX,minZ,maxX,maxZ);
-        path(t,s.x,s.z+5,s.x+14,s.z+18,minX,minZ,maxX,maxZ,out);
+        // Núcleo habitado de manejo florestal: adaptação de gameplay, não uma nova cidade canônica.
+        cabin(t,s.x-12,s.z+13,7,7,"minecraft:spruce_planks","minecraft:spruce_log","minecraft:spruce_door",1,false,minX,minZ,maxX,maxZ,out);
+        cabin(t,s.x+12,s.z+13,7,7,"minecraft:oak_planks","minecraft:oak_log","minecraft:oak_door",2,false,minX,minZ,maxX,maxZ,out);
+        path(t,s.x,s.z+5,s.x-12,s.z+13,minX,minZ,maxX,maxZ,out);
+        path(t,s.x,s.z+5,s.x+12,s.z+13,minX,minZ,maxX,maxZ,out);
         put(out,s.x+4,surface(t,s.x+4,s.z)+1,s.z,"minecraft:oak_sign",minX,minZ,maxX,maxZ);
     }
 
