@@ -101,6 +101,7 @@ assert "Depósito: baú/barril «Consignação»" in panel, "painel deve explica
 PY
 java -cp "$OUT" io.github.lukvi.verdenworld.core.WorkshopStoragePolicyChecks
 java -cp "$OUT" io.github.lukvi.verdenworld.core.WorkshopCooldownPolicyChecks
+java -cp "$OUT" io.github.lukvi.verdenworld.core.WorkshopCooldownLedgerChecks
 java -cp "$OUT" io.github.lukvi.verdenworld.core.WorkshopSearchPolicyChecks
 java -cp "$OUT" io.github.lukvi.verdenworld.core.SettlementClearancePolicyChecks
 java -cp "$OUT" io.github.lukvi.verdenworld.core.TravelerDeparturePolicyChecks
