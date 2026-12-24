@@ -2589,3 +2589,26 @@ assert "resident.getResidentProfile().displayName(), day, 1 + charismaBonus" in 
 assert "Math.max(1, Math.min(4, affinityGain))" in state
 print("ResidentCharismaChecks: Carisma influencia primeiro encontro e interações diárias, respeitando o limite de afinidade.")
 PY
+
+# Recompensa de combate: inimigos hostis, escala limitada e recarga antiexploit.
+echo "[checks] personagem: XP por vitória em combate"
+javac -cp "$OUT" -d "$OUT" src/test/java/io/github/lukvi/verdenworld/core/CombatExperiencePolicyChecks.java
+java -cp "$OUT" io.github.lukvi.verdenworld.core.CombatExperiencePolicyChecks
+python3 - <<'PY'
+import json
+from pathlib import Path
+service = Path("src/main/java/io/github/lukvi/verdenworld/event/CharacterCombatProgressService.java").read_text(encoding="utf-8")
+entrypoint = Path("src/main/java/io/github/lukvi/verdenworld/VerdenProgressionMod.java").read_text(encoding="utf-8")
+for locale in ("pt_br", "en_us"):
+    language = json.loads(Path(f"src/main/resources/assets/verden_world/lang/{locale}.json").read_text(encoding="utf-8"))
+    assert language.get("message.verden_world.character.combat_experience")
+    assert "%s" in language["message.verden_world.character.combat_experience"]
+    assert "%s" in language["message.verden_world.character.level_up"]
+assert "ServerLivingEntityEvents.AFTER_DEATH" in service
+assert "entity instanceof HostileEntity" in service
+assert "source.getAttacker() instanceof ServerPlayerEntity" in service
+assert "CombatExperiencePolicy.cooldownUntil(now)" in service
+assert "state.earnCharacterExperience(player.getUuid(), reward)" in service
+assert "CharacterCombatProgressService.register()" in entrypoint
+print("CharacterCombatProgressChecks: vitórias hostis recompensadas no servidor, com recarga e localização.")
+PY
