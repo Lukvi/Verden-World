@@ -11,6 +11,22 @@ public final class MarketVendorPresencePolicyChecks {
                 "mercador não permanece após o fechamento");
         require(!MarketVendorPresencePolicy.shouldKeepPresent(false, false),
                 "mercador não permanece quando a banca está fechada e vazia");
+
+        double radius = MarketVendorPresencePolicy.SERVICE_RADIUS_BLOCKS;
+        require(MarketVendorPresencePolicy.countsAsNearbyCustomer(false, 0, 0),
+                "jogador ativo junto à banca conta como cliente");
+        require(MarketVendorPresencePolicy.countsAsNearbyCustomer(false, radius, 0),
+                "limite horizontal do atendimento é inclusivo");
+        require(MarketVendorPresencePolicy.countsAsNearbyCustomer(false, 0, -radius),
+                "distância negativa usa o mesmo raio horizontal");
+        require(!MarketVendorPresencePolicy.countsAsNearbyCustomer(false, radius + 0.01, 0),
+                "jogador além do raio não mantém o comerciante");
+        require(!MarketVendorPresencePolicy.countsAsNearbyCustomer(true, 1, 1),
+                "espectador não ativa nem mantém a banca");
+        require(!MarketVendorPresencePolicy.countsAsNearbyCustomer(false, Double.NaN, 0),
+                "coordenada inválida não ativa a banca");
+        require(!MarketVendorPresencePolicy.countsAsNearbyCustomer(false, Double.POSITIVE_INFINITY, 0),
+                "distância infinita não ativa a banca");
         System.out.println("MarketVendorPresencePolicyChecks: OK");
     }
 
