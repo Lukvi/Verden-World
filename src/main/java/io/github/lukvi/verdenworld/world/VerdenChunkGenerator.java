@@ -174,9 +174,9 @@ public class VerdenChunkGenerator extends ChunkGenerator {
         });
         // Arquitetura canônica de Flerin: renderizada por chunk, com coordenadas determinísticas.
         FlerinStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
-            pos.set(x, y, z);
-            // A primeira estrutura que ocupa o espaço prevalece: ruas não cortam casas e jardins não apagam edifícios.
-            if (chunk.getBlockState(pos).isAir()) chunk.setBlockState(pos, state(id), false);
+            // Flerin usa a mesma prioridade por célula das demais localidades:
+            // casas e interiores substituem vias/marcos somente onde há sobreposição.
+            placeStructureBlock(t, chunk, pos, preArchitectureCells, x, y, z, id, false);
         });
         // Okse: vilarejo praiano de madeira, jardins floridos e cais, conforme o Prelúdio.
         OkseStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
