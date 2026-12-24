@@ -20,6 +20,12 @@ public final class CompanionModService {
             "lithium", "ferritecore", "modernfix", "sodium",
             "immediatelyfast", "entityculling"
     );
+    private static final List<String> WORLDGEN = List.of(
+            "t_and_t", "mvs", "roadweaver"
+    );
+    private static final List<String> WORLDGEN_LIBRARIES = List.of(
+            "cristellib", "cloth_config"
+    );
 
     private CompanionModService() { }
 
@@ -28,15 +34,37 @@ public final class CompanionModService {
         report("Jogabilidade complementar", GAMEPLAY);
         report("Otimização complementar", PERFORMANCE);
         report("Bibliotecas opcionais", List.of("architectury", "creativecore"));
+        report("Mods complementares de geração", WORLDGEN);
+        report("Bibliotecas de geração", WORLDGEN_LIBRARIES);
+
+        if (isLoaded("t_and_t")) {
+            VerdenWorldMod.LOG.warn(
+                    "Towns and Towers detectado. Suas estruturas são mantidas pelo mod original; "
+                    + "a compatibilidade de posicionamento com localidades canônicas de Verden "
+                    + "ainda não foi validada. Use um mundo descartável para testes."
+            );
+        }
+        if (isLoaded("mvs")) {
+            VerdenWorldMod.LOG.warn(
+                    "Moog's Voyager Structures detectado. A geração adicional pode ocupar áreas "
+                    + "planejadas de Verden; mantenha-o apenas em perfil/mundo de teste até validar."
+            );
+        }
+        if (isLoaded("roadweaver")) {
+            VerdenWorldMod.LOG.warn(
+                    "RoadWeaver detectado junto à malha viária própria de Verden. "
+                    + "Não habilite ambos os geradores de estradas no mesmo perfil."
+            );
+        }
+    }
+
+    private static boolean isLoaded(String modId) {
+        return FabricLoader.getInstance().isModLoaded(modId);
     }
 
     private static void report(String category, List<String> modIds) {
-        List<String> loaded = modIds.stream()
-                .filter(FabricLoader.getInstance()::isModLoaded)
-                .toList();
-        List<String> missing = modIds.stream()
-                .filter(id -> !FabricLoader.getInstance().isModLoaded(id))
-                .toList();
+        List<String> loaded = modIds.stream().filter(CompanionModService::isLoaded).toList();
+        List<String> missing = modIds.stream().filter(id -> !isLoaded(id)).toList();
 
         VerdenWorldMod.LOG.info("{} carregados: {}", category,
                 loaded.isEmpty() ? "nenhum" : String.join(", ", loaded));
