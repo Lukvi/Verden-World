@@ -287,6 +287,26 @@ public final class JordStructures {
         for (int y = height + 1; y <= height + 5; y++)
             put(out, cx, base + y, cz, y == height + 5 ? "minecraft:gray_banner" : "minecraft:deepslate_brick_wall",
                     minX, minZ, maxX, maxZ);
+        // Torres defensivas realmente exploráveis: pisos em vários níveis,
+        // escada em espiral, baús de guarnição e luz em cada patamar.
+        for (int level = 1; level < height - 2; level += 8) {
+            for (int dx = -8; dx <= 8; dx++) for (int dz = -8; dz <= 8; dz++)
+                if (dx * dx + dz * dz <= 64)
+                    put(out, cx + dx, base + level, cz + dz,
+                            "minecraft:polished_blackstone_bricks", minX, minZ, maxX, maxZ);
+            int sx = (level / 8) % 2 == 0 ? -5 : 5;
+            int sz = (level / 8) % 2 == 0 ? 5 : -5;
+            for (int step = 0; step < 7; step++) {
+                int dx = sx + (step < 4 ? step - 2 : 2 - (step - 4));
+                int dz = sz + (step < 4 ? 2 - step : step - 5);
+                put(out, cx + dx, base + level + 1 + step, cz + dz,
+                        "minecraft:polished_blackstone_brick_stairs[facing=" + (step < 4 ? "north" : "east") + "]",
+                        minX, minZ, maxX, maxZ);
+            }
+            put(out, cx + 5, base + level + 1, cz - 5, "minecraft:barrel", minX, minZ, maxX, maxZ);
+            put(out, cx - 5, base + level + 1, cz + 5, "minecraft:chest", minX, minZ, maxX, maxZ);
+            put(out, cx, base + level + 2, cz, "minecraft:lantern", minX, minZ, maxX, maxZ);
+        }
     }
 
     private static void market(VerdenTerrain t, int cx, int cz, int minX, int minZ,
