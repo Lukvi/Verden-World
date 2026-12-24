@@ -26,13 +26,13 @@ public final class MarketVendorCatalogChecks {
                 || MarketVendorCatalog.shouldRefreshStalls(120)
                 || !MarketVendorCatalog.shouldRefreshStalls(-100))
             throw new AssertionError("atenção deve atualizar a cada 20 ticks e bancas a cada 100 ticks");
-        if (stalls.size() != 9)
-            throw new AssertionError("esperadas nove bancas, encontradas " + stalls.size());
+        if (stalls.size() != 12)
+            throw new AssertionError("esperadas doze bancas, encontradas " + stalls.size());
         Set<String> tags = new HashSet<>();
         Set<String> positions = new HashSet<>();
         Set<String> locations = new HashSet<>();
         for (var stall : stalls) {
-            if (!Set.of("flerin", "veroogh", "jord").contains(stall.locationId()))
+            if (!Set.of("flerin", "veroogh", "jord", "villaes").contains(stall.locationId()))
                 throw new AssertionError("localidade sem mercado documentado: " + stall.locationId());
             if (stall.index() < 0 || stall.index() > 2)
                 throw new AssertionError("índice de banca inválido: " + stall);
@@ -42,8 +42,12 @@ public final class MarketVendorCatalogChecks {
                 throw new AssertionError("duas bancas ocupam a mesma posição: " + stall);
             locations.add(stall.locationId());
         }
-        if (!locations.equals(Set.of("flerin", "veroogh", "jord")))
-            throw new AssertionError("catálogo não cobre as três localidades previstas: " + locations);
+        if (!locations.equals(Set.of("flerin", "veroogh", "jord", "villaes")))
+            throw new AssertionError("catálogo não cobre as quatro localidades previstas: " + locations);
+        long villaesStalls = stalls.stream().filter(stall -> "villaes".equals(stall.locationId())).count();
+        if (villaesStalls != 3 || stalls.stream().filter(stall -> "villaes".equals(stall.locationId()))
+                .anyMatch(stall -> Math.abs(stall.xOffset()) > 8 || Math.abs(stall.zOffset()) > 8))
+            throw new AssertionError("Villaes precisa de três bancas dentro da praça central");
         System.out.println("MarketVendorCatalogChecks: nove bancas, relógio, tags e coordenadas únicas OK.");
     }
 }
