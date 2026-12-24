@@ -64,7 +64,7 @@ public final class VerdenResidentModel extends EntityModel<VerdenResidentEntity>
         ModelPartData body = root.addChild("body", ModelPartBuilder.create().uv(16, 16)
                         .cuboid(-4.0F, 0.0F, -2.0F, 8.0F, 12.0F, 4.0F),
                 ModelTransform.pivot(0.0F, 0.0F, 0.0F));
-        body.addChild("vendor_apron", ModelPartBuilder.create().uv(16, 16)
+        body.addChild("vendor_apron", ModelPartBuilder.create().uv(0, 32)
                         .cuboid(-3.0F, 1.0F, -2.45F, 6.0F, 9.0F, 0.8F),
                 ModelTransform.pivot(0.0F, 0.0F, 0.0F));
         ModelPartData rightArm = root.addChild("right_arm", ModelPartBuilder.create().uv(40, 16)
