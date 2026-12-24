@@ -478,6 +478,8 @@ public final class VerdenResidentEntity extends VillagerEntity {
                 return ActionResult.SUCCESS;
             if (ResidentAidService.tryHelp(serverPlayer, this, hand)) return ActionResult.SUCCESS;
             ResidentConversationService.begin(serverPlayer, this);
+            getNavigation().stop();
+            io.github.lukvi.verdenworld.event.ResidentDialogueService.open(serverPlayer, this);
         }
         return ActionResult.SUCCESS;
     }

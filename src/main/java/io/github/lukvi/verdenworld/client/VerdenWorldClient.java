@@ -159,6 +159,8 @@ public final class VerdenWorldClient implements ClientModInitializer {
             else if (payload.stage() == 7) context.client().setScreen(new CharacterIdentityScreen(""));
             else context.client().setScreen(new VerdenIntroductionScreen(payload.stage(), payload.choice()));
         });
+        ClientPlayNetworking.registerGlobalReceiver(io.github.lukvi.verdenworld.network.VerdenDialoguePayload.ID,
+                (payload, context) -> context.client().setScreen(new ResidentDialogueScreen(payload)));
         ClientPlayNetworking.registerGlobalReceiver(VerdenCharacterSheetPayload.ID, (payload, context) ->
                 context.client().setScreen(new CharacterSheetScreen(payload.data())));
         ClientPlayNetworking.registerGlobalReceiver(VerdenCharacterProgressPayload.ID, (payload, context) -> {

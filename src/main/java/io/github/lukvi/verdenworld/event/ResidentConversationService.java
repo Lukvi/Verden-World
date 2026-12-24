@@ -136,7 +136,7 @@ public final class ResidentConversationService {
 
 
     /** Chaves de diálogo dos perfis de gameplay; não atribuem falas a personagens canônicos. */
-    private static String greetingKey(String profileId, boolean familiar) {
+    static String greetingKey(String profileId, boolean familiar) {
         String profileKey = switch (profileId) {
             case "amalia", "tomas", "ivo", "villaes_tavern_host",
                     "local_warm", "local_brief", "local_curious", "local_cautious",

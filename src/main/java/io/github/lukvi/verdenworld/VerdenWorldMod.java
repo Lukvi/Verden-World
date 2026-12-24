@@ -342,6 +342,12 @@ public class VerdenWorldMod implements ModInitializer {
         PayloadTypeRegistry.playC2S().register(VerdenAbilityPayload.ID, VerdenAbilityPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(WorldEventCreatePayload.ID, WorldEventCreatePayload.CODEC);
         PayloadTypeRegistry.playC2S().register(MarketTradePayload.ID, MarketTradePayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(io.github.lukvi.verdenworld.network.VerdenDialoguePayload.ID,
+                io.github.lukvi.verdenworld.network.VerdenDialoguePayload.CODEC);
+        PayloadTypeRegistry.playC2S().register(io.github.lukvi.verdenworld.network.VerdenDialogueChoicePayload.ID,
+                io.github.lukvi.verdenworld.network.VerdenDialogueChoicePayload.CODEC);
+        io.github.lukvi.verdenworld.event.ResidentDialogueService.register();
+        io.github.lukvi.verdenworld.event.ResidentBarkService.register();
         CommunityRequestService.register();
         ExplorationService.register();
         CharacterSheetService.register();
