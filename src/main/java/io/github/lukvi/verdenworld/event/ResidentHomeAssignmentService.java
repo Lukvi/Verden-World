@@ -52,13 +52,10 @@ public final class ResidentHomeAssignmentService {
             if (retryAfter != null) DISCOVERY_RETRY_AFTER.remove(resident.getUuid());
         }
 
-        // Inclui residentes que estão trabalhando fora do bairro, mas continuam
-        // reservando sua casa. A busca é só de entidades residentes já carregadas.
-        Box localityArea = new Box(locality.x - 512, world.getBottomY(), locality.z - 512,
-                locality.x + 512, world.getTopY(), locality.z + 512);
-        List<VerdenResidentEntity> residents = world.getEntitiesByType(
-                io.github.lukvi.verdenworld.VerdenWorldMod.RESIDENT, localityArea,
-                candidate -> candidate.isAlive() && candidate != resident);
+        // Só consulta a população vizinha quando uma validação/busca realmente
+        // precisa comparar reservas. Endereços persistidos em chunks descarregados
+        // retornam sem consultar entidades nem forçar carregamento.
+        List<VerdenResidentEntity> residents = null;
         if (current != null) {
             if (!world.getChunkManager().isChunkLoaded(current.getX() >> 4, current.getZ() >> 4)) {
                 return true; // endereço persistido, chunk ainda não carregado
@@ -68,16 +65,23 @@ public final class ResidentHomeAssignmentService {
                     normalized.getX() >> 4, normalized.getZ() >> 4)) {
                 return true; // a metade oposta da cama ainda está em chunk não carregado
             }
-            if (normalized != null && isAvailable(world, normalized, residents)) {
-                resident.setHomeAnchor(normalized);
-                DISCOVERY_RETRY_AFTER.remove(resident.getUuid());
-                return true;
+            if (normalized != null) {
+                residents = nearbyResidents(world, resident, locality);
+                if (isAvailable(world, normalized, residents)) {
+                    resident.setHomeAnchor(normalized);
+                    DISCOVERY_RETRY_AFTER.remove(resident.getUuid());
+                    return true;
+                }
             }
             resident.clearHomeAnchor(); // migra endereços antigos e libera camas ocupadas
         }
         Long retryAfter = DISCOVERY_RETRY_AFTER.get(resident.getUuid());
         if (retryAfter != null && ResidentHomePolicy.isDiscoveryCoolingDown(now, retryAfter)) return false;
         if (retryAfter != null) DISCOVERY_RETRY_AFTER.remove(resident.getUuid());
+
+        // Moradores sem endereço só chegam aqui após o cooldown. Consulta os
+        // residentes carregados uma vez e reutiliza a lista em toda a busca.
+        if (residents == null) residents = nearbyResidents(world, resident, locality);
 
         // HashSet evita buscas lineares repetidas quando camas de um mesmo edifício
         // são encontradas em mais de uma varredura de bloco.
@@ -117,6 +121,16 @@ public final class ResidentHomeAssignmentService {
         DISCOVERY_RETRY_AFTER.remove(resident.getUuid());
         resident.setHomeAnchor(chosen);
         return true;
+    }
+
+    private static List<VerdenResidentEntity> nearbyResidents(ServerWorld world,
+                                                                  VerdenResidentEntity resident,
+                                                                  Location locality) {
+        // Inclui moradores que trabalham fora do bairro, mas continuam reservando a casa.
+        Box localityArea = new Box(locality.x - 512, world.getBottomY(), locality.z - 512,
+                locality.x + 512, world.getTopY(), locality.z + 512);
+        return world.getEntitiesByType(io.github.lukvi.verdenworld.VerdenWorldMod.RESIDENT,
+                localityArea, candidate -> candidate.isAlive() && candidate != resident);
     }
 
     private static BlockPos normalizeBed(ServerWorld world, BlockPos position) {
