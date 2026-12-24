@@ -1,0 +1,43 @@
+from pathlib import Path
+
+preview = Path("tools/java/StructurePreview.java").read_text(encoding="utf-8")
+generator = Path("src/main/java/io/github/lukvi/verdenworld/world/VerdenChunkGenerator.java").read_text(encoding="utf-8")
+
+start = preview.index("private static void structures(")
+end = preview.index("private static long voxelKey", start)
+method = preview[start:end]
+ordered = (
+    "RoadNetworkStructures.render", "RuralRoadsideStructures.render",
+    "SettlementRoadStructures.render", "RegionalRoadStructures.render",
+    "NorthernLandmarksStructures.render", "IntersectionStructures.render",
+    "FlerinStructures.render", "OkseStructures.render", "PortoJordStructures.render",
+    "JordStructures.render", "VerfaegStructures.render", "NagdaarStructures.render",
+    "MontainezzStructures.render", "GeerdStructures.render", "VerooghStructures.render",
+    "HyjnottirStructures.render", "HjamStructures.render", "HejuryStructures.render",
+    "RodiStructures.render", "VillaesStructures.render", "NoticeBoardStructures.render",
+    "SettlementDressing.render", "SettlementPocketParks.render", "RegionalLandmarkStructures.render",
+)
+positions = [method.index(name) for name in ordered]
+assert positions == sorted(positions), "ordem da prévia diverge da ordem do gerador real"
+assert "RoadNetworkStructures.render(t,minX,minZ,maxX,maxZ,preArchitecture)" in method
+assert "SettlementRoadStructures.render(t,minX,minZ,maxX,maxZ,preArchitecture)" in method
+assert "FlerinStructures.render(t,minX,minZ,maxX,maxZ,architecture)" in method
+assert "SettlementDressing.render(t,minX,minZ,maxX,maxZ,conservative)" in method
+assert "SettlementPocketParks.render(t,minX,minZ,maxX,maxZ,conservative)" in method
+
+assert "Set<Long> naturalTreeCells=new HashSet<>();" in preview
+assert "Set<Long> preArchitectureCells=new HashSet<>();" in preview
+assert "addPreArchitectureVoxel(" in preview
+assert "naturalTreeCells.remove(key)" in preview
+assert "preArchitectureCells.remove(key)" in preview
+
+# Confirma os mesmos grupos de precedência no gerador de produção.
+road = generator.index("RoadNetworkStructures.render(")
+local = generator.index("SettlementRoadStructures.render(")
+regional = generator.index("RegionalRoadStructures.render(")
+architecture = generator.index("FlerinStructures.render(")
+dressing = generator.index("SettlementDressing.render(")
+parks = generator.index("SettlementPocketParks.render(")
+landmarks = generator.index("RegionalLandmarkStructures.render(")
+assert road < local < regional < architecture < dressing < parks < landmarks
+print("StructurePreviewOrderChecks: prévias reproduzem a ordem de vias, arquitetura e paisagismo do worldgen.")

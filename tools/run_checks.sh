@@ -2665,3 +2665,7 @@ python3 tools/check_worldgen_vegetation.py
 # Configurações do perfil externo precisam preservar a malha autoral e evitar redes concorrentes.
 echo "[checks] modpack: perfil coordenado de estradas externas"
 python3 tools/check_modpack_worldgen_profile.py
+
+# As prévias precisam reproduzir a mesma precedência do gerador real.
+echo "[checks] mundo: ordem e precedência das prévias arquitetônicas"
+python3 tools/check_structure_preview_order.py
