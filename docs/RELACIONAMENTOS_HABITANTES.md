@@ -29,3 +29,9 @@ O bônus é aplicado no servidor, não concede alimento nem cura gratuita e tem 
 ## Fronteira canônica
 
 Esses limiares, bônus e mensagens são adaptações de gameplay para os habitantes originais do mod. Não alteram biografias, relações ou capacidades de personagens estabelecidos em *Prelúdio* e *Agouro*.
+
+## Reputação regional por vínculo
+
+Ao cruzar um novo marco de afinidade (5, 10, 25, 50 ou 100), o jogador também recebe reputação na região onde o residente está localizado. Os ganhos são, respectivamente, +1, +1, +2, +2 e +3 pontos, limitados pelo teto de 100 já aplicado pelo sistema regional. O prêmio é disparado somente no cruzamento do marco, não a cada conversa, ajuda ou visita. A reputação é individual por jogador e região e continua influenciando as condições comerciais já existentes.
+
+Esses valores e a ligação entre amizade e confiança comercial são adaptações de gameplay; não estabelecem regras sociais ou econômicas canônicas de *Prelúdio* e *Agouro*.
