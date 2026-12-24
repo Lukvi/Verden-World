@@ -48,8 +48,8 @@ Nenhuma arquitetura, costume ou distribuição urbana sem fonte foi promovida a 
 
 - Os dados-fonte e o arquivo de localidades embarcado foram alinhados. Os platôs agora usam raios menores: capitais 45/170, Montainezz 75/170, vilas 30/130, portos 40/150 e cidades/fortalezas especiais com valores próprios. O primeiro valor é o núcleo nivelado; o segundo é a transição para o relevo natural.
 - Nagdaar: ruas reposicionadas nos intervalos entre lotes, com vielas mais largas; variação de implantação aumentada; casas populares e mansões recebem telhados inclinados e chaminés; a torre de menagem ganhou cobertura e mobiliário.
-- Montainezz: três bairros residenciais compactos foram adicionados, com ruas internas e ligações às vias principais; as casas recebem telhados e interiores; bosques de cerejeiras usam troncos/folhas vanilla e pétalas em solo compatível. A neve do núcleo urbano foi quebrada por manchas de pedra, cascalho e terra compactada, mantendo o entorno frio.
-- Jord: ruas foram deslocadas para os intervalos entre os lotes; o Castelo do Crepúsculo recebeu um paço interno com salão, biblioteca, aposentos, cozinha, arsenal e telhado.
+- Montainezz: três bairros residenciais compactos foram adicionados, com ruas internas, ligações às vias principais, iluminação e uma taverna de montanha; as casas recebem telhados e interiores; bosques de cerejeiras usam troncos/folhas vanilla e pétalas em solo compatível. A neve do núcleo urbano foi quebrada por manchas de pedra, cascalho e terra compactada, mantendo o entorno frio.
+- Jord: ruas foram deslocadas para os intervalos entre os lotes; o Castelo do Crepúsculo recebeu um pequeno platô próprio e um paço interno com salão, biblioteca, aposentos, cozinha, arsenal e telhado.
 - Veroogh: o palácio recebeu divisórias, cômodos funcionais, mobiliário, entrada e cobertura, preservando as torres como marcos acima do telhado.
 - Flerin e Villaes: interiores residenciais passaram a incorporar também peças de Handcrafted e Another Furniture.
 - Castelos, pátios e pisos podem substituir flores, neve e vegetação rasteira, sem sobrepor blocos sólidos nem água.
