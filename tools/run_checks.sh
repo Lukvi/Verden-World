@@ -1421,7 +1421,10 @@ entity = Path("src/main/java/io/github/lukvi/verdenworld/entity/VerdenResidentEn
 assert "HOME_ASSIGNMENT_RADIUS = 48" in policy
 assert "resident.setHomeAnchor(chosen)" in assignment
 assert "isAvailable(world, head, residents)" in assignment, "uma casa não pode ser atribuída a dois moradores"
-assert "isSameHouseReservation" in assignment and "HOME_BUILDING_EXCLUSION_RADIUS = 8" in policy, "duas camas no mesmo edifício não podem virar duas casas"
+assert "isSameBedReservation" in assignment, "cada morador deve reservar uma cama individual"
+assert "isSameHouseReservation" not in assignment, "a reserva não pode bloquear toda a residência"
+assert "HOME_BUILDING_EXCLUSION_RADIUS = 8" in policy, "limite legado permanece disponível para migração"
+assert "Moradores da mesma residência podem ocupar camas distintas" in assignment, "famílias precisam compartilhar a casa"
 assert "normalized.getX() >> 4, normalized.getZ() >> 4" in assignment, "endereço legado deve aguardar a metade oposta carregada"
 availability = assignment[assignment.index("private static boolean isAvailable"): ]
 chunk_guard = availability.index("isChunkLoaded(head.getX() >> 4, head.getZ() >> 4)")
