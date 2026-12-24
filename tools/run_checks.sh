@@ -1501,5 +1501,10 @@ indexed_access = source.find("classes.get(Math.floorMod(classIndex, classes.size
 assert guard >= 0, "GrimoireScreen precisa tratar classes vazias"
 assert indexed_access > guard, "a guarda de classes vazias deve vir antes do acesso indexado"
 assert "Nenhuma habilidade disponível" in source, "estado vazio precisa de mensagem legível"
-print("GrimoireScreen: fallback vazio presente antes do acesso à lista.")
+handler = source.find("public boolean mouseClicked(")
+click_guard = source.find("if (classes.isEmpty()) return true;", handler)
+click_access = source.find("classes.get(", handler)
+assert handler >= 0 and click_guard > handler, "cliques precisam ser ignorados com segurança quando a lista está vazia"
+assert click_access < 0 or click_access > click_guard, "a guarda de clique deve preceder qualquer acesso indexado"
+print("GrimoireScreen: renderização e interação vazias protegidas.")
 PY
