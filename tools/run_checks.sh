@@ -2217,3 +2217,20 @@ assert "public boolean shouldPause() { return false; }" in source
 assert "public boolean shouldCloseOnEsc() { return false; }" in source
 print("CharacterIdentityScreenChecks: mundo continua ativo e Esc não encerra a cena acidentalmente.")
 PY
+
+# O atendimento dos comerciantes físicos deve respeitar o idioma do jogador.
+echo "[checks] mercado: saudação do comerciante localizada"
+python3 - <<'PY'
+import json
+from pathlib import Path
+service = Path("src/main/java/io/github/lukvi/verdenworld/event/MarketVendorService.java").read_text(encoding="utf-8")
+profile = Path("src/main/java/io/github/lukvi/verdenworld/entity/ResidentProfile.java").read_text(encoding="utf-8")
+assert 'Text.translatable("dialogue.verden_world.market_vendor.greeting")' in service
+assert "Text.literal(\\n                        ResidentProfile.MARKET_VENDOR.firstGreeting())" not in service
+assert "MARKET_VENDOR" in profile, "o perfil de gameplay do mercador deve continuar registrado"
+for locale in ("pt_br", "en_us"):
+    language = json.loads(Path(f"src/main/resources/assets/verden_world/lang/{locale}.json").read_text(encoding="utf-8"))
+    greeting = language.get("dialogue.verden_world.market_vendor.greeting", "")
+    assert greeting.strip(), f"saudação do mercador ausente em {locale}"
+print("MarketVendorLocalizationChecks: saudação traduzida em PT-BR e EN-US.")
+PY
