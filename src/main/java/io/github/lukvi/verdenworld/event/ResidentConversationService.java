@@ -84,6 +84,15 @@ public final class ResidentConversationService {
         Location nearest = VerdenWorldMod.terrain().nearestLocation(player.getBlockX(), player.getBlockZ());
         // Mundos ainda sem localidades carregadas não devem interromper a conversa.
         if (nearest != null) {
+            if (ResidentProfile.TRAVELER.id().equals(profile.id())) {
+                var activeEvents = state.worldEvents().activeOn(
+                        day, nearest.region.toLowerCase(java.util.Locale.ROOT));
+                String travelHint = io.github.lukvi.verdenworld.core.TravelerEventDialoguePolicy
+                        .travelHint(activeEvents, day);
+                if (travelHint != null) {
+                    player.sendMessage(Text.literal(profile.displayName() + ": " + travelHint), false);
+                }
+            }
             var regionalNews = state.regionalNews(nearest.region, day, 1);
             if (!regionalNews.isEmpty()) {
                 PlayerProgressState.RegionalNews news = regionalNews.get(0);
