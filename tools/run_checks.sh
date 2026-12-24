@@ -339,6 +339,8 @@ assert "clearIntroductionCrowd(player.getServerWorld(), base(player), playerId)"
 assert "INTRO_CROWD_OFFSETS" in city_scene and "isChunkLoaded(worldX >> 4, worldZ >> 4)" in city_scene, "multidão deve usar posições limitadas sem forçar chunks"
 assert "assignIntroductionCrowd(owner, feet, slot" in city_scene, "figurantes precisam de dono e slot estável"
 assert "verden_intro_crowd_owner" in Path("src/main/java/io/github/lukvi/verdenworld/entity/VerdenResidentEntity.java").read_text(encoding="utf-8"), "dono da multidão precisa persistir em NBT"
+assert "TrackedData<Boolean> INTRODUCTION_CROWD" in resident_crowd and "TrackedData<Integer> INTRODUCTION_CROWD_SLOT" in resident_crowd, "variações visuais da multidão precisam ser sincronizadas ao cliente"
+assert "dataTracker.set(INTRODUCTION_CROWD, true)" in resident_crowd, "figurante precisa publicar seu estado ao cliente"
 resident_crowd = Path("src/main/java/io/github/lukvi/verdenworld/entity/VerdenResidentEntity.java").read_text(encoding="utf-8")
 assert "Math.floorMod(introductionCrowdSlot, 4) != 0" in resident_crowd, "a multidão precisa variar entre passeantes e observadores"
 assert "0.30D + Math.floorMod(introductionCrowdSlot, 4) * 0.04D" in resident_crowd, "a velocidade de caminhada deve variar por figurante"
@@ -348,7 +350,7 @@ assert "swingHand(Hand.MAIN_HAND)" in resident_crowd, "interações sociais prec
 assert "if (introductionCrowdOwner != null) return ActionResult.PASS;" in resident_crowd, "figurantes da abertura não devem abrir conversas de gameplay"
 assert "setInvulnerable(true)" in resident_crowd[resident_crowd.index("assignIntroductionCrowd"):resident_crowd.index("public String getProfileId")], "figurantes da abertura não podem ser mortos durante a cena"
 renderer = Path("src/main/java/io/github/lukvi/verdenworld/client/VerdenResidentRenderer.java").read_text(encoding="utf-8")
-assert "entity.getIntroductionCrowdOwner() != null" in renderer, "figurantes precisam de renderização visual própria"
+assert "entity.isIntroductionCrowd()" in renderer, "figurantes precisam de renderização visual própria"
 for skin in ("amalia.png", "tomas.png", "ivo.png", "market_vendor.png", "local.png"):
     assert skin in renderer, f"variação visual ausente na multidão: {skin}"
 assert hall_prepare.index("isHallRegionEmpty(world, base)") < hall_prepare.index("buildHall(world, base)")
