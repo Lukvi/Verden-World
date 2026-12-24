@@ -242,6 +242,8 @@ public final class MontainezzStructures {
                 if (!ground.sea && !ground.hasWater())
                     put(out, sx, ground.surface, sz, "minecraft:stone_brick_stairs[facing=south]", minX, minZ, maxX, maxZ);
             }
+    
+        SettlementInteriorStructures.furnishWorkplace(t,cx,cz,w,d,height,minX,minZ,maxX,maxZ,out);
     }
 
     private static void put(Trees.Sink out, int x, int y, int z, String id,
