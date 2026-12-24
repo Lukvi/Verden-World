@@ -171,14 +171,22 @@ public final class VerooghStructures {
                 boolean edge = x == cx - hx || x == cx + hx || z == cz - hz || z == cz + hz;
                 put(out, x, base, z, "minecraft:quartz_bricks", minX, minZ, maxX, maxZ);
                 if (edge) for (int y = 1; y <= 15; y++) {
+                    boolean door = z == cz + hz && Math.abs(x - cx) <= 1 && y <= 2;
                     boolean archWindow = y >= 6 && y <= 11 && Math.floorMod(x - cx, 12) >= 3
                             && Math.floorMod(x - cx, 12) <= 8 && (z == cz - hz || z == cz + hz);
-                    put(out, x, base + y, z, archWindow ? "minecraft:light_blue_stained_glass"
+                    if (!door) put(out, x, base + y, z, archWindow ? "minecraft:light_blue_stained_glass"
                             : y == 15 ? "minecraft:chiseled_quartz_block" : "minecraft:quartz_bricks",
                             minX, minZ, maxX, maxZ);
                 }
                 if (edge) put(out, x, base + 16, z, "minecraft:quartz_slab", minX, minZ, maxX, maxZ);
             }
+        // Volume interno livre: evita vegetação e deixa os cômodos realmente exploráveis.
+        for (int x = cx - hx + 1; x < cx + hx; x++)
+            for (int z = cz - hz + 1; z < cz + hz; z++)
+                for (int y = base + 1; y <= base + 15; y++)
+                    put(out, x, y, z, "minecraft:air", minX, minZ, maxX, maxZ);
+        put(out, cx, base + 1, cz + hz, "minecraft:oak_door[facing=south,half=lower,hinge=left,open=false,powered=false]", minX, minZ, maxX, maxZ);
+        put(out, cx, base + 2, cz + hz, "minecraft:oak_door[facing=south,half=upper,hinge=left,open=false,powered=false]", minX, minZ, maxX, maxZ);
 
         // Torres altas nos quatro cantos do palácio e uma torre central de referência.
         for (int sx : new int[]{-1, 1}) for (int sz : new int[]{-1, 1})
@@ -197,6 +205,69 @@ public final class VerooghStructures {
         for (int x : new int[]{cx - 20, cx + 20}) {
             put(out, x, base + 1, cz + hz + 4, "minecraft:quartz_stairs", minX, minZ, maxX, maxZ);
             put(out, x, base + 2, cz + hz + 4, "minecraft:quartz_stairs", minX, minZ, maxX, maxZ);
+        }
+
+        // Divisórias das quatro alas: salão, biblioteca, aposentos e cozinha.
+        for (int y = 1; y <= 6; y++) {
+            for (int z = cz - 25; z <= cz + 25; z++) {
+                if (Math.abs(z - cz) > 2) {
+                    put(out, cx - 18, base + y, z, "minecraft:quartz_bricks", minX, minZ, maxX, maxZ);
+                    put(out, cx + 18, base + y, z, "minecraft:quartz_bricks", minX, minZ, maxX, maxZ);
+                }
+            }
+            for (int x = cx - 18; x <= cx + 18; x++)
+                if (Math.abs(x - cx) > 2)
+                    put(out, x, base + y, cz + 3, "minecraft:quartz_bricks", minX, minZ, maxX, maxZ);
+        }
+        SettlementInteriorStructures.furnishWorkplace(t, cx, cz, 84, 60, 4,
+                minX, minZ, maxX, maxZ, out);
+        // Salão do trono e audiência.
+        put(out, cx, base + 1, cz - 22, "minecraft:quartz_stairs[facing=south]", minX, minZ, maxX, maxZ);
+        put(out, cx, base + 2, cz - 24, "minecraft:purple_banner", minX, minZ, maxX, maxZ);
+        put(out, cx, base + 1, cz + 12, "verden_world:tavern_table", minX, minZ, maxX, maxZ);
+        for (int dx : new int[]{-2, 2})
+            put(out, cx + dx, base + 1, cz + 12, "another_furniture:oak_chair", minX, minZ, maxX, maxZ);
+        // Biblioteca, mapas e arquivo.
+        for (int z = cz - 22; z <= cz - 8; z += 2) {
+            put(out, cx + 30, base + 1, z, "minecraft:bookshelf", minX, minZ, maxX, maxZ);
+            put(out, cx + 32, base + 1, z, "minecraft:bookshelf", minX, minZ, maxX, maxZ);
+        }
+        put(out, cx + 30, base + 1, cz - 5, "minecraft:lectern", minX, minZ, maxX, maxZ);
+        put(out, cx + 32, base + 1, cz - 5, "minecraft:cartography_table", minX, minZ, maxX, maxZ);
+        // Aposentos e cozinha.
+        put(out, cx - 30, base + 1, cz + 14, "minecraft:blue_bed[facing=east,part=foot,occupied=false]", minX, minZ, maxX, maxZ);
+        put(out, cx - 29, base + 1, cz + 14, "minecraft:blue_bed[facing=east,part=head,occupied=false]", minX, minZ, maxX, maxZ);
+        put(out, cx - 32, base + 1, cz + 14, "handcrafted:oak_nightstand", minX, minZ, maxX, maxZ);
+        put(out, cx - 30, base + 1, cz - 18, "minecraft:smoker", minX, minZ, maxX, maxZ);
+        put(out, cx - 32, base + 1, cz - 18, "minecraft:blast_furnace", minX, minZ, maxX, maxZ);
+        put(out, cx - 30, base + 1, cz - 14, "minecraft:barrel", minX, minZ, maxX, maxZ);
+        put(out, cx - 32, base + 1, cz - 14, "minecraft:cauldron", minX, minZ, maxX, maxZ);
+        for (int dx : new int[]{-22, 0, 22})
+            put(out, cx + dx, base + 13, cz + 2, "minecraft:lantern[hanging=true]", minX, minZ, maxX, maxZ);
+
+        // Telhado de quartzito em duas águas; as torres continuam acima da cobertura.
+        int roofX0 = cx - hx - 1, roofX1 = cx + hx + 1;
+        int roofZ0 = cz - hz - 1, roofZ1 = cz + hz + 1;
+        int half = (roofX1 - roofX0) / 2;
+        for (int dx = -half; dx <= half; dx++) {
+            int x = cx + dx, rise = (half - Math.abs(dx) + 1) / 5;
+            int y = base + 17 + rise;
+            String stair = dx < 0 ? "minecraft:quartz_stairs[facing=west]"
+                    : dx > 0 ? "minecraft:quartz_stairs[facing=east]" : "minecraft:quartz_block";
+            for (int z = roofZ0; z <= roofZ1; z++) {
+                boolean cornerTower = (Math.abs(x - (cx - 40)) <= 7 && Math.abs(z - (cz - 29)) <= 7)
+                        || (Math.abs(x - (cx + 40)) <= 7 && Math.abs(z - (cz - 29)) <= 7)
+                        || (Math.abs(x - (cx - 40)) <= 7 && Math.abs(z - (cz + 29)) <= 7)
+                        || (Math.abs(x - (cx + 40)) <= 7 && Math.abs(z - (cz + 29)) <= 7);
+                boolean centerTower = Math.abs(x - cx) <= 7 && Math.abs(z - cz) <= 7;
+                if (!cornerTower && !centerTower)
+                    put(out, x, y, z, stair, minX, minZ, maxX, maxZ);
+            }
+            int gable = Math.max(0, half - Math.abs(dx)) / 5;
+            for (int dy = 0; dy < gable; dy++) {
+                put(out, x, base + 17 + dy, roofZ0, "minecraft:quartz_bricks", minX, minZ, maxX, maxZ);
+                put(out, x, base + 17 + dy, roofZ1, "minecraft:quartz_bricks", minX, minZ, maxX, maxZ);
+            }
         }
     }
 
