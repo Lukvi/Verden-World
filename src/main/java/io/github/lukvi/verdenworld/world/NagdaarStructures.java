@@ -18,6 +18,9 @@ public final class NagdaarStructures {
     public static void render(VerdenTerrain t,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
         Location loc=t.byId.get("nagdaar");
         if(loc==null||maxX<loc.x-HALF_X-8||minX>loc.x+HALF_X+8||maxZ<loc.z-HALF_Z-8||minZ>loc.z+HALF_Z+8) return;
+        // A malha de ruas vem primeiro: nenhum piso pode ser gravado por cima
+        // das casas, tavernas ou pátios que ocupam os lotes.
+        streets(t,loc.x,loc.z,minX,minZ,maxX,maxZ,out);
         lowerCity(t,loc.x-95,loc.z+20,minX,minZ,maxX,maxZ,out);
         // Outros bairros populares ocupam os quadrantes vazios da muralha,
         // mantendo vielas próprias em vez de uma única fileira de casas.
@@ -31,7 +34,6 @@ public final class NagdaarStructures {
         alleyLink(t,loc.x-20,loc.z+120,loc.x-26,loc.z+75,minX,minZ,maxX,maxZ,out);
         wealthyDistrict(t,loc.x+160,loc.z-30,minX,minZ,maxX,maxZ,out);
         citadel(t,loc.x+45,loc.z-28,minX,minZ,maxX,maxZ,out);
-        streets(t,loc.x,loc.z,minX,minZ,maxX,maxZ,out);
         outerWall(t,loc.x,loc.z,minX,minZ,maxX,maxZ,out);
     }
 
@@ -172,13 +174,8 @@ public final class NagdaarStructures {
         for(int y=base+4;y<=base+7;y++)
             put(out,chimneyX,y,chimneyZ,"minecraft:cobblestone_wall",minX,minZ,maxX,maxZ);
         put(out,chimneyX,base+8,chimneyZ,"minecraft:campfire[lit=true]",minX,minZ,maxX,maxZ);
-        // Mobiliário mínimo: casas pequenas, mas habitáveis, sem interiores vazios.
-        int insideX=cx, insideZ=cz;
-        put(out,insideX,base+1,insideZ,"minecraft:crafting_table",minX,minZ,maxX,maxZ);
-        put(out,insideX+1,base+1,insideZ,"minecraft:barrel",minX,minZ,maxX,maxZ);
-        put(out,insideX-1,base+1,insideZ,"minecraft:furnace",minX,minZ,maxX,maxZ);
-        put(out,insideX,base+1,insideZ+2,"minecraft:chest",minX,minZ,maxX,maxZ);
-        put(out,insideX,base+1,insideZ-2,"minecraft:loom",minX,minZ,maxX,maxZ);
+        // O layout compacto de SettlementInteriorStructures posiciona cama,
+        // assentos, armazenamento e móveis de decoração sem sobreposição.
         // Musgo e fuligem ficam sobre a cobertura, em manchas descontínuas,
         // sem transformar todos os telhados numa camada uniforme.
         for(int dx=-w/2+2;dx<=w/2-2;dx++) {
@@ -245,11 +242,7 @@ public final class NagdaarStructures {
         for(int dx:new int[]{-w/2+3,w/2-3}) for(int dz:new int[]{-d/2+3,d/2-3}) {
             put(out,cx+dx,base+1,cz+dz,"minecraft:lantern",minX,minZ,maxX,maxZ);
         }
-        // Interiores das residências ricas: armazenamento, leitura e trabalho doméstico.
-        put(out,cx-2,base+1,cz-2,"minecraft:bookshelf",minX,minZ,maxX,maxZ);
-        put(out,cx+2,base+1,cz-2,"minecraft:chest",minX,minZ,maxX,maxZ);
-        put(out,cx-2,base+1,cz+2,"minecraft:barrel",minX,minZ,maxX,maxZ);
-        put(out,cx+2,base+1,cz+2,"minecraft:crafting_table",minX,minZ,maxX,maxZ);
+        // Mobiliário rico e decoração são montados no layout residencial comum.
     
         SettlementInteriorStructures.furnishHome(t,cx,cz,w,d,h+2,minX,minZ,maxX,maxZ,out);
     }
