@@ -167,7 +167,7 @@ public final class VerdenMapScreen extends Screen {
         }
         int detailY = mapY + MAP_H * scale + 12;
         if (selected != null) {
-            context.fill(mapX - 3, detailY - 5, mapX + MAP_W * scale + 3, detailY + 49, 0xFF1E2B24);
+            context.fill(mapX - 3, detailY - 5, mapX + MAP_W * scale + 3, detailY + 37, 0xFF1E2B24);
             context.fill(mapX - 3, detailY - 5, mapX + MAP_W * scale + 3, detailY - 4, 0xFF8B7048);
             String line = selected.name + "  ·  " + selected.region;
             context.drawTextWithShadow(textRenderer, Text.literal(textRenderer.trimToWidth(
@@ -176,16 +176,17 @@ public final class VerdenMapScreen extends Screen {
                     Text.literal("X " + selected.x + "  Z " + selected.z + "  ·  " + selected.status),
                     mapX + 5, detailY + 12, 0xFFD7D3C8);
             String distance = selectedDistanceLabel();
-            if (distance != null) {
+            boolean discovered = discoveredLocationIds.contains(selected.id);
+            String discovery = hasDiscoverySnapshot
+                    ? Text.translatable(discovered ? "screen.verden_world.atlas.discovery_registered"
+                            : "screen.verden_world.atlas.discovery_unknown").getString()
+                    : "";
+            String travelInfo = discovery.isEmpty() ? distance
+                    : distance == null ? discovery : discovery + "  ·  " + distance;
+            if (travelInfo != null) {
                 context.drawTextWithShadow(textRenderer,
-                        Text.literal(textRenderer.trimToWidth(distance, MAP_W * scale - 12)),
-                        mapX + 5, detailY + 24, 0xFFBFD9E5);
-            }
-            if (hasDiscoverySnapshot) {
-                boolean discovered = discoveredLocationIds.contains(selected.id);
-                context.drawTextWithShadow(textRenderer,
-                        Text.translatable(discovered ? "screen.verden_world.atlas.discovery_registered" : "screen.verden_world.atlas.discovery_unknown"),
-                        mapX + 5, detailY + 36, discovered ? 0xFFB9D99A : 0xFFBFB39C);
+                        Text.literal(textRenderer.trimToWidth(travelInfo, MAP_W * scale - 12)),
+                        mapX + 5, detailY + 24, discovered ? 0xFFB9D99A : 0xFFBFD9E5);
             }
         }
         context.drawTextWithShadow(textRenderer,
@@ -201,7 +202,7 @@ public final class VerdenMapScreen extends Screen {
         AtlasNavigationPolicy.MapPoint point = AtlasNavigationPolicy.mapPoint(
                 client.player.getX(), client.player.getZ(), terrain.ox, terrain.oy,
                 terrain.bpp, terrain.width, terrain.height, MAP_W, MAP_H);
-        if (point.x() < 0 || point.x() >= MAP_W || point.y() < 0 || point.y() >= MAP_H) return;
+        if (point.x() <= 0 || point.x() >= MAP_W - 1 || point.y() <= 0 || point.y() >= MAP_H - 1) return;
         int px = mapX + point.x() * scale;
         int py = mapY + point.y() * scale;
         int unit = Math.max(1, scale);
