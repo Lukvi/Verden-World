@@ -384,7 +384,8 @@ public final class VerdenResidentEntity extends VillagerEntity {
         if (introductionCrowdOwner != null) {
             // Figurantes da abertura passeiam apenas em um pequeno retângulo da calçada
             // que lhes foi reservado. Não recebem rotinas, casas ou profissões do mundo.
-            if (introductionCrowdAnchor != null && introductionCrowdTarget == null && age % 100 == 0) {
+            if (introductionCrowdAnchor != null && introductionCrowdTarget == null && age % 100 == 0
+                    && Math.floorMod(introductionCrowdSlot, 4) != 0) {
                 introductionCrowdTarget = introductionCrowdAnchor.add(
                         random.nextInt(3) - 1, 0, random.nextInt(5) - 2);
             }
@@ -396,18 +397,32 @@ public final class VerdenResidentEntity extends VillagerEntity {
                     introductionCrowdTarget = null;
                     getNavigation().stop();
                 } else {
-                    getNavigation().startMovingTo(tx, ty, tz, 0.38D);
+                    getNavigation().startMovingTo(tx, ty, tz,
+                            0.30D + Math.floorMod(introductionCrowdSlot, 4) * 0.04D);
                 }
             }
             if (age % 80 == 0 && random.nextInt(3) == 0) {
                 VerdenResidentEntity neighbor = getWorld().getEntitiesByClass(
-                        VerdenResidentEntity.class, getBoundingBox().expand(6.0D),
+                        VerdenResidentEntity.class, getBoundingBox().expand(8.0D),
                         candidate -> candidate != this && candidate.isAlive()
                                 && candidate.introductionCrowdOwner != null
                                 && introductionCrowdOwner.equals(candidate.introductionCrowdOwner))
                         .stream().min((a, b) -> Double.compare(squaredDistanceTo(a), squaredDistanceTo(b)))
                         .orElse(null);
-                if (neighbor != null) getLookControl().lookAt(neighbor, 25.0F, 25.0F);
+                if (neighbor != null) {
+                    getLookControl().lookAt(neighbor, 25.0F, 25.0F);
+                    if (random.nextInt(5) == 0) swingHand(Hand.MAIN_HAND);
+                } else {
+                    var passerby = getWorld().getPlayers().stream()
+                            .filter(player -> !player.isSpectator()
+                                    && squaredDistanceTo(player) <= 64.0D && canSee(player))
+                            .min(java.util.Comparator.comparingDouble(this::squaredDistanceTo))
+                            .orElse(null);
+                    if (passerby != null) {
+                        getLookControl().lookAt(passerby, 25.0F, 25.0F);
+                        if (random.nextInt(7) == 0) swingHand(Hand.MAIN_HAND);
+                    }
+                }
             }
             return;
         }
