@@ -330,6 +330,11 @@ assert "clearIntroductionCrowd(player.getServerWorld(), base(player), playerId)"
 assert "INTRO_CROWD_OFFSETS" in city_scene and "isChunkLoaded(worldX >> 4, worldZ >> 4)" in city_scene, "multidão deve usar posições limitadas sem forçar chunks"
 assert "assignIntroductionCrowd(owner, feet, slot" in city_scene, "figurantes precisam de dono e slot estável"
 assert "verden_intro_crowd_owner" in Path("src/main/java/io/github/lukvi/verdenworld/entity/VerdenResidentEntity.java").read_text(encoding="utf-8"), "dono da multidão precisa persistir em NBT"
+resident_crowd = Path("src/main/java/io/github/lukvi/verdenworld/entity/VerdenResidentEntity.java").read_text(encoding="utf-8")
+assert "Math.floorMod(introductionCrowdSlot, 4) != 0" in resident_crowd, "a multidão precisa variar entre passeantes e observadores"
+assert "0.30D + Math.floorMod(introductionCrowdSlot, 4) * 0.04D" in resident_crowd, "a velocidade de caminhada deve variar por figurante"
+assert "getBoundingBox().expand(8.0D)" in resident_crowd, "figurantes próximos precisam reconhecer grupos"
+assert "swingHand(Hand.MAIN_HAND)" in resident_crowd, "interações sociais precisam de gesto visível"
 assert hall_prepare.index("isHallRegionEmpty(world, base)") < hall_prepare.index("buildHall(world, base)")
 
 # Fallback seguro: região ocupada encerra a introdução sem mover a câmera
