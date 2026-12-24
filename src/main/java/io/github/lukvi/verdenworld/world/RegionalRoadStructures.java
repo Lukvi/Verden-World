@@ -48,7 +48,8 @@ public final class RegionalRoadStructures {
                 for (int i = 0; i < group.size(); i++) for (int j = i + 1; j < group.size(); j++) {
                     Location a = group.get(i), b = group.get(j);
                     double distance = Math.hypot(a.x - b.x, a.z - b.z);
-                    if (distance <= MAX_LINK) candidates.add(new Edge(a, b, distance));
+                    if (distance <= MAX_LINK && !RoadNetworkStructures.isCuratedConnection(a.id, b.id))
+                        candidates.add(new Edge(a, b, distance));
                 }
                 candidates.sort(Comparator.comparingDouble(e -> e.distance));
                 int[] parent = new int[group.size()];
