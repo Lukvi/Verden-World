@@ -343,3 +343,7 @@ A recarga de produção dos moradores agora reconhece retrocessos no relógio do
 ### Cadeia de trabalho agrícola
 
 Tomás pode transformar excedente de sementes e cenouras em farinha de osso usando um composteiro próximo e um depósito com capacidade. A nova receita de cenouras amplia a utilização de colheitas; é uma regra de gameplay, não uma prática atribuída pelos livros.
+
+### Estabilidade dos comerciantes físicos
+
+Quando dados antigos ou duplicações de entidades deixam mais de um comerciante associado à mesma banca, o serviço agora preserva o que está mais próximo do ponto de atendimento. Empates são resolvidos pelo UUID, tornando a escolha repetível entre atualizações; distâncias inválidas não ganham prioridade. É uma regra técnica de consistência, sem alterar o cânone ou os preços do mercado.
