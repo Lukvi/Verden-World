@@ -17,6 +17,9 @@ public final class WorkshopProductionPolicy {
                     "minecraft:bread", 1, 1200),
             new Recipe("tomas", "minecraft:composter", "minecraft:wheat_seeds", 4,
                     "minecraft:bone_meal", 1, 1200),
+            // Sobras de colheita também podem ser compostadas; regra de gameplay.
+            new Recipe("tomas", "minecraft:composter", "minecraft:carrot", 4,
+                    "minecraft:bone_meal", 1, 1200),
             new Recipe("tomas", "minecraft:smoker", "minecraft:potato", 1,
                     "minecraft:baked_potato", 1, 1200),
             new Recipe("ivo", "minecraft:crafting_table", "minecraft:oak_log", 1,
