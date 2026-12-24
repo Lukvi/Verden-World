@@ -30,6 +30,15 @@ public final class SettlementInteriorChecks {
             throw new AssertionError("Moradias precisam de camas com estados completos.");
         if (homeA.values().stream().noneMatch(v -> v.equals("verden_world:tavern_table")))
             throw new AssertionError("Moradias precisam de mobiliário próprio de Verden.");
+        if (homeA.values().stream().noneMatch(v -> v.equals("another_furniture:oak_chair"))
+                || homeA.values().stream().noneMatch(v -> v.equals("handcrafted:oak_chair")))
+            throw new AssertionError("Moradias precisam usar assentos reais dos dois mods obrigatórios.");
+        if (homeA.values().stream().noneMatch(v -> v.equals("handcrafted:oak_shelf"))
+                || homeA.values().stream().noneMatch(v -> v.equals("another_furniture:oak_drawer")))
+            throw new AssertionError("Moradias precisam de armazenamento e prateleiras dos mods parceiros.");
+        if (work.values().stream().noneMatch(v -> v.equals("handcrafted:oak_desk"))
+                || work.values().stream().noneMatch(v -> v.equals("another_furniture:oak_shelf")))
+            throw new AssertionError("Locais de trabalho precisam de mobiliário funcional dos mods parceiros.");
         System.out.println("SettlementInteriorChecks: "+homeA.size()+" colocações residenciais e "+work.size()+" de serviço; determinismo confirmado.");
     }
 }
