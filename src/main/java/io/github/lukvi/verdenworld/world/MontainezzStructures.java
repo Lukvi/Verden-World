@@ -297,11 +297,17 @@ public final class MontainezzStructures {
                         put(out, x + dx, y, z + dz, "minecraft:cherry_leaves", minX, minZ, maxX, maxZ);
                     }
             }
-            // Pétalas espalhadas no chão, sem cobrir toda a praça ou os caminhos.
+            // Pétalas só aparecem em solo compatível, sem flutuar sobre pedra ou gelo.
+            Column petalGround = new Column();
             for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) {
                 int patch = mix(x + dx * 11, z + dz * 7 + h);
-                if (Math.floorMod(patch, 7) == 0)
-                    put(out, x + dx, base, z + dz, "minecraft:pink_petals", minX, minZ, maxX, maxZ);
+                if (Math.floorMod(patch, 7) != 0) continue;
+                t.sample(x + dx, z + dz, petalGround);
+                String top = petalGround.topBlock;
+                if ("minecraft:grass_block".equals(top) || "minecraft:coarse_dirt".equals(top)
+                        || "minecraft:podzol".equals(top) || "minecraft:dirt".equals(top))
+                    put(out, x + dx, petalGround.surface + 1, z + dz,
+                            "minecraft:pink_petals", minX, minZ, maxX, maxZ);
             }
         }
     }
