@@ -1488,3 +1488,18 @@ assert all(a[0] < b[0] for a, b in zip(numbers, numbers[1:])), (
 )
 print(f"Registro validado: {len(numbers)} avanços, numeração única e crescente.")
 PY
+
+# A tela do Grimório pode receber um Tomo sem classes (por exemplo, dados externos
+# ausentes). A guarda deve preceder qualquer acesso indexado à lista.
+echo "[checks] Estado vazio seguro do Grimório"
+python3 - <<'PY'
+from pathlib import Path
+
+source = Path("src/main/java/io/github/lukvi/verdenworld/client/GrimoireScreen.java").read_text(encoding="utf-8")
+guard = source.find("if (classes.isEmpty())")
+indexed_access = source.find("classes.get(Math.floorMod(classIndex, classes.size()))")
+assert guard >= 0, "GrimoireScreen precisa tratar classes vazias"
+assert indexed_access > guard, "a guarda de classes vazias deve vir antes do acesso indexado"
+assert "Nenhuma habilidade disponível" in source, "estado vazio precisa de mensagem legível"
+print("GrimoireScreen: fallback vazio presente antes do acesso à lista.")
+PY
