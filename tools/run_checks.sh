@@ -935,17 +935,39 @@ from pathlib import Path
 population = Path("src/main/java/io/github/lukvi/verdenworld/event/ResidentPopulationService.java").read_text(encoding="utf-8")
 wildlife = Path("src/main/java/io/github/lukvi/verdenworld/event/WildlifePopulationService.java").read_text(encoding="utf-8")
 spawn = Path("src/main/java/io/github/lukvi/verdenworld/event/ResidentSpawnService.java").read_text(encoding="utf-8")
-for label, source, entity in (
-    ("anfitriã de Villaes", population, "resident"),
-    ("patrulheiro", population, "guard"),
-    ("habitante ambiental", population, "resident"),
-    ("fauna", wildlife, "animal"),
-    ("companheiro de fauna", wildlife, "companion"),
-):
+
+def section(source, start_marker, end_marker=None):
+    start = source.index(start_marker)
+    end = source.index(end_marker, start) if end_marker else len(source)
+    return source[start:end]
+
+def assert_rejected_candidate(body, entity, label):
     marker = f"if (!world.isSpaceEmpty({entity}))"
-    start = source.find(marker)
-    assert start >= 0, f"{label}: validação de hitbox ausente"
-    body = source[start:source.find("}", start) + 1]
-    assert f"{entity}.discard();" in body and "continue;" in body, f"{label}: candidato colidido deve ser descartado antes da próxima tentativa"
-assert "resident.discard();\n        return false;" in spawn, "morador inicial sem posição segura deve ser descartado ao encerrar a busca"
+    start = body.index(marker)
+    end = body.index("}", start) + 1
+    rejected = body[start:end]
+    assert f"{entity}.discard();" in rejected and "continue;" in rejected, (
+        f"{label}: candidato colidido deve ser descartado antes da próxima tentativa"
+    )
+
+named = section(population, "private static void spawnNamedResidents",
+                "private static void spawnNagdaarPatrol")
+patrol = section(population, "private static void spawnNagdaarPatrol",
+                 "private static void populateOne")
+ambient = section(population, "private static void populateOne")
+assert_rejected_candidate(named, "resident", "anfitriã de Villaes")
+assert_rejected_candidate(patrol, "guard", "patrulheiro")
+assert_rejected_candidate(ambient, "resident", "habitante ambiental")
+
+one = section(wildlife, "private static void spawnOne", "private static void spawnCompanion")
+companion = section(wildlife, "private static void spawnCompanion",
+                    "private static boolean isSafeAnimalFloor")
+assert_rejected_candidate(one, "animal", "fauna")
+assert_rejected_candidate(companion, "companion", "companheiro de fauna")
+
+safe_spawn = section(spawn, "private static boolean spawnAtSafePosition",
+                     "public static void spawnInitialResidents")
+assert "resident.discard();\n        return false;" in safe_spawn, (
+    "morador inicial sem posição segura deve ser descartado ao encerrar a busca"
+)
 PY
