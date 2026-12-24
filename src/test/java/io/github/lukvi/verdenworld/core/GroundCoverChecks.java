@@ -15,7 +15,7 @@ public final class GroundCoverChecks {
         String[] natural = {
                 "minecraft:grass_block", "minecraft:dirt", "minecraft:coarse_dirt",
                 "minecraft:podzol", "minecraft:moss_block", "minecraft:mud",
-                "minecraft:sand", "minecraft:snow_block", "minecraft:gravel"
+                "minecraft:sand", "minecraft:snow_block"
         };
         for (String support : natural)
             if (!GroundCover.isNaturalGroundSupport(support))
