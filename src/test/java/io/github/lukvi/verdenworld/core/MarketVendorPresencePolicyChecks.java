@@ -30,6 +30,13 @@ public final class MarketVendorPresencePolicyChecks {
                 "distância negativa usa o mesmo raio horizontal");
         require(!MarketVendorPresencePolicy.countsAsNearbyCustomer(false, radius + 0.01, 0),
                 "jogador além do raio não mantém o comerciante");
+        require(!MarketVendorPresencePolicy.countsAsNearbyCustomer(false, radius, radius),
+                "raio de atendimento é circular, não um quadrado alinhado aos eixos");
+        double diagonalInside = radius / Math.sqrt(2.0);
+        require(MarketVendorPresencePolicy.countsAsNearbyCustomer(false, diagonalInside, diagonalInside),
+                "distância diagonal dentro do raio circular mantém o comerciante");
+        require(!MarketVendorPresencePolicy.countsAsNearbyCustomer(false, Double.MAX_VALUE, Double.MAX_VALUE),
+                "coordenadas finitas extremas não podem transbordar e ativar a banca");
         require(!MarketVendorPresencePolicy.countsAsNearbyCustomer(true, 1, 1),
                 "espectador não ativa nem mantém a banca");
         require(!MarketVendorPresencePolicy.countsAsNearbyCustomer(false, Double.NaN, 0),
