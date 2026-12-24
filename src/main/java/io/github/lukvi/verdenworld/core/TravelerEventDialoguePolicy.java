@@ -11,7 +11,7 @@ import java.util.Objects;
 public final class TravelerEventDialoguePolicy {
     private TravelerEventDialoguePolicy() { }
 
-    public static String travelHint(List<WorldEvent> events, long day) {
+    public static WorldEvent activeTravelEvent(List<WorldEvent> events, long day) {
         Objects.requireNonNull(events, "events");
         return events.stream()
                 .filter(Objects::nonNull)
@@ -19,8 +19,12 @@ public final class TravelerEventDialoguePolicy {
                 .filter(event -> event.includesDay(day))
                 .max(Comparator.comparingLong(WorldEvent::startDay)
                         .thenComparing(WorldEvent::id))
-                .map(event -> "Ouvi dizer que há movimentação nas estradas por causa de "
-                        + event.title() + ".")
                 .orElse(null);
+    }
+
+    public static String travelHint(List<WorldEvent> events, long day) {
+        WorldEvent event = activeTravelEvent(events, day);
+        return event == null ? null : "Ouvi dizer que há movimentação nas estradas por causa de "
+                + event.title() + ".";
     }
 }
