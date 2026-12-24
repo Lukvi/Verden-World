@@ -1046,4 +1046,5 @@ assert "WalkableTargetResolver.nearest(targetX, targetZ, 4" in source, "banca de
 assert "isChunkLoaded(candidateX >> 4, candidateZ >> 4)" in source, "busca não pode forçar carregamento de chunks"
 assert "world.getFluidState(feet).isEmpty()" in source and "world.getFluidState(head).isEmpty()" in source, "posição do comerciante não pode conter fluidos"
 assert "ResidentPopulationService.isSafeResidentGround(world, feet.down())" in source, "posição do comerciante deve validar piso seguro"
+assert "refreshPositionAndAngles(feet.getX() + 0.5, y, feet.getZ() + 0.5" in source, "comerciante deve usar as coordenadas efetivamente resolvidas"
 PY
