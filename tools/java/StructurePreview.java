@@ -188,7 +188,7 @@ public final class StructurePreview {
         Set<Long> preArchitectureCells=new HashSet<>();
         Trees.Sink natural=(x,y,z,b)->addVoxel(naturalTops,occupied,x,y,z,b);
         Trees.Sink trees=(x,y,z,b)->{
-            natural.accept(x,y,z,b);
+            natural.set(x,y,z,b);
             if(!"minecraft:air".equals(b)) naturalTreeCells.add(voxelKey(x,y,z));
         };
         Trees.render(t,minX,minZ,maxX,maxZ,trees);
