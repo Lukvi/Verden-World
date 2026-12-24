@@ -44,21 +44,24 @@ public final class JordStructures {
 
     private static void streets(VerdenTerrain t, int cx, int cz, int minX, int minZ,
                                 int maxX, int maxZ, Trees.Sink out) {
-        // Ruas principais ainda estreitas; vielas sinuosas quebram o traçado regular.
-        for (int k = -2; k <= 2; k++) {
-            int baseX = cx - 190 + k * 88;
+        // Ruas correm nos intervalos entre os lotes, não sob as fachadas.
+        // O traçado varia alguns blocos ao longo do percurso para evitar uma malha rígida.
+        for (int k = 0; k <= 5; k++) {
+            int baseX = cx - 155 + k * 62;
             for (int z = Math.max(minZ, cz - 245); z <= Math.min(maxZ, cz + 245); z++) {
                 int segment = Math.floorDiv(z, 16);
-                int x = baseX + Math.floorMod(mix(segment, k + 91), 9) - 4;
-                lane(t, x, z, minX, minZ, maxX, maxZ, out);
+                int x = baseX + Math.floorMod(mix(segment, k + 91), 7) - 3;
+                for (int lane = -1; lane <= 1; lane++)
+                    lane(t, x + lane, z, minX, minZ, maxX, maxZ, out);
             }
         }
-        for (int k = -2; k <= 2; k++) {
-            int baseZ = cz - 170 + k * 82;
+        for (int k = 0; k <= 5; k++) {
+            int baseZ = cz - 150 + k * 60;
             for (int x = Math.max(minX, cx - 260); x <= Math.min(maxX, cx + 260); x++) {
                 int segment = Math.floorDiv(x, 17);
-                int z = baseZ + Math.floorMod(mix(segment, k + 137), 9) - 4;
-                lane(t, x, z, minX, minZ, maxX, maxZ, out);
+                int z = baseZ + Math.floorMod(mix(segment, k + 137), 7) - 3;
+                for (int lane = -1; lane <= 1; lane++)
+                    lane(t, x, z + lane, minX, minZ, maxX, maxZ, out);
             }
         }
         // Lamparinas de luz amarelada ao longo dos cruzamentos e becos.
