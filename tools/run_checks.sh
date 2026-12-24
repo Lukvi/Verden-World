@@ -1623,6 +1623,7 @@ assert '"villaes_tavern_host".equals(profileId)' in policy
 assert "TRAVEL_STEW_PRICE = 4" in policy
 assert "countMonters(player)" in service and "removeMonters(player, TavernServicePolicy.TRAVEL_STEW_PRICE)" in service
 assert "shouldHandleOrder(resident.getProfileId(), player.isSneaking())" in service
+assert service.index("shouldHandleOrder(resident.getProfileId(), player.isSneaking())") < service.index("countMonters(player)"), "conversa normal não deve varrer inventário"
 assert "O cardápio de hoje tem ensopado de viagem por " in service
 assert "offerOrDrop(new ItemStack(VerdenWorldMod.TRAVEL_STEW))" in service
 assert "resident.swingHand(Hand.MAIN_HAND)" in service
