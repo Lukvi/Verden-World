@@ -1,5 +1,6 @@
 package io.github.lukvi.verdenworld.client;
 import io.github.lukvi.verdenworld.core.CharacterProgress;
+import io.github.lukvi.verdenworld.core.CharacterAttributePolicy;
 import io.github.lukvi.verdenworld.network.VerdenCharacterProgressActionPayload;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.DrawContext;
@@ -14,9 +15,24 @@ public final class CharacterDevelopmentScreen extends Screen {
  private static final int W=430,H=292;
  private static final int[] ACCENTS={0xFFE5B86C,0xFF9BC6D0,0xFFB7D58C,0xFFBCA0D8};
  private final NumberFormat fmt=NumberFormat.getIntegerInstance(Locale.forLanguageTag("pt-BR"));
+ private final NumberFormat decimalFmt=NumberFormat.getNumberInstance(Locale.forLanguageTag("pt-BR"));
  private int left,top; private BigInteger xp=BigInteger.ZERO,level=BigInteger.ONE,points=BigInteger.ZERO;
  private final BigInteger[] values=new BigInteger[8];
- public CharacterDevelopmentScreen(String data){super(Text.literal("Desenvolvimento do personagem"));for(int i=0;i<8;i++)values[i]=BigInteger.ZERO;updateData(data);}
+ public CharacterDevelopmentScreen(String data){super(Text.literal("Desenvolvimento do personagem"));decimalFmt.setMaximumFractionDigits(1);for(int i=0;i<8;i++)values[i]=BigInteger.ZERO;updateData(data);}
+ private String effectLabel(CharacterProgress.Attribute attribute,BigInteger value){
+  return switch(attribute){
+   case STRENGTH -> "Dano corpo a corpo: +"+percent(CharacterAttributePolicy.strengthDamageBonus(value));
+   case DEXTERITY -> "Vel. de ataque: +"+percent(CharacterAttributePolicy.dexterityAttackSpeedBonus(value));
+   case VITALITY -> "Vida máxima: +"+decimalFmt.format(CharacterAttributePolicy.vitalityHealthBonus(value))+" HP";
+   case INTELLIGENCE -> "Magia +"+percent(CharacterAttributePolicy.intelligenceMagicDamageBonus(value))
+           +" / Aura -"+percent(CharacterAttributePolicy.intelligenceMagicDamageBonus(value));
+   case WISDOM -> "Aura: 1 a cada "+decimalFmt.format(CharacterAttributePolicy.auraRegenerationInterval(value)/20.0D)+" s";
+   case SPIRIT -> "Aura máxima: "+fmt.format(100+CharacterAttributePolicy.spiritMaximumAuraBonus(value));
+   case AGILITY -> "Movimento: +"+percent(CharacterAttributePolicy.agilityMovementSpeedBonus(value));
+   case CHARISMA -> "Afinidade extra: +"+CharacterAttributePolicy.charismaAffinityBonus(value)+"/dia";
+  };
+ }
+ private String percent(double value){return Math.round(value*100.0D)+"%";}
  public void updateData(String data){
   String[] f=(data==null?"":data).split(";",-1);
   try{xp=new BigInteger(f.length>0?f[0]:"0");}catch(Exception e){xp=BigInteger.ZERO;}
@@ -58,9 +74,10 @@ public final class CharacterDevelopmentScreen extends Screen {
   for(int i=0;i<a.length;i++){
    int col=i%2,row=i/2,x=left+18+col*198,y=top+101+row*36;card(c,x,y,190,32,ACCENTS[row]);
    c.drawTextWithShadow(textRenderer,Text.literal(a[i].abbreviation()),x+9,y+6,ACCENTS[row]);
-   c.drawTextWithShadow(textRenderer,Text.literal(a[i].displayName()),x+43,y+5,0xFFF1E8D6);
-   c.drawTextWithShadow(textRenderer,Text.literal(textRenderer.trimToWidth(a[i].description(),76)),x+43,y+17,0xFFBFB9A8);
-   c.drawTextWithShadow(textRenderer,Text.literal("+"+fmt.format(values[i])),x+120,y+17,0xFFFFE2B0);
+   c.drawTextWithShadow(textRenderer,Text.literal(textRenderer.trimToWidth(
+           a[i].displayName()+" · "+fmt.format(values[i]),110)),x+43,y+5,0xFFF1E8D6);
+   c.drawTextWithShadow(textRenderer,Text.literal(textRenderer.trimToWidth(
+           effectLabel(a[i],values[i]),110)),x+43,y+17,0xFFBFB9A8);
    boolean enabled=points.signum()>0;int bx=x+159,by=y+7;
    c.fill(bx,by,bx+23,by+20,enabled?0xFF536A52:0xFF3A443C);
    c.fill(bx,by,bx+23,by+1,enabled?0xFFD9B66F:0xFF596057);
