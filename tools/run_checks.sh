@@ -2463,6 +2463,9 @@ from pathlib import Path
 service = Path("src/main/java/io/github/lukvi/verdenworld/event/ResidentRoutineService.java").read_text(encoding="utf-8")
 parks = Path("src/main/java/io/github/lukvi/verdenworld/core/SettlementPocketParks.java").read_text(encoding="utf-8")
 assert "findParkBenchTarget(world, resident, location)" in service
+assert "findParkBenchTarget(world, resident, flerin)" in service
+assert "keepResidentOnParkBench(resident, activity)" in service
+assert "private static boolean keepResidentOnParkBench(VerdenResidentEntity resident," in service
 assert "trySeatResidentAtBench(world, resident, parkBench.bench())" in service
 assert "resident.startRiding(seat, true)" in service
 assert "resident.stopRiding()" in service
