@@ -180,5 +180,11 @@
   "introduction.verden.caption.arrival": "Sound: arrival and welcome",
   "screen.verden_world.grimoire.equip": "EQUIP",
   "message.verden_world.ability.innate": "This ability is innate to your class and cannot be purchased from the grimoire.",
-  "message.verden_world.ability.not_owned": "You do not own this ability or do not meet its required path."
+  "message.verden_world.ability.not_owned": "You do not own this ability or do not meet its required path.",
+  "screen.verden_world.grimoire.rule.damage": "Damage: %s",
+  "screen.verden_world.grimoire.rule.duration": "Duration: %s min",
+  "screen.verden_world.grimoire.rule.daily": "Uses: %s/day",
+  "screen.verden_world.grimoire.rule.weekly": "Uses: %s/week",
+  "screen.verden_world.grimoire.rule.hits": "Durability: %s hits",
+  "screen.verden_world.grimoire.rule.unspecified": "No explicit numeric limit in the Tome"
 }
