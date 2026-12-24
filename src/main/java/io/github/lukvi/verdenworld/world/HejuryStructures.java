@@ -27,7 +27,8 @@ public final class HejuryStructures {
             {-130,-105},{-45,-140},{65,-132},{132,-70},{-130,110},{-50,140},{100,128}
         };
         for (int i=0;i<lots.length;i++) {
-            int x=loc.x+lots[i][0], z=loc.z+lots[i][1];
+            int x=loc.x+lots[i][0]*2/3, z=loc.z+lots[i][1]*2/3;
+            branch(t,loc.x,loc.z,x,z,minX,minZ,maxX,maxZ,out);
             house(t,x,z,11+(i%3)*2,10+(i%2)*2,i,minX,minZ,maxX,maxZ,out);
         }
         cart(t,loc.x+43,loc.z+10,minX,minZ,maxX,maxZ,out);
