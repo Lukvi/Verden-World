@@ -1,8 +1,8 @@
 # id|nome|tipo|regiao|x|z|flatten_raio|flatten_blend|status|pendente
-jord|Jord|capital|Jord (Sul)|-48800|99600|150|160|CANON|0
-nagdaar|Nagdaar|capital|Nagdaar (Oeste)|-145600|-43200|150|160|CANON|0
-flerin|Flerin|capital|Flerin (Leste)|91200|14000|150|160|CANON|0
-veroogh|Veroogh|capital|Veroogh (Norte)|-40800|-115200|150|160|CANON|0
+jord|Jord|capital|Jord (Sul)|-48800|99600|200|140|CANON|0
+nagdaar|Nagdaar|capital|Nagdaar (Oeste)|-145600|-43200|200|140|CANON|0
+flerin|Flerin|capital|Flerin (Leste)|91200|14000|200|140|CANON|0
+veroogh|Veroogh|capital|Veroogh (Norte)|-40800|-115200|200|140|CANON|0
 montainezz|Montainezz|cidade-montanha|Veroogh (Norte)|-124800|-147200|95|150|CANON|0
 geerd|Geerd|vila|Veroogh (Norte)|-103600|-103200|30|130|CANON|0
 hyjnottir|Hyjnottir|vila|Nagdaar (Oeste)|-152800|-69200|30|130|GUIA|0
