@@ -366,7 +366,7 @@ public final class GrimoireScreen extends Screen {
             }
             return true;
         }
-        if (y >= 236 && y <= 260) {
+        if (y >= 252 && y <= 276) {
             List<RpgCanon.Subclass> subclasses = new ArrayList<>(classes.get(classIndex).subclasses().values());
             if (subclasses.isEmpty() || subclasses.get(subclassIndex).abilities().isEmpty()) return true;
             RpgCanon.Ability ability = subclasses.get(subclassIndex).abilities().get(abilityIndex);
