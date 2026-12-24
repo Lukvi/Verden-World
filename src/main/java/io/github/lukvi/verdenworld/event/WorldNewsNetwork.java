@@ -49,6 +49,8 @@ public final class WorldNewsNetwork {
 
     public static List<WorldNewsDelivery> dispatch(WorldEvent event, List<Location> locations, long departureDay) {
         if (event == null || locations == null || departureDay < 1) throw new IllegalArgumentException("Dados de viagem inválidos");
+        // A rede nunca pode transportar informação antes do acontecimento existir.
+        departureDay = departureDay(departureDay, event.startDay());
         Map<String, double[]> sums = new HashMap<>();
         Map<String, Boolean> coastal = new HashMap<>();
         Map<String, Integer> counts = new HashMap<>();
