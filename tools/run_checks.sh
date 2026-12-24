@@ -1675,7 +1675,7 @@ assert "GLFW.GLFW_KEY_M" in screen
 assert 'soundEnabled ? "Som ligado" : "Som mudo"' in screen
 assert "if (!soundEnabled) return;" in screen
 assert "stopActiveSound();" in screen
-assert "stopSounds(activeSound.getId(), SoundCategory.MASTER)" in screen
+assert "getSoundManager().stopSounds(" in screen and "activeSound.getId(), SoundCategory.MASTER" in screen
 assert "PositionedSoundInstance.master(sound, pitch, 0.28F)" in screen
 assert "VerdenIntroductionSounds.register();" in Path("src/main/java/io/github/lukvi/verdenworld/VerdenWorldMod.java").read_text(encoding="utf-8")
 for cue, vanilla in {
