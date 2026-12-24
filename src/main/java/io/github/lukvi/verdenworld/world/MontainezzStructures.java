@@ -64,6 +64,10 @@ public final class MontainezzStructures {
         for (int gz = -1; gz < 1; gz++)
             road(t, cx - 56, cz + gz * 22 + 11, cx + 56, cz + gz * 22 + 11, 2,
                     minX, minZ, maxX, maxZ, out);
+        for (int gx = -2; gx < 2; gx++) for (int gz = -1; gz < 1; gz++)
+            if (Math.floorMod(gx + gz, 2) == 0)
+                streetLamp(t, cx + gx * 22 + 11, cz + gz * 22 + 11,
+                        minX, minZ, maxX, maxZ, out);
     }
 
     private static void house(VerdenTerrain t, int cx, int cz, int w, int d, int hash,
@@ -132,6 +136,21 @@ public final class MontainezzStructures {
         road(t, cx - 175, cz - 110, cx + 15, cz - 178, 3, minX, minZ, maxX, maxZ, out);
         road(t, cx + 15, cz - 178, cx + 172, cz + 130, 3, minX, minZ, maxX, maxZ, out);
         road(t, cx + 82, cz + 42, cx + 238, cz - 178, 3, minX, minZ, maxX, maxZ, out);
+        // Lanternas de pedra aquecem as duas artérias sem transformar a cidade
+        // inteira em um corredor excessivamente iluminado.
+        for (int x = cx - 210; x <= cx + 210; x += 42)
+            streetLamp(t, x, cz + 53, minX, minZ, maxX, maxZ, out);
+        for (int z = cz - 210; z <= cz + 210; z += 42)
+            streetLamp(t, cx + 4, z, minX, minZ, maxX, maxZ, out);
+    }
+
+    private static void streetLamp(VerdenTerrain t, int x, int z, int minX, int minZ,
+                                   int maxX, int maxZ, Trees.Sink out) {
+        Column c = t.sample(x, z);
+        if (c.sea || c.hasWater() || c.river || c.lake) return;
+        for (int dy = 1; dy <= 3; dy++)
+            put(out, x, c.surface + dy, z, "minecraft:stone_brick_wall", minX, minZ, maxX, maxZ);
+        put(out, x, c.surface + 4, z, "minecraft:lantern", minX, minZ, maxX, maxZ);
     }
 
     private static void road(VerdenTerrain t, int x1, int z1, int x2, int z2, int width,
