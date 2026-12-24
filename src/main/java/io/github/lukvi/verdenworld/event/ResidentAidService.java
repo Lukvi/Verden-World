@@ -63,7 +63,9 @@ public final class ResidentAidService {
 
         // Usa o mesmo caminho da conversa para não duplicar nem perder XP social.
         long day = VerdenCalendar.atWorldTicks(PlayerProgressState.persistentWorldTime(player.getServerWorld())).dayOfWorld();
-        ResidentConversationService.recordInteraction(player, resident, progress, day);
+        PlayerProgressState.VillagerBond previousBond =
+                ResidentConversationService.recordInteraction(player, resident, progress, day);
+        ResidentConversationService.announceMilestone(player, resident, previousBond);
 
         String thanks = healingBonus > 0.0F
                 ? ": Obrigado por compartilhar sua comida. Nossa amizade torna esses gestos ainda mais especiais."
