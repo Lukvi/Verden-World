@@ -145,7 +145,8 @@ public final class VerooghStructures {
         for (int dx = -15; dx <= 15; dx++) for (int dz = -15; dz <= 15; dz++) {
             boolean rim = Math.abs(dx) == 15 || Math.abs(dz) == 15;
             boolean path = Math.abs(dx) <= 2 || Math.abs(dz) <= 2;
-            if (rim || path || Math.floorMod(dx * 7 + dz * 11 + variant, 5) == 0)
+            boolean fountainBase = variant == 0 && Math.abs(dx) <= 2 && Math.abs(dz) <= 2;
+            if (rim || path || fountainBase || Math.floorMod(dx * 7 + dz * 11 + variant, 5) == 0)
                 put(out, cx + dx, base, cz + dz, paving, minX, minZ, maxX, maxZ);
         }
         for (int dx : new int[]{-10, 10}) for (int dz : new int[]{-10, 10}) {
