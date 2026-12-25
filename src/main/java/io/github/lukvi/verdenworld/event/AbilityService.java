@@ -369,7 +369,7 @@ public final class AbilityService {
                         new Vec3d(target.getX(), target.getBodyY(0.55), target.getZ()), 8);
                 world.spawnParticles(VerdenParticles.LIGHT_SHARD, target.getX(), target.getBodyY(0.6),
                         target.getZ(), 14, 0.28, 0.32, 0.28, 0.03);
-                world.playSound(null, target.getBlockPos(), net.minecraft.sound.SoundEvents.BLOCK_NOTE_BLOCK_HARP,
+                world.playSound(null, target.getBlockPos(), net.minecraft.sound.SoundEvents.BLOCK_NOTE_BLOCK_HARP.value(),
                         net.minecraft.sound.SoundCategory.PLAYERS, 0.9F, 1.4F);
             }
             default -> {
