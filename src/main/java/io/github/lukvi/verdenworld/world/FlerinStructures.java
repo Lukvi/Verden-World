@@ -767,11 +767,13 @@ public final class FlerinStructures {
         // Camas baixas com cabeceira de madeira, roupa clara e tapete colorido.
         for (int room : new int[]{-7, 0, 7}) {
             int bedX = x + room;
-            put(out, bedX, base + 1, z - 5, "minecraft:red_wool", minX, minZ, maxX, maxZ);
-            put(out, bedX, base + 1, z - 6, "minecraft:red_wool", minX, minZ, maxX, maxZ);
-            put(out, bedX, base + 2, z - 5, "minecraft:white_carpet", minX, minZ, maxX, maxZ);
-            put(out, bedX, base + 2, z - 6, "minecraft:white_carpet", minX, minZ, maxX, maxZ);
-            put(out, bedX + 1, base + 1, z - 5, "minecraft:barrel", minX, minZ, maxX, maxZ);
+            // Camas verdadeiras, utilizáveis pelo jogador, com cabeceira encostada à parede.
+            put(out, bedX, base + 1, z - 5, "minecraft:orange_bed[part=foot,facing=north,occupied=false]",
+                    minX, minZ, maxX, maxZ);
+            put(out, bedX, base + 1, z - 6, "minecraft:orange_bed[part=head,facing=north,occupied=false]",
+                    minX, minZ, maxX, maxZ);
+            put(out, bedX + 1, base + 1, z - 5, "another_furniture:oak_drawer", minX, minZ, maxX, maxZ);
+            put(out, bedX - 1, base + 1, z - 5, "handcrafted:oak_shelf", minX, minZ, maxX, maxZ);
             put(out, bedX, base + 1, z - 7, "minecraft:dark_oak_planks", minX, minZ, maxX, maxZ);
         }
 
@@ -792,6 +794,14 @@ public final class FlerinStructures {
             put(out, x + lx, base + 6, z + 2, "minecraft:chain", minX, minZ, maxX, maxZ);
             put(out, x + lx, base + 5, z + 2, "minecraft:lantern[hanging=true]", minX, minZ, maxX, maxZ);
         }
+        // Área comum mobiliada com peças dos mods, sem fechar o eixo entre a entrada e a recepção.
+        for (int tx : new int[]{-5, 5}) {
+            put(out, x + tx, base + 1, z - 1, "another_furniture:oak_table", minX, minZ, maxX, maxZ);
+            put(out, x + tx, base + 1, z - 2, "another_furniture:oak_chair", minX, minZ, maxX, maxZ);
+            put(out, x + tx, base + 1, z, "handcrafted:oak_bench", minX, minZ, maxX, maxZ);
+        }
+        put(out, x + 8, base + 1, z - 5, "handcrafted:oak_shelf", minX, minZ, maxX, maxZ);
+        put(out, x - 8, base + 1, z - 5, "another_furniture:oak_drawer", minX, minZ, maxX, maxZ);
         put(out, x - 8, base + 1, z + 6, "minecraft:orange_carpet", minX, minZ, maxX, maxZ);
         put(out, x + 8, base + 1, z + 6, "minecraft:orange_carpet", minX, minZ, maxX, maxZ);
 
@@ -1064,12 +1074,6 @@ public final class FlerinStructures {
         // continua interativa e pode ser ocupada pelo jogador.
         put(out, cx + 1, base + 1, cz + 1, "verden_world:tavern_table", minX, minZ, maxX, maxZ);
         put(out, cx + 1, base + 1, cz + 2, "verden_world:tavern_stool", minX, minZ, maxX, maxZ);
-        // Mobiliário dos mods externos amplia os interiores sem substituir os
-        // modelos interativos próprios do Verden.
-        put(out, cx - 3, base + 1, cz - 1, "handcrafted:oak_nightstand", minX, minZ, maxX, maxZ);
-        put(out, cx + 3, base + 1, cz - 1, "another_furniture:oak_drawer", minX, minZ, maxX, maxZ);
-        put(out, cx - 3, base + 1, cz + 1, "handcrafted:oak_shelf", minX, minZ, maxX, maxZ);
-        put(out, cx + 1, base + 1, cz + 3, "another_furniture:oak_chair", minX, minZ, maxX, maxZ);
 
         // Cada bairro sugere uma rotina doméstica distinta sem inventar cânone.
         switch (style) {
