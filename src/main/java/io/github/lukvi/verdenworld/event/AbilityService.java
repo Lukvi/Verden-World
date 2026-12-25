@@ -11,6 +11,7 @@ import io.github.lukvi.verdenworld.network.VerdenAuraPayload;
 import io.github.lukvi.verdenworld.player.PlayerProgressState;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.mob.HostileEntity;
@@ -22,6 +23,7 @@ import net.minecraft.world.RaycastContext;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.particle.SimpleParticleType;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.item.ItemStack;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.Box;
@@ -78,6 +80,51 @@ public final class AbilityService {
                 context.server().execute(() -> handle(context.player(), payload)));
     }
 
+    public static void sendAbilityState(ServerPlayerEntity player) {
+        PlayerProgressState state = PlayerProgressState.get(player.getServerWorld());
+        CharacterProgress progress = state.characterProgress(player.getUuid());
+        int maximumAura = state.maxAura(CharacterAttributePolicy.spiritMaximumAuraBonus(
+                progress.attribute(CharacterProgress.Attribute.SPIRIT)));
+        long worldTime = player.getServer().getOverworld().getTime();
+        var equipped = state.equippedAbilities(player.getUuid());
+        ServerPlayNetworking.send(player, new VerdenAuraPayload(
+                state.aura(player.getUuid(), maximumAura), maximumAura,
+                equippedAbilityName(equipped, 0), equippedAbilityName(equipped, 1),
+                equippedAbilityName(equipped, 2), equippedAbilityName(equipped, 3),
+                packCooldownSeconds(state, player, equipped, worldTime)));
+    }
+
+    /**
+     * Páginas de classe registram conhecimento, mas não concedem habilidades inatas.
+     * Apenas páginas de magias do Grimório podem ensinar e ser consumidas.
+     */
+    public static void studyFromPage(ServerPlayerEntity player, String abilityId, ItemStack page) {
+        AbilityInfo ability = find(abilityId);
+        if (ability == null) {
+            player.sendMessage(Text.translatable("message.verden_world.ability.unknown"), true);
+            return;
+        }
+        if (ability.origin() != io.github.lukvi.verdenworld.core.AbilityOwnershipPolicy.Origin.GRIMOIRE_PURCHASED) {
+            player.sendMessage(Text.translatable("message.verden_world.ability.innate"), true);
+            return;
+        }
+        PlayerProgressState state = PlayerProgressState.get(player.getServerWorld());
+        if (state.knowsGrimoireAbility(player.getUuid(), abilityId)) {
+            player.sendMessage(Text.translatable("message.verden_world.ability.already_learned"), true);
+            return;
+        }
+        if (ability.effect().equals("unimplemented")) {
+            player.sendMessage(Text.translatable("message.verden_world.ability.not_adapted"), true);
+            return;
+        }
+        if (state.learnGrimoireAbility(player.getUuid(), abilityId)) {
+            if (!player.getAbilities().creativeMode) page.decrement(1);
+            player.sendMessage(Text.translatable("message.verden_world.ability.learned", ability.name())
+                    .formatted(net.minecraft.util.Formatting.GREEN), true);
+        }
+        sendAbilityState(player);
+    }
+
     private static void handle(ServerPlayerEntity player, VerdenAbilityPayload payload) {
         if (payload.action() == null || payload.abilityId() == null || payload.abilityId().length() > 160) return;
         PlayerProgressState state = PlayerProgressState.get(player.getServerWorld());
@@ -108,7 +155,7 @@ public final class AbilityService {
             return;
         }
         var sheet = state.characterSheet(player.getUuid());
-        boolean grimoireAbility = ability.origin() == io.github.lukvi.verdenworld.core.AbilityOwnershipPolicy.Origin.GRIMOIRE;
+        boolean grimoireAbility = ability.origin() == io.github.lukvi.verdenworld.core.AbilityOwnershipPolicy.Origin.GRIMOIRE_PURCHASED;
         if (!grimoireAbility && (!sheet.getString("class").equals(ability.characterClass())
                 || !sheet.getString("subclass").equals(ability.subclass()))) {
             player.sendMessage(Text.translatable("message.verden_world.ability.wrong_path"), true);
@@ -519,7 +566,7 @@ public final class AbilityService {
             return new AbilityInfo(id, io.github.lukvi.verdenworld.core.GrimoireSpells.BOOK,
                     spell.category(), spell.name(), spell.description(), spell.price(), spell.auraCost(),
                     spell.cooldownTicks(), "spell:" + spell.key(),
-                    io.github.lukvi.verdenworld.core.AbilityOwnershipPolicy.Origin.GRIMOIRE);
+                    io.github.lukvi.verdenworld.core.AbilityOwnershipPolicy.Origin.GRIMOIRE_PURCHASED);
         }
         RpgCanon canon = VerdenWorldMod.rpgCanon();
         for (RpgCanon.CharacterClass characterClass : canon.classes().values()) {
