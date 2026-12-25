@@ -8,6 +8,7 @@ import io.github.lukvi.verdenworld.entity.ResidentPopulationCatalog.Entry;
 import io.github.lukvi.verdenworld.entity.VerdenResidentEntity;
 import io.github.lukvi.verdenworld.player.PlayerProgressState;
 import io.github.lukvi.verdenworld.world.VerdenChunkGenerator;
+import net.minecraft.block.Blocks;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -83,4 +84,31 @@ public final class ResidentPopulationService {
             }
         }
     }
+    /** Encontra um ponto de apoio seguro em um chunk que já esteja carregado. */
+    public static BlockPos findSafeStandPosition(ServerWorld world, int x, int z) {
+        if (!world.getChunkManager().isChunkLoaded(x >> 4, z >> 4)) return null;
+        int terrainSurface = VerdenWorldMod.terrain().sample(x, z).surface;
+        int maxY = Math.min(world.getTopY() - 2, terrainSurface + 6);
+        for (int y = terrainSurface + 1; y <= maxY; y++) {
+            BlockPos feet = new BlockPos(x, y, z);
+            BlockPos head = feet.up();
+            var feetState = world.getBlockState(feet);
+            var headState = world.getBlockState(head);
+            if (!(feetState.isAir() || feetState.isReplaceable())
+                    || !(headState.isAir() || headState.isReplaceable())) continue;
+            if (!isSafeResidentGround(world, feet.down())) continue;
+            if (!world.getFluidState(feet).isEmpty() || !world.getFluidState(head).isEmpty()) continue;
+            return feet;
+        }
+        return null;
+    }
+
+    public static boolean isSafeResidentGround(ServerWorld world, BlockPos floor) {
+        var state = world.getBlockState(floor);
+        return state.isSolidBlock(world, floor) && !state.isOf(Blocks.CACTUS)
+                && !state.isOf(Blocks.MAGMA_BLOCK) && !state.isOf(Blocks.CAMPFIRE)
+                && !state.isOf(Blocks.SOUL_CAMPFIRE) && !state.isOf(Blocks.FIRE)
+                && !state.isOf(Blocks.SOUL_FIRE) && !state.isOf(Blocks.WITHER_ROSE);
+    }
+
 }
