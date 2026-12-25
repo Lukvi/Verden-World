@@ -34,6 +34,15 @@ jobs:
           done
       - name: Gerar prévias arquitetônicas
         run: bash tools/run_visual_previews.sh
+      - name: Gerar galeria dos modelos 3D dos itens
+        run: |
+          python -m pip install --disable-pip-version-check pillow
+          python tools/render_item_previews.py build/resources/main/assets/verden_world/models/item build/item-model-previews
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verden-world-item-model-previews
+          path: build/item-model-previews/**
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
           name: verden-world-visual-previews
