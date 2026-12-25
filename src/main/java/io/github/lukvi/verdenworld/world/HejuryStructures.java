@@ -100,6 +100,7 @@ public final class HejuryStructures {
         put(out,cx-w/2-1,base+1,cz+2,"minecraft:composter",minX,minZ,maxX,maxZ);
         put(out,cx+w/2+1,base+1,cz+2,"minecraft:barrel",minX,minZ,maxX,maxZ);
     
+        SettlementInteriorStructures.clearHomeInterior(t,cx,cz,w,d,4,minX,minZ,maxX,maxZ,out);
         SettlementInteriorStructures.furnishHome(t,cx,cz,w,d,v,minX,minZ,maxX,maxZ,out);
     }
 

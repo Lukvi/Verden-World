@@ -1,0 +1,227 @@
+package io.github.lukvi.verdenworld.event;
+
+import io.github.lukvi.verdenworld.VerdenWorldMod;
+import io.github.lukvi.verdenworld.core.ErrandPolicy;
+import io.github.lukvi.verdenworld.core.Location;
+import io.github.lukvi.verdenworld.core.PlayerProgress;
+import io.github.lukvi.verdenworld.core.SettlementLore;
+import io.github.lukvi.verdenworld.core.VerdenCalendar;
+import io.github.lukvi.verdenworld.entity.ResidentProfile;
+import io.github.lukvi.verdenworld.entity.VerdenResidentEntity;
+import io.github.lukvi.verdenworld.network.VerdenDialogueChoicePayload;
+import io.github.lukvi.verdenworld.network.VerdenDialoguePayload;
+import io.github.lukvi.verdenworld.player.ErrandState;
+import io.github.lukvi.verdenworld.player.PlayerProgressState;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.registry.Registries;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.text.Text;
+import net.minecraft.util.Identifier;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+/** Conversa de RPG: assuntos, conhecimento local e encargos. */
+public final class ResidentDialogueService {
+    private static final double MAX_DISTANCE_SQUARED = 8.0 * 8.0;
+    /** Só para variar a resposta sobre o lugar; não precisa ser salvo. */
+    private static final Map<UUID, Integer> LORE_TURN = new HashMap<>();
+
+    private ResidentDialogueService() { }
+
+    public static void register() {
+        ServerPlayNetworking.registerGlobalReceiver(VerdenDialogueChoicePayload.ID, (payload, context) ->
+                context.server().execute(() -> choose(context.player(), payload)));
+    }
+
+    public static void open(ServerPlayerEntity player, VerdenResidentEntity resident) {
+        PlayerProgressState.VillagerBond bond = PlayerProgressState.get(player.getServerWorld())
+                .villagerBond(player.getUuid(), resident.getUuid());
+        boolean familiar = bond != null && bond.affinity() >= 3;
+        ResidentProfile profile = resident.getResidentProfile();
+        send(player, resident, List.of(Text.translatable(
+                ResidentConversationService.greetingKey(profile.id(), familiar), profile.displayName())));
+    }
+
+    private static void choose(ServerPlayerEntity player, VerdenDialogueChoicePayload payload) {
+        if (!player.isAlive() || player.isSpectator()) return;
+        if (!(player.getServerWorld().getEntityById(payload.entityId()) instanceof VerdenResidentEntity resident)
+                || !resident.isAlive() || resident.isIntroductionCrowd()
+                || player.squaredDistanceTo(resident) > MAX_DISTANCE_SQUARED) return;
+        resident.getNavigation().stop();
+        resident.getLookControl().lookAt(player, 30.0F, 30.0F);
+        switch (payload.option()) {
+            case "lugar" -> {
+                int turn = LORE_TURN.merge(player.getUuid(), 1, Integer::sum) - 1;
+                say(player, resident, SettlementLore.about(settlementId(resident), turn));
+            }
+            case "novidades" -> news(player, resident);
+            case "pessoa" -> say(player, resident, about(resident.getResidentProfile(), resident));
+            case "ajuda" -> offer(player, resident);
+            case "aceitar" -> accept(player, resident);
+            case "entregar" -> deliver(player, resident);
+            case "abandonar" -> {
+                ErrandState.get(player.getServerWorld()).abandon(player.getUuid());
+                say(player, resident, "Sem problema. Outra pessoa dá um jeito.");
+            }
+            default -> { }
+        }
+    }
+
+    private static String about(ResidentProfile profile, VerdenResidentEntity resident) {
+        String race = resident.getIdentity().race();
+        if ("Sem ocupação definida".equals(profile.occupation())) {
+            return "Eu? " + race + ", vivo por aqui e faço o que aparece. "
+                    + profile.temperament() + ", é o que dizem.";
+        }
+        return "Meu trabalho: " + profile.occupation() + ". Gosto de falar sobre "
+                + profile.interests().toLowerCase(java.util.Locale.ROOT) + ".";
+    }
+
+    private static void news(ServerPlayerEntity player, VerdenResidentEntity resident) {
+        Location location = location(resident);
+        if (location != null) {
+            var news = PlayerProgressState.get(player.getServerWorld())
+                    .regionalNews(location.region, today(player), 1);
+            if (!news.isEmpty()) {
+                say(player, resident, "Ouvi falar disto: " + news.get(0).event().title() + ".");
+                return;
+            }
+        }
+        say(player, resident, SettlementLore.of(settlementId(resident)).rumor());
+    }
+
+    private static void offer(ServerPlayerEntity player, VerdenResidentEntity resident) {
+        String refusal = refusal(player, resident);
+        if (refusal != null) {
+            say(player, resident, refusal);
+            return;
+        }
+        ErrandPolicy.Errand errand = ErrandPolicy.offer(settlementId(resident), resident.getUuid(), today(player));
+        send(player, resident, List.of(Text.literal(errand.request()), terms(errand.amount(),
+                item(errand.itemId()), errand.monters())), "aceitar", "adeus");
+    }
+
+    private static void accept(ServerPlayerEntity player, VerdenResidentEntity resident) {
+        if (refusal(player, resident) != null) return;
+        String settlement = settlementId(resident);
+        ErrandPolicy.Errand errand = ErrandPolicy.offer(settlement, resident.getUuid(), today(player));
+        ErrandState.get(player.getServerWorld()).accept(player.getUuid(), new ErrandState.Active(
+                resident.getUuid(), settlement, errand.itemId(), errand.amount(), errand.monters(),
+                errand.experience()));
+        // Quem deu o encargo não pode desaparecer antes de recebê-lo.
+        resident.setPersistent();
+        say(player, resident, "Obrigado. Volte aqui quando tiver tudo.");
+    }
+
+    /** Motivo para não haver encargo agora; null quando o morador pode pedir. */
+    private static String refusal(ServerPlayerEntity player, VerdenResidentEntity resident) {
+        String profile = resident.getProfileId();
+        if (ResidentProfile.TRAVELER.id().equals(profile)) return "Estou só de passagem, não tenho o que pedir.";
+        if (ResidentProfile.NAGDAAR_PATROL.id().equals(profile)) return "Estou em serviço. Siga seu caminho.";
+        ErrandState state = ErrandState.get(player.getServerWorld());
+        if (state.active(player.getUuid()) != null) return "Você já está ajudando alguém. Termine isso primeiro.";
+        if (state.doneToday(player.getUuid(), resident.getUuid(), today(player))) return "Por hoje já me ajudou bastante.";
+        return null;
+    }
+
+    private static void deliver(ServerPlayerEntity player, VerdenResidentEntity resident) {
+        ErrandState state = ErrandState.get(player.getServerWorld());
+        ErrandState.Active errand = state.active(player.getUuid());
+        if (errand == null || !errand.giver().equals(resident.getUuid())) return;
+        Item item = item(errand.itemId());
+        var inventory = player.getInventory();
+        int available = 0;
+        for (int slot = 0; slot < inventory.size(); slot++) {
+            if (inventory.getStack(slot).isOf(item)) available += inventory.getStack(slot).getCount();
+        }
+        if (available < errand.amount()) {
+            send(player, resident, List.of(Text.literal("Ainda falta. Você tem " + available + " de " + errand.amount() + ":"),
+                    item.getName()));
+            return;
+        }
+        int remaining = errand.amount();
+        for (int slot = 0; slot < inventory.size() && remaining > 0; slot++) {
+            ItemStack stack = inventory.getStack(slot);
+            if (!stack.isOf(item)) continue;
+            int taken = Math.min(remaining, stack.getCount());
+            stack.decrement(taken);
+            remaining -= taken;
+        }
+        inventory.markDirty();
+        long day = today(player);
+        state.complete(player.getUuid(), day);
+        inventory.offerOrDrop(new ItemStack(VerdenWorldMod.MONTER, errand.monters()));
+        PlayerSkillEvents.award(player.getServerWorld(), player, PlayerProgress.Skill.SOCIAL, errand.experience());
+        PlayerProgressState progress = PlayerProgressState.get(player.getServerWorld());
+        Location location = location(resident);
+        if (location != null) progress.earnRegionalReputation(player.getUuid(), location.region, 1);
+        var previous = ResidentConversationService.recordInteraction(player, resident, progress, day);
+        ResidentConversationService.announceMilestone(player, resident, previous);
+        say(player, resident, "Chegou em boa hora. Aqui estão " + errand.monters() + " Mønters, e minha gratidão.");
+    }
+
+    private static void say(ServerPlayerEntity player, VerdenResidentEntity resident, String line) {
+        send(player, resident, List.of(Text.literal(line)));
+    }
+
+    /** Sem opções explícitas, mostra o menu de assuntos (mais o encargo pendente com este morador). */
+    private static void send(ServerPlayerEntity player, VerdenResidentEntity resident, List<Text> lines,
+                             String... explicit) {
+        List<String> options = new ArrayList<>(List.of(explicit));
+        if (options.isEmpty()) {
+            ErrandState.Active errand = ErrandState.get(player.getServerWorld()).active(player.getUuid());
+            if (errand != null && errand.giver().equals(resident.getUuid())) options.add("entregar");
+            options.add("lugar");
+            options.add("novidades");
+            options.add("pessoa");
+            options.add("ajuda");
+            if (errand != null) options.add("abandonar");
+            options.add("adeus");
+        }
+        ResidentProfile profile = resident.getResidentProfile();
+        Location location = location(resident);
+        String speaker = profile.displayName() + (location == null ? "" : " · " + location.name);
+        ServerPlayNetworking.send(player, new VerdenDialoguePayload(resident.getId(), Text.literal(speaker),
+                lines, List.copyOf(options)));
+    }
+
+    private static Text terms(int amount, Item item, int monters) {
+        return Text.literal("Pedido: " + amount + " × ").append(item.getName())
+                .append(Text.literal("  ·  Recompensa: " + monters + " Mønters"));
+    }
+
+    private static Item item(String id) {
+        return Registries.ITEM.get(Identifier.of(id));
+    }
+
+    private static long today(ServerPlayerEntity player) {
+        return VerdenCalendar.atWorldTicks(PlayerProgressState.persistentWorldTime(player.getServerWorld())).dayOfWorld();
+    }
+
+    /** Povoado mais próximo do morador, ignorando florestas, lagos e outros pontos do atlas. */
+    static Location location(VerdenResidentEntity resident) {
+        Location nearest = null;
+        double best = 900.0 * 900.0;
+        for (Location candidate : VerdenWorldMod.terrain().locations) {
+            if (!candidate.isSettlement()) continue;
+            double dx = candidate.x - resident.getX(), dz = candidate.z - resident.getZ();
+            double distance = dx * dx + dz * dz;
+            if (distance < best) {
+                best = distance;
+                nearest = candidate;
+            }
+        }
+        return nearest;
+    }
+
+    static String settlementId(VerdenResidentEntity resident) {
+        Location location = location(resident);
+        return location == null ? null : location.id;
+    }
+}

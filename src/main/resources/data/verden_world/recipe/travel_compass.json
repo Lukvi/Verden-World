@@ -6,8 +6,12 @@
     " P "
   ],
   "key": {
-    "P": "minecraft:paper",
-    "C": "minecraft:compass"
+    "P": {
+      "item": "minecraft:paper"
+    },
+    "C": {
+      "item": "minecraft:compass"
+    }
   },
   "result": {
     "id": "verden_world:travel_compass",

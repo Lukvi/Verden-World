@@ -27,8 +27,8 @@
    ],
    "status": "CANON",
    "flatten": {
-    "radius": 2500,
-    "blend": 1500
+    "radius": 200,
+    "blend": 140
    }
   },
   {
@@ -42,8 +42,8 @@
    ],
    "status": "CANON",
    "flatten": {
-    "radius": 2500,
-    "blend": 1500
+    "radius": 200,
+    "blend": 140
    }
   },
   {
@@ -57,8 +57,8 @@
    ],
    "status": "CANON",
    "flatten": {
-    "radius": 2500,
-    "blend": 1500
+    "radius": 200,
+    "blend": 140
    }
   },
   {
@@ -72,8 +72,8 @@
    ],
    "status": "CANON",
    "flatten": {
-    "radius": 2500,
-    "blend": 1500
+    "radius": 200,
+    "blend": 140
    }
   },
   {
@@ -87,8 +87,8 @@
    ],
    "status": "CANON",
    "flatten": {
-    "radius": 600,
-    "blend": 600
+    "radius": 190,
+    "blend": 120
    }
   },
   {
@@ -102,8 +102,8 @@
    ],
    "status": "CANON",
    "flatten": {
-    "radius": 350,
-    "blend": 400
+    "radius": 30,
+    "blend": 130
    }
   },
   {
@@ -117,8 +117,8 @@
    ],
    "status": "GUIA",
    "flatten": {
-    "radius": 350,
-    "blend": 400
+    "radius": 30,
+    "blend": 130
    }
   },
   {
@@ -132,8 +132,8 @@
    ],
    "status": "CANON",
    "flatten": {
-    "radius": 350,
-    "blend": 400
+    "radius": 30,
+    "blend": 130
    }
   },
   {
@@ -147,8 +147,8 @@
    ],
    "status": "CANON",
    "flatten": {
-    "radius": 500,
-    "blend": 500
+    "radius": 40,
+    "blend": 150
    }
   },
   {
@@ -162,8 +162,8 @@
    ],
    "status": "CANON",
    "flatten": {
-    "radius": 350,
-    "blend": 400
+    "radius": 30,
+    "blend": 130
    }
   },
   {
@@ -177,8 +177,8 @@
    ],
    "status": "CANON",
    "flatten": {
-    "radius": 350,
-    "blend": 400
+    "radius": 30,
+    "blend": 130
    }
   },
   {
@@ -192,8 +192,8 @@
    ],
    "status": "GUIA",
    "flatten": {
-    "radius": 350,
-    "blend": 400
+    "radius": 30,
+    "blend": 130
    }
   },
   {
@@ -207,8 +207,8 @@
    ],
    "status": "CANON",
    "flatten": {
-    "radius": 350,
-    "blend": 400
+    "radius": 30,
+    "blend": 130
    }
   },
   {
@@ -222,8 +222,8 @@
    ],
    "status": "CANON",
    "flatten": {
-    "radius": 350,
-    "blend": 400
+    "radius": 30,
+    "blend": 130
    }
   },
   {
@@ -237,8 +237,8 @@
    ],
    "status": "CANON",
    "flatten": {
-    "radius": 300,
-    "blend": 300
+    "radius": 30,
+    "blend": 120
    }
   },
   {
@@ -252,8 +252,8 @@
    ],
    "status": "MAPA",
    "flatten": {
-    "radius": 350,
-    "blend": 400
+    "radius": 30,
+    "blend": 130
    }
   },
   {
@@ -267,8 +267,8 @@
    ],
    "status": "CANON",
    "flatten": {
-    "radius": 200,
-    "blend": 200
+    "radius": 80,
+    "blend": 180
    }
   },
   {
@@ -282,8 +282,8 @@
    ],
    "status": "CANON",
    "flatten": {
-    "radius": 120,
-    "blend": 200
+    "radius": 45,
+    "blend": 120
    }
   },
   {
@@ -297,8 +297,8 @@
    ],
    "status": "TEXTO",
    "flatten": {
-    "radius": 250,
-    "blend": 250
+    "radius": 60,
+    "blend": 140
    }
   },
   {
@@ -312,8 +312,8 @@
    ],
    "status": "TEXTO",
    "flatten": {
-    "radius": 300,
-    "blend": 300
+    "radius": 45,
+    "blend": 120
    }
   },
   {
@@ -327,8 +327,8 @@
    ],
    "status": "CANON",
    "flatten": {
-    "radius": 1200,
-    "blend": 800
+    "radius": 55,
+    "blend": 160
    }
   },
   {
@@ -413,8 +413,8 @@
    ],
    "status": "GUIA",
    "flatten": {
-    "radius": 400,
-    "blend": 300
+    "radius": 80,
+    "blend": 160
    }
   },
   {
@@ -428,8 +428,8 @@
    ],
    "status": "GUIA",
    "flatten": {
-    "radius": 400,
-    "blend": 300
+    "radius": 80,
+    "blend": 160
    }
   },
   {
@@ -443,8 +443,8 @@
    ],
    "status": "MAPA",
    "flatten": {
-    "radius": 900,
-    "blend": 600
+    "radius": 65,
+    "blend": 180
    }
   },
   {
@@ -480,8 +480,8 @@
    ],
    "status": "GUIA-POS?",
    "flatten": {
-    "radius": 500,
-    "blend": 400
+    "radius": 50,
+    "blend": 160
    }
   },
   {
@@ -506,8 +506,8 @@
    ],
    "status": "CANON",
    "flatten": {
-    "radius": 600,
-    "blend": 500
+    "radius": 80,
+    "blend": 180
    }
   },
   {
@@ -753,8 +753,8 @@
    "status": "TEXTO",
    "note": "Citado em verden.txt (\"grandes construções do Porto de Jørd\"); posição na costa ao sul da capital é inferida.",
    "flatten": {
-    "radius": 500,
-    "blend": 500
+    "radius": 40,
+    "blend": 150
    }
   },
   {

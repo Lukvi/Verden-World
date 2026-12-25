@@ -13,6 +13,8 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.entity.LivingEntity;
+import net.fabricmc.fabric.api.event.player.UseEntityCallback;
+import net.minecraft.util.ActionResult;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.passive.VillagerEntity;
@@ -47,6 +49,16 @@ public final class LycanthropyService {
                         "A ferida arde e pulsa. Algo estranho entrou em seu sangue; procure ajuda antes da próxima lua cheia.")
                         .formatted(net.minecraft.util.Formatting.DARK_RED), false);
             }
+        });
+        // Moradores e aldeões consomem o clique (conversa/comércio) antes do item;
+        // sem este desvio o antídoto nunca chegaria a eles.
+        UseEntityCallback.EVENT.register((player, world, hand, target, hit) -> {
+            var stack = player.getStackInHand(hand);
+            if (player.isSpectator() || !stack.isOf(VerdenWorldMod.LYCANTHROPY_ANTIDOTE)
+                    || !(target instanceof VillagerEntity || target instanceof VerdenResidentEntity)) {
+                return ActionResult.PASS;
+            }
+            return stack.getItem().useOnEntity(stack, player, (LivingEntity) target, hand);
         });
         ServerTickEvents.END_WORLD_TICK.register(LycanthropyService::tick);
     }
@@ -120,6 +132,8 @@ public final class LycanthropyService {
             if (transformed == null) continue;
             transformed.refreshPositionAndAngles(villager.getX(), villager.getY(), villager.getZ(),
                     villager.getYaw(), villager.getPitch());
+            // Era um morador: não pode desaparecer quando o jogador se afasta.
+            transformed.setPersistent();
             if (world.spawnEntity(transformed)) {
                 villager.remove(net.minecraft.entity.Entity.RemovalReason.DISCARDED);
                 state.clearLycanthropy(villager.getUuid());

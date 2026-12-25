@@ -3,6 +3,8 @@ package io.github.lukvi.verdenworld.world;
 import io.github.lukvi.verdenworld.core.Column;
 import io.github.lukvi.verdenworld.core.Trees;
 import io.github.lukvi.verdenworld.core.VerdenTerrain;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Rede viária de Verden. Traçados são adaptações de gameplay entre localidades existentes.
@@ -38,7 +40,78 @@ public final class RoadNetworkStructures {
         return false;
     }
 
+    public record Connection(String from, String to) { }
+    /** Ligações principais cartografadas, expostas para auditoria topológica. */
+    public static List<Connection> connections() {
+        List<Connection> result = new ArrayList<>();
+        for (Route route : ROUTES) result.add(new Connection(route.from, route.to));
+        return List.copyOf(result);
+    }
+
     public static int routeCount() { return ROUTES.length; }
+    /** Mede endpoints, água e continuidade amostral das rotas curvas, sem alterar o traçado. */
+    public record RouteWaterStats(String name, boolean sea, boolean lake, boolean river,
+                                  long sampledPoints, long waterSamples, int maxWaterRun,
+                                  double meanAbsoluteGrade, double maxAbsoluteGrade, int steepSamples) { }
+    public record RouteStats(int defined, int missingEndpoints, int crossingSea, int crossingLake,
+                             int crossingRiver, long sampledPoints, long waterSamples, int maxWaterRun,
+                             List<RouteWaterStats> routes) { }
+
+    public static RouteStats routeStats(VerdenTerrain terrain) {
+        int missing = 0, seaRoutes = 0, lakeRoutes = 0, riverRoutes = 0;
+        long sampledPoints = 0, waterSamples = 0;
+        int maxWaterRun = 0;
+        List<RouteWaterStats> routeDetails = new ArrayList<>();
+        for (Route route : ROUTES) {
+            Point a = location(terrain, route.from), b = location(terrain, route.to);
+            if (a == null || b == null) { missing++; continue; }
+            double dx = b.x - a.x, dz = b.z - a.z, length = Math.hypot(dx, dz);
+            if (length < 1) continue;
+            double bend = length * route.curve;
+            Point control = new Point((a.x + b.x) * 0.5 - dz / length * bend,
+                    (a.z + b.z) * 0.5 + dx / length * bend);
+            boolean sea = false, lake = false, river = false;
+            int waterRun = 0, routeMaxWaterRun = 0;
+            long routeSamples = 0, routeWaterSamples = 0;
+            double gradeSum = 0.0, maxGrade = 0.0;
+            int gradeSamples = 0, steepSamples = 0, previousSurface = Integer.MIN_VALUE;
+            int steps = Math.max(1, (int)Math.ceil(length));
+            for (int i = 0; i <= steps; i++) {
+                double q = i / (double) steps;
+                Point point = bezier(a, control, b, q);
+                Column column = terrain.sample((int)Math.round(point.x), (int)Math.round(point.z));
+                sampledPoints++;
+                routeSamples++;
+                sea |= column.sea;
+                lake |= column.lake;
+                river |= column.river && column.hasWater();
+                if (previousSurface != Integer.MIN_VALUE) {
+                    double grade = Math.abs(column.surface - previousSurface);
+                    gradeSum += grade;
+                    maxGrade = Math.max(maxGrade, grade);
+                    gradeSamples++;
+                    if (grade > 0.15) steepSamples++;
+                }
+                previousSurface = column.surface;
+                boolean wet = column.sea || column.lake || (column.river && column.hasWater());
+                if (wet) {
+                    waterSamples++;
+                    routeWaterSamples++;
+                    waterRun++;
+                    routeMaxWaterRun = Math.max(routeMaxWaterRun, waterRun);
+                    maxWaterRun = Math.max(maxWaterRun, waterRun);
+                } else waterRun = 0;
+            }
+            if (sea) seaRoutes++;
+            if (lake) lakeRoutes++;
+            if (river) riverRoutes++;
+            routeDetails.add(new RouteWaterStats(route.name, sea, lake, river,
+                    routeSamples, routeWaterSamples, routeMaxWaterRun,
+                    gradeSamples == 0 ? 0.0 : gradeSum / gradeSamples, maxGrade, steepSamples));
+        }
+        return new RouteStats(ROUTES.length, missing, seaRoutes, lakeRoutes, riverRoutes,
+                sampledPoints, waterSamples, maxWaterRun, List.copyOf(routeDetails));
+    }
 
     public static void render(VerdenTerrain t, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
         for (Route route : ROUTES) {
@@ -67,7 +140,17 @@ public final class RoadNetworkStructures {
             }
             if (best > 1050.0 * 1050.0) continue;
             double window = Math.min(0.20, 1050.0 / length + 1.0 / 128.0);
-            double from = Math.max(0, bestT - window), to = Math.min(1, bestT + window);
+            // As estradas inter-regionais terminam antes do tecido construído.
+            // As ruas próprias de cada cidade fazem a ligação final entre portão,
+            // bairros e praça central sem cortar lotes residenciais.
+            double trimA = settlementTrim(t.byId.get(route.from));
+            double trimB = settlementTrim(t.byId.get(route.to));
+            double routeStart = Math.min(0.45, trimA / length);
+            double routeEnd = Math.max(0.55, 1.0 - trimB / length);
+            if (routeStart >= routeEnd) continue;
+            double from = Math.max(routeStart, bestT - window);
+            double to = Math.min(routeEnd, bestT + window);
+            if (from > to) continue;
             int steps = Math.max(1, (int)Math.ceil((to - from) * length / 1.5));
             for (int i = 0; i <= steps; i++) {
                 double q = from + (to - from) * i / steps;
@@ -250,6 +333,13 @@ public final class RoadNetworkStructures {
 
     private static void put(Trees.Sink out, int x, int y, int z, String block, int minX, int minZ, int maxX, int maxZ) {
         if (x >= minX && x <= maxX && z >= minZ && z <= maxZ && y > VerdenTerrain.MIN_Y && y < VerdenTerrain.MAX_Y) out.set(x, y, z, block);
+    }
+
+    /** Distância em que a estrada inter-regional entrega o caminho às ruas da localidade. */
+    private static double settlementTrim(io.github.lukvi.verdenworld.core.Location location) {
+        if (location.isCapital()) return 270.0;
+        if ("cidade-montanha".equals(location.kind)) return 230.0;
+        return Math.max(48.0, location.flatRadius + 16.0);
     }
 
     private static Point location(VerdenTerrain t, String id) {

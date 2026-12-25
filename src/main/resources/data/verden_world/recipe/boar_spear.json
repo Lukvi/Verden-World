@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "  T",
+    " I ",
+    "S  "
+  ],
+  "key": {
+    "T": {
+      "item": "verden_world:boar_tusk"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    }
+  },
+  "result": {
+    "id": "verden_world:boar_spear",
+    "count": 1
+  }
+}

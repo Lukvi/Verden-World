@@ -74,6 +74,10 @@ public final class VillaesStructures {
                 put(out,x+post,base+1,z+5,"minecraft:spruce_fence",minX,minZ,maxX,maxZ);
                 put(out,x+post,base+2,z+5,"minecraft:spruce_fence",minX,minZ,maxX,maxZ);
             }
+            // Remove árvores e vegetação que possam ter sido geradas dentro da cabana.
+            for(int ix=-4;ix<=4;ix++) for(int iz=-3;iz<=3;iz++)
+                for(int y=base+1;y<=base+4;y++)
+                    put(out,x+ix,y,z+iz,"minecraft:air",minX,minZ,maxX,maxZ);
             furnishCabin(x, z, base, gx, gz, minX, minZ, maxX, maxZ, out);
             for(int dx:new int[]{-4,4})put(out,x+dx,base+1,z+6,"minecraft:barrel",minX,minZ,maxX,maxZ);
         }
@@ -89,6 +93,11 @@ public final class VillaesStructures {
         put(out,x-3,base+1,z-2,bed+"[facing=south,part=foot,occupied=false]",minX,minZ,maxX,maxZ);
         put(out,x-3,base+1,z-1,bed+"[facing=south,part=head,occupied=false]",minX,minZ,maxX,maxZ);
         put(out,x+3,base+1,z-2,"minecraft:chest[facing=north,type=single,waterlogged=false]",minX,minZ,maxX,maxZ);
+        // Pequenos móveis dos mods de decoração: criados como peças úteis, não só blocos vazios.
+        put(out,x-2,base+1,z-2,"handcrafted:oak_nightstand",minX,minZ,maxX,maxZ);
+        put(out,x+2,base+1,z-3,"another_furniture:oak_drawer",minX,minZ,maxX,maxZ);
+        put(out,x-2,base+1,z+2,"another_furniture:oak_chair",minX,minZ,maxX,maxZ);
+        put(out,x+1,base+1,z-3,"handcrafted:oak_shelf",minX,minZ,maxX,maxZ);
         put(out,x,base+4,z,"minecraft:lantern[hanging=true]",minX,minZ,maxX,maxZ);
         if(variant==0) {
             put(out,x+2,base+1,z+2,"minecraft:smoker[facing=north,lit=false]",minX,minZ,maxX,maxZ);

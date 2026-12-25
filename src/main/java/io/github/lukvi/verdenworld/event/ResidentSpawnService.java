@@ -8,7 +8,6 @@ import io.github.lukvi.verdenworld.player.PlayerProgressState;
 import net.minecraft.entity.EntityType;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.Heightmap;
 import net.minecraft.server.world.ServerWorld;
 
 /** Cria o pequeno grupo inicial de moradores uma única vez, no início de um mundo Verden. */
@@ -32,13 +31,9 @@ public final class ResidentSpawnService {
             int z = targetZ + offset[1];
             if (!world.getChunkManager().isChunkLoaded(x >> 4, z >> 4)) continue;
 
-            int y = world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z);
-            BlockPos feet = new BlockPos(x, y, z);
-            BlockPos head = feet.up();
-            BlockPos floor = feet.down();
-            if (!world.getBlockState(feet).isAir() || !world.getBlockState(head).isAir()) continue;
-            if (!ResidentPopulationService.isSafeResidentGround(world, floor)) continue;
-            if (!world.getFluidState(feet).isEmpty() || !world.getFluidState(head).isEmpty()) continue;
+            BlockPos feet = ResidentPopulationService.findSafeStandPosition(world, x, z);
+            if (feet == null) continue;
+            int y = feet.getY();
 
             resident.refreshPositionAndAngles(x + 0.5, y, z + 0.5, yaw, 0.0F);
             if (!world.isSpaceEmpty(resident)) continue;
@@ -66,7 +61,6 @@ public final class ResidentSpawnService {
             boolean alreadyExists = !world.getEntitiesByType(VerdenWorldMod.RESIDENT, villageArea,
                     resident -> resident.getProfileId().equals(profile.id())).isEmpty();
             if (alreadyExists) continue;
-            int y = world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z);
             VerdenResidentEntity resident = VerdenWorldMod.RESIDENT.create(world);
             if (resident == null) {
                 allReady = false;

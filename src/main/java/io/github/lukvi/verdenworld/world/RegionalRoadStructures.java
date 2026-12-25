@@ -97,19 +97,33 @@ public final class RegionalRoadStructures {
         return i;
     }
 
-    /** Descarta ligações que atravessariam mar aberto; rios estreitos recebem tabuleiro de ponte. */
+    /** Limite de água contínua que uma ponte regional pode vencer sem virar um viaduto. */
+    static final int MAX_RIVER_BRIDGE_SPAN = 48;
+
+    /**
+     * Descarta ligações que atravessam mar, lagos ou trechos aquáticos extensos.
+     * Rios estreitos continuam elegíveis para pontes; a validação usa a mesma
+     * resolução de um bloco por ponto empregada pelo renderizador.
+     */
     private static boolean landRoute(VerdenTerrain terrain, Edge e) {
-        // A validação esparsa anterior (um ponto a cada 256 blocos) podia ignorar
-        // uma faixa estreita de mar. O desenho, porém, verifica cada bloco e interrompe
-        // a estrada ao encontrar água salgada, deixando uma ligação aparentemente válida
-        // terminar no litoral. Percorremos o traçado na mesma resolução do renderizador.
         int steps = Math.max(1, (int) Math.ceil(e.distance));
+        int riverRun = 0;
         Column c = new Column();
         for (int i = 0; i <= steps; i++) {
             double t = i / (double) steps;
             terrain.sample((int) Math.round(e.ax + (e.bx - e.ax) * t),
                     (int) Math.round(e.az + (e.bz - e.az) * t), c);
-            if (c.sea) return false;
+            if (c.sea || c.lake) return false;
+            boolean riverWater = c.river && c.hasWater();
+            if (riverWater) {
+                riverRun++;
+                if (riverRun > MAX_RIVER_BRIDGE_SPAN) return false;
+            } else {
+                // Água que não pertence a um rio identificado não deve ser
+                // convertida silenciosamente em uma ponte regional.
+                if (c.hasWater()) return false;
+                riverRun = 0;
+            }
         }
         return true;
     }
@@ -171,8 +185,12 @@ public final class RegionalRoadStructures {
             double ux = dx / length, uz = dz / length;
             // A rota regional termina na borda habitada, não atravessa o centro
             // da cidade. As ruas locais completam a ligação dentro do povoado.
-            double trimA = Math.min(Math.max(48.0, a.flatRadius + 16.0), originalDistance * 0.18);
-            double trimB = Math.min(Math.max(48.0, b.flatRadius + 16.0), originalDistance * 0.18);
+            double approachA = a.isCapital() ? 270.0
+                    : "cidade-montanha".equals(a.kind) ? 230.0 : Math.max(48.0, a.flatRadius + 16.0);
+            double approachB = b.isCapital() ? 270.0
+                    : "cidade-montanha".equals(b.kind) ? 230.0 : Math.max(48.0, b.flatRadius + 16.0);
+            double trimA = Math.min(approachA, originalDistance * 0.18);
+            double trimB = Math.min(approachB, originalDistance * 0.18);
             this.ax = (int)Math.round(a.x + ux * trimA);
             this.az = (int)Math.round(a.z + uz * trimA);
             this.bx = (int)Math.round(b.x - ux * trimB);

@@ -106,6 +106,7 @@ public final class HyjnottirStructures {
         put(out, cx + w / 2 - 3, base + 7, cz - d / 2 + 3,
                 "minecraft:campfire", minX, minZ, maxX, maxZ);
     
+        SettlementInteriorStructures.clearHomeInterior(t,cx,cz,w,d,4,minX,minZ,maxX,maxZ,out);
         SettlementInteriorStructures.furnishHome(t,cx,cz,w,d,variant,minX,minZ,maxX,maxZ,out);
     }
 

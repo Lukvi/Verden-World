@@ -1,5 +1,6 @@
 package io.github.lukvi.verdenworld.event;
 
+import io.github.lukvi.verdenworld.FaunaContent;
 import io.github.lukvi.verdenworld.VerdenWorldMod;
 import io.github.lukvi.verdenworld.core.Column;
 import io.github.lukvi.verdenworld.core.Location;
@@ -27,6 +28,7 @@ public final class WildlifePopulationService {
     private static final int WILDLIFE_RADIUS = 144;
     private static final int MAX_WILDLIFE_NEAR_PLAYER = 8;
     private static final int SPAWN_INTERVAL_TICKS = 600;
+    private static final int VARIATIONS = 6;
     private static final int[][] OFFSETS = {
             {36, 12}, {-42, 19}, {18, -47}, {-31, -38},
             {55, -8}, {-12, 57}, {8, -63}, {-58, -24},
@@ -72,12 +74,11 @@ public final class WildlifePopulationService {
     }
 
     private static boolean isManagedWildlife(Entity entity) {
-        EntityType<?> type = entity.getType();
-        return type == EntityType.RABBIT || type == EntityType.FOX
-                || type == EntityType.WOLF || type == EntityType.GOAT
-                || type == EntityType.FROG || type == EntityType.PIG
-                || type == EntityType.CHICKEN || type == EntityType.SHEEP
-                || type == EntityType.HORSE || type == EntityType.COW;
+        // Conta também criaturas passivas adicionadas por mods parceiros.
+        // Assim o limite local considera Naturalist/Mo' Animals, em vez de
+        // limitar apenas as espécies vanilla e permitir superpopulação.
+        return entity instanceof MobEntity
+                && entity.getType().getSpawnGroup() == net.minecraft.entity.SpawnGroup.CREATURE;
     }
 
     private static void spawnOne(ServerWorld world, VerdenTerrain terrain, ServerPlayerEntity player) {
@@ -89,7 +90,7 @@ public final class WildlifePopulationService {
             if (!world.getChunkManager().isChunkLoaded(x >> 4, z >> 4)) continue;
 
             Column column = terrain.sample(x, z);
-            EntityType<? extends MobEntity> species = speciesFor(column.mcBiome, world.random.nextInt(4));
+            EntityType<? extends MobEntity> species = speciesFor(column.mcBiome, world.random.nextInt(VARIATIONS));
             if (species == null) continue;
 
             int y = world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z);
@@ -129,7 +130,8 @@ public final class WildlifePopulationService {
         if (species != EntityType.RABBIT && species != EntityType.GOAT
                 && species != EntityType.PIG && species != EntityType.CHICKEN
                 && species != EntityType.SHEEP && species != EntityType.HORSE
-                && species != EntityType.COW) return;
+                && species != EntityType.COW
+                && species != FaunaContent.DEER && species != FaunaContent.BOAR) return;
         if (countNearbyWildlife(world, player) >= MAX_WILDLIFE_NEAR_PLAYER) return;
 
         int[][] groupOffsets = {{4, 2}, {-4, 2}, {2, -4}, {-3, -4},
@@ -180,7 +182,7 @@ public final class WildlifePopulationService {
     }
 
     private static boolean supportsSpecies(String biome, EntityType<? extends MobEntity> species) {
-        for (int variation = 0; variation < 4; variation++) {
+        for (int variation = 0; variation < VARIATIONS; variation++) {
             if (species == speciesFor(biome, variation)) return true;
         }
         return false;
@@ -192,7 +194,7 @@ public final class WildlifePopulationService {
             case "minecraft:desert", "minecraft:badlands", "minecraft:eroded_badlands" ->
                     EntityType.RABBIT;
             case "minecraft:swamp", "minecraft:mangrove_swamp" ->
-                    EntityType.FROG;
+                    variation < 2 ? FaunaContent.BOAR : EntityType.FROG;
             case "minecraft:jagged_peaks", "minecraft:frozen_peaks",
                     "minecraft:stony_peaks", "minecraft:snowy_slopes" ->
                     variation == 0 ? EntityType.GOAT : EntityType.RABBIT;
@@ -201,6 +203,7 @@ public final class WildlifePopulationService {
                     "minecraft:grove" -> switch (variation) {
                         case 0 -> EntityType.WOLF;
                         case 1 -> EntityType.FOX;
+                        case 2, 3 -> FaunaContent.DEER;
                         default -> EntityType.RABBIT;
                     };
             case "minecraft:snowy_plains" ->
@@ -210,6 +213,8 @@ public final class WildlifePopulationService {
                         case 0 -> EntityType.FOX;
                         case 1 -> EntityType.COW;
                         case 2 -> EntityType.PIG;
+                        case 3 -> FaunaContent.DEER;
+                        case 4 -> FaunaContent.BOAR;
                         default -> EntityType.RABBIT;
                     };
             case "minecraft:jungle", "minecraft:sparse_jungle", "minecraft:bamboo_jungle" ->
@@ -223,6 +228,7 @@ public final class WildlifePopulationService {
             case "minecraft:meadow" -> switch (variation) {
                 case 0 -> EntityType.SHEEP;
                 case 1 -> EntityType.HORSE;
+                case 2 -> FaunaContent.DEER;
                 default -> EntityType.COW;
             };
             case "minecraft:savanna", "minecraft:savanna_plateau" ->

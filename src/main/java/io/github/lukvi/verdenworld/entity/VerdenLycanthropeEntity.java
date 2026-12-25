@@ -1,6 +1,10 @@
 package io.github.lukvi.verdenworld.entity;
 
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.mob.Monster;
+import net.minecraft.item.ItemStack;
+import net.minecraft.util.ActionResult;
+import net.minecraft.util.Hand;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.entity.passive.WolfEntity;
@@ -14,7 +18,7 @@ import net.minecraft.world.World;
  * A infecção é tratada por LycanthropyService: ferimentos transmitem a condição
  * e a transformação aguarda a lua cheia.
  */
-public final class VerdenLycanthropeEntity extends WolfEntity {
+public final class VerdenLycanthropeEntity extends WolfEntity implements Monster {
     public VerdenLycanthropeEntity(EntityType<? extends WolfEntity> type, World world) {
         super(type, world);
         setAttacking(true);
@@ -25,6 +29,28 @@ public final class VerdenLycanthropeEntity extends WolfEntity {
         super.initGoals();
         targetSelector.add(1, new ActiveTargetGoal<>(this, PlayerEntity.class, true));
         targetSelector.add(2, new ActiveTargetGoal<>(this, VillagerEntity.class, true));
+    }
+
+    /** A base de lobo não torna a criatura um lobo: ossos não a domesticam e carne não a alimenta. */
+    @Override
+    public ActionResult interactMob(PlayerEntity player, Hand hand) {
+        return ActionResult.PASS;
+    }
+
+    @Override
+    public boolean isBreedingItem(ItemStack stack) {
+        return false;
+    }
+
+    /** Some longe dos jogadores como outros monstros, para os encontros não se acumularem pelo mapa. */
+    @Override
+    public boolean canImmediatelyDespawn(double distanceSquared) {
+        return true;
+    }
+
+    @Override
+    protected boolean isDisallowedInPeaceful() {
+        return true;
     }
 
     @Override

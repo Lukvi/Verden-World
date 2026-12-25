@@ -1,96 +1,102 @@
-# Catálogo de mods — Verden-World 1.21.1 / Fabric
+## 14. Estradas orgânicas — Country Roads 1.0.0-beta.22 (JAR inspecionado)
 
-O catálogo distingue dependências obrigatórias, complementos recomendados e experiências que ainda precisam de teste. A compatibilidade declarada pelo autor não substitui teste conjunto com o gerador de Verden, as entidades residentes e os demais mods.
-
-## 1. Móveis — obrigatórios
-
-Os três projetos estão em `depends` no `fabric.mod.json`; a ausência de qualquer um bloqueia a inicialização:
-
-- [Handcrafted 4.0.3 — Fabric 1.21.1](https://modrinth.com/mod/handcrafted/version/f0pKpUWd): móveis, decoração e interações.
-- [Another Furniture 4.0.2 — Fabric 1.21.1](https://modrinth.com/mod/another-furniture/version/4.0.2): móveis de estilo vanilla; a versão registra que LivingEntities podem ser sentadas nos SeatBlocks.
-- [Immersive Furniture 0.5.0 — Fabric 1.21.1](https://www.curseforge.com/minecraft/mc-mods/immersive-furniture/files/9777710): móveis criáveis e biblioteca de móveis.
-
-Instruções: [MODS_OBRIGATORIOS.md](MODS_OBRIGATORIOS.md).
-
-**Integração de assentos implementada:** residentes podem procurar e ocupar autonomamente cadeiras próximas durante atividades de descanso, permanência em casa e convivência. A IA tenta usar, nesta ordem, assentos do Another Furniture, Handcrafted e Immersive Furniture, respeitando os espaços livres e as entidades oficiais de cada mod; ao mudar para trabalho ou viagem, libera o assento. O jogador também pode conduzir um residente com guia até uma cadeira do Another Furniture. A integração usa reflexão e não exige APIs dos mods parceiros no classpath de compilação. A interação e as animações ainda precisam de teste visual dentro do cliente Minecraft.
-
-**Uso em estruturas geradas:** interiores residenciais e locais de trabalho agora colocam blocos reais do Another Furniture e do Handcrafted (cadeiras, mesas, prateleiras, gavetas, escrivaninhas e bancos), mantendo itens próprios de Verden onde têm função específica. Esses blocos deixam de ser apenas dependências instaladas e passam a compor as casas. Immersive Furniture continua conectado à rotina de assentos; a colocação automática de peças da biblioteca online ainda exige integração de dados/BlockEntity e não é declarada como concluída.
-
-## 2. Vida cotidiana e jogabilidade
-
-| Mod e versão para 1.21.1 | Instalação | Uso pretendido | Estado |
-|---|---|---|---|
-| [SitOnEverything 1.2.0](https://www.curseforge.com/minecraft/mc-mods/sitoneverything/files/9298304) | Servidor/singleplayer; cliente opcional. Requer Fabric API e Architectury API. | Permitir que jogadores se sentem em blocos e entidades; testar com residentes e móveis. | Recomendado para teste. A mecânica padrão é interação do jogador, não agenda autônoma de NPC. |
-| [Farm & Charm 1.1.29](https://modrinth.com/project/HJetCzWo/version/dBeMI34d) | Cliente e servidor. | Ampliar cultivo, grãos, frutas, mincer e cooking pot. | Recomendado; não substituirá automaticamente a agricultura própria de Verden. |
-| [Comforts 9.0.4+1.21.1](https://modrinth.com/mod/comforts/version/lsjaY4WO) | Cliente e servidor. | Sacos de dormir e redes para viagens sem alterar o ponto de renascimento. | Recomendado para descanso do jogador em viagens. |
-| [AmbientSounds 6.1.7](https://modrinth.com/mod/ambientsounds/version/OSWXxFCz) | Apenas cliente. Requer CreativeCore compatível. | Camada de áudio ambiental para biomas e espaços. | Recomendado; ajustar volume para não competir com áudio próprio. |
-
-Farm & Charm usa licença personalizada; consulte as condições do projeto antes de redistribuir. SitOnEverything declara ARR e permite uso em modpacks. Comforts usa LGPL; AmbientSounds usa LGPL.
-
-## 3. Otimização
-
-| Mod e versão para 1.21.1 | Instalação | Benefício | Estado |
-|---|---|---|---|
-| [Lithium 0.15.4 Fabric](https://modrinth.com/mod/lithium/versions?g=1.21.1) | Cliente e servidor | Otimiza lógica, ticks e operações do mundo. | Primeiro grupo de testes. |
-| [FerriteCore 7.0.3 Fabric](https://modrinth.com/mod/ferrite-core/version/7.0.3-fabric) | Cliente e servidor | Reduz uso de memória. | Primeiro grupo de testes. |
-| [ModernFix 5.20.2+mc1.21.1](https://modrinth.com/mod/modernfix/version/5.20.2%2Bmc1.21.1) | Cliente e servidor | Otimizações gerais, memória e correções. | Primeiro grupo de testes. |
-| [Sodium 0.6.9 Fabric](https://modrinth.com/mod/sodium/version/26nVNc41) | Apenas cliente | Renderização e FPS. | Segundo grupo de testes. |
-| [ImmediatelyFast 1.6.15+1.21.1 Fabric](https://modrinth.com/mod/immediatelyfast/version/aLnBqxFW) | Apenas cliente | Acelera renderização imediata. | Segundo grupo de testes. |
-| [Entity Culling 1.9.4](https://modrinth.com/mod/entityculling/version/mJOIGEOM) | Apenas cliente | Evita renderizar entidades/blocos ocultos. | Segundo grupo de testes; verificar renderização de entidades importantes. |
-
-Não empilhar otimizadores sem comparar. Sodium, ImmediatelyFast e Entity Culling são principalmente otimizações de cliente; Lithium, FerriteCore e ModernFix também podem ajudar o servidor. O ganho varia conforme hardware, mundo e cena.
-
-## 4. Bibliotecas necessárias aos complementos
-
-- [Architectury API 13.0.11+ Fabric](https://modrinth.com/mod/architectury-api/version/13.0.11%2Bfabric): dependência de SitOnEverything na plataforma Fabric.
-- [CreativeCore 2.13.54 Fabric](https://modrinth.com/mod/creativecore/version/Ise84NW9): dependência de AmbientSounds para 1.21.1.
-
-As bibliotecas são sugestões opcionais no Verden-World porque só são necessárias se o usuário instalar o complemento correspondente.
-
-## 5. Não incluir no pacote-base ainda
-
-- **C2ME:** paraleliza geração/carregamento de chunks. O gerador próprio e determinístico de Verden exige testes específicos de consistência, salvamento e geração antes de recomendar.
-- **Mods de estações:** Verden já tem calendário próprio. Não criar um segundo relógio/calendário independente.
-- **Mods de worldgen:** podem alterar o continente, biomas e localidades.
-- **Mods que alterem despawn, random ticks, IA de aldeões ou simulação de entidades:** podem interferir diretamente na população e nas rotinas.
-
-## 6. Plano de integração e validação
-
-1. Inicializar um perfil limpo com os três mods obrigatórios; verificar tela inicial, carregamento de mundo, colocação/quebra de móveis, inventários e salvamento.
-2. Adicionar SitOnEverything + Architectury API. Testar jogadores sentando em blocos, entidades e conteúdo modificado. Testar a integração de residentes guiados com os SeatBlocks de Another Furniture; a acomodação manual já foi conectada por tag de entidade. A IA ainda não escolhe assentos por conta própria.
-3. Adicionar Farm & Charm + dependências próprias. Verificar cultivo, receitas, tags de alimentos, processamento e compatibilidade com itens/receitas de Verden.
-4. Adicionar Comforts. Testar saco de dormir e rede em viagem, multiplayer e preservação do ponto de renascimento. O mod atende descanso do jogador; não substitui rotina de sono de residentes.
-5. Medir baseline e depois instalar Lithium + FerriteCore + ModernFix. Em seguida, no cliente, Sodium + ImmediatelyFast + Entity Culling. Comparar FPS, memória, MSPT/TPS, inicialização e geração de chunks.
-6. Expandir vida cotidiana e ambiente em ciclos: gestos sociais e pausas de residentes; atividades agrícolas; animais e ecologia; sons ambientais no cliente; animações. Cada adição precisa de teste e não pode contradizer os livros.
-
-## 7. Instrumentação do Verden-World
-
-O mod reporta no log quais complementos opcionais foram detectados no ambiente. Essa detecção é informativa: não carrega classes externas, não cria dependência de compilação e não significa que uma integração funcional esteja pronta.
-
-## Licenças e distribuição
-
-- Não copiar JARs, texturas, modelos ou código de terceiros para o repositório sem licença/autorização compatível.
-- Para um modpack, gerar um manifesto que aponte para os downloads oficiais e respeite as condições de cada projeto.
-- Mods client-side não devem ser exigidos pelo servidor nem declarados como dependência obrigatória do núcleo.
-- Mods de jogabilidade que adicionem blocos/itens precisam estar presentes nos ambientes onde esses conteúdos são usados.
-- O conteúdo externo amplia a experiência; não substitui o cânone, o mapa ou os sistemas próprios de Verden.
-
-## 8. Animação 3D da introdução — obrigatória para o perfil cinematográfico
-
-- [GeckoLib 4.9.6 — Fabric 1.21.1](https://modrinth.com/mod/geckolib/version/4.9.6): biblioteca de modelos e animações 3D por keyframes, com suporte a entidades, eventos de som e partículas. Licença MIT.
-- O Verden-World passa a declarar GeckoLib como dependência obrigatória porque a produção cinematográfica usará modelos animados. A versão está fixada em `gradle.properties`; não atualizar sem validar o build e os arquivos exportados.
-- Ferramenta de autoria: [Blockbench](https://www.blockbench.net/) com o plugin oficial **GeckoLib Models & Animations**. O projeto editável `.bbmodel` deve ser preservado junto aos exports.
-- Blender é recomendado para estudos de composição, blockout de cenários, pintura e referências; não é requisito para executar o mod.
-- A câmera cinematográfica, a direção dos planos, o controle de cena e a sincronização de áudio serão código próprio do Verden-World; GeckoLib não substitui esses sistemas.
-- Não distribuir JARs de bibliotecas dentro do repositório. O manifesto/modpack deve apontar para a página oficial e respeitar a licença.
-- Referências técnicas: [instalação oficial do GeckoLib](https://github.com/bernie-g/geckolib/wiki/Installation-%28Geckolib4%29) e [criação de modelos no Blockbench](https://github.com/bernie-g/geckolib/wiki/Making-Your-Models-%28Blockbench%29).
+- Arquivo recebido e inspecionado: `countryroads-1.0.0-beta.22-1.21.1-fabric.jar`. Manifesto: mod ID `countryroads`, versão `1.0.0-beta.22+1.21.1-fabric`, Fabric, Minecraft `>=1.21 <=1.21.1`, Java 21 e Fabric API. Não declara dependências adicionais obrigatórias.
+- A versão recebida contém uma ponte medieval em Litematic e sete definições JSON de adereços: banco, fardos de feno, carroça de feno, carroça perdida, marco, esconderijo e santuário de beira de estrada.
+- As tags de estrutura estão presentes no JAR, mas vêm vazias por padrão: `countryroads:villages`, `countryroads:not_villages` e `countryroads:destinations`. O Verden poderá acrescentar IDs de estruturas próprias por datapack, sem editar o JAR.
+- O mod oferece caminhos que acompanham o relevo, pontes, túneis, passarelas e ligações entre aldeias; também inclui colocação manual de caminhos por estacas. A documentação upstream declara compatibilidade com Towns and Towers e outros geradores.
+- **Licença verificada diretamente no JAR:** `LicenseRef-All-Rights-Reserved`. O texto permite uso no jogo, inclusão do JAR original e intacto em modpacks com crédito a Profet e link para a página oficial do CurseForge, e modificações apenas para uso próprio não distribuído. Proíbe redistribuir o JAR ou versões modificadas e apresentar qualquer parte como trabalho próprio. Portanto, o Verden não copiará nem incorporará código, assets ou arquivos do Country Roads.
+- **Limite de integração:** as cidades canônicas do Verden são desenhadas diretamente por `VerdenChunkGenerator`, não são `StructureStart`. Portanto, não podem ser adicionadas às tags `countryroads:villages` ou `countryroads:destinations` sem uma futura camada de estruturas registradas. Não prometer conexões automáticas do Country Roads com Flerin, Jord ou as demais cidades.
+- **Perfil escolhido:** Country Roads fica responsável somente pelas estradas secundárias entre vilas externas reconhecidas pelo mod (incluindo Towns and Towers, conforme a compatibilidade documentada). O Verden conserva sua malha principal e as ruas internas das localidades canônicas. RoadWeaver permanece instalado, mas sua previsão automática fica desligada no perfil fornecido para evitar uma segunda rede.
+- **Configuração autoral:** `modpack/config/countryroads.json` reduz o alcance para 650 blocos, mantém pontes e sinalização, preserva ruas internas, desliga campos e acampamentos aleatórios e reduz adereços. As configurações de worldgen do Country Roads são copiadas para cada mundo na primeira inicialização; instalar antes de criar o mundo.
+- **Estado:** JAR, licença e recursos identificados; configurações de coordenação adicionadas. Compatibilidade visual e segurança de rotas perto das cidades ainda dependem de teste em mundo descartável.
 
 
-## 9. Integração de assentos — Immersive Furniture
+## 15. Interiores e mobiliário — Handcrafted 4.0.3 (JAR inspecionado)
 
-- Os residentes procuram móveis próximos cuja classe base seja `BaseFurnitureBlock` e consultam a pose configurada em `FurnitureData`.
-- Apenas poses `SITTING` são usadas; camas e poses de descanso deitado não são tratadas como cadeiras.
-- A integração cria a entidade `SittingEntity` oficial do Immersive Furniture, respeitando rotação, dimensões e offsets do móvel, inclusive os deslocamentos de `FurnitureOffsetHolder`.
-- A busca só consulta blocos em chunks já carregados. Um móvel ocupado não recebe outro residente; ao mudar de atividade, o morador desmonta e a entidade auxiliar do parceiro se limpa no tick seguinte.
-- A API é resolvida em runtime por reflexão, sem dependência de compilação. Incompatibilidades são registradas uma vez e não impedem o funcionamento das integrações Another Furniture e Handcrafted.
-- A integração foi baseada na API Fabric 1.21.1 do projeto parceiro; ainda requer validação em cliente Minecraft para confirmar posições e orientação de móveis reais.
+- Arquivo recebido: `handcrafted-fabric-1.21.1-4.0.3.jar`. Manifesto: mod ID `handcrafted`, versão `4.0.3`, Minecraft `>=1.21`, Fabric API e Resourceful Lib `>=3.0.0`.
+- O JAR contém um grande catálogo de mobiliário e decoração: cadeiras, bancos, sofás, mesas, escrivaninhas, armários, gavetas, prateleiras, camas e acabamentos, com modelos, texturas, receitas e sons. Não contém estruturas NBT prontas.
+- **Licença verificada na página oficial (Terrarium License v1):** arquivos classificados como Code (incluindo recursos em `data/`, configurações, documentação e fontes) seguem MIT; todo o restante é All Rights Reserved. Assim, modelos, texturas, sons e demais assets visuais do JAR não podem ser copiados ou redistribuídos pelo Verden sem permissão. A inclusão do mod original e intacto no modpack deve preservar a atribuição e a distribuição oficial.
+- **Plano seguro:** detectar Handcrafted como companheiro opcional; permitir que estruturas e interiores próprios do Verden referenciem blocos do mod somente quando ele estiver instalado; manter uma alternativa vanilla/Verden quando ausente. Não copiar modelos, texturas, sons ou código compilado do JAR.
+- **Estado:** JAR e manifesto inspecionados; compatibilidade no Verden e teste in-game ainda não concluídos.
+
+## 16. Agricultura e culinária — Farmer's Delight Refabricated 3.3.0 (JAR inspecionado)
+
+- Arquivo recebido: `FarmersDelight-1.21.1-3.3.0+refabricated.jar`. Manifesto: mod ID `farmersdelight`, versão `1.21.1-3.3.0+refabricated`, Minecraft `>=1.21 <=1.21.1`, Fabric Loader `>=0.19` e Fabric API.
+- O JAR inclui culturas, ingredientes, alimentos, utensílios, blocos e estações de preparo, receitas, loot tables, tags e integrações opcionais com EMI/REI/JEI. Há cinco pequenos NBTs de compostagem usados por casas de vilas.
+- **Licença verificada diretamente no JAR:** MIT License, copyright 2020 Vectorwing. Exige manter o aviso de copyright e a licença em cópias ou partes substanciais. O arquivo de licença também identifica trechos de lógica derivados de NeoForge sob LGPL 2.1; arquivos individuais podem conter outros avisos, que devem ser respeitados.
+- **Plano de integração:** adicionar detecção opcional de `farmersdelight`; planejar receitas, bancadas, atividades de cozinha, colheitas e comércio sem exigir o mod como dependência obrigatória. Recursos MIT podem ser adaptados após conferir avisos por arquivo; qualquer conteúdo de terceiros permanece sujeito à licença própria.
+- **Estado:** JAR, manifesto e licença inspecionados; integração no código/datapack e teste in-game ainda não concluídos.
+
+## 17. Estruturas atmosféricas — Structory 1.3.9 (JAR inspecionado; assets protegidos)
+
+- Arquivo recebido: `Structory_1.21.x_v1.3.9.jar`. Manifesto: mod ID `structory`, versão `1.3.9`, Fabric, Minecraft `>=1.21` e Fabric API base.
+- O JAR contém conteúdo próprio de geração de estruturas e peças NBT, além de definições de worldgen, pools, processadores, tags e loot tables. Não foi feita extração, cópia, adaptação ou análise de peças/arte.
+- **Licença lida diretamente em `license.txt` (Stardust Labs License, última alteração indicada: 5 fev. 2023):** permite distribuir o mod original e não modificado dentro de modpacks públicos, desde que seja creditado e acompanhado de link; proíbe redistribuir o mod isoladamente ou distribuir versões modificadas. A licença permite add-ons de compatibilidade sem código de Stardust Labs e permite acrescentar estruturas ou alterar a geração sem alterar as estruturas próprias do Structory. Também proíbe usar propriedades, texturas, código e outras obras de Stardust Labs para treinar, configurar, testar, depurar ou augmentar sistemas de IA.
+- **Plano seguro:** manter o JAR original e intacto como companheiro opcional; qualquer compatibilidade deverá ser um datapack/add-on inteiramente autoral, sem copiar ou alterar conteúdo do Structory e respeitando a restrição explícita relativa a IA. Não usar suas estruturas como material de referência para geração ou desenvolvimento assistido por IA.
+- **Estado:** manifesto e licença verificados; conteúdo protegido não será extraído nem adaptado. Compatibilidade e teste in-game ainda não concluídos.
+
+
+## 18. NPCs, fauna e exploração — lote recebido e inspecionado (Minecraft 1.21.1 / Fabric)
+
+### RPG Dialogue 1.1.4, RPG Villagers 1.3.3 e RPG Errands 1.0.3
+
+- JARs recebidos e manifestos verificados: IDs `rpg_dialogue`, `rpg_villagers` e `rpg_errands`; todos para Minecraft `~1.21.1`, Java 21 e Fabric Loader `>=0.19.3`.
+- RPG Villagers e RPG Errands exigem RPG Dialogue `>=1.0.2`; a versão recebida (1.1.4) satisfaz o requisito. Os três exigem Fabric API.
+- As licenças embutidas são proprietárias/All Rights Reserved, mas concedem expressamente: dependência via API, redistribuição dos JARs oficiais sem alteração em modpacks com crédito e criação de datapacks/resourcepacks próprios para conteúdo. Não permitem extrair assets/código, modificar, renomear ou redistribuir versões alteradas.
+- O texto da licença autoriza expressamente conteúdo autoral de diálogo, murmúrios, trocas e tarefas. Isso permite estudar uma integração com residentes e atividades de Verden sem copiar conteúdo do mod.
+- **Plano:** primeiro mapear o formato de dados e eventos públicos; manter NPCs externos separados dos residentes canônicos até existir uma ponte validada. Verden já possui população, rotinas e economia regionais, então não criar uma segunda população concorrente.
+- **Estado:** JARs e dependências verificadas; detecção de presença adicionada. Datapacks autorais e integração de gameplay ainda não implementados nem testados in-game.
+
+### Naturalist 2.0.7 e Mo' Animals 0.2.0
+
+- IDs `naturalist` e `moanimals`; ambos têm builds Fabric para Minecraft 1.21.1 e Java 21. Licenças declaradas nos manifestos: MIT.
+- Naturalist exige Fabric API `>=0.116.4+1.21.1` e Fabric Loader `>=0.19.3`. Mo' Animals exige Architectury `>=13.0.8`, Fabric API e Loader `>=0.18.4`.
+- Os JARs podem permanecer originais no perfil do modpack; qualquer adaptação de código MIT deve preservar os avisos de copyright e licença. Nenhum asset foi copiado para o Verden.
+- **Plano:** comparar listas de entidades, biomas e pesos de spawn com `WildlifePopulationService`; só depois definir limites e distribuição por região. Evitar sobreposição excessiva de espécies e saturação de entidades.
+- **Estado:** manifestos e dependências verificados; detecção de presença e aviso de ajuste de spawn adicionados. Balanceamento e teste in-game pendentes.
+
+### Mo' Structures 1.6.0 e YUNG's Better Dungeons 5.1.4
+
+- IDs `mostructures` e `betterdungeons`; ambos possuem builds Fabric para Minecraft 1.21.1.
+- Mo' Structures declara Architectury `>=13.0.8` e OmegaConfig `>=1.5.1`. YUNG's Better Dungeons declara Cloth Config 15.0.140 ou superior e YUNG's API `>=5.1.3`; os JARs recebidos (Cloth Config 15.0.166 e YUNG's API 5.1.9) satisfazem esses limites.
+- Licenças declaradas: Mo' Structures LGPL-3.0; YUNG's Better Dungeons e YUNG's API LGPLv3. A integração do Verden não incorpora nem modifica arquivos protegidos dos mods.
+- **Plano:** testar em mundo descartável, medir densidade e conflitos com MVS, Structory, Towns and Towers e a geração própria do Verden. Não ativar todos os geradores no perfil principal antes da avaliação.
+- **Estado:** manifestos, dependências e licenças declaradas verificados; detecção de presença e aviso de worldgen adicionados. Teste de geração ainda pendente.
+
+### Bibliotecas recebidas neste lote
+
+- Architectury 13.0.12 satisfaz os requisitos declarados por Mo' Animals, Mo' Structures e OmegaConfig.
+- YUNG's API 5.1.9 satisfaz YUNG's Better Dungeons.
+- Cloth Config 15.0.166 satisfaz a versão mínima declarada pelo Better Dungeons.
+- OmegaConfig 1.5.1 satisfaz Mo' Structures.
+- Resourceful Lib 3.0.12 satisfaz Handcrafted 4.0.3.
+- Fabric API 0.116.19+1.21.1 satisfaz a versão mínima declarada pelo Naturalist.
+- Resourceful Lib declara MIT no manifesto. OmegaConfig declara apenas `LICENSE` no campo de licença do manifesto e o JAR recebido não contém texto de licença identificável; confirmar os termos na fonte oficial antes de redistribuir ou adaptar.
+- Não adicionar bibliotecas duplicadas ao perfil: usar uma única cópia por mod ID e respeitar a versão mais alta exigida pelo conjunto selecionado.
+
+## 19. Estado atual das integrações externas — dezembro de 2026
+
+- **Fauna complementar:** `WildlifePopulationService` agora contabiliza entidades `MobEntity` do grupo `CREATURE` dentro do raio de controle, em vez de contar apenas uma lista fechada de espécies vanilla. Isso faz com que criaturas passivas de Naturalist e Mo' Animals também ocupem o limite local. A geração autoral do Verden continua escolhendo espécies vanilla; os mods externos continuam responsáveis por suas próprias espécies e regras de spawn. Pesos, biomas e densidade ainda precisam de testes in-game.
+- **NPCs e diálogos:** o Verden não registra bindings genéricos para `minecraft:villager`. Seus residentes herdam `VillagerEntity` e já interceptam interação para serviços próprios; um binding amplo do RPG Dialogue poderia capturar cliques destinados a residentes Verden e aldeões vanilla. O serviço de compatibilidade agora emite um aviso explícito sobre esse risco. A ponte de diálogo deve usar seleção de entidade específica e preservar a precedência dos serviços existentes.
+- **Geração de mundo:** Mo' Structures, Better Dungeons, MVS, Structory e Towns and Towers permanecem detectados como complementos opcionais. A detecção não significa que seus geradores estejam harmonizados. A validação exige mundos descartáveis separados e inspeção de densidade/posicionamento antes de qualquer perfil combinado.
+- **Validação:** a CI do commit de detecção `8d4ebab1` foi concluída com sucesso. As alterações seguintes de fauna e avisos de interação ainda aguardam conclusão da CI; não há validação in-game registrada para este lote.
+
+
+## 20. Bibliotecas adicionais recebidas — APIs, portais e biomas (Minecraft 1.21.1 / Fabric)
+
+- **Cardinal Components API 6.1.3** — ID `cardinal-components`, licença MIT. O JAR agrega módulos para anexar dados a blocos, chunks, entidades, itens, níveis, placares e mundos. O manifesto não declara dependências obrigatórias adicionais. É uma biblioteca de infraestrutura; o Verden não passa a depender dela nem migra seus dados para CCA apenas por estar instalada.
+- **Common Network 1.0.21** — ID `commonnetworking`, licença MIT. O manifesto declara Fabric Loader `>=0.14`, Fabric API, Minecraft `>=1.19.4` e Java `>=17`. Centraliza abstrações de rede para mods que a utilizam; não substitui os payloads Fabric já registrados pelo Verden.
+- **Kyanite Portals 1.0.0** — ID `kyaniteportals`, licença MIT. API de criação de portais; exige Fabric Loader `>=0.18.2`, Fabric API e Minecraft entre 1.21 e 1.21.1. É uma API, não um conjunto de portais canônicos pronto para o mapa. Qualquer ligação entre regiões só será criada quando houver destino, regra de viagem e justificativa apoiados no material de Verden.
+- **GlitchCore 2.1.0.2** — ID `glitchcore`, licença All Rights Reserved. Biblioteca de utilidades e abstração de loader; o manifesto exige Minecraft 1.21.1 e Java `>=21`, além de Fabric/Loader. Manter o JAR original e intacto; não incorporar código ou recursos.
+- **TerraBlender 4.1.0.8** — ID `terrablender`, licença LGPLv3. Biblioteca para integração e distribuição de biomas; o manifesto declara Fabric, Minecraft 1.21.x e Java `>=17`. Não é, por si só, um pacote de biomas. O `BiomeSource` autoral de Verden ainda não possui uma ponte TerraBlender, portanto a instalação isolada não injeta biomas externos no continente nem comprova compatibilidade com o terreno.
+- **Estado de integração:** os cinco IDs foram adicionados ao inventário de bibliotecas opcionais do Verden. Nenhum deles foi transformado em dependência obrigatória. O Verden não passa a exigir Cardinal Components, Common Network ou Kyanite Portals sem uma integração concreta; TerraBlender permanece apenas detectado e acompanhado por aviso explícito sobre a ausência de ponte de biomas. Os JARs de terceiros permanecem intactos.
+- **Limite de validação:** os metadados acima foram lidos dos manifestos dos arquivos recebidos. Isso confirma IDs, versões, declarações de licença e requisitos declarados, mas não substitui a verificação das licenças completas quando aplicável, nem teste de inicialização ou teste in-game do modpack combinado.
+
+
+## 21. Perfil coordenado de worldgen — Country Roads e RoadWeaver
+
+- A malha principal do Verden continua autoral: as localidades são renderizadas diretamente em `VerdenChunkGenerator`, não como `StructureStart`. Portanto, não é correto afirmar que Country Roads ou RoadWeaver as conectarão automaticamente usando tags/whitelists de estruturas.
+- O perfil de modpack escolhe Country Roads para ligações secundárias entre vilas externas. Sua documentação oficial lista Towns and Towers entre os mods compatíveis e permite configurar alcance, pontes, ruas internas, sinalização, acampamentos e adereços. A configuração global é copiada para o arquivo do mundo na primeira inicialização; por isso precisa ser instalada antes da criação do mundo.
+- RoadWeaver permanece instalado, mas a configuração do perfil define `structurePrediction.enabled=false`. Isso evita uma segunda malha automática; não altera nem modifica o JAR. A tela de seleção do RoadWeaver repõe `#minecraft:village` ao fechar se a seleção estiver vazia, portanto não habilitar a previsão manualmente sem definir antes uma whitelist explícita.
+- A configuração Country Roads usa alcance de 650 blocos, preserva ruas internas de vilas, mantém pontes e sinalização, desliga campos e acampamentos aleatórios e reduz adereços de beira de estrada. Esses valores são uma política inicial de equilíbrio, ainda sujeitos a inspeção visual.
+- **Estado:** configurações autorais adicionadas ao diretório `modpack/config`; ainda precisam ser copiadas para a instância Fabric e validadas em mundo descartável. Nenhuma geração in-game foi declarada como concluída.

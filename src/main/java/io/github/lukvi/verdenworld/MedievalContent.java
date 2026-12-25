@@ -1,0 +1,127 @@
+package io.github.lukvi.verdenworld;
+
+import io.github.lukvi.verdenworld.entity.VerdenArcherEntity;
+import io.github.lukvi.verdenworld.entity.VerdenRaiderEntity;
+import io.github.lukvi.verdenworld.event.MedievalEncounterService;
+import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
+import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
+import net.minecraft.component.type.FoodComponent;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.SpawnGroup;
+import net.minecraft.entity.attribute.EntityAttributes;
+import net.minecraft.entity.mob.HostileEntity;
+import net.minecraft.item.ArmorItem;
+import net.minecraft.item.ArmorMaterial;
+import net.minecraft.item.AxeItem;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemGroup;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.SpawnEggItem;
+import net.minecraft.item.SwordItem;
+import net.minecraft.item.ToolMaterials;
+import net.minecraft.recipe.Ingredient;
+import net.minecraft.item.Items;
+import net.minecraft.registry.Registries;
+import net.minecraft.registry.Registry;
+import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.sound.SoundEvents;
+import net.minecraft.text.Text;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
+/** Equipamentos, mantimentos e inimigos de tema medieval. Valores são adaptações de gameplay. */
+public final class MedievalContent {
+    private static final List<Item> ITEMS = new ArrayList<>();
+
+    public static final RegistryEntry<ArmorMaterial> KNIGHT_STEEL = Registry.registerReference(
+            Registries.ARMOR_MATERIAL, VerdenWorldMod.id("knight"), new ArmorMaterial(
+                    Map.of(ArmorItem.Type.HELMET, 2, ArmorItem.Type.CHESTPLATE, 7,
+                            ArmorItem.Type.LEGGINGS, 5, ArmorItem.Type.BOOTS, 2),
+                    9, SoundEvents.ITEM_ARMOR_EQUIP_IRON, () -> Ingredient.ofItems(Items.IRON_INGOT),
+                    List.of(new ArmorMaterial.Layer(VerdenWorldMod.id("knight"))), 1.0F, 0.0F));
+
+    public static final Item LONGSWORD = item("longsword", new SwordItem(ToolMaterials.IRON, new Item.Settings()
+            .attributeModifiers(SwordItem.createAttributeModifiers(ToolMaterials.IRON, 4, -2.8F))));
+    public static final Item WAR_AXE = item("war_axe", new AxeItem(ToolMaterials.IRON, new Item.Settings()
+            .attributeModifiers(AxeItem.createAttributeModifiers(ToolMaterials.IRON, 7.0F, -3.2F))));
+    public static final Item WAR_MACE = item("war_mace", new io.github.lukvi.verdenworld.item.VerdenWeaponItem(ToolMaterials.IRON, new Item.Settings()
+            .attributeModifiers(SwordItem.createAttributeModifiers(ToolMaterials.IRON, 5, -3.1F)),
+            io.github.lukvi.verdenworld.item.VerdenWeaponItem.Trait.CRUSHING));
+    public static final Item HALBERD = item("halberd", new SwordItem(ToolMaterials.IRON, new Item.Settings()
+            .attributeModifiers(SwordItem.createAttributeModifiers(ToolMaterials.IRON, 6, -3.3F)
+                    .with(net.minecraft.entity.attribute.EntityAttributes.PLAYER_ENTITY_INTERACTION_RANGE,
+                            new net.minecraft.entity.attribute.EntityAttributeModifier(
+                                    VerdenWorldMod.id("halberd_reach"), 1.0,
+                                    net.minecraft.entity.attribute.EntityAttributeModifier.Operation.ADD_VALUE),
+                            net.minecraft.component.type.AttributeModifierSlot.MAINHAND))));
+    public static final Item KNIGHT_HELMET = armor("knight_helmet", ArmorItem.Type.HELMET);
+    public static final Item KNIGHT_CHESTPLATE = armor("knight_chestplate", ArmorItem.Type.CHESTPLATE);
+    public static final Item KNIGHT_LEGGINGS = armor("knight_leggings", ArmorItem.Type.LEGGINGS);
+    public static final Item KNIGHT_BOOTS = armor("knight_boots", ArmorItem.Type.BOOTS);
+    public static final Item CHEESE = food("cheese", 4, 0.5F);
+    public static final Item MEAT_PIE = food("meat_pie", 9, 0.8F);
+    public static final Item SMOKED_SAUSAGE = food("smoked_sausage", 6, 0.7F);
+
+    public static final EntityType<VerdenRaiderEntity> BANDIT = entity("bandit", EntityType.Builder
+            .<VerdenRaiderEntity>create(VerdenRaiderEntity::new, SpawnGroup.MONSTER).dimensions(0.6F, 1.95F));
+    public static final EntityType<VerdenArcherEntity> BANDIT_ARCHER = entity("bandit_archer", EntityType.Builder
+            .<VerdenArcherEntity>create(VerdenArcherEntity::new, SpawnGroup.MONSTER).dimensions(0.6F, 1.95F));
+    public static final EntityType<VerdenRaiderEntity> RENEGADE_KNIGHT = entity("renegade_knight", EntityType.Builder
+            .<VerdenRaiderEntity>create(VerdenRaiderEntity::new, SpawnGroup.MONSTER).dimensions(0.6F, 1.95F));
+    public static final EntityType<VerdenRaiderEntity> TROLL = entity("troll", EntityType.Builder
+            .<VerdenRaiderEntity>create(VerdenRaiderEntity::new, SpawnGroup.MONSTER).dimensions(1.1F, 3.1F));
+
+    private MedievalContent() { }
+
+    public static void register() {
+        attributes(BANDIT, 20.0, 0.30, 3.0, 0.0);
+        attributes(BANDIT_ARCHER, 18.0, 0.28, 2.0, 0.0);
+        attributes(RENEGADE_KNIGHT, 36.0, 0.25, 4.0, 0.3);
+        attributes(TROLL, 90.0, 0.23, 10.0, 0.8);
+        egg("bandit_spawn_egg", BANDIT, 0x5A4630, 0x8C2F2F);
+        egg("bandit_archer_spawn_egg", BANDIT_ARCHER, 0x3F5233, 0xC8A96A);
+        egg("renegade_knight_spawn_egg", RENEGADE_KNIGHT, 0x6E747A, 0x3A1F4D);
+        egg("troll_spawn_egg", TROLL, 0x5E7350, 0x2E3A28);
+        Registry.register(Registries.ITEM_GROUP, VerdenWorldMod.id("medieval"), FabricItemGroup.builder()
+                .displayName(Text.translatable("itemGroup.verden_world.medieval"))
+                .icon(() -> new ItemStack(LONGSWORD))
+                .entries((context, entries) -> ITEMS.forEach(entries::add))
+                .build());
+        MedievalEncounterService.register();
+    }
+
+    private static Item item(String path, Item item) {
+        ITEMS.add(item);
+        return Registry.register(Registries.ITEM, VerdenWorldMod.id(path), item);
+    }
+
+    private static Item armor(String path, ArmorItem.Type type) {
+        return item(path, new ArmorItem(KNIGHT_STEEL, type, new Item.Settings().maxDamage(type.getMaxDamage(20))));
+    }
+
+    private static Item food(String path, int nutrition, float saturation) {
+        return item(path, new Item(new Item.Settings().food(new FoodComponent.Builder()
+                .nutrition(nutrition).saturationModifier(saturation).build())));
+    }
+
+    private static <T extends net.minecraft.entity.Entity> EntityType<T> entity(String path, EntityType.Builder<T> builder) {
+        return Registry.register(Registries.ENTITY_TYPE, VerdenWorldMod.id(path),
+                builder.maxTrackingRange(48).build("verden_world:" + path));
+    }
+
+    private static void egg(String path, EntityType<? extends net.minecraft.entity.mob.MobEntity> type, int primary, int secondary) {
+        item(path, new SpawnEggItem(type, primary, secondary, new Item.Settings()));
+    }
+
+    private static void attributes(EntityType<? extends HostileEntity> type, double health, double speed,
+                                   double damage, double knockbackResistance) {
+        FabricDefaultAttributeRegistry.register(type, HostileEntity.createHostileAttributes()
+                .add(EntityAttributes.GENERIC_MAX_HEALTH, health)
+                .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, speed)
+                .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, damage)
+                .add(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, knockbackResistance)
+                .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 24.0));
+    }
+}

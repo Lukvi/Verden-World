@@ -172,6 +172,7 @@ public final class GeerdStructures {
         put(out,cx,base+1,cz-2,"minecraft:chest",minX,minZ,maxX,maxZ);
         put(out,cx,base+4,cz,"minecraft:lantern",minX,minZ,maxX,maxZ);
     
+        SettlementInteriorStructures.clearHomeInterior(t,cx,cz,w,d,5,minX,minZ,maxX,maxZ,out);
         SettlementInteriorStructures.furnishHome(t,cx,cz,w,d,v,minX,minZ,maxX,maxZ,out);
     }
 

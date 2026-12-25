@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "verden_world:venison",
+    "verden_world:cooked_venison",
+    "verden_world:boar_meat",
+    "verden_world:cooked_boar_meat"
+  ]
+}

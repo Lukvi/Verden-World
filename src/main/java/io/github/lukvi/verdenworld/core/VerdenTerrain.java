@@ -95,7 +95,34 @@ public final class VerdenTerrain {
             if (loc.flatRadius <= 0) continue;
             double px = ox + loc.x / bpp, py = oy + loc.z / bpp;
             double t = (sdf.bilinear(px, py) - 32768) / 512.0;
-            if (t < 1.0) continue;
+            // Montainezz ocupa uma encosta alta: seu marcador cartográfico pode
+            // cair sobre uma pequena faixa costeira. Nesse caso, procura-se o
+            // primeiro terreno seco próximo para obter a cota, sem deslocar a cidade.
+            if (t <= 0.0 && "cidade-montanha".equals(loc.kind)) {
+                double bestDistance = Double.POSITIVE_INFINITY, bestX = px, bestY = py;
+                for (int radius = 4; radius <= 96; radius += 4) {
+                    for (int dx = -radius; dx <= radius; dx += 4)
+                        for (int dz = -radius; dz <= radius; dz += 4) {
+                            double distance = dx * dx + dz * dz;
+                            if (distance >= bestDistance) continue;
+                            double candidateX = px + dx, candidateY = py + dz;
+                            double land = (sdf.bilinear(candidateX, candidateY) - 32768) / 512.0;
+                            if (land > 0.05) {
+                                bestDistance = distance;
+                                bestX = candidateX;
+                                bestY = candidateY;
+                            }
+                        }
+                    if (bestDistance < Double.POSITIVE_INFINITY) break;
+                }
+                if (bestDistance < Double.POSITIVE_INFINITY) {
+                    px = bestX;
+                    py = bestY;
+                    t = (sdf.bilinear(px, py) - 32768) / 512.0;
+                }
+            }
+            double minimumLand = "cidade-montanha".equals(loc.kind) ? 0.0 : 1.0;
+            if (t < minimumLand) continue;
             loc.targetY = (int) Math.max(66, Math.round(baseHeight(px, py)));
         }
     }
@@ -286,6 +313,26 @@ public final class VerdenTerrain {
         }
         if (wet && !c.river) { c.topBlock = "minecraft:sand"; c.fillerBlock = "minecraft:sand"; c.fillerDepth = 3; }
         if (c.flat > 0.6 && (cls == DESERT)) { /* cidades do deserto mantêm areia compactada: sem mudança no v0.1 */ }
+        softenMontainezzSnow(c, x, z);
+    }
+
+    /**
+     * O clima de Montainezz continua frio, mas o núcleo urbano não deve virar
+     * uma massa branca uniforme. Ruas, pátios e áreas pisadas expõem pedra,
+     * cascalho e terra compactada entre manchas de neve.
+     */
+    private void softenMontainezzSnow(Column c, int pixelX, int pixelZ) {
+        Location montainezz = byId.get("montainezz");
+        if (montainezz == null || !"minecraft:snow_block".equals(c.topBlock)) return;
+        int worldX = (int) Math.round((pixelX - ox) * bpp);
+        int worldZ = (int) Math.round((pixelZ - oy) * bpp);
+        if (Math.hypot(worldX - montainezz.x, worldZ - montainezz.z) > 260) return;
+        int surfacePatch = hash(worldX, 0, worldZ) % 100;
+        if (surfacePatch < 28) return; // neve preservada em manchas contínuas
+        c.topBlock = surfacePatch < 56 ? "minecraft:stone"
+                : surfacePatch < 80 ? "minecraft:gravel" : "minecraft:coarse_dirt";
+        c.fillerBlock = "minecraft:stone";
+        c.fillerDepth = 2;
     }
 
     /** Bloco (id) em (x,y,z) dado a coluna amostrada. "minecraft:air" acima da superfície/água. */

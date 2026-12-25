@@ -95,6 +95,7 @@ public final class OkseStructures {
         for (int dx = -2; dx <= 2; dx++) put(out, cx + dx, base + 1, z1 + 2, "minecraft:oak_slab", minX, minZ, maxX, maxZ);
         put(out, cx + w / 2 + 1, base + 1, cz, "minecraft:barrel", minX, minZ, maxX, maxZ);
     
+        SettlementInteriorStructures.clearHomeInterior(t,cx,cz,w,d,5,minX,minZ,maxX,maxZ,out);
         SettlementInteriorStructures.furnishHome(t,cx,cz,w,d,h,minX,minZ,maxX,maxZ,out);
     }
 

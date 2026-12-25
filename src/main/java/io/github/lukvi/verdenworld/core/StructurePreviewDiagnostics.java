@@ -64,9 +64,10 @@ public final class StructurePreviewDiagnostics {
         for (Preview preview : previews) {
             Location location = terrain.byId.get(preview.id);
             if (location == null) continue;
-            Map<Long, Cell> cells = capture(terrain, location, preview);
+            Capture capture = capture(terrain, location, preview);
             Path image = output.resolve("cidade-" + preview.id + ".png");
-            Stats stats = writePreview(terrain, image, preview, location, cells);
+            Stats stats = writePreview(terrain, image, preview, location,
+                    capture.cells, capture.roadBuildingOverlaps);
             index.append("## ").append(preview.name).append("\n\n")
                     .append("- Células ocupadas: ").append(stats.occupied).append(".\n")
                     .append("- Construções/elementos: ").append(stats.buildings).append(" células.\n")
@@ -74,6 +75,7 @@ public final class StructurePreviewDiagnostics {
                     .append("- Áreas verdes/mobiliário de parque: ").append(stats.parks).append(" células.\n")
                     .append("- Segmentos de vias comuns desconectados: ").append(stats.roadComponents).append(".\n")
                     .append("- Núcleos de construção separados: ").append(stats.buildingComponents).append(".\n")
+                    .append("- Possíveis sobreposições entre piso de edifício e via: ").append(stats.roadBuildingOverlaps).append(".\n")
                     .append("- Relação vias/construções: ").append(String.format(Locale.ROOT, "%.2f", stats.roadBuildingRatio)).append(":1.\n")
                     .append("- Área construída da planta: ").append(String.format(Locale.ROOT, "%.1f%%", stats.buildingCoverage * 100)).append(".\n")
                     .append("- Ocupação por quadrante: ").append(stats.quadrants).append(".\n")
@@ -85,13 +87,39 @@ public final class StructurePreviewDiagnostics {
         Files.writeString(output.resolve("plantas-cidades.md"), index, StandardCharsets.UTF_8);
     }
 
-    private static Map<Long, Cell> capture(VerdenTerrain terrain, Location location, Preview preview) {
+    private record Capture(Map<Long, Cell> cells, int roadBuildingOverlaps) { }
+    private record Stats(int occupied, int buildings, int roads, int parks, int roadComponents,
+                         int buildingComponents, double roadBuildingRatio, double buildingCoverage,
+                         String quadrants, int roadBuildingOverlaps) { }
+
+    private static final class Footprint {
+        int minY = Integer.MAX_VALUE;
+        int maxY = Integer.MIN_VALUE;
+        void include(int y) { minY = Math.min(minY, y); maxY = Math.max(maxY, y); }
+    }
+
+    private static Capture capture(VerdenTerrain terrain, Location location, Preview preview) {
         int minX = location.x - preview.radiusX, maxX = location.x + preview.radiusX;
         int minZ = location.z - preview.radiusZ, maxZ = location.z + preview.radiusZ;
         Map<Long, Cell> cells = new HashMap<>(32_768);
-        Trees.Sink structureSink = sink(cells, 3);
+        Map<Long, Footprint> buildingFootprints = new HashMap<>(16_384);
+        Map<Long, Cell> roadCells = new HashMap<>(16_384);
+        Trees.Sink structureBase = sink(cells, 3);
+        Trees.Sink structureSink = (x, y, z, block) -> {
+            structureBase.set(x, y, z, block);
+            if (!"minecraft:air".equals(block))
+                buildingFootprints.computeIfAbsent(key(x, z), ignored -> new Footprint()).include(y);
+        };
         Trees.Sink decorationSink = sink(cells, 1);
-        Trees.Sink roadSink = sink(cells, 2);
+        Trees.Sink roadBase = sink(cells, 2);
+        Trees.Sink roadSink = (x, y, z, block) -> {
+            roadBase.set(x, y, z, block);
+            if (!"minecraft:air".equals(block)) {
+                long key = key(x, z);
+                Cell old = roadCells.get(key);
+                if (old == null || y > old.y) roadCells.put(key, new Cell(y, block, 2));
+            }
+        };
         switch (preview.id) {
             case "flerin" -> FlerinStructures.render(terrain, minX, minZ, maxX, maxZ, structureSink);
             case "veroogh" -> VerooghStructures.render(terrain, minX, minZ, maxX, maxZ, structureSink);
@@ -113,7 +141,13 @@ public final class StructurePreviewDiagnostics {
         io.github.lukvi.verdenworld.core.SettlementPocketParks.render(terrain, minX, minZ, maxX, maxZ, decorationSink);
         SettlementRoadStructures.render(terrain, minX, minZ, maxX, maxZ, roadSink);
         RegionalRoadStructures.render(terrain, minX, minZ, maxX, maxZ, roadSink);
-        return cells;
+        int overlaps = 0;
+        for (Map.Entry<Long, Cell> road : roadCells.entrySet()) {
+            Footprint footprint = buildingFootprints.get(road.getKey());
+            if (footprint != null && road.getValue().y >= footprint.minY - 1
+                    && road.getValue().y <= footprint.minY + 1) overlaps++;
+        }
+        return new Capture(cells, overlaps);
     }
 
     private static Trees.Sink sink(Map<Long, Cell> cells, int category) {
@@ -125,9 +159,8 @@ public final class StructurePreviewDiagnostics {
         };
     }
 
-    private record Stats(int occupied, int buildings, int roads, int parks, int roadComponents, int buildingComponents, double roadBuildingRatio, double buildingCoverage, String quadrants) { }
-
-    private static Stats writePreview(VerdenTerrain terrain, Path file, Preview preview, Location location, Map<Long, Cell> cells) throws Exception {
+    private static Stats writePreview(VerdenTerrain terrain, Path file, Preview preview, Location location,
+                                      Map<Long, Cell> cells, int roadBuildingOverlaps) throws Exception {
         final int scale = 2, upscale = 2;
         int width = preview.radiusX * 2 / scale + 1, height = preview.radiusZ * 2 / scale + 1;
         BufferedImage image = new BufferedImage(width * upscale, height * upscale, BufferedImage.TYPE_INT_RGB);
@@ -173,7 +206,8 @@ public final class StructurePreviewDiagnostics {
         double ratio = roads / (double) Math.max(1, buildings);
         double coverage = buildings / (double) (width * height);
         return new Stats(cells.size(), buildings, roads, parks, components, buildingComponents, ratio, coverage,
-                quadrants[0] + "/" + quadrants[1] + "/" + quadrants[2] + "/" + quadrants[3]);
+                quadrants[0] + "/" + quadrants[1] + "/" + quadrants[2] + "/" + quadrants[3],
+                roadBuildingOverlaps);
     }
 
     private static int rgb(String hex) { return Integer.parseInt(hex.substring(1), 16); }
@@ -183,6 +217,7 @@ public final class StructurePreviewDiagnostics {
         if (stats.roadBuildingRatio > 3.0) result.add("vias dominam a área construída");
         if (stats.buildingCoverage < 0.015) result.add("ocupação construída muito esparsa");
         if (stats.roadComponents > 8) result.add("malha comum fragmentada");
+        if (stats.roadBuildingOverlaps > 0) result.add("possíveis conflitos entre vias e pisos de edifícios exigem revisão visual");
         if (result.isEmpty()) result.add("nenhum alerta estrutural heurístico");
         return result;
     }

@@ -9,6 +9,30 @@ public final class RoadNetworkChecks {
     private RoadNetworkChecks() { }
 
     public static void main(String[] args) throws Exception {
+        VerdenTerrain terrainForStats = VerdenTerrain.loadFromDir(Path.of("src/main/resources/verden_world/maps"));
+        RoadNetworkStructures.RouteStats routeStats = RoadNetworkStructures.routeStats(terrainForStats);
+        if (routeStats.defined() != 15 || routeStats.sampledPoints() <= 0 || routeStats.maxWaterRun() < 0
+                || routeStats.waterSamples() > routeStats.sampledPoints() || routeStats.crossingRiver() > routeStats.defined()
+                || routeStats.routes().size() != routeStats.defined()
+                || routeStats.routes().stream().mapToLong(RoadNetworkStructures.RouteWaterStats::sampledPoints).sum() != routeStats.sampledPoints()
+                || routeStats.routes().stream().mapToLong(RoadNetworkStructures.RouteWaterStats::waterSamples).sum() != routeStats.waterSamples()
+                || routeStats.routes().stream().anyMatch(r -> r.meanAbsoluteGrade() < 0.0
+                    || r.maxAbsoluteGrade() < r.meanAbsoluteGrade() || r.steepSamples() < 0
+                    || r.steepSamples() > r.sampledPoints()))
+            throw new AssertionError("As métricas de travessia precisam ser completas e coerentes.");
+
+        RoadConnectivityStructures.Stats connectivity = RoadConnectivityStructures.inspect(terrainForStats);
+        if (connectivity.settlements() < 10 || connectivity.primaryLinks() + connectivity.missingEndpoints() != 15
+                || connectivity.components() < 1 || connectivity.components() > connectivity.settlements()
+                || connectivity.isolated() > connectivity.settlements()
+                || connectivity.deadEnds() > connectivity.settlements()
+                || connectivity.accessByLocation().size() != connectivity.settlements()
+                || connectivity.accessByLocation().stream().anyMatch(a -> a.degree() < 0)
+                || connectivity.componentMembers().stream().mapToInt(java.util.List::size).sum() != connectivity.settlements())
+            throw new AssertionError("o diagnóstico topológico precisa contabilizar todas as localidades e componentes.");
+        if (connectivity.regionalLinks() != RegionalRoadStructures.connectionCount(terrainForStats))
+            throw new AssertionError("o diagnóstico deve refletir apenas as ligações regionais efetivamente aceitas.");
+
         if (RoadNetworkStructures.routeCount() != 15)
             throw new AssertionError("A rede principal/regional deve manter as 15 ligações cartografadas.");
         if (!RoadNetworkStructures.isCuratedConnection("flerin", "intersecao_rios")

@@ -49,7 +49,7 @@ public final class TerrainDiagnostics {
                 double distance = Math.hypot(location.x - candidate.x, location.z - candidate.z);
                 if (distance < nearestDistance) { nearestDistance = distance; nearest = candidate; }
             }
-            int radius = location.isCapital() ? 250 : "cidade-montanha".equals(location.kind) ? 190 : 112;
+            int radius = location.isCapital() ? 250 : "cidade-montanha".equals(location.kind) ? 90 : 112; // núcleo da cidade, não a encosta regional
             int minY = Integer.MAX_VALUE, maxY = Integer.MIN_VALUE, dry = 0, samples = 0, plateau = 0;
             double slopeSum = 0, maxSlope = 0;
             for (int gx = -2; gx <= 2; gx++) for (int gz = -2; gz <= 2; gz++) {
@@ -85,7 +85,56 @@ public final class TerrainDiagnostics {
         out.append("> Análise dos dados do gerador de terreno e das coordenadas do atlas. Não mede fachadas, interiores, estética 3D nem colisões de construções.\n\n");
         out.append("- Escala: ").append(String.format(Locale.ROOT, "%.0f", terrain.bpp)).append(" blocos por pixel.\n");
         out.append("- Assentamentos avaliados: ").append(findings.size()).append(".\n");
-        out.append("- Ligações regionais previstas: ").append(io.github.lukvi.verdenworld.world.RegionalRoadStructures.connectionCount(terrain)).append(".\n\n");
+        int primaryRoutes = io.github.lukvi.verdenworld.world.RoadNetworkStructures.routeCount();
+        int regionalLinks = io.github.lukvi.verdenworld.world.RegionalRoadStructures.connectionCount(terrain);
+        io.github.lukvi.verdenworld.world.RoadNetworkStructures.RouteStats primaryStats =
+                io.github.lukvi.verdenworld.world.RoadNetworkStructures.routeStats(terrain);
+        io.github.lukvi.verdenworld.world.RoadConnectivityStructures.Stats connectivity =
+                io.github.lukvi.verdenworld.world.RoadConnectivityStructures.inspect(terrain);
+        out.append("- Localidades na análise topológica: ").append(connectivity.settlements()).append(".\n");
+        out.append("- Ligações principais com endpoints válidos: ").append(connectivity.primaryLinks()).append(".\n");
+        out.append("- Ligações regionais terrestres aceitas: ").append(connectivity.regionalLinks()).append(".\n");
+        out.append("- Endpoints ausentes nas ligações principais: ").append(connectivity.missingEndpoints()).append(".\n");
+        out.append("- Componentes conectados no grafo planeado: ").append(connectivity.components()).append(".\n");
+        out.append("- Localidades isoladas no grafo planeado: ").append(connectivity.isolated()).append(".\n");
+        out.append("- Localidades com apenas uma ligação (pontas da rede): ").append(connectivity.deadEnds()).append(".\n");
+        out.append("\n## Acessibilidade por localidade\n\n");
+        out.append("| Localidade | Ligações no grafo |\n|---|---:|\n");
+        for (var access : connectivity.accessByLocation()) {
+            out.append("| ").append(access.locationId()).append(" | ").append(access.degree()).append(" |\n");
+        }
+        out.append("\n## Componentes da rede planeada\n\n");
+        for (var component : connectivity.componentMembers()) {
+            out.append("- ").append(component.size()).append(" localidades: ")
+                    .append(String.join(", ", component)).append(".\n");
+        }
+        if (!connectivity.isolatedIds().isEmpty())
+            out.append("\nIsoladas: ").append(String.join(", ", connectivity.isolatedIds())).append(".\n");
+        out.append("> Esta seção mede conectividade topológica entre localidades. Não comprova que cada rota principal seja transitável no terreno nem que a estrada tenha sido gerada no cliente.\n\n");
+        out.append("- Rotas principais definidas: ").append(primaryRoutes).append(".\n");
+        out.append("- Ligações regionais adicionais previstas: ").append(regionalLinks).append(".\n");
+        out.append("- Total de traçados planejados: ").append(primaryRoutes + regionalLinks).append(".\n");
+        out.append("- Rotas principais com endpoints ausentes: ").append(primaryStats.missingEndpoints()).append(".\n");
+        out.append("- Rotas principais que cruzam mar: ").append(primaryStats.crossingSea()).append(".\n");
+        out.append("- Rotas principais que cruzam lagos: ").append(primaryStats.crossingLake()).append(".\n");
+        out.append("- Rotas principais que cruzam rios: ").append(primaryStats.crossingRiver()).append(".\n");
+        out.append("- Amostras avaliadas nos traçados principais: ").append(primaryStats.sampledPoints()).append(".\n");
+        out.append("- Amostras sobre água nos traçados principais: ").append(primaryStats.waterSamples()).append(".\n");
+        out.append("- Maior sequência contínua de amostras aquáticas: ").append(primaryStats.maxWaterRun()).append(".\n");
+        out.append("\n## Travessias por rota principal\n\n");
+        out.append("| Rota | Mar | Lago | Rio | Amostras aquáticas | Maior sequência aquática | Inclinação média | Pico local | Trechos íngremes |\n");
+        out.append("|---|---:|---:|---:|---:|---:|---:|---:|---:|\n");
+        for (var route : primaryStats.routes()) {
+            out.append("| ").append(route.name()).append(" | ").append(route.sea() ? "sim" : "não")
+                    .append(" | ").append(route.lake() ? "sim" : "não")
+                    .append(" | ").append(route.river() ? "sim" : "não")
+                    .append(" | ").append(route.waterSamples())
+                    .append(" | ").append(route.maxWaterRun())
+                    .append(" | ").append(String.format(Locale.ROOT, "%.3f", route.meanAbsoluteGrade()))
+                    .append(" | ").append(String.format(Locale.ROOT, "%.2f", route.maxAbsoluteGrade()))
+                    .append(" | ").append(route.steepSamples()).append(" |\n");
+        }
+        out.append("> Contagem de projeto, não garantia de continuidade navegável: rotas principais dependem de endpoints válidos e ligações regionais são filtradas por terra firme.\n\n");
         out.append("## Pontos que merecem revisão\n\n");
         boolean any = false;
         for (Finding f : findings) if (!f.issues.isEmpty()) {

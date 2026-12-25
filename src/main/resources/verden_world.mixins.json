@@ -4,7 +4,8 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "ItemCraftedMixin",
-    "FishingBobberMixin"
+    "FishingBobberMixin",
+    "StructureStartMixin"
   ],
   "injectors": {
     "defaultRequire": 1
