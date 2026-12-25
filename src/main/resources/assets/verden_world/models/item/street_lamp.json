@@ -1,3 +1,22 @@
 {
-  "parent": "verden_world:block/street_lamp"
+  "parent": "verden_world:block/street_lamp",
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1.25,
+        1.25,
+        1.25
+      ]
+    }
+  }
 }
