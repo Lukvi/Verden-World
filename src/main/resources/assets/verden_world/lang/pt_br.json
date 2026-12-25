@@ -169,5 +169,6 @@
   "message.verden_world.ability.block_broken": "O impacto quebrou %s.",
   "message.verden_world.ability.innate": "Essa habilidade é inata da sua classe e não pode ser comprada no grimório.",
   "message.verden_world.ability.not_owned": "Você não possui essa habilidade ou não corresponde ao caminho exigido.",
-  "message.verden_world.ability.daily_limit": "Você já usou esta habilidade o máximo de %s vez(es) hoje."
+  "message.verden_world.ability.daily_limit": "Você já usou esta habilidade o máximo de %s vez(es) hoje.",
+  "item.verden_world.triquetra": "Amuleto da Triquetra"
 }
