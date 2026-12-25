@@ -144,4 +144,55 @@ final class FaunaGeometry {
                 ModelTransform.pivot(3.2F, 19.0F, 5.0F));
         return TexturedModelData.of(data, 128, 64);
     }
+
+    public static TexturedModelData wolfData() {
+        ModelData data = new ModelData();
+        ModelPartData root = data.getRoot();
+        ModelPartData p_body = root.addChild("body", ModelPartBuilder.create().uv(0, 0)
+                .cuboid(-4.0F, -4.0F, -3.0F, 8.0F, 8.0F, 11.0F),
+                ModelTransform.pivot(0.0F, 12.0F, 0.0F));
+        p_body.addChild("chest", ModelPartBuilder.create().uv(38, 0)
+                .cuboid(-5.0F, -5.0F, -8.0F, 10.0F, 10.0F, 7.0F),
+                ModelTransform.pivot(0.0F, 0.0F, 0.0F));
+        p_body.addChild("mane", ModelPartBuilder.create().uv(72, 0)
+                .cuboid(-1.0F, -7.0F, -8.0F, 2.0F, 3.0F, 13.0F),
+                ModelTransform.pivot(0.0F, 0.0F, 0.0F));
+        p_body.addChild("tail", ModelPartBuilder.create().uv(24, 19)
+                .cuboid(-1.5F, -1.5F, 0.0F, 3.0F, 3.0F, 10.0F),
+                ModelTransform.of(0.0F, -2.0F, 8.0F, -0.5F, 0.0F, 0.0F));
+        ModelPartData p_head = root.addChild("head", ModelPartBuilder.create().uv(50, 19)
+                .cuboid(-3.5F, -4.0F, -5.0F, 7.0F, 7.0F, 6.0F),
+                ModelTransform.pivot(0.0F, 10.0F, -8.0F));
+        p_head.addChild("muzzle", ModelPartBuilder.create().uv(76, 19)
+                .cuboid(-2.0F, -0.5F, -9.0F, 4.0F, 3.0F, 4.5F),
+                ModelTransform.pivot(0.0F, 0.0F, 0.0F));
+        p_head.addChild("jaw", ModelPartBuilder.create().uv(94, 19)
+                .cuboid(-1.6F, 2.6F, -8.0F, 3.2F, 1.2F, 4.0F),
+                ModelTransform.pivot(0.0F, 0.0F, 0.0F));
+        p_head.addChild("fang_r", ModelPartBuilder.create().uv(0, 35)
+                .cuboid(-1.7F, 2.0F, -8.8F, 0.7F, 1.8F, 0.7F),
+                ModelTransform.pivot(0.0F, 0.0F, 0.0F));
+        p_head.addChild("fang_l", ModelPartBuilder.create().uv(4, 35)
+                .cuboid(1.0F, 2.0F, -8.8F, 0.7F, 1.8F, 0.7F),
+                ModelTransform.pivot(0.0F, 0.0F, 0.0F));
+        p_head.addChild("ear_r", ModelPartBuilder.create().uv(110, 19)
+                .cuboid(-1.0F, -3.0F, -0.5F, 2.4F, 3.4F, 1.0F),
+                ModelTransform.of(-2.4F, -3.6F, -1.0F, 0.0F, 0.0F, -0.2F));
+        p_head.addChild("ear_l", ModelPartBuilder.create().uv(118, 19)
+                .cuboid(-1.4F, -3.0F, -0.5F, 2.4F, 3.4F, 1.0F),
+                ModelTransform.of(2.4F, -3.6F, -1.0F, 0.0F, 0.0F, 0.2F));
+        root.addChild("right_front_leg", ModelPartBuilder.create().uv(102, 0)
+                .cuboid(-1.5F, -1.0F, -1.5F, 3.0F, 13.0F, 3.0F),
+                ModelTransform.pivot(-3.6F, 12.0F, -6.0F));
+        root.addChild("left_front_leg", ModelPartBuilder.create().uv(114, 0)
+                .cuboid(-1.5F, -1.0F, -1.5F, 3.0F, 13.0F, 3.0F),
+                ModelTransform.pivot(3.6F, 12.0F, -6.0F));
+        root.addChild("right_hind_leg", ModelPartBuilder.create().uv(0, 19)
+                .cuboid(-1.5F, -1.0F, -1.5F, 3.0F, 13.0F, 3.0F),
+                ModelTransform.pivot(-2.8F, 12.0F, 6.0F));
+        root.addChild("left_hind_leg", ModelPartBuilder.create().uv(12, 19)
+                .cuboid(-1.5F, -1.0F, -1.5F, 3.0F, 13.0F, 3.0F),
+                ModelTransform.pivot(2.8F, 12.0F, 6.0F));
+        return TexturedModelData.of(data, 128, 64);
+    }
 }

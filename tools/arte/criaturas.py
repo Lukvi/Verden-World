@@ -222,6 +222,84 @@ def troll():
         Part('left_leg', (-3, 0, -3), (6, 12, 6), ('skin', mul(hide, .92)), pivot=(4, 12, 0), paint=nails),
     ]
 
+def bandit_chief():
+    red, leather, fur, iron, gold = (128, 34, 34), (84, 54, 34), (112, 92, 70), (116, 120, 130), (204, 162, 72)
+    skin = (176, 128, 96)
+    face_ = face_paint(skin, (110, 70, 40), hair=(46, 28, 18), brow=(30, 20, 12), beard=(46, 28, 18),
+                       extra=lambda x, y, c: (150, 80, 70) if x in (4, 5) and 5 <= y <= 11 and x - 4 == (y // 4) % 2 else None)
+    def head_paint(face, x, y, W, H, c):
+        if face == 'front': return face_(face, x, y, W, H, c)
+        if face == 'top' or y < H * .6: return (46, 28, 18)
+    parts = humanoid(skin, ('leather', leather), ('leather', mul(leather, .9)), ('cloth', (54, 46, 44)), (58, 40, 28), head_paint)
+    parts += [
+        Part('mantle', (-6.5, -2, -3.5), (13, 4, 7), ('fur', fur), 'body'),
+        Part('beard', (-3, -1.8, -4.8), (6, 4.2, 1.4), ('hair', (46, 28, 18)), 'head'),
+        Part('band', (-4.4, -7.2, -4.4), (8.8, 1.8, 8.8), ('cloth', red), 'head'),
+        Part('chest_plate', (-3.5, 1, -2.7), (7, 7, 0.8), ('metal', iron), 'body', paint=band(gold, 0.0, 0.18)),
+        Part('belt', (-4.4, 9, -2.9), (8.8, 2, 5.8), ('leather', (50, 30, 20)), 'body', paint=belt((50, 30, 20), gold, 0)),
+        Part('pauldron_r', (-4, -3.2, -3), (6, 3.6, 6), ('metal', iron), 'right_arm', paint=band(gold, 0.7, 1.0)),
+        Part('spike_r', (-2.2, -5.6, -0.7), (1.4, 2.6, 1.4), ('metal', (190, 196, 206)), 'right_arm'),
+        Part('bracer_l', (-1.4, 4, -2.4), (4.8, 4, 4.8), ('metal', mul(iron, .85)), 'left_arm'),
+        Part('cape', (-5, 0, 0), (10, 15, 0.6), ('cloth', mul(red, .75)), 'body', pivot=(0, 0.3, 3.2), rot=(0.16, 0, 0),
+             paint=lambda face, x, y, W, H, c: (0, 0, 0, 0) if y > H - 6 and (x // 2 + y) % 4 == 0 else None),
+    ]
+    return parts
+
+def golem():
+    """Mesmos nomes de peças do troll, para usar a mesma animação."""
+    stone, dark, moss, glow = (126, 124, 116), (84, 82, 78), (78, 108, 54), (255, 176, 60)
+    def rock(face, x, y, W, H, c):
+        if (x * 3 + y * 7) % 41 == 0 or (x * 11 + y * 5) % 67 == 0: return mul(c, .62)
+        if face == 'top' or (y < 4 and (x * 5 + y) % 3 == 0): return mix(c, moss, .8)
+    def core(face, x, y, W, H, c):
+        if face == 'front' and abs(x - (W - 1) / 2) + abs(y - (H - 1) / 2) < 4.5:
+            return mix(glow, (255, 240, 180), .5) if abs(x - (W - 1) / 2) < 2 else glow
+        return rock(face, x, y, W, H, c)
+    def eyes(face, x, y, W, H, c):
+        if face == 'front' and y in (5, 6) and (2 <= x <= 4 or W - 5 <= x <= W - 3): return glow
+        return rock(face, x, y, W, H, c)
+    r = lambda color: ('stone', color)
+    return [
+        Part('body', (-8, -14, -5), (16, 13, 10), r(stone), pivot=(0, 9, 0), rot=(0.12, 0, 0), paint=core),
+        Part('crag_r', (-9, -17, -2), (6, 5, 7), r(mul(stone, .9)), 'body', paint=rock),
+        Part('crag_l', (3, -16, -1), (5, 4, 6), r(mul(stone, 1.05)), 'body', paint=rock),
+        Part('waist', (-4.5, -2, -3.5), (9, 6, 7), r(dark), pivot=(0, 9, 0)),
+        Part('head', (-4, -6, -5), (8, 7, 7), r(mul(stone, 1.08)), pivot=(0, -4, -4), paint=eyes),
+        Part('brow', (-4.5, -5.6, -6), (9, 2, 2), r(dark), 'head'),
+        Part('right_arm', (-6, -3, -3), (6, 9, 6), r(stone), pivot=(-9, -1, 0), paint=rock),
+        Part('right_fore', (-7.5, 6, -4), (8, 12, 8), r(mul(stone, .94)), 'right_arm', paint=rock),
+        Part('left_arm', (0, -3, -3), (6, 9, 6), r(stone), pivot=(9, -1, 0), paint=rock),
+        Part('left_fore', (-0.5, 6, -4), (8, 12, 8), r(mul(stone, .94)), 'left_arm', paint=rock),
+        Part('right_leg', (-3.5, 0, -3.5), (7, 12, 7), r(mul(stone, .86)), pivot=(-4.5, 12, 0), paint=rock),
+        Part('left_leg', (-3.5, 0, -3.5), (7, 12, 7), r(mul(stone, .86)), pivot=(4.5, 12, 0), paint=rock),
+    ]
+
+def dire_wolf():
+    coat, dark, pale, fang = (70, 72, 82), (38, 40, 48), (170, 170, 174), (238, 234, 220)
+    def head(face, x, y, W, H, c):
+        if face == 'front' and y in (4, 5) and x in (2, 3, W - 4, W - 3): return (224, 60, 40) if y == 4 else (120, 20, 20)
+    def muzzle(face, x, y, W, H, c):
+        if face == 'front' and y < 3: return (22, 18, 20)
+        if y > H * .6: return mix(c, pale, .6)
+    def paw(face, x, y, W, H, c):
+        if face == 'front' and y >= H - 2 and x % 3 == 0: return fang
+    parts = [
+        Part('body', (-4, -4, -3), (8, 8, 11), ('fur', coat), pivot=(0, 12, 0)),
+        Part('chest', (-5, -5, -8), (10, 10, 7), ('fur', mul(coat, 1.08)), 'body'),
+        Part('mane', (-1, -7, -8), (2, 3, 13), ('hair', dark), 'body'),
+        Part('tail', (-1.5, -1.5, 0), (3, 3, 10), ('fur', dark), 'body', pivot=(0, -2, 8), rot=(-0.5, 0, 0)),
+        Part('head', (-3.5, -4, -5), (7, 7, 6), ('fur', coat), pivot=(0, 10, -8), paint=head),
+        Part('muzzle', (-2, -0.5, -9), (4, 3, 4.5), ('fur', mul(coat, 1.1)), 'head', paint=muzzle),
+        Part('jaw', (-1.6, 2.6, -8), (3.2, 1.2, 4), ('fur', dark), 'head'),
+        Part('fang_r', (-1.7, 2, -8.8), (0.7, 1.8, 0.7), ('bone', fang), 'head'),
+        Part('fang_l', (1, 2, -8.8), (0.7, 1.8, 0.7), ('bone', fang), 'head'),
+        Part('ear_r', (-1, -3, -0.5), (2.4, 3.4, 1), ('fur', dark), 'head', pivot=(-2.4, -3.6, -1), rot=(0, 0, -0.2)),
+        Part('ear_l', (-1.4, -3, -0.5), (2.4, 3.4, 1), ('fur', dark), 'head', pivot=(2.4, -3.6, -1), rot=(0, 0, 0.2)),
+    ]
+    for name, x, z in (('right_front_leg', -3.6, -6), ('left_front_leg', 3.6, -6), ('right_hind_leg', -2.8, 6), ('left_hind_leg', 2.8, 6)):
+        parts.append(Part(name, (-1.5, -1, -1.5), (3, 13, 3), ('fur', mul(coat, .88)), pivot=(x, 12, z), paint=paw))
+    return parts
+
 # ---------------------------------------------------------------- moradores
 def resident_parts():
     """Geometria única dos moradores. As UVs originais são mantidas; o resto vai para a metade de baixo."""
@@ -470,24 +548,25 @@ def extras_for_java(extras):
 def main(only_preview=False):
     os.makedirs(PREVIEW, exist_ok=True)
     shots, java = {}, {}
-    for name, build in (('bandit', bandit), ('bandit_archer', bandit_archer), ('renegade_knight', renegade_knight), ('troll', troll)):
+    for name, build in (('bandit', bandit), ('bandit_archer', bandit_archer), ('renegade_knight', renegade_knight), ('troll', troll),
+                        ('bandit_chief', bandit_chief), ('stone_golem', golem)):
         parts = build(); pack(parts, 128, 128)
         img = emit(name, parts, f'{TEX}/v2/{name}.png', 128, 128)
         shots[name] = draw(quads_of(parts, img))
-        hat = '' if name == 'troll' else '        root.addChild("hat", ModelPartBuilder.create(), ModelTransform.pivot(0.0F, 0.0F, 0.0F));\n'
-        java[name] = java_method({'bandit': 'bandit', 'bandit_archer': 'archer', 'renegade_knight': 'knight', 'troll': 'troll'}[name], parts, 128, 128, hat)
+        hat = '' if name in ('troll', 'stone_golem') else '        root.addChild("hat", ModelPartBuilder.create(), ModelTransform.pivot(0.0F, 0.0F, 0.0F));\n'
+        java[name] = java_method({'bandit': 'bandit', 'bandit_archer': 'archer', 'renegade_knight': 'knight', 'troll': 'troll', 'bandit_chief': 'chief', 'stone_golem': 'golem'}[name], parts, 128, 128, hat)
     write_java('MedievalModels', ''.join(java.values()))
     for name, L in LOOKS.items():
         parts = dress(name, L)
         img = emit(name, parts, f'{TEX}/v2/resident_{name}.png', 128, 128)
         shots['morador_' + name] = draw(quads_of(parts, img, hidden=hidden_for(L)))
     resident_java()
-    for name, build in (('deer', deer), ('boar', boar)):
+    for name, build in (('deer', deer), ('boar', boar), ('wolf', dire_wolf)):
         parts = build(); pack(parts, 128, 64)
-        img = emit(name, parts, f'{TEX}/fauna/{name}.png', 128, 64)
+        img = emit(name, parts, f'{TEX}/v2/dire_wolf.png' if name == 'wolf' else f'{TEX}/fauna/{name}.png', 128, 64)
         shots[name] = draw(quads_of(parts, img, yaw=1.05, pitch=0.3), size=(440, 380))
         java[name] = java_method(name + 'Data', parts, 128, 64)
-    fauna_java(java['deer'] + '\n' + java['boar'])
+    fauna_java(java['deer'] + '\n' + java['boar'] + '\n' + java['wolf'])
     parts = lycanthrope()
     img = paint_texture('lycanthrope', parts, 128, 128).resize((128, 128), Image.NEAREST)  # o projeto fixa 128x128
     img.save(f'{TEX}/lycanthrope.png')

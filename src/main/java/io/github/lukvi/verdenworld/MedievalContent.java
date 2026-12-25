@@ -56,6 +56,8 @@ public final class MedievalContent {
                                     VerdenWorldMod.id("halberd_reach"), 1.0,
                                     net.minecraft.entity.attribute.EntityAttributeModifier.Operation.ADD_VALUE),
                             net.minecraft.component.type.AttributeModifierSlot.MAINHAND))));
+    public static final Item THROWING_KNIFE = item("throwing_knife",
+            new io.github.lukvi.verdenworld.item.ThrowingKnifeItem(new Item.Settings().maxCount(16)));
     public static final Item KNIGHT_HELMET = armor("knight_helmet", ArmorItem.Type.HELMET);
     public static final Item KNIGHT_CHESTPLATE = armor("knight_chestplate", ArmorItem.Type.CHESTPLATE);
     public static final Item KNIGHT_LEGGINGS = armor("knight_leggings", ArmorItem.Type.LEGGINGS);
@@ -76,13 +78,32 @@ public final class MedievalContent {
     public static final EntityType<VerdenRaiderEntity> TROLL = entity("troll", EntityType.Builder
             .<VerdenRaiderEntity>create(VerdenRaiderEntity::new, SpawnGroup.MONSTER).dimensions(1.1F, 3.1F));
 
+    public static final EntityType<VerdenRaiderEntity> BANDIT_CHIEF = entity("bandit_chief", EntityType.Builder
+            .<VerdenRaiderEntity>create(VerdenRaiderEntity::new, SpawnGroup.MONSTER).dimensions(0.7F, 2.15F));
+    public static final EntityType<VerdenRaiderEntity> STONE_GOLEM = entity("stone_golem", EntityType.Builder
+            .<VerdenRaiderEntity>create(VerdenRaiderEntity::new, SpawnGroup.MONSTER).dimensions(1.3F, 2.8F));
+    public static final EntityType<VerdenRaiderEntity> DIRE_WOLF = entity("dire_wolf", EntityType.Builder
+            .<VerdenRaiderEntity>create(VerdenRaiderEntity::new, SpawnGroup.MONSTER).dimensions(0.9F, 1.1F));
+    public static final EntityType<io.github.lukvi.verdenworld.entity.ThrowingKnifeEntity> KNIFE_ENTITY =
+            entity("throwing_knife", EntityType.Builder
+                    .<io.github.lukvi.verdenworld.entity.ThrowingKnifeEntity>create(
+                            io.github.lukvi.verdenworld.entity.ThrowingKnifeEntity::new, SpawnGroup.MISC)
+                    .dimensions(0.25F, 0.25F).trackingTickInterval(10));
+
     private MedievalContent() { }
 
     public static void register() {
+        KingdomGear.register();
         attributes(BANDIT, 20.0, 0.30, 3.0, 0.0);
         attributes(BANDIT_ARCHER, 18.0, 0.28, 2.0, 0.0);
         attributes(RENEGADE_KNIGHT, 36.0, 0.25, 4.0, 0.3);
         attributes(TROLL, 90.0, 0.23, 10.0, 0.8);
+        attributes(BANDIT_CHIEF, 60.0, 0.28, 6.0, 0.5);
+        attributes(STONE_GOLEM, 80.0, 0.20, 9.0, 1.0);
+        attributes(DIRE_WOLF, 22.0, 0.36, 4.0, 0.0);
+        egg("bandit_chief_spawn_egg", BANDIT_CHIEF, 0x3A2A20, 0xC9A24A);
+        egg("stone_golem_spawn_egg", STONE_GOLEM, 0x77756C, 0x4F6B3A);
+        egg("dire_wolf_spawn_egg", DIRE_WOLF, 0x4A4C55, 0xB8362E);
         egg("bandit_spawn_egg", BANDIT, 0x5A4630, 0x8C2F2F);
         egg("bandit_archer_spawn_egg", BANDIT_ARCHER, 0x3F5233, 0xC8A96A);
         egg("renegade_knight_spawn_egg", RENEGADE_KNIGHT, 0x6E747A, 0x3A1F4D);

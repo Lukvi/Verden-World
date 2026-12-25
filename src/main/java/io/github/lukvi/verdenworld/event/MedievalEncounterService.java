@@ -43,9 +43,14 @@ public final class MedievalEncounterService {
             int roll = world.random.nextInt(100);
             if (roll < 4) {
                 spawn(world, MedievalContent.TROLL, x, z);
-            } else if (roll < 18) {
+            } else if (roll < 9) {
+                spawn(world, MedievalContent.STONE_GOLEM, x, z);
+            } else if (roll < 22) {
                 spawn(world, MedievalContent.RENEGADE_KNIGHT, x, z);
+            } else if (roll < 40) {
+                for (int i = 0; i < 3; i++) spawn(world, MedievalContent.DIRE_WOLF, x + i * 2, z + (i % 2) * 2);
             } else {
+                if (roll < 50) spawn(world, MedievalContent.BANDIT_CHIEF, x - 2, z);
                 spawn(world, MedievalContent.BANDIT, x, z);
                 spawn(world, MedievalContent.BANDIT_ARCHER, x + 2, z + 1);
             }

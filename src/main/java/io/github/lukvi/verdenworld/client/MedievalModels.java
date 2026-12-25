@@ -243,4 +243,96 @@ final class MedievalModels {
                 ModelTransform.pivot(4.0F, 12.0F, 0.0F));
         return TexturedModelData.of(data, 128, 128);
     }
+    public static TexturedModelData chief() {
+        ModelData data = new ModelData();
+        ModelPartData root = data.getRoot();
+        root.addChild("hat", ModelPartBuilder.create(), ModelTransform.pivot(0.0F, 0.0F, 0.0F));
+        ModelPartData p_head = root.addChild("head", ModelPartBuilder.create().uv(0, 0)
+                .cuboid(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F),
+                ModelTransform.pivot(0.0F, 0.0F, 0.0F));
+        ModelPartData p_body = root.addChild("body", ModelPartBuilder.create().uv(32, 0)
+                .cuboid(-4.0F, 0.0F, -2.0F, 8.0F, 12.0F, 4.0F),
+                ModelTransform.pivot(0.0F, 0.0F, 0.0F));
+        ModelPartData p_right_arm = root.addChild("right_arm", ModelPartBuilder.create().uv(56, 0)
+                .cuboid(-3.0F, -2.0F, -2.0F, 4.0F, 12.0F, 4.0F),
+                ModelTransform.pivot(-5.0F, 2.0F, 0.0F));
+        ModelPartData p_left_arm = root.addChild("left_arm", ModelPartBuilder.create().uv(72, 0)
+                .cuboid(-1.0F, -2.0F, -2.0F, 4.0F, 12.0F, 4.0F),
+                ModelTransform.pivot(5.0F, 2.0F, 0.0F));
+        root.addChild("right_leg", ModelPartBuilder.create().uv(88, 0)
+                .cuboid(-2.0F, 0.0F, -2.0F, 4.0F, 12.0F, 4.0F),
+                ModelTransform.pivot(-1.9F, 12.0F, 0.0F));
+        root.addChild("left_leg", ModelPartBuilder.create().uv(104, 0)
+                .cuboid(-2.0F, 0.0F, -2.0F, 4.0F, 12.0F, 4.0F),
+                ModelTransform.pivot(1.9F, 12.0F, 0.0F));
+        p_body.addChild("mantle", ModelPartBuilder.create().uv(22, 16)
+                .cuboid(-6.5F, -2.0F, -3.5F, 13.0F, 4.0F, 7.0F),
+                ModelTransform.pivot(0.0F, 0.0F, 0.0F));
+        p_head.addChild("beard", ModelPartBuilder.create().uv(66, 32)
+                .cuboid(-3.0F, -1.8F, -4.8F, 6.0F, 4.2F, 1.4F),
+                ModelTransform.pivot(0.0F, 0.0F, 0.0F));
+        p_head.addChild("band", ModelPartBuilder.create().uv(62, 16)
+                .cuboid(-4.4F, -7.2F, -4.4F, 8.8F, 1.8F, 8.8F),
+                ModelTransform.pivot(0.0F, 0.0F, 0.0F));
+        p_body.addChild("chest_plate", ModelPartBuilder.create().uv(20, 32)
+                .cuboid(-3.5F, 1.0F, -2.7F, 7.0F, 7.0F, 0.8F),
+                ModelTransform.pivot(0.0F, 0.0F, 0.0F));
+        p_body.addChild("belt", ModelPartBuilder.create().uv(36, 32)
+                .cuboid(-4.4F, 9.0F, -2.9F, 8.8F, 2.0F, 5.8F),
+                ModelTransform.pivot(0.0F, 0.0F, 0.0F));
+        p_right_arm.addChild("pauldron_r", ModelPartBuilder.create().uv(98, 16)
+                .cuboid(-4.0F, -3.2F, -3.0F, 6.0F, 3.6F, 6.0F),
+                ModelTransform.pivot(0.0F, 0.0F, 0.0F));
+        p_right_arm.addChild("spike_r", ModelPartBuilder.create().uv(82, 32)
+                .cuboid(-2.2F, -5.6F, -0.7F, 1.4F, 2.6F, 1.4F),
+                ModelTransform.pivot(0.0F, 0.0F, 0.0F));
+        p_left_arm.addChild("bracer_l", ModelPartBuilder.create().uv(0, 32)
+                .cuboid(-1.4F, 4.0F, -2.4F, 4.8F, 4.0F, 4.8F),
+                ModelTransform.pivot(0.0F, 0.0F, 0.0F));
+        p_body.addChild("cape", ModelPartBuilder.create().uv(0, 16)
+                .cuboid(-5.0F, 0.0F, 0.0F, 10.0F, 15.0F, 0.6F),
+                ModelTransform.of(0.0F, 0.3F, 3.2F, 0.16F, 0.0F, 0.0F));
+        return TexturedModelData.of(data, 128, 128);
+    }
+    public static TexturedModelData golem() {
+        ModelData data = new ModelData();
+        ModelPartData root = data.getRoot();
+        ModelPartData p_body = root.addChild("body", ModelPartBuilder.create().uv(0, 0)
+                .cuboid(-8.0F, -14.0F, -5.0F, 16.0F, 13.0F, 10.0F),
+                ModelTransform.of(0.0F, 9.0F, 0.0F, 0.12F, 0.0F, 0.0F));
+        p_body.addChild("crag_r", ModelPartBuilder.create().uv(62, 42)
+                .cuboid(-9.0F, -17.0F, -2.0F, 6.0F, 5.0F, 7.0F),
+                ModelTransform.pivot(0.0F, 0.0F, 0.0F));
+        p_body.addChild("crag_l", ModelPartBuilder.create().uv(88, 42)
+                .cuboid(3.0F, -16.0F, -1.0F, 5.0F, 4.0F, 6.0F),
+                ModelTransform.pivot(0.0F, 0.0F, 0.0F));
+        root.addChild("waist", ModelPartBuilder.create().uv(30, 42)
+                .cuboid(-4.5F, -2.0F, -3.5F, 9.0F, 6.0F, 7.0F),
+                ModelTransform.pivot(0.0F, 9.0F, 0.0F));
+        ModelPartData p_head = root.addChild("head", ModelPartBuilder.create().uv(0, 42)
+                .cuboid(-4.0F, -6.0F, -5.0F, 8.0F, 7.0F, 7.0F),
+                ModelTransform.pivot(0.0F, -4.0F, -4.0F));
+        p_head.addChild("brow", ModelPartBuilder.create().uv(0, 56)
+                .cuboid(-4.5F, -5.6F, -6.0F, 9.0F, 2.0F, 2.0F),
+                ModelTransform.pivot(0.0F, 0.0F, 0.0F));
+        ModelPartData p_right_arm = root.addChild("right_arm", ModelPartBuilder.create().uv(56, 23)
+                .cuboid(-6.0F, -3.0F, -3.0F, 6.0F, 9.0F, 6.0F),
+                ModelTransform.pivot(-9.0F, -1.0F, 0.0F));
+        p_right_arm.addChild("right_fore", ModelPartBuilder.create().uv(52, 0)
+                .cuboid(-7.5F, 6.0F, -4.0F, 8.0F, 12.0F, 8.0F),
+                ModelTransform.pivot(0.0F, 0.0F, 0.0F));
+        ModelPartData p_left_arm = root.addChild("left_arm", ModelPartBuilder.create().uv(80, 23)
+                .cuboid(0.0F, -3.0F, -3.0F, 6.0F, 9.0F, 6.0F),
+                ModelTransform.pivot(9.0F, -1.0F, 0.0F));
+        p_left_arm.addChild("left_fore", ModelPartBuilder.create().uv(84, 0)
+                .cuboid(-0.5F, 6.0F, -4.0F, 8.0F, 12.0F, 8.0F),
+                ModelTransform.pivot(0.0F, 0.0F, 0.0F));
+        root.addChild("right_leg", ModelPartBuilder.create().uv(0, 23)
+                .cuboid(-3.5F, 0.0F, -3.5F, 7.0F, 12.0F, 7.0F),
+                ModelTransform.pivot(-4.5F, 12.0F, 0.0F));
+        root.addChild("left_leg", ModelPartBuilder.create().uv(28, 23)
+                .cuboid(-3.5F, 0.0F, -3.5F, 7.0F, 12.0F, 7.0F),
+                ModelTransform.pivot(4.5F, 12.0F, 0.0F));
+        return TexturedModelData.of(data, 128, 128);
+    }
 }

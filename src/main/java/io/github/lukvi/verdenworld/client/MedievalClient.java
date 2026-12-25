@@ -22,6 +22,10 @@ final class MedievalClient {
     private static final EntityModelLayer KNIGHT = layer("renegade_knight");
     private static final EntityModelLayer TROLL = layer("troll");
 
+    private static final EntityModelLayer CHIEF = layer("bandit_chief");
+    private static final EntityModelLayer GOLEM = layer("stone_golem");
+    private static final EntityModelLayer WOLF = layer("dire_wolf");
+
     private MedievalClient() { }
 
     static void register() {
@@ -32,7 +36,17 @@ final class MedievalClient {
         register(MedievalContent.BANDIT, BANDIT, "bandit", 1.0F);
         register(MedievalContent.BANDIT_ARCHER, ARCHER, "bandit_archer", 1.0F);
         register(MedievalContent.RENEGADE_KNIGHT, KNIGHT, "renegade_knight", 1.05F);
-        EntityRendererRegistry.register(MedievalContent.TROLL, Troll::new);
+        EntityRendererRegistry.register(MedievalContent.TROLL,
+                context -> new Heavy<>(context, TROLL, "troll", 1.45F));
+        EntityModelLayerRegistry.registerModelLayer(CHIEF, MedievalModels::chief);
+        EntityModelLayerRegistry.registerModelLayer(GOLEM, MedievalModels::golem);
+        EntityModelLayerRegistry.registerModelLayer(WOLF, FaunaGeometry::wolfData);
+        register(MedievalContent.BANDIT_CHIEF, CHIEF, "bandit_chief", 1.12F);
+        EntityRendererRegistry.register(MedievalContent.STONE_GOLEM,
+                context -> new Heavy<>(context, GOLEM, "stone_golem", 1.35F));
+        EntityRendererRegistry.register(MedievalContent.DIRE_WOLF, Wolf::new);
+        EntityRendererRegistry.register(MedievalContent.KNIFE_ENTITY,
+                context -> new net.minecraft.client.render.entity.FlyingItemEntityRenderer<>(context));
     }
 
     private static EntityModelLayer layer(String name) {
@@ -78,16 +92,37 @@ final class MedievalClient {
         }
     }
 
-    private static final class Troll<T extends MobEntity> extends MobEntityRenderer<T, TrollModel<T>> {
-        private final Identifier texture = skin("troll");
+    private static final class Heavy<T extends MobEntity> extends MobEntityRenderer<T, TrollModel<T>> {
+        private final Identifier texture;
+        private final float scale;
 
-        Troll(EntityRendererFactory.Context context) {
-            super(context, new TrollModel<>(context.getPart(TROLL)), 0.9F);
+        Heavy(EntityRendererFactory.Context context, EntityModelLayer layer, String name, float scale) {
+            super(context, new TrollModel<>(context.getPart(layer)), 0.9F);
+            this.texture = skin(name);
+            this.scale = scale;
         }
 
         @Override
         protected void scale(T entity, MatrixStack matrices, float amount) {
-            matrices.scale(1.45F, 1.45F, 1.45F);
+            matrices.scale(scale, scale, scale);
+        }
+
+        @Override
+        public Identifier getTexture(T entity) {
+            return texture;
+        }
+    }
+
+    private static final class Wolf<T extends MobEntity> extends MobEntityRenderer<T, FaunaModel<T>> {
+        private final Identifier texture = skin("dire_wolf");
+
+        Wolf(EntityRendererFactory.Context context) {
+            super(context, new FaunaModel<>(context.getPart(WOLF), false), 0.6F);
+        }
+
+        @Override
+        protected void scale(T entity, MatrixStack matrices, float amount) {
+            matrices.scale(1.2F, 1.2F, 1.2F);
         }
 
         @Override

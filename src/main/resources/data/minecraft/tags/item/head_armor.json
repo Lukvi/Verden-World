@@ -1,6 +1,9 @@
 {
   "replace": false,
   "values": [
-    "verden_world:knight_helmet"
+    "verden_world:knight_helmet",
+    "verden_world:flerin_helmet",
+    "verden_world:jord_helmet",
+    "verden_world:nagdaar_helmet"
   ]
 }

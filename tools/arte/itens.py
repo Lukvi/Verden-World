@@ -1,5 +1,5 @@
-"""Itens em 3D: cada um com modelo de caixas e paleta própria. Rode: python3 tools/arte/itens.py"""
-import json, math, os, random, zlib
+"""Itens em 3D: cada um com modelo de caixas e paleta própria. Rode: python3 tools/arte/itens.py [nomes...] (sem nomes, gera só as armas de NEW_WEAPONS)"""
+import json, math, os, random, sys, zlib
 from PIL import Image
 from base import *
 
@@ -177,6 +177,62 @@ PROPS = {
     'cheese': cheese(), 'meat_pie': pie(), 'smoked_sausage': sausage(),
 }
 
+def hammer(mat=IRON, shaft=DWOOD, big=1.0):
+    el = pole(-5, 16, shaft) + [B(8, -1, 8, 1.6, 6, 1.6, LEATHER), B(8, 14.4, 8, 3, 6, 3, DARK),
+                                B(8, 15, 8, 10 * big, 4.8, 4.4 * big, mat)]
+    for s in (-1, 1): el.append(B(8 + s * (5 * big + 0.6), 14.6, 8, 1.4, 5.6, 5.2 * big, STEEL))
+    return el + [B(8, 20.4, 8, 1.4, 2, 1.4, STEEL)], 1
+
+def battleaxe(double=True, short=False):
+    y1 = 12 if short else 18
+    el = pole(-2 if short else -6, y1) + [B(8, 0, 8, 1.6, 5, 1.6, LEATHER), B(8, y1 - 5, 8, 2.2, 5, 2.2, IRON)]
+    for s in ((-1, 1) if double else (1,)):
+        el += [B(8 + s * 2.2, y1 - 4.4, 8, 2.6, 3.8, 1.0, STEEL), B(8 + s * 4.3, y1 - 6, 8, 2, 7, 0.8, STEEL), B(8 + s * 5.5, y1 - 5.2, 8, 0.7, 5.4, 0.6, EDGE)]
+    return el, 2 if short else 1.5
+
+def pike():
+    return pole(-12, 24) + [B(8, -1, 8, 1.6, 6, 1.6, LEATHER), B(8, 21, 8, 2, 3, 2, IRON)] + blade(24, 5.5, 2.0), 1.5
+
+def flail():
+    el = pole(-4, 8, DWOOD) + [B(8, -1, 8, 1.6, 6, 1.6, LEATHER), B(8, 8, 8, 2.2, 1.4, 2.2, IRON)]
+    el += [B(8 + i * 0.9, 9.4 + i * 1.5, 8, 1.0, 1.7, 1.0, STEEL, ('z', -22.5)) for i in range(4)]
+    el += [B(13, 15.2, 8, 4.6, 4.6, 4.6, IRON)]
+    for dx, dy, dz in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, 0, 1), (0, 0, -1)):
+        el.append(B(13 + dx * 2.9, 17 + dy * 2.9, 8 + dz * 2.9, 1.1, 1.1, 1.1, EDGE))
+    return el, 2
+
+def staff():
+    el = pole(-9, 18, DWOOD) + [B(8, -1, 8, 1.6, 5, 1.6, LEATHER), B(8, 17, 8, 3, 1.4, 3, GOLD), B(8, 19.6, 8, 3.2, 4.2, 3.2, BLUE)]
+    for s in (-1, 1): el += [B(8 + s * 2.4, 18, 8, 0.9, 5.4, 0.9, DWOOD, ('z', -22.5 * s)), B(8 + s * 1.9, 23.2, 8, 0.9, 2.2, 0.9, GOLD)]
+    return el + [B(8, 24.2, 8, 1.2, 1.8, 1.2, BLUE)], 1.5
+
+def sabre():
+    el, grip = sword(9, 2.2, 5.6, 5, gmat=GOLD, pommel=GOLD)
+    top = max(e[1][1] for e in el) - 1.4
+    el += [B(8.7, top - 0.4, 8, 2.0, 4.2, 0.9, STEEL, ('z', -22.5)), B(10.1, top + 2.8, 8, 1.3, 3.0, 0.8, EDGE, ('z', -45))]
+    return el, grip
+
+NEW_WEAPONS = {
+    'ohirume': (pole(-9, 17, ('wood', (232, 224, 200))) + [B(8, -1, 8, 1.6, 5, 1.6, LEATHER), B(8, 16, 8, 3.4, 1.6, 3.4, GOLD),
+                 B(5.8, 17.4, 8, 1.2, 3.4, 0.9, GOLD, ('z', 22.5)), B(10.2, 17.4, 8, 1.2, 3.4, 0.9, GOLD, ('z', -22.5))]
+                + blade(17.6, 6.4, 3.0, ('gem', (255, 232, 150))), 1.5),
+    'dagnus': sword(7.5, 2.4, 5, 4, ('metal', (96, 108, 150)), GOLD, GOLD, BLUE),
+    'legion_sword': sword(15, 3.0, 7.4, 5, gmat=GOLD, pommel=GOLD, gem=RUBY),
+    'jord_greatsword': sword(21, 3.4, 10, 6, ('metal', (92, 96, 112)), DARK, DARK, RUBY),
+    'throwing_knife': sword(6, 1.8, 2.6, 4.5, gmat=IRON, pommel=IRON),
+    'war_hammer': hammer(),
+    'smith_hammer': hammer(DARK, WOOD, 0.75),
+    'shortsword': sword(10, 2.8, 6, 4.4, gmat=IRON, pommel=IRON),
+    'verden_guard_sword': sword(15, 2.6, 8.4, 5, gmat=GOLD, pommel=GOLD, gem=BLUE),
+    'rapier': sword(17, 1.1, 5, 4.6, EDGE, GOLD, GOLD),
+    'sabre': sabre(),
+    'traveler_dagger': sword(6.5, 2.0, 4.2, 4, gmat=DWOOD, pommel=DWOOD),
+    'black_steel_dagger': sword(7, 2.0, 4.8, 4, ('metal', (54, 56, 68)), DARK, DARK, RUBY),
+    'mace': mace(), 'battleaxe': battleaxe(), 'hand_axe': battleaxe(False, True), 'pike': pike(), 'flail': flail(),
+    'ash_spear': (pole(-9, 19, ('wood', (178, 156, 116))) + [B(8, -1, 8, 1.6, 5, 1.6, LEATHER), B(8, 17.4, 8, 2, 2.2, 2, IRON)] + blade(19.4, 4.6, 2.4), 1.5),
+    'rune_staff': staff(),
+}
+
 def tile(mat, seed):
     """Azulejo 16x16 de um material."""
     kind, color = mat
@@ -289,8 +345,10 @@ def preview(elements, tex, weapon):
 def main():
     os.makedirs(PREVIEW, exist_ok=True)
     shots = []
-    for group, weapon in ((WEAPONS, True), (PROPS, False)):
+    wanted = sys.argv[1:] or list(NEW_WEAPONS)
+    for group, weapon in (({**WEAPONS, **NEW_WEAPONS}, True), (PROPS, False)):
         for name, (elements, grip) in group.items():
+            if name not in wanted: continue
             tex = build(name, elements, grip, weapon)
             mats = []
             for e in elements:
