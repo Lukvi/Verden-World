@@ -45,7 +45,7 @@ public final class GeerdStructures {
                 int dx=x-cx,dz=z-cz;
                 if(dx*dx/2+dz*dz<900) {
                     Column col=t.sample(x,z);
-                    if(!col.sea&&!col.hasWater()) put(out,x,col.surface + 1,z,"minecraft:stone_bricks",minX,minZ,maxX,maxZ);
+                    if(!col.sea&&!col.hasWater()) put(out,x,col.surface,z,"minecraft:stone_bricks",minX,minZ,maxX,maxZ);
                 }
             }
         // bancos de madeira e um pequeno marco de pedra, sem monumentalidade.
@@ -70,7 +70,7 @@ public final class GeerdStructures {
             for(int w=-1;w<=1;w++) {
                 int px=x+(Math.abs(x1-x0)>Math.abs(z1-z0)?0:w),pz=z+(Math.abs(x1-x0)>Math.abs(z1-z0)?w:0);
                 Column col=t.sample(px,pz);
-                if(!col.sea&&!col.hasWater()) put(out,px,col.surface + 1,pz,block,minX,minZ,maxX,maxZ);
+                if(!col.sea&&!col.hasWater()) put(out,px,col.surface,pz,block,minX,minZ,maxX,maxZ);
             }
         }
     }
@@ -93,6 +93,8 @@ public final class GeerdStructures {
         for(int dx:new int[]{-4,0,4}) put(out,cx+dx,base+1,cz+hz+1,"minecraft:barrel",minX,minZ,maxX,maxZ);
         put(out,cx,base+1,cz+hz+2,type==1?"minecraft:loom":"minecraft:crafting_table",minX,minZ,maxX,maxZ);
         put(out,cx,base+5,cz+hz+2,"minecraft:lantern",minX,minZ,maxX,maxZ);
+    
+        SettlementInteriorStructures.furnishWorkplace(t,cx,cz,12,10,type,minX,minZ,maxX,maxZ,out);
     }
 
     private static void marketStalls(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
@@ -130,7 +132,7 @@ public final class GeerdStructures {
             for(int i=0;i<=steps;i++) {
                 int x=cx+w[0]+(w[2]-w[0])*i/Math.max(1,steps),z=cz+w[1]+(w[3]-w[1])*i/Math.max(1,steps);
                 Column col=t.sample(x,z); if(col.sea||col.hasWater()) continue;
-                put(out,x,col.surface+1,z,"minecraft:stone_bricks",minX,minZ,maxX,maxZ);
+                put(out,x,col.surface,z,"minecraft:stone_bricks",minX,minZ,maxX,maxZ);
                 put(out,x,col.surface+2,z,"minecraft:stone_bricks",minX,minZ,maxX,maxZ);
                 put(out,x,col.surface+3,z,"minecraft:stone_bricks",minX,minZ,maxX,maxZ);
             }
@@ -169,6 +171,9 @@ public final class GeerdStructures {
         put(out,cx,base+1,cz+2,"minecraft:crafting_table",minX,minZ,maxX,maxZ);
         put(out,cx,base+1,cz-2,"minecraft:chest",minX,minZ,maxX,maxZ);
         put(out,cx,base+4,cz,"minecraft:lantern",minX,minZ,maxX,maxZ);
+    
+        SettlementInteriorStructures.clearHomeInterior(t,cx,cz,w,d,5,minX,minZ,maxX,maxZ,out);
+        SettlementInteriorStructures.furnishHome(t,cx,cz,w,d,v,minX,minZ,maxX,maxZ,out);
     }
 
     private static void inn(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
@@ -194,6 +199,8 @@ public final class GeerdStructures {
         }
         for(int x=cx+8;x<=cx+15;x++) put(out,x,base+1,cz-10,"minecraft:barrel",minX,minZ,maxX,maxZ);
         put(out,cx,base+5,cz,"minecraft:lantern",minX,minZ,maxX,maxZ);
+    
+        SettlementInteriorStructures.furnishWorkplace(t,cx,cz,20,16,5,minX,minZ,maxX,maxZ,out);
     }
 
     private static void stable(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {

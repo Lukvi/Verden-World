@@ -4,8 +4,8 @@ import io.github.lukvi.verdenworld.VerdenWorldMod;
 import net.minecraft.util.Identifier;
 
 /**
- * Identidade de um habitante. Os campos são dados de jogo, separados da entidade
- * e da renderização para permitir diálogos, preferências e rotinas sem refazer NPCs.
+ * Habitantes iniciais originais de gameplay (não personagens canônicos dos livros).
+ * Os campos são dados de jogo, separados da entidade e da renderização.
  */
 public record ResidentProfile(
         String id,
@@ -40,14 +40,113 @@ public record ResidentProfile(
             "Ah, é você. Estava terminando um trabalho. É bom ter alguém conhecido por perto."
     );
 
+    /**
+     * NPC original de gameplay para a taverna de Villaes.
+     * Não é personagem, profissão ou biografia atribuída pelos livros.
+     */
+    public static final ResidentProfile VILLAES_TAVERN_HOST = new ResidentProfile(
+            "villaes_tavern_host", "Lina", VerdenWorldMod.id("textures/entity/residents/lina_procedural"),
+            "Responsável pela taverna", "Prática, hospitaleira e direta",
+            "Hospedagem, comida simples e notícias de viajantes",
+            "Recebe visitantes com cordialidade e prefere informações úteis a boatos.",
+            "Olá! Pode entrar, se quiser descansar um pouco. A taverna não é grande, mas há lugar para quem chega.",
+            "Você voltou! Espero que a estrada tenha sido gentil. Quer descansar ou só conversar?"
+    );
+
+    // Arquétipos de conversa para figurantes. Não criam nome, profissão, origem ou
+    // história; só evitam que todos os moradores genéricos respondam da mesma forma.
+    public static final ResidentProfile LOCAL_WARM = local(
+            "local_warm", "Acolhedor", "Gosta de conversas cordiais e breves.",
+            "Olá! Espero que esteja encontrando tudo de que precisa por aqui.",
+            "Que bom encontrar você outra vez. Como tem passado?"
+    );
+    public static final ResidentProfile LOCAL_BRIEF = local(
+            "local_brief", "Discreto", "É educado, mas prefere conversas curtas.",
+            "Olá. Está tudo bem por aí?",
+            "Olá novamente. Espero que sua viagem esteja correndo bem."
+    );
+    public static final ResidentProfile LOCAL_CURIOUS = local(
+            "local_curious", "Curioso", "Faz perguntas simples e demonstra interesse pelo viajante.",
+            "Oi! Você veio de longe ou está conhecendo a região?",
+            "Você voltou! Descobriu alguma coisa interessante desde nossa última conversa?"
+    );
+    public static final ResidentProfile LOCAL_CAUTIOUS = local(
+            "local_cautious", "Cauteloso", "Mantém certa reserva sem ser hostil.",
+            "Saudações. Não nos conhecemos, certo? Espero que esteja tudo tranquilo.",
+            "Já nos encontramos antes. Está tudo em ordem com você?"
+    );
+
+    /** Perfil neutro legado, mantido para compatibilidade com entidades já salvas. */
+    public static final ResidentProfile LOCAL = local(
+            "local", "Habitante local", "Conversa de forma breve e cordial.",
+            "Olá. É bom ver gente nova por aqui.",
+            "Olá novamente. Espero que esteja aproveitando a região."
+    );
+
+    /**
+     * Arquétipo de gameplay para representar as patrulhas mencionadas em
+     * Nagdaar. Não é personagem nomeado nem define uniforme ou hierarquia canônica.
+     */
+    public static final ResidentProfile NAGDAAR_PATROL = new ResidentProfile(
+            "nagdaar_patrol", "Guarda da patrulha", VerdenWorldMod.id("textures/entity/residents/nagdaar_patrol_procedural"),
+            "Patrulha local", "Atento e reservado", "Vigilância das ruas e do portão",
+            "Responde de forma breve e mantém atenção ao entorno.",
+            "Saudações. Estou em serviço. Mantenha-se atento ao circular pela cidade.",
+            "Você novamente. A passagem segue tranquila por aqui."
+    );
+
+    /** Comerciante genérico de mercado; papel de gameplay, não profissão ou personagem canônico. */
+    public static final ResidentProfile MARKET_VENDOR = new ResidentProfile(
+            "market_vendor", "Mercador", VerdenWorldMod.id("textures/entity/residents/market_vendor_procedural"),
+            "Comércio local", "Atencioso e prático", "Mercadorias disponíveis na região",
+            "Apresenta os produtos do mercado e orienta o visitante ao painel comercial.",
+            "Saudações! As bancas da cidade estão abertas. Posso mostrar os produtos disponíveis na região.",
+            "Bem-vindo de volta. O estoque regional foi atualizado; veja o que há para negociar."
+    );
+
+    /** Arquétipo original de NPC viajante; não representa personagem ou rota canônica. */
+    public static final ResidentProfile TRAVELER = new ResidentProfile(
+            "traveler", "Viajante", VerdenWorldMod.id("textures/entity/residents/local.png"),
+            "Em viagem", "Cauteloso e curioso", "Estradas, hospedagem e notícias",
+            "Conversa sobre deslocamentos e pergunta pelas condições das rotas, sem afirmar fatos fixos do mundo.",
+            "Saudações. Estou de passagem. Como estão as estradas por aqui?",
+            "Você de novo! Encontrou alguma rota interessante desde a última vez?"
+    );
+
     private static final ResidentProfile[] STARTING_RESIDENTS = {AMALIA, TOMAS, IVO};
+    private static final ResidentProfile[] AMBIENT_LOCALS = {
+            LOCAL_WARM, LOCAL_BRIEF, LOCAL_CURIOUS, LOCAL_CAUTIOUS
+    };
+
+    private static ResidentProfile local(String id, String temperament, String style,
+                                         String first, String familiar) {
+        return new ResidentProfile(id, "Habitante local",
+                VerdenWorldMod.id("textures/entity/residents/local.png"),
+                "Sem ocupação definida", temperament, "Assuntos cotidianos da região",
+                style, first, familiar);
+    }
+
+    /** Escolha estável por localidade/ordem de surgimento, sem aleatoriedade a cada tick. */
+    public static ResidentProfile ambientLocal(String settlementId, int residentIndex) {
+        int hash = settlementId == null ? 0 : settlementId.hashCode();
+        return AMBIENT_LOCALS[Math.floorMod(hash + residentIndex * 13, AMBIENT_LOCALS.length)];
+    }
 
     public static ResidentProfile byId(String id) {
+        if (id == null) return LOCAL;
+        if (MARKET_VENDOR.id().equals(id)) return MARKET_VENDOR;
+        if (TRAVELER.id().equals(id)) return TRAVELER;
+        if (NAGDAAR_PATROL.id().equals(id)) return NAGDAAR_PATROL;
+        if (VILLAES_TAVERN_HOST.id().equals(id)) return VILLAES_TAVERN_HOST;
+        if (LOCAL.id().equals(id)) return LOCAL;
+        for (ResidentProfile profile : AMBIENT_LOCALS) {
+            if (profile.id().equals(id)) return profile;
+        }
+        if (id.startsWith("local_")) return LOCAL;
         for (ResidentProfile profile : STARTING_RESIDENTS) {
             if (profile.id().equals(id)) return profile;
         }
-        ResidentProfile generated = ResidentPopulationCatalog.find(id);
-        return generated == null ? AMALIA : generated;
+        return LOCAL;
     }
 
     public static ResidentProfile[] startingResidents() {

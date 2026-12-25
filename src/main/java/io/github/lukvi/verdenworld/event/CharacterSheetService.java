@@ -7,7 +7,6 @@ import io.github.lukvi.verdenworld.network.VerdenCharacterSheetOpenPayload;
 import io.github.lukvi.verdenworld.network.VerdenCharacterSheetSubmitPayload;
 import io.github.lukvi.verdenworld.player.PlayerProgressState;
 import io.github.lukvi.verdenworld.world.VerdenCommands;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
@@ -20,15 +19,6 @@ public final class CharacterSheetService {
     private CharacterSheetService() { }
 
     public static void register() {
-        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) ->
-                server.execute(() -> {
-                    ServerPlayerEntity player = handler.player;
-                    PlayerProgressState state = PlayerProgressState.get(player.getServerWorld());
-                    if (!state.hasCharacterSheet(player.getUuid())) {
-                        ServerPlayNetworking.send(player, new VerdenCharacterSheetPayload(""));
-                    }
-                }));
-
         ServerPlayNetworking.registerGlobalReceiver(VerdenCharacterSheetOpenPayload.ID, (payload, context) ->
                 context.server().execute(() -> openEditor(context.player())));
 
@@ -78,6 +68,7 @@ public final class CharacterSheetService {
         PlayerProgressState state = PlayerProgressState.get(player.getServerWorld());
         state.saveCharacterSheet(player.getUuid(), payload.race(), payload.characterClass(),
                 payload.subclass(), skills);
+        CharacterHealthService.apply(player);
         player.sendMessage(Text.literal("Sua ficha de Verden foi salva."), false);
         VerdenCommands.sendPanel(player);
     }

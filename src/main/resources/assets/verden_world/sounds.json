@@ -1,0 +1,34 @@
+{
+  "intro_city_cue": {
+    "sounds": [
+      {
+        "name": "minecraft:block.note_block.harp",
+        "volume": 0.7
+      }
+    ]
+  },
+  "intro_transition_cue": {
+    "sounds": [
+      {
+        "name": "minecraft:block.beacon.deactivate",
+        "volume": 0.7
+      }
+    ]
+  },
+  "intro_hall_cue": {
+    "sounds": [
+      {
+        "name": "minecraft:block.amethyst_block.chime",
+        "volume": 0.7
+      }
+    ]
+  },
+  "intro_arrival_cue": {
+    "sounds": [
+      {
+        "name": "minecraft:block.beacon.activate",
+        "volume": 0.7
+      }
+    ]
+  }
+}

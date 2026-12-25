@@ -1,0 +1,20 @@
+{
+  "allow": {
+    "blocks": [
+      "*_stairs",
+      "*_slab",
+      "*_carpet",
+      "another_furniture:*_chair",
+      "verden_world:wooden_crate",
+      "verden_world:verden_bench"
+    ],
+    "entities": []
+  },
+  "deny": {
+    "blocks": [],
+    "entities": [
+      "*"
+    ]
+  },
+  "sneakRightClickSitting": false
+}

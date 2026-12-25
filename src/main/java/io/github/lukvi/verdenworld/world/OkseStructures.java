@@ -35,19 +35,19 @@ public final class OkseStructures {
         // Ruas principais em paralelepípedos, com pequenas variações e bordas de pedra.
         for (int k = -2; k <= 2; k++) {
             int z = cz + k * 34;
-            for (int x = Math.max(minX, cx - 165); x <= Math.min(maxX, cx + 165); x++) {
+            for (int x = Math.max(minX, cx - 115); x <= Math.min(maxX, cx + 115); x++) {
                 Column c = t.sample(x, z);
                 if (c.sea || c.hasWater() || c.beach) continue;
                 String block = Math.floorMod(x + k * 13, 9) == 0 ? "minecraft:mossy_cobblestone" : "minecraft:cobblestone";
-                put(out, x, c.surface + 1, z, block, minX, minZ, maxX, maxZ);
+                put(out, x, c.surface, z, block, minX, minZ, maxX, maxZ);
             }
         }
         for (int k = -2; k <= 2; k++) {
             int x = cx + k * 36;
-            for (int z = Math.max(minZ, cz - 165); z <= Math.min(maxZ, cz + 165); z++) {
+            for (int z = Math.max(minZ, cz - 115); z <= Math.min(maxZ, cz + 115); z++) {
                 Column c = t.sample(x, z);
                 if (c.sea || c.hasWater() || c.beach) continue;
-                put(out, x, c.surface + 1, z, Math.floorMod(z + k * 17, 11) == 0
+                put(out, x, c.surface, z, Math.floorMod(z + k * 17, 11) == 0
                         ? "minecraft:mossy_cobblestone" : "minecraft:cobblestone", minX, minZ, maxX, maxZ);
             }
         }
@@ -58,8 +58,8 @@ public final class OkseStructures {
         for (int gx = -2; gx <= 2; gx++) for (int gz = -2; gz <= 2; gz++) {
             int h = mix(gx, gz);
             if (Math.floorMod(h, 5) == 0) continue; // espaços abertos entre as casas
-            int x = cx + gx * 58 + Math.floorMod(h, 13) - 6;
-            int z = cz + gz * 58 + Math.floorMod(h >>> 5, 13) - 6;
+            int x = cx + gx * 38 + Math.floorMod(h, 13) - 6;
+            int z = cz + gz * 38 + Math.floorMod(h >>> 5, 13) - 6;
             int w = 9 + Math.floorMod(h >>> 9, 5);
             int d = 8 + Math.floorMod(h >>> 13, 5);
             house(t, x, z, w, d, h, minX, minZ, maxX, maxZ, out);
@@ -94,6 +94,9 @@ public final class OkseStructures {
         // Varanda pequena e barris de apoio à atividade de pesca/comércio.
         for (int dx = -2; dx <= 2; dx++) put(out, cx + dx, base + 1, z1 + 2, "minecraft:oak_slab", minX, minZ, maxX, maxZ);
         put(out, cx + w / 2 + 1, base + 1, cz, "minecraft:barrel", minX, minZ, maxX, maxZ);
+    
+        SettlementInteriorStructures.clearHomeInterior(t,cx,cz,w,d,5,minX,minZ,maxX,maxZ,out);
+        SettlementInteriorStructures.furnishHome(t,cx,cz,w,d,h,minX,minZ,maxX,maxZ,out);
     }
 
     private static void gardens(VerdenTerrain t, int cx, int cz, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
@@ -198,7 +201,7 @@ public final class OkseStructures {
                 int dx=x-cx,dz=z-cz;
                 if(dx*dx+dz*dz<1050) {
                     String paving=Math.floorMod(x*3+z,11)==0?"minecraft:mossy_cobblestone":"minecraft:cobblestone";
-                    put(out,x,col.surface + 1,z,paving,minX,minZ,maxX,maxZ);
+                    put(out,x,col.surface,z,paving,minX,minZ,maxX,maxZ);
                 }
             }
         // Bancas baixas e abertas, com produtos de viagem e carga.
@@ -252,6 +255,8 @@ public final class OkseStructures {
             put(out,x,base+1,z+d/2+2,"minecraft:hay_block",minX,minZ,maxX,maxZ);
             put(out,x+2,base+1,z+d/2+2,"minecraft:chest",minX,minZ,maxX,maxZ);
         }
+    
+        SettlementInteriorStructures.furnishWorkplace(t,cx,cz,18,14,2,minX,minZ,maxX,maxZ,out);
     }
 
     /** Pórticos floridos sobre algumas ruas: a identidade de Okse não fica restrita aos jardins privados. */

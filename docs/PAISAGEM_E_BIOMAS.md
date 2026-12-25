@@ -74,3 +74,7 @@ Esta é uma primeira passada ambiental global, não o acabamento final. A próxi
 - **Flerin:** arquitetura e distritos continuam baseados nas descrições do Prelúdio e no atlas. A malha de ruas e a distribuição precisa dos lotes permanecem adaptações.
 
 **Regra de expansão:** uma localidade só recebe arquitetura específica quando existe descrição textual ou confirmação do autor. Onde há apenas nome, posição e categoria no atlas, preservar o terreno e marcar a arquitetura como pendente em vez de inventar um estilo.
+
+## Relevo contínuo entre biomas
+
+A amostragem de terreno agora suaviza a máscara montanhosa entre pixels cartográficos vizinhos. Cadeias de montanhas ganham volume gradualmente e perdem altura em direção a campos e florestas, evitando degraus abruptos na fronteira entre classes. Pântanos e manguezais preservam relevo baixo; desertos mantêm dunas e planícies continuam onduladas sem virar serras. A forma final ainda precisa de comparação com prévias e inspeção em jogo.

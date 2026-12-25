@@ -42,6 +42,14 @@ Exemplos narrativos que devem permanecer distintos:
 
 Esses exemplos não autorizam atribuir automaticamente tais poderes ao jogador. São referências de mundo e de personagens.
 
+## Origem e propriedade das habilidades
+
+As habilidades listadas dentro de cada classe/subclasse no Tomo são **inatas**: a ficha correspondente concede o acesso a elas. Elas não são mercadorias, não devem cobrar Mønters para serem aprendidas e não entram no conjunto de habilidades compradas do grimório. O jogador pode equipar uma habilidade inata nos espaços de uso, mas a validação sempre confere a classe e a subclasse salvas na ficha.
+
+As habilidades do **grimório** formam um conjunto separado de aquisições: são aprendidas por compra ou concessão do Mestre, independentemente das habilidades inatas da classe. A posse de uma habilidade comprada não concede capacidades de outra classe; da mesma forma, escolher uma classe não registra uma compra no grimório.
+
+No estado atual do repositório, o catálogo importado em `canon.json` contém as habilidades de classe/subclasse, mas não contém o catálogo independente de magias compráveis do grimório. O SQL do site define a estrutura da tabela `bot_grimorio`, mas não fornece os registros de magias. Portanto, a interface atual foi corrigida para apresentar o **Tomo de Classes** e equipar habilidades inatas; não inventa uma lista de magias, preços, categorias ou requisitos para preencher a lacuna. A integração de compras do grimório depende da fonte de dados efetiva desse catálogo.
+
 ## Política de implementação no mod
 
 ### Cânone confirmado
@@ -55,38 +63,66 @@ Qualquer custo universal de mana, árvore de talentos adicional, progressão de 
 
 ## Interface já integrada
 
-A aba **RPG** do painel central abre o códice de classes: percorre as 17 classes, mostra CAC, resumo, subclasses, armas/proteção e as habilidades descritas no Tomo. A consulta é somente leitura; não atribui classe nem libera poderes automaticamente.
+A aba **RPG** do painel central abre o códice de classes: percorre as 17 classes, mostra CAC, resumo, subclasses, armas/proteção e as habilidades descritas no Tomo. A tela **Ficha de personagem**, aberta pela aba Pessoa, permite selecionar raça, classe, subclasse e até três perícias profissionais; o servidor valida as escolhas contra o catálogo canônico e persiste a ficha. A aba Pessoa também apresenta a ficha salva, as perícias e o HP-base de nível 1 quando o CVR está definido. A fórmula não é aplicada a raças sem CVR canônico, como Nørder.
 
-## Prioridade atual: combate e magia jogáveis
+A criação/edição da ficha e a consulta do códice são fluxos distintos: consultar o Tomo não concede habilidades, não define uma classe automaticamente e não altera os limites originais.
 
-A ficha e o catálogo já existem. O próximo foco do projeto é o núcleo RPG de combate, sem abrir novos sistemas paralelos até essa base ficar sólida.
+### Vida efetiva do personagem
 
-### Primeira leva de habilidades utilizáveis
+A fórmula canônica de HP já é aplicada ao atributo de vida máxima do jogador no servidor quando a ficha é salva, ao entrar no mundo e após renascer. A adaptação atual usa nível 1 e bônus de equipamento zero, preserva a proporção de vida atual quando o máximo muda e limita valores ao intervalo aceito pelo atributo do Minecraft. Raças sem CVR definido, como Nørder, permanecem no valor-base padrão do Minecraft; nenhum coeficiente é inventado. Progressão de nível e bônus de equipamento ainda não estão conectados a essa fórmula.
 
-A adaptação Minecraft já possui execução para habilidades canônicas específicas, com validação de classe/subclasse no servidor, Aura, recarga, alvo e dados de dano:
+### Leitura estruturada de limites do Tomo
 
-- **Feiticeiro Evocador / Mago Arcano:** Raio de Luz (1d16).
-- **Mago Vulcânico:** Bola de Fogo (1d16).
-- **Bruxo Controlador:** Chamas Negras (1d16).
-- **Xamã Elemental:** Magia Elemental (1d16).
-- **Monge Espiritual:** Punho Ventoso (1d16).
-- **Druida Verdeal:** Natureza Ofensiva (1d16), Controle da Terra (1d12) e Cura Verdeal (3 HP em aliados próximos).
-- **Feiticeiro Rúnico:** Assalto Vital (1d16 e absorção de vida).
-- **Bruxo Necromante / Ceifador:** Dreno Vital e Roubo de Alma (1d16 e absorção de vida).
-- **Sacerdote Sombrio:** Magia (1d12 e absorção de vida) e Cura (2 HP em um aliado).
-- **Sacerdote da Luz / Purificante:** Ataques (1d12).
-- **Bardo Banjista / Flautista:** Notas Ofensivas (1d10).
-- **Bardo Tamborista:** Tambores Tempestuosos (1d16).
+O Compêndio agora extrai e exibe, sem reescrever a descrição original, os dados que o próprio texto explicita: expressão de dano, duração em minutos, usos por dia/semana e resistência em golpes. Também classifica as famílias de efeito para orientar a implementação (ofensa, cura, defesa, invocação, controle, mobilidade, furtividade, ressurreição e utilidade). Essa classificação é metadado de interface, não concede efeitos automaticamente.
 
-Os números de dados vêm das descrições do Tomo. Os custos de Aura, recargas técnicas, efeitos visuais e a conversão dos pontos de dano para a vida do Minecraft são adaptações de implementação, não regras universais declaradas pelo cânone. Habilidades ainda sem efeito implementado continuam bloqueadas para aprendizado/uso, em vez de receberem efeitos genéricos.
+Os limites extraídos não são convertidos em recargas arbitrárias: "2 vezes ao dia" continua sendo um limite diário no texto, não um cooldown escolhido pelo mod. A aplicação runtime dos usos diários/semanais depende de conectar o registro ao calendário de Verden, sem trocar o dia canônico por um dia Minecraft. Invocações, condições e defesas ainda exigem implementações específicas que respeitem alvo, duração, resistência e exceções descritas.
 
-### Próximos passos do núcleo de combate
+**CAC não é classe de armadura.** No Tomo, CAC participa da fórmula de HP junto de CVR, equipamento e nível. Não será usado como defesa, chance de esquiva ou redução de dano. O sistema numérico de defesa/armadura só será implementado quando as regras de combate e os valores de equipamento estiverem confirmados nas fontes do RPG.
 
-1. Criar projéteis reais para feitiços arremessados, em vez de apenas desenhar trajetórias até um alvo.
-2. Integrar HP do personagem à fórmula CVR × CAC + bônus de equipamento + nível × 5, definindo uma progressão de nível RPG separada dos níveis de XP vanilla.
-3. Implementar combate físico com dados, defesa, esquiva, bloqueio, condições e armas, sem restringir equipamento por classe.
-4. Adicionar as demais habilidades do Tomo por grupos, respeitando efeitos, duração, alcance e usos diários/semanais.
-5. Só depois retomar sistemas secundários de exploração e colecionáveis.
+### Invulnerabilidade e usos diários
+
+**Paladino Divino — Aura Protetora** também está adaptada: cancela qualquer fonte de dano por cinco minutos e só pode ser ativada uma vez por dia. A contagem diária é persistida por personagem e usa o índice de dia do calendário de Verden; a proteção expira pelo relógio persistente do Overworld. O limite diário é extraído da descrição, não convertido em cooldown.
+
+O registro diário agora é genérico: qualquer habilidade futura cuja descrição traga "N vezes ao dia" terá a contagem validada no servidor e salva no progresso. Limites semanais são extraídos e mostrados no Compêndio, mas ainda não são aplicados ao runtime enquanto a duração da semana não estiver definida nas regras disponíveis; não vou presumir que seja um ciclo de sete dias.
+
+### Primeiras defesas por quantidade de golpes
+
+Duas habilidades inatas já possuem adaptação jogável de barreira, usando exatamente os limites registrados no Tomo:
+
+- **Mago Vulcânico — Escudo de Fogo:** absorve dois ataques.
+- **Monge Alcoólatra — Chi Etílico:** absorve cinco ataques e dura quatro minutos.
+
+A barreira é validada no servidor antes da aplicação do dano, consome uma carga por ataque recebido e tem seu estado salvo no progresso do jogador. Dano ambiental sem atacante não consome cargas. O tempo de Chi Etílico é convertido para 4 minutos reais de jogo (4.800 ticks) usando o relógio persistente do Overworld. Reativar uma barreira substitui a anterior; barreiras não se acumulam. Essas escolhas de integração são adaptações Minecraft, não regras adicionais do Tomo. Nenhuma Aura ou recarga artificial foi adicionada a essas duas habilidades.
+
+### Rolagem de dano das habilidades
+
+As habilidades ofensivas já adaptadas que possuem expressão de dano explícita no Tomo passam a rolar essa expressão em vez de usar um número fixo de dano no Minecraft. A leitura reconhece dados como `1d10` e `1d16`, além de modificadores explícitos, e rejeita expressões fora dos limites seguros. A rolagem é feita pelo gerador aleatório do jogador. Isso não cria dados para habilidades cuja descrição não informa dano; elas continuam sem adaptação ofensiva até que a regra esteja definida.
+A Bola de Fogo mantém efeitos visuais de chama, mas não aplica uma duração arbitrária de queimadura: o texto consultado informa dano `1d16`, sem especificar uma condição ou duração adicional.
+
+A habilidade **Cura individual de 2 HP por aliado** só pode ser usada em um alvo da mesma equipe que esteja ferido, restaurando exatamente 2 HP. A habilidade **Cura doenças e pragas** não é convertida em cura genérica de vida: permanece sem adaptação até existir um sistema de doenças compatível. A validação de equipe usa os times do Minecraft como ponte técnica, não como regra narrativa do cânone.
+
+### Estado verificável das adaptações jogáveis
+
+O catálogo contém 180 habilidades distribuídas pelas 17 classes. A execução no Minecraft permanece deliberadamente restrita a uma allowlist por **classe + subclasse + nome + descrição exata**:
+
+- Mago Arcano — Raio de Luz.
+- Feiticeiro Evocador — Raio de Luz.
+- Mago Vulcânico — Bola de Fogo.
+- Sacerdote Sombrio — Cura individual de 2 HP por aliado.
+
+As duas versões de Raio de Luz são entradas canônicas distintas, embora compartilhem a mesma adaptação visual/técnica. A Cura do Sacerdote Purificante continua bloqueada: curar doenças e pragas não equivale a restaurar HP. Habilidades com nomes repetidos em outras subclasses não herdam uma implementação automaticamente.
+
+A allowlist está em `core/AbilityAdaptationPolicy` e possui verificações automatizadas. A origem das habilidades é validada separadamente por `core/AbilityOwnershipPolicy`: capacidades de classe são inatas e não passam pelo fluxo de compra; aquisições do grimório exigem posse registrada. Os efeitos atualmente adaptados para habilidades inatas não carregam preço de aquisição; Aura e recargas permanecem somente parâmetros técnicos provisórios. IDs futuros do grimório devem usar namespace próprio (`grimoire.*`), separado dos IDs `classe.subclasse.habilidade`. Alterações no texto do Tomo exigem revisão explícita da adaptação; não se presume que uma descrição nova seja compatível com o efeito antigo.
+
+**Limite importante:** a barra global de Aura, seus valores de custo, preços em Mønters e recargas atuais são parâmetros provisórios de gameplay já existentes no protótipo. Não são mana universal nem regras canônicas. Não serão ampliados para novas habilidades como se fossem custos oficiais; o modelo de usos por dia, requisitos e custos será implementado a partir do que cada habilidade realmente descreve, e qualquer regra adicional dependerá de confirmação do autor/Mestre.
+
+## Próximas implementações
+
+1. Integrar progressão de nível e bônus de equipamento à vida efetiva, respeitando os dados canônicos e as exceções de raça.
+2. Expandir o combate com defesa por equipamento, condições e invocações a partir dos textos e limites explícitos do Tomo, sem usar CAC como classe de armadura.
+3. Implementar habilidades mágicas e marciais a partir das descrições exatas do Tomo e do grimório, preservando usos por dia, duração, alcance e dados.
+4. Integrar missões, recompensas e progressão às atividades do mundo, sem impor uma campanha linear.
+5. Adaptar manifestações dos livros como conteúdo de personagens/itens específicos, sem transformar exceções narrativas em poderes universais.
 
 ## Cuidado com adaptações de outros protótipos
 
@@ -96,3 +132,15 @@ O repositório antigo `Lukvi/verden-mod` contém implementações de grimório e
 - não adotar custo universal de mana: as fontes consultadas não estabelecem uma barra universal de mana para todas as classes;
 - respeitar limites por dia, duração, alcance e custos explícitos descritos por cada habilidade;
 - não confundir habilidades de personagens específicos (por exemplo, a Névoa Carmesim de Vanessa ou as técnicas de Trinity) com poderes que qualquer personagem pode aprender.
+
+
+- Mago Vulcânico — Escudo de Fogo.
+- Monge Alcoólatra — Chi Etílico.
+- Paladino Divino — Aura Protetora.
+- Assassino Salafrário e Assassino Venenoso — Invisibilidade (até 4 minutos, sem custo de Aura).
+- Assassino das Sombras — Camuflagem das Sombras (somente durante a noite do Overworld).
+- Bruxo Controlador — Vórtice Sombrio (teleporte até 50 blocos, sem atravessar sólidos).
+- Bruxo Ceifador — Névoa do Vazio (mesmo alcance, descrição própria).
+- Bruxo Controlador — Chamas Negras (dano 1d16).
+- Bardo Banjista e Bardo Flautista — Notas Ofensivas (dano 1d10).
+- Bardo Banjista — Check de Proteção (barreira de 2 golpes).

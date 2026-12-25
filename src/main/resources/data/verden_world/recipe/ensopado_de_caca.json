@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "food",
+  "ingredients": [
+    {
+      "item": "verden_world:carne_fresca"
+    },
+    {
+      "item": "verden_world:carne_fresca"
+    },
+    {
+      "item": "verden_world:erva_comum"
+    },
+    {
+      "item": "verden_world:agua_pura"
+    }
+  ],
+  "result": {
+    "id": "verden_world:ensopado_de_caca",
+    "count": 1
+  }
+}

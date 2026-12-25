@@ -59,7 +59,7 @@ A fundação geográfica inclui terreno determinístico, relevo, água, biomas e
 - Evitar preencher o continente com cidades genéricas só para ocupar espaço.
 
 ### 6. Acontecimentos e informação
-- Eventos do mundo e acontecimentos canônicos tratados como estados ou ocorrências do mundo, não como uma sequência obrigatória de missões.
+- Eventos do mundo e acontecimentos canônicos tratados como estados ou ocorrências do mundo, não como uma sequência obrigatória de missões. A primeira camada autônoma gera eventos genéricos raros por região, identificados como adaptações de gameplay; ainda faltam consequências ambientais e participação autônoma de NPCs.
 - Notícias, avisos, rumores e informações que circulem entre habitantes e localidades.
 - O jogador pode descobrir, ignorar ou participar dos acontecimentos sem ser necessário para que eles existam.
 
@@ -78,6 +78,21 @@ A prioridade imediata foi ajustada para que o desenvolvimento produza mudanças 
 9. **Polir a experiência:** interface, feedback, acessibilidade, balanceamento e desempenho.
 
 A ordem pode mudar conforme os testes em jogo revelarem problemas, mas cada etapa deve entregar algo visível ou utilizável.
+
+## Desenvolvimento equilibrado por cobertura
+
+O projeto não deve aprofundar indefinidamente uma única categoria enquanto outras continuam sem funcionalidades básicas. O mapa `docs/MAPA_DE_COBERTURA.md` registra a cobertura atual por área, as lacunas e a próxima entrega pequena recomendada.
+
+O desenvolvimento passa a usar ciclos curtos e alternados:
+1. Escolher uma lacuna importante numa área pouco coberta.
+2. Conferir as fontes canônicas e o código existente.
+3. Implementar uma melhoria pequena, funcional e testável.
+4. Atualizar o mapa de cobertura e a auditoria de fidelidade.
+5. Alternar de área no ciclo seguinte, evitando polimento repetitivo enquanto houver lacunas básicas em outras partes.
+
+A ordem geral continua abrangendo habitantes, natureza, construções, exploração, acontecimentos, sociedade, magia, itens e vida cotidiana. A prioridade de cada ciclo será decidida pela matriz de cobertura, não por acumular mais ideias dentro do sistema que já está mais desenvolvido. Correções de bugs, segurança, desempenho e dependências técnicas podem interromper o ciclo quando necessário.
+
+**Próxima alternância recomendada:** sair de Habitantes e trabalhar em Natureza e ecossistemas, com um comportamento animal simples e verificável. Depois, avançar para exploração/estradas, vida cotidiana/interiores e sociedade/segurança. Essa sequência é uma recomendação de trabalho, não uma afirmação de cânone.
 
 ## Critério de qualidade
 

@@ -1,7 +1,14 @@
 {
   "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "X X",
+    "M M"
+  ],
   "key": {
     "M": {
+      "item": "minecraft:iron_nugget"
+    },
+    "X": {
       "item": "minecraft:iron_ingot"
     }
   },

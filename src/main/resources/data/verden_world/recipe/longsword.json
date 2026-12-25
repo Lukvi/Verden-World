@@ -2,8 +2,8 @@
   "type": "minecraft:crafting_shaped",
   "pattern": [
     " I ",
-    " I ",
-    " S "
+    "II ",
+    "SI "
   ],
   "key": {
     "I": {

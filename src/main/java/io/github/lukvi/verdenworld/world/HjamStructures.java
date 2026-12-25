@@ -6,7 +6,7 @@ import io.github.lukvi.verdenworld.core.Trees;
 import io.github.lukvi.verdenworld.core.VerdenTerrain;
 
 /**
- * Hjam: casas, lojas e poço comunitário aparecem diretamente na descrição do vilarejo.
+ * Hjam: construções simples entre dunas e comerciantes itinerantes; a planta e os materiais são adaptações de gameplay.
  * A planta e os materiais são adaptações de worldgen; o texto não fixa quantidades.
  */
 public final class HjamStructures {
@@ -23,14 +23,18 @@ public final class HjamStructures {
             {-82,8},{-55,70},{18,88},{78,62},
             {-112,82},{-115,-55},{112,-90},{125,105}
         };
-        for(int i=0;i<homes.length;i++) house(t,loc.x+homes[i][0],loc.z+homes[i][1],11+(i%3)*2,10+(i%2)*2,i,minX,minZ,maxX,maxZ,out);
-        // Lojas junto ao largo, diferenciadas pelos balcões e mercadorias visíveis.
-        shop(t,loc.x-43,loc.z-5,0,minX,minZ,maxX,maxZ,out);
-        shop(t,loc.x+43,loc.z-5,1,minX,minZ,maxX,maxZ,out);
-        shop(t,loc.x-42,loc.z+47,2,minX,minZ,maxX,maxZ,out);
-        service(t,loc.x+44,loc.z+48,minX,minZ,maxX,maxZ,out);
-        well(t,loc.x,loc.z+2,minX,minZ,maxX,maxZ,out);
-        // Pequenos pátios, depósitos e áreas de trabalho fora do núcleo.
+        for(int i=0;i<homes.length;i++) {
+            int hx=loc.x+homes[i][0]*3/4, hz=loc.z+homes[i][1]*3/4;
+            branch(t,loc.x,loc.z,hx,hz,minX,minZ,maxX,maxZ,out);
+            house(t,hx,hz,11+(i%3)*2,10+(i%2)*2,i,minX,minZ,maxX,maxZ,out);
+        }
+        // O texto mostra comerciantes chegando em montarias com cestos e sacolas.
+        // A área de troca é representada por tendas temporárias, não por um mercado permanente canônico.
+        caravanStall(t,loc.x-43,loc.z-5,0,minX,minZ,maxX,maxZ,out);
+        caravanStall(t,loc.x+43,loc.z-5,1,minX,minZ,maxX,maxZ,out);
+        caravanStall(t,loc.x-42,loc.z+47,2,minX,minZ,maxX,maxZ,out);
+        caravanStall(t,loc.x+44,loc.z+48,3,minX,minZ,maxX,maxZ,out);
+        // Pequenos pátios e depósitos são adaptações para dar suporte às casas simples do vilarejo.
         shed(t,loc.x-125,loc.z+115,minX,minZ,maxX,maxZ,out);
         shed(t,loc.x+120,loc.z-110,minX,minZ,maxX,maxZ,out);
     }
@@ -49,7 +53,7 @@ public final class HjamStructures {
         for(int i=0;i<=steps;i++) {
             int x=x0+(x1-x0)*i/steps,z=z0+(z1-z0)*i/steps;
             Column c=t.sample(x,z);
-            if(!c.sea&&!c.hasWater()) put(out,x,c.surface + 1,z,"minecraft:coarse_dirt",minX,minZ,maxX,maxZ);
+            if(!c.sea&&!c.hasWater()) put(out,x,c.surface,z,"minecraft:coarse_dirt",minX,minZ,maxX,maxZ);
         }
     }
 
@@ -58,13 +62,13 @@ public final class HjamStructures {
             for(int z=Math.max(minZ,cz-24);z<=Math.min(maxZ,cz+24);z++) {
                 if(Math.abs(x-cx)+Math.abs(z-cz)<43) {
                     Column c=t.sample(x,z);
-                    if(!c.sea&&!c.hasWater()) put(out,x,c.surface + 1,z,"minecraft:sandstone",minX,minZ,maxX,maxZ);
+                    if(!c.sea&&!c.hasWater()) put(out,x,c.surface,z,"minecraft:sandstone",minX,minZ,maxX,maxZ);
                 }
             }
         for(int dx : new int[]{-20,20}) {
             Column c=t.sample(cx+dx,cz+16);
             if(!c.sea&&!c.hasWater()) {
-                put(out,cx+dx,c.surface+1,cz+16,"minecraft:cut_sandstone_slab",minX,minZ,maxX,maxZ);
+                put(out,cx+dx,c.surface,cz+16,"minecraft:cut_sandstone_slab",minX,minZ,maxX,maxZ);
                 put(out,cx+dx,c.surface+2,cz+16,"minecraft:cut_sandstone_slab",minX,minZ,maxX,maxZ);
             }
         }
@@ -93,6 +97,23 @@ public final class HjamStructures {
         put(out,cx-2,base+1,cz-1,"minecraft:chest",minX,minZ,maxX,maxZ);
         put(out,cx+2,base+1,cz-1,"minecraft:crafting_table",minX,minZ,maxX,maxZ);
         put(out,cx+2,base+1,cz+2,"minecraft:furnace",minX,minZ,maxX,maxZ);
+    
+        SettlementInteriorStructures.clearHomeInterior(t,cx,cz,w,d,4,minX,minZ,maxX,maxZ,out);
+        SettlementInteriorStructures.furnishHome(t,cx,cz,w,d,v,minX,minZ,maxX,maxZ,out);
+    }
+
+    private static void caravanStall(VerdenTerrain t,int cx,int cz,int type,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
+        Column c=t.sample(cx,cz); if(c.sea||c.hasWater()) return;
+        int base=c.surface+1;
+        String[] cloth={"minecraft:yellow_wool","minecraft:orange_wool","minecraft:red_wool","minecraft:lime_wool"};
+        for(int dx:new int[]{-4,4}) for(int dz:new int[]{-3,3})
+            put(out,cx+dx,base+3,cz+dz,"minecraft:oak_fence",minX,minZ,maxX,maxZ);
+        for(int dx=-4;dx<=4;dx++) for(int dz=-3;dz<=3;dz++)
+            if(Math.abs(dx)==4||Math.abs(dz)==3)
+                put(out,cx+dx,base+4,cz+dz,cloth[Math.floorMod(type+dx+dz,cloth.length)],minX,minZ,maxX,maxZ);
+        for(int dx=-2;dx<=2;dx++) put(out,cx+dx,base+1,cz,"minecraft:barrel",minX,minZ,maxX,maxZ);
+        put(out,cx,base+1,cz+1,"minecraft:hay_block",minX,minZ,maxX,maxZ);
+        put(out,cx+1,base+1,cz-1,"minecraft:chest",minX,minZ,maxX,maxZ);
     }
 
     private static void shop(VerdenTerrain t,int cx,int cz,int type,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
@@ -104,6 +125,8 @@ public final class HjamStructures {
         put(out,cx-5,y,cz+4,"minecraft:hay_block",minX,minZ,maxX,maxZ);
         put(out,cx+5,y,cz+4,"minecraft:chest",minX,minZ,maxX,maxZ);
         put(out,cx,y+2,cz+6,"minecraft:lantern",minX,minZ,maxX,maxZ);
+    
+        SettlementInteriorStructures.furnishWorkplace(t,cx,cz,12,10,type,minX,minZ,maxX,maxZ,out);
     }
 
     private static void service(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
@@ -133,6 +156,8 @@ public final class HjamStructures {
             else if(e<=2) put(out,x,base+6,z,"minecraft:smooth_sandstone",minX,minZ,maxX,maxZ);
             else put(out,x,base+6,z,"minecraft:sandstone_slab",minX,minZ,maxX,maxZ);
         }
+    
+        SettlementInteriorStructures.furnishWorkplace(t,cx,cz,w,d,role,minX,minZ,maxX,maxZ,out);
     }
 
     private static void well(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {

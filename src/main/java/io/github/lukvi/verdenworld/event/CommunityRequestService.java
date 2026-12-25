@@ -1,9 +1,15 @@
 package io.github.lukvi.verdenworld.event;
 
 import io.github.lukvi.verdenworld.VerdenWorldMod;
+import io.github.lukvi.verdenworld.core.Location;
+import io.github.lukvi.verdenworld.core.CommunitySupportPolicy;
 import io.github.lukvi.verdenworld.core.PlayerProgress;
+import io.github.lukvi.verdenworld.core.VerdenCalendar;
+import io.github.lukvi.verdenworld.core.WorldEvent;
 import io.github.lukvi.verdenworld.network.VerdenRequestPayload;
 import io.github.lukvi.verdenworld.player.PlayerProgressState;
+import io.github.lukvi.verdenworld.entity.VerdenResidentEntity;
+import net.minecraft.util.math.Box;
 import io.github.lukvi.verdenworld.world.VerdenCommands;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.item.Item;
@@ -13,11 +19,12 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
 
 import java.util.List;
+import java.util.ArrayList;
 
 /** Primeiros pedidos permanentes da comunidade; sem prazo ou penalidade por ignorá-los. */
 public final class CommunityRequestService {
     public record Request(String id, String title, String description, Item item,
-                          int amount, int emeralds, PlayerProgress.Skill skill, int experience) { }
+                          int amount, int monters, PlayerProgress.Skill skill, int experience) { }
 
     private static final List<Request> REQUESTS = List.of(
             new Request("bakery_bread", "Pães para a estalagem",
@@ -28,88 +35,7 @@ public final class CommunityRequestService {
                     PlayerProgress.Skill.FARMING, 30),
             new Request("village_firewood", "Lenha para as casas",
                     "Os moradores estão preparando seus lares para a noite.", Items.OAK_LOG, 12, 5,
-                    PlayerProgress.Skill.WOODCUTTING, 30),
-            new Request("smoked_fish_stock", "Peixe para a despensa",
-                    "A cozinha comunitária quer reforçar suas provisões.", VerdenWorldMod.SMOKED_TROUT, 4, 5,
-                    PlayerProgress.Skill.FISHING, 30),
-            new Request("mushroom_supper", "Jantar de cogumelos",
-                    "Prepare refeições quentes para quem trabalha até tarde.", VerdenWorldMod.MUSHROOM_STEW, 4, 6,
-                    PlayerProgress.Skill.COOKING, 35),
-            new Request("foragers_basket", "Cesta de frutas secas",
-                    "Frutas conservadas ajudam nas viagens e nos dias frios.", VerdenWorldMod.DRIED_BERRIES, 8, 4,
-                    PlayerProgress.Skill.FORAGING, 25),
-            new Request("healers_supplies", "Suprimentos para curandeiros",
-                    "A comunidade precisa de ataduras para pequenos acidentes.", VerdenWorldMod.LINEN_BANDAGE, 3, 7,
-                    PlayerProgress.Skill.CRAFTING, 40),
-            new Request("toolmakers_repairs", "Ferramentas bem cuidadas",
-                    "Reúna kits de reparo para os trabalhadores da vila.", VerdenWorldMod.REPAIR_KIT, 2, 8,
-                    PlayerProgress.Skill.CRAFTING, 45),
-            new Request("roadside_camps", "Apoio aos viajantes",
-                    "Monte kits simples para quem percorre as estradas.", VerdenWorldMod.CAMPFIRE_KIT, 2, 6,
-                    PlayerProgress.Skill.EXPLORATION, 35),
-            new Request("anglers_bait", "Iscas para os pescadores",
-                    "O grupo de pesca está ficando sem iscas.", VerdenWorldMod.FISHING_BAIT, 12, 4,
-                    PlayerProgress.Skill.FISHING, 25),
-            new Request("pumpkin_supper", "Sopa para a noite",
-                    "Uma refeição quente sempre anima a vizinhança.", VerdenWorldMod.PUMPKIN_SOUP, 4, 6,
-                    PlayerProgress.Skill.COOKING, 35),
-            new Request("carpenter_stock", "Madeira para a oficina",
-                    "A oficina precisa de tábuas para pequenos consertos.", Items.OAK_PLANKS, 32, 5,
-                    PlayerProgress.Skill.CRAFTING, 30),
-            new Request("stone_path", "Reparos nos caminhos",
-                    "Forneça pedra para manter os caminhos da vila transitáveis.", Items.COBBLESTONE, 48, 5,
-                    PlayerProgress.Skill.MINING, 30),
-            new Request("stable_leather", "Material para os arreios",
-                    "A equipe que cuida dos animais precisa de couro.", Items.LEATHER, 12, 6,
-                    PlayerProgress.Skill.ANIMAL_CARE, 30),
-            new Request("flower_gathering", "Flores para a praça",
-                    "Flores silvestres vão deixar a praça mais acolhedora.", Items.POPPY, 12, 4,
-                    PlayerProgress.Skill.FORAGING, 25),
-            new Request("cheese_toast_supply", "Lanche para os trabalhadores",
-                    "A oficina quer lanches simples para a pausa do meio do dia.", VerdenWorldMod.CHEESE_TOAST, 4, 5,
-                    PlayerProgress.Skill.COOKING, 30),
-            new Request("honey_carrots", "Colheita adocicada",
-                    "Prepare uma pequena reserva de cenouras com mel.", VerdenWorldMod.HONEYED_CARROTS, 4, 5,
-                    PlayerProgress.Skill.FARMING, 30),
-            new Request("cloth_for_sewing", "Tecido para costura",
-                    "A comunidade precisa de tecido rústico para remendos.", VerdenWorldMod.ROUGH_CLOTH, 8, 6,
-                    PlayerProgress.Skill.CRAFTING, 35),
-            new Request("lamp_oil_stock", "Óleo para as lamparinas",
-                    "Reponha o óleo usado para iluminar casas e oficinas.", VerdenWorldMod.LAMP_OIL, 6, 5,
-                    PlayerProgress.Skill.CRAFTING, 30),
-            new Request("apple_basket", "Maçãs recém-colhidas",
-                    "A cozinha da vila está preparando conservas.", Items.APPLE, 12, 4,
-                    PlayerProgress.Skill.FORAGING, 25),
-            new Request("tea_service", "Chá para a sala comum",
-                    "Prepare uma bebida quente para a sala de convivência.", VerdenWorldMod.HERB_TEA, 4, 5,
-                    PlayerProgress.Skill.COOKING, 30),
-            new Request("fish_chowder", "Refeição dos pescadores",
-                    "Uma panela de caldo reforçado para a equipe do rio.", VerdenWorldMod.FISH_CHOWDER, 4, 6,
-                    PlayerProgress.Skill.COOKING, 35),
-            new Request("berry_porridge", "Desjejum de frutas",
-                    "A despensa precisa de porções para o começo do dia.", VerdenWorldMod.BERRY_PORRIDGE, 4, 5,
-                    PlayerProgress.Skill.COOKING, 30),
-            new Request("rope_stock", "Cordas para as trilhas",
-                    "Viajantes pediram cordas resistentes para seus equipamentos.", VerdenWorldMod.TRAVELER_ROPE, 8, 6,
-                    PlayerProgress.Skill.CRAFTING, 35),
-            new Request("trail_markers", "Sinalização de caminhos",
-                    "Ajude a preparar marcadores para trilhas já abertas.", VerdenWorldMod.TRAIL_MARKER, 12, 5,
-                    PlayerProgress.Skill.EXPLORATION, 35),
-            new Request("map_case_stock", "Estojos para mapas",
-                    "Proteja os mapas usados pelos exploradores.", VerdenWorldMod.MAP_CASE, 2, 7,
-                    PlayerProgress.Skill.CRAFTING, 40),
-            new Request("herbal_compress_stock", "Compressas de ervas",
-                    "Separe suprimentos de primeiros socorros para a vila.", VerdenWorldMod.HERBAL_COMPRESS, 3, 8,
-                    PlayerProgress.Skill.CRAFTING, 45),
-            new Request("field_repair_stock", "Reparos de campo",
-                    "A equipe de manutenção precisa de kits reforçados.", VerdenWorldMod.FIELD_REPAIR_KIT, 2, 9,
-                    PlayerProgress.Skill.CRAFTING, 45),
-            new Request("bait_box_stock", "Caixas de iscas",
-                    "Organize iscas para os próximos dias de pesca.", VerdenWorldMod.BAIT_BOX, 4, 5,
-                    PlayerProgress.Skill.FISHING, 30),
-            new Request("hunter_knives", "Lâminas para patrulha",
-                    "Prepare uma faca resistente para quem percorre os arredores.", VerdenWorldMod.HUNTER_KNIFE, 1, 8,
-                    PlayerProgress.Skill.CRAFTING, 45)
+                    PlayerProgress.Skill.WOODCUTTING, 30)
     );
 
     private CommunityRequestService() { }
@@ -123,6 +49,98 @@ public final class CommunityRequestService {
         return REQUESTS;
     }
 
+    /** Um pedido adicional surge quando um acontecimento local cria uma necessidade concreta. */
+    public static Request regionalRequest(String region, long day, PlayerProgressState state) {
+        String normalizedRegion = region.toLowerCase(java.util.Locale.ROOT);
+        String regionKey = normalizedRegion.replaceAll("[^a-z0-9]+", "_").replaceAll("^_+|_+$", "");
+        // Se vários acontecimentos se sobrepõem, o pedido deve refletir o
+        // mais recente, não ficar preso indefinidamente ao evento mais antigo.
+        for (WorldEvent event : state.worldEvents().activeOn(day, normalizedRegion).stream()
+                .sorted(io.github.lukvi.verdenworld.core.WorldNewsOrderingPolicy.mostRecentFirst()).toList()) {
+            String id = "regional_" + regionKey + "_" + event.id();
+            Request request = switch (event.category()) {
+                case TRADE -> new Request(id, "Preparar carga para os mercadores",
+                        "Os comerciantes precisam de madeira para organizar as cargas.", Items.OAK_LOG, 10, 8,
+                        PlayerProgress.Skill.WOODCUTTING, 35);
+                case COMMUNITY -> new Request(id, "Reforçar a despensa comunitária",
+                        "Os moradores pedem pão para o abastecimento local.", Items.BREAD, 8, 7,
+                        PlayerProgress.Skill.COOKING, 35);
+                case WEATHER -> new Request(id, "Ajudar a recuperar a colheita",
+                        "A comunidade precisa de trigo após as condições difíceis.", Items.WHEAT, 12, 8,
+                        PlayerProgress.Skill.FARMING, 40);
+                case TRAVEL -> new Request(id, "Suprimentos para viajantes",
+                        "A estalagem precisa preparar provisões para quem está na estrada.", Items.BREAD, 6, 5,
+                        PlayerProgress.Skill.COOKING, 25);
+                case DISCOVERY -> new Request(id, "Preparar material de exploração",
+                        "A equipe local precisa de tochas para uma nova expedição.", Items.TORCH, 8, 6,
+                        PlayerProgress.Skill.EXPLORATION, 30);
+                default -> null;
+            };
+            if (request != null) return request;
+        }
+
+        // Sem evento especial, a própria oscilação de estoque revela necessidades semanais.
+        var quotes = io.github.lukvi.verdenworld.core.RegionalMarket.snapshot(normalizedRegion, day,
+                state.worldEvents().activeOn(day, normalizedRegion)).stream()
+                .map(quote -> io.github.lukvi.verdenworld.core.RegionalMarket.withStock(quote,
+                        state.marketStock(normalizedRegion, quote.itemId(), day, quote.stock())))
+                .toList();
+        long week = Math.floorDiv(day - 1, 7);
+        for (var quote : quotes) {
+            String id = "need_" + regionKey + "_" + quote.itemId().substring(quote.itemId().indexOf(':') + 1)
+                    + "_w" + week;
+            if ("verden_world:travel_stew".equals(quote.itemId()) && quote.stock() <= 5)
+                return new Request(id, "Preparar ensopado para a comunidade",
+                        "O estoque de refeições prontas está baixo nesta região.", VerdenWorldMod.TRAVEL_STEW, 4, 7,
+                        PlayerProgress.Skill.COOKING, 30);
+            if ("minecraft:bread".equals(quote.itemId()) && quote.stock() <= 15)
+                return new Request(id, "Reabastecer a despensa",
+                        "O estoque de pão está baixo nesta região.", Items.BREAD, 6, 5,
+                        PlayerProgress.Skill.COOKING, 25);
+            if ("minecraft:wheat".equals(quote.itemId()) && quote.stock() <= 25)
+                return new Request(id, "Apoiar os agricultores",
+                        "O mercado precisa recompor o estoque de trigo.", Items.WHEAT, 10, 6,
+                        PlayerProgress.Skill.FARMING, 25);
+            if ("minecraft:oak_log".equals(quote.itemId()) && quote.stock() <= 13)
+                return new Request(id, "Repor madeira no mercado",
+                        "Os comerciantes precisam de madeira para reparos e cargas.", Items.OAK_LOG, 8, 6,
+                        PlayerProgress.Skill.WOODCUTTING, 25);
+            if ("minecraft:cod".equals(quote.itemId()) && quote.stock() <= 11)
+                return new Request(id, "Ajudar os pescadores",
+                        "O mercado local está com pouco peixe.", Items.COD, 6, 5,
+                        PlayerProgress.Skill.FISHING, 25);
+            if ("minecraft:carrot".equals(quote.itemId()) && quote.stock() <= 18)
+                return new Request(id, "Repor a cesta de hortaliças",
+                        "A comunidade precisa de cenouras frescas para a cozinha.", Items.CARROT, 8, 4,
+                        PlayerProgress.Skill.FARMING, 25);
+            if ("minecraft:cooked_chicken".equals(quote.itemId()) && quote.stock() <= 8)
+                return new Request(id, "Preparar provisões de carne",
+                        "A despensa local precisa de frango assado.", Items.COOKED_CHICKEN, 5, 6,
+                        PlayerProgress.Skill.COOKING, 30);
+            if ("minecraft:leather".equals(quote.itemId()) && quote.stock() <= 6)
+                return new Request(id, "Materiais para reparos",
+                        "Os artesãos precisam de couro para pequenos consertos.", Items.LEATHER, 4, 6,
+                        PlayerProgress.Skill.CRAFTING, 30);
+            if ("verden_world:wooden_crate".equals(quote.itemId()) && quote.stock() <= 4)
+                return new Request(id, "Caixotes para transporte",
+                        "O comércio local precisa organizar mercadorias e provisões.", VerdenWorldMod.WOODEN_CRATE_ITEM, 3, 5,
+                        PlayerProgress.Skill.CRAFTING, 25);
+        }
+        return null;
+    }
+
+    public static String panelRegionalRequest(PlayerProgressState state, java.util.UUID playerId,
+                                              String region, long day) {
+        Request request = regionalRequest(region, day, state);
+        if (request == null) return "";
+        String title = request.title().replace('~', ' ').replace('|', ' ');
+        String detail = request.amount() + " " + request.item().getName().getString()
+                + " · " + request.monters() + " Mønters + " + request.experience() + " XP";
+        detail = detail.replace('~', ' ').replace('|', ' ');
+        return request.id() + "~" + title + "~" + detail + "~"
+                + state.isRequestCompleted(playerId, request.id());
+    }
+
     public static int completedMask(PlayerProgressState state, java.util.UUID playerId) {
         int mask = 0;
         for (int i = 0; i < REQUESTS.size(); i++) {
@@ -132,11 +150,25 @@ public final class CommunityRequestService {
     }
 
     private static void complete(ServerPlayerEntity player, String requestId) {
+        PlayerProgressState saved = PlayerProgressState.get(player.getServerWorld());
         Request request = REQUESTS.stream().filter(candidate -> candidate.id().equals(requestId))
                 .findFirst().orElse(null);
-        if (request == null) return;
-
-        PlayerProgressState saved = PlayerProgressState.get(player.getServerWorld());
+        if (request == null) {
+            Location nearest = VerdenWorldMod.terrain().nearestLocation(player.getBlockX(), player.getBlockZ());
+            if (nearest == null) {
+                player.sendMessage(Text.literal("Não foi possível identificar uma localidade para esse pedido."), true);
+                VerdenCommands.sendPanel(player);
+                return;
+            }
+            long day = VerdenCalendar.atWorldTicks(PlayerProgressState.persistentWorldTime(player.getServerWorld())).dayOfWorld();
+            Request regional = regionalRequest(nearest.region, day, saved);
+            if (regional == null || !regional.id().equals(requestId)) {
+                player.sendMessage(Text.literal("Esse pedido não está mais disponível nesta região. Atualize o painel para ver os pedidos atuais."), true);
+                VerdenCommands.sendPanel(player);
+                return;
+            }
+            request = regional;
+        }
         if (saved.isRequestCompleted(player.getUuid(), request.id())) {
             player.sendMessage(Text.literal("Esse pedido já foi concluído."), true);
             VerdenCommands.sendPanel(player);
@@ -155,20 +187,88 @@ public final class CommunityRequestService {
             return;
         }
 
+        // Guarda uma cópia dos slots para que uma falha inesperada não consuma
+        // materiais sem concluir o pedido (por exemplo, uma entrega concorrente).
+        List<ItemStack> inventoryBefore = new ArrayList<>(player.getInventory().size());
+        for (int slot = 0; slot < player.getInventory().size(); slot++) {
+            inventoryBefore.add(player.getInventory().getStack(slot).copy());
+        }
+
         int remaining = request.amount();
         for (int slot = 0; slot < player.getInventory().size() && remaining > 0; slot++) {
             ItemStack stack = player.getInventory().getStack(slot);
             if (!stack.isOf(request.item())) continue;
             int removed = Math.min(remaining, stack.getCount());
             stack.decrement(removed);
+            if (stack.isEmpty()) player.getInventory().setStack(slot, ItemStack.EMPTY);
             remaining -= removed;
         }
+        // O inventário precisa ser marcado após a remoção em lote para que
+        // sincronização e salvamento persistam a entrega do pedido.
+        if (remaining != 0) {
+            restoreInventory(player, inventoryBefore);
+            return;
+        }
 
-        if (!saved.completeRequest(player.getUuid(), request.id())) return;
-        player.getInventory().offerOrDrop(new ItemStack(Items.EMERALD, request.emeralds()));
+        if (!saved.completeRequest(player.getUuid(), request.id())) {
+            restoreInventory(player, inventoryBefore);
+            return;
+        }
+        player.getInventory().markDirty();
+        Location supportedRegion = VerdenWorldMod.terrain().nearestLocation(
+                player.getBlockX(), player.getBlockZ());
+        if (supportedRegion != null) {
+            int reputation = saved.earnRegionalReputation(player.getUuid(), supportedRegion.region,
+                    io.github.lukvi.verdenworld.core.RegionalReputationPolicy.REQUEST_REWARD);
+            player.sendMessage(Text.literal("Reputação em " + supportedRegion.region + ": +"
+                    + io.github.lukvi.verdenworld.core.RegionalReputationPolicy.REQUEST_REWARD
+                    + " (" + reputation + "/100).").formatted(net.minecraft.util.Formatting.AQUA), false);
+        }
+        player.getInventory().offerOrDrop(new ItemStack(VerdenWorldMod.MONTER, request.monters()));
         PlayerSkillEvents.award(player.getServerWorld(), player, request.skill(), request.experience());
         player.sendMessage(Text.literal("Pedido concluído: " + request.title()
-                + "  ·  +" + request.emeralds() + " esmeraldas").formatted(net.minecraft.util.Formatting.GREEN), true);
+                + "  ·  +" + request.monters() + " Mønters").formatted(net.minecraft.util.Formatting.GREEN), true);
+        recognizeNearbyResidents(player, saved, VerdenCalendar.atWorldTicks(
+                PlayerProgressState.persistentWorldTime(player.getServerWorld())).dayOfWorld());
         VerdenCommands.sendPanel(player);
+    }
+
+    private static void restoreInventory(ServerPlayerEntity player, List<ItemStack> snapshot) {
+        for (int slot = 0; slot < snapshot.size(); slot++) {
+            player.getInventory().setStack(slot, snapshot.get(slot).copy());
+        }
+        player.getInventory().markDirty();
+    }
+
+    /**
+     * Habitantes próximos percebem a contribuição comunitária. O vínculo só
+     * avança uma vez por dia, pela mesma regra das conversas; é gameplay,
+     * não uma afirmação sobre relações canônicas dos livros.
+     */
+    private static void recognizeNearbyResidents(ServerPlayerEntity player,
+                                                 PlayerProgressState state, long day) {
+        Box witnesses = player.getBoundingBox().expand(24.0, 8.0, 24.0);
+        var residents = player.getServerWorld().getEntitiesByType(
+                VerdenWorldMod.RESIDENT, witnesses, VerdenResidentEntity::isAlive);
+        int recognized = 0;
+        for (VerdenResidentEntity resident : residents) {
+            PlayerProgressState.VillagerBond previous =
+                    state.villagerBond(player.getUuid(), resident.getUuid());
+            if (!CommunitySupportPolicy.shouldRecognize(
+                    player.squaredDistanceTo(resident), day, previous != null,
+                    previous == null ? 0L : previous.lastInteractionDay())) {
+                continue;
+            }
+            PlayerProgressState.VillagerBond previousBond =
+                    ResidentConversationService.recordInteraction(player, resident, state, day);
+            ResidentConversationService.announceMilestone(player, resident, previousBond);
+            recognized++;
+        }
+        if (recognized > 0) {
+            player.sendMessage(Text.literal(recognized == 1
+                    ? "Um morador próximo percebeu sua ajuda. Seu vínculo se fortaleceu."
+                    : recognized + " moradores próximos perceberam sua ajuda. Seus vínculos se fortaleceram.")
+                    .formatted(net.minecraft.util.Formatting.AQUA), false);
+        }
     }
 }

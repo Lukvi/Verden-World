@@ -1,0 +1,32 @@
+{
+  "textures": {
+    "wood": "verden_world:block/tavern_table_procedural",
+    "particle": "verden_world:block/tavern_table_procedural"
+  },
+  "elements": [
+    {
+      "from": [0, 8, 0],
+      "to": [16, 16, 16],
+      "faces": {
+        "down": {"texture": "#wood"},
+        "up": {"texture": "#wood"},
+        "north": {"texture": "#wood"},
+        "south": {"texture": "#wood"},
+        "west": {"texture": "#wood"},
+        "east": {"texture": "#wood"}
+      }
+    },
+    {
+      "from": [6, 0, 6],
+      "to": [10, 8, 10],
+      "faces": {
+        "down": {"texture": "#wood"},
+        "up": {"texture": "#wood"},
+        "north": {"texture": "#wood"},
+        "south": {"texture": "#wood"},
+        "west": {"texture": "#wood"},
+        "east": {"texture": "#wood"}
+      }
+    }
+  ]
+}

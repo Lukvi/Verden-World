@@ -1,0 +1,1 @@
+{"variants":{"hanging=false,waterlogged=false":{"model":"verden_world:block/fairy_lamp"},"hanging=false,waterlogged=true":{"model":"verden_world:block/fairy_lamp"},"hanging=true,waterlogged=false":{"model":"verden_world:block/fairy_lamp_hanging"},"hanging=true,waterlogged=true":{"model":"verden_world:block/fairy_lamp_hanging"}}}

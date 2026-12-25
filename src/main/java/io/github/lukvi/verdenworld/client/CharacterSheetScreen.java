@@ -47,15 +47,23 @@ public final class CharacterSheetScreen extends Screen {
         top = (height - HEIGHT) / 2;
     }
 
+    @Override
+    public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) { }
+
     @Override public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        context.fill(0, 0, width, height, 0xB8000000);
-        context.fill(left - 3, top - 3, left + WIDTH + 3, top + HEIGHT + 3, 0xFF171511);
-        context.fill(left, top, left + WIDTH, top + HEIGHT, 0xFF302B22);
-        context.fill(left + 2, top + 2, left + WIDTH - 2, top + 31, 0xFF4B3C2A);
+        context.fill(0, 0, width, height, 0xC0101713);
+        context.fill(left - 5, top - 5, left + WIDTH + 5, top + HEIGHT + 5, 0xFF101713);
+        context.fill(left - 3, top - 3, left + WIDTH + 3, top + HEIGHT + 3, 0xFF8B7048);
+        context.fill(left - 1, top - 1, left + WIDTH + 1, top + HEIGHT + 1, 0xFF17221C);
+        context.fill(left, top, left + WIDTH, top + HEIGHT, 0xFF202A25);
+        context.fill(left + 2, top + 2, left + WIDTH - 2, top + 31, 0xFF30463B);
+        context.fill(left + 2, top + 29, left + WIDTH - 2, top + 31, 0xFF80613B);
+        context.fill(left + 10, top + 7, left + 12, top + 25, 0xFFE3BC78);
         context.drawTextWithShadow(textRenderer, Text.literal(editing ? "SUA FICHA DE VERDEN" : "CRIE SEU PERSONAGEM"),
-                left + 14, top + 11, 0xFFFFD88A);
+                left + 18, top + 11, 0xFFFFD88A);
         context.drawTextWithShadow(textRenderer, Text.literal("Escolha sua origem, caminho e até três perícias profissionais."),
-                left + 16, top + 42, 0xFFD8C9A8);
+                left + 16, top + 42, 0xFFD8D8C9);
+        context.fill(left + 16, top + 58, left + WIDTH - 16, top + 59, 0xFF526454);
 
         var race = races.get(Math.floorMod(raceIndex, races.size()));
         var characterClass = classes.get(Math.floorMod(classIndex, classes.size()));
@@ -197,6 +205,8 @@ public final class CharacterSheetScreen extends Screen {
     }
 
     private void row(DrawContext context, String label, String value, int y) {
+        context.fill(left + 14, top + y - 5, left + WIDTH - 14, top + y + 17, 0xFF29372F);
+        context.fill(left + 14, top + y - 5, left + 16, top + y + 17, 0xFF80613B);
         context.drawTextWithShadow(textRenderer, Text.literal(label), left + 18, top + y, 0xFFBFB39C);
         context.drawTextWithShadow(textRenderer, Text.literal("‹"), left + 116, top + y, 0xFFFFD98E);
         context.drawTextWithShadow(textRenderer, Text.literal(textRenderer.trimToWidth(value, WIDTH - 174)),

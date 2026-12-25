@@ -99,6 +99,9 @@ public final class VerfaegStructures {
         put(out,cx+2,base+1,cz-1,"minecraft:chest",minX,minZ,maxX,maxZ);
         put(out,cx-2,base+1,cz+2,"minecraft:crafting_table",minX,minZ,maxX,maxZ);
         put(out,cx+2,base+1,cz+2,"minecraft:furnace",minX,minZ,maxX,maxZ);
+    
+        SettlementInteriorStructures.clearHomeInterior(t,cx,cz,w,d,5,minX,minZ,maxX,maxZ,out);
+        SettlementInteriorStructures.furnishHome(t,cx,cz,w,d,variant,minX,minZ,maxX,maxZ,out);
     }
 
     private static void put(Trees.Sink out,int x,int y,int z,String id,int minX,int minZ,int maxX,int maxZ) {

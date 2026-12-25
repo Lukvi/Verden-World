@@ -1,5 +1,5 @@
 plugins {
-    id 'fabric-loom' version '1.7-SNAPSHOT'
+    id 'fabric-loom' version '1.19.6'
 }
 version = project.mod_version
 group = 'io.github.lukvi'
@@ -11,18 +11,38 @@ loom {
     }
 }
 
-repositories { mavenCentral() }
+repositories {
+    mavenCentral()
+    maven {
+        name = 'GeckoLib'
+        url = 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/'
+        content { includeGroup("software.bernie.geckolib") }
+    }
+}
 
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
     mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
     modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+    modImplementation "software.bernie.geckolib:geckolib-fabric-${project.minecraft_version}:${project.geckolib_version}"
 }
 
 processResources {
     inputs.property 'version', project.version
+    def arcaneSparkSource = file("tools/assets/arcane_spark.png.b64")
+    inputs.file(arcaneSparkSource)
     filesMatching('fabric.mod.json') { expand 'version': project.version }
+    doLast {
+        def particleTexture = new File(destinationDir, "assets/verden_world/textures/particle/arcane_spark.png")
+        particleTexture.parentFile.mkdirs()
+        particleTexture.bytes = java.util.Base64.getDecoder().decode(arcaneSparkSource.text.trim())
+    }
+}
+
+// Os testes do projeto são executáveis Java próprios e rodam em tools/run_checks.sh.
+test {
+    failOnNoDiscoveredTests = false
 }
 
 tasks.withType(JavaCompile).configureEach { it.options.release = 21 }

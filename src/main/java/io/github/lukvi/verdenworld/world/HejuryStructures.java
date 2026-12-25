@@ -27,7 +27,8 @@ public final class HejuryStructures {
             {-130,-105},{-45,-140},{65,-132},{132,-70},{-130,110},{-50,140},{100,128}
         };
         for (int i=0;i<lots.length;i++) {
-            int x=loc.x+lots[i][0], z=loc.z+lots[i][1];
+            int x=loc.x+lots[i][0]*2/3, z=loc.z+lots[i][1]*2/3;
+            branch(t,loc.x,loc.z,x,z,minX,minZ,maxX,maxZ,out);
             house(t,x,z,11+(i%3)*2,10+(i%2)*2,i,minX,minZ,maxX,maxZ,out);
         }
         cart(t,loc.x+43,loc.z+10,minX,minZ,maxX,maxZ,out);
@@ -48,11 +49,11 @@ public final class HejuryStructures {
     private static void paths(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
         for(int x=Math.max(minX,cx-HALF);x<=Math.min(maxX,cx+HALF);x++) {
             Column c=t.sample(x,cz);
-            if(!c.sea&&!c.hasWater()) put(out,x,c.surface + 1,cz,"minecraft:dirt_path",minX,minZ,maxX,maxZ);
+            if(!c.sea&&!c.hasWater()) put(out,x,c.surface,cz,"minecraft:dirt_path",minX,minZ,maxX,maxZ);
         }
         for(int z=Math.max(minZ,cz-HALF);z<=Math.min(maxZ,cz+HALF);z++) {
             Column c=t.sample(cx,z);
-            if(!c.sea&&!c.hasWater()) put(out,cx,c.surface + 1,z,"minecraft:dirt_path",minX,minZ,maxX,maxZ);
+            if(!c.sea&&!c.hasWater()) put(out,cx,c.surface,z,"minecraft:dirt_path",minX,minZ,maxX,maxZ);
         }
         // Ramificações para ligar os lotes mais afastados ao caminho central.
         branch(t,cx,cz,cx-175,cz-120,minX,minZ,maxX,maxZ,out);
@@ -66,7 +67,7 @@ public final class HejuryStructures {
         for(int i=0;i<=steps;i++) {
             int x=x0+(x1-x0)*i/steps, z=z0+(z1-z0)*i/steps;
             Column c=t.sample(x,z);
-            if(!c.sea&&!c.hasWater()) put(out,x,c.surface + 1,z,"minecraft:dirt_path",minX,minZ,maxX,maxZ);
+            if(!c.sea&&!c.hasWater()) put(out,x,c.surface,z,"minecraft:dirt_path",minX,minZ,maxX,maxZ);
         }
     }
 
@@ -98,6 +99,9 @@ public final class HejuryStructures {
         put(out,chimneyX,base+8,chimneyZ,"minecraft:campfire",minX,minZ,maxX,maxZ);
         put(out,cx-w/2-1,base+1,cz+2,"minecraft:composter",minX,minZ,maxX,maxZ);
         put(out,cx+w/2+1,base+1,cz+2,"minecraft:barrel",minX,minZ,maxX,maxZ);
+    
+        SettlementInteriorStructures.clearHomeInterior(t,cx,cz,w,d,4,minX,minZ,maxX,maxZ,out);
+        SettlementInteriorStructures.furnishHome(t,cx,cz,w,d,v,minX,minZ,maxX,maxZ,out);
     }
 
     private static void villageGreen(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
@@ -106,7 +110,7 @@ public final class HejuryStructures {
             for(int z=Math.max(minZ,cz-15);z<=Math.min(maxZ,cz+15);z++) {
                 if(Math.abs(x-cx)+Math.abs(z-cz)<27) {
                     Column c=t.sample(x,z);
-                    if(!c.sea&&!c.hasWater()) put(out,x,c.surface + 1,z,"minecraft:coarse_dirt",minX,minZ,maxX,maxZ);
+                    if(!c.sea&&!c.hasWater()) put(out,x,c.surface,z,"minecraft:coarse_dirt",minX,minZ,maxX,maxZ);
                 }
             }
         for(int dx : new int[]{-12,12}) {
@@ -152,6 +156,8 @@ public final class HejuryStructures {
         int chimneyX=cx+w/2-2, chimneyZ=cz-d/2+2;
         for(int yy=1;yy<=6;yy++) put(out,chimneyX,base+yy,chimneyZ,"minecraft:bricks",minX,minZ,maxX,maxZ);
         put(out,chimneyX,base+7,chimneyZ,"minecraft:campfire",minX,minZ,maxX,maxZ);
+    
+        SettlementInteriorStructures.furnishWorkplace(t,cx,cz,14,12,role,minX,minZ,maxX,maxZ,out);
     }
 
     private static void shed(VerdenTerrain t,int cx,int cz,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {

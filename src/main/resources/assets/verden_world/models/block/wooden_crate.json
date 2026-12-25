@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "verden_world:block/wooden_crate",
+    "particle": "verden_world:block/wooden_crate"
+  }
+}

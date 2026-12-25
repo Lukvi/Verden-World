@@ -1,0 +1,91 @@
+package io.github.lukvi.verdenworld.world;
+
+import io.github.lukvi.verdenworld.core.Location;
+import io.github.lukvi.verdenworld.core.VerdenTerrain;
+
+import java.nio.file.Path;
+import java.util.ArrayDeque;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Set;
+
+/** Caminha pelos castelos como um jogador caminharia e confere que os cômodos são alcançáveis. */
+public final class CastleStructuresChecks {
+    private static final int BIAS = 4096;
+
+    public static void main(String[] args) throws Exception {
+        VerdenTerrain t = VerdenTerrain.loadFromDir(Path.of(args[0]));
+        for (CastleStructures.Site site : CastleStructures.SITES) {
+            Location at = t.byId.get(site.location());
+            check(at != null, "castelo sem localidade: " + site.location());
+            int cx = at.x + site.dx(), cz = at.z + site.dz(), base = t.sample(cx, cz).surface + 1;
+            Map<Long, String> blocks = new HashMap<>();
+            CastleStructures.render(t, cx - site.halfX(), cz - site.halfZ(), cx + site.halfX(), cz + site.halfZ(),
+                    (x, y, z, id) -> blocks.put(pack(x - cx, y - base, z - cz), id));
+            check(CastleStructures.reserved(t, cx, cz), "área não reservada: " + site.name());
+            walk(site, blocks);
+        }
+        System.out.println("CastleStructuresChecks: ok");
+    }
+
+    private static long pack(int x, int y, int z) {
+        return ((long) (x + BIAS) << 40) | ((long) (y + BIAS) << 20) | (z + BIAS);
+    }
+
+    private static boolean passable(Map<Long, String> blocks, int x, int y, int z) {
+        String id = blocks.get(pack(x, y, z));
+        if (id == null) return y > 3;
+        return id.equals("minecraft:air") || id.endsWith("_carpet") || id.contains("lantern[") || id.contains("chain")
+                || id.contains("candle") || id.contains("banner");
+    }
+
+    private static void walk(CastleStructures.Site site, Map<Long, String> blocks) {
+        ArrayDeque<int[]> queue = new ArrayDeque<>();
+        Set<Long> seen = new java.util.HashSet<>();
+        // Começa do lado de fora, diante do portão sul.
+        int startZ = site.halfZ();
+        for (int y = 0; y < 16 && queue.isEmpty(); y++)
+            if (stands(blocks, 0, y, startZ)) add(queue, seen, 0, y, startZ);
+        check(!queue.isEmpty(), "sem entrada em " + site.name());
+        while (!queue.isEmpty()) {
+            int[] p = queue.poll();
+            for (int[] d : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+                int x = p[0] + d[0], z = p[2] + d[1];
+                if (Math.abs(x) > site.halfX() || Math.abs(z) > site.halfZ()) continue;
+                for (int y = p[1] + 1; y >= p[1] - 3; y--) {
+                    if (y > p[1] && !passable(blocks, p[0], p[1] + 2, p[2])) continue;
+                    if (stands(blocks, x, y, z)) add(queue, seen, x, y, z);
+                }
+            }
+        }
+        // Todo baú precisa ter um lugar alcançável ao lado.
+        int chests = 0, reached = 0;
+        StringBuilder missing = new StringBuilder();
+        for (Map.Entry<Long, String> e : blocks.entrySet()) {
+            if (!e.getValue().startsWith("minecraft:chest")) continue;
+            chests++;
+            int x = (int) (e.getKey() >> 40) - BIAS, y = (int) ((e.getKey() >> 20) & 0xfffff) - BIAS;
+            int z = (int) (e.getKey() & 0xfffff) - BIAS;
+            boolean near = false;
+            for (int dx = -2; dx <= 2; dx++) for (int dy = -1; dy <= 1; dy++) for (int dz = -2; dz <= 2; dz++)
+                near |= seen.contains(pack(x + dx, y + dy, z + dz));
+            if (near) reached++;
+            else missing.append(" (").append(x).append(',').append(y).append(',').append(z).append(')');
+        }
+        check(chests >= 5, "poucos baús em " + site.name() + ": " + chests);
+        check(reached == chests, "baús inalcançáveis em " + site.name() + ":" + missing);
+        System.out.println("  " + site.name() + ": " + seen.size() + " posições, " + chests + " baús alcançáveis");
+    }
+
+    private static boolean stands(Map<Long, String> blocks, int x, int y, int z) {
+        return passable(blocks, x, y, z) && passable(blocks, x, y + 1, z) && !passable(blocks, x, y - 1, z);
+    }
+
+    private static void add(ArrayDeque<int[]> queue, Set<Long> seen, int x, int y, int z) {
+        if (seen.add(pack(x, y, z))) queue.add(new int[]{x, y, z});
+    }
+
+    private static void check(boolean ok, String message) {
+        if (!ok) throw new AssertionError(message);
+    }
+}

@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "verden_world:knight_chestplate",
+    "verden_world:flerin_chestplate",
+    "verden_world:jord_chestplate",
+    "verden_world:nagdaar_chestplate",
+    "verden_world:legion_chestplate"
+  ]
+}

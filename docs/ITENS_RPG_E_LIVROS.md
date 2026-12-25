@@ -27,17 +27,12 @@ Essas famílias não são exclusivas de nenhuma classe. A aparência, receitas, 
 
 ## Grimório de Verden — primeira implementação
 
-O item **Grimório de Verden** já pode ser fabricado com livro, fragmento de ametista, tinta e pena. Ao usá-lo, abre um compêndio portátil para consultar o Tomo e estudar habilidades já adaptadas para Minecraft.
+O item **Grimório de Verden** já pode ser fabricado com livro, fragmento de ametista, tinta e pena. Ao usá-lo, abre um compêndio portátil que permite consultar classes, subclasses e habilidades registradas no Tomo, sem precisar abrir o painel central.
 
-- O estudo das três primeiras habilidades jogáveis consome níveis de experiência do jogador, como custo provisório de dedicação e prática; não consome esmeraldas.
-- Raio de Luz e Cura exigem 3 níveis; Bola de Fogo exige 4 níveis.
-- O servidor valida ficha, habilidade disponível, experiência e aprendizado; o custo só é pago quando o aprendizado é confirmado.
-- As habilidades ainda precisam ser equipadas em um dos quatro espaços para serem usadas.
+- A interface é de consulta: não concede habilidades nem altera a ficha.
+- O catálogo apresenta os textos de habilidade disponíveis no cânone, preservando diferenças entre caminhos.
+- As categorias de aprendizado do grimório (Iniciais, Médios, Avançados e Outras), a aprendizagem por Mønters/Mestre e a execução real de feitiços ainda não estão implementadas. Não são simuladas por uma lista inventada.
 - A receita é uma adaptação de crafting do Minecraft, não uma receita canônica dos livros.
-- O estudo por páginas consumíveis já existe para Raio de Luz e Bola de Fogo. Cada página tem ícone próprio e só é consumida após a validação no servidor. A distribuição em baús, estruturas e recompensas ainda será configurada.
-- O Grimório possui um **Caderno de Descobertas** persistente: registra habilidades assimiladas e identifica se vieram de uma página ou do estudo convencional. Também cataloga relíquias lidas, separando descobertas históricas do aprendizado mágico. Os registros acompanham o jogador entre sessões.
-- As duas tabuletas de Casthiel já possuem itens de relíquia que podem ser lidos para catalogação. A primeira representa o registro inicial da caminhada de Casthiel pelo mundo; a segunda é a continuação dessa narrativa, com povos de terras antigas. Os itens estão no grupo criativo para teste; locais de descoberta e texto interpretativo adicional ainda não foram definidos.
-- Categorias de domínio e economia de Mønters continuam como próximas etapas.
 
 ## Criação de personagem e ficha
 
@@ -74,7 +69,7 @@ Esta etapa inaugura a camada de habilidades utilizáveis. Os números abaixo sã
 - Quatro espaços persistentes para habilidades aprendidas.
 - O grimório permite solicitar aprendizado e equipar uma habilidade em um dos quatro espaços.
 - Teclas padrão: **Z, X, C e V** para executar os espaços 1–4.
-- O estudo das três primeiras habilidades adaptadas consome níveis de experiência uma única vez: Raio de Luz (3), Cura (3) e Bola de Fogo (4). Esse custo é uma adaptação provisória de dedicação ao estudo, não uma regra do RPG.
+- Aprender as três primeiras habilidades adaptadas custa esmeraldas como substituto provisório de Mønters; o custo é pago uma única vez.
 
 ### Habilidades com execução inicial
 | Habilidade do Tomo | Adaptação Minecraft | Custo | Recarga |
@@ -85,17 +80,84 @@ Esta etapa inaugura a camada de habilidades utilizáveis. Os números abaixo sã
 
 Os danos e a cura acima são valores de conversão para Minecraft; não substituem os dados de dados/dano do RPG. A identificação e o texto original das habilidades continuam vindo do catálogo do Tomo.
 
-### Efeitos, alcance e feedback
-- **Raio de Luz:** traço luminoso entre conjurador e alvo, faíscas no percurso, clarão e som cristalino no impacto.
-- **Bola de Fogo:** rastro de chamas e fumaça, explosão visual no impacto, queimadura e som de disparo/impacto.
-- **Cura:** partículas de coração e brilho ascendente, acompanhados por som suave.
-- Habilidades direcionadas exigem linha de visão: blocos sólidos impedem atingir entidades atrás deles.
-- A regeneração e a sincronização da Aura funcionam mesmo quando o jogador está no Nether ou no End; o estado continua persistido por jogador.
-
 ### Limites desta etapa
-- As outras habilidades canônicas aparecem no grimório, mas ficam marcadas como **em adaptação** e não podem ser aprendidas até receberem um efeito funcional.
-- A validação, o consumo de Aura e a aplicação dos efeitos são feitos no servidor.
-- Os feitiços ainda são resolvidos instantaneamente: o rastro visual representa o percurso, mas não é um projétil físico que possa ser interceptado.
-- Páginas de Conhecimento para Raio de Luz (Feiticeiro Evocador) e Bola de Fogo (Mago Vulcânico) podem ser estudadas diretamente no mundo: o servidor confere a ficha, impede aprendizado duplicado e consome a página somente após o sucesso. Elas estão disponíveis no grupo criativo para teste; ainda não foram distribuídas em baús ou estruturas. O estudo pelo grimório continua disponível mediante níveis de experiência.
-- O aprendizado com NPCs/Mestres ainda não está implementado. Também faltam economia própria de Mønters, progressão/recuperação mais elaborada e efeitos específicos para as demais habilidades.
+- As outras habilidades canônicas aparecem no grimório, mas ficam marcadas como **em adaptação** e não podem ser compradas/equipadas até receberem um efeito funcional.
+- A validação e o consumo são feitos no servidor.
+- Ainda faltam a interface completa de gerenciamento dos quatro espaços, aprendizado com NPCs/Mestres, economia própria de Mønters, efeitos avançados, área/linha de visão, animações específicas, custos variáveis por categoria e sistema de progressão/recuperação mais elaborado.
 - Equipamentos continuam livres: nenhuma classe bloqueia o uso de armas, armaduras ou ferramentas.
+
+
+## Objetos nomeados incorporados ao inventário
+
+A primeira leva de objetos específicos dos livros foi registrada como conteúdo de inventário:
+
+- **Lumina:** espada associada a Trinity e à técnica Vindheed. No Minecraft, usa atributos-base de espada de diamante como adaptação de combate; não recebe automaticamente um ataque mágico ou a habilidade Vindheed.
+- **A Virtuosa:** espada rúnica de Hethephéres, com atributos-base de espada de ferro como adaptação. A Runa da Fúria não é concedida pelo simples ato de possuir/equipar a arma.
+- **Cilindro de pressão de Dan:** item representativo dos cilindros de vapor/gás pressurizado usados em seu equipamento mecânico. Como adaptação de gameplay, é consumível e libera um impulso de pressão em área, empurrando entidades próximas que possam ser deslocadas, sem causar dano nem destruir blocos. Consome uma unidade e tem recarga de 100 ticks.
+- **Dardo explosivo de Dan:** item representativo da munição disparada pelo mecanismo no punho esquerdo. Como adaptação de gameplay, funciona como ataque de curto alcance: causa 7 pontos de dano direto e 2 de dano em área; também empurra entidades não vivas deslocáveis. Ao atingir blocos, só quebra materiais com dureza até 1,5, sem entidade de bloco e respeitando a permissão de construção. Consome uma unidade e tem recarga de 24 ticks. Possui receita própria.
+
+Os quatro itens são registrados e aparecem no grupo criativo de Verden, mas **não possuem receita, não são entregues ao jogador no início e não são distribuídos aleatoriamente**. Isso evita transformar equipamento de personagens específicos em loot comum. Os modelos atuais reutilizam ícones vanilla como placeholders visuais; arte própria, efeitos especiais e obtenção narrativa ainda faltam.
+
+## Itens de viagem e expedição observados em Prelúdio
+
+- **Poção de cura:** frasco de líquido vermelho usado por Trinity para tratar ferimentos leves no início da história. No Minecraft, recupera dois corações por uso; a quantidade é uma adaptação de gameplay. Não possui receita nem distribuição inicial.
+- **Ração militar:** alimento levado por Caesar durante a expedição. Foi implementado como comida simples; nutrição e saturação são parâmetros de gameplay. Não possui receita nesta etapa.
+
+
+## Segunda leva de itens extraídos dos livros
+
+- **Poção Ferticilios:** poção avermelhada vendida como tratamento de ferimentos e recuperação de vitalidade. A implementação recupera quatro corações e aplica regeneração por dez segundos; números e duração são adaptações de gameplay.
+- **Pó de fada:** substância luminosa usada na lamparina da oficina secreta de Dan. O item existe no inventário; iluminação, consumo e receitas ainda não foram implementados.
+- **Caderno de couro negro:** caderno encontrado por Dan e Trinity na sala secreta. É um artefato narrativo sem interação por enquanto; não foi inventada uma função para seu conteúdo.
+- **Adaga de lâmina curva:** arma descrita entre os objetos de Marie. Usa atributos de espada curta como adaptação de combate, sem afirmar origem ou propriedades mágicas.
+
+Os quatro itens ficam disponíveis no grupo criativo, sem receitas ou distribuição automática.
+
+## Conteúdo narrativo adicional
+
+- **Binky:** cavalo nomeado nos livros. O item de invocação é uma ferramenta exclusivamente criativa para teste/encenação; não cria localização canônica nem disponibilidade em sobrevivência.
+- **Coroa drenadora de vitalidade:** artefato ligado ao episódio do elfo. Está registrada como item narrativo, sem atributos, maldição ou drenagem implementados até que os detalhes mecânicos sejam definidos a partir do texto.
+
+
+## Blocos inspirados nos cenários
+
+- **Lamparina de pó de fada:** bloco luminoso colocável inspirado na lamparina da oficina secreta de Dan. É uma adaptação de construção; não consome pó de fada nem presume uma receita descrita no livro.
+- **Cristal luminoso de âmbar:** bloco decorativo com luz própria para representar os cristais/veios luminosos da mina subterrânea. Disponível para construção, sem geração automática em uma mina ainda não posicionada no mapa.
+
+
+A lamparina de pó de fada também recebeu uma receita de fabricação de gameplay (pó de fada, pepitas de ferro e tocha). Essa receita é uma conveniência de jogo, não uma receita atribuída aos livros.
+
+
+## Cozinha e comércio — expansão de gameplay
+
+O **Ensopado de viagem** agora possui dez receitas alternativas de bancada: carne bovina, frango, coelho, porco, carneiro, bacalhau, salmão e peixe tropical cozidos, além de duas versões de legumes. As versões com proteína combinam tigela, proteína, cenoura e batata; a versão vegetal usa beterraba, cenoura e batata. As variações produzem o mesmo item; são opções de conveniência culinária, não pratos ou receitas atribuídos aos livros. O caderno de cozinha do painel /verden apresenta os ingredientes e informa que o ensopado também pode ser negociado no mercado regional.
+
+O painel regional agora oferece nove mercadorias (trigo, pão, madeira, peixe, ensopado, cenoura, frango assado, couro e caixote), com compra e venda em duas páginas de cinco linhas no máximo. Preços, estoque e disponibilidade são sistemas de gameplay.
+
+
+## Integração de economia com habilidades
+
+Aprender habilidades já implementadas no sistema de Aura agora custa Mønters, a moeda de Verden. O servidor verifica e remove o item `verden_world:monter`; esmeraldas vanilla não são aceitas como substitutas. Os valores de aprendizagem são adaptações de gameplay e não preços ou regras monetárias descritos nos livros.
+
+Ajudar um morador ferido com alimento também fortalece o vínculo com aquele personagem e concede experiência de Social uma vez por dia por morador. Essa progressão é uma mecânica de convivência, não uma relação canônica estabelecida pelos livros.
+
+## Exploração e progressão cotidiana
+
+A primeira visita a cada célula de 64×64 blocos no mundo de Verden concede 3 XP de Exploração e é salva no progresso individual. O painel usa esse registro para exibir quantas áreas o jogador já descobriu. O tamanho da área e a recompensa são parâmetros de gameplay, não medidas ou recompensas estabelecidas pelo cânone.
+
+## Habilidades ligadas às atividades do mundo
+
+A progressão cotidiana reconhece várias ações, sem exigir profissão escolhida:
+- Culturas maduras quebradas desenvolvem **Agricultura** (+4 XP).
+- Troncos desenvolvem **Silvicultura** (+3 XP).
+- Blocos marcados como mineráveis por picareta desenvolvem **Mineração** (+2 XP).
+- Folhas e flores coletadas desenvolvem **Coleta** (+1 XP).
+- Alimentar animais com um item válido de reprodução/desenvolvimento, quando não estão em período de reprodução, desenvolve **Cuidado de animais** (+3 XP).
+- O primeiro encontro com um aldeão (incluindo os residentes de Verden, que usam a IA de aldeão) registra o contato e concede **Socialização** (+8 XP). Um novo dia de convivência concede +2 XP, enquanto interações repetidas no mesmo dia não repetem a recompensa.
+
+Os valores são adaptações de gameplay. A exploração permanece em serviço separado: a primeira visita a cada célula de 64×64 blocos concede 3 XP e é persistida.
+
+
+## Objetos decorativos e expansão de atividades
+
+O **Caixote de madeira** é um bloco decorativo de gameplay, fabricável com tábuas. Não tem inventário nem representa um móvel ou objeto citado nos livros. O ensopado de viagem ganhou receitas de porco, carneiro, salmão e legumes; são variações de conveniência, não receitas canônicas. O mercado passou a negociar também cenouras, frango assado, couro e caixotes, com paginação no painel para acessar todas as nove mercadorias. Caixotes decorativos também aparecem junto aos quadros comunitários e em áreas de comércio/armazenamento de Flerin, Jord e Porto de Jord.

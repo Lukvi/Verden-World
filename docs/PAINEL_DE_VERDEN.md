@@ -4,20 +4,21 @@ O comando de jogador `/verden` abre uma interface única, sem espalhar subcomand
 
 ## Abas
 
-- **Início:** resumo da jornada, calendário e localidade mais próxima.
+- **Início:** resumo da jornada, calendário, localidade mais próxima e até dois anúncios ativos/futuros da região.
 - **Vida:** níveis, barras de progresso e bônus de maestria das dez habilidades de atividade do mod (camada cozy, separada das regras de classe do RPG de mesa). Cada habilidade recebe +1 XP por recompensa nos níveis 3, 6 e 9 (até +3 XP).
 - **Mundo:** região mais próxima, distância, áreas descobertas e atalho para o Atlas.
 - **Pessoa:** nome, coordenadas, moradores conhecidos e os quatro vínculos mais próximos, com nível de afinidade.
-- **Pedidos:** três tarefas comunitárias iniciais, com entrega de itens, recompensas em esmeraldas e experiência na habilidade correspondente.
+- **Pedidos:** três tarefas comunitárias iniciais, com entrega de itens, recompensas em Mønters e experiência na habilidade correspondente.
 - **Cozinha:** caderno reservado para receitas descobertas.
+- **RPG:** códice navegável das classes e subclasses do Tomo.
 
 ## Pedidos comunitários
 
 Os primeiros pedidos são permanentes, individuais e sem prazo. Cada um só pode ser concluído uma vez por jogador. A entrega é validada e consumida no servidor; itens não são removidos se o jogador não possuir a quantidade exigida. As conclusões são salvas no estado persistente do mundo.
 
-- 8 pães para a estalagem: 6 esmeraldas e 35 XP de culinária.
-- 16 trigos para Flerin: 5 esmeraldas e 30 XP de agricultura.
-- 12 toras de carvalho para as casas: 5 esmeraldas e 30 XP de silvicultura.
+- 8 pães para a estalagem: 6 Mønters e 35 XP de culinária.
+- 16 trigos para Flerin: 5 Mønters e 30 XP de agricultura.
+- 12 toras de carvalho para as casas: 5 Mønters e 30 XP de silvicultura.
 
 O servidor envia ao cliente um retrato dos dados persistentes do jogador por payload Fabric S2C. A tela não pausa o mundo. O Atlas retorna ao painel ao ser fechado. O comando administrativo `/verden tp <local>` continua disponível apenas para operadores, como ferramenta de teste de localidades.
 
@@ -42,8 +43,28 @@ As primeiras rotinas diárias também estão implementadas: Amália alterna entr
 
 ## Ficha de personagem e equipamento
 
-A primeira abertura do Atlas deverá encaminhar o jogador à criação da ficha antes de mostrar o mapa. A ficha será individual e persistente, com nome, raça, classe, subclasse e até três perícias profissionais, validadas pelo servidor. O cálculo de HP seguirá a fórmula documentada no Tomo quando os dados necessários existirem; raças sem CVR definido não receberão um valor inventado.
+A ficha de personagem já pode ser aberta pela aba Pessoa do painel e é individual/persistente, com nome, raça, classe, subclasse e até três perícias profissionais validadas pelo servidor. O cálculo de HP segue a fórmula documentada no Tomo quando os dados necessários existem; raças sem CVR definido não recebem um valor inventado.
 
 **Equipamento é livre no Minecraft.** Raça, classe e subclasse não restringem armas, proteções, ferramentas ou instrumentos. As listas de equipamento do catálogo de RPG servem apenas como referência temática para a criação de itens. A ficha define identidade e habilidades, não permissões de inventário.
 
-A implementação da tela de criação e do salvamento da ficha ainda está pendente; esta seção registra o comportamento esperado, não uma funcionalidade já disponível.
+A tela de criação/edição e o salvamento da ficha estão implementados. A integração automática do Atlas com um fluxo de primeira abertura ainda pode ser refinada.
+
+
+## Agenda local
+
+A tela Início consulta os acontecimentos persistentes do mundo e exibe apenas os que pertencem à região da localidade mais próxima. Ocorrências ativas são destacadas; futuras mostram o dia de início. A ausência de anúncios é mostrada explicitamente. Operadores podem abrir o formulário Novo aviso na mesma tela para publicar uma adaptação de gameplay; o servidor valida os campos. A consulta e a publicação usam o fluxo do painel, sem criar comandos ou uma segunda interface. Consulte [Sistema de acontecimentos](SISTEMA_DE_EVENTOS.md).
+
+
+### Notícias regionais e quadros físicos
+A agenda da aba Início agora distingue avisos locais de notícias recebidas por caravana, navio mercante ou viajantes. O prazo de chegada depende da distância entre os centros regionais; notícias ainda em trânsito não aparecem antes da hora. Moradores podem comentar notícias já recebidas. Quadros físicos em localidades com praça/largo estruturado abrem o mesmo painel `/verden`.
+
+
+### Mercado e pedidos situacionais
+A aba Mundo mostra estoque e preço regional de nove mercadorias: trigo, pão, madeira, peixe, ensopado de viagem, cenoura, frango assado, couro e caixote. As cotações mudam com o dia, estoque transacionado e eventos locais; compra e venda de uma unidade são feitas no próprio painel, em duas páginas. O formulário de operador permite classificar novos acontecimentos (comunidade, comércio, viagem, descoberta, clima ou aviso geral). A aba Pedidos pode exibir uma necessidade temporária gerada por um evento ativo ou pela escassez semanal de estoque na região. Os moradores iniciais também alteram seus destinos de rotina em resposta a eventos locais de Flerin.
+
+
+### Atlas e diário de descobertas
+Quando aberto pela aba Mundo do painel, o atlas recebe o registro de localidades descobertas pelo jogador. Marcadores e nomes registrados ganham uma marca visual própria, e a localidade selecionada informa se já foi registrada no diário. O mapa aberto diretamente pelo item de mapa continua disponível sem exigir sincronização do painel; nesse caso, não apresenta um estado pessoal que o servidor ainda não enviou.
+
+### Rotinas dos figurantes
+Além das agendas individuais de Amália, Tomás, Ivo e Lina, figurantes genéricos próximos às localidades agora alternam deslocamentos de atividade, convivência em pontos públicos e pausas. Viajantes recebem um percurso curto de gameplay. Eventos de comércio, comunidade, viagem e descoberta atraem habitantes para áreas públicas; chuva, tempestade e eventos de clima interrompem seus deslocamentos. Esses pontos e horários são adaptações, não residências ou profissões canônicas. O serviço só consulta localidades e chunks carregados.

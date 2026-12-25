@@ -14,6 +14,7 @@ import java.util.Objects;
  */
 public final class DailyRoutine {
     public static final int MINUTES_PER_DAY = 24 * 60;
+    public static final int MINECRAFT_DAY_TICKS = 24_000;
 
     public enum Activity {
         HOME,
@@ -57,6 +58,12 @@ public final class DailyRoutine {
             previousEnd = segment.endMinute();
         }
         this.segments = List.copyOf(sorted);
+    }
+
+    /** Converte o relógio de 24.000 ticks do Minecraft em minutos locais normalizados. */
+    public static int minuteOfDay(long worldTimeOfDay) {
+        long ticks = Math.floorMod(worldTimeOfDay, (long) MINECRAFT_DAY_TICKS);
+        return (int) (ticks * MINUTES_PER_DAY / MINECRAFT_DAY_TICKS);
     }
 
     public static DailyRoutine empty() {
