@@ -139,7 +139,7 @@ public final class Districts {
     }
 
     /** Lotes livres do distrito, sempre iguais para o mesmo mapa. */
-    public static List<Lot> plan(VerdenTerrain terrain, District d) {
+    static List<Lot> plan(VerdenTerrain terrain, District d) {
         return PLANS.computeIfAbsent(new Key(terrain, d), key -> {
             Location at = terrain.byId.get(d.location());
             int cx = at.x + d.dx(), cz = at.z + d.dz();
