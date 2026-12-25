@@ -9,6 +9,8 @@ import io.github.lukvi.verdenworld.network.VerdenPanelPayload;
 import io.github.lukvi.verdenworld.network.VerdenCharacterSheetPayload;
 import io.github.lukvi.verdenworld.network.VerdenCharacterProgressPayload;
 import io.github.lukvi.verdenworld.network.VerdenAbilityPayload;
+import io.github.lukvi.verdenworld.network.VerdenAbilityStatePayload;
+import io.github.lukvi.verdenworld.network.VerdenCombatActionPayload;
 import io.github.lukvi.verdenworld.network.VerdenAuraPayload;
 import io.github.lukvi.verdenworld.network.VerdenIntroductionPayload;
 import io.github.lukvi.verdenworld.network.VerdenLycanthropyPayload;
@@ -35,6 +37,8 @@ import net.minecraft.util.TypedActionResult;
 /** Registros exclusivamente visuais do cliente. */
 public final class VerdenWorldClient implements ClientModInitializer {
     private static final KeyBinding[] ABILITY_KEYS = new KeyBinding[4];
+    private static KeyBinding dodgeKey;
+    private static KeyBinding techniqueKey;
     private static volatile int currentAura = 100;
     private static volatile int maximumAura = 100;
     private static volatile String[] equippedAbilityNames = {"", "", "", ""};
@@ -95,6 +99,10 @@ public final class VerdenWorldClient implements ClientModInitializer {
         BlockRenderLayerMap.INSTANCE.putBlock(VerdenWorldMod.VERDEN_PLANTER, RenderLayer.getCutout());
         EntityModelLayerRegistry.registerModelLayer(CargoCartModel.LAYER, CargoCartModel::getTexturedModelData);
         EntityRendererRegistry.register(VerdenWorldMod.CARGO_CART_ENTITY, CargoCartRenderer::new);
+        EntityRendererRegistry.register(VerdenWorldMod.PASSENGER_CARRIAGE_ENTITY, PassengerCarriageRenderer::new);
+        EntityRendererRegistry.register(VerdenWorldMod.SAILING_BOAT_ENTITY, SailingBoatRenderer::new);
+        EntityRendererRegistry.register(VerdenWorldMod.MERCHANT_SHIP_ENTITY, MerchantShipRenderer::new);
+        EntityRendererRegistry.register(VerdenWorldMod.MAGIC_PROJECTILE, net.minecraft.client.render.entity.FlyingItemEntityRenderer::new);
         EntityRendererRegistry.register(VerdenWorldMod.TAVERN_SEAT, TavernSeatRenderer::new);
         EntityRendererRegistry.register(VerdenWorldMod.LYS_CINEMATIC, LysCinematicRenderer::new);
         int[] keyCodes = {GLFW.GLFW_KEY_Z, GLFW.GLFW_KEY_X, GLFW.GLFW_KEY_C, GLFW.GLFW_KEY_V};
@@ -103,8 +111,16 @@ public final class VerdenWorldClient implements ClientModInitializer {
                     "key.verden_world.ability_" + (i + 1), InputUtil.Type.KEYSYM, keyCodes[i],
                     "category.verden_world"));
         }
+        dodgeKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.verden_world.dodge", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_G,
+                "category.verden_world"));
+        techniqueKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.verden_world.technique", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_H,
+                "category.verden_world"));
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (client.player == null || client.world == null) return;
+            if (techniqueKey.wasPressed()) ClientPlayNetworking.send(new VerdenCombatActionPayload("technique"));
+            if (dodgeKey.wasPressed()) ClientPlayNetworking.send(new VerdenCombatActionPayload("dodge"));
             for (int i = 0; i < ABILITY_KEYS.length; i++) {
                 while (ABILITY_KEYS[i].wasPressed())
                     ClientPlayNetworking.send(new VerdenAbilityPayload("use", "", i));
@@ -138,6 +154,8 @@ public final class VerdenWorldClient implements ClientModInitializer {
         MedievalClient.register();
         ItemTooltips.register();
         FaunaClient.register();
+        ClientPlayNetworking.registerGlobalReceiver(VerdenAbilityStatePayload.ID, (payload, context) ->
+                GrimoireScreen.updateAbilityState(payload.data()));
         ClientPlayNetworking.registerGlobalReceiver(VerdenAuraPayload.ID, (payload, context) -> {
             maximumAura = AuraHudPolicy.normalizeMaximum(payload.maximum());
             currentAura = AuraHudPolicy.normalizeCurrent(payload.current(), maximumAura);
