@@ -1,5 +1,8 @@
 package io.github.lukvi.verdenworld;
 
+import io.github.lukvi.verdenworld.item.CanonItems;
+import io.github.lukvi.verdenworld.sim.LifeSkills;
+
 import io.github.lukvi.verdenworld.event.WeaponCombatService;
 import io.github.lukvi.verdenworld.event.DodgeService;
 import io.github.lukvi.verdenworld.event.ShieldParryService;
@@ -830,11 +833,13 @@ public static final ItemGroup VERDEN_GROUP = FabricItemGroup.builder()
         LycanthropeEncounterService.register();
         LycanthropyService.register();
         WorldEventService.register();
+        CanonItems.register();
         MedievalContent.register();
         FaunaContent.register();
         RegionalMarketTradeService.register();
         MarketVendorService.register();
         RegionalEconomyService.register();
+        LifeSkills.register();
         FuelRegistry.INSTANCE.add(LAMP_OIL, 400);
         FuelRegistry.INSTANCE.add(CHARCOAL_POUCH, 1600);
         CompostingChanceRegistry.INSTANCE.add(HERBAL_BUNDLE, 0.85F);
