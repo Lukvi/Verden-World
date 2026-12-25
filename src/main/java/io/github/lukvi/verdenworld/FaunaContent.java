@@ -42,13 +42,14 @@ public final class FaunaContent {
     public static final Item HUNTING_HORN = item("hunting_horn",
             new HuntingHornItem(new Item.Settings().maxCount(1)));
     /** Lança: golpe mais lento que o da espada, com um bloco a mais de alcance. */
-    public static final Item BOAR_SPEAR = item("boar_spear", new SwordItem(ToolMaterials.IRON,
+    public static final Item BOAR_SPEAR = item("boar_spear", new io.github.lukvi.verdenworld.item.VerdenWeaponItem(ToolMaterials.IRON,
             new Item.Settings().attributeModifiers(SwordItem
                     .createAttributeModifiers(ToolMaterials.IRON, 3, -2.8F)
                     .with(EntityAttributes.PLAYER_ENTITY_INTERACTION_RANGE,
                             new EntityAttributeModifier(VerdenWorldMod.id("spear_reach"), 1.0,
                                     EntityAttributeModifier.Operation.ADD_VALUE),
-                            AttributeModifierSlot.MAINHAND))));
+                            AttributeModifierSlot.MAINHAND)),
+            io.github.lukvi.verdenworld.item.VerdenWeaponItem.Trait.HUNTER));
 
     public static final EntityType<VerdenDeerEntity> DEER = entity("deer", EntityType.Builder
             .<VerdenDeerEntity>create(VerdenDeerEntity::new, SpawnGroup.CREATURE).dimensions(0.9F, 1.5F));

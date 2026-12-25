@@ -14,20 +14,21 @@ final class FaunaClient {
     private FaunaClient() { }
 
     static void register() {
-        EntityModelLayerRegistry.registerModelLayer(FaunaModel.DEER, FaunaModel::deerData);
-        EntityModelLayerRegistry.registerModelLayer(FaunaModel.BOAR, FaunaModel::boarData);
+        EntityModelLayerRegistry.registerModelLayer(FaunaModel.DEER, FaunaGeometry::deerData);
+        EntityModelLayerRegistry.registerModelLayer(FaunaModel.BOAR, FaunaGeometry::boarData);
         EntityRendererRegistry.register(FaunaContent.DEER,
-                context -> new Animal<>(context, FaunaModel.DEER, "deer", 0.5F));
+                context -> new Animal<>(context, FaunaModel.DEER, "deer", true, 0.5F));
         EntityRendererRegistry.register(FaunaContent.BOAR,
-                context -> new Animal<>(context, FaunaModel.BOAR, "boar", 0.55F));
+                context -> new Animal<>(context, FaunaModel.BOAR, "boar", false, 0.55F));
     }
 
     private static final class Animal<T extends MobEntity> extends MobEntityRenderer<T, FaunaModel<T>> {
         private final Identifier texture;
 
         Animal(EntityRendererFactory.Context context,
-               net.minecraft.client.render.entity.model.EntityModelLayer layer, String name, float shadow) {
-            super(context, new FaunaModel<>(context.getPart(layer)), shadow);
+               net.minecraft.client.render.entity.model.EntityModelLayer layer, String name,
+               boolean horned, float shadow) {
+            super(context, new FaunaModel<>(context.getPart(layer), horned), shadow);
             this.texture = VerdenWorldMod.id("textures/entity/fauna/" + name + ".png");
         }
 

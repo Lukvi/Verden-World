@@ -35,6 +35,8 @@ public final class VerdenResidentModel extends EntityModel<VerdenResidentEntity>
     private final ModelPart vendorCap;
     private final ModelPart vendorApron;
 
+    private final java.util.Map<String, ModelPart> extras = new java.util.HashMap<>();
+
     public VerdenResidentModel(ModelPart root) {
         this.root = root;
         this.head = root.getChild("head");
@@ -47,6 +49,8 @@ public final class VerdenResidentModel extends EntityModel<VerdenResidentEntity>
         this.patrolSpear = rightArm.getChild("patrol_spear");
         this.vendorCap = head.getChild("vendor_cap");
         this.vendorApron = body.getChild("vendor_apron");
+        for (String name : ResidentLooks.HEAD) extras.put(name, head.getChild(name));
+        for (String name : ResidentLooks.BODY) extras.put(name, body.getChild(name));
     }
 
     public static TexturedModelData getTexturedModelData() {
@@ -85,7 +89,8 @@ public final class VerdenResidentModel extends EntityModel<VerdenResidentEntity>
         root.addChild("left_leg", ModelPartBuilder.create().uv(16, 48)
                         .cuboid(-2.0F, 0.0F, -2.0F, 4.0F, 12.0F, 4.0F),
                 ModelTransform.pivot(1.9F, 12.0F, 0.0F));
-        return TexturedModelData.of(data, 64, 64);
+        ResidentLooks.addExtras(head, body);
+        return TexturedModelData.of(data, 128, 128);
     }
 
     @Override
@@ -100,6 +105,13 @@ public final class VerdenResidentModel extends EntityModel<VerdenResidentEntity>
         // Lina compartilha os acessórios estruturais do avental, mas mantém sua textura própria.
         vendorCap.visible = vendor || tavernHost;
         vendorApron.visible = vendor || tavernHost;
+        // A aparência esconde o que a pessoa não usa (chapéu, barba, capa...).
+        java.util.Set<String> hidden = ResidentLooks.hidden(VerdenResidentRenderer.lookOf(entity));
+        extras.forEach((name, part) -> part.visible = !hidden.contains(name));
+        vendorCap.visible &= !hidden.contains("vendor_cap");
+        vendorApron.visible = !hidden.contains("vendor_apron");
+        patrolShield.visible &= !hidden.contains("patrol_shield");
+        patrolSpear.visible &= !hidden.contains("patrol_spear");
         head.pitch = headPitch * 0.017453292F;
         head.roll = MathHelper.sin(animationProgress * 0.035F) * 0.018F;
         body.yaw = MathHelper.sin(animationProgress * 0.025F) * 0.012F;
@@ -113,6 +125,8 @@ public final class VerdenResidentModel extends EntityModel<VerdenResidentEntity>
                 * 1.4F * walk;
         leftLeg.pitch = MathHelper.cos(limbAngle * 0.6662F + (float) Math.PI)
                 * 1.4F * walk;
+
+        extras.get("cape").pitch = 0.08F + walk * 0.55F;
 
         // O gesto de atendimento é discreto e exclusivo do perfil de comerciante.
         rightArm.yaw = 0.0F;

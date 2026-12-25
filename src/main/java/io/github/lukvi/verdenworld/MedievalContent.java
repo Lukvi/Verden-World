@@ -46,10 +46,16 @@ public final class MedievalContent {
             .attributeModifiers(SwordItem.createAttributeModifiers(ToolMaterials.IRON, 4, -2.8F))));
     public static final Item WAR_AXE = item("war_axe", new AxeItem(ToolMaterials.IRON, new Item.Settings()
             .attributeModifiers(AxeItem.createAttributeModifiers(ToolMaterials.IRON, 7.0F, -3.2F))));
-    public static final Item WAR_MACE = item("war_mace", new SwordItem(ToolMaterials.IRON, new Item.Settings()
-            .attributeModifiers(SwordItem.createAttributeModifiers(ToolMaterials.IRON, 5, -3.1F))));
+    public static final Item WAR_MACE = item("war_mace", new io.github.lukvi.verdenworld.item.VerdenWeaponItem(ToolMaterials.IRON, new Item.Settings()
+            .attributeModifiers(SwordItem.createAttributeModifiers(ToolMaterials.IRON, 5, -3.1F)),
+            io.github.lukvi.verdenworld.item.VerdenWeaponItem.Trait.CRUSHING));
     public static final Item HALBERD = item("halberd", new SwordItem(ToolMaterials.IRON, new Item.Settings()
-            .attributeModifiers(SwordItem.createAttributeModifiers(ToolMaterials.IRON, 6, -3.3F))));
+            .attributeModifiers(SwordItem.createAttributeModifiers(ToolMaterials.IRON, 6, -3.3F)
+                    .with(net.minecraft.entity.attribute.EntityAttributes.PLAYER_ENTITY_INTERACTION_RANGE,
+                            new net.minecraft.entity.attribute.EntityAttributeModifier(
+                                    VerdenWorldMod.id("halberd_reach"), 1.0,
+                                    net.minecraft.entity.attribute.EntityAttributeModifier.Operation.ADD_VALUE),
+                            net.minecraft.component.type.AttributeModifierSlot.MAINHAND))));
     public static final Item KNIGHT_HELMET = armor("knight_helmet", ArmorItem.Type.HELMET);
     public static final Item KNIGHT_CHESTPLATE = armor("knight_chestplate", ArmorItem.Type.CHESTPLATE);
     public static final Item KNIGHT_LEGGINGS = armor("knight_leggings", ArmorItem.Type.LEGGINGS);

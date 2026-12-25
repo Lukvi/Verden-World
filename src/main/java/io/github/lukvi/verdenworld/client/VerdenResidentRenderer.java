@@ -1,5 +1,6 @@
 package io.github.lukvi.verdenworld.client;
 
+import io.github.lukvi.verdenworld.entity.ResidentProfile;
 import io.github.lukvi.verdenworld.entity.VerdenResidentEntity;
 import io.github.lukvi.verdenworld.VerdenWorldMod;
 import net.minecraft.client.render.entity.EntityRendererFactory;
@@ -14,6 +15,22 @@ public final class VerdenResidentRenderer extends MobEntityRenderer<VerdenReside
 
     @Override
     public Identifier getTexture(VerdenResidentEntity entity) {
+        return VerdenWorldMod.id("textures/entity/v2/resident_" + lookOf(entity) + ".png");
+    }
+
+    /** Nome da aparência; moradores comuns variam entre cinco, de forma estável por indivíduo. */
+    static String lookOf(VerdenResidentEntity entity) {
+        String path = profileSkin(entity).getPath();
+        String name = path.substring(path.lastIndexOf('/') + 1)
+                .replace(".png", "").replace("_procedural", "");
+        if (!name.equals("local")) return name;
+        if (!entity.isIntroductionCrowd()
+                && ResidentProfile.TRAVELER.id().equals(entity.getProfileId())) return "traveler";
+        int variant = Math.floorMod(entity.getUuid().hashCode(), 5);
+        return variant == 0 ? "local" : "local_" + (variant + 1);
+    }
+
+    private static Identifier profileSkin(VerdenResidentEntity entity) {
         if (entity.isIntroductionCrowd()) {
             // Variações puramente visuais reutilizam skins já existentes; não
             // atribuem nomes, profissões ou identidades dos moradores ao figurante.

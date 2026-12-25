@@ -1,5 +1,11 @@
 package io.github.lukvi.verdenworld.entity;
 
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.entity.mob.HostileEntity;
+import net.minecraft.entity.mob.EndermanEntity;
+import net.minecraft.entity.mob.CreeperEntity;
+import net.minecraft.entity.ai.brain.WalkTarget;
+import net.minecraft.entity.ai.brain.MemoryModuleType;
 import net.minecraft.entity.EntityType;
 import net.minecraft.block.Blocks;
 import net.minecraft.util.math.BlockPos;
@@ -447,6 +453,7 @@ public final class VerdenResidentEntity extends VillagerEntity {
                 return;
             }
         }
+        if (age % 5 == 0 && reactToDanger()) return;
         if (age % 80 != 0 || random.nextInt(3) != 0) return;
 
         VerdenResidentEntity neighbor = getWorld().getEntitiesByClass(
@@ -458,6 +465,37 @@ public final class VerdenResidentEntity extends VillagerEntity {
         if (neighbor != null) {
             getLookControl().lookAt((Entity) neighbor, 20.0F, 20.0F);
         }
+    }
+
+    /**
+     * Mundo vivo: a patrulha enfrenta quem ataca e os demais se afastam.
+     * A patrulha recua quando ferida, para a vila não perder moradores à toa.
+     */
+    private boolean reactToDanger() {
+        if (isLeashed() || hasVehicle() || isSleeping()) return false;
+        HostileEntity threat = getWorld().getEntitiesByClass(HostileEntity.class,
+                        getBoundingBox().expand(12.0D, 4.0D, 12.0D),
+                        mob -> mob.isAlive() && !(mob instanceof EndermanEntity) && canSee(mob))
+                .stream().min(java.util.Comparator.comparingDouble(this::squaredDistanceTo))
+                .orElse(null);
+        if (threat == null) return false;
+        boolean fights = ResidentProfile.NAGDAAR_PATROL.id().equals(getProfileId())
+                && getHealth() > getMaxHealth() * 0.4F && !(threat instanceof CreeperEntity);
+        getLookControl().lookAt(threat, 30.0F, 30.0F);
+        if (fights) {
+            if (squaredDistanceTo(threat) > 6.0D) {
+                getBrain().remember(MemoryModuleType.WALK_TARGET, new WalkTarget(threat, 0.7F, 1));
+            } else if (age % 20 == 0) {
+                swingHand(Hand.MAIN_HAND);
+                threat.damage(getDamageSources().mobAttack(this), 5.0F);
+            }
+        } else {
+            Vec3d away = getPos().subtract(threat.getPos()).multiply(1.0D, 0.0D, 1.0D)
+                    .normalize().multiply(10.0D);
+            getBrain().remember(MemoryModuleType.WALK_TARGET,
+                    new WalkTarget(getPos().add(away), 0.8F, 1));
+        }
+        return true;
     }
 
     /**

@@ -123,11 +123,11 @@ public class VerdenWorldMod implements ModInitializer {
     public static final Item LYCANTHROPY_ANTIDOTE = new LycanthropyAntidoteItem(new Item.Settings().maxCount(16));
     /** Arma nomeada de Trinity; item narrativo, sem receita ou distribuição inicial. */
     public static final Item LUMINA = new SwordItem(ToolMaterials.DIAMOND,
-            new Item.Settings().maxCount(1).attributeModifiers(
+            new Item.Settings().maxCount(1).rarity(net.minecraft.util.Rarity.EPIC).attributeModifiers(
                     SwordItem.createAttributeModifiers(ToolMaterials.DIAMOND, 3, -2.4f)));
     /** A Virtuosa, espada rúnica de Hethephéres; não concede a Runa da Fúria automaticamente. */
     public static final Item VIRTUOSA = new SwordItem(ToolMaterials.IRON,
-            new Item.Settings().maxCount(1).attributeModifiers(
+            new Item.Settings().maxCount(1).rarity(net.minecraft.util.Rarity.EPIC).attributeModifiers(
                     SwordItem.createAttributeModifiers(ToolMaterials.IRON, 3, -2.4f)));
     /** Cilindro de Dan; o impulso de pressão em área é uma adaptação de gameplay sem dano a blocos. */
     public static final Item PRESSURE_CYLINDER = new VerdenPressureCylinderItem(new Item.Settings().maxCount(16));
@@ -140,14 +140,15 @@ public class VerdenWorldMod implements ModInitializer {
     /** Pó luminoso usado para iluminar a oficina secreta de Dan; item narrativo. */
     public static final Item FAIRY_DUST = new Item(new Item.Settings().maxCount(16));
     /** Caderno de capa negra encontrado por Dan; artefato narrativo ainda sem interação. */
-    public static final Item BLACK_LEATHER_NOTEBOOK = new Item(new Item.Settings().maxCount(1));
+    public static final Item BLACK_LEATHER_NOTEBOOK = new Item(new Item.Settings().maxCount(1).rarity(net.minecraft.util.Rarity.RARE));
     /** Adaga curva observada entre os pertences de Marie. */
-    public static final Item CURVED_DAGGER = new SwordItem(ToolMaterials.IRON,
+    public static final Item CURVED_DAGGER = new io.github.lukvi.verdenworld.item.VerdenWeaponItem(ToolMaterials.IRON,
             new Item.Settings().maxCount(1).attributeModifiers(
-                    SwordItem.createAttributeModifiers(ToolMaterials.IRON, 1, -1.6f)));
+                    SwordItem.createAttributeModifiers(ToolMaterials.IRON, 1, -1.6f)),
+            io.github.lukvi.verdenworld.item.VerdenWeaponItem.Trait.BACKSTAB);
     public static final Item BINKY_SUMMON = new BinkySummonItem(new Item.Settings().maxCount(1));
     /** Coroa descrita no episódio do elfo; artefato narrativo, sem efeito inventado. */
-    public static final Item VITALITY_DRAINING_CROWN = new Item(new Item.Settings().maxCount(1));
+    public static final Item VITALITY_DRAINING_CROWN = new Item(new Item.Settings().maxCount(1).rarity(net.minecraft.util.Rarity.RARE));
     /** Ração militar carregada por Caesar durante a expedição. */
     public static final Item MILITARY_RATION = new Item(new Item.Settings().food(
             new net.minecraft.component.type.FoodComponent.Builder().nutrition(6)
