@@ -44,7 +44,6 @@ public final class VerdenPanelScreen extends Screen {
     private final int playerZ;
     private final long[] experience = new long[PlayerProgress.Skill.values().length];
     private int completedRequests;
-    private int requestPage;
     private final String[] relationships;
     private final String[] localEvents;
     private final long worldDay;
@@ -527,13 +526,6 @@ public final class VerdenPanelScreen extends Screen {
             drawAction(context, left + PANEL_W - 105, y + 3, 82, 20,
                     complete ? "Concluído" : "Entregar", mouseX, mouseY, complete);
         }
-        drawAction(context, left + 18, top + 226, 28, 16, "‹", mouseX, mouseY, requestPage == 0);
-        drawAction(context, left + PANEL_W - 46, top + 226, 28, 16, "›", mouseX, mouseY,
-                requestPage >= pageCount - 1);
-        context.drawCenteredTextWithShadow(textRenderer,
-                Text.literal("Página " + (requestPage + 1) + " de " + pageCount
-                        + "  ·  " + REQUEST_IDS.length + " pedidos"),
-                left + PANEL_W / 2, top + 230, 0xFFBFB39C);
     }
 
 
