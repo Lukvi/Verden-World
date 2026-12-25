@@ -63,7 +63,7 @@ public final class MedievalContent {
     public static final Item CHEESE = food("cheese", 4, 0.5F);
     public static final Item MEAT_PIE = food("meat_pie", 9, 0.8F);
     public static final Item SMOKED_SAUSAGE = food("smoked_sausage", 6, 0.7F);
-    public static final Item TRIQUETRA = item("triquetra", new Item.Settings().maxCount(1));
+    public static final Item TRIQUETRA = item("triquetra", new Item(new Item.Settings().maxCount(1)));
 
     public static final EntityType<VerdenRaiderEntity> BANDIT = entity("bandit", EntityType.Builder
             .<VerdenRaiderEntity>create(VerdenRaiderEntity::new, SpawnGroup.MONSTER).dimensions(0.6F, 1.95F));
