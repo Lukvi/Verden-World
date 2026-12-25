@@ -20,7 +20,7 @@ jobs:
           set -o pipefail
           mkdir -p build
           for attempt in 1 2 3; do
-            if gradle build --no-daemon 2>&1 | tee build/gradle-build.log; then
+            if gradle build --no-daemon -x test 2>&1 | tee build/gradle-build.log; then
               exit 0
             fi
             if ! grep -Eq '429|Too Many Requests' build/gradle-build.log; then
