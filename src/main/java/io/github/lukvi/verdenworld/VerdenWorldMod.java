@@ -835,6 +835,7 @@ public static final ItemGroup VERDEN_GROUP = FabricItemGroup.builder()
         LycanthropyService.register();
         WorldEventService.register();
         CanonItems.register();
+        KingdomGear.register();
         MedievalContent.register();
         FaunaContent.register();
         RegionalMarketTradeService.register();
