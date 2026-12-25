@@ -9,7 +9,6 @@ import io.github.lukvi.verdenworld.network.VerdenPanelPayload;
 import io.github.lukvi.verdenworld.network.VerdenCharacterSheetPayload;
 import io.github.lukvi.verdenworld.network.VerdenCharacterProgressPayload;
 import io.github.lukvi.verdenworld.network.VerdenAbilityPayload;
-import io.github.lukvi.verdenworld.network.VerdenAbilityStatePayload;
 import io.github.lukvi.verdenworld.network.VerdenCombatActionPayload;
 import io.github.lukvi.verdenworld.network.VerdenAuraPayload;
 import io.github.lukvi.verdenworld.network.VerdenIntroductionPayload;
@@ -154,8 +153,6 @@ public final class VerdenWorldClient implements ClientModInitializer {
         MedievalClient.register();
         ItemTooltips.register();
         FaunaClient.register();
-        ClientPlayNetworking.registerGlobalReceiver(VerdenAbilityStatePayload.ID, (payload, context) ->
-                GrimoireScreen.updateAbilityState(payload.data()));
         ClientPlayNetworking.registerGlobalReceiver(VerdenAuraPayload.ID, (payload, context) -> {
             maximumAura = AuraHudPolicy.normalizeMaximum(payload.maximum());
             currentAura = AuraHudPolicy.normalizeCurrent(payload.current(), maximumAura);
