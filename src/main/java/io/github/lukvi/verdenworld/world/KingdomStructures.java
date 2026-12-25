@@ -29,7 +29,7 @@ public final class KingdomStructures {
             "minecraft:spruce_planks", "minecraft:cobblestone", "minecraft:soul_lantern", "minecraft:light_blue_wool");
 
     public static final List<String> IDS = List.of("grandeza", "motry", "templo_casthiel", "muzaloth", "torre_merlim",
-            "muros_terror", "maariz", "ost_sirener", "chronyth", "minas_yettus", "suttbahr", "juttok", "oerr", "karamarraw");
+            "maariz", "ost_sirener", "chronyth", "minas_yettus", "suttbahr", "juttok", "oerr", "karamarraw");
 
     static Style styleFor(Location at) {
         String region = at.region;
@@ -72,7 +72,6 @@ public final class KingdomStructures {
                 case "templo_casthiel" -> casthiel(c, base);
                 case "muzaloth" -> mountainTower(c, base, 17, 62);
                 case "torre_merlim" -> wizardTower(c, base);
-                case "muros_terror" -> terrorFortress(c, base);
                 case "maariz" -> pirateTown(c, base);
                 case "ost_sirener" -> village(c, base, NORTH, 14);
                 case "chronyth" -> arena(c, base);
@@ -319,21 +318,6 @@ public final class KingdomStructures {
         }
         c.set(0, base + 66, 0, "minecraft:amethyst_block");
         c.pave(-2, 8, 2, 40, "minecraft:cobblestone");
-    }
-
-    private static void terrorFortress(Canvas c, int base) {
-        walls(c, base, 70, 56, 18, "minecraft:polished_blackstone_bricks");
-        tower(c, 0, -26, base, 11, 40, "minecraft:polished_blackstone_bricks");
-        c.pave(-4, -14, 4, 62, "minecraft:polished_blackstone");
-        for (int x : new int[]{-40, 40}) for (int z : new int[]{-28, 24}) house(c, x, z, 9, 6, 6, WEST);
-        for (int x : new int[]{-9, 9}) for (int z = 0; z <= 48; z += 12) {
-            lampPost(c, x, z, WEST);
-            int g = c.ground(x, z + 4);
-            if (g != Integer.MIN_VALUE) {
-                c.fill(x, g, z + 4, x, g + 7, z + 4, "minecraft:dark_oak_fence");
-                c.fill(x, g + 5, z + 5, x, g + 7, z + 6, "minecraft:red_wool");
-            }
-        }
     }
 
     /** Ilha dos piratas: casario de madeira, taverna grande e cais cheio de embarcações. */

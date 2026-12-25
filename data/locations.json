@@ -27,8 +27,8 @@
    ],
    "status": "CANON",
    "flatten": {
-    "radius": 2500,
-    "blend": 1500
+    "radius": 700,
+    "blend": 320
    }
   },
   {
@@ -42,8 +42,8 @@
    ],
    "status": "CANON",
    "flatten": {
-    "radius": 2500,
-    "blend": 1500
+    "radius": 700,
+    "blend": 320
    }
   },
   {
@@ -57,8 +57,8 @@
    ],
    "status": "CANON",
    "flatten": {
-    "radius": 2500,
-    "blend": 1500
+    "radius": 700,
+    "blend": 320
    }
   },
   {
@@ -72,8 +72,8 @@
    ],
    "status": "CANON",
    "flatten": {
-    "radius": 2500,
-    "blend": 1500
+    "radius": 700,
+    "blend": 320
    }
   },
   {
@@ -87,8 +87,8 @@
    ],
    "status": "CANON",
    "flatten": {
-    "radius": 600,
-    "blend": 600
+    "radius": 700,
+    "blend": 320
    }
   },
   {
@@ -102,8 +102,8 @@
    ],
    "status": "CANON",
    "flatten": {
-    "radius": 350,
-    "blend": 400
+    "radius": 340,
+    "blend": 200
    }
   },
   {
@@ -117,8 +117,8 @@
    ],
    "status": "GUIA",
    "flatten": {
-    "radius": 350,
-    "blend": 400
+    "radius": 340,
+    "blend": 200
    }
   },
   {
@@ -132,8 +132,8 @@
    ],
    "status": "CANON",
    "flatten": {
-    "radius": 350,
-    "blend": 400
+    "radius": 340,
+    "blend": 200
    }
   },
   {
@@ -147,8 +147,8 @@
    ],
    "status": "CANON",
    "flatten": {
-    "radius": 500,
-    "blend": 500
+    "radius": 340,
+    "blend": 200
    }
   },
   {
@@ -162,8 +162,8 @@
    ],
    "status": "CANON",
    "flatten": {
-    "radius": 350,
-    "blend": 400
+    "radius": 340,
+    "blend": 200
    }
   },
   {
@@ -177,8 +177,8 @@
    ],
    "status": "CANON",
    "flatten": {
-    "radius": 350,
-    "blend": 400
+    "radius": 340,
+    "blend": 200
    }
   },
   {
@@ -192,8 +192,8 @@
    ],
    "status": "GUIA",
    "flatten": {
-    "radius": 350,
-    "blend": 400
+    "radius": 340,
+    "blend": 200
    }
   },
   {
@@ -207,8 +207,8 @@
    ],
    "status": "CANON",
    "flatten": {
-    "radius": 350,
-    "blend": 400
+    "radius": 340,
+    "blend": 200
    }
   },
   {
@@ -222,8 +222,8 @@
    ],
    "status": "CANON",
    "flatten": {
-    "radius": 350,
-    "blend": 400
+    "radius": 340,
+    "blend": 200
    }
   },
   {
@@ -252,8 +252,8 @@
    ],
    "status": "MAPA",
    "flatten": {
-    "radius": 350,
-    "blend": 400
+    "radius": 340,
+    "blend": 200
    }
   },
   {
@@ -753,8 +753,8 @@
    "status": "TEXTO",
    "note": "Citado em verden.txt (\"grandes construções do Porto de Jørd\"); posição na costa ao sul da capital é inferida.",
    "flatten": {
-    "radius": 500,
-    "blend": 500
+    "radius": 340,
+    "blend": 200
    }
   },
   {

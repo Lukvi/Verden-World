@@ -135,6 +135,19 @@ public final class StreetLife {
         c.pave(x - 1, z + (variant < 3 ? 4 : 5), x + 1, z + 7, style.road());
     }
 
+    /** Colunas já tomadas por construções ou ruas num retângulo, em índice x * profundidade + z. */
+    static BitSet occupancy(VerdenTerrain terrain, int minX, int minZ, int maxX, int maxZ) {
+        int width = maxX - minX + 1, depth = maxZ - minZ + 1;
+        BitSet used = new BitSet(width * depth);
+        Trees.Sink mark = (x, y, z, id) -> {
+            int dx = x - minX, dz = z - minZ;
+            if (dx >= 0 && dz >= 0 && dx < width && dz < depth && !id.equals("minecraft:air")) used.set(dx * depth + dz);
+        };
+        for (Builder builder : BUILDERS) builder.render(terrain, minX, minZ, maxX, maxZ, mark);
+        for (Builder road : ROADS) road.render(terrain, minX, minZ, maxX, maxZ, mark);
+        return used;
+    }
+
     private static int index(int x, int z) { return (x + AREA) * SIZE + z + AREA; }
 
     /** Coloca a peça no espaço livre mais próximo do ponto desejado, com um bloco de folga. */

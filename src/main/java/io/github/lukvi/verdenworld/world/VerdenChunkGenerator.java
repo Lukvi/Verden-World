@@ -124,11 +124,15 @@ public class VerdenChunkGenerator extends ChunkGenerator {
                 chunk.setBlockState(pos, state(id), false);
             }
         });
+        // Castelos dos reinos: ocupam a área por inteiro, com salas, masmorras e baús.
+        CastleStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(),
+                (x, y, z, id) -> placeCastleBlock(chunk, pos, x, y, z, id));
         // Arquitetura canônica de Flerin: renderizada por chunk, com coordenadas determinísticas.
         FlerinStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
             pos.set(x, y, z);
             // A primeira estrutura que ocupa o espaço prevalece: ruas não cortam casas e jardins não apagam edifícios.
-            if (chunk.getBlockState(pos).isAir()) chunk.setBlockState(pos, state(id), false);
+            if (chunk.getBlockState(pos).isAir() && !CastleStructures.reserved(t, x, z))
+                chunk.setBlockState(pos, state(id), false);
         });
         // Okse: vilarejo praiano de madeira, jardins floridos e cais, conforme o Prelúdio.
         OkseStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
@@ -187,6 +191,8 @@ public class VerdenChunkGenerator extends ChunkGenerator {
                 (x, y, z, id) -> placeStructureBlock(t, chunk, pos, x, y, z, id, false));
         StreetLife.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(),
                 (x, y, z, id) -> placeStructureBlock(t, chunk, pos, x, y, z, id, false));
+        Districts.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(),
+                (x, y, z, id) -> placeStructureBlock(t, chunk, pos, x, y, z, id, false));
         NoticeBoardStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
             placeStructureBlock(t, chunk, pos, x, y, z, id, false);
         });
@@ -213,8 +219,25 @@ public class VerdenChunkGenerator extends ChunkGenerator {
     }
 
     /** Pavimentação substitui o bloco superior do terreno para que ruas e calçadas fiquem niveladas. */
+    private void placeCastleBlock(Chunk chunk, BlockPos.Mutable pos, int x, int y, int z, String id) {
+        int loot = id.indexOf(CastleStructures.LOOT);
+        BlockState placed = state(loot < 0 ? id : id.substring(0, loot));
+        pos.set(x, y, z);
+        chunk.setBlockState(pos, placed, false);
+        if (loot < 0 || !placed.isOf(net.minecraft.block.Blocks.CHEST)) return;
+        var chest = new net.minecraft.block.entity.ChestBlockEntity(pos.toImmutable(), placed);
+        chest.setLootTable(net.minecraft.registry.RegistryKey.of(net.minecraft.registry.RegistryKeys.LOOT_TABLE,
+                Identifier.of(id.substring(loot + CastleStructures.LOOT.length()))), pos.asLong());
+        chunk.setBlockEntity(chest);
+    }
+
     private void placeStructureBlock(VerdenTerrain terrain, Chunk chunk, BlockPos.Mutable pos,
                                      int x, int y, int z, String id, boolean allowWater) {
+        if (CastleStructures.reserved(terrain, x, z)) return;
+        if (id.indexOf(CastleStructures.LOOT) >= 0) {
+            if (chunk.getBlockState(pos.set(x, y, z)).isAir()) placeCastleBlock(chunk, pos, x, y, z, id);
+            return;
+        }
         pos.set(x,y,z);
         BlockState existing=chunk.getBlockState(pos);
         if(existing.isAir()||(allowWater&&"minecraft:water".equals(id))){chunk.setBlockState(pos,state(id),false);return;}
@@ -227,7 +250,8 @@ public class VerdenChunkGenerator extends ChunkGenerator {
                  "minecraft:mossy_cobblestone","minecraft:mossy_stone_bricks","minecraft:stone_bricks",
                  "minecraft:polished_andesite","minecraft:polished_diorite","minecraft:smooth_quartz",
                  "minecraft:sandstone","minecraft:cut_sandstone","minecraft:polished_blackstone",
-                 "minecraft:deepslate_bricks","minecraft:sand" -> true;
+                 "minecraft:deepslate_bricks","minecraft:sand","minecraft:moss_block",
+                 "minecraft:farmland[moisture=7]" -> true;
             default -> false;
         };
     }

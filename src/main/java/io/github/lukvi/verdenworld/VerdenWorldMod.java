@@ -347,6 +347,7 @@ public class VerdenWorldMod implements ModInitializer {
         MarketVendorService.register();
         RegionalEconomyService.register();
         MarketConsignmentService.register();
+        io.github.lukvi.verdenworld.event.DistrictService.register();
 
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> VerdenCommands.register(dispatcher));
 

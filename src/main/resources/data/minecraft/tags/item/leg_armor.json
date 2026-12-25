@@ -1,6 +1,9 @@
 {
   "replace": false,
   "values": [
-    "verden_world:knight_leggings"
+    "verden_world:knight_leggings",
+    "verden_world:flerin_leggings",
+    "verden_world:jord_leggings",
+    "verden_world:nagdaar_leggings"
   ]
 }

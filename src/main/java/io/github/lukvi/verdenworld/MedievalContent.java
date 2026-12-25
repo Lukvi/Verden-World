@@ -72,6 +72,7 @@ public final class MedievalContent {
     private MedievalContent() { }
 
     public static void register() {
+        KingdomGear.register();
         attributes(BANDIT, 20.0, 0.30, 3.0, 0.0);
         attributes(BANDIT_ARCHER, 18.0, 0.28, 2.0, 0.0);
         attributes(RENEGADE_KNIGHT, 36.0, 0.25, 4.0, 0.3);
@@ -88,7 +89,7 @@ public final class MedievalContent {
         MedievalEncounterService.register();
     }
 
-    private static Item item(String path, Item item) {
+    static Item item(String path, Item item) {
         ITEMS.add(item);
         return Registry.register(Registries.ITEM, VerdenWorldMod.id(path), item);
     }
