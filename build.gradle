@@ -670,3 +670,10 @@ processResources {
         logger.lifecycle("Verden item art verified: ${registeredIds.size()} items have pixel art and 3D models.")
     }
 }
+
+
+tasks.withType(Test).configureEach {
+    // O projeto usa verificações executáveis próprias em tools/run_checks.sh.
+    // Não há testes JUnit descobríveis pelo task padrão do Gradle.
+    failOnNoDiscoveredTests = false
+}
