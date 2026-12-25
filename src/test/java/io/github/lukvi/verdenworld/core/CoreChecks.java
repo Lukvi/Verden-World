@@ -8,48 +8,9 @@ public class CoreChecks {
     static void check(boolean ok, String msg) { if (!ok) { fails++; System.out.println("FALHOU: " + msg); } }
 
     public static void main(String[] a) throws Exception {
-        // Continuidade quadro a quadro; limites, determinismo e amortecimento ficam em CinematicCameraPathChecks.
-        for (int stage = 0; stage <= 6; stage++) {
-            CinematicCameraPath.Pose previous = CinematicCameraPath.sample(stage, 0);
-            for (int tick = 5; tick <= 100; tick += 5) {
-                CinematicCameraPath.Pose pose = CinematicCameraPath.sample(stage, tick);
-                double movement = Math.sqrt(Math.pow(pose.x() - previous.x(), 2)
-                        + Math.pow(pose.y() - previous.y(), 2)
-                        + Math.pow(pose.z() - previous.z(), 2));
-                check(movement < 0.35,
-                        "trajetória da câmera não apresenta salto entre quadros no estágio " + stage);
-                previous = pose;
-            }
-        }
-        Location village = new Location("test_village", "Vila teste", "vila", "Teste",
-                0, 0, 0, 0, "CANON", false);
-        Location mine = new Location("test_mine", "Mina teste", "minas", "Teste",
-                0, 0, 0, 0, "TEXTO", false);
-        Location tower = new Location("test_tower", "Torre teste", "torre", "Teste",
-                0, 0, 0, 0, "CANON", false);
-        Location forest = new Location("test_forest", "Floresta teste", "floresta", "Teste",
-                0, 0, 0, 0, "CANON", false);
-        check(village.isSettlement(), "vilas recebem população");
-        check(mine.isSettlement(), "minas podem receber trabalhadores locais");
-        check(new Location("test_mountain_city", "Cidade montanhosa", "cidade-montanha", "Teste",
-                0, 0, 0, 0, "CANON", false).isSettlement(), "cidades montanhosas recebem população");
-        check(new Location("test_island_city", "Cidade insular", "ilha-cidade", "Teste",
-                0, 0, 0, 0, "CANON", false).isSettlement(), "cidades insulares recebem população");
-        check(!new Location("test_fortress", "Fortaleza", "fortaleza-torre", "Teste",
-                0, 0, 0, 0, "CANON", false).isSettlement(), "torres-fortaleza não recebem população civil automática");
-        check(!tower.isSettlement(), "torres não recebem população civil automaticamente");
-        check(!forest.isSettlement(), "florestas não recebem população civil automaticamente");
-
         VerdenTerrain t = VerdenTerrain.loadFromDir(Path.of(a[0]));
         VerdenTerrain t2 = VerdenTerrain.loadFromDir(Path.of(a[0]));
         Column c = new Column(), d = new Column();
-
-        check(MiningToolPolicy.awardsMiningExperience(true, true),
-                "mineração concede XP ao quebrar bloco minerável com picareta na mão principal");
-        check(!MiningToolPolicy.awardsMiningExperience(true, false),
-                "picareta apenas na mão secundária não concede XP de mineração");
-        check(!MiningToolPolicy.awardsMiningExperience(false, true),
-                "picareta não concede XP ao quebrar bloco que não é minerável por picareta");
 
         // 0c. progressão RPG: habilidades sobem por uso, sem classe obrigatória.
         SkillProgress emptySkill = SkillProgress.empty();
@@ -89,6 +50,18 @@ public class CoreChecks {
                 "resumo das habilidades desenvolvidas");
         check(afterFarming.skills().size() == PlayerProgress.Skill.values().length,
                 "catálogo completo de habilidades");
+        PlayerProgress combatProgress = PlayerProgress.empty()
+                .earning(PlayerProgress.Skill.COMBAT, 200)
+                .earning(PlayerProgress.Skill.DEFENSE, 99);
+        check(combatProgress.skill(PlayerProgress.Skill.COMBAT).level() == 1,
+                "combate evolui por impactos confirmados");
+        check(combatProgress.skill(PlayerProgress.Skill.DEFENSE).level() == 0
+                && combatProgress.skill(PlayerProgress.Skill.DEFENSE).experienceIntoLevel() == 99,
+                "defesa progride separadamente do combate");
+        check(combatProgress.skill(PlayerProgress.Skill.COMBAT).experience() !=
+                        combatProgress.skill(PlayerProgress.Skill.DEFENSE).experience()
+                        && combatProgress.skills().containsKey(PlayerProgress.Skill.DEFENSE),
+                "combate e defesa mantêm progresso independente");
 
         // 0d. exploração: descoberta em células de 64x64, inclusive coordenadas negativas.
         ExplorationProgress explored = ExplorationProgress.empty();

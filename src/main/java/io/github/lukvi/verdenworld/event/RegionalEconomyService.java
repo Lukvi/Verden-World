@@ -1,26 +1,29 @@
 package io.github.lukvi.verdenworld.event;
 
 import io.github.lukvi.verdenworld.VerdenWorldMod;
+import io.github.lukvi.verdenworld.core.RegionalProduction;
+import io.github.lukvi.verdenworld.core.CommunityEventCalendar;
+import io.github.lukvi.verdenworld.core.TransportManifest;
+import io.github.lukvi.verdenworld.core.RegionalTradeNetwork;
 import io.github.lukvi.verdenworld.core.Location;
-import io.github.lukvi.verdenworld.core.MarketQuote;
-import io.github.lukvi.verdenworld.core.RegionalEconomyPolicy;
-import io.github.lukvi.verdenworld.core.RegionalMarket;
-import io.github.lukvi.verdenworld.core.VerdenCalendar;
-import io.github.lukvi.verdenworld.player.PlayerProgressState;
+import io.github.lukvi.verdenworld.core.SettlementRoutePlanner;
+import io.github.lukvi.verdenworld.entity.ResidentPopulationCatalog;
+import io.github.lukvi.verdenworld.entity.ResidentPopulationCatalog.Entry;
+import io.github.lukvi.verdenworld.player.RegionalEconomyState;
 import io.github.lukvi.verdenworld.world.VerdenChunkGenerator;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.world.World;
 
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
+import java.util.HashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 
-/** Liquida a produção e o consumo regionais uma vez por dia, sem carregar chunks. */
+/**
+ * Simula produção, consumo e comércio diário dos assentamentos a partir da população virtual.
+ * Não exige que milhares de entidades estejam carregadas.
+ */
 public final class RegionalEconomyService {
-    private static final int MAX_CATCH_UP_DAYS = 28;
     private RegionalEconomyService() { }
 
     public static void register() {
@@ -29,39 +32,50 @@ public final class RegionalEconomyService {
 
     private static void tick(ServerWorld world) {
         if (world.getRegistryKey() != World.OVERWORLD
-                || Math.floorMod(world.getTime(), VerdenCalendar.TICKS_PER_DAY) != 0L
-                || !(world.getChunkManager().getChunkGenerator() instanceof VerdenChunkGenerator)) return;
+                || !(world.getChunkManager().getChunkGenerator() instanceof VerdenChunkGenerator)
+                || world.getTime() % 24000L != 0L) return;
 
-        long currentDay = VerdenCalendar.atWorldTicks(
-                PlayerProgressState.persistentWorldTime(world)).dayOfWorld();
-        PlayerProgressState state = PlayerProgressState.get(world);
-        long lastDay = state.lastRegionalEconomyDay();
-        if (currentDay <= lastDay) return;
-        long firstDay = lastDay == 0L ? currentDay
-                : Math.max(lastDay + 1L, currentDay - MAX_CATCH_UP_DAYS + 1L);
+        long day = Math.max(1L, world.getTime() / 24000L + 1L);
+        RegionalEconomyState state = RegionalEconomyState.get(world);
+        if (!state.beginDay(day)) return;
 
-        Map<String, List<Location>> regions = new LinkedHashMap<>();
-        for (Location location : VerdenWorldMod.terrain().locations) {
-            if (location.pending || !location.isSettlement() || location.region == null
-                    || location.region.isBlank()) continue;
-            String region = location.region.trim().toLowerCase(Locale.ROOT);
-            regions.computeIfAbsent(region, ignored -> new ArrayList<>()).add(location);
-        }
-
-        for (long day = firstDay; day <= currentDay; day++) {
-            for (Map.Entry<String, List<Location>> entry : regions.entrySet()) {
-                String region = entry.getKey();
-                List<io.github.lukvi.verdenworld.core.WorldEvent> events =
-                        state.worldEvents().activeOn(day, region);
-                List<MarketQuote> baseline = RegionalMarket.snapshot(region, day, events);
-                int settlementCount = entry.getValue().size();
-                for (MarketQuote quote : baseline) {
-                    int delta = RegionalEconomyPolicy.dailyNetChange(
-                            quote.itemId(), settlementCount, events, day);
-                    state.settleMarketStock(region, quote.itemId(), day, quote.stock(), delta);
-                }
+        List<Entry> residents = ResidentPopulationCatalog.entries();
+        for (String settlement : ResidentPopulationCatalog.activeSettlementIds()) {
+            Map<String, Integer> occupations = new HashMap<>();
+            for (Entry resident : residents) {
+                if (!settlement.equals(resident.settlementId())) continue;
+                occupations.merge(resident.profile().occupation(), 1, Integer::sum);
             }
-            state.markRegionalEconomyDay(day);
+            int population = ResidentPopulationCatalog.populationForSettlement(settlement);
+            int marketDemand = CommunityEventCalendar.marketDemandMultiplierPercent(settlement, day - 1L);
+            RegionalProduction.dailyNet(population, occupations, marketDemand)
+                    .forEach((item, delta) -> state.apply(settlement, item, delta));
         }
+
+        int delivered = state.deliverArrivals(day);
+        Map<String, SettlementRoutePlanner.Position> positions = new HashMap<>();
+        for (Location location : VerdenWorldMod.terrain().locations) {
+            positions.put(location.id, new SettlementRoutePlanner.Position(location.x, location.z));
+        }
+
+        int dispatched = 0;
+        int planned = 0;
+        for (RegionalTradeNetwork.Shipment shipment
+                : RegionalTradeNetwork.planDailyShipments(state.snapshotAll())) {
+            TransportManifest manifest = TransportManifest.load(shipment,
+                    state.stock(shipment.from(), shipment.itemId()));
+            if (manifest.isEmpty()) continue;
+            SettlementRoutePlanner.Plan route = SettlementRoutePlanner.plan(
+                    manifest.from(), manifest.to(), positions);
+            if (!route.isReachable()) continue;
+            // Um dia simulado representa até 60 km de deslocamento ponderado.
+            // A remessa sai do estoque agora e só entra no destino após a viagem.
+            long travelDays = Math.max(1L, (long) Math.ceil(route.travelCost() / 60000.0));
+            int quantity = state.scheduleTransfer(manifest.from(), manifest.to(), manifest.itemId(),
+                    manifest.quantity(), day + travelDays);
+            if (quantity > 0) { dispatched += quantity; planned++; }
+        }
+        VerdenWorldMod.LOG.debug("Logística regional: {} entregues, {} unidades despachadas em {} viagens; {} em trânsito (dia {})",
+                delivered, dispatched, planned, state.pendingShipmentCount(), day);
     }
 }

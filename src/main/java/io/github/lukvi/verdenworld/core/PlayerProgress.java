@@ -22,7 +22,9 @@ public final class PlayerProgress {
         WOODCUTTING,
         ANIMAL_CARE,
         EXPLORATION,
-        SOCIAL
+        SOCIAL,
+        COMBAT,
+        DEFENSE
     }
 
     private static final PlayerProgress EMPTY = new PlayerProgress(Map.of());

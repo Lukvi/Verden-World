@@ -1,53 +1,664 @@
 plugins {
-    id 'fabric-loom' version '1.19.6'
+    id 'fabric-loom' version '1.7-SNAPSHOT'
 }
 version = project.mod_version
 group = 'io.github.lukvi'
 base { archivesName = 'verden-world' }
 
 loom {
-    mixin {
-        defaultRefmapName = "verden_world-refmap.json"
-    }
+    mixin { defaultRefmapName = "verden_world-refmap.json" }
 }
-
-repositories {
-    mavenCentral()
-    maven {
-        name = 'GeckoLib'
-        url = 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/'
-        content { includeGroup("software.bernie.geckolib") }
-    }
-}
-
+repositories { mavenCentral() }
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
     mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
     modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
-    modImplementation "software.bernie.geckolib:geckolib-fabric-${project.minecraft_version}:${project.geckolib_version}"
 }
-
 processResources {
     inputs.property 'version', project.version
-    def arcaneSparkSource = file("tools/assets/arcane_spark.png.b64")
-    inputs.file(arcaneSparkSource)
     filesMatching('fabric.mod.json') { expand 'version': project.version }
-    doLast {
-        def particleTexture = new File(destinationDir, "assets/verden_world/textures/particle/arcane_spark.png")
-        particleTexture.parentFile.mkdirs()
-        particleTexture.bytes = java.util.Base64.getDecoder().decode(arcaneSparkSource.text.trim())
-    }
 }
-
-// Os testes do projeto são executáveis Java próprios e rodam em tools/run_checks.sh.
-test {
-    failOnNoDiscoveredTests = false
-}
-
 tasks.withType(JavaCompile).configureEach { it.options.release = 21 }
 java {
     sourceCompatibility = JavaVersion.VERSION_21
     targetCompatibility = JavaVersion.VERSION_21
     withSourcesJar()
+}
+
+/*
+ * Verden item art pipeline.
+ * Every registered item model is replaced at build time by an original 32x32
+ * nearest-neighbour pixel-art sprite and a low-poly, cuboid 3D item mesh.
+ * The model geometry is native Minecraft item JSON (not a vanilla model parent).
+ */
+processResources {
+    doLast {
+        File root = destinationDir
+        File models = new File(root, 'assets/verden_world/models/item')
+        File textures = new File(root, 'assets/verden_world/textures/item')
+        textures.mkdirs()
+        if (!models.exists()) return
+
+        def color = { int r, int g, int b -> new java.awt.Color(r, g, b) }
+        def rect = { java.awt.Graphics2D g, java.awt.Color c, int x, int y, int w, int h ->
+            g.setColor(c); g.fillRect(x, y, w, h)
+        }
+        def cube = { List elements, List from, List to, int tint ->
+            // Mesh is authored on a 32-unit grid and scaled to Minecraft's 0..16 model space.
+            def scaledFrom = from.collect { it / 2.0d }
+            def scaledTo = to.collect { it / 2.0d }
+            def faces = [:]
+            ['north','south','east','west','up','down'].each { face ->
+                faces[face] = [uv:[0,0,32,32], texture:'#layer0', tintindex:tint]
+            }
+            elements << [from:scaledFrom, to:scaledTo, faces:faces]
+        }
+
+        models.listFiles()?.findAll { it.name.endsWith('.json') }?.sort { it.name }?.each { model ->
+            String id = model.name.substring(0, model.name.length() - 5)
+            String key = id.toLowerCase(java.util.Locale.ROOT)
+            int hash = id.hashCode()
+            int variant = Math.floorMod(hash, 5)
+
+            // Material palette is stable per item identity, never random per build.
+            int[] base = [116, 83, 57]
+            if (key.matches('.*(sword|dagger|knife|axe|spear|pike|halberd|mace|hammer|flail|rapier|sabre|staff).*')) base = [126, 139, 151]
+            if (key.matches('.*(hood|tunic|trousers|boots|greaves|cuirass|sabatons|hauberk|coif|chausses).*')) base = [112, 76, 53]
+            if (key.matches('.*(potion|juice|oil|tea|balm|vial|elixir).*')) base = [68, 133, 151]
+            if (key.matches('.*(book|page|parchment|letter|manuscript|record|tablet|map|calendar|notebook|grimoire|scroll).*')) base = [157, 119, 70]
+            if (key.matches('.*(stew|bread|tart|pie|fish|berries|berry|cookies|toast|carrot|soup|ration|preserve|porridge|root|cheese|apple).*')) base = [174, 112, 55]
+            if (key.matches('.*(gem|crystal|shard|rune|arcane|aura|magic|essence).*')) base = [102, 82, 164]
+            if (key.contains('black_steel')) base = [66, 75, 88]
+            int shade = Math.floorMod(hash >>> 7, 18)
+            def outline = color(Math.max(18,base[0]-72), Math.max(16,base[1]-67), Math.max(18,base[2]-62))
+            def shadow = color(Math.max(24,base[0]-38), Math.max(22,base[1]-35), Math.max(24,base[2]-32))
+            def mid = color(Math.min(245,base[0]+shade), Math.min(245,base[1]+shade), Math.min(245,base[2]+shade))
+            def hi = color(Math.min(255,base[0]+75), Math.min(255,base[1]+73), Math.min(255,base[2]+69))
+            def gold = color(218, 174 + Math.floorMod(hash,22), 83)
+            def ink = color(48, 35, 31)
+
+            boolean weapon = key.matches('.*(sword|dagger|knife|axe|spear|pike|halberd|mace|hammer|flail|rapier|sabre|staff).*')
+            boolean sword = key.contains('sword') || key.contains('rapier') || key.contains('sabre')
+            boolean dagger = key.contains('dagger') || key.contains('knife')
+            boolean axe = key.contains('axe')
+            boolean polearm = key.contains('spear') || key.contains('pike') || key.contains('halberd')
+            boolean hammer = key.contains('hammer') || key.contains('mace') || key.contains('flail')
+            boolean shield = key.contains('shield') || key.contains('buckler')
+            boolean armor = key.matches('.*(helm|coif|hood|tunic|trousers|boots|greaves|cuirass|sabatons|hauberk|chausses).*')
+            boolean book = key.matches('.*(book|grimoire|notebook|journal).*')
+            boolean paper = key.matches('.*(page|parchment|letter|manuscript|record|tablet|map|calendar|scroll).*')
+            boolean bottle = key.matches('.*(potion|juice|oil|tea|balm|vial|elixir).*')
+            boolean food = key.matches('.*(stew|bread|tart|pie|fish|berries|berry|cookies|toast|carrot|soup|ration|preserve|porridge|root|cheese|apple).*')
+            boolean gem = key.matches('.*(gem|crystal|shard|rune|essence).*')
+            boolean tool = key.matches('.*(pick|hoe|spade|chisel|compass|key|lantern|rope|bow|arrow|needle|tongs|saw|cart).*')
+
+            def image = new java.awt.image.BufferedImage(32,32,java.awt.image.BufferedImage.TYPE_INT_ARGB)
+            def g = image.createGraphics()
+            g.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING, java.awt.RenderingHints.VALUE_ANTIALIAS_OFF)
+            g.setRenderingHint(java.awt.RenderingHints.KEY_INTERPOLATION, java.awt.RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR)
+            rect(g, new java.awt.Color(0,0,0,0), 0,0,32,32)
+            // Pixel-art shadow and consistent dark outline.
+            rect(g, new java.awt.Color(17,13,17,120), 5,28,22,2)
+
+            if (weapon) {
+                // Hand-built pixel silhouettes: blade, fuller, guard, grip and pommel.
+                if (sword || dagger || polearm) {
+                    int top = dagger ? 6 : (polearm ? 1 : 3)
+                    int bottom = polearm ? 28 : (dagger ? 24 : 23)
+                    rect(g, outline, 14,top,5,bottom-top)
+                    rect(g, mid, 15,top+1,3,bottom-top-3)
+                    rect(g, hi, 15,top+2,1,Math.max(3,bottom-top-7))
+                    rect(g, shadow, 13,bottom-4,7,3)
+                    rect(g, gold, 14,bottom-3,5,1)
+                    if (polearm) {
+                        rect(g, outline, 10,3,13,9); rect(g, mid, 12,3,9,7)
+                        rect(g, hi, 14,4,3,4); rect(g, gold, 15,12,3,2)
+                    } else {
+                        rect(g, outline, 8, dagger ? 18 : 19,17,3)
+                        rect(g, gold, 10, dagger ? 19 : 20,13,1)
+                    }
+                    rect(g, outline, 13,bottom,7,5); rect(g, mid, 14,bottom+1,5,2)
+                    rect(g, gold, 15,bottom+1,2,1)
+                } else if (axe) {
+                    rect(g, outline, 14,10,5,19); rect(g, shadow, 15,12,2,14)
+                    rect(g, hi, 15,13,1,10); rect(g, gold, 14,18,5,2)
+                    rect(g, outline, 5,4,14,13); rect(g, mid, 7,5,10,10)
+                    rect(g, hi, 7,6,3,6); rect(g, shadow, 5,12,7,4)
+                    rect(g, gold, 15,6,3,3)
+                } else if (hammer) {
+                    rect(g, outline, 14,12,5,17); rect(g, mid, 15,13,2,13)
+                    rect(g, gold, 14,20,5,2); rect(g, outline, 5,4,22,10)
+                    rect(g, mid, 7,5,18,7); rect(g, hi, 8,5,6,2)
+                    rect(g, shadow, 21,6,4,6); rect(g, gold, 14,4,4,2)
+                } else {
+                    rect(g, outline, 14,10,5,19); rect(g, mid, 15,11,2,16)
+                    rect(g, gold, 14,14,5,3); rect(g, outline, 8,3,17,11)
+                    rect(g, mid, 10,4,13,8); rect(g, hi, 11,5,5,3)
+                }
+                // Item-specific inlay and maker mark.
+                rect(g, gold, 11+variant, 7+variant, 2,2)
+            } else if (shield) {
+                rect(g, outline, 5,3,22,23); rect(g, mid, 7,5,18,18)
+                rect(g, hi, 8,6,4,13); rect(g, shadow, 21,7,3,14)
+                rect(g, gold, 13,8,6,12); rect(g, outline, 14,10,4,8)
+                rect(g, hi, 15,11,2,5); rect(g, outline, 10,24,12,3)
+                rect(g, gold, 14,25,4,2)
+            } else if (armor) {
+                if (key.contains('helm') || key.contains('coif')) {
+                    rect(g, outline, 6,8,20,15); rect(g, mid, 8,7,16,13)
+                    rect(g, hi, 9,8,5,7); rect(g, shadow, 10,17,14,4)
+                    rect(g, ink, 12,17,10,2); rect(g, gold, 15,6,4,3)
+                    rect(g, outline, 11,22,10,3)
+                } else if (key.contains('boots') || key.contains('sabatons')) {
+                    rect(g, outline, 6,7,10,17); rect(g, outline, 17,11,9,13)
+                    rect(g, mid, 8,8,6,12); rect(g, mid, 19,12,5,9)
+                    rect(g, shadow, 6,21,12,6); rect(g, shadow, 17,21,10,6)
+                    rect(g, hi, 9,9,2,7); rect(g, gold, 8,22,7,2)
+                } else {
+                    rect(g, outline, 10,4,12,5); rect(g, outline, 5,9,22,14)
+                    rect(g, mid, 8,10,16,11); rect(g, hi, 9,11,4,8)
+                    rect(g, gold, 14,11,4,8); rect(g, shadow, 13,20,6,3)
+                    rect(g, outline, 8,23,7,5); rect(g, outline, 17,23,7,5)
+                }
+            } else if (book) {
+                rect(g, outline, 4,5,24,23); rect(g, shadow, 7,3,21,22)
+                rect(g, mid, 7,5,18,20); rect(g, hi, 8,6,3,17)
+                rect(g, gold, 13,8,7,2); rect(g, gold, 12,13,9,2)
+                rect(g, gold, 13,18,7,2); rect(g, outline, 15,9,2,10)
+                rect(g, hi, 8,25,16,1)
+                // Unique cover crest based on book identity.
+                rect(g, gold, 14+variant, 10+variant, 3,3)
+            } else if (paper) {
+                rect(g, outline, 6,3,21,26); rect(g, mid, 8,4,17,23)
+                rect(g, hi, 9,5,12,2); rect(g, shadow, 10,10,12,1)
+                rect(g, shadow, 10,14,11,1); rect(g, shadow, 10,18,12,1)
+                rect(g, gold, 19,22,4,3); rect(g, outline, 22,3,5,5)
+                if (key.contains('tablet')) {
+                    rect(g, shadow, 10,8,12,14); rect(g, mid, 11,9,10,12)
+                    rect(g, gold, 14,12,5,5); rect(g, outline, 15,13,3,3)
+                } else if (key.contains('map')) {
+                    rect(g, gold, 11,9,9,10); rect(g, outline, 12,10,1,7)
+                    rect(g, outline, 17,10,1,7); rect(g, hi, 13,11,4,2)
+                } else if (key.contains('page') || key.contains('record')) {
+                    rect(g, gold, 13,10,7,7); rect(g, outline, 14,11,5,5)
+                    rect(g, hi, 15,12,2,2)
+                }
+            } else if (bottle) {
+                rect(g, outline, 12,2,8,5); rect(g, gold, 13,3,6,2)
+                rect(g, outline, 9,7,14,19); rect(g, mid, 11,9,10,14)
+                rect(g, hi, 12,10,3,9); rect(g, shadow, 17,10,3,11)
+                rect(g, gold, 12,21,8,2); rect(g, outline, 11,26,10,2)
+                rect(g, hi, 14,14,4,4)
+            } else if (food) {
+                rect(g, outline, 5,15,22,10); rect(g, shadow, 7,22,18,4)
+                rect(g, mid, 7,11,18,12); rect(g, hi, 9,12,10,4)
+                rect(g, gold, 12,9,4,4); rect(g, gold, 19,13,4,3)
+                rect(g, shadow, 11,18,3,2); rect(g, shadow, 19,18,4,2)
+                if (key.contains('stew') || key.contains('soup') || key.contains('chowder')) {
+                    rect(g, outline, 6,18,20,7); rect(g, mid, 8,14,16,7)
+                    rect(g, gold, 12,15,4,3); rect(g, hi, 17,16,4,2)
+                }
+            } else if (gem) {
+                rect(g, outline, 10,3,12,5); rect(g, outline, 6,8,20,13)
+                rect(g, outline, 10,21,12,6); rect(g, mid, 9,8,14,12)
+                rect(g, hi, 11,9,4,7); rect(g, gold, 17,12,4,6)
+                rect(g, shadow, 12,21,8,3)
+            } else {
+                // Distinct object silhouettes for maps, tools, containers and curios.
+                rect(g, outline, 7,7,18,19); rect(g, mid, 9,5,14,19)
+                rect(g, hi, 10,7,3,12); rect(g, gold, 15,11,5,6)
+                rect(g, shadow, 11,23,10,2)
+                rect(g, outline, 13+variant, 9,3,3)
+            }
+            // Individually authored heraldry, runes and material details for signature Verden items.
+            switch (key) {
+                case 'longsword':
+                    rect(g, gold, 14, 5, 4, 2); rect(g, hi, 15, 7, 1, 13); rect(g, color(146, 46, 39), 14, 25, 4, 3); break
+                case 'black_steel_dagger':
+                    rect(g, color(112, 76, 180), 15, 8, 2, 8); rect(g, color(194, 151, 231), 15, 10, 1, 4); rect(g, color(78, 51, 110), 13, 24, 5, 2); break
+                case 'ash_spear':
+                    rect(g, color(112, 139, 83), 12, 4, 7, 3); rect(g, color(180, 195, 128), 14, 2, 3, 4); rect(g, gold, 14, 11, 4, 2); break
+                case 'woodcutter_axe':
+                    rect(g, color(102, 59, 34), 15, 13, 2, 13); rect(g, color(194, 139, 78), 7, 7, 8, 2); rect(g, color(219, 183, 119), 8, 9, 5, 1); break
+                case 'war_hammer':
+                    rect(g, color(204, 211, 218), 8, 6, 5, 2); rect(g, color(79, 91, 105), 22, 6, 3, 5); rect(g, gold, 14, 17, 4, 2); break
+                case 'watchman_shield':
+                    rect(g, color(45, 112, 77), 12, 8, 8, 11); rect(g, color(216, 194, 119), 15, 6, 2, 15); rect(g, color(216, 194, 119), 10, 13, 12, 2); break
+                case 'knight_helm':
+                    rect(g, color(36, 42, 48), 10, 16, 12, 2); rect(g, hi, 12, 17, 1, 3); rect(g, hi, 16, 17, 1, 3); rect(g, gold, 14, 4, 4, 4); break
+                case 'traveler_hood':
+                    rect(g, color(92, 61, 42), 8, 18, 16, 3); rect(g, color(174, 129, 81), 10, 21, 12, 2); rect(g, gold, 15, 22, 2, 3); break
+                case 'grimoire':
+                    rect(g, color(46, 72, 124), 12, 9, 9, 11); rect(g, color(191, 174, 232), 15, 7, 3, 15); rect(g, gold, 11, 13, 11, 2); break
+                case 'konge_sealed_letter':
+                    rect(g, color(139, 39, 36), 13, 18, 7, 6); rect(g, color(210, 170, 117), 15, 19, 3, 4); rect(g, color(74, 36, 31), 16, 20, 1, 2); break
+                case 'knowledge_page_fireball':
+                    rect(g, color(232, 95, 31), 12, 10, 8, 8); rect(g, color(255, 204, 83), 14, 12, 4, 4); rect(g, color(255, 238, 171), 15, 13, 2, 2); break
+                case 'knowledge_page_light_ray':
+                    rect(g, color(244, 220, 131), 15, 7, 2, 16); rect(g, color(244, 220, 131), 9, 14, 14, 2); rect(g, color(255, 249, 211), 14, 11, 4, 7); break
+                case 'berry_juice':
+                    rect(g, color(90, 39, 94), 11, 15, 10, 8); rect(g, color(176, 91, 157), 12, 16, 3, 5); rect(g, color(219, 185, 226), 13, 10, 2, 4); break
+                case 'apple_preserves':
+                    rect(g, color(171, 91, 43), 11, 13, 10, 10); rect(g, color(114, 151, 69), 15, 9, 5, 4); rect(g, color(219, 172, 84), 12, 15, 2, 5); break
+                case 'silver_heart_pendant':
+                    rect(g, color(193, 57, 66), 12, 12, 8, 7); rect(g, color(193, 57, 66), 14, 10, 4, 3); rect(g, color(245, 166, 164), 13, 12, 2, 2); rect(g, hi, 15, 19, 2, 4); break
+                case 'casthiel_tablet_first':
+                    rect(g, color(111, 91, 68), 10, 8, 12, 16); rect(g, gold, 14, 10, 4, 2); rect(g, gold, 12, 14, 2, 7); rect(g, gold, 18, 14, 2, 7); rect(g, color(44, 38, 32), 14, 17, 4, 3); break
+            }
+            // Second hand-detailed set: distinct spell glyphs, relic seals and material accents.
+            switch (key) {
+                case 'rishnuu_grimoire':
+                    rect(g, color(48, 83, 66), 11, 8, 11, 15); rect(g, color(180, 203, 147), 14, 10, 5, 11); rect(g, color(31, 50, 42), 15, 12, 3, 7); rect(g, gold, 12, 6, 9, 2); break
+                case 'enchanted_notebook':
+                    rect(g, color(63, 81, 110), 10, 7, 13, 18); rect(g, color(159, 193, 218), 12, 9, 9, 13); rect(g, color(73, 108, 153), 14, 12, 5, 7); rect(g, hi, 15, 13, 2, 5); break
+                case 'casthiel_tablet_second':
+                    rect(g, color(91, 81, 69), 9, 6, 14, 20); rect(g, color(181, 150, 103), 11, 8, 10, 16); rect(g, color(48, 40, 34), 13, 11, 6, 10); rect(g, gold, 14, 13, 4, 2); rect(g, gold, 15, 16, 2, 4); break
+                case 'arcane_shard':
+                    rect(g, color(94, 64, 167), 11, 5, 10, 19); rect(g, color(181, 147, 238), 13, 7, 4, 13); rect(g, color(228, 212, 255), 14, 8, 2, 6); rect(g, color(59, 41, 111), 17, 17, 3, 5); break
+                case 'ferticilios_potion':
+                    rect(g, color(78, 126, 57), 11, 13, 10, 10); rect(g, color(158, 195, 94), 12, 15, 5, 6); rect(g, color(210, 222, 137), 13, 16, 2, 3); rect(g, color(92, 68, 41), 13, 5, 6, 3); break
+                case 'healing_balm':
+                    rect(g, color(145, 83, 65), 10, 14, 12, 9); rect(g, color(192, 132, 103), 12, 15, 8, 6); rect(g, color(118, 154, 86), 14, 10, 5, 5); rect(g, hi, 15, 11, 2, 3); break
+                case 'page_dark_flames':
+                    rect(g, color(70, 39, 93), 12, 11, 8, 10); rect(g, color(146, 63, 173), 14, 8, 5, 12); rect(g, color(224, 98, 67), 15, 12, 3, 8); rect(g, color(255, 177, 91), 16, 15, 2, 4); break
+                case 'page_green_healing':
+                    rect(g, color(64, 122, 69), 14, 10, 5, 12); rect(g, color(112, 174, 87), 10, 12, 7, 5); rect(g, color(112, 174, 87), 16, 15, 7, 5); rect(g, color(205, 226, 151), 15, 12, 2, 7); break
+                case 'page_earth_control':
+                    rect(g, color(111, 77, 48), 10, 16, 13, 6); rect(g, color(151, 111, 66), 12, 12, 9, 6); rect(g, color(196, 157, 94), 14, 9, 5, 5); rect(g, color(85, 105, 61), 13, 21, 7, 2); break
+                case 'page_shadow_magic':
+                    rect(g, color(43, 48, 73), 10, 11, 13, 11); rect(g, color(84, 83, 133), 13, 8, 7, 13); rect(g, color(169, 157, 208), 15, 11, 3, 7); rect(g, color(31, 34, 53), 16, 17, 5, 4); break
+                case 'page_storm_drums':
+                    rect(g, color(85, 95, 111), 10, 13, 12, 9); rect(g, color(178, 189, 198), 11, 14, 10, 2); rect(g, color(227, 206, 127), 14, 7, 3, 7); rect(g, color(227, 206, 127), 18, 9, 2, 5); break
+                case 'page_life_drain':
+                    rect(g, color(91, 48, 82), 12, 8, 8, 14); rect(g, color(161, 57, 91), 14, 11, 4, 8); rect(g, color(220, 102, 115), 15, 13, 2, 4); rect(g, color(51, 44, 66), 10, 19, 12, 3); break
+                case 'page_soul_steal':
+                    rect(g, color(73, 67, 105), 13, 8, 7, 14); rect(g, color(164, 157, 206), 14, 10, 4, 9); rect(g, color(222, 218, 240), 15, 12, 2, 5); rect(g, color(50, 45, 77), 11, 19, 10, 3); break
+                case 'page_windy_fist':
+                    rect(g, color(122, 165, 179), 9, 13, 13, 3); rect(g, color(186, 221, 224), 13, 9, 7, 4); rect(g, color(186, 221, 224), 14, 16, 8, 3); rect(g, color(232, 244, 233), 16, 11, 3, 6); break
+                case 'page_elemental_magic':
+                    rect(g, color(85, 111, 152), 11, 9, 10, 13); rect(g, color(214, 118, 66), 12, 10, 4, 5); rect(g, color(92, 165, 203), 17, 10, 4, 5); rect(g, color(130, 178, 99), 12, 17, 4, 4); rect(g, color(204, 197, 162), 17, 17, 4, 4); break
+                case 'lumina_record':
+                    rect(g, color(78, 83, 104), 9, 6, 14, 20); rect(g, color(173, 166, 133), 11, 8, 10, 16); rect(g, color(238, 223, 161), 14, 10, 5, 12); rect(g, color(255, 249, 208), 15, 12, 3, 8); break
+            }
+
+            // Third authored art batch: distinct heraldic marks and material identities.
+            switch (key) {
+                case 'shortsword':
+                    rect(g, color(184, 194, 203), 14, 5, 4, 17); rect(g, color(231, 237, 239), 15, 7, 2, 12); rect(g, color(130, 82, 48), 12, 21, 8, 3); rect(g, gold, 14, 24, 4, 2); break
+                case 'mace':
+                    rect(g, color(130, 139, 145), 13, 8, 6, 17); rect(g, color(177, 185, 188), 8, 5, 16, 8); rect(g, color(210, 190, 129), 11, 7, 10, 3); break
+                case 'battleaxe':
+                    rect(g, color(115, 126, 132), 13, 8, 6, 18); rect(g, color(181, 190, 192), 5, 5, 9, 12); rect(g, color(181, 190, 192), 18, 5, 9, 12); rect(g, gold, 14, 12, 4, 4); break
+                case 'hand_axe':
+                    rect(g, color(117, 77, 49), 14, 10, 4, 17); rect(g, color(177, 185, 184), 8, 6, 9, 9); rect(g, color(220, 226, 217), 9, 7, 5, 2); break
+                case 'halberd':
+                    rect(g, color(118, 83, 52), 14, 4, 4, 25); rect(g, color(178, 188, 193), 10, 3, 12, 8); rect(g, color(204, 211, 215), 18, 8, 7, 11); rect(g, gold, 13, 13, 6, 2); break
+                case 'pike':
+                    rect(g, color(133, 93, 57), 14, 6, 4, 24); rect(g, color(196, 204, 207), 13, 2, 6, 8); rect(g, color(231, 235, 232), 15, 3, 2, 5); break
+                case 'rapier':
+                    rect(g, color(195, 207, 215), 15, 3, 2, 22); rect(g, color(225, 232, 235), 14, 5, 1, 16); rect(g, gold, 10, 21, 12, 2); rect(g, color(117, 75, 51), 14, 24, 4, 4); break
+                case 'sabre':
+                    rect(g, color(189, 201, 209), 15, 4, 3, 18); rect(g, color(226, 231, 226), 17, 6, 2, 12); rect(g, gold, 11, 21, 10, 2); rect(g, color(108, 61, 44), 14, 24, 4, 4); break
+                case 'flail':
+                    rect(g, color(111, 78, 51), 14, 13, 4, 14); rect(g, color(184, 191, 192), 13, 5, 6, 7); rect(g, color(151, 160, 166), 9, 3, 4, 4); rect(g, color(151, 160, 166), 19, 3, 4, 4); rect(g, gold, 14, 10, 4, 2); break
+                case 'guard_spear':
+                    rect(g, color(104, 75, 52), 14, 5, 4, 25); rect(g, color(159, 171, 176), 11, 2, 10, 7); rect(g, color(196, 204, 204), 14, 3, 4, 5); rect(g, color(160, 47, 42), 13, 24, 6, 3); break
+                case 'rune_staff':
+                    rect(g, color(93, 65, 48), 14, 9, 4, 21); rect(g, color(116, 88, 169), 10, 3, 12, 9); rect(g, color(193, 171, 238), 13, 5, 6, 5); rect(g, color(231, 218, 255), 15, 6, 2, 3); break
+                case 'traveler_tunic':
+                    rect(g, color(83, 105, 91), 8, 7, 16, 17); rect(g, color(143, 157, 130), 11, 9, 10, 12); rect(g, color(111, 73, 47), 14, 8, 4, 15); rect(g, gold, 15, 13, 2, 4); break
+                case 'traveler_trousers':
+                    rect(g, color(92, 94, 83), 9, 7, 14, 19); rect(g, color(131, 125, 103), 11, 9, 4, 14); rect(g, color(131, 125, 103), 17, 9, 4, 14); rect(g, color(76, 58, 43), 14, 8, 4, 3); break
+                case 'traveler_boots':
+                    rect(g, color(91, 57, 39), 8, 8, 7, 17); rect(g, color(91, 57, 39), 17, 8, 7, 17); rect(g, color(155, 105, 65), 9, 18, 6, 3); rect(g, color(155, 105, 65), 18, 18, 6, 3); rect(g, gold, 10, 24, 4, 2); rect(g, gold, 19, 24, 4, 2); break
+                case 'guard_coif':
+                    rect(g, color(104, 115, 122), 8, 8, 16, 14); rect(g, color(170, 181, 184), 10, 9, 12, 4); rect(g, color(54, 63, 70), 11, 16, 10, 3); rect(g, gold, 14, 6, 4, 3); break
+                case 'guard_hauberk':
+                    rect(g, color(88, 101, 111), 7, 7, 18, 18); rect(g, color(163, 173, 174), 9, 9, 14, 13); rect(g, color(61, 75, 83), 13, 10, 6, 13); rect(g, gold, 14, 14, 4, 4); break
+                case 'knight_cuirass':
+                    rect(g, color(112, 126, 139), 7, 6, 18, 19); rect(g, color(195, 204, 209), 10, 8, 12, 13); rect(g, color(44, 58, 70), 13, 9, 6, 12); rect(g, gold, 14, 12, 4, 5); rect(g, color(151, 45, 42), 13, 22, 6, 3); break
+            }
+
+
+            // Fourth authored art batch: remaining armor, travel tools and field supplies.
+            switch (key) {
+                case 'guard_chausses':
+                    rect(g, color(73, 84, 92), 9, 7, 14, 18); rect(g, color(151, 164, 169), 10, 9, 4, 13); rect(g, color(151, 164, 169), 18, 9, 4, 13); rect(g, color(49, 58, 66), 14, 9, 4, 14); rect(g, gold, 14, 5, 4, 3); break
+                case 'guard_greaves':
+                    rect(g, color(91, 104, 111), 8, 7, 7, 18); rect(g, color(91, 104, 111), 17, 7, 7, 18); rect(g, color(174, 184, 187), 9, 9, 5, 11); rect(g, color(174, 184, 187), 18, 9, 5, 11); rect(g, color(55, 65, 71), 9, 22, 5, 3); rect(g, color(55, 65, 71), 18, 22, 5, 3); break
+                case 'knight_greaves':
+                    rect(g, color(94, 108, 122), 8, 6, 7, 19); rect(g, color(94, 108, 122), 17, 6, 7, 19); rect(g, color(199, 210, 217), 9, 8, 5, 13); rect(g, color(199, 210, 217), 18, 8, 5, 13); rect(g, gold, 10, 14, 3, 3); rect(g, gold, 19, 14, 3, 3); break
+                case 'knight_sabatons':
+                    rect(g, color(100, 113, 126), 7, 12, 9, 11); rect(g, color(100, 113, 126), 16, 12, 9, 11); rect(g, color(205, 214, 219), 8, 13, 7, 5); rect(g, color(205, 214, 219), 17, 13, 7, 5); rect(g, color(61, 72, 83), 7, 21, 9, 4); rect(g, color(61, 72, 83), 16, 21, 9, 4); break
+                case 'hunter_knife':
+                    rect(g, color(177, 190, 194), 14, 5, 4, 15); rect(g, color(225, 232, 224), 15, 7, 2, 10); rect(g, color(111, 72, 47), 12, 20, 8, 4); rect(g, color(194, 146, 83), 14, 22, 4, 2); break
+                case 'smith_hammer':
+                    rect(g, color(103, 72, 49), 14, 11, 4, 17); rect(g, color(105, 119, 129), 7, 5, 18, 8); rect(g, color(183, 193, 198), 9, 6, 6, 5); rect(g, color(63, 75, 85), 19, 6, 4, 5); break
+                case 'repair_kit':
+                    rect(g, color(112, 75, 47), 7, 10, 18, 14); rect(g, color(177, 125, 74), 9, 12, 14, 9); rect(g, color(75, 91, 76), 14, 13, 4, 7); rect(g, gold, 11, 9, 10, 2); rect(g, hi, 15, 14, 2, 5); break
+                case 'field_repair_kit':
+                    rect(g, color(86, 92, 78), 6, 10, 20, 14); rect(g, color(155, 139, 99), 8, 12, 16, 9); rect(g, color(73, 79, 70), 14, 12, 4, 10); rect(g, gold, 11, 9, 10, 2); rect(g, color(195, 204, 177), 15, 14, 2, 5); break
+                case 'fishing_bait':
+                    rect(g, color(105, 72, 45), 9, 11, 14, 12); rect(g, color(184, 133, 79), 11, 13, 10, 8); rect(g, color(105, 144, 75), 12, 14, 3, 3); rect(g, color(209, 175, 111), 17, 16, 3, 3); rect(g, color(76, 57, 42), 14, 8, 4, 3); break
+                case 'bait_box':
+                    rect(g, color(82, 64, 48), 7, 10, 18, 14); rect(g, color(160, 119, 74), 9, 12, 14, 10); rect(g, color(68, 85, 68), 11, 14, 4, 5); rect(g, color(198, 157, 93), 17, 14, 4, 5); rect(g, gold, 14, 9, 4, 2); break
+                case 'map_case':
+                    rect(g, color(99, 67, 42), 9, 5, 14, 22); rect(g, color(184, 151, 101), 11, 7, 10, 18); rect(g, color(75, 111, 99), 13, 10, 6, 12); rect(g, gold, 14, 8, 4, 2); rect(g, color(225, 207, 153), 15, 13, 2, 7); break
+                case 'traveler_rope':
+                    rect(g, color(132, 99, 61), 8, 9, 16, 4); rect(g, color(190, 151, 95), 8, 13, 4, 11); rect(g, color(190, 151, 95), 20, 13, 4, 11); rect(g, color(151, 111, 68), 11, 22, 10, 4); rect(g, hi, 10, 10, 12, 1); break
+                case 'lamp_oil':
+                    rect(g, color(94, 111, 72), 11, 13, 10, 11); rect(g, color(177, 151, 77), 12, 15, 8, 7); rect(g, color(230, 202, 112), 13, 16, 5, 4); rect(g, color(87, 63, 39), 13, 8, 6, 5); rect(g, gold, 14, 7, 4, 2); break
+                case 'herbal_bundle':
+                    rect(g, color(66, 112, 65), 8, 10, 6, 13); rect(g, color(93, 145, 77), 13, 7, 7, 16); rect(g, color(121, 166, 89), 18, 11, 6, 12); rect(g, color(155, 112, 64), 10, 21, 13, 3); rect(g, gold, 14, 19, 4, 2); break
+                case 'leather_pouch':
+                    rect(g, color(91, 57, 39), 8, 10, 16, 14); rect(g, color(155, 100, 60), 10, 12, 12, 10); rect(g, color(88, 58, 42), 12, 8, 8, 4); rect(g, gold, 14, 15, 4, 4); rect(g, hi, 11, 13, 2, 6); break
+                case 'charcoal_pouch':
+                    rect(g, color(54, 52, 48), 8, 10, 16, 14); rect(g, color(93, 88, 77), 10, 12, 12, 10); rect(g, color(43, 42, 39), 12, 8, 8, 4); rect(g, color(179, 111, 57), 14, 15, 4, 4); rect(g, color(35, 35, 34), 11, 13, 2, 6); break
+                case 'field_rations':
+                    rect(g, color(103, 76, 48), 6, 13, 20, 11); rect(g, color(192, 151, 91), 8, 15, 16, 7); rect(g, color(126, 143, 79), 10, 16, 5, 4); rect(g, color(173, 93, 57), 17, 16, 5, 4); rect(g, gold, 14, 11, 4, 2); break
+                case 'travel_stew':
+                    rect(g, color(76, 65, 54), 7, 17, 18, 8); rect(g, color(154, 93, 53), 9, 13, 14, 8); rect(g, color(208, 151, 74), 11, 14, 5, 3); rect(g, color(91, 130, 65), 17, 15, 4, 3); rect(g, hi, 12, 12, 7, 1); break
+                case 'herb_tea':
+                    rect(g, color(111, 79, 48), 10, 14, 12, 9); rect(g, color(166, 127, 68), 11, 15, 10, 6); rect(g, color(96, 133, 71), 13, 16, 4, 3); rect(g, color(220, 188, 111), 14, 10, 4, 4); break
+                case 'trail_marker':
+                    rect(g, color(101, 67, 42), 14, 5, 4, 22); rect(g, color(170, 54, 45), 7, 7, 18, 7); rect(g, color(230, 209, 157), 9, 9, 14, 3); rect(g, gold, 14, 23, 4, 3); break
+                case 'blank_parchment':
+                    rect(g, color(135, 103, 66), 7, 6, 18, 21); rect(g, color(225, 207, 159), 9, 8, 14, 17); rect(g, color(161, 117, 73), 11, 12, 10, 1); rect(g, color(161, 117, 73), 11, 16, 8, 1); rect(g, color(161, 117, 73), 11, 20, 9, 1); break
+                case 'campfire_kit':
+                    rect(g, color(105, 68, 43), 7, 19, 18, 5); rect(g, color(165, 111, 63), 9, 16, 14, 4); rect(g, color(206, 87, 42), 12, 8, 8, 10); rect(g, color(243, 177, 66), 14, 7, 4, 9); rect(g, color(255, 225, 135), 15, 10, 2, 5); break
+                case 'wild_berry_tart':
+                    rect(g, color(133, 79, 49), 7, 17, 18, 8); rect(g, color(218, 174, 104), 9, 14, 14, 8); rect(g, color(123, 45, 78), 11, 12, 4, 4); rect(g, color(154, 56, 91), 16, 11, 4, 5); rect(g, hi, 13, 13, 2, 2); break
+                case 'smoked_trout':
+                    rect(g, color(112, 84, 68), 6, 13, 20, 8); rect(g, color(182, 137, 94), 9, 14, 14, 5); rect(g, color(93, 111, 117), 7, 15, 4, 3); rect(g, color(207, 173, 129), 12, 15, 8, 2); rect(g, color(62, 66, 68), 22, 14, 3, 4); break
+            }
+
+            // Fifth authored art batch: maps, shields, food, healing and spell folios.
+            switch (key) {
+                case 'calendar':
+                    rect(g, color(92, 62, 43), 6, 5, 20, 22); rect(g, color(219, 202, 157), 8, 7, 16, 18); rect(g, color(151, 65, 49), 9, 10, 14, 3); rect(g, gold, 11, 15, 3, 3); rect(g, color(66, 102, 111), 17, 15, 4, 6); rect(g, color(125, 85, 54), 10, 22, 12, 1); break
+                case 'world_map':
+                    rect(g, color(117, 78, 48), 5, 6, 22, 20); rect(g, color(218, 202, 158), 7, 8, 18, 16); rect(g, color(79, 126, 104), 9, 10, 6, 6); rect(g, color(72, 112, 140), 16, 14, 7, 7); rect(g, color(165, 103, 58), 16, 9, 5, 4); rect(g, color(140, 53, 48), 13, 15, 3, 3); break
+                case 'cargo_cart':
+                    rect(g, color(103, 68, 43), 5, 9, 22, 12); rect(g, color(157, 108, 65), 7, 11, 18, 8); rect(g, color(65, 57, 49), 7, 21, 5, 5); rect(g, color(65, 57, 49), 20, 21, 5, 5); rect(g, color(191, 151, 94), 10, 12, 12, 5); break
+                case 'ashen_buckler':
+                    rect(g, color(62, 70, 75), 7, 6, 18, 19); rect(g, color(133, 145, 145), 9, 8, 14, 15); rect(g, color(89, 51, 43), 13, 10, 6, 11); rect(g, color(196, 131, 72), 14, 13, 4, 5); rect(g, gold, 14, 7, 4, 2); break
+                case 'verden_guard_sword':
+                    rect(g, color(185, 197, 199), 14, 3, 4, 18); rect(g, color(229, 234, 225), 15, 5, 2, 13); rect(g, color(130, 48, 43), 10, 19, 12, 3); rect(g, color(105, 70, 46), 14, 22, 4, 6); rect(g, gold, 13, 20, 6, 2); break
+                case 'traveler_dagger':
+                    rect(g, color(175, 190, 192), 14, 6, 4, 14); rect(g, color(220, 228, 220), 15, 8, 2, 10); rect(g, color(108, 71, 45), 13, 20, 6, 5); rect(g, gold, 14, 21, 4, 2); break
+                case 'farmer_stew':
+                    rect(g, color(70, 64, 53), 6, 17, 20, 8); rect(g, color(155, 89, 48), 8, 12, 16, 10); rect(g, color(208, 158, 73), 10, 14, 5, 4); rect(g, color(95, 133, 69), 17, 15, 4, 4); rect(g, hi, 11, 12, 10, 1); break
+                case 'herb_roasted_fish':
+                    rect(g, color(128, 88, 57), 5, 14, 22, 8); rect(g, color(195, 151, 93), 8, 15, 15, 5); rect(g, color(86, 127, 73), 11, 13, 5, 3); rect(g, color(220, 192, 137), 12, 16, 9, 2); break
+                case 'honey_oat_bread':
+                    rect(g, color(126, 75, 42), 6, 12, 20, 12); rect(g, color(205, 153, 82), 8, 10, 16, 12); rect(g, color(239, 197, 116), 10, 12, 12, 7); rect(g, color(153, 109, 60), 12, 14, 2, 2); rect(g, color(153, 109, 60), 18, 16, 2, 2); break
+                case 'mushroom_stew':
+                    rect(g, color(70, 63, 55), 6, 17, 20, 8); rect(g, color(135, 88, 54), 8, 12, 16, 10); rect(g, color(222, 205, 169), 10, 13, 6, 4); rect(g, color(152, 118, 87), 17, 15, 4, 3); break
+                case 'roasted_roots':
+                    rect(g, color(130, 77, 42), 7, 13, 18, 11); rect(g, color(194, 133, 67), 9, 14, 14, 8); rect(g, color(224, 173, 88), 11, 15, 5, 5); rect(g, color(93, 125, 63), 18, 13, 4, 3); break
+                case 'oat_cookies':
+                    rect(g, color(145, 95, 51), 8, 9, 8, 8); rect(g, color(188, 139, 75), 16, 15, 8, 8); rect(g, color(226, 186, 112), 10, 11, 4, 4); rect(g, color(226, 186, 112), 18, 17, 4, 4); break
+                case 'cheese_toast':
+                    rect(g, color(130, 78, 42), 7, 13, 18, 12); rect(g, color(221, 176, 94), 9, 10, 14, 12); rect(g, color(242, 211, 132), 11, 12, 10, 7); rect(g, color(163, 99, 51), 8, 21, 16, 2); break
+                case 'honeyed_carrots':
+                    rect(g, color(203, 112, 43), 8, 13, 5, 12); rect(g, color(224, 145, 53), 14, 10, 5, 15); rect(g, color(185, 90, 37), 19, 14, 5, 10); rect(g, color(82, 130, 66), 8, 9, 5, 4); rect(g, color(82, 130, 66), 15, 6, 5, 4); break
+                case 'pumpkin_soup':
+                    rect(g, color(75, 65, 52), 6, 17, 20, 8); rect(g, color(202, 111, 42), 8, 12, 16, 10); rect(g, color(241, 168, 69), 10, 14, 12, 5); rect(g, color(92, 130, 67), 16, 11, 4, 2); break
+                case 'dried_berries':
+                    rect(g, color(126, 83, 52), 8, 13, 16, 11); rect(g, color(117, 44, 73), 10, 12, 4, 5); rect(g, color(145, 51, 81), 16, 10, 4, 5); rect(g, color(104, 38, 67), 18, 17, 4, 5); rect(g, gold, 12, 22, 8, 2); break
+                case 'linen_bandage':
+                    rect(g, color(139, 117, 86), 8, 8, 16, 17); rect(g, color(227, 214, 181), 10, 10, 12, 13); rect(g, color(190, 173, 137), 12, 12, 8, 2); rect(g, color(190, 173, 137), 12, 17, 8, 2); break
+                case 'rough_cloth':
+                    rect(g, color(107, 103, 83), 7, 8, 18, 18); rect(g, color(176, 163, 126), 9, 10, 14, 14); rect(g, color(119, 112, 89), 10, 12, 2, 10); rect(g, color(119, 112, 89), 14, 12, 2, 10); rect(g, color(119, 112, 89), 18, 12, 2, 10); break
+                case 'herbal_compress':
+                    rect(g, color(221, 207, 169), 7, 8, 18, 17); rect(g, color(126, 151, 87), 10, 11, 12, 11); rect(g, color(74, 116, 70), 13, 13, 6, 7); rect(g, color(161, 123, 75), 14, 6, 4, 4); break
+                case 'fish_chowder':
+                    rect(g, color(70, 63, 54), 6, 17, 20, 8); rect(g, color(168, 133, 83), 8, 12, 16, 10); rect(g, color(217, 193, 144), 10, 14, 6, 4); rect(g, color(98, 128, 92), 17, 15, 4, 3); break
+                case 'berry_porridge':
+                    rect(g, color(89, 67, 49), 6, 17, 20, 8); rect(g, color(195, 166, 119), 8, 12, 16, 10); rect(g, color(132, 48, 78), 11, 13, 4, 4); rect(g, color(148, 57, 88), 17, 15, 4, 4); break
+                case 'travelers_tea':
+                    rect(g, color(119, 83, 53), 9, 14, 14, 10); rect(g, color(188, 143, 74), 10, 15, 12, 7); rect(g, color(103, 138, 75), 13, 16, 4, 3); rect(g, color(222, 190, 115), 14, 9, 4, 4); break
+                case 'page_light_ray_arcane':
+                case 'page_offensive_nature':
+                case 'page_vital_assault':
+                case 'page_dark_priest_healing':
+                case 'page_bard_banjo_notes':
+                case 'page_bard_flute_notes':
+                case 'page_light_priest_attacks':
+                case 'page_purifying_priest_attacks':
+                    rect(g, color(126, 87, 55), 7, 5, 18, 22); rect(g, color(225, 210, 169), 9, 7, 14, 18); rect(g, gold, 14, 9, 4, 2); rect(g, color(95, 104, 142), 12, 13, 8, 8); rect(g, color(196, 185, 220), 14, 11, 4, 12); break
+                case 'casthiel_relic_heart':
+                    rect(g, color(76, 43, 54), 9, 7, 14, 17); rect(g, color(153, 57, 73), 11, 9, 10, 13); rect(g, color(215, 117, 99), 13, 11, 6, 8); rect(g, color(231, 188, 139), 14, 13, 3, 4); break
+                case 'virtuosa_record':
+                case 'lumina_record':
+                    rect(g, color(80, 72, 105), 7, 7, 18, 18); rect(g, color(163, 151, 193), 9, 9, 14, 14); rect(g, color(83, 70, 111), 12, 12, 8, 8); rect(g, gold, 14, 14, 4, 4); break
+                case 'vindheed_manuscript':
+                    rect(g, color(82, 62, 47), 6, 5, 20, 22); rect(g, color(209, 190, 145), 8, 7, 16, 18); rect(g, color(111, 75, 110), 10, 10, 12, 3); rect(g, gold, 14, 15, 4, 5); rect(g, color(116, 82, 53), 10, 23, 12, 1); break
+            }
+            g.dispose()
+            javax.imageio.ImageIO.write(image, 'png', new File(textures, id + '.png'))
+        }
+
+        // Geometry is generated in a second pass so the Groovy build script
+        // stays below the JVM's per-method bytecode limit.
+        models.listFiles()?.findAll { it.name.endsWith('.json') }?.sort { it.name }?.each { model ->
+            String id = model.name.substring(0, model.name.length() - 5)
+            String key = id.toLowerCase(java.util.Locale.ROOT)
+            boolean weapon = key.matches('.*(sword|dagger|knife|axe|spear|pike|halberd|mace|hammer|flail|rapier|sabre|staff).*')
+            boolean sword = key.contains('sword') || key.contains('rapier') || key.contains('sabre')
+            boolean dagger = key.contains('dagger') || key.contains('knife')
+            boolean axe = key.contains('axe')
+            boolean polearm = key.contains('spear') || key.contains('pike') || key.contains('halberd')
+            boolean hammer = key.contains('hammer') || key.contains('mace') || key.contains('flail')
+            boolean shield = key.contains('shield') || key.contains('buckler')
+            boolean armor = key.matches('.*(helm|coif|hood|tunic|trousers|boots|greaves|cuirass|sabatons|hauberk|chausses).*')
+            boolean book = key.matches('.*(book|grimoire|notebook|journal).*')
+            boolean paper = key.matches('.*(page|parchment|letter|manuscript|record|tablet|map|calendar|scroll).*')
+            boolean bottle = key.matches('.*(potion|juice|oil|tea|balm|vial|elixir).*')
+            boolean food = key.matches('.*(stew|bread|tart|pie|fish|berries|berry|cookies|toast|carrot|soup|ration|preserve|porridge|root|cheese|apple).*')
+            boolean gem = key.matches('.*(gem|crystal|shard|rune|essence).*')
+            // All items receive explicit geometry. Weapons are elongated meshes,
+            // books/relics are thick slabs, shields are curved-step plates, and
+            // consumables/tools use compact multi-part low-poly meshes.
+            def elements = []
+            if (weapon) {
+                if (sword || dagger || key.contains('sabre') || key.contains('rapier')) {
+                    cube(elements,[7,3,7],[9,12,9],0)       // pommel
+                    cube(elements,[7,11,7],[9,19,9],0)     // grip
+                    cube(elements,[4,18,6],[12,20,10],0)   // guard
+                    cube(elements,[6,20,7],[10,31,9],0)    // blade
+                    if (!dagger) cube(elements,[6.8,21,6.8],[9.2,29,9.2],0)
+                } else if (axe) {
+                    cube(elements,[7,1,7],[9,26,9],0)
+                    cube(elements,[3,20,6],[13,30,10],0)
+                    cube(elements,[3,21,6.5],[5,29,9.5],0)
+                } else if (polearm) {
+                    cube(elements,[7,1,7],[9,25,9],0)
+                    cube(elements,[5,24,6],[11,31,10],0)
+                    cube(elements,[6,26,6.5],[10,31,9.5],0)
+                } else {
+                    cube(elements,[7,1,7],[9,23,9],0)
+                    cube(elements,[3,22,6],[13,29,10],0)
+                }
+            } else if (shield) {
+                cube(elements,[3,2,7],[13,14,9],0)
+                cube(elements,[4,3,6],[12,13,10],0)
+                cube(elements,[6,4,5],[10,12,11],0)
+            } else if (book || paper) {
+                cube(elements,[2,2,6],[14,14,10],0)
+                if (book) cube(elements,[3,3,5],[13,13,11],0)
+            } else if (bottle) {
+                cube(elements,[6,3,6],[10,6,10],0)
+                cube(elements,[5,6,5],[11,13,11],0)
+                cube(elements,[6,13,6],[10,15,10],0)
+            } else if (armor) {
+                cube(elements,[4,3,6],[12,13,10],0)
+                cube(elements,[5,12,6],[11,15,10],0)
+            } else if (food || gem) {
+                cube(elements,[4,4,5],[12,12,11],0)
+                cube(elements,[5,5,4],[11,11,12],0)
+            } else {
+                cube(elements,[4,3,5],[12,13,11],0)
+                cube(elements,[5,4,4],[11,12,12],0)
+            }
+            // Signature meshes receive their own raised details instead of relying only on a family silhouette.
+            switch (key) {
+                case 'longsword': cube(elements,[14,10,5],[18,13,7],0); cube(elements,[15,2,6],[17,4,8],0); break
+                case 'black_steel_dagger': cube(elements,[14,15,5],[18,17,7],0); cube(elements,[15,4,6],[17,6,8],0); break
+                case 'ash_spear': cube(elements,[5,25,5],[11,29,11],0); cube(elements,[6,27,4],[10,30,12],0); break
+                case 'woodcutter_axe': cube(elements,[3,21,5],[6,28,11],0); cube(elements,[12,23,5],[15,27,11],0); break
+                case 'war_hammer': cube(elements,[2,21,5],[14,29,11],0); cube(elements,[4,23,4],[12,27,12],0); break
+                case 'watchman_shield': cube(elements,[7,7,4],[9,11,12],0); cube(elements,[5,9,5],[11,10,11],0); break
+                case 'knight_helm': cube(elements,[6,16,4],[10,18,12],0); cube(elements,[7,18,5],[9,22,11],0); break
+                case 'traveler_hood': cube(elements,[5,8,4],[11,12,12],0); cube(elements,[7,5,4],[9,8,12],0); break
+                case 'grimoire': cube(elements,[6,6,4],[10,10,12],0); cube(elements,[7,7,3],[9,9,13],0); break
+                case 'konge_sealed_letter': cube(elements,[12,8,4],[20,12,12],0); break
+                case 'knowledge_page_fireball': cube(elements,[10,8,4],[14,12,12],0); break
+                case 'knowledge_page_light_ray': cube(elements,[14,7,4],[18,13,12],0); break
+                case 'berry_juice': cube(elements,[7,7,4],[9,11,12],0); break
+                case 'apple_preserves': cube(elements,[6,8,4],[10,11,12],0); break
+                case 'silver_heart_pendant': cube(elements,[9,8,4],[13,12,12],0); break
+                case 'casthiel_tablet_first': cube(elements,[10,8,4],[12,12,12],0); cube(elements,[20,8,4],[22,12,12],0); break
+            }
+            switch (key) {
+                case 'rishnuu_grimoire': cube(elements,[5,6,4],[11,10,12],0); cube(elements,[7,8,3],[9,10,13],0); break
+                case 'enchanted_notebook': cube(elements,[5,7,4],[11,9,12],0); cube(elements,[7,8,3],[9,10,13],0); break
+                case 'casthiel_tablet_second': cube(elements,[4,5,4],[12,9,12],0); cube(elements,[6,10,3],[10,12,13],0); break
+                case 'arcane_shard': cube(elements,[6,8,4],[10,12,12],0); cube(elements,[7,11,3],[9,14,13],0); break
+                case 'ferticilios_potion': cube(elements,[6,8,4],[10,10,12],0); cube(elements,[7,10,3],[9,12,13],0); break
+                case 'healing_balm': cube(elements,[6,7,4],[10,9,12],0); break
+                case 'page_dark_flames': cube(elements,[10,8,4],[14,12,12],0); break
+                case 'page_green_healing': cube(elements,[10,8,4],[14,12,12],0); break
+                case 'page_earth_control': cube(elements,[10,8,4],[14,12,12],0); break
+                case 'page_shadow_magic': cube(elements,[10,8,4],[14,12,12],0); break
+                case 'page_storm_drums': cube(elements,[10,8,4],[14,12,12],0); break
+                case 'page_life_drain': cube(elements,[10,8,4],[14,12,12],0); break
+                case 'page_soul_steal': cube(elements,[10,8,4],[14,12,12],0); break
+                case 'page_windy_fist': cube(elements,[10,8,4],[14,12,12],0); break
+                case 'page_elemental_magic': cube(elements,[10,8,4],[14,12,12],0); break
+                case 'lumina_record': cube(elements,[4,5,4],[12,9,12],0); cube(elements,[6,10,3],[10,12,13],0); break
+            }
+
+            // Matching raised geometry for the third illustrated equipment batch.
+            switch (key) {
+                case 'shortsword': cube(elements,[14,8,5],[18,11,7],0); cube(elements,[14,2,6],[18,4,8],0); break
+                case 'mace': cube(elements,[5,22,5],[11,29,11],0); cube(elements,[4,24,4],[12,27,12],0); break
+                case 'battleaxe': cube(elements,[2,21,5],[8,29,11],0); cube(elements,[10,21,5],[16,29,11],0); break
+                case 'hand_axe': cube(elements,[3,22,5],[8,29,11],0); break
+                case 'halberd': cube(elements,[4,25,5],[12,30,11],0); cube(elements,[12,23,5],[15,28,11],0); break
+                case 'pike': cube(elements,[6,28,6],[10,32,10],0); break
+                case 'rapier': cube(elements,[4,18,5],[12,20,11],0); cube(elements,[7,3,6],[9,5,10],0); break
+                case 'sabre': cube(elements,[4,18,5],[12,20,11],0); break
+                case 'flail': cube(elements,[5,25,5],[11,30,11],0); break
+                case 'guard_spear': cube(elements,[5,26,5],[11,30,11],0); break
+                case 'rune_staff': cube(elements,[4,23,4],[12,30,12],0); cube(elements,[6,26,3],[10,29,13],0); break
+                case 'traveler_tunic': cube(elements,[5,8,5],[11,11,11],0); break
+                case 'traveler_trousers': cube(elements,[5,7,5],[8,13,11],0); cube(elements,[8,7,5],[11,13,11],0); break
+                case 'traveler_boots': cube(elements,[4,4,5],[8,8,11],0); cube(elements,[8,4,5],[12,8,11],0); break
+                case 'guard_coif': cube(elements,[5,16,5],[11,19,11],0); break
+                case 'guard_hauberk': cube(elements,[4,8,5],[12,12,11],0); break
+                case 'knight_cuirass': cube(elements,[4,8,5],[12,12,11],0); cube(elements,[6,12,4],[10,14,12],0); break
+            }
+
+
+            // Individual raised forms for the fourth equipment and supplies batch.
+            switch (key) {
+                case 'guard_chausses': cube(elements,[5,7,5],[8,14,11],0); cube(elements,[8,7,5],[11,14,11],0); break
+                case 'guard_greaves': cube(elements,[4,5,5],[8,10,11],0); cube(elements,[8,5,5],[12,10,11],0); break
+                case 'knight_greaves': cube(elements,[4,6,5],[8,12,11],0); cube(elements,[8,6,5],[12,12,11],0); break
+                case 'knight_sabatons': cube(elements,[3,5,5],[8,9,12],0); cube(elements,[8,5,5],[13,9,12],0); break
+                case 'hunter_knife': cube(elements,[5,18,5],[11,21,11],0); cube(elements,[7,3,6],[9,5,10],0); break
+                case 'smith_hammer': cube(elements,[4,22,5],[12,28,11],0); cube(elements,[6,24,4],[10,26,12],0); break
+                case 'repair_kit': cube(elements,[5,5,5],[11,8,11],0); cube(elements,[7,8,4],[9,10,12],0); break
+                case 'field_repair_kit': cube(elements,[4,5,5],[12,8,11],0); cube(elements,[7,8,4],[9,10,12],0); break
+                case 'fishing_bait': cube(elements,[6,7,5],[10,10,11],0); break
+                case 'bait_box': cube(elements,[4,6,5],[12,9,11],0); break
+                case 'map_case': cube(elements,[5,5,5],[11,8,11],0); cube(elements,[7,9,4],[9,11,12],0); break
+                case 'traveler_rope': cube(elements,[5,8,5],[11,11,11],0); break
+                case 'lamp_oil': cube(elements,[6,7,5],[10,10,11],0); cube(elements,[7,10,6],[9,12,10],0); break
+                case 'herbal_bundle': cube(elements,[5,7,5],[11,10,11],0); break
+                case 'leather_pouch': cube(elements,[5,7,5],[11,10,11],0); break
+                case 'charcoal_pouch': cube(elements,[5,7,5],[11,10,11],0); break
+                case 'field_rations': cube(elements,[4,7,5],[12,10,11],0); break
+                case 'travel_stew': cube(elements,[5,8,5],[11,11,11],0); break
+                case 'herb_tea': cube(elements,[6,7,5],[10,10,11],0); break
+                case 'trail_marker': cube(elements,[5,8,5],[11,11,11],0); break
+                case 'blank_parchment': cube(elements,[4,6,5],[12,9,11],0); break
+                case 'campfire_kit': cube(elements,[4,5,5],[12,8,11],0); break
+                case 'wild_berry_tart': cube(elements,[4,7,5],[12,10,11],0); break
+                case 'smoked_trout': cube(elements,[4,8,5],[12,11,11],0); break
+            }
+
+
+            // Raised geometry for maps, shields, meals, medical supplies and lore items.
+            switch (key) {
+                case 'calendar': cube(elements,[4,5,5],[12,8,11],0); break
+                case 'world_map': cube(elements,[4,6,5],[12,9,11],0); break
+                case 'cargo_cart': cube(elements,[3,11,5],[13,14,11],0); cube(elements,[4,4,3],[7,7,6],0); cube(elements,[9,4,3],[12,7,6],0); break
+                case 'ashen_buckler': cube(elements,[5,7,5],[11,10,11],0); break
+                case 'verden_guard_sword': cube(elements,[5,18,5],[11,21,11],0); break
+                case 'traveler_dagger': cube(elements,[6,18,5],[10,21,11],0); break
+                case 'farmer_stew': case 'mushroom_stew': case 'pumpkin_soup': case 'fish_chowder': case 'berry_porridge':
+                    cube(elements,[5,7,5],[11,10,11],0); break
+                case 'herb_roasted_fish': case 'smoked_trout': cube(elements,[4,8,5],[12,11,11],0); break
+                case 'honey_oat_bread': case 'roasted_roots': case 'oat_cookies': case 'cheese_toast': case 'dried_berries':
+                case 'honeyed_carrots': case 'wild_berry_tart': cube(elements,[4,7,5],[12,10,11],0); break
+                case 'linen_bandage': case 'rough_cloth': case 'herbal_compress': cube(elements,[4,6,5],[12,9,11],0); break
+                case 'travelers_tea': cube(elements,[6,7,5],[10,10,11],0); break
+                case 'page_light_ray_arcane': case 'page_offensive_nature': case 'page_vital_assault':
+                case 'page_dark_priest_healing': case 'page_bard_banjo_notes': case 'page_bard_flute_notes':
+                case 'page_light_priest_attacks': case 'page_purifying_priest_attacks':
+                    cube(elements,[4,6,5],[12,9,11],0); break
+                case 'casthiel_relic_heart': cube(elements,[5,7,5],[11,10,11],0); break
+                case 'virtuosa_record': case 'lumina_record': cube(elements,[4,6,5],[12,9,11],0); break
+                case 'vindheed_manuscript': cube(elements,[4,5,5],[12,8,11],0); break
+            }
+
+            def json = [
+                textures:[layer0:'verden_world:item/'+id],
+                elements:elements,
+                display:[
+                    thirdperson_righthand:[rotation:[0,-90,55],translation:[0,4,1],scale:[0.85,0.85,0.85]],
+                    firstperson_righthand:[rotation:[0,-90,25],translation:[1.13,3.2,1.13],scale:[0.68,0.68,0.68]],
+                    firstperson_lefthand:[rotation:[0,90,-25],translation:[1.13,3.2,1.13],scale:[0.68,0.68,0.68]],
+                    gui:[rotation:[30,225,0],translation:[0,0,0],scale:[1.0,1.0,1.0]],
+                    ground:[translation:[0,2,0],scale:[0.5,0.5,0.5]],
+                    fixed:[rotation:[0,180,0],scale:[0.75,0.75,0.75]]
+                ]
+            ]
+            if (key.contains('spawn_egg')) {
+                model.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson([parent:'minecraft:item/template_spawn_egg', textures:[layer0:'verden_world:item/'+id]])) + System.lineSeparator()
+            } else {
+                model.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(json)) + System.lineSeparator()
+            }
+        }
+        // Build-time coverage check: every registered item must ship its own
+        // 32x32 pixel sprite and explicit 3D mesh.
+        File registrationSource = project.file('src/main/java/io/github/lukvi/verdenworld/VerdenWorldMod.java')
+        def registeredIds = registrationSource.readLines().findAll { it.contains('Registry.register(Registries.ITEM, id("') }.collect { line ->
+            int start = line.indexOf('id("') + 4
+            line.substring(start, line.indexOf('"', start))
+        } as Set
+        def generatedIds = models.listFiles()?.findAll { it.name.endsWith('.json') }?.collect {
+            it.name.substring(0, it.name.length() - 5)
+        } as Set
+        def missing = registeredIds.findAll { !generatedIds.contains(it) }
+        if (!missing.isEmpty()) throw new GradleException("Verden item models missing: " + missing.join(', '))
+        registeredIds.each { id ->
+            File texture = new File(textures, id + '.png')
+            File model = new File(models, id + '.json')
+            if (!texture.isFile() || !model.isFile()) throw new GradleException("Verden item art missing for " + id)
+            def decoded = javax.imageio.ImageIO.read(texture)
+            if (decoded == null || decoded.width != 32 || decoded.height != 32) throw new GradleException("Invalid 32x32 pixel art for " + id)
+            def parsed = new groovy.json.JsonSlurper().parse(model)
+            if (id != 'lycanthrope_spawn_egg' && (!parsed.elements || parsed.elements.isEmpty())) throw new GradleException("Missing 3D mesh for " + id)
+            parsed.elements?.each { element ->
+                (element.from + element.to).each { coordinate ->
+                    if (coordinate < 0 || coordinate > 16) throw new GradleException("Out-of-bounds mesh coordinate for " + id)
+                }
+            }
+        }
+        logger.lifecycle("Verden item art verified: ${registeredIds.size()} items have pixel art and 3D models.")
+    }
 }
