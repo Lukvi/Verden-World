@@ -2,6 +2,8 @@ package io.github.lukvi.verdenworld.sim;
 
 import io.github.lukvi.verdenworld.core.sim.LifeSkill;
 import io.github.lukvi.verdenworld.core.sim.Profession;
+import io.github.lukvi.verdenworld.world.VerdenChunkGenerator;
+import net.minecraft.server.MinecraftServer;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.entity.passive.RabbitEntity;
@@ -17,13 +19,16 @@ import net.minecraft.server.world.ServerWorld;
 public final class LifeSkills {
     private LifeSkills() { }
 
+    private static boolean isVerden(MinecraftServer server) {
+        return server != null && server.getOverworld().getChunkManager().getChunkGenerator() instanceof VerdenChunkGenerator;
+    }
+
     public static void register() {
         // Fontes de caça explicitamente catalogadas: Coelho (10 XP) e Lobo (30 XP).
         // Atribui progresso somente ao jogador responsável pelo abate; lobos domesticados não contam.
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, damageSource) -> {
             if (!(damageSource.getAttacker() instanceof ServerPlayerEntity hunter)) return;
-            if (hunter.isCreative() || !Characters.isVerden(hunter.getServer())) return;
-            if (SimState.of(hunter.getServer()).character(hunter.getUuid()) == null) return;
+            if (hunter.isCreative() || !isVerden(hunter.getServer())) return;
 
             int experience = entity instanceof RabbitEntity ? 10
                     : entity instanceof WolfEntity wolf && !wolf.isTamed() ? 30 : 0;
@@ -34,8 +39,7 @@ public final class LifeSkills {
 
         PlayerBlockBreakEvents.AFTER.register((world, player, pos, state, blockEntity) -> {
             if (!(world instanceof ServerWorld) || !(player instanceof ServerPlayerEntity serverPlayer)) return;
-            if (serverPlayer.isCreative() || !Characters.isVerden(serverPlayer.getServer())) return;
-            if (SimState.of(serverPlayer.getServer()).character(serverPlayer.getUuid()) == null) return;
+            if (serverPlayer.isCreative() || !isVerden(serverPlayer.getServer())) return;
 
             // Ofícios recebem progresso por trabalho efetivo, sem conceder XP no Criativo.
             if (state.isIn(BlockTags.LOGS)) {
