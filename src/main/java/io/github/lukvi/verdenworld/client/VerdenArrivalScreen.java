@@ -9,6 +9,8 @@ import org.lwjgl.glfw.GLFW;
 /** Panorama cinematográfico de chegada antes de abrir o Atlas pela primeira vez. */
 public final class VerdenArrivalScreen extends Screen {
     private int ticks;
+    private int shownShot = -1;
+    private float shotStartedAt;
     private boolean previousHudHidden;
     private float originalYaw;
     private float originalPitch;
@@ -73,10 +75,19 @@ public final class VerdenArrivalScreen extends Screen {
         };
         int bandAlpha = age < 18 ? (int) ((1.0F - age / 18.0F) * 150) : 112;
         if (age > ArrivalTourPolicy.DURATION_TICKS - 18) bandAlpha = (int) (fade * 150);
+        if (shot != shownShot) {
+            shownShot = shot;
+            shotStartedAt = age;
+        }
+        // Barras de cinema que entram em um segundo; cada título surge suavemente.
+        int bar = (int) (Math.max(14, height / 12) * Math.min(1.0F, age / 20.0F));
+        context.fill(0, 0, width, bar, 0xF0000000);
+        context.fill(0, height - 18, width, height, 0xF0000000);
+        int textAlpha = Math.max(8, (int) (255 * Math.min(1.0F, (age - shotStartedAt) / 16.0F))) << 24;
         int y = height - 88;
         context.fill(0, y - 18, width, height - 20, (bandAlpha << 24));
-        context.drawCenteredTextWithShadow(textRenderer, Text.literal(titles[shot]), width / 2, y, 0xFFFFDFA0);
-        context.drawCenteredTextWithShadow(textRenderer, Text.literal(subtitles[shot]), width / 2, y + 20, 0xFFF0EEE8);
+        context.drawCenteredTextWithShadow(textRenderer, Text.literal(titles[shot]), width / 2, y, textAlpha | 0xFFDFA0);
+        context.drawCenteredTextWithShadow(textRenderer, Text.literal(subtitles[shot]), width / 2, y + 20, textAlpha | 0xF0EEE8);
         int barWidth = Math.min(260, width - 48), barX = (width - barWidth) / 2;
         context.fill(barX, y + 43, barX + barWidth, y + 45, 0x665D665E);
         context.fill(barX, y + 43, barX + (int) (barWidth

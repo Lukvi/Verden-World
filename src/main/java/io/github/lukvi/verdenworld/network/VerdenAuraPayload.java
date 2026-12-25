@@ -12,17 +12,16 @@ public record VerdenAuraPayload(int current, int maximum,
     public static final Id<VerdenAuraPayload> ID =
             new Id<>(Identifier.of("verden_world", "aura_state"));
     public static final PacketCodec<RegistryByteBuf, VerdenAuraPayload> CODEC =
-            PacketCodec.of((payload, buf) -> {
-                buf.writeVarInt(payload.current());
-                buf.writeVarInt(payload.maximum());
-                buf.writeString(payload.slot1());
-                buf.writeString(payload.slot2());
-                buf.writeString(payload.slot3());
-                buf.writeString(payload.slot4());
-                buf.writeVarInt(payload.cooldownsPacked());
-            }, buf -> new VerdenAuraPayload(
-                    buf.readVarInt(), buf.readVarInt(),
-                    buf.readString(), buf.readString(), buf.readString(), buf.readString(),
-                    buf.readVarInt()));
+            // PacketCodec.tuple aceita no máximo seis campos nesta versão; são sete.
+            PacketCodec.of((value, buf) -> {
+                buf.writeVarInt(value.current());
+                buf.writeVarInt(value.maximum());
+                buf.writeString(value.slot1());
+                buf.writeString(value.slot2());
+                buf.writeString(value.slot3());
+                buf.writeString(value.slot4());
+                buf.writeVarInt(value.cooldownsPacked());
+            }, buf -> new VerdenAuraPayload(buf.readVarInt(), buf.readVarInt(), buf.readString(),
+                    buf.readString(), buf.readString(), buf.readString(), buf.readVarInt()));
     @Override public Id<? extends CustomPayload> getId() { return ID; }
 }
