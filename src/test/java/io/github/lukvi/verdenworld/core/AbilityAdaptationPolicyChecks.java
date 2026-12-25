@@ -53,6 +53,38 @@ public final class AbilityAdaptationPolicyChecks {
         require(AbilityAdaptationPolicy.resolve(null, "Mago Arcano", "Raio de Luz", "texto").isEmpty(),
                 "entrada incompleta deve falhar com segurança");
 
+        var invis = AbilityAdaptationPolicy.resolve("Assassino", "Assassino Salafrário", "Invisibilidade",
+                "Pode permanecer invisível por até 4 minutos.").orElseThrow();
+        require(invis.effect().equals("invisibility") && invis.auraCost() == 0 && invis.cooldownTicks() == 0,
+                "Invisibilidade usa somente a duração do Tomo, sem Aura inventada");
+        require(AbilityAdaptationPolicy.resolve("Assassino", "Assassino Venenoso", "Invisibilidade",
+                "Pode permanecer invisível por até 4 minutos.").orElseThrow().effect().equals("invisibility"),
+                "Assassino Venenoso possui a mesma descrição canônica de invisibilidade");
+        require(AbilityAdaptationPolicy.resolve("Assassino", "Assassino das Sombras", "Camuflagem das Sombras",
+                "Durante a noite, torna-se invisível aos olhos comuns.").orElseThrow()
+                .effect().equals("night_invisibility"),
+                "Camuflagem das Sombras é limitada à noite e não herda a duração de 4 minutos");
+        require(AbilityAdaptationPolicy.resolve("Bruxo", "Bruxo Controlador", "Vórtice Sombrio",
+                "Teleporte instantâneo de até 50 metros.").orElseThrow().effect().equals("blink"),
+                "Vórtice Sombrio é teleporte curto");
+        require(AbilityAdaptationPolicy.resolve("Bruxo", "Bruxo Ceifador", "Névoa do Vazio",
+                "Teleporte em forma de névoa (até 50 metros).").orElseThrow().effect().equals("blink"),
+                "Névoa do Vazio é teleporte distinto na descrição, mesma adaptação de alcance");
+        require(AbilityAdaptationPolicy.resolve("Bruxo", "Bruxo Controlador", "Chamas Negras",
+                "Lança bolas de fogo negras com as mãos (cada bola causa 1d16).").orElseThrow()
+                .effect().equals("fireball"),
+                "Chamas Negras usam a rolagem 1d16 do texto");
+        require(AbilityAdaptationPolicy.resolve("Bardo", "Bardo Banjista", "Notas Ofensivas",
+                "O banjo dispara acordes que ferem (dano 1d10).").orElseThrow().effect().equals("sonic_note"),
+                "Notas do banjo não herdam o raio do mago");
+        require(AbilityAdaptationPolicy.resolve("Bardo", "Bardo Flautista", "Notas Ofensivas",
+                "Sons que machucam tanto quanto flechas (dano 1d10).").orElseThrow().effect().equals("sonic_note"),
+                "Notas da flauta têm descrição própria");
+        require(AbilityAdaptationPolicy.resolve("Bardo", "Bardo Banjista", "Check de Proteção",
+                "Melodia defensiva que cria uma barreira que resiste a 2 golpes.").orElseThrow()
+                .effect().equals("hit_shield"),
+                "Check de Proteção usa a barreira de 2 golpes do texto");
+
         System.out.println("AbilityAdaptationPolicyChecks: allowlist por caminho e texto canônico OK.");
     }
 
