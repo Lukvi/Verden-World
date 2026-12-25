@@ -29,9 +29,9 @@ def tex_path(ref):
     if ":" in ref:
         ns,rel=ref.split(":",1)
     else: ns,rel="verden_world",ref
-    p=ASSETS.parent / ns / "textures" / (rel+".png")
+    p=ASSETS / ns / "textures" / (rel+".png")
     if p.exists(): return p
-    p=ASSETS / "textures" / (rel+".png")
+    p=ASSETS / ns / "textures" / (rel+".png")
     return p
 
 def texture_color(model, face, textures):
@@ -91,11 +91,6 @@ def render(path):
                 pts.append(rot(p,angles))
             face=el.get("faces",{}).get(name)
             if face is None: continue
-            # Backface culling in the isometric camera.
-            a,b,c=pts[:3]
-            u=[b[i]-a[i] for i in range(3)]; v=[c[i]-a[i] for i in range(3)]
-            normal=(u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0])
-            if normal[2] < -0.001: continue
             faces.append((sum(p[1]+p[2] for p in pts)/4,name,pts,texture_color(model,face,model.get("textures",{}))))
     if not faces: return None
     projected=[]
