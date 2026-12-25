@@ -53,12 +53,21 @@ processResources {
             g.setColor(c); g.fillRect(x, y, w, h)
         }
         def cube = { List elements, List from, List to, int tint ->
-            // Mesh is authored on a 32-unit grid and scaled to Minecraft's 0..16 model space.
+            // Geometry uses a 32px sprite grid, while Minecraft model UVs always
+            // use a logical 0..16 range regardless of PNG resolution.
             def scaledFrom = from.collect { it / 2.0d }
             def scaledTo = to.collect { it / 2.0d }
+            def uv = [
+                north: [from[0] / 2.0d, (32.0d - to[1]) / 2.0d, to[0] / 2.0d, (32.0d - from[1]) / 2.0d],
+                south: [from[0] / 2.0d, (32.0d - to[1]) / 2.0d, to[0] / 2.0d, (32.0d - from[1]) / 2.0d],
+                east:  [from[2] / 2.0d, (32.0d - to[1]) / 2.0d, to[2] / 2.0d, (32.0d - from[1]) / 2.0d],
+                west:  [from[2] / 2.0d, (32.0d - to[1]) / 2.0d, to[2] / 2.0d, (32.0d - from[1]) / 2.0d],
+                up:    [from[0] / 2.0d, (32.0d - to[2]) / 2.0d, to[0] / 2.0d, (32.0d - from[2]) / 2.0d],
+                down:  [from[0] / 2.0d, (32.0d - to[2]) / 2.0d, to[0] / 2.0d, (32.0d - from[2]) / 2.0d]
+            ]
             def faces = [:]
             ['north','south','east','west','up','down'].each { face ->
-                faces[face] = [uv:[0,0,32,32], texture:'#layer0', tintindex:tint]
+                faces[face] = [uv:uv[face], texture:'#layer0', tintindex:tint]
             }
             elements << [from:scaledFrom, to:scaledTo, faces:faces]
         }
