@@ -964,7 +964,9 @@ public final class FlerinStructures {
                 put(out, x, base, z, "minecraft:packed_mud", minX, minZ, maxX, maxZ);
                 boolean edge = x == x0 || x == x1 || z == z0 || z == z1;
                 if (edge) for (int dy = 1; dy <= wallHeight - 1; dy++) {
-                    boolean door = z == z1 && x == cx && dy <= 2;
+                    // Entrada da frente e porta lateral: nas quadras apertadas, a casa vizinha
+                    // pode encostar na frente e fechar a única saída.
+                    boolean door = dy <= 2 && ((z == z1 && x == cx) || (x == x0 && z == cz + 2));
                     boolean window = dy == 3 && ((z == z0 || z == z1) && Math.abs(x - cx) <= 1
                             || (x == x0 || x == x1) && Math.abs(z - cz) <= 1);
                     if (!door) put(out, x, base + dy, z, window ? mosaic : (dy == wallHeight - 1 ? "minecraft:cut_sandstone" : adobe), minX, minZ, maxX, maxZ);

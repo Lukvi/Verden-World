@@ -141,7 +141,7 @@ public final class ResidentPopulationService {
     static BlockPos findSafeStandPosition(ServerWorld world, int x, int z) {
         if (!world.getChunkManager().isChunkLoaded(x >> 4, z >> 4)) return null;
         int terrainSurface = VerdenWorldMod.terrain().sample(x, z).surface;
-        int maxY = Math.min(world.getTopY() - 2, terrainSurface + 6);
+        int maxY = Math.min(world.getTopY() - 2, terrainSurface + 2);
         for (int y = terrainSurface + 1; y <= maxY; y++) {
             BlockPos feet = new BlockPos(x, y, z);
             BlockPos head = feet.up();

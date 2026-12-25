@@ -42,9 +42,6 @@ public final class MontainezzStructures {
         tents(t, city.x - 175, city.z - 110, minX, minZ, maxX, maxZ, out);
         tents(t, city.x + 15, city.z - 178, minX, minZ, maxX, maxZ, out);
         tents(t, city.x + 172, city.z + 130, minX, minZ, maxX, maxZ, out);
-        cherryGroves(t, city.x - 175, city.z - 110, minX, minZ, maxX, maxZ, out);
-        cherryGroves(t, city.x + 15, city.z - 178, minX, minZ, maxX, maxZ, out);
-        cherryGroves(t, city.x + 172, city.z + 130, minX, minZ, maxX, maxZ, out);
     }
 
     /** Quarteirão doméstico compacto, com variação de fachadas e interiores mobiliados. */
@@ -287,50 +284,14 @@ public final class MontainezzStructures {
         }
     }
 
-    /** Pequenos bosques ornamentais de cerejeiras vanilla, em grupos orgânicos junto aos templos. */
-    private static void cherryGroves(VerdenTerrain t, int cx, int cz, int minX, int minZ,
-                                     int maxX, int maxZ, Trees.Sink out) {
-        for (int gx = -1; gx <= 1; gx++) for (int gz = -1; gz <= 1; gz++) {
-            int h = mix(gx * 71 + 5, gz * 97 - 9);
-            if (Math.floorMod(h, 4) == 0) continue;
-            int x = cx + gx * 22 + Math.floorMod(h >>> 6, 9) - 4;
-            int z = cz + gz * 22 + Math.floorMod(h >>> 12, 9) - 4;
-            if (Math.hypot(x - cx, z - cz) < 25) continue;
-            Column c = t.sample(x, z);
-            if (c.sea || c.hasWater() || c.river || c.lake) continue;
-            int base = c.surface + 1;
-            int height = 5 + Math.floorMod(h >>> 18, 3);
-            // Tronco principal e três galhos curtos; a copa é irregular, não um cubo.
-            for (int y = 0; y < height; y++)
-                put(out, x, base + y, z, "minecraft:cherry_log", minX, minZ, maxX, maxZ);
-            put(out, x + 1, base + height - 2, z, "minecraft:cherry_log[axis=x]", minX, minZ, maxX, maxZ);
-            put(out, x - 1, base + height - 1, z + 1, "minecraft:cherry_log[axis=x]", minX, minZ, maxX, maxZ);
-            put(out, x, base + height - 1, z - 1, "minecraft:cherry_log[axis=z]", minX, minZ, maxX, maxZ);
-            for (int layer = -1; layer <= 2; layer++) {
-                int radius = layer <= 0 ? 3 : layer == 1 ? 2 : 1;
-                int y = base + height - 2 + layer;
-                for (int dx = -radius; dx <= radius; dx++)
-                    for (int dz = -radius; dz <= radius; dz++) {
-                        int distance = dx * dx + dz * dz;
-                        if (distance > radius * radius + 1) continue;
-                        if (Math.abs(dx) == radius && Math.abs(dz) == radius
-                                && Math.floorMod(h + dx * 13 + dz * 17 + layer, 3) == 0) continue;
-                        put(out, x + dx, y, z + dz, "minecraft:cherry_leaves", minX, minZ, maxX, maxZ);
-                    }
-            }
-            // Pétalas só aparecem em solo compatível, sem flutuar sobre pedra ou gelo.
-            Column petalGround = new Column();
-            for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) {
-                int patch = mix(x + dx * 11, z + dz * 7 + h);
-                if (Math.floorMod(patch, 7) != 0) continue;
-                t.sample(x + dx, z + dz, petalGround);
-                String top = petalGround.topBlock;
-                if ("minecraft:grass_block".equals(top) || "minecraft:coarse_dirt".equals(top)
-                        || "minecraft:podzol".equals(top) || "minecraft:dirt".equals(top))
-                    put(out, x + dx, petalGround.surface + 1, z + dz,
-                            "minecraft:pink_petals", minX, minZ, maxX, maxZ);
-            }
-        }
+    /** Pontos de plantio dos três bosques de cerejeiras; o gerador planta ali a árvore normal do Minecraft. */
+    public static java.util.List<int[]> cherrySpots(int cityX, int cityZ) {
+        java.util.List<int[]> spots = new java.util.ArrayList<>();
+        for (int[] grove : new int[][]{{-175, -110}, {15, -178}, {172, 130}})
+            for (int dx = -18; dx <= 18; dx += 12)
+                for (int dz = -12; dz <= 12; dz += 12)
+                    spots.add(new int[]{cityX + grove[0] + dx, cityZ + grove[1] + dz});
+        return spots;
     }
 
     /** Taverna de montanha: salão aquecido, balcão, cozinha e mobiliário de mods. */

@@ -433,7 +433,10 @@ public final class VerooghStructures {
                             && Math.floorMod(x - x0, 6) <= 3
                             || (x == x0 || x == x1) && Math.floorMod(z - z0, 6) >= 2
                             && Math.floorMod(z - z0, 6) <= 3);
-                    put(out, x, base + y, z, window ? "minecraft:light_blue_stained_glass_pane" : wall,
+                    boolean door = z == z1 && x == cx && y <= 2;
+                    put(out, x, base + y, z, door ? "minecraft:oak_door[facing=south,half="
+                                    + (y == 1 ? "lower" : "upper") + ",hinge=left,open=false,powered=false]"
+                                    : window ? "minecraft:light_blue_stained_glass_pane" : wall,
                             minX, minZ, maxX, maxZ);
                 }
             }
@@ -466,10 +469,6 @@ public final class VerooghStructures {
 
         // Interior funcional básico: entrada, mesa, assentos, armazenamento e luz.
         // É uma adaptação de gameplay; não fixa a decoração doméstica canônica de Veroogh.
-        put(out, cx, base + 1, z1, "minecraft:oak_door[facing=south,half=lower,hinge=left,open=false,powered=false]",
-                minX, minZ, maxX, maxZ);
-        put(out, cx, base + 2, z1, "minecraft:oak_door[facing=south,half=upper,hinge=left,open=false,powered=false]",
-                minX, minZ, maxX, maxZ);
         put(out, cx, base + 1, cz - 1, "minecraft:oak_slab[type=bottom]", minX, minZ, maxX, maxZ);
         put(out, cx - 1, base + 1, cz - 1, "minecraft:oak_stairs[facing=east]", minX, minZ, maxX, maxZ);
         put(out, cx + 1, base + 1, cz - 1, "minecraft:oak_stairs[facing=west]", minX, minZ, maxX, maxZ);

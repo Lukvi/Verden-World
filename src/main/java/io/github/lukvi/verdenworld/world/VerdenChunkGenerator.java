@@ -73,6 +73,9 @@ public class VerdenChunkGenerator extends ChunkGenerator {
                     throw new IllegalStateException("Bloco inválido no worldgen: " + k, e);
                 }
             } else {
+                // Um nome errado ou um mod ausente viraria ar sem ninguém perceber.
+                if (!Registries.BLOCK.containsId(Identifier.of(k)))
+                    VerdenWorldMod.LOG.warn("Bloco ausente no worldgen (ficará vazio): {}", k);
                 block = Registries.BLOCK.get(Identifier.of(k)).getDefaultState();
             }
             // Folhagens de estruturas e jardins também precisam ser persistentes no worldgen.
@@ -242,6 +245,13 @@ public class VerdenChunkGenerator extends ChunkGenerator {
         VillaesStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
             placeArchitectureBlock(t, chunk, pos, preArchitectureCells, naturalTreeCells, x, y, z, id, false);
         });
+        // Povoados dos reinos, vida de rua (bancas, postes, casas) e bairros das cidades.
+        KingdomStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) ->
+                placeArchitectureBlock(t, chunk, pos, preArchitectureCells, naturalTreeCells, x, y, z, id, false));
+        StreetLife.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) ->
+                placeArchitectureBlock(t, chunk, pos, preArchitectureCells, naturalTreeCells, x, y, z, id, false));
+        Districts.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) ->
+                placeArchitectureBlock(t, chunk, pos, preArchitectureCells, naturalTreeCells, x, y, z, id, false));
         // Quadros funcionais são colocados depois da arquitetura para não serem sobrescritos por casas/canais.
         NoticeBoardStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
             placeArchitectureBlock(t, chunk, pos, preArchitectureCells, naturalTreeCells, x, y, z, id, false);
@@ -257,7 +267,14 @@ public class VerdenChunkGenerator extends ChunkGenerator {
                 cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
                     placeStructureBlock(t, chunk, pos, preArchitectureCells, x, y, z, id, false);
                 });
-        // Pontos utilitários de bairro, colocados por último e somente em células livres.\n        io.github.lukvi.verdenworld.core.SettlementLifeStructures.render(t, cp.getStartX(), cp.getStartZ(),\n                cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {\n                    pos.set(x, y, z);\n                    if (!preArchitectureCells.contains(pos.asLong()) && chunk.getBlockState(pos).isAir())\n                        chunk.setBlockState(pos, state(id), false);\n                });\n        // Marcos regionais preenchem florestas, pântanos, ilhas, cavernas, montanhas e povoados menores.
+        // Pontos utilitários de bairro, colocados por último e somente em células livres.
+        io.github.lukvi.verdenworld.core.SettlementLifeStructures.render(t, cp.getStartX(), cp.getStartZ(),
+                cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
+                    pos.set(x, y, z);
+                    if (!preArchitectureCells.contains(pos.asLong()) && chunk.getBlockState(pos).isAir())
+                        chunk.setBlockState(pos, state(id), false);
+                });
+        // Marcos regionais preenchem florestas, pântanos, ilhas, cavernas, montanhas e povoados menores.
         RegionalLandmarkStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(),
                 (x, y, z, id) -> placeArchitectureBlock(t, chunk, pos, preArchitectureCells, naturalTreeCells, x, y, z, id, false));
         // Última etapa: a decoração e as estradas já foram aplicadas; nenhuma planta fica suspensa sobre pisos.
@@ -463,6 +480,13 @@ public class VerdenChunkGenerator extends ChunkGenerator {
         Location n = t.nearestLocation(pos.getX(), pos.getZ());
         double km = Math.hypot(n.x - pos.getX(), n.z - pos.getZ()) / 1000.0;
         text.add(String.format("Verden: %s | mais próximo: %s (%.1f km)", c.mcBiome, n.name, km));
+    }
+
+    @Override
+    public void generateFeatures(net.minecraft.world.StructureWorldAccess world, Chunk chunk,
+                                 StructureAccessor structureAccessor) {
+        super.generateFeatures(world, chunk, structureAccessor);
+        CityFinishing.apply(world, chunk, this);
     }
 
     // --- v0.1: sem cavernas, sem entidades geradas, superfície já montada em populateNoise

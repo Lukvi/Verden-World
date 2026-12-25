@@ -80,7 +80,8 @@ public final class CanonStructureChecks {
         MontainezzStructures.render(terrain, mountainCity.x - 360, mountainCity.z - 360,
                 mountainCity.x + 360, mountainCity.z + 360,
                 (x, y, z, block) -> montainezz.merge(block, 1, Integer::sum));
-        check(montainezz.getOrDefault("minecraft:cherry_leaves", 0) > 100,
+        // As cerejeiras são as árvores normais do Minecraft, plantadas pelo gerador nestes pontos.
+        check(MontainezzStructures.cherrySpots(mountainCity.x, mountainCity.z).size() >= 30,
                 "Montainezz precisa dos ipês rosas representados por cerejeiras");
         check(montainezz.getOrDefault("minecraft:white_wool", 0) > 0,
                 "Montainezz precisa das tendas junto aos pequenos templos");

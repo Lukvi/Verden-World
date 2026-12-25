@@ -61,6 +61,10 @@ public final class SettlementInteriorStructures {
         put(out, east, floor + 1, cz, "another_furniture:oak_drawer", minX, minZ, maxX, maxZ);
         put(out, cx, floor + 3, cz, "minecraft:lantern[hanging=true]", minX, minZ, maxX, maxZ);
 
+        // Mesa de jantar com lugares dos dois lados.
+        put(out, cx - 1, floor + 1, south, "handcrafted:oak_chair", minX, minZ, maxX, maxZ);
+        put(out, cx + 1, floor + 1, south, "another_furniture:oak_chair", minX, minZ, maxX, maxZ);
+
         // Casas maiores recebem um pequeno canto de leitura e assento adicional.
         if (width >= 9 && depth >= 9) {
             put(out, west + 1, floor + 1, south - 1, "minecraft:bookshelf", minX, minZ, maxX, maxZ);

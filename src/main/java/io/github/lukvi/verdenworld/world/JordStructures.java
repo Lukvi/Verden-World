@@ -109,7 +109,10 @@ public final class JordStructures {
                     boolean window = y >= 4 && y <= height - 3
                             && ((z == z0 || z == z1) && Math.floorMod(x - x0, 6) >= 2
                             && Math.floorMod(x - x0, 6) <= 3);
-                    put(out, x, base + y, z, window ? "minecraft:gray_stained_glass_pane" : wall,
+                    boolean door = z == z1 && x == cx && y <= 2;
+                    put(out, x, base + y, z, door ? "minecraft:dark_oak_door[facing=south,half="
+                                    + (y == 1 ? "lower" : "upper") + ",hinge=left,open=false,powered=false]"
+                                    : window ? "minecraft:gray_stained_glass_pane" : wall,
                             minX, minZ, maxX, maxZ);
                 }
                 int roofRise = Math.min(5, Math.min(Math.min(x - x0, x1 - x), Math.min(z - z0, z1 - z)));
@@ -392,6 +395,7 @@ public final class JordStructures {
             boolean edge = Math.abs(dx) == 8 || Math.abs(dz) == 7;
             put(out, cx + dx, base, cz + dz, "minecraft:deepslate_bricks", minX, minZ, maxX, maxZ);
             if (edge) for (int y = 1; y <= 6; y++)
+                if (!(dz == 7 && Math.abs(dx) <= 1 && y <= 2))
                 put(out, cx + dx, base + y, cz + dz, "minecraft:stone_bricks", minX, minZ, maxX, maxZ);
         }
         put(out, cx - 3, base + 1, cz, "minecraft:blast_furnace", minX, minZ, maxX, maxZ);

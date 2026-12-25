@@ -28,7 +28,8 @@ public final class StreetLife {
     private static final List<Builder> BUILDERS = List.of(OkseStructures::render, PortoJordStructures::render,
             JordStructures::render, VerfaegStructures::render, NagdaarStructures::render, MontainezzStructures::render,
             GeerdStructures::render, VerooghStructures::render, HyjnottirStructures::render, HjamStructures::render,
-            HejuryStructures::render, RodiStructures::render, VillaesStructures::render, KingdomStructures::render);
+            HejuryStructures::render, RodiStructures::render, VillaesStructures::render, KingdomStructures::render,
+            FlerinStructures::render);
 
     /** Ruas: não impedem bancas, mas nenhuma casa nova pode ficar sobre elas. */
     private static final List<Builder> ROADS = List.of(SettlementRoadStructures::render, RegionalRoadStructures::render);

@@ -262,7 +262,9 @@ public final class Districts {
                 c.set(side, y, pz, window ? "minecraft:glass" : y == base + 5 ? s.frame() : s.wall());
             }
         }
-        c.fill(x0 + 1, base + 5, z0 + 1, x1 - 1, base + 5, z1 - 1, s.floor());
+        // O vão da escada fica de fora: no gerador, um piso desenhado depois ocuparia o "ar" do vão.
+        for (int px = x0 + 1; px < x1; px++) for (int pz = z0 + 1; pz < z1; pz++)
+            if (!(px == x1 - 1 && pz >= z0 + 2 && pz <= z0 + 5)) c.set(px, base + 5, pz, s.floor());
         for (int layer = 0; layer <= 5; layer++) {
             int y = base + 11 + layer, a = z0 - 1 + layer, b = z1 + 1 - layer;
             c.fill(x0 - 1, y, a, x1 + 1, y, a, s.roof());
