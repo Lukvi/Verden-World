@@ -1,24 +1,26 @@
 package io.github.lukvi.verdenworld.event;
 
 import io.github.lukvi.verdenworld.VerdenWorldMod;
+import io.github.lukvi.verdenworld.particle.VerdenParticles;
 import io.github.lukvi.verdenworld.core.RpgCanon;
 import io.github.lukvi.verdenworld.core.DiceRollPolicy;
+import io.github.lukvi.verdenworld.core.CharacterProgress;
+import io.github.lukvi.verdenworld.core.CharacterAttributePolicy;
 import io.github.lukvi.verdenworld.network.VerdenAbilityPayload;
 import io.github.lukvi.verdenworld.network.VerdenAuraPayload;
 import io.github.lukvi.verdenworld.player.PlayerProgressState;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.mob.Monster;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
+import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.block.BlockState;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.HitResult;
 import net.minecraft.world.RaycastContext;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.particle.ParticleTypes;
+import net.minecraft.particle.SimpleParticleType;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
@@ -56,11 +58,16 @@ public final class AbilityService {
             PlayerProgressState state = PlayerProgressState.get(overworld);
             long worldTime = overworld.getTime();
             for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
-                state.regenerateAura(player.getUuid(), worldTime);
+                CharacterProgress progress = state.characterProgress(player.getUuid());
+                int maximumAura = state.maxAura(CharacterAttributePolicy.spiritMaximumAuraBonus(
+                        progress.attribute(CharacterProgress.Attribute.SPIRIT)));
+                int regenerationInterval = CharacterAttributePolicy.auraRegenerationInterval(
+                        progress.attribute(CharacterProgress.Attribute.WISDOM));
+                state.regenerateAura(player.getUuid(), worldTime, maximumAura, regenerationInterval);
                 if (worldTime % 10L == 0L) {
                     var equipped = state.equippedAbilities(player.getUuid());
                     ServerPlayNetworking.send(player, new VerdenAuraPayload(
-                            state.aura(player.getUuid()), state.maxAura(),
+                            state.aura(player.getUuid(), maximumAura), maximumAura,
                             equippedAbilityName(equipped, 0), equippedAbilityName(equipped, 1),
                             equippedAbilityName(equipped, 2), equippedAbilityName(equipped, 3),
                             packCooldownSeconds(state, player, equipped, worldTime)));
@@ -88,7 +95,11 @@ public final class AbilityService {
             player.sendMessage(Text.translatable("message.verden_world.ability.unknown"), true);
             return;
         }
-        if (state.knowsAbility(player.getUuid(), abilityId)) {
+        if (!io.github.lukvi.verdenworld.core.AbilityOwnershipPolicy.canLearn(ability.origin())) {
+            player.sendMessage(Text.translatable("message.verden_world.ability.innate"), true);
+            return;
+        }
+        if (state.knowsGrimoireAbility(player.getUuid(), abilityId)) {
             player.sendMessage(Text.translatable("message.verden_world.ability.already_learned"), true);
             return;
         }
@@ -96,23 +107,12 @@ public final class AbilityService {
             player.sendMessage(Text.translatable("message.verden_world.ability.not_adapted"), true);
             return;
         }
-        // Magias do Grimório podem ser aprendidas por qualquer personagem.
-        boolean spell = ability.effect().startsWith("spell:");
         var sheet = state.characterSheet(player.getUuid());
-        if (!spell && (!sheet.getString("class").equals(ability.characterClass())
+        boolean grimoireAbility = ability.origin() == io.github.lukvi.verdenworld.core.AbilityOwnershipPolicy.Origin.GRIMOIRE;
+        if (!grimoireAbility && (!sheet.getString("class").equals(ability.characterClass())
                 || !sheet.getString("subclass").equals(ability.subclass()))) {
             player.sendMessage(Text.translatable("message.verden_world.ability.wrong_path"), true);
             return;
-        }
-        // O Thu'um não se compra: exige o coração de um dragão, consumido no aprendizado.
-        if (ability.effect().equals("spell:thuum") && !player.getAbilities().creativeMode) {
-            var heart = io.github.lukvi.verdenworld.MedievalContent.DRAGON_HEART;
-            if (player.getInventory().count(heart) == 0) {
-                player.sendMessage(Text.translatable("message.verden_world.spell.need_heart"), true);
-                return;
-            }
-            net.minecraft.inventory.Inventories.remove(player.getInventory(),
-                    stack -> stack.isOf(heart), 1, false);
         }
         int price = ability.price();
         if (!player.getAbilities().creativeMode && countMonters(player) < price) {
@@ -120,17 +120,31 @@ public final class AbilityService {
             return;
         }
         if (!player.getAbilities().creativeMode) removeMonters(player, price);
-        state.learnAbility(player.getUuid(), abilityId);
+        state.learnGrimoireAbility(player.getUuid(), abilityId);
         player.sendMessage(Text.translatable("message.verden_world.ability.learned", ability.name()).formatted(net.minecraft.util.Formatting.GREEN), true);
     }
 
     private static void equip(ServerPlayerEntity player, PlayerProgressState state, String abilityId, int slot) {
-        if (slot < 0 || slot >= SLOT_COUNT || !state.knowsAbility(player.getUuid(), abilityId)) return;
-        if (state.equipAbility(player.getUuid(), slot, abilityId, SLOT_COUNT))
+        if (slot < 0 || slot >= SLOT_COUNT) return;
+        AbilityInfo ability = find(abilityId);
+        if (ability == null) return;
+        boolean innatePath = matchesCharacterPath(state, player.getUuid(), ability);
+        boolean owned = io.github.lukvi.verdenworld.core.AbilityOwnershipPolicy.canUse(
+                ability.origin(), state.knowsGrimoireAbility(player.getUuid(), abilityId), innatePath);
+        if (!owned) {
+            player.sendMessage(Text.translatable("message.verden_world.ability.wrong_path"), true);
+            return;
+        }
+        if (state.equipAbility(player.getUuid(), slot, abilityId, SLOT_COUNT, innatePath))
             player.sendMessage(Text.translatable("message.verden_world.ability.equipped", slot + 1), true);
     }
 
     private static void use(ServerPlayerEntity player, PlayerProgressState state, int slot) {
+        if (!io.github.lukvi.verdenworld.core.AbilityActivationPolicy.canActivate(
+                player.isAlive(), player.isSpectator())) {
+            player.sendMessage(Text.translatable("message.verden_world.ability.not_playable"), true);
+            return;
+        }
         if (slot < 0 || slot >= SLOT_COUNT) return;
         var equipped = state.equippedAbilities(player.getUuid());
         if (slot >= equipped.size() || equipped.get(slot).isBlank()) {
@@ -138,7 +152,12 @@ public final class AbilityService {
             return;
         }
         AbilityInfo ability = find(equipped.get(slot));
-        if (ability == null || !state.knowsAbility(player.getUuid(), ability.id())) return;
+        if (ability == null || !io.github.lukvi.verdenworld.core.AbilityOwnershipPolicy.canUse(
+                ability.origin(), state.knowsGrimoireAbility(player.getUuid(), ability.id()),
+                matchesCharacterPath(state, player.getUuid(), ability))) {
+            player.sendMessage(Text.translatable("message.verden_world.ability.not_owned"), true);
+            return;
+        }
         // Cooldowns persistem no estado do Overworld: use o mesmo relógio
         // para impedir que trocar de dimensão altere a duração da recuperação.
         long now = player.getServerWorld().getServer().getOverworld().getTime();
@@ -146,14 +165,32 @@ public final class AbilityService {
             player.sendMessage(Text.translatable("message.verden_world.ability.cooldown"), true);
             return;
         }
-        if (state.aura(player.getUuid()) < ability.auraCost()) {
-            player.sendMessage(Text.translatable("message.verden_world.ability.insufficient_aura", state.aura(player.getUuid()), ability.auraCost()), true);
+        CharacterProgress progress = state.characterProgress(player.getUuid());
+        int maximumAura = state.maxAura(CharacterAttributePolicy.spiritMaximumAuraBonus(
+                progress.attribute(CharacterProgress.Attribute.SPIRIT)));
+        int currentAura = state.aura(player.getUuid(), maximumAura);
+        int auraCost = CharacterAttributePolicy.effectiveAuraCost(
+                ability.auraCost(), progress.attribute(CharacterProgress.Attribute.INTELLIGENCE));
+        if (currentAura < auraCost) {
+            player.sendMessage(Text.translatable("message.verden_world.ability.insufficient_aura", currentAura, auraCost), true);
+            return;
+        }
+        var ruleProfile = io.github.lukvi.verdenworld.core.AbilityRuleProfile.parse(ability.description());
+        int dailyLimit = ruleProfile.usesPerDay().orElse(0);
+        long currentDay = io.github.lukvi.verdenworld.core.VerdenCalendar.atWorldTicks(now).dayOfWorld();
+        if (dailyLimit > 0 && !state.canUseDailyAbility(player.getUuid(), ability.id(), currentDay, dailyLimit)) {
+            player.sendMessage(Text.translatable("message.verden_world.ability.daily_limit", dailyLimit), true);
             return;
         }
         if (!execute(player, ability)) return;
-        state.spendAura(player.getUuid(), ability.auraCost());
+        if (dailyLimit > 0 && !state.recordDailyAbilityUse(player.getUuid(), ability.id(), currentDay, dailyLimit)) {
+            player.sendMessage(Text.translatable("message.verden_world.ability.daily_limit", dailyLimit), true);
+            return;
+        }
+        spawnCastingMotes(player, ability.effect());
+        state.spendAura(player.getUuid(), auraCost, maximumAura);
         state.setAbilityCooldown(player.getUuid(), ability.id(), now + ability.cooldownTicks());
-        player.sendMessage(Text.translatable("message.verden_world.ability.used", ability.name(), ability.auraCost()), true);
+        player.sendMessage(Text.translatable("message.verden_world.ability.used", ability.name(), auraCost), true);
     }
 
     private static boolean execute(ServerPlayerEntity player, AbilityInfo ability) {
@@ -163,7 +200,7 @@ public final class AbilityService {
         switch (ability.effect()) {
             case "light_ray" -> {
                 LivingEntity target = findTarget(player, 18.0, false);
-                if (impactBlockIfFirst(player, target, 18.0, 1.0F)) break;
+                if (impactBlockIfFirst(player, target, 18.0, 1.0F, VerdenParticles.LIGHT_SHARD)) break;
                 if (target == null) {
                     player.sendMessage(Text.translatable("message.verden_world.ability.no_target"), true);
                     return false;
@@ -171,14 +208,16 @@ public final class AbilityService {
                 float damage = rollCanonicalDamage(ability, player);
                 if (damage <= 0.0F) return false;
                 if (!target.damage(player.getDamageSources().magic(), damage)) return false;
-                world.spawnParticles(ParticleTypes.END_ROD, target.getX(), target.getBodyY(0.55),
+                spawnTravelTrail(world, VerdenParticles.LIGHT_SHARD, player.getEyePos(),
+                        new Vec3d(target.getX(), target.getBodyY(0.55), target.getZ()), 9);
+                world.spawnParticles(VerdenParticles.LIGHT_SHARD, target.getX(), target.getBodyY(0.55),
                         target.getZ(), 18, 0.25, 0.35, 0.25, 0.035);
                 world.playSound(null, target.getBlockPos(), net.minecraft.sound.SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME,
                         net.minecraft.sound.SoundCategory.PLAYERS, 0.75F, 1.35F);
             }
             case "fireball" -> {
                 LivingEntity target = findTarget(player, 18.0, false);
-                if (impactBlockIfFirst(player, target, 18.0, 2.0F)) break;
+                if (impactBlockIfFirst(player, target, 18.0, 2.0F, VerdenParticles.FIRE_SPARK)) break;
                 if (target == null) {
                     player.sendMessage(Text.translatable("message.verden_world.ability.no_target"), true);
                     return false;
@@ -186,45 +225,13 @@ public final class AbilityService {
                 float damage = rollCanonicalDamage(ability, player);
                 if (damage <= 0.0F) return false;
                 if (!target.damage(player.getDamageSources().magic(), damage)) return false;
-                world.spawnParticles(ParticleTypes.FLAME, target.getX(), target.getBodyY(0.5),
+                spawnTravelTrail(world, VerdenParticles.FIRE_SPARK, player.getEyePos(),
+                        new Vec3d(target.getX(), target.getBodyY(0.5), target.getZ()), 11);
+                world.spawnParticles(VerdenParticles.FIRE_SPARK, target.getX(), target.getBodyY(0.5),
                         target.getZ(), 28, 0.45, 0.4, 0.45, 0.06);
-                world.spawnParticles(ParticleTypes.LAVA, target.getX(), target.getBodyY(0.5),
-                        target.getZ(), 5, 0.25, 0.25, 0.25, 0.02);
+                
                 world.playSound(null, target.getBlockPos(), net.minecraft.sound.SoundEvents.ENTITY_BLAZE_SHOOT,
                         net.minecraft.sound.SoundCategory.PLAYERS, 0.85F, 0.8F);
-            }
-            case "black_flame", "soul_steal", "life_drain" -> {
-                LivingEntity target = findTarget(player, 18.0, false);
-                if (target == null) {
-                    player.sendMessage(Text.translatable("message.verden_world.ability.no_target"), true);
-                    return false;
-                }
-                float damage = rollCanonicalDamage(ability, player);
-                float healthBefore = target.getHealth();
-                if (damage <= 0.0F || !target.damage(player.getDamageSources().magic(), damage)) return false;
-                // "Rouba vida": o conjurador recupera no máximo o que o alvo realmente tinha.
-                if (ability.effect().equals("life_drain")) player.heal(Math.min(damage, healthBefore));
-                var particle = switch (ability.effect()) {
-                    case "black_flame" -> ParticleTypes.SQUID_INK;
-                    case "soul_steal" -> ParticleTypes.SOUL;
-                    default -> ParticleTypes.DAMAGE_INDICATOR;
-                };
-                world.spawnParticles(particle, target.getX(), target.getBodyY(0.55), target.getZ(),
-                        20, 0.3, 0.4, 0.3, 0.05);
-                world.playSound(null, target.getBlockPos(), net.minecraft.sound.SoundEvents.ENTITY_BLAZE_SHOOT,
-                        net.minecraft.sound.SoundCategory.PLAYERS, 0.8F, 0.55F);
-            }
-            case "invisibility" -> {
-                // O Tomo fixa a duração: até 4 minutos.
-                player.addStatusEffect(new StatusEffectInstance(StatusEffects.INVISIBILITY, 4 * 60 * 20, 0));
-                world.spawnParticles(ParticleTypes.POOF, player.getX(), player.getBodyY(0.5), player.getZ(),
-                        18, 0.3, 0.6, 0.3, 0.03);
-            }
-            case "blink" -> {
-                if (!blink(player, 50.0)) {
-                    player.sendMessage(Text.translatable("message.verden_world.ability.blink_blocked"), true);
-                    return false;
-                }
             }
             case "healing_ally" -> {
                 LivingEntity target = findTarget(player, 8.0, true);
@@ -234,10 +241,89 @@ public final class AbilityService {
                     return false;
                 }
                 target.heal(2.0F);
-                world.spawnParticles(ParticleTypes.HEART, target.getX(), target.getBodyY(0.7),
+                world.spawnParticles(VerdenParticles.HEALING_MOTE, target.getX(), target.getBodyY(0.7),
                         target.getZ(), 6, 0.35, 0.4, 0.35, 0.02);
                 world.playSound(null, target.getBlockPos(), net.minecraft.sound.SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME,
                         net.minecraft.sound.SoundCategory.PLAYERS, 0.8F, 1.0F);
+            }
+            case "timed_invulnerability" -> {
+                var profile = io.github.lukvi.verdenworld.core.AbilityRuleProfile.parse(ability.description());
+                int durationSeconds = profile.durationSeconds().orElse(0);
+                if (durationSeconds <= 0) {
+                    player.sendMessage(Text.translatable("message.verden_world.ability.not_adapted"), true);
+                    return false;
+                }
+                long now = PlayerProgressState.persistentWorldTime(world);
+                PlayerProgressState.get(world).applyAbilityInvulnerability(
+                        player.getUuid(), now + durationSeconds * 20L);
+                world.spawnParticles(VerdenParticles.LIGHT_SHARD, player.getX(), player.getBodyY(0.7),
+                        player.getZ(), 28, 0.48, 0.58, 0.48, 0.04);
+                world.playSound(null, player.getBlockPos(), net.minecraft.sound.SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME,
+                        net.minecraft.sound.SoundCategory.PLAYERS, 1.0F, 1.3F);
+                player.sendMessage(Text.translatable("message.verden_world.combat.invulnerability_created",
+                        durationSeconds / 60), true);
+            }
+            case "hit_shield" -> {
+                var profile = io.github.lukvi.verdenworld.core.AbilityRuleProfile.parse(ability.description());
+                if (profile.hitsToBreak().isEmpty()) {
+                    player.sendMessage(Text.translatable("message.verden_world.ability.not_adapted"), true);
+                    return false;
+                }
+                int hits = profile.hitsToBreak().getAsInt();
+                int durationSeconds = profile.durationSeconds().orElse(0);
+                long now = PlayerProgressState.persistentWorldTime(world);
+                long expiresAt = durationSeconds > 0 ? now + durationSeconds * 20L : 0L;
+                PlayerProgressState.get(world).applyCombatShield(player.getUuid(), hits, expiresAt);
+                SimpleParticleType shieldParticle = ability.name().equals("Escudo de Fogo")
+                        ? VerdenParticles.FIRE_SPARK : VerdenParticles.LIGHT_SHARD;
+                world.spawnParticles(shieldParticle, player.getX(), player.getBodyY(0.7), player.getZ(),
+                        18, 0.42, 0.55, 0.42, 0.035);
+                world.playSound(null, player.getBlockPos(), net.minecraft.sound.SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME,
+                        net.minecraft.sound.SoundCategory.PLAYERS, 0.9F, 1.15F);
+                if (durationSeconds > 0) {
+                    player.sendMessage(Text.translatable("message.verden_world.combat.shield_created_timed",
+                            hits, durationSeconds / 60), true);
+                } else {
+                    player.sendMessage(Text.translatable("message.verden_world.combat.shield_created", hits), true);
+                }
+            }
+            case "invisibility" -> {
+                var profile = io.github.lukvi.verdenworld.core.AbilityRuleProfile.parse(ability.description());
+                int durationSeconds = profile.durationSeconds().orElse(0);
+                if (durationSeconds <= 0) {
+                    player.sendMessage(Text.translatable("message.verden_world.ability.not_adapted"), true);
+                    return false;
+                }
+                applyInvisibility(player, world, durationSeconds * 20);
+            }
+            case "night_invisibility" -> {
+                long dayTime = world.getServer().getOverworld().getTimeOfDay() % 24000L;
+                if (dayTime < 13000L || dayTime >= 23000L) {
+                    player.sendMessage(Text.translatable("message.verden_world.ability.not_night"), true);
+                    return false;
+                }
+                int ticks = (int) Math.min(23000L - dayTime, 12000L);
+                applyInvisibility(player, world, ticks);
+            }
+            case "blink" -> {
+                if (!blinkForward(player, world, 50.0)) return false;
+            }
+            case "sonic_note" -> {
+                LivingEntity target = findTarget(player, 18.0, false);
+                if (impactBlockIfFirst(player, target, 18.0, 0.6F, VerdenParticles.LIGHT_SHARD)) break;
+                if (target == null) {
+                    player.sendMessage(Text.translatable("message.verden_world.ability.no_target"), true);
+                    return false;
+                }
+                float damage = rollCanonicalDamage(ability, player);
+                if (damage <= 0.0F) return false;
+                if (!target.damage(player.getDamageSources().magic(), damage)) return false;
+                spawnTravelTrail(world, VerdenParticles.LIGHT_SHARD, player.getEyePos(),
+                        new Vec3d(target.getX(), target.getBodyY(0.55), target.getZ()), 8);
+                world.spawnParticles(VerdenParticles.LIGHT_SHARD, target.getX(), target.getBodyY(0.6),
+                        target.getZ(), 14, 0.28, 0.32, 0.28, 0.03);
+                world.playSound(null, target.getBlockPos(), net.minecraft.sound.SoundEvents.BLOCK_NOTE_BLOCK_HARP,
+                        net.minecraft.sound.SoundCategory.PLAYERS, 0.9F, 1.4F);
             }
             default -> {
                 player.sendMessage(Text.translatable("message.verden_world.ability.not_playable"), true);
@@ -247,36 +333,71 @@ public final class AbilityService {
         return true;
     }
 
-    /** Teleporte até o alcance do Tomo, sem atravessar paredes e sem largar o conjurador no ar. */
-    private static boolean blink(ServerPlayerEntity player, double range) {
-        ServerWorld world = player.getServerWorld();
-        Vec3d eye = player.getEyePos();
+    private static void applyInvisibility(ServerPlayerEntity player, ServerWorld world, int ticks) {
+        player.addStatusEffect(new StatusEffectInstance(StatusEffects.INVISIBILITY, ticks, 0, false, false, true));
+        world.spawnParticles(VerdenParticles.LIGHT_SHARD, player.getX(), player.getBodyY(0.6), player.getZ(),
+                16, 0.35, 0.5, 0.35, 0.02);
+        world.playSound(null, player.getBlockPos(), net.minecraft.sound.SoundEvents.ENTITY_ILLUSIONER_MIRROR_MOVE,
+                net.minecraft.sound.SoundCategory.PLAYERS, 0.7F, 1.2F);
+        player.sendMessage(Text.translatable("message.verden_world.ability.invisible",
+                Math.max(1, ticks / 20)), true);
+    }
+
+    /** Teleporte ao longo do olhar, até o alcance do texto, parando antes de atravessar blocos. */
+    private static boolean blinkForward(ServerPlayerEntity player, ServerWorld world, double maxBlocks) {
         Vec3d look = player.getRotationVec(1.0F).normalize();
-        BlockHitResult wall = world.raycast(new RaycastContext(eye, eye.add(look.multiply(range)),
-                RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, player));
-        double reach = wall.getType() == HitResult.Type.BLOCK ? eye.distanceTo(wall.getPos()) : range;
-        for (double distance = reach; distance >= 2.0; distance -= 0.5) {
-            Vec3d target = player.getPos().add(look.multiply(distance));
-            Box body = player.getBoundingBox().offset(target.subtract(player.getPos()));
-            Box footing = body.stretch(0.0, -3.0, 0.0);
-            if (!world.getChunkManager().isChunkLoaded(BlockPos.ofFloored(target).getX() >> 4,
-                    BlockPos.ofFloored(target).getZ() >> 4)
-                    || !world.getWorldBorder().contains(BlockPos.ofFloored(target))
-                    || !world.isSpaceEmpty(player, body)
-                    || world.isSpaceEmpty(player, footing)
-                    || world.containsFluid(footing)) continue;
-            world.spawnParticles(ParticleTypes.LARGE_SMOKE, player.getX(), player.getBodyY(0.5), player.getZ(),
-                    24, 0.3, 0.6, 0.3, 0.02);
-            player.stopRiding();
-            player.requestTeleport(target.x, target.y, target.z);
-            player.fallDistance = 0.0F;
-            world.spawnParticles(ParticleTypes.LARGE_SMOKE, target.x, target.y + 1.0, target.z,
-                    24, 0.3, 0.6, 0.3, 0.02);
-            world.playSound(null, BlockPos.ofFloored(target), net.minecraft.sound.SoundEvents.ENTITY_ENDERMAN_TELEPORT,
-                    net.minecraft.sound.SoundCategory.PLAYERS, 0.8F, 0.7F);
+        Vec3d eye = player.getEyePos();
+        BlockHitResult hit = world.raycast(new RaycastContext(eye, eye.add(look.multiply(maxBlocks)),
+                RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.ANY, player));
+        double travel = maxBlocks;
+        if (hit.getType() == HitResult.Type.BLOCK) {
+            travel = Math.max(0.0, eye.distanceTo(hit.getPos()) - 0.75);
+        }
+        Vec3d origin = player.getPos();
+        for (double distance = travel; distance >= 1.0; distance -= 0.5) {
+            Vec3d candidate = origin.add(look.multiply(distance));
+            BlockPos feet = BlockPos.ofFloored(candidate.x, candidate.y, candidate.z);
+            BlockPos head = feet.up();
+            if (!world.getFluidState(feet).isEmpty() || !world.getFluidState(head).isEmpty()) continue;
+            if (!world.getBlockState(feet).getCollisionShape(world, feet).isEmpty()) continue;
+            if (!world.getBlockState(head).getCollisionShape(world, head).isEmpty()) continue;
+            world.spawnParticles(VerdenParticles.LIGHT_SHARD, origin.x, origin.y + 0.8, origin.z,
+                    12, 0.25, 0.4, 0.25, 0.02);
+            player.requestTeleport(candidate.x, candidate.y, candidate.z);
+            world.spawnParticles(VerdenParticles.LIGHT_SHARD, candidate.x, candidate.y + 0.8, candidate.z,
+                    18, 0.3, 0.45, 0.3, 0.03);
+            world.playSound(null, player.getBlockPos(), net.minecraft.sound.SoundEvents.ENTITY_ENDERMAN_TELEPORT,
+                    net.minecraft.sound.SoundCategory.PLAYERS, 0.7F, 1.1F);
             return true;
         }
+        player.sendMessage(Text.translatable("message.verden_world.ability.no_space"), true);
         return false;
+    }
+
+    /** Linha visual segmentada entre conjurador e alvo; a resolução do acerto continua no servidor. */
+    private static void spawnTravelTrail(ServerWorld world, SimpleParticleType particle,
+                                         Vec3d start, Vec3d end, int segments) {
+        for (int step = 1; step <= segments; step++) {
+            double progress = step / (double) (segments + 1);
+            Vec3d point = start.lerp(end, progress);
+            world.spawnParticles(particle, point.x, point.y, point.z,
+                    1, 0.018, 0.018, 0.018, 0.002);
+        }
+    }
+
+    /** Pequena manifestação no instante da conjuração, distinta do impacto no alvo. */
+    private static void spawnCastingMotes(ServerPlayerEntity player, String effect) {
+        SimpleParticleType particle = switch (effect) {
+            case "fireball" -> VerdenParticles.FIRE_SPARK;
+            case "light_ray", "sonic_note", "blink", "invisibility", "night_invisibility" -> VerdenParticles.LIGHT_SHARD;
+            case "healing_ally" -> VerdenParticles.HEALING_MOTE;
+            default -> null;
+        };
+        if (particle == null) return;
+        int count = effect.equals("light_ray") ? 9 : 7;
+        player.getServerWorld().spawnParticles(particle,
+                player.getX(), player.getBodyY(0.72), player.getZ(),
+                count, 0.24, 0.22, 0.24, 0.018);
     }
 
     private static float rollCanonicalDamage(AbilityInfo ability, ServerPlayerEntity player) {
@@ -286,7 +407,10 @@ public final class AbilityService {
             return 0.0F;
         }
         DiceRollPolicy.Expression dice = expression.get();
-        int result = DiceRollPolicy.roll(dice, sides -> player.getRandom().nextInt(sides) + 1);
+        int rolled = DiceRollPolicy.roll(dice, sides -> player.getRandom().nextInt(sides) + 1);
+        int result = Math.round(CharacterAttributePolicy.scaleMagicDamage(rolled,
+                PlayerProgressState.get(player.getServerWorld()).characterProgress(player.getUuid())
+                        .attribute(CharacterProgress.Attribute.INTELLIGENCE)));
         String notation = dice.dice() + "d" + dice.sides()
                 + (dice.modifier() > 0 ? "+" + dice.modifier()
                 : dice.modifier() < 0 ? Integer.toString(dice.modifier()) : "");
@@ -304,7 +428,7 @@ public final class AbilityService {
                                         ? io.github.lukvi.verdenworld.core.AbilityEffectPolicy
                                                 .canSelectTarget(player.isTeammate(living), true)
                                         : io.github.lukvi.verdenworld.core.AbilityEffectPolicy
-                                                .canSelectCombatTarget(living instanceof Monster,
+                                                .canSelectCombatTarget(living instanceof HostileEntity,
                                                         living instanceof PlayerEntity,
                                                         player.isTeammate(living)))
 )
@@ -331,7 +455,7 @@ public final class AbilityService {
      * criatura atrás dele. Feitiços não atravessam paredes nem ignoram moradores.
      */
     private static boolean impactBlockIfFirst(ServerPlayerEntity player, LivingEntity target,
-                                               double range, float maxHardness) {
+                                               double range, float maxHardness, SimpleParticleType impactParticle) {
         Vec3d start = player.getEyePos();
         Vec3d end = start.add(player.getRotationVec(1.0F).normalize().multiply(range));
         BlockHitResult hit = player.getWorld().raycast(new RaycastContext(start, end,
@@ -351,7 +475,7 @@ public final class AbilityService {
         }
         boolean broken = player.getWorld().breakBlock(pos, true, player);
         if (broken) {
-            player.getServerWorld().spawnParticles(ParticleTypes.POOF,
+            player.getServerWorld().spawnParticles(impactParticle,
                     hit.getPos().x, hit.getPos().y, hit.getPos().z,
                     8, 0.18, 0.18, 0.18, 0.025);
             player.sendMessage(Text.translatable("message.verden_world.ability.block_broken", state.getBlock().getName()), true);
@@ -360,7 +484,15 @@ public final class AbilityService {
     }
 
     private record AbilityInfo(String id, String characterClass, String subclass, String name,
-                               String description, int price, int auraCost, int cooldownTicks, String effect) { }
+                               String description, int price, int auraCost, int cooldownTicks,
+                               String effect, io.github.lukvi.verdenworld.core.AbilityOwnershipPolicy.Origin origin) { }
+
+    private static boolean matchesCharacterPath(PlayerProgressState state, java.util.UUID playerId,
+                                                AbilityInfo ability) {
+        var sheet = state.characterSheet(playerId);
+        return sheet.getString("class").equals(ability.characterClass())
+                && sheet.getString("subclass").equals(ability.subclass());
+    }
 
     private static String equippedAbilityName(java.util.List<String> equipped, int slot) {
         if (slot < 0 || slot >= equipped.size()) return "";
@@ -383,37 +515,30 @@ public final class AbilityService {
 
     private static AbilityInfo find(String id) {
         var spell = io.github.lukvi.verdenworld.core.GrimoireSpells.byId(id);
-        if (spell != null)
-            return new AbilityInfo(id, io.github.lukvi.verdenworld.core.GrimoireSpells.BOOK, spell.category(),
-                    spell.name(), spell.description(), spell.price(), spell.auraCost(), spell.cooldownTicks(),
-                    "spell:" + spell.key());
+        if (spell != null) {
+            return new AbilityInfo(id, io.github.lukvi.verdenworld.core.GrimoireSpells.BOOK,
+                    spell.category(), spell.name(), spell.description(), spell.price(), spell.auraCost(),
+                    spell.cooldownTicks(), "spell:" + spell.key(),
+                    io.github.lukvi.verdenworld.core.AbilityOwnershipPolicy.Origin.GRIMOIRE);
+        }
         RpgCanon canon = VerdenWorldMod.rpgCanon();
         for (RpgCanon.CharacterClass characterClass : canon.classes().values()) {
             for (RpgCanon.Subclass subclass : characterClass.subclasses().values()) {
                 for (RpgCanon.Ability ability : subclass.abilities()) {
                     String key = id(characterClass.name(), subclass.name(), ability.name());
                     if (!key.equals(id)) continue;
-                    return switch (ability.name()) {
-                        case "Raio de Luz" -> new AbilityInfo(key, characterClass.name(), subclass.name(),
-                                ability.name(), ability.description(), 5, 15, 40, "light_ray");
-                        case "Bola de Fogo" -> new AbilityInfo(key, characterClass.name(), subclass.name(),
-                                ability.name(), ability.description(), 7, 22, 80, "fireball");
-                        case "Cura" -> new AbilityInfo(key, characterClass.name(), subclass.name(),
-                                ability.name(), ability.description(), 6, 18, 100,
-                                ability.description().contains("2 HP por aliado") ? "healing_ally" : "unimplemented");
-                        case "Chamas Negras" -> new AbilityInfo(key, characterClass.name(), subclass.name(),
-                                ability.name(), ability.description(), 7, 22, 80, "black_flame");
-                        case "Roubo de Alma" -> new AbilityInfo(key, characterClass.name(), subclass.name(),
-                                ability.name(), ability.description(), 7, 24, 100, "soul_steal");
-                        case "Dreno Vital" -> new AbilityInfo(key, characterClass.name(), subclass.name(),
-                                ability.name(), ability.description(), 8, 28, 140, "life_drain");
-                        case "Invisibilidade" -> new AbilityInfo(key, characterClass.name(), subclass.name(),
-                                ability.name(), ability.description(), 8, 30, 6000, "invisibility");
-                        case "Vórtice Sombrio", "Névoa do Vazio" -> new AbilityInfo(key, characterClass.name(),
-                                subclass.name(), ability.name(), ability.description(), 7, 20, 100, "blink");
-                        default -> new AbilityInfo(key, characterClass.name(), subclass.name(),
-                                ability.name(), ability.description(), 5, 15, 60, "unimplemented");
-                    };
+                    var adaptation = io.github.lukvi.verdenworld.core.AbilityAdaptationPolicy.resolve(
+                            characterClass.name(), subclass.name(), ability.name(), ability.description());
+                    if (adaptation.isEmpty()) {
+                        return new AbilityInfo(key, characterClass.name(), subclass.name(),
+                                ability.name(), ability.description(), 0, 0, 0, "unimplemented",
+                                io.github.lukvi.verdenworld.core.AbilityOwnershipPolicy.Origin.CLASS_INNATE);
+                    }
+                    var supported = adaptation.get();
+                    return new AbilityInfo(key, characterClass.name(), subclass.name(),
+                            ability.name(), ability.description(), 0, supported.auraCost(),
+                            supported.cooldownTicks(), supported.effect(),
+                            io.github.lukvi.verdenworld.core.AbilityOwnershipPolicy.Origin.CLASS_INNATE);
                 }
             }
         }
