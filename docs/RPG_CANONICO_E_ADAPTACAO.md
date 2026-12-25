@@ -132,3 +132,15 @@ O repositório antigo `Lukvi/verden-mod` contém implementações de grimório e
 - não adotar custo universal de mana: as fontes consultadas não estabelecem uma barra universal de mana para todas as classes;
 - respeitar limites por dia, duração, alcance e custos explícitos descritos por cada habilidade;
 - não confundir habilidades de personagens específicos (por exemplo, a Névoa Carmesim de Vanessa ou as técnicas de Trinity) com poderes que qualquer personagem pode aprender.
+
+
+- Mago Vulcânico — Escudo de Fogo.
+- Monge Alcoólatra — Chi Etílico.
+- Paladino Divino — Aura Protetora.
+- Assassino Salafrário e Assassino Venenoso — Invisibilidade (até 4 minutos, sem custo de Aura).
+- Assassino das Sombras — Camuflagem das Sombras (somente durante a noite do Overworld).
+- Bruxo Controlador — Vórtice Sombrio (teleporte até 50 blocos, sem atravessar sólidos).
+- Bruxo Ceifador — Névoa do Vazio (mesmo alcance, descrição própria).
+- Bruxo Controlador — Chamas Negras (dano 1d16).
+- Bardo Banjista e Bardo Flautista — Notas Ofensivas (dano 1d10).
+- Bardo Banjista — Check de Proteção (barreira de 2 golpes).
