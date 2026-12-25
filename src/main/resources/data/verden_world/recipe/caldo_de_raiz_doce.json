@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "food",
+  "ingredients": [
+    {
+      "item": "verden_world:planta_fermentavel"
+    },
+    {
+      "item": "verden_world:planta_fermentavel"
+    },
+    {
+      "item": "verden_world:agua_pura"
+    },
+    {
+      "item": "verden_world:sal_grosso"
+    }
+  ],
+  "result": {
+    "id": "verden_world:caldo_de_raiz_doce",
+    "count": 1
+  }
+}

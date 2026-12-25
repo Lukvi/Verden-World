@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "food",
+  "ingredients": [
+    {
+      "item": "verden_world:farinha"
+    },
+    {
+      "item": "verden_world:farinha"
+    },
+    {
+      "item": "verden_world:agua_pura"
+    }
+  ],
+  "result": {
+    "id": "verden_world:pao_rustico",
+    "count": 1
+  }
+}

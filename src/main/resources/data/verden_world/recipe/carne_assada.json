@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "food",
+  "ingredients": [
+    {
+      "item": "verden_world:carne_fresca"
+    },
+    {
+      "item": "verden_world:sal_grosso"
+    }
+  ],
+  "result": {
+    "id": "verden_world:carne_assada",
+    "count": 1
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "food",
+  "ingredients": [
+    {
+      "item": "verden_world:peixe_dell_aender"
+    },
+    {
+      "item": "verden_world:farinha"
+    },
+    {
+      "item": "verden_world:farinha"
+    },
+    {
+      "item": "verden_world:sal_grosso"
+    }
+  ],
+  "result": {
+    "id": "verden_world:torta_de_peixe",
+    "count": 1
+  }
+}
