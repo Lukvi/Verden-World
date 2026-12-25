@@ -77,14 +77,14 @@ final class SpellCaster {
                 if (target == null) return noTarget(player);
                 int damage = DiceRollPolicy.roll(new DiceRollPolicy.Expression(1, 12, 0),
                         sides -> player.getRandom().nextInt(sides) + 1);
-                if (!target.damage(player.getDamageSources().magic(), damage)) return false;
+                if (!CombatReactionService.strike(player, target, key, damage)) return false;
                 target.setOnFireFor(4);
                 burst(world, target, ParticleTypes.FLAME, 30);
                 sound(player, SoundEvents.ITEM_FIRECHARGE_USE, 0.8F);
             }
             case "gelo" -> {
                 if (target == null) return noTarget(player);
-                target.damage(player.getDamageSources().magic(), 4.0F);
+                if (!CombatReactionService.strike(player, target, key, 4.0F)) return false;
                 target.setFrozenTicks(300);
                 effect(target, StatusEffects.SLOWNESS, 100, 3);
                 burst(world, target, ParticleTypes.SNOWFLAKE, 30);
@@ -109,7 +109,10 @@ final class SpellCaster {
             }
             case "vento", "hidrocinese" -> {
                 boolean water = key.equals("hidrocinese");
-                for (LivingEntity enemy : enemies(player, 7.0)) push(player, enemy, water ? 1.3 : 1.8);
+                for (LivingEntity enemy : enemies(player, 7.0)) {
+                    push(player, enemy, water ? 1.3 : 1.8);
+                    CombatReactionService.pressure(player, enemy, 10.0F);
+                }
                 if (water) {
                     player.extinguish();
                     effect(player, StatusEffects.WATER_BREATHING, 400, 0);
@@ -241,7 +244,7 @@ final class SpellCaster {
                     Vec3d to = enemy.getBoundingBox().getCenter().subtract(eye).normalize();
                     if (to.dotProduct(look) <= 0.6 || !player.canSee(enemy)) continue;
                     enemy.setOnFireFor(6);
-                    enemy.damage(player.getDamageSources().magic(), 8.0F);
+                    CombatReactionService.strike(player, enemy, key, 8.0F);
                 }
                 sound(player, SoundEvents.ENTITY_ENDER_DRAGON_GROWL, 1.2F);
             }

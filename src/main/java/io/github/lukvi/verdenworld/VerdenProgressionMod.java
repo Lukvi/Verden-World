@@ -9,6 +9,7 @@ public final class VerdenProgressionMod implements ModInitializer {
     @Override
     public void onInitialize() {
         PlayerSkillEvents.register();
+        io.github.lukvi.verdenworld.event.ResidentCommissionService.register();
         CharacterCombatProgressService.register();
     }
 }

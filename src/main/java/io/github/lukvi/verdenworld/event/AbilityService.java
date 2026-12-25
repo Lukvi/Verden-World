@@ -14,7 +14,7 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
-import net.minecraft.entity.mob.HostileEntity;
+import net.minecraft.entity.mob.Monster;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.block.BlockState;
 import net.minecraft.util.hit.BlockHitResult;
@@ -154,12 +154,24 @@ public final class AbilityService {
             player.sendMessage(Text.translatable("message.verden_world.ability.not_adapted"), true);
             return;
         }
+        // Magias do Grimório podem ser aprendidas por qualquer personagem.
+        boolean spell = ability.effect().startsWith("spell:");
         var sheet = state.characterSheet(player.getUuid());
         boolean grimoireAbility = ability.origin() == io.github.lukvi.verdenworld.core.AbilityOwnershipPolicy.Origin.GRIMOIRE_PURCHASED;
         if (!grimoireAbility && (!sheet.getString("class").equals(ability.characterClass())
                 || !sheet.getString("subclass").equals(ability.subclass()))) {
             player.sendMessage(Text.translatable("message.verden_world.ability.wrong_path"), true);
             return;
+        }
+        // O Thu'um não se compra: exige o coração de um dragão, consumido no aprendizado.
+        if (ability.effect().equals("spell:thuum") && !player.getAbilities().creativeMode) {
+            var heart = io.github.lukvi.verdenworld.MedievalContent.DRAGON_HEART;
+            if (player.getInventory().count(heart) == 0) {
+                player.sendMessage(Text.translatable("message.verden_world.spell.need_heart"), true);
+                return;
+            }
+            net.minecraft.inventory.Inventories.remove(player.getInventory(),
+                    stack -> stack.isOf(heart), 1, false);
         }
         int price = ability.price();
         if (!player.getAbilities().creativeMode && countMonters(player) < price) {
@@ -254,7 +266,7 @@ public final class AbilityService {
                 }
                 float damage = rollCanonicalDamage(ability, player);
                 if (damage <= 0.0F) return false;
-                if (!target.damage(player.getDamageSources().magic(), damage)) return false;
+                if (!CombatReactionService.strike(player, target, ability.effect(), damage)) return false;
                 spawnTravelTrail(world, VerdenParticles.LIGHT_SHARD, player.getEyePos(),
                         new Vec3d(target.getX(), target.getBodyY(0.55), target.getZ()), 9);
                 world.spawnParticles(VerdenParticles.LIGHT_SHARD, target.getX(), target.getBodyY(0.55),
@@ -271,7 +283,7 @@ public final class AbilityService {
                 }
                 float damage = rollCanonicalDamage(ability, player);
                 if (damage <= 0.0F) return false;
-                if (!target.damage(player.getDamageSources().magic(), damage)) return false;
+                if (!CombatReactionService.strike(player, target, ability.effect(), damage)) return false;
                 spawnTravelTrail(world, VerdenParticles.FIRE_SPARK, player.getEyePos(),
                         new Vec3d(target.getX(), target.getBodyY(0.5), target.getZ()), 11);
                 world.spawnParticles(VerdenParticles.FIRE_SPARK, target.getX(), target.getBodyY(0.5),
@@ -279,6 +291,22 @@ public final class AbilityService {
                 
                 world.playSound(null, target.getBlockPos(), net.minecraft.sound.SoundEvents.ENTITY_BLAZE_SHOOT,
                         net.minecraft.sound.SoundCategory.PLAYERS, 0.85F, 0.8F);
+            }
+            case "soul_steal", "life_drain" -> {
+                LivingEntity target = findTarget(player, 18.0, false);
+                if (target == null) {
+                    player.sendMessage(Text.translatable("message.verden_world.ability.no_target"), true);
+                    return false;
+                }
+                float damage = rollCanonicalDamage(ability, player);
+                if (damage <= 0.0F) return false;
+                float healthBefore = target.getHealth();
+                if (!CombatReactionService.strike(player, target, ability.effect(), damage)) return false;
+                // "Rouba vida": recupera no máximo o que o alvo realmente perdeu.
+                if (ability.effect().equals("life_drain"))
+                    player.heal(Math.max(0.0F, healthBefore - target.getHealth()));
+                world.spawnParticles(VerdenParticles.LIGHT_SHARD, target.getX(),
+                        target.getBodyY(0.55), target.getZ(), 20, 0.3, 0.4, 0.3, 0.05);
             }
             case "healing_ally" -> {
                 LivingEntity target = findTarget(player, 8.0, true);
@@ -364,7 +392,7 @@ public final class AbilityService {
                 }
                 float damage = rollCanonicalDamage(ability, player);
                 if (damage <= 0.0F) return false;
-                if (!target.damage(player.getDamageSources().magic(), damage)) return false;
+                if (!CombatReactionService.strike(player, target, ability.effect(), damage)) return false;
                 spawnTravelTrail(world, VerdenParticles.LIGHT_SHARD, player.getEyePos(),
                         new Vec3d(target.getX(), target.getBodyY(0.55), target.getZ()), 8);
                 world.spawnParticles(VerdenParticles.LIGHT_SHARD, target.getX(), target.getBodyY(0.6),
@@ -475,7 +503,7 @@ public final class AbilityService {
                                         ? io.github.lukvi.verdenworld.core.AbilityEffectPolicy
                                                 .canSelectTarget(player.isTeammate(living), true)
                                         : io.github.lukvi.verdenworld.core.AbilityEffectPolicy
-                                                .canSelectCombatTarget(living instanceof HostileEntity,
+                                                .canSelectCombatTarget(living instanceof Monster,
                                                         living instanceof PlayerEntity,
                                                         player.isTeammate(living)))
 )

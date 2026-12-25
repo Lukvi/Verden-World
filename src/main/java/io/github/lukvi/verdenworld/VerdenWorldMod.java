@@ -827,6 +827,8 @@ public static final ItemGroup VERDEN_GROUP = FabricItemGroup.builder()
         PlayerCombatSkillEvents.register();
         ResidentTransportService.register();
         CombatDefenseService.register();
+        io.github.lukvi.verdenworld.event.DistrictService.register();
+        io.github.lukvi.verdenworld.event.CombatReactionService.register();
         ResidentRoutineService.register();
         ResidentPopulationService.register();
         WildlifePopulationService.register();

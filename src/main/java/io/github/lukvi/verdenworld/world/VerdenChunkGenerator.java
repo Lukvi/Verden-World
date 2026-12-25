@@ -181,6 +181,9 @@ public class VerdenChunkGenerator extends ChunkGenerator {
             pos.set(x, y, z);
             placeArchitectureBlock(t, chunk, pos, preArchitectureCells, naturalTreeCells, x, y, z, id, false);
         });
+        // Castelos dos reinos: ocupam a área por inteiro, com salas, masmorras e baús.
+        CastleStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(),
+                (x, y, z, id) -> placeCastleBlock(chunk, pos, x, y, z, id));
         // Arquitetura canônica de Flerin: renderizada por chunk, com coordenadas determinísticas.
         FlerinStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
             // Flerin usa a mesma prioridade por célula das demais localidades:
@@ -257,6 +260,9 @@ public class VerdenChunkGenerator extends ChunkGenerator {
         // Pontos utilitários de bairro, colocados por último e somente em células livres.\n        io.github.lukvi.verdenworld.core.SettlementLifeStructures.render(t, cp.getStartX(), cp.getStartZ(),\n                cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {\n                    pos.set(x, y, z);\n                    if (!preArchitectureCells.contains(pos.asLong()) && chunk.getBlockState(pos).isAir())\n                        chunk.setBlockState(pos, state(id), false);\n                });\n        // Marcos regionais preenchem florestas, pântanos, ilhas, cavernas, montanhas e povoados menores.
         RegionalLandmarkStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(),
                 (x, y, z, id) -> placeArchitectureBlock(t, chunk, pos, preArchitectureCells, naturalTreeCells, x, y, z, id, false));
+        // Última etapa: a decoração e as estradas já foram aplicadas; nenhuma planta fica suspensa sobre pisos.
+        // Remove plantas cujo solo foi substituído por ruas/edifícios e repara suportes ausentes.
+        sanitizeGroundVegetation(t, chunk, cp, pos);
         if (markers) placeMarkers(t, chunk, cp, new Column(), pos);
         Heightmap.populateHeightmaps(chunk, java.util.EnumSet.of(Heightmap.Type.OCEAN_FLOOR_WG, Heightmap.Type.WORLD_SURFACE_WG));
         return CompletableFuture.completedFuture(chunk);
@@ -307,6 +313,11 @@ public class VerdenChunkGenerator extends ChunkGenerator {
     private void placeArchitectureBlock(VerdenTerrain terrain, Chunk chunk, BlockPos.Mutable pos,
                                         Set<Long> preArchitectureCells, Set<Long> naturalTreeCells,
                                         int x, int y, int z, String id, boolean allowWater) {
+        if (CastleStructures.reserved(terrain, x, z)) return;
+        if (id.indexOf(CastleStructures.LOOT) >= 0) {
+            if (chunk.getBlockState(pos.set(x, y, z)).isAir()) placeCastleBlock(chunk, pos, x, y, z, id);
+            return;
+        }
         pos.set(x, y, z);
         if (naturalTreeCells.remove(pos.asLong())) {
             chunk.setBlockState(pos, state(id), false);
@@ -316,8 +327,26 @@ public class VerdenChunkGenerator extends ChunkGenerator {
     }
 
     /** Pavimentação substitui o bloco superior do terreno para que ruas e calçadas fiquem niveladas. */
+    private void placeCastleBlock(Chunk chunk, BlockPos.Mutable pos, int x, int y, int z, String id) {
+        int loot = id.indexOf(CastleStructures.LOOT);
+        BlockState placed = state(loot < 0 ? id : id.substring(0, loot));
+        pos.set(x, y, z);
+        chunk.setBlockState(pos, placed, false);
+        if (loot < 0 || !placed.isOf(net.minecraft.block.Blocks.CHEST)) return;
+        var chest = new net.minecraft.block.entity.ChestBlockEntity(pos.toImmutable(), placed);
+        chest.setLootTable(net.minecraft.registry.RegistryKey.of(net.minecraft.registry.RegistryKeys.LOOT_TABLE,
+                Identifier.of(id.substring(loot + CastleStructures.LOOT.length()))), pos.asLong());
+        chunk.setBlockEntity(chest);
+    }
+
+    /** Pavimentação substitui o bloco superior do terreno para que ruas e calçadas fiquem niveladas. */
     private void placeStructureBlock(VerdenTerrain terrain, Chunk chunk, BlockPos.Mutable pos,
                                      Set<Long> preArchitectureCells, int x, int y, int z, String id, boolean allowWater) {
+        if (CastleStructures.reserved(terrain, x, z)) return;
+        if (id.indexOf(CastleStructures.LOOT) >= 0) {
+            if (chunk.getBlockState(pos.set(x, y, z)).isAir()) placeCastleBlock(chunk, pos, x, y, z, id);
+            return;
+        }
         pos.set(x,y,z);
         BlockState existing=chunk.getBlockState(pos);
         // Só substitui uma via quando há registro exato de que esta célula foi
