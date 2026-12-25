@@ -65,7 +65,7 @@ public final class VerdenWorldClient implements ClientModInitializer {
                 context.fill(x + 6, y + 6, x + 10, y + 9, 0xFFFFA044);
                 context.fill(x + 3, y + 7, x + 7, y + 10, 0xFFFFD16A);
             }
-            case "light_ray" -> {
+            case "light_ray", "sonic_note", "blink", "invisibility", "night_invisibility" -> {
                 context.fill(x + 4, y, x + 6, y + 10, 0xFFEAD0FF);
                 context.fill(x + 2, y + 3, x + 8, y + 7, 0xFFB77CE0);
                 context.fill(x, y + 4, x + 10, y + 6, 0xFFDCC0FF);
