@@ -300,5 +300,8 @@
   "item.verden_world.cha_de_ervas": "Herbal Tea",
   "item.verden_world.banquete_do_cacador": "Hunter's Banquet",
   "item.verden_world.festim_real": "Royal Feast",
-  "item.verden_world.banquete_dos_deuses": "Feast of the Gods"
+  "item.verden_world.banquete_dos_deuses": "Feast of the Gods",
+  "message.verden_world.ability.not_night": "Shadow camouflage only manifests at night.",
+  "message.verden_world.ability.no_space": "There is no free space along that path.",
+  "message.verden_world.ability.invisible": "You become invisible for %s seconds."
 }
