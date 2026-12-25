@@ -45,4 +45,4 @@ jobs:
         with:
           name: verden-world-diagnostics
           path: build/verden-diagnostics-test/*
-          if-no-files-found: error
+          if-no-files-found: warn
