@@ -303,5 +303,6 @@
   "item.verden_world.banquete_dos_deuses": "Feast of the Gods",
   "message.verden_world.ability.not_night": "Shadow camouflage only manifests at night.",
   "message.verden_world.ability.no_space": "There is no free space along that path.",
-  "message.verden_world.ability.invisible": "You become invisible for %s seconds."
+  "message.verden_world.ability.invisible": "You become invisible for %s seconds.",
+  "item.verden_world.triquetra": "Triquetra Amulet"
 }
