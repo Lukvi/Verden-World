@@ -413,7 +413,12 @@ public static final Item VINDHEED_MANUSCRIPT = new LoreRecordItem("vindheed_manu
 
 public static final Item KONGE_SEALED_LETTER = new LoreRecordItem("konge_sealed_letter", new Item.Settings().maxCount(1));
 
-public static final Item LYCANTHROPE_SPAWN_EGG = new net.minecraft.item.SpawnEggItem(
+    public static final EntityType<VerdenLycanthropeEntity> LYCANTHROPE = EntityType.Builder
+            .create(VerdenLycanthropeEntity::new, SpawnGroup.MONSTER)
+            .dimensions(1.15F, 2.25F).maxTrackingRange(48).trackingTickInterval(2)
+            .build("verden_world:lycanthrope");
+
+    public static final Item LYCANTHROPE_SPAWN_EGG = new net.minecraft.item.SpawnEggItem(
             LYCANTHROPE, 0x3B302D, 0xB49A82, new Item.Settings());
 
 public static final EntityType<VerdenPassengerCarriageEntity> PASSENGER_CARRIAGE_ENTITY = EntityType.Builder
@@ -581,10 +586,6 @@ public static final ItemGroup VERDEN_GROUP = FabricItemGroup.builder()
             .create(TavernSeatEntity::new, SpawnGroup.MISC)
             .dimensions(0.01F, 0.01F).maxTrackingRange(8).trackingTickInterval(20)
             .build("verden_world:tavern_seat");
-    public static final EntityType<VerdenLycanthropeEntity> LYCANTHROPE = EntityType.Builder
-            .create(VerdenLycanthropeEntity::new, SpawnGroup.MONSTER)
-            .dimensions(1.15F, 2.25F).maxTrackingRange(48).trackingTickInterval(2)
-            .build("verden_world:lycanthrope");
     /** Serpente marinha de grande porte descrita em Prelúdio e Agouro. */
     public static final EntityType<io.github.lukvi.verdenworld.entity.VerdenLeviathanEntity> LEVIATHAN =
             EntityType.Builder.create(io.github.lukvi.verdenworld.entity.VerdenLeviathanEntity::new, SpawnGroup.MONSTER)
