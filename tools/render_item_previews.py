@@ -33,7 +33,9 @@ def avg_texture(face,textures):
     if p and p.exists():
         try:
             im=Image.open(p).convert("RGBA"); uv=face.get("uv",[0,0,16,16])
-            x0,y0,x1,y1=uv
+            # Minecraft UVs use logical 0..16 units, independent of PNG resolution.
+            sx,sy=im.width/16.0,im.height/16.0
+            x0,y0,x1,y1=[uv[0]*sx,uv[1]*sy,uv[2]*sx,uv[3]*sy]
             crop=im.crop((max(0,int(min(x0,x1))),max(0,int(min(y0,y1))),min(im.width,max(1,int(max(x0,x1)))),min(im.height,max(1,int(max(y0,y1))))))
             px=[v for v in crop.getdata() if v[3]>12]
             if px:return tuple(sum(v[i] for v in px)//len(px) for i in range(3))
