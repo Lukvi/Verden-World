@@ -1,0 +1,32 @@
+{
+  "display": {
+    "icon": {
+      "id": "verden_world:bait_box"
+    },
+    "title": {
+      "text": "Pescaria organizada"
+    },
+    "description": {
+      "text": "Prepare uma caixa para guardar iscas."
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "obtained": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "verden_world:bait_box"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "experience": 15
+  }
+}
