@@ -62,6 +62,8 @@ public final class PlayerProgressState extends PersistentState {
     private final List<WorldNewsDelivery> worldNews = new ArrayList<>();
     private final Map<String, Integer> marketStocks = new HashMap<>();
     private boolean initialResidentsSpawned;
+    private final Set<String> populationResidentsSpawned = new HashSet<>();
+    private final Map<UUID, Set<String>> discoveredLore = new HashMap<>();
     private long lastAutomaticEventDay;
     private long lastRegionalEconomyDay;
 
@@ -118,6 +120,21 @@ public final class PlayerProgressState extends PersistentState {
             initialResidentsSpawned = true;
             markDirty();
         }
+    }
+ 
+    public boolean populationResidentSpawned(String residentId) {
+        return residentId != null && populationResidentsSpawned.contains(residentId);
+    }
+
+    public void markPopulationResidentSpawned(String residentId) {
+        if (residentId != null && !residentId.isBlank() && populationResidentsSpawned.add(residentId)) markDirty();
+    }
+
+    public boolean discoverLore(UUID playerId, String recordId) {
+        if (playerId == null || recordId == null || recordId.isBlank()) return false;
+        boolean added = discoveredLore.computeIfAbsent(playerId, ignored -> new HashSet<>()).add(recordId);
+        if (added) markDirty();
+        return added;
     }
 
     /** Calendário global persistente, compartilhado por todos os jogadores do mundo. */
@@ -655,6 +672,23 @@ public final class PlayerProgressState extends PersistentState {
         state.initialResidentsSpawned = nbt.getBoolean("initial_residents_spawned");
         state.lastAutomaticEventDay = Math.max(0L, nbt.getLong("last_automatic_event_day"));
         state.lastRegionalEconomyDay = Math.max(0L, nbt.getLong("last_regional_economy_day"));
+        NbtList savedPopulationResidents = nbt.getList("population_residents_spawned", 8);
+        for (int i = 0; i < savedPopulationResidents.size(); i++) {
+            String residentId = savedPopulationResidents.getString(i);
+            if (!residentId.isBlank() && residentId.length() <= 128) state.populationResidentsSpawned.add(residentId);
+        }
+        NbtCompound savedLore = nbt.getCompound("discovered_lore");
+        for (String playerKey : savedLore.getKeys()) {
+            try {
+                UUID playerId = UUID.fromString(playerKey);
+                NbtCompound records = savedLore.getCompound(playerKey);
+                Set<String> discovered = new HashSet<>();
+                for (String recordId : records.getKeys()) if (records.getBoolean(recordId)) discovered.add(recordId);
+                if (!discovered.isEmpty()) state.discoveredLore.put(playerId, discovered);
+            } catch (IllegalArgumentException ignored) {
+                // Uma chave de jogador inválida não impede carregar as demais descobertas.
+            }
+        }
         NbtList savedWorldEvents = nbt.getList("world_events", 10);
         for (int i = 0; i < savedWorldEvents.size() && state.worldEvents.size() < 256; i++) {
             NbtCompound savedEvent = savedWorldEvents.getCompound(i);
@@ -933,6 +967,16 @@ public final class PlayerProgressState extends PersistentState {
     @Override
     public NbtCompound writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
         nbt.putBoolean("initial_residents_spawned", initialResidentsSpawned);
+        NbtList savedPopulationResidents = new NbtList();
+        populationResidentsSpawned.stream().sorted().forEach(id -> savedPopulationResidents.add(net.minecraft.nbt.NbtString.of(id)));
+        nbt.put("population_residents_spawned", savedPopulationResidents);
+        NbtCompound savedLore = new NbtCompound();
+        discoveredLore.forEach((playerId, records) -> {
+            NbtCompound savedRecords = new NbtCompound();
+            records.forEach(id -> savedRecords.putBoolean(id, true));
+            savedLore.put(playerId.toString(), savedRecords);
+        });
+        nbt.put("discovered_lore", savedLore);
         nbt.putLong("last_automatic_event_day", lastAutomaticEventDay);
         nbt.putLong("last_regional_economy_day", lastRegionalEconomyDay);
         NbtList savedWorldEvents = new NbtList();
