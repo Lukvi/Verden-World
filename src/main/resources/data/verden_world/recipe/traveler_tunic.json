@@ -1,8 +1,16 @@
 {
   "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "M M",
+    "MXM",
+    "MMM"
+  ],
   "key": {
     "M": {
-      "item": "minecraft:iron_ingot"
+      "item": "minecraft:leather"
+    },
+    "X": {
+      "item": "minecraft:string"
     }
   },
   "result": {
