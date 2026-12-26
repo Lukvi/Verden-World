@@ -1,0 +1,16 @@
+package io.github.lukvi.verdenworld.core;
+
+public final class CityAtmospherePolicyChecks {
+    public static void main(String[] args) {
+        check(CityAtmospherePolicy.moodFor("jord") == CityAtmospherePolicy.Mood.JORD_FOG);
+        check(CityAtmospherePolicy.moodFor("porto_jord") == CityAtmospherePolicy.Mood.NONE);
+        check(CityAtmospherePolicy.moodFor(null) == CityAtmospherePolicy.Mood.NONE);
+        check(CityAtmospherePolicy.density(CityAtmospherePolicy.Mood.VEROOGH_LIGHTS, 22)
+                > CityAtmospherePolicy.density(CityAtmospherePolicy.Mood.VEROOGH_LIGHTS, 12));
+        System.out.println("CityAtmospherePolicyChecks: OK");
+    }
+
+    private static void check(boolean ok) {
+        if (!ok) throw new AssertionError();
+    }
+}
