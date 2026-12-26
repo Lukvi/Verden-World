@@ -233,6 +233,32 @@ NEW_WEAPONS = {
     'rune_staff': staff(),
 }
 
+def fang():
+    return [B(8, 3, 8, 3.6, 3, 2.6, ('bone', (190, 170, 130))), B(8.3, 6, 8, 2.8, 3, 2.0, BONE), B(9, 8.8, 8, 2.0, 3, 1.5, BONE, ('z', -22.5)), B(10.3, 11.2, 8, 1.0, 2.4, 1.0, BONE, ('z', -45))], 6
+
+def core():
+    stone, glow = ('bone', (118, 116, 110)), ('gem', (255, 170, 50))
+    el = [B(8, 5, 8, 6, 6, 6, glow)]
+    for dx in (-1, 1):
+        for dy in (0, 1):
+            for dz in (-1, 1): el.append(B(8 + dx * 2.8, 4 + dy * 5.4, 8 + dz * 2.8, 2.6, 2.6, 2.6, stone))
+    return el, 8
+
+def whetstone():
+    return [B(8, 4, 8, 13, 2, 7, WOOD), B(8, 6, 8, 11, 3, 5, ('bone', (128, 130, 134))), B(8, 9, 8, 9, 0.6, 1.2, ('gem', (255, 170, 50))),
+            B(2.6, 6, 8, 1, 3.6, 5.4, IRON), B(13.4, 6, 8, 1, 3.6, 5.4, IRON)], 6
+
+def amulet():
+    el = [B(4.5, 8, 8, 0.8, 7, 0.8, LEATHER, ('z', 22.5)), B(11.5, 8, 8, 0.8, 7, 0.8, LEATHER, ('z', -22.5)), B(8, 7, 8, 7, 1, 1, LEATHER)]
+    for x, h in ((5.6, 3.2), (8, 5), (10.4, 3.2)):
+        el += [B(x, 7 - h * 0.6, 8, 1.4, h * 0.6, 1.2, BONE), B(x, 7 - h, 8, 0.8, h * 0.45, 0.8, BONE)]
+    return el + [B(8, 6.4, 8, 2, 2, 1.8, BLUE)], 8
+
+MONSTER_PROPS = {
+    'wolf_fang': fang(), 'golem_core': core(), 'whetstone': whetstone(), 'hunter_amulet': amulet(),
+    'troll_blood': bottle((94, 132, 52), shape='flask'), 'troll_tonic': bottle((62, 176, 96), tag=RED),
+}
+
 def tile(mat, seed):
     """Azulejo 16x16 de um material."""
     kind, color = mat
@@ -346,7 +372,7 @@ def main():
     os.makedirs(PREVIEW, exist_ok=True)
     shots = []
     wanted = sys.argv[1:] or list(NEW_WEAPONS)
-    for group, weapon in (({**WEAPONS, **NEW_WEAPONS}, True), (PROPS, False)):
+    for group, weapon in (({**WEAPONS, **NEW_WEAPONS}, True), ({**PROPS, **MONSTER_PROPS}, False)):
         for name, (elements, grip) in group.items():
             if name not in wanted: continue
             tex = build(name, elements, grip, weapon)

@@ -65,6 +65,15 @@ public final class MedievalContent {
     public static final Item CHEESE = food("cheese", 4, 0.5F);
     public static final Item MEAT_PIE = food("meat_pie", 9, 0.8F);
     public static final Item SMOKED_SAUSAGE = food("smoked_sausage", 6, 0.7F);
+    public static final Item TROLL_BLOOD = item("troll_blood", new Item(new Item.Settings()));
+    public static final Item GOLEM_CORE = item("golem_core", new Item(new Item.Settings()));
+    public static final Item WOLF_FANG = item("wolf_fang", new Item(new Item.Settings()));
+    public static final Item TROLL_TONIC = item("troll_tonic",
+            new io.github.lukvi.verdenworld.item.TrollTonicItem(new Item.Settings().maxCount(16)));
+    public static final Item WHETSTONE = item("whetstone",
+            new io.github.lukvi.verdenworld.item.WhetstoneItem(new Item.Settings().maxDamage(12)));
+    public static final Item HUNTER_AMULET = item("hunter_amulet",
+            new io.github.lukvi.verdenworld.item.HunterAmuletItem(new Item.Settings().maxCount(1)));
     public static final Item TRIQUETRA = item("triquetra", new Item(new Item.Settings().maxCount(1)));
     public static final Item DRAGON_HEART = item("dragon_heart",
             new Item(new Item.Settings().maxCount(1).fireproof()));
@@ -90,6 +99,15 @@ public final class MedievalContent {
                             io.github.lukvi.verdenworld.entity.ThrowingKnifeEntity::new, SpawnGroup.MISC)
                     .dimensions(0.25F, 0.25F).trackingTickInterval(10));
 
+    public static final EntityType<io.github.lukvi.verdenworld.entity.VerdenMercenaryEntity> MERCENARY =
+            entity("mercenary", EntityType.Builder.<io.github.lukvi.verdenworld.entity.VerdenMercenaryEntity>create(
+                    io.github.lukvi.verdenworld.entity.VerdenMercenaryEntity::new, SpawnGroup.MISC)
+                    .dimensions(0.6F, 1.95F));
+    public static final EntityType<io.github.lukvi.verdenworld.entity.VerdenMercenaryEntity> MERCENARY_ARCHER =
+            entity("mercenary_archer", EntityType.Builder.<io.github.lukvi.verdenworld.entity.VerdenMercenaryEntity>create(
+                    io.github.lukvi.verdenworld.entity.VerdenMercenaryEntity::new, SpawnGroup.MISC)
+                    .dimensions(0.6F, 1.95F));
+
     private MedievalContent() { }
 
     public static void register() {
@@ -101,6 +119,15 @@ public final class MedievalContent {
         attributes(BANDIT_CHIEF, 60.0, 0.28, 6.0, 0.5);
         attributes(STONE_GOLEM, 80.0, 0.20, 9.0, 1.0);
         attributes(DIRE_WOLF, 22.0, 0.36, 4.0, 0.0);
+        for (var type : java.util.List.of(MERCENARY, MERCENARY_ARCHER)) {
+            FabricDefaultAttributeRegistry.register(type, net.minecraft.entity.mob.MobEntity.createMobAttributes()
+                    .add(EntityAttributes.GENERIC_MAX_HEALTH, 30.0)
+                    .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.32)
+                    .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 3.0)
+                    .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 20.0));
+        }
+        egg("mercenary_spawn_egg", MERCENARY, 0x2F4F6F, 0xC9A24A);
+        egg("mercenary_archer_spawn_egg", MERCENARY_ARCHER, 0x6F5A2F, 0x2F4F6F);
         egg("bandit_chief_spawn_egg", BANDIT_CHIEF, 0x3A2A20, 0xC9A24A);
         egg("stone_golem_spawn_egg", STONE_GOLEM, 0x77756C, 0x4F6B3A);
         egg("dire_wolf_spawn_egg", DIRE_WOLF, 0x4A4C55, 0xB8362E);
@@ -114,6 +141,7 @@ public final class MedievalContent {
                 .entries((context, entries) -> ITEMS.forEach(entries::add))
                 .build());
         MedievalEncounterService.register();
+        io.github.lukvi.verdenworld.event.MercenaryService.register();
     }
 
     public static Item item(String path, Item item) {

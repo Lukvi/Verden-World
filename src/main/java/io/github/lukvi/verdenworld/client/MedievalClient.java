@@ -26,6 +26,9 @@ final class MedievalClient {
     private static final EntityModelLayer GOLEM = layer("stone_golem");
     private static final EntityModelLayer WOLF = layer("dire_wolf");
 
+    private static final EntityModelLayer MERCENARY = layer("mercenary");
+    private static final EntityModelLayer MERCENARY_ARCHER = layer("mercenary_archer");
+
     private MedievalClient() { }
 
     static void register() {
@@ -41,6 +44,10 @@ final class MedievalClient {
         EntityModelLayerRegistry.registerModelLayer(CHIEF, MedievalModels::chief);
         EntityModelLayerRegistry.registerModelLayer(GOLEM, MedievalModels::golem);
         EntityModelLayerRegistry.registerModelLayer(WOLF, FaunaGeometry::wolfData);
+        EntityModelLayerRegistry.registerModelLayer(MERCENARY, MedievalModels::mercenary);
+        EntityModelLayerRegistry.registerModelLayer(MERCENARY_ARCHER, MedievalModels::mercenaryArcher);
+        register(MedievalContent.MERCENARY, MERCENARY, "mercenary", 1.0F);
+        register(MedievalContent.MERCENARY_ARCHER, MERCENARY_ARCHER, "mercenary_archer", 1.0F);
         register(MedievalContent.BANDIT_CHIEF, CHIEF, "bandit_chief", 1.12F);
         EntityRendererRegistry.register(MedievalContent.STONE_GOLEM,
                 context -> new Heavy<>(context, GOLEM, "stone_golem", 1.35F));

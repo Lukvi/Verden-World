@@ -335,4 +335,88 @@ final class MedievalModels {
                 ModelTransform.pivot(4.5F, 12.0F, 0.0F));
         return TexturedModelData.of(data, 128, 128);
     }
+    public static TexturedModelData mercenary() {
+        ModelData data = new ModelData();
+        ModelPartData root = data.getRoot();
+        root.addChild("hat", ModelPartBuilder.create(), ModelTransform.pivot(0.0F, 0.0F, 0.0F));
+        ModelPartData p_head = root.addChild("head", ModelPartBuilder.create().uv(0, 0)
+                .cuboid(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F),
+                ModelTransform.pivot(0.0F, 0.0F, 0.0F));
+        ModelPartData p_body = root.addChild("body", ModelPartBuilder.create().uv(32, 0)
+                .cuboid(-4.0F, 0.0F, -2.0F, 8.0F, 12.0F, 4.0F),
+                ModelTransform.pivot(0.0F, 0.0F, 0.0F));
+        root.addChild("right_arm", ModelPartBuilder.create().uv(56, 0)
+                .cuboid(-3.0F, -2.0F, -2.0F, 4.0F, 12.0F, 4.0F),
+                ModelTransform.pivot(-5.0F, 2.0F, 0.0F));
+        ModelPartData p_left_arm = root.addChild("left_arm", ModelPartBuilder.create().uv(72, 0)
+                .cuboid(-1.0F, -2.0F, -2.0F, 4.0F, 12.0F, 4.0F),
+                ModelTransform.pivot(5.0F, 2.0F, 0.0F));
+        root.addChild("right_leg", ModelPartBuilder.create().uv(88, 0)
+                .cuboid(-2.0F, 0.0F, -2.0F, 4.0F, 12.0F, 4.0F),
+                ModelTransform.pivot(-1.9F, 12.0F, 0.0F));
+        root.addChild("left_leg", ModelPartBuilder.create().uv(104, 0)
+                .cuboid(-2.0F, 0.0F, -2.0F, 4.0F, 12.0F, 4.0F),
+                ModelTransform.pivot(1.9F, 12.0F, 0.0F));
+        p_body.addChild("tabard", ModelPartBuilder.create().uv(0, 16)
+                .cuboid(-3.5F, 0.0F, -0.4F, 7.0F, 13.0F, 0.8F),
+                ModelTransform.pivot(0.0F, 0.4F, -2.3F));
+        p_body.addChild("belt", ModelPartBuilder.create().uv(84, 16)
+                .cuboid(-4.4F, 9.0F, -2.9F, 8.8F, 1.8F, 5.8F),
+                ModelTransform.pivot(0.0F, 0.0F, 0.0F));
+        p_left_arm.addChild("pauldron_l", ModelPartBuilder.create().uv(60, 16)
+                .cuboid(-2.0F, -3.0F, -3.0F, 6.0F, 3.6F, 6.0F),
+                ModelTransform.pivot(0.0F, 0.0F, 0.0F));
+        p_head.addChild("helm", ModelPartBuilder.create().uv(16, 16)
+                .cuboid(-4.4F, -9.0F, -4.4F, 8.8F, 3.4F, 8.8F),
+                ModelTransform.pivot(0.0F, 0.0F, 0.0F));
+        p_body.addChild("scabbard", ModelPartBuilder.create().uv(52, 16)
+                .cuboid(-0.8F, 0.0F, -0.8F, 1.6F, 10.0F, 1.6F),
+                ModelTransform.of(4.8F, 9.0F, 0.0F, 0.4F, 0.0F, -0.15F));
+        return TexturedModelData.of(data, 128, 128);
+    }
+    public static TexturedModelData mercenaryArcher() {
+        ModelData data = new ModelData();
+        ModelPartData root = data.getRoot();
+        root.addChild("hat", ModelPartBuilder.create(), ModelTransform.pivot(0.0F, 0.0F, 0.0F));
+        ModelPartData p_head = root.addChild("head", ModelPartBuilder.create().uv(0, 0)
+                .cuboid(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F),
+                ModelTransform.pivot(0.0F, 0.0F, 0.0F));
+        ModelPartData p_body = root.addChild("body", ModelPartBuilder.create().uv(32, 0)
+                .cuboid(-4.0F, 0.0F, -2.0F, 8.0F, 12.0F, 4.0F),
+                ModelTransform.pivot(0.0F, 0.0F, 0.0F));
+        root.addChild("right_arm", ModelPartBuilder.create().uv(56, 0)
+                .cuboid(-3.0F, -2.0F, -2.0F, 4.0F, 12.0F, 4.0F),
+                ModelTransform.pivot(-5.0F, 2.0F, 0.0F));
+        ModelPartData p_left_arm = root.addChild("left_arm", ModelPartBuilder.create().uv(72, 0)
+                .cuboid(-1.0F, -2.0F, -2.0F, 4.0F, 12.0F, 4.0F),
+                ModelTransform.pivot(5.0F, 2.0F, 0.0F));
+        root.addChild("right_leg", ModelPartBuilder.create().uv(88, 0)
+                .cuboid(-2.0F, 0.0F, -2.0F, 4.0F, 12.0F, 4.0F),
+                ModelTransform.pivot(-1.9F, 12.0F, 0.0F));
+        root.addChild("left_leg", ModelPartBuilder.create().uv(104, 0)
+                .cuboid(-2.0F, 0.0F, -2.0F, 4.0F, 12.0F, 4.0F),
+                ModelTransform.pivot(1.9F, 12.0F, 0.0F));
+        p_head.addChild("headband", ModelPartBuilder.create().uv(14, 16)
+                .cuboid(-4.4F, -7.0F, -4.4F, 8.8F, 1.6F, 8.8F),
+                ModelTransform.pivot(0.0F, 0.0F, 0.0F));
+        p_head.addChild("tail", ModelPartBuilder.create().uv(100, 16)
+                .cuboid(-1.2F, 0.0F, 0.0F, 2.4F, 6.0F, 1.6F),
+                ModelTransform.of(0.0F, -5.0F, 4.0F, 0.25F, 0.0F, 0.0F));
+        p_body.addChild("quiver", ModelPartBuilder.create().uv(0, 16)
+                .cuboid(-2.0F, -5.0F, 0.0F, 4.0F, 10.0F, 3.0F),
+                ModelTransform.of(-1.0F, 5.0F, 2.0F, 0.0F, 0.0F, -0.5F));
+        p_body.addChild("arrows", ModelPartBuilder.create().uv(30, 29)
+                .cuboid(-1.4F, -9.0F, 0.6F, 3.0F, 4.5F, 1.4F),
+                ModelTransform.of(-1.0F, 5.0F, 2.0F, 0.0F, 0.0F, -0.5F));
+        p_body.addChild("scarf", ModelPartBuilder.create().uv(70, 16)
+                .cuboid(-4.5F, -0.6F, -2.7F, 9.0F, 2.2F, 5.4F),
+                ModelTransform.pivot(0.0F, 0.0F, 0.0F));
+        p_body.addChild("belt", ModelPartBuilder.create().uv(0, 29)
+                .cuboid(-4.4F, 9.0F, -2.9F, 8.8F, 1.8F, 5.8F),
+                ModelTransform.pivot(0.0F, 0.0F, 0.0F));
+        p_left_arm.addChild("bracer", ModelPartBuilder.create().uv(50, 16)
+                .cuboid(-1.4F, 3.6F, -2.4F, 4.8F, 4.2F, 4.8F),
+                ModelTransform.pivot(0.0F, 0.0F, 0.0F));
+        return TexturedModelData.of(data, 128, 128);
+    }
 }

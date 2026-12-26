@@ -245,6 +245,34 @@ def bandit_chief():
     ]
     return parts
 
+def mercenary():
+    skin, blue, leather, steel, gold = (184, 134, 98), (48, 78, 112), (100, 70, 44), (138, 144, 156), (204, 162, 72)
+    face_ = face_paint(skin, (70, 100, 130), hair=(70, 46, 28), brow=(46, 30, 18), beard=(84, 58, 36))
+    head = lambda face, x, y, W, H, c: face_(face, x, y, W, H, c) if face == 'front' else ((70, 46, 28) if face == 'top' or y < H * .6 else None)
+    parts = humanoid(skin, ('mail', (96, 100, 112)), ('cloth', blue), ('cloth', (66, 58, 50)), (54, 38, 26), head)
+    return parts + [
+        Part('tabard', (-3.5, 0, -0.4), (7, 13, 0.8), ('cloth', blue), 'body', pivot=(0, 0.4, -2.3), paint=emblem(gold)),
+        Part('belt', (-4.4, 9, -2.9), (8.8, 1.8, 5.8), ('leather', leather), 'body', paint=belt(leather, gold, 0)),
+        Part('pauldron_l', (-2, -3, -3), (6, 3.6, 6), ('metal', steel), 'left_arm'),
+        Part('helm', (-4.4, -9, -4.4), (8.8, 3.4, 8.8), ('metal', steel), 'head', paint=band(gold, 0.75, 1.0)),
+        Part('scabbard', (-0.8, 0, -0.8), (1.6, 10, 1.6), ('leather', (60, 40, 28)), 'body', pivot=(4.8, 9, 0), rot=(0.4, 0, -0.15)),
+    ]
+
+def mercenary_archer():
+    skin, green, leather, blue = (152, 104, 74), (86, 96, 56), (112, 80, 48), (48, 78, 112)
+    face_ = face_paint(skin, (90, 60, 36), hair=(30, 22, 18), brow=(24, 18, 14))
+    head = lambda face, x, y, W, H, c: face_(face, x, y, W, H, c) if face == 'front' else ((30, 22, 18) if face == 'top' or y < H * .7 else None)
+    parts = humanoid(skin, ('leather', leather), ('cloth', green), ('cloth', (70, 62, 50)), (54, 38, 26), head)
+    return parts + [
+        Part('headband', (-4.4, -7, -4.4), (8.8, 1.6, 8.8), ('cloth', blue), 'head'),
+        Part('tail', (-1.2, 0, 0), (2.4, 6, 1.6), ('hair', (30, 22, 18)), 'head', pivot=(0, -5, 4), rot=(0.25, 0, 0)),
+        Part('quiver', (-2, -5, 0), (4, 10, 3), ('leather', leather), 'body', pivot=(-1, 5, 2), rot=(0, 0, -0.5)),
+        Part('arrows', (-1.4, -9, 0.6), (3, 4.5, 1.4), ('cloth', (226, 220, 200)), 'body', pivot=(-1, 5, 2), rot=(0, 0, -0.5)),
+        Part('scarf', (-4.5, -0.6, -2.7), (9, 2.2, 5.4), ('cloth', blue), 'body'),
+        Part('belt', (-4.4, 9, -2.9), (8.8, 1.8, 5.8), ('leather', (60, 40, 28)), 'body', paint=belt((60, 40, 28))),
+        Part('bracer', (-1.4, 3.6, -2.4), (4.8, 4.2, 4.8), ('leather', leather), 'left_arm'),
+    ]
+
 def golem():
     """Mesmos nomes de peças do troll, para usar a mesma animação."""
     stone, dark, moss, glow = (126, 124, 116), (84, 82, 78), (78, 108, 54), (255, 176, 60)
@@ -549,12 +577,13 @@ def main(only_preview=False):
     os.makedirs(PREVIEW, exist_ok=True)
     shots, java = {}, {}
     for name, build in (('bandit', bandit), ('bandit_archer', bandit_archer), ('renegade_knight', renegade_knight), ('troll', troll),
-                        ('bandit_chief', bandit_chief), ('stone_golem', golem)):
+                        ('bandit_chief', bandit_chief), ('stone_golem', golem),
+                        ('mercenary', mercenary), ('mercenary_archer', mercenary_archer)):
         parts = build(); pack(parts, 128, 128)
         img = emit(name, parts, f'{TEX}/v2/{name}.png', 128, 128)
         shots[name] = draw(quads_of(parts, img))
         hat = '' if name in ('troll', 'stone_golem') else '        root.addChild("hat", ModelPartBuilder.create(), ModelTransform.pivot(0.0F, 0.0F, 0.0F));\n'
-        java[name] = java_method({'bandit': 'bandit', 'bandit_archer': 'archer', 'renegade_knight': 'knight', 'troll': 'troll', 'bandit_chief': 'chief', 'stone_golem': 'golem'}[name], parts, 128, 128, hat)
+        java[name] = java_method({'bandit': 'bandit', 'bandit_archer': 'archer', 'renegade_knight': 'knight', 'troll': 'troll', 'bandit_chief': 'chief', 'stone_golem': 'golem', 'mercenary': 'mercenary', 'mercenary_archer': 'mercenaryArcher'}[name], parts, 128, 128, hat)
     write_java('MedievalModels', ''.join(java.values()))
     for name, L in LOOKS.items():
         parts = dress(name, L)

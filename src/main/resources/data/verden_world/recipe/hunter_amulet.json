@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "verden_world:wolf_fang"
+    },
+    {
+      "item": "verden_world:wolf_fang"
+    },
+    {
+      "item": "verden_world:wolf_fang"
+    },
+    {
+      "item": "minecraft:leather"
+    },
+    {
+      "item": "minecraft:string"
+    }
+  ],
+  "result": {
+    "id": "verden_world:hunter_amulet",
+    "count": 1
+  }
+}
