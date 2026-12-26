@@ -17,10 +17,22 @@ public final class IntersectionStructures {
         if (maxX < -R || minX > R || maxZ < -R || minZ > R) return;
         bridge(t, minX, minZ, maxX, maxZ, out);
         approaches(t, minX, minZ, maxX, maxZ, out);
-        marketBank(t, -84, -44, minX, minZ, maxX, maxZ, out, 0);
-        marketBank(t, 84, -44, minX, minZ, maxX, maxZ, out, 1);
-        waymarker(t, -58, 28, minX, minZ, maxX, maxZ, out);
-        fishingLanding(t, 0, 62, minX, minZ, maxX, maxZ, out);
+        for (int[] stall : STALLS) marketBank(t, stall[0], stall[1], minX, minZ, maxX, maxZ, out, stall[0] < 0 ? 0 : 1);
+        riverSign(t, -1, minX, minZ, maxX, maxZ, out);
+        riverSign(t, 1, minX, minZ, maxX, maxZ, out);
+        for (int[] dock : DOCKS) fishingDock(t, dock[0], dock[1], minX, minZ, maxX, maxZ, out);
+        redTree(t, minX, minZ, maxX, maxZ, out);
+    }
+
+    /** Barracas dos vendedores de especiarias, uma em cada margem. */
+    public static final int[][] STALLS = {{-54, -20}, {54, -20}};
+    /** Cais de pesca: {lado do lago, z}. Ficam longe das fozes. */
+    public static final int[][] DOCKS = {{-1, 15}, {1, -16}};
+
+    /** Primeira coluna seca saindo do meio do lago para o lado pedido. */
+    public static int shore(VerdenTerrain t, int side, int z) {
+        for (int x = 0; x <= 90; x++) if (!t.sample(side * x, z).hasWater()) return side * x;
+        return side * 90;
     }
 
     /**
@@ -145,57 +157,80 @@ public final class IntersectionStructures {
         Column c = t.sample(x, z);
         if (c.sea || c.hasWater()) return;
         int b = c.surface + 1;
-        for (int dx = -7; dx <= 7; dx++) for (int dz = -5; dz <= 5; dz++) {
-            put(o, x + dx, b, z + dz, "minecraft:coarse_dirt", ax, az, bx, bz);
-            if (Math.abs(dx) == 7 || Math.abs(dz) == 5) put(o, x + dx, b + 1, z + dz, "minecraft:oak_fence", ax, az, bx, bz);
+        for (int dx = -5; dx <= 5; dx++) for (int dz = -3; dz <= 3; dz++)
+            put(o, x + dx, b - 1, z + dz, Math.floorMod(dx * 5 + dz * 3, 7) == 0
+                    ? "minecraft:gravel" : "minecraft:coarse_dirt", ax, az, bx, bz);
+        for (int dx : new int[]{-4, 4}) for (int dz : new int[]{-2, 2})
+            for (int y = 0; y <= 2; y++) put(o, x + dx, b + y, z + dz, "minecraft:spruce_fence", ax, az, bx, bz);
+        String cloth = style == 0 ? "minecraft:orange_wool" : "minecraft:yellow_wool";
+        for (int dx = -5; dx <= 5; dx++) for (int dz = -3; dz <= 3; dz++)
+            put(o, x + dx, b + 3, z + dz, Math.floorMod(dx, 4) < 2 ? cloth : "minecraft:white_wool", ax, az, bx, bz);
+        // Balcão com os potes de especiarias; o vendedor fica atrás.
+        String[] spices = {"minecraft:potted_red_mushroom", "minecraft:potted_dead_bush", "minecraft:potted_allium"};
+        for (int dx = -3; dx <= 3; dx++) {
+            put(o, x + dx, b, z + 1, "minecraft:barrel[facing=up]", ax, az, bx, bz);
+            if (dx % 2 != 0) put(o, x + dx, b + 1, z + 1, spices[Math.floorMod(dx, 3)], ax, az, bx, bz);
         }
-        for (int dx = -5; dx <= 5; dx++) {
-            put(o, x + dx, b + 4, z, style == 0 ? "minecraft:orange_wool" : "minecraft:yellow_wool", ax, az, bx, bz);
-            if (dx % 5 == 0) put(o, x + dx, b + 1, z, "minecraft:oak_fence", ax, az, bx, bz);
-        }
-        for (int dx : new int[]{-4, 0, 4}) {
-            put(o, x + dx, b + 1, z + 2, "minecraft:barrel", ax, az, bx, bz);
-            put(o, x + dx, b + 1, z - 2, "minecraft:chest", ax, az, bx, bz);
-        }
-        put(o, x, b + 1, z, "minecraft:campfire", ax, az, bx, bz);
+        put(o, x - 3, b, z - 2, "minecraft:chest", ax, az, bx, bz);
+        put(o, x + 3, b, z - 2, "minecraft:barrel[facing=up]", ax, az, bx, bz);
+        put(o, x, b + 2, z, "minecraft:lantern[hanging=true]", ax, az, bx, bz);
     }
 
-    private static void waymarker(VerdenTerrain t, int x, int z, int ax, int az, int bx, int bz, Trees.Sink o) {
+    /** Placa de madeira com os rios que se cruzam ali, na entrada de cada lado da ponte. */
+    private static void riverSign(VerdenTerrain t, int side, int ax, int az, int bx, int bz, Trees.Sink o) {
+        int[] span = span(t);
+        int x = (side < 0 ? span[0] : span[1]) + side * 3, z = 6;
         Column c = t.sample(x, z);
         if (c.sea || c.hasWater()) return;
         int b = c.surface + 1;
-        for (int y = 0; y <= 4; y++) put(o, x, b + y, z, "minecraft:stripped_oak_log", ax, az, bx, bz);
-        put(o, x + 1, b + 3, z, "minecraft:oak_sign[rotation=4]", ax, az, bx, bz);
-        put(o, x - 1, b + 3, z, "minecraft:oak_sign[rotation=12]", ax, az, bx, bz);
-        put(o, x, b + 5, z, "minecraft:blue_banner", ax, az, bx, bz);
+        put(o, x, b, z, "minecraft:stripped_oak_log", ax, az, bx, bz);
+        put(o, x, b + 1, z, "minecraft:oak_sign[rotation=" + (side < 0 ? 4 : 12) + "]" + CityStructures.SIGN
+                + "Norte: Mak|Sul: Marin|Leste: Kejne|Oeste: Real", ax, az, bx, bz);
     }
 
-    private static void fishingLanding(VerdenTerrain t, int x, int z, int ax, int az, int bx, int bz, Trees.Sink o) {
-        Column c = t.sample(x, z);
-        if (c.sea || c.hasWater()) return;
-        int b = c.surface + 1;
-        for (int i = 0; i <= 20; i++) {
-            int px = x + i / 4;
-            Column edge = t.sample(px, z + i);
-            int y = edge.hasWater() ? edge.water + 1 : edge.surface + 1;
-            for (int w = -2; w <= 2; w++) put(o, px + w, y, z + i, "minecraft:oak_planks", ax, az, bx, bz);
+    /** Cais curto saindo da margem, com cestos e lampião. */
+    private static void fishingDock(VerdenTerrain t, int side, int z, int ax, int az, int bx, int bz, Trees.Sink o) {
+        int shore = shore(t, side, z);
+        for (int i = -2; i <= 8; i++) {
+            int x = shore - side * i;
+            Column c = t.sample(x, z);
+            int y = Math.max(75, c.surface);
+            for (int w = -1; w <= 1; w++) put(o, x, y, z + w, "minecraft:spruce_planks", ax, az, bx, bz);
+            if (i >= 0 && i % 4 == 0) for (int w : new int[]{-1, 1}) {
+                for (int post = c.surface + 1; post < y; post++)
+                    put(o, x, post, z + w, "minecraft:spruce_log", ax, az, bx, bz);
+                put(o, x, y + 1, z + w, "minecraft:spruce_fence", ax, az, bx, bz);
+            }
         }
-        for (int dx : new int[]{-2, 2}) for (int i = 0; i <= 20; i += 5) {
-            int px = x + i / 4 + dx;
-            Column edge = t.sample(px, z + i);
-            int y = edge.hasWater() ? edge.water + 1 : edge.surface + 1;
-            put(o, px, y + 1, z + i, "minecraft:oak_fence", ax, az, bx, bz);
+        int land = shore + side * 2, y = Math.max(75, t.surfaceY(land, z)) + 1;
+        put(o, land, y, z - 1, "minecraft:barrel[facing=up]", ax, az, bx, bz);
+        put(o, land, y, z + 1, "minecraft:composter", ax, az, bx, bz);
+        put(o, shore - side * 8, 77, z + 1, "minecraft:lantern", ax, az, bx, bz);
+    }
+
+    /** A árvore de tronco acinzentado e folhagem avermelhada onde a dupla descansa no Prelúdio. */
+    private static void redTree(VerdenTerrain t, int ax, int az, int bx, int bz, Trees.Sink o) {
+        // Primeiro ponto da margem oeste com chão firme para a árvore inteira.
+        int[] spot = null;
+        for (int[] p : new int[][]{{-54, 18}, {-60, 14}, {-66, 18}, {-70, 12}, {56, 24}}) {
+            if (!t.sample(p[0], p[1]).hasWater() && !t.sample(p[0] - 3, p[1] + 3).hasWater()
+                    && !t.sample(p[0] + 3, p[1] - 3).hasWater()) {
+                spot = p;
+                break;
+            }
         }
-        put(o, x - 4, b + 1, z + 2, "minecraft:barrel", ax, az, bx, bz);
-        put(o, x + 4, b + 1, z + 2, "minecraft:barrel", ax, az, bx, bz);
-        // Pequena canoa cenográfica construída com blocos válidos (barcos vanilla são entidades, não blocos).
-        put(o, x, b + 1, z + 5, "minecraft:spruce_slab", ax, az, bx, bz);
-        for (int dz = 2; dz <= 4; dz++) {
-            put(o, x - 1, b + 1, z + dz, "minecraft:spruce_slab", ax, az, bx, bz);
-            put(o, x + 1, b + 1, z + dz, "minecraft:spruce_slab", ax, az, bx, bz);
+        if (spot == null) return;
+        int x = spot[0], z = spot[1];
+        int b = t.sample(x, z).surface + 1;
+        for (int y = 0; y <= 6; y++) put(o, x, b + y, z, "minecraft:acacia_wood", ax, az, bx, bz);
+        for (int[] root : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}})
+            put(o, x + root[0], b, z + root[1], "minecraft:acacia_wood", ax, az, bx, bz);
+        for (int dx = -4; dx <= 4; dx++) for (int dy = -2; dy <= 3; dy++) for (int dz = -4; dz <= 4; dz++) {
+            double d = (dx * dx + dz * dz) / 18.0 + (dy * dy) / 7.0;
+            if (d > 1 || (d > 0.75 && Math.floorMod(dx * 31 + dy * 17 + dz * 13, 3) == 0)) continue;
+            if (dx == 0 && dz == 0 && dy <= 0) continue;
+            put(o, x + dx, b + 7 + dy, z + dz, "minecraft:nether_wart_block", ax, az, bx, bz);
         }
-        put(o, x, b + 1, z + 2, "minecraft:spruce_slab", ax, az, bx, bz);
-        put(o, x, b + 2, z + 3, "minecraft:oak_fence", ax, az, bx, bz);
     }
 
     private static void put(Trees.Sink o, int x, int y, int z, String id, int ax, int az, int bx, int bz) {

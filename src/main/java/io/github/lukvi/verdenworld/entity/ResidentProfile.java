@@ -104,6 +104,23 @@ public record ResidentProfile(
             "Bem-vindo de volta. O estoque regional foi atualizado; veja o que há para negociar."
     );
 
+    /** Pescadores da Interseção dos Rios, citados no Prelúdio; sem nome nem história próprios. */
+    public static final ResidentProfile RIVER_FISHER = new ResidentProfile(
+            "river_fisher", "Pescador", VerdenWorldMod.id("textures/entity/residents/local.png"),
+            "Pescador", "Paciente e falante", "Peixes, o nível dos rios e o tempo",
+            "Fala olhando para a água e gosta de contar o que pescou.",
+            "Fale baixo, o peixe escuta. Aqui passam todos os rios, então passa de tudo.",
+            "De volta à beira d'água? Hoje o lago está generoso."
+    );
+    /** Vendedores de especiarias da Interseção, também do Prelúdio. */
+    public static final ResidentProfile SPICE_VENDOR = new ResidentProfile(
+            "spice_vendor", "Vendedor de especiarias", VerdenWorldMod.id("textures/entity/residents/market_vendor_procedural"),
+            "Mercador", "Animado e insistente", "Especiarias, caravanas e preços",
+            "Anuncia o que tem na banca e pergunta de onde o viajante vem.",
+            "Especiarias dos quatro reinos! Tudo passa pela Interseção antes de chegar à sua mesa.",
+            "Meu freguês voltou! Sinta esse cheiro, chegou hoje pela água."
+    );
+
     /** Arquétipo original de NPC viajante; não representa personagem ou rota canônica. */
     public static final ResidentProfile TRAVELER = new ResidentProfile(
             "traveler", "Viajante", VerdenWorldMod.id("textures/entity/residents/local.png"),
@@ -136,6 +153,8 @@ public record ResidentProfile(
         if (id == null) return LOCAL;
         if (MARKET_VENDOR.id().equals(id)) return MARKET_VENDOR;
         if (TRAVELER.id().equals(id)) return TRAVELER;
+        if (RIVER_FISHER.id().equals(id)) return RIVER_FISHER;
+        if (SPICE_VENDOR.id().equals(id)) return SPICE_VENDOR;
         if (NAGDAAR_PATROL.id().equals(id)) return NAGDAAR_PATROL;
         if (VILLAES_TAVERN_HOST.id().equals(id)) return VILLAES_TAVERN_HOST;
         if (LOCAL.id().equals(id)) return LOCAL;

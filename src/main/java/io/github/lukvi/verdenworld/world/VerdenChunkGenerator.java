@@ -182,6 +182,12 @@ public class VerdenChunkGenerator extends ChunkGenerator {
         // A Interseção dos Rios ganha travessia, margens de comércio e ponto de pesca.
         IntersectionStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
             pos.set(x, y, z);
+            int sign = id.indexOf(CityStructures.SIGN);
+            if (sign >= 0) {
+                placeSign(chunk, pos.toImmutable(), state(id.substring(0, sign)),
+                        id.substring(sign + CityStructures.SIGN.length()));
+                return;
+            }
             placeArchitectureBlock(t, chunk, pos, preArchitectureCells, naturalTreeCells, x, y, z, id, false);
         });
         // Castelos dos reinos: ocupam a área por inteiro, com salas, masmorras e baús.

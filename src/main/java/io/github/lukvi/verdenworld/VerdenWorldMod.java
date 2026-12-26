@@ -830,6 +830,7 @@ public static final ItemGroup VERDEN_GROUP = FabricItemGroup.builder()
         PayloadTypeRegistry.playS2C().register(io.github.lukvi.verdenworld.network.VerdenJournalPayload.ID,
                 io.github.lukvi.verdenworld.network.VerdenJournalPayload.CODEC);
         io.github.lukvi.verdenworld.event.JournalService.register();
+        io.github.lukvi.verdenworld.event.IntersectionLifeService.register();
         ExplorationService.register();
         io.github.lukvi.verdenworld.event.CityAtmosphereService.register();
         CharacterSheetService.register();
