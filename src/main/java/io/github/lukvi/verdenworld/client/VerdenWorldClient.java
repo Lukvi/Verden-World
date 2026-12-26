@@ -140,6 +140,8 @@ public final class VerdenWorldClient implements ClientModInitializer {
                         context.getPart(LycanthropyPlayerModel.LAYER)));
                 registrationHelper.register(new RaceTraitFeature(playerRenderer,
                         context.getPart(RaceTraitFeature.LAYER)));
+                registrationHelper.register(new AppearanceFeature(playerRenderer,
+                        context.getPart(AppearanceFeature.LAYER)));
             }
         });
         // Texturas procedurais criam IDs OpenGL. O entrypoint de ClientModInitializer
@@ -158,6 +160,14 @@ public final class VerdenWorldClient implements ClientModInitializer {
         ItemTooltips.register();
         ArrivalBannerHud.register();
         RaceTraitFeature.register();
+        AppearanceFeature.register();
+        CompassHud.register();
+        KeyBinding appearanceKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.verden_world.appearance", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_K, "category.verden_world"));
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            if (appearanceKey.wasPressed() && client.player != null && client.currentScreen == null)
+                client.setScreen(new AppearanceScreen());
+        });
         FaunaClient.register();
         ClientPlayNetworking.registerGlobalReceiver(VerdenAuraPayload.ID, (payload, context) -> {
             maximumAura = AuraHudPolicy.normalizeMaximum(payload.maximum());

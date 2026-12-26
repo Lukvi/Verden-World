@@ -19,6 +19,9 @@ public final class ArrivalBannerHud {
 
     private ArrivalBannerHud() { }
 
+    /** A bússola sai do caminho enquanto o cartão ocupa o topo. */
+    static boolean isShowing() { return current != null; }
+
     public static void register() {
         ClientPlayNetworking.registerGlobalReceiver(VerdenArrivalBannerPayload.ID, (payload, context) -> {
             current = payload;
