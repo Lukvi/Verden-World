@@ -185,7 +185,7 @@ public final class IntersectionStructures {
         int b = c.surface + 1;
         put(o, x, b, z, "minecraft:stripped_oak_log", ax, az, bx, bz);
         put(o, x, b + 1, z, "minecraft:oak_sign[rotation=" + (side < 0 ? 4 : 12) + "]" + CityStructures.SIGN
-                + "Norte: Mak|Sul: Marin|Leste: Kejne|Oeste: Real", ax, az, bx, bz);
+                + "Norte: Mak|Sul: Synor|Leste: Kejne|Oeste: Real", ax, az, bx, bz);
     }
 
     /** Cais curto saindo da margem, com cestos e lampião. */
