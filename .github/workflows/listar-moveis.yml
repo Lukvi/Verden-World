@@ -1,0 +1,56 @@
+# Temporário (ramo teste/*): lista os blocos dos mods de móveis. Não vai para a main.
+name: listar-moveis
+on:
+  push:
+    branches: ['teste/listar-moveis']
+permissions:
+  contents: read
+jobs:
+  listar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar os mods do Modrinth e listar blocos
+        run: |
+          mkdir -p "$RUNNER_TEMP/script" "$RUNNER_TEMP/jars"
+          cat > "$RUNNER_TEMP/script/listar.py" <<'PY'
+          import io, json, sys, urllib.parse, urllib.request, zipfile
+
+          def get(url):
+              req = urllib.request.Request(url, headers={"User-Agent": "Lukvi/Verden-World listar-moveis"})
+              return urllib.request.urlopen(req, timeout=60).read()
+
+          for slug, wanted in (("handcrafted", "4.0.3"), ("another-furniture", "4.0.2")):
+              query = urllib.parse.urlencode({"loaders": '["fabric"]', "game_versions": '["1.21.1"]'})
+              versions = json.loads(get(f"https://api.modrinth.com/v2/project/{slug}/version?{query}"))
+              match = [v for v in versions if wanted in v["version_number"]]
+              if not match:
+                  sys.exit(f"{slug} {wanted} não encontrado: {[v['version_number'] for v in versions]}")
+              file = next((f for f in match[0]["files"] if f["primary"]), match[0]["files"][0])
+              jar = zipfile.ZipFile(io.BytesIO(get(file["url"])))
+              blocks = {}
+              for name in jar.namelist():
+                  parts = name.split("/")
+                  if len(parts) != 4 or parts[0] != "assets" or parts[2] != "blockstates" or not name.endswith(".json"):
+                      continue
+                  data = json.loads(jar.read(name))
+                  props = {}
+                  def add(pairs):
+                      for key, value in pairs:
+                          props.setdefault(key, set()).update(str(value).lower().split("|"))
+                  for variant in data.get("variants", {}):
+                      add(p.split("=", 1) for p in variant.split(",") if "=" in p)
+                  for part in data.get("multipart", []):
+                      when = part.get("when", {})
+                      for cond in when.get("OR", when.get("AND", [when])):
+                          add(cond.items())
+                  blocks[f"{parts[1]}:{parts[3][:-5]}"] = ";".join(
+                      f"{k}={'|'.join(sorted(v))}" for k, v in sorted(props.items()))
+              # Agrupa por conjunto de propriedades para caber nas anotações.
+              groups = {}
+              for block, props in sorted(blocks.items()):
+                  groups.setdefault(props, []).append(block.split(":")[1])
+              namespace = next(iter(blocks)).split(":")[0]
+              lines = [f"[{props}] {' '.join(names)}" for props, names in groups.items()]
+              print(f"::notice title={slug} {match[0]['version_number']} ({namespace}, {len(blocks)} blocos)::" + "%0A".join(lines))
+          PY
+          cd "$RUNNER_TEMP/jars" && python3 -I "$RUNNER_TEMP/script/listar.py"
