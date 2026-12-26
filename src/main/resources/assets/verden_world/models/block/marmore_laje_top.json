@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab_top",
+  "textures": {
+    "bottom": "verden_world:block/marmore_tijolos",
+    "top": "verden_world:block/marmore_tijolos",
+    "side": "verden_world:block/marmore_tijolos"
+  }
+}

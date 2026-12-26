@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "verden_world:block/marmore_laje"
+    },
+    "type=top": {
+      "model": "verden_world:block/marmore_laje_top"
+    },
+    "type=double": {
+      "model": "verden_world:block/marmore_tijolos"
+    }
+  }
+}

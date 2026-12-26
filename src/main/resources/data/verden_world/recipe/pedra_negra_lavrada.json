@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "verden_world:pedra_negra_tijolos"
+    },
+    {
+      "item": "minecraft:flint"
+    }
+  ],
+  "result": {
+    "id": "verden_world:pedra_negra_lavrada",
+    "count": 1
+  }
+}

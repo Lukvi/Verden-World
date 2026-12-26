@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "verden_world:block/marmore_coluna_topo",
+    "side": "verden_world:block/marmore_coluna"
+  }
+}

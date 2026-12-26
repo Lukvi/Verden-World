@@ -7,6 +7,11 @@ import java.util.List;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.PillarBlock;
+import net.minecraft.block.SlabBlock;
+import net.minecraft.block.StairsBlock;
+import net.minecraft.block.TransparentBlock;
+import net.minecraft.block.WallBlock;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -24,17 +29,39 @@ public final class DecorContent {
     private DecorContent() { }
 
     public static void register() {
-        add("marmore_montainezz", new Block(Block.Settings.copy(Blocks.CALCITE).strength(1.5F)));
+        Block marble = add("marmore_montainezz", new Block(Block.Settings.copy(Blocks.CALCITE).strength(1.5F)));
+        Block bricks = add("marmore_tijolos", new Block(Block.Settings.copy(marble)));
+        add("marmore_lavrado", new Block(Block.Settings.copy(marble)));
+        add("marmore_coluna", new PillarBlock(Block.Settings.copy(marble)));
+        add("marmore_escada", new StairsBlock(bricks.getDefaultState(), Block.Settings.copy(marble)) { });
+        add("marmore_laje", new SlabBlock(Block.Settings.copy(marble)));
+
         add("pedra_negra_nagdaar", new Block(Block.Settings.copy(Blocks.BLACKSTONE)));
+        Block dark = add("pedra_negra_tijolos", new Block(Block.Settings.copy(Blocks.BLACKSTONE)));
+        add("pedra_negra_rachada", new Block(Block.Settings.copy(Blocks.BLACKSTONE)));
+        add("pedra_negra_lavrada", new Block(Block.Settings.copy(Blocks.BLACKSTONE)));
+        add("pedra_negra_escada", new StairsBlock(dark.getDefaultState(), Block.Settings.copy(Blocks.BLACKSTONE)) { });
+        add("pedra_negra_laje", new SlabBlock(Block.Settings.copy(Blocks.BLACKSTONE)));
+        add("pedra_negra_muro", new WallBlock(Block.Settings.copy(Blocks.BLACKSTONE).solid()));
+
+        add("arenito_lavrado_flerin", new Block(Block.Settings.copy(Blocks.CHISELED_SANDSTONE)));
+        add("vitral_purpura", new TransparentBlock(Block.Settings.copy(Blocks.PURPLE_STAINED_GLASS)) { });
         add("candelabro_veroogh", new FlameDecorBlock(
                 Block.Settings.copy(Blocks.LANTERN).luminance(state -> 12),
                 new DustParticleEffect(new Vector3f(0.66F, 0.36F, 0.95F), 0.7F),
                 Block.createCuboidShape(2, 0, 5, 14, 16, 11),
-                new double[][] {{3 / 16.0, 0.95, 0.5}, {0.5, 1.08, 0.5}, {13 / 16.0, 0.95, 0.5}}));
+                new double[][] {{3.5 / 16.0, 0.92, 0.5}, {0.5, 1.04, 0.5}, {12.5 / 16.0, 0.92, 0.5}}));
         add("poste_chama_palida", new FlameDecorBlock(
-                Block.Settings.copy(Blocks.LANTERN).luminance(state -> 13),
-                ParticleTypes.END_ROD, Block.createCuboidShape(5, 0, 5, 11, 16, 11),
-                new double[][] {{0.5, 1.05, 0.5}}));
+                Block.Settings.copy(Blocks.LANTERN).luminance(state -> 14),
+                ParticleTypes.END_ROD, Block.createCuboidShape(3, 0, 3, 13, 16, 13),
+                new double[][] {{0.5, 0.6, 0.5}}));
+        add("braseiro_ferro", new FlameDecorBlock(
+                Block.Settings.copy(Blocks.LANTERN).luminance(state -> 15),
+                ParticleTypes.FLAME, Block.createCuboidShape(1, 0, 1, 15, 13, 15),
+                new double[][] {{0.35, 0.8, 0.4}, {0.65, 0.78, 0.6}, {0.5, 0.82, 0.5}}));
+        add("vaso_ipe", new FlameDecorBlock(
+                Block.Settings.copy(Blocks.FLOWER_POT), ParticleTypes.CHERRY_LEAVES,
+                Block.createCuboidShape(3.5, 0, 3.5, 12.5, 16, 12.5), new double[][] {}));
         add("estandarte_jord", new WallBannerBlock(
                 Block.Settings.copy(Blocks.BLACK_WOOL).noCollision().nonOpaque()));
         add("estandarte_flerin", new WallBannerBlock(
@@ -42,14 +69,15 @@ public final class DecorContent {
 
         Registry.register(Registries.ITEM_GROUP, VerdenWorldMod.id("decoracao"), FabricItemGroup.builder()
                 .displayName(Text.translatable("itemGroup.verden_world.decoracao"))
-                .icon(() -> new ItemStack(ITEMS.get(ITEMS.size() - 2)))
+                .icon(() -> new ItemStack(ITEMS.get(2)))
                 .entries((context, entries) -> ITEMS.forEach(entries::add))
                 .build());
     }
 
-    private static void add(String name, Block block) {
+    private static Block add(String name, Block block) {
         Registry.register(Registries.BLOCK, VerdenWorldMod.id(name), block);
         ITEMS.add(Registry.register(Registries.ITEM, VerdenWorldMod.id(name),
                 new BlockItem(block, new Item.Settings())));
+        return block;
     }
 }

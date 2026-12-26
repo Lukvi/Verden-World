@@ -24,7 +24,7 @@ import java.util.Set;
  * e cerejeiras normais do Minecraft em Montainezz.
  */
 final class CityFinishing {
-    private static final Set<String> DIM_CITIES = Set.of("jord", "veroogh");
+    private static final Set<String> DIM_CITIES = Set.of("jord", "veroogh", "nagdaar", "montainezz");
     private static final Set<net.minecraft.block.Block> PAVEMENT = Set.of(
             Blocks.STONE_BRICKS, Blocks.MOSSY_STONE_BRICKS, Blocks.COBBLESTONE, Blocks.MOSSY_COBBLESTONE,
             Blocks.POLISHED_ANDESITE, Blocks.POLISHED_DIORITE, Blocks.GRAVEL, Blocks.DIRT_PATH,
@@ -43,7 +43,10 @@ final class CityFinishing {
                 trimSnow(world, terrain, cp, city);
                 cherries(world, terrain, generator, cp, city);
             }
+            // Materiais primeiro: postes e enfeites já se apoiam nas paredes trocadas.
+            CityDecor.materials(world, terrain, cp, city);
             if (DIM_CITIES.contains(city.id)) lamps(world, terrain, cp, city);
+            CityDecor.ornaments(world, terrain, cp, city);
         }
     }
 
@@ -102,7 +105,7 @@ final class CityFinishing {
                     if (!edge) continue;
                     world.setBlockState(pos.set(x, surface + 1, z), Blocks.DARK_OAK_FENCE.getDefaultState(), 2);
                     world.setBlockState(pos.set(x, surface + 2, z), Blocks.DARK_OAK_FENCE.getDefaultState(), 2);
-                    world.setBlockState(pos.set(x, surface + 3, z), Blocks.LANTERN.getDefaultState(), 2);
+                    world.setBlockState(pos.set(x, surface + 3, z), CityDecor.lampFor(city.id), 2);
                     break search;
                 }
             }

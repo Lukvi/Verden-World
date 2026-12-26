@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/inner_stairs",
+  "textures": {
+    "bottom": "verden_world:block/pedra_negra_tijolos",
+    "top": "verden_world:block/pedra_negra_tijolos",
+    "side": "verden_world:block/pedra_negra_tijolos"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "verden_world:marmore_montainezz"
+    },
+    {
+      "item": "verden_world:marmore_montainezz"
+    },
+    {
+      "item": "verden_world:marmore_montainezz"
+    },
+    {
+      "item": "verden_world:marmore_montainezz"
+    }
+  ],
+  "result": {
+    "id": "verden_world:marmore_tijolos",
+    "count": 4
+  }
+}

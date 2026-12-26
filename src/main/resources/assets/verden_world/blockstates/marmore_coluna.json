@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "verden_world:block/marmore_coluna"
+    },
+    "axis=z": {
+      "model": "verden_world:block/marmore_coluna",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "verden_world:block/marmore_coluna",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "verden_world:pedra_negra_tijolos"
+    }
+  ],
+  "result": {
+    "id": "verden_world:pedra_negra_laje",
+    "count": 2
+  }
+}

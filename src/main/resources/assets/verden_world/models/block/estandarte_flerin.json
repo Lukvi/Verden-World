@@ -1,39 +1,169 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
+    "rod": "verden_world:block/ferro_escuro",
     "cloth": "verden_world:block/estandarte_flerin",
+    "tail": "verden_world:block/estandarte_flerin_ponta",
     "particle": "verden_world:block/estandarte_flerin"
   },
   "elements": [
     {
       "from": [
         0,
-        0,
-        15
+        14.5,
+        14
       ],
       "to": [
         16,
-        16,
-        16
+        15.5,
+        15
       ],
       "faces": {
         "north": {
-          "texture": "#cloth"
+          "texture": "#rod"
         },
         "south": {
-          "texture": "#cloth"
+          "texture": "#rod"
         },
         "east": {
-          "texture": "#cloth"
+          "texture": "#rod"
         },
         "west": {
-          "texture": "#cloth"
+          "texture": "#rod"
         },
         "up": {
-          "texture": "#cloth"
+          "texture": "#rod"
         },
         "down": {
-          "texture": "#cloth"
+          "texture": "#rod"
+        }
+      }
+    },
+    {
+      "from": [
+        -0.5,
+        14,
+        13.5
+      ],
+      "to": [
+        1,
+        16,
+        15.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#rod"
+        },
+        "south": {
+          "texture": "#rod"
+        },
+        "east": {
+          "texture": "#rod"
+        },
+        "west": {
+          "texture": "#rod"
+        },
+        "up": {
+          "texture": "#rod"
+        },
+        "down": {
+          "texture": "#rod"
+        }
+      }
+    },
+    {
+      "from": [
+        15,
+        14,
+        13.5
+      ],
+      "to": [
+        16.5,
+        16,
+        15.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#rod"
+        },
+        "south": {
+          "texture": "#rod"
+        },
+        "east": {
+          "texture": "#rod"
+        },
+        "west": {
+          "texture": "#rod"
+        },
+        "up": {
+          "texture": "#rod"
+        },
+        "down": {
+          "texture": "#rod"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        -1,
+        14.5
+      ],
+      "to": [
+        14,
+        14.5,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cloth",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#cloth",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        -16,
+        14.5
+      ],
+      "to": [
+        14,
+        -1,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#tail",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#tail",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
         }
       }
     }

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/wall_inventory",
+  "textures": {
+    "wall": "verden_world:block/pedra_negra_tijolos"
+  }
+}

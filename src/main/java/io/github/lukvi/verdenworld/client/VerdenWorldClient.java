@@ -159,6 +159,12 @@ public final class VerdenWorldClient implements ClientModInitializer {
         MedievalClient.register();
         ItemTooltips.register();
         CapitalFlyoverTrigger.register();
+        for (String name : new String[] {"estandarte_jord", "estandarte_flerin", "vaso_ipe"}) {
+            BlockRenderLayerMap.INSTANCE.putBlock(
+                    net.minecraft.registry.Registries.BLOCK.get(VerdenWorldMod.id(name)), RenderLayer.getCutout());
+        }
+        BlockRenderLayerMap.INSTANCE.putBlock(net.minecraft.registry.Registries.BLOCK.get(
+                VerdenWorldMod.id("vitral_purpura")), RenderLayer.getTranslucent());
         RaceTraitFeature.register();
         AppearanceFeature.register();
         CompassHud.register();
