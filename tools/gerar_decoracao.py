@@ -246,7 +246,82 @@ for key in ("jord", "flerin"):
         v[f"facing={f}"] = {"model": B + n, **({"y": y} if y else {})}
     state(n, v); item(n)
 
+# --- salão real: lustre, assentos, tapeçaria, tapete e cristal
+def velvet(base, seed):
+    im = stone(base, 10, seed); d = ImageDraw.Draw(im)
+    for x in range(4, 32, 8):
+        for y in range(4, 32, 8):
+            d.point((x, y), fill=shade(base, -55)); d.point((x + 1, y + 1), fill=shade(base, 34))
+    return im
+def gilt(seed):
+    im = stone((206, 160, 66), 26, seed)
+    for y in range(N):
+        for x in range(N): im.putpixel((x, y), shade(im.getpixel((x, y)), (38, 14, -6, -26)[((x + y) // 4) % 4]))
+    return im
+def crystal(base, seed, alpha):
+    f, im = noise(seed), Image.new("RGBA", (N, N))
+    for y in range(N):
+        for x in range(N):
+            facet = ((x + 2 * y) // 9 + (2 * x - y) // 11) % 3
+            im.putpixel((x, y), shade(base, (40, 4, -30)[facet] + f(x, y) * 12)[:3] + (alpha,))
+    return im
+tapestry = velvet((150, 36, 40), 44); d = ImageDraw.Draw(tapestry); g = (226, 184, 90, 255)
+for x in (1, 30): d.line([(x, 0), (x, 31)], fill=g, width=2)
+d.line([(0, 1), (31, 1)], fill=g, width=2)
+for x, h in ((5, 9), (13, 14), (21, 11)):  # torres de Flerin sob o sol
+    d.rectangle([x, 27 - h, x + 5, 27], fill=g)
+    for k in (0, 2, 4): d.rectangle([x + k, 25 - h, x + k + 1, 27 - h], fill=g)
+d.ellipse([12, 3, 19, 10], fill=(250, 214, 120, 255)); d.line([(3, 29), (28, 29)], fill=g, width=2)
+rug = velvet((140, 32, 36), 45); d = ImageDraw.Draw(rug)
+d.rectangle([2, 2, 29, 29], outline=(222, 178, 86, 255), width=2); d.rectangle([6, 6, 25, 25], outline=(222, 178, 86, 255))
+d.polygon([(16, 9), (23, 16), (16, 23), (9, 16)], outline=(240, 204, 116, 255))
+extra = {"veludo_vermelho": velvet((158, 34, 40), 40), "ouro_real": gilt(41), "cristal_lustre": crystal((204, 228, 244), 42, 255),
+         "cristal_yettus": crystal((232, 168, 66), 43, 255), "tapecaria_flerin": tapestry,
+         "tapecaria_flerin_ponta": cloth((150, 36, 40), 46, False, True), "tapete_real": rug}
+tex.update(extra)
+for n, im in extra.items(): im.save(A / f"textures/block/{n}.png")
+
+# lustre: corrente, aro dourado, seis velas e pingentes
+els = [el((7.5,9,7.5),(8.5,16,8.5),"gold"), el((6,8,6),(10,10,10),"gold"),
+       el((2,6,2),(14,7,3),"gold"), el((2,6,13),(14,7,14),"gold"), el((2,6,3),(3,7,13),"gold"), el((13,6,3),(14,7,13),"gold"),
+       el((3,6.5,7.5),(13,7.5,8.5),"gold"), el((7.5,6.5,3),(8.5,7.5,13),"gold"), el((7,2,7),(9,6,9),"gem"), el((7.5,0,7.5),(8.5,2,8.5),"gem")]
+for x, z in ((2,2),(13,2),(2,13),(13,13),(2,7.5),(13,7.5)):
+    els += [el((x,7,z),(x+1,10,z+1),"wax"), el((x+.25,10,z+.25),(x+.75,11.5,z+.75),"flame"), el((x+.25,3,z+.25),(x+.75,6,z+.75),"gem")]
+dump(A / "models/block/lustre_cristal.json", model({"gold":"ouro_real","wax":"cera","flame":"chama_palida","gem":"cristal_lustre","particle":"ouro_real"}, els))
+def seat(name, back, crest):
+    els = [el((x,0,z),(x+2,6,z+2),"gold") for x in (2,12) for z in (2,12)]
+    els += [el((2,6,2),(14,8,14),"gold"), el((3,8,2.5),(13,9.5,12),"velvet"), el((2,8,12),(4,back,14),"gold"),
+            el((12,8,12),(14,back,14),"gold"), el((4,9,12.5),(12,back-1,13.5),"velvet"), el((4,back-1,12),(12,back,14),"gold"),
+            el((1.5,11,3),(3.5,12,12),"gold"), el((12.5,11,3),(14.5,12,12),"gold"),
+            el((2,8,3),(3,11,4),"gold"), el((13,8,3),(14,11,4),"gold")]
+    if crest:
+        els += [el((6,back,12),(10,back+2,14),"gold"), el((7,back+2,12.5),(9,back+4,13.5),"gem"),
+                el((2,back,12),(4,back+2,14),"gold"), el((12,back,12),(14,back+2,14),"gold")]
+    dump(A / f"models/block/{name}.json", model({"gold":"ouro_real","velvet":"veludo_vermelho","gem":"cristal_yettus","particle":"ouro_real"}, els))
+seat("poltrona_real", 18, False); seat("trono_real", 24, True)
+# cristais das minas: cinco pontas inclinadas
+els = [el((3,0,3),(13,2,13),"rock")]
+for a, b, ang, ax in (((6,1,6),(10,14,10),0,"z"), ((3,1,4),(6,10,7),22.5,"z"), ((10,1,9),(13,9,12),-22.5,"z"),
+                      ((9,1,3),(11,7,5),22.5,"x"), ((4,1,10),(6,8,12),-22.5,"x")):
+    e = el(a, b, "gem")
+    if ang: e["rotation"] = {"origin": [(a[0]+b[0])/2, 1, (a[2]+b[2])/2], "axis": ax, "angle": ang}
+    els.append(e)
+dump(A / "models/block/cristal_yettus.json", model({"gem":"cristal_yettus","rock":"pedra_negra_nagdaar","particle":"cristal_yettus"}, els))
+for n in ("lustre_cristal", "cristal_yettus"): simple(n); item(n)
+def facing(n):
+    state(n, {f"facing={f}": {"model": B + n, **({"y": y} if y else {})} for f, y in (("north",0),("east",90),("south",180),("west",270))}); item(n)
+facing("poltrona_real"); facing("trono_real")
+n = "tapecaria_flerin"
+els = [el((-1,14.5,14),(17,15.5,15),"rod"), el((0,-1,14.5),(16,14.5,15),"cloth",("north","south")), el((0,-16,14.5),(16,-1,15),"tail",("north","south"))]
+for e in els[1:]:
+    for f in e["faces"].values(): f["uv"] = [0, 0, 16, 16]
+dump(A / f"models/block/{n}.json", model({"rod":"ouro_real","cloth":n,"tail":n+"_ponta","particle":n}, els)); facing(n)
+dump(A / "models/block/tapete_real.json", {"parent":"minecraft:block/carpet","textures":{"wool":B+"tapete_real"}}); simple("tapete_real"); item("tapete_real")
+
 names = {
+ "lustre_cristal":("Lustre de cristal","Crystal Chandelier"), "poltrona_real":("Poltrona real","Royal Armchair"),
+ "trono_real":("Trono real","Royal Throne"), "tapecaria_flerin":("Tapeçaria de Flerin","Flerin Tapestry"),
+ "tapete_real":("Tapete real","Royal Rug"), "cristal_yettus":("Cristais de Yettus","Yettus Crystals"),
  "marmore_montainezz":("Mármore de Montainezz","Montainezz Marble"), "marmore_tijolos":("Tijolos de mármore","Marble Bricks"),
  "marmore_lavrado":("Mármore lavrado","Carved Marble"), "marmore_coluna":("Coluna de mármore","Marble Column"),
  "marmore_escada":("Escada de mármore","Marble Stairs"), "marmore_laje":("Laje de mármore","Marble Slab"),
@@ -284,10 +359,16 @@ recipe("arenito_lavrado_flerin", ["minecraft:chiseled_sandstone","minecraft:gold
 recipe("vitral_purpura", ["minecraft:glass","minecraft:purple_dye"], 1)
 recipe("braseiro_ferro", ["minecraft:iron_ingot","minecraft:coal","minecraft:iron_bars"], 1)
 recipe("vaso_ipe", ["minecraft:flower_pot","minecraft:pink_petals"], 1)
+recipe("lustre_cristal", ["minecraft:gold_ingot","minecraft:glass","minecraft:candle"], 1)
+recipe("poltrona_real", ["minecraft:red_wool","minecraft:gold_nugget","minecraft:oak_stairs"], 1)
+recipe("trono_real", [V+"poltrona_real","minecraft:gold_block"], 1)
+recipe("tapecaria_flerin", [V+"estandarte_flerin","minecraft:red_wool"], 1)
+recipe("tapete_real", ["minecraft:red_carpet","minecraft:gold_nugget"], 1)
+recipe("cristal_yettus", ["minecraft:amethyst_shard","minecraft:orange_dye"], 1)
 tags = R / "data/minecraft/tags/block"
 pick = json.loads((tags/"mineable/pickaxe.json").read_text())
 for n in names:
-    if not n.startswith(("estandarte", "vitral", "vaso")) and V+n not in pick["values"]: pick["values"].append(V+n)
+    if not n.startswith(("estandarte", "vitral", "vaso", "tapecaria", "tapete", "poltrona", "trono")) and V+n not in pick["values"]: pick["values"].append(V+n)
 dump(tags/"mineable/pickaxe.json", pick)
 dump(tags/"walls.json", {"values":[V+wall]})
 

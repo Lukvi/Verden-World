@@ -159,7 +159,7 @@ public final class VerdenWorldClient implements ClientModInitializer {
         MedievalClient.register();
         ItemTooltips.register();
         CapitalFlyoverTrigger.register();
-        for (String name : new String[] {"estandarte_jord", "estandarte_flerin", "vaso_ipe"}) {
+        for (String name : new String[] {"estandarte_jord", "estandarte_flerin", "vaso_ipe", "tapecaria_flerin"}) {
             BlockRenderLayerMap.INSTANCE.putBlock(
                     net.minecraft.registry.Registries.BLOCK.get(VerdenWorldMod.id(name)), RenderLayer.getCutout());
         }

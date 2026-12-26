@@ -35,7 +35,8 @@ final class CityDecor {
                     Blocks.STONE_BRICK_WALL, "pedra_negra_muro");
             case "veroogh" -> Map.of(Blocks.QUARTZ_PILLAR, "marmore_coluna",
                     Blocks.LIGHT_BLUE_STAINED_GLASS, "vitral_purpura");
-            case "flerin" -> Map.of(Blocks.CHISELED_SANDSTONE, "arenito_lavrado_flerin");
+            case "flerin" -> Map.of(Blocks.CHISELED_SANDSTONE, "arenito_lavrado_flerin",
+                    Blocks.RED_CARPET, "tapete_real");
             default -> Map.of();
         };
     }
@@ -51,7 +52,8 @@ final class CityDecor {
 
     static void materials(StructureWorldAccess world, VerdenTerrain terrain, ChunkPos cp, Location city) {
         Map<Block, String> swaps = palette(city.id);
-        if (swaps.isEmpty()) return;
+        boolean capital = city.isCapital();
+        if (swaps.isEmpty() && !capital) return;
         BlockPos.Mutable pos = new BlockPos.Mutable();
         for (int x = cp.getStartX(); x <= cp.getEndX(); x++) for (int z = cp.getStartZ(); z <= cp.getEndZ(); z++) {
             if (!within(city, x, z)) continue;
@@ -59,6 +61,8 @@ final class CityDecor {
             for (int y = surface; y <= surface + 48; y++) {
                 BlockState old = world.getBlockState(pos.set(x, y, z));
                 String name = swaps.get(old.getBlock());
+                // Nos salões das capitais, o lampião pendurado vira lustre.
+                if (capital && old.isOf(Blocks.LANTERN) && old.get(Properties.HANGING)) name = "lustre_cristal";
                 if (name == null) continue;
                 // Parte dos tijolos negros vem rachada, para a fortaleza parecer antiga.
                 if (name.equals("pedra_negra_tijolos") && Math.floorMod(x * 31 + y * 7 + z * 17, 8) == 0)

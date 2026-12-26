@@ -1,12 +1,14 @@
 package io.github.lukvi.verdenworld;
 
 import io.github.lukvi.verdenworld.block.FlameDecorBlock;
+import io.github.lukvi.verdenworld.block.SeatDecorBlock;
 import io.github.lukvi.verdenworld.block.WallBannerBlock;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.CarpetBlock;
 import net.minecraft.block.PillarBlock;
 import net.minecraft.block.SlabBlock;
 import net.minecraft.block.StairsBlock;
@@ -66,6 +68,20 @@ public final class DecorContent {
                 Block.Settings.copy(Blocks.BLACK_WOOL).noCollision().nonOpaque()));
         add("estandarte_flerin", new WallBannerBlock(
                 Block.Settings.copy(Blocks.RED_WOOL).noCollision().nonOpaque()));
+
+        add("lustre_cristal", new FlameDecorBlock(
+                Block.Settings.copy(Blocks.LANTERN).luminance(state -> 15),
+                ParticleTypes.END_ROD, Block.createCuboidShape(2, 0, 2, 14, 16, 14),
+                new double[][] {{0.5, 0.05, 0.5}}));
+        add("poltrona_real", new SeatDecorBlock(Block.Settings.copy(Blocks.OAK_PLANKS).nonOpaque()));
+        add("trono_real", new SeatDecorBlock(Block.Settings.copy(Blocks.GOLD_BLOCK).nonOpaque()));
+        add("tapecaria_flerin", new WallBannerBlock(
+                Block.Settings.copy(Blocks.RED_WOOL).noCollision().nonOpaque()));
+        add("tapete_real", new CarpetBlock(Block.Settings.copy(Blocks.RED_CARPET)) { });
+        add("cristal_yettus", new FlameDecorBlock(
+                Block.Settings.copy(Blocks.AMETHYST_CLUSTER).luminance(state -> 9).nonOpaque(),
+                new DustParticleEffect(new Vector3f(1.0F, 0.74F, 0.30F), 0.6F),
+                Block.createCuboidShape(3, 0, 3, 13, 14, 13), new double[][] {{0.5, 0.9, 0.5}}));
 
         Registry.register(Registries.ITEM_GROUP, VerdenWorldMod.id("decoracao"), FabricItemGroup.builder()
                 .displayName(Text.translatable("itemGroup.verden_world.decoracao"))

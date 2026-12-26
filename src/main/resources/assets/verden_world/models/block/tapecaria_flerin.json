@@ -1,0 +1,107 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "rod": "verden_world:block/ouro_real",
+    "cloth": "verden_world:block/tapecaria_flerin",
+    "tail": "verden_world:block/tapecaria_flerin_ponta",
+    "particle": "verden_world:block/tapecaria_flerin"
+  },
+  "elements": [
+    {
+      "from": [
+        -1,
+        14.5,
+        14
+      ],
+      "to": [
+        17,
+        15.5,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#rod"
+        },
+        "south": {
+          "texture": "#rod"
+        },
+        "east": {
+          "texture": "#rod"
+        },
+        "west": {
+          "texture": "#rod"
+        },
+        "up": {
+          "texture": "#rod"
+        },
+        "down": {
+          "texture": "#rod"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        -1,
+        14.5
+      ],
+      "to": [
+        16,
+        14.5,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cloth",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#cloth",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        -16,
+        14.5
+      ],
+      "to": [
+        16,
+        -1,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#tail",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#tail",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    }
+  ]
+}

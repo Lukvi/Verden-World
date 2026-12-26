@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "minecraft:red_wool"
+    },
+    {
+      "item": "minecraft:gold_nugget"
+    },
+    {
+      "item": "minecraft:oak_stairs"
+    }
+  ],
+  "result": {
+    "id": "verden_world:poltrona_real",
+    "count": 1
+  }
+}

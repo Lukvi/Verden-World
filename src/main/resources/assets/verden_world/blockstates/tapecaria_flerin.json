@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "verden_world:block/tapecaria_flerin"
+    },
+    "facing=east": {
+      "model": "verden_world:block/tapecaria_flerin",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "verden_world:block/tapecaria_flerin",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "verden_world:block/tapecaria_flerin",
+      "y": 270
+    }
+  }
+}
