@@ -4,6 +4,7 @@ Uma linha por tarefa em andamento. Apague a sua quando terminar.
 
 | Agente / conversa | Área (pastas, classes ou tema) | Desde |
 |---|---|---|
+| Claude (cidades e vilas) | mapa e construções: vilas, portos e lugares menores (terreno, ruas, bairros, comércios): novas classes `world/Village*`, `core/*Relief`, `world/*Structures` dos povoados e os testes deles | 26/12 |
 | Claude (NPCs, mobs, itens e magia) | mercenários; inimigos medievais; texturas e modelos de itens (`tools/arte`); sistema de magia (classes, subclasses, habilidades, HUD e efeitos) | 26/12 |
 
 Exemplos de área: combate e monstros · itens e armas · moradores e diálogos · mapa e construções · magia e habilidades · interface.
