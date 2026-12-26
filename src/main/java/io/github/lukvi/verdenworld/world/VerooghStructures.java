@@ -278,18 +278,18 @@ public final class VerooghStructures {
         SettlementInteriorStructures.furnishWorkplace(t, cx, cz, 84, 60, 4,
                 minX, minZ, maxX, maxZ, out);
         // Salão do trono e audiência.
-        put(out, cx, base + 1, cz - 22, "minecraft:quartz_stairs[facing=south]", minX, minZ, maxX, maxZ);
+        put(out, cx, base + 1, cz - 22, "verden_world:trono_real[facing=south]", minX, minZ, maxX, maxZ);
         put(out, cx, base + 2, cz - 24, "minecraft:purple_banner", minX, minZ, maxX, maxZ);
         put(out, cx, base + 1, cz + 12, "verden_world:tavern_table", minX, minZ, maxX, maxZ);
         for (int dx : new int[]{-2, 2})
             put(out, cx + dx, base + 1, cz + 12, "another_furniture:oak_chair", minX, minZ, maxX, maxZ);
         // Biblioteca, mapas e arquivo.
         for (int z = cz - 22; z <= cz - 8; z += 2) {
-            put(out, cx + 30, base + 1, z, "minecraft:bookshelf", minX, minZ, maxX, maxZ);
-            put(out, cx + 32, base + 1, z, "minecraft:bookshelf", minX, minZ, maxX, maxZ);
+            put(out, cx + 30, base + 1, z, "verden_world:estante_grimorios[facing=east]", minX, minZ, maxX, maxZ);
+            put(out, cx + 32, base + 1, z, "verden_world:estante_grimorios[facing=west]", minX, minZ, maxX, maxZ);
         }
         put(out, cx + 30, base + 1, cz - 5, "minecraft:lectern", minX, minZ, maxX, maxZ);
-        put(out, cx + 32, base + 1, cz - 5, "minecraft:cartography_table", minX, minZ, maxX, maxZ);
+        put(out, cx + 32, base + 1, cz - 5, "verden_world:mesa_mapas", minX, minZ, maxX, maxZ);
         // Aposentos e cozinha.
         put(out, cx - 30, base + 1, cz + 14, "minecraft:blue_bed[facing=east,part=foot,occupied=false]", minX, minZ, maxX, maxZ);
         put(out, cx - 29, base + 1, cz + 14, "minecraft:blue_bed[facing=east,part=head,occupied=false]", minX, minZ, maxX, maxZ);

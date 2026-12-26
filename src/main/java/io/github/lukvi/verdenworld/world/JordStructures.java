@@ -232,18 +232,18 @@ public final class JordStructures {
         put(out, cx, base + 2, z1, "minecraft:oak_door[facing=south,half=upper,hinge=left,open=false,powered=false]", minX, minZ, maxX, maxZ);
 
         // Salão do trono e mesa de conselho.
-        put(out, cx, base + 2, cz - 8, "minecraft:polished_blackstone_brick_stairs[facing=south]", minX, minZ, maxX, maxZ);
+        put(out, cx, base + 2, cz - 8, "verden_world:trono_real[facing=south]", minX, minZ, maxX, maxZ);
         put(out, cx, base + 3, cz - 10, "minecraft:gray_banner", minX, minZ, maxX, maxZ);
         put(out, cx, base + 1, cz + 4, "verden_world:tavern_table", minX, minZ, maxX, maxZ);
         for (int dx : new int[]{-2, 2})
             put(out, cx + dx, base + 1, cz + 4, "another_furniture:oak_chair", minX, minZ, maxX, maxZ);
         // Biblioteca e sala de mapas na ala norte.
         for (int z = cz - 12; z <= cz - 5; z += 2) {
-            put(out, cx + 15, base + 1, z, "minecraft:bookshelf", minX, minZ, maxX, maxZ);
-            put(out, cx + 17, base + 1, z, "minecraft:bookshelf", minX, minZ, maxX, maxZ);
+            put(out, cx + 15, base + 1, z, "verden_world:estante_grimorios[facing=east]", minX, minZ, maxX, maxZ);
+            put(out, cx + 17, base + 1, z, "verden_world:estante_grimorios[facing=west]", minX, minZ, maxX, maxZ);
         }
         put(out, cx + 15, base + 1, cz - 3, "minecraft:lectern", minX, minZ, maxX, maxZ);
-        put(out, cx + 17, base + 1, cz - 3, "minecraft:cartography_table", minX, minZ, maxX, maxZ);
+        put(out, cx + 17, base + 1, cz - 3, "verden_world:mesa_mapas", minX, minZ, maxX, maxZ);
         // Quartos e armazenamento na ala sul.
         put(out, cx + 15, base + 1, cz + 9, "minecraft:black_bed[facing=east,part=foot,occupied=false]", minX, minZ, maxX, maxZ);
         put(out, cx + 16, base + 1, cz + 9, "minecraft:black_bed[facing=east,part=head,occupied=false]", minX, minZ, maxX, maxZ);

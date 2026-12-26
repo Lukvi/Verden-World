@@ -822,10 +822,13 @@ public final class FlerinStructures {
             put(out, x - 8, base + 1, z + 2, "minecraft:cauldron", minX, minZ, maxX, maxZ);
             put(out, x - 7, base + 1, z + 2, "minecraft:crafting_table", minX, minZ, maxX, maxZ);
             put(out, x - 9, base + 1, z + 3, "minecraft:barrel", minX, minZ, maxX, maxZ);
+            for (int dx : new int[]{-3, 3})
+                put(out, x + dx, base + 3, z + 4, "verden_world:canecas", minX, minZ, maxX, maxZ);
+            put(out, x + 8, base + 1, z + 2, "verden_world:lareira_pedra[facing=west]", minX, minZ, maxX, maxZ);
         } else {
             // A segunda hospedaria recebe uma pequena sala de leitura e atendimento.
-            put(out, x - 9, base + 1, z + 2, "minecraft:bookshelf", minX, minZ, maxX, maxZ);
-            put(out, x - 8, base + 1, z + 2, "minecraft:bookshelf", minX, minZ, maxX, maxZ);
+            put(out, x - 9, base + 1, z + 2, "verden_world:estante_grimorios[facing=north]", minX, minZ, maxX, maxZ);
+            put(out, x - 8, base + 1, z + 2, "verden_world:estante_grimorios[facing=north]", minX, minZ, maxX, maxZ);
             put(out, x - 9, base + 1, z + 1, "minecraft:lectern", minX, minZ, maxX, maxZ);
             put(out, x - 8, base + 1, z + 1, "minecraft:barrel", minX, minZ, maxX, maxZ);
             put(out, x - 7, base + 1, z + 1, "minecraft:smoker[facing=west,lit=false]", minX, minZ, maxX, maxZ);

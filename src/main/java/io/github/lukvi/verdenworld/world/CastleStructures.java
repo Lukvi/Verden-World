@@ -854,7 +854,7 @@ public final class CastleStructures {
         for (int step = 0; step < 3; step++)
             p.box(-9 + step, y + step, -55, 9 - step, y + step, -46 - step * 2, "minecraft:smooth_quartz");
         // O trono de prata e cristal.
-        p.set(0, y + 3, -52, "minecraft:quartz_stairs[facing=north]");
+        p.set(0, y + 3, -52, "verden_world:trono_real[facing=south]");
         for (int x : new int[]{-1, 1}) p.set(x, y + 3, -52, "minecraft:iron_block");
         p.box(-1, y + 3, -53, 1, y + 6, -53, "minecraft:iron_block");
         p.box(-2, y + 5, -53, 2, y + 9, -54, "minecraft:glass");
@@ -1218,7 +1218,10 @@ public final class CastleStructures {
         // Trono de pedra branca, ouro e pedras preciosas sobre o pedestal de mármore.
         p.box(-5, top, -19, 5, top, -13, "minecraft:polished_diorite");
         p.box(-3, top + 1, -19, 3, top + 1, -15, "minecraft:smooth_quartz");
-        p.set(0, top + 2, -17, "minecraft:quartz_stairs[facing=north]");
+        p.set(0, top + 2, -17, "verden_world:trono_real[facing=south]");
+        // Poltronas da corte e tapeçarias entre as janelas.
+        for (int x : new int[]{-3, 3}) p.set(x, top + 2, -16, "verden_world:poltrona_real[facing=south]");
+        for (int x : new int[]{-9, 7}) p.set(x, top + 4, -19, "verden_world:tapecaria_flerin[facing=south]");
         p.box(-1, top + 2, -18, 1, top + 5, -18, "minecraft:smooth_quartz");
         p.set(0, top + 6, -18, "minecraft:gold_block");
         p.set(0, top + 4, -17, "minecraft:emerald_block");
@@ -1322,7 +1325,7 @@ public final class CastleStructures {
         for (int step = 0; step < 3; step++)
             p.box(-8 + step, y + step, -31, 8 - step, y + step, -22 - step * 2, look.trim());
         // Trono de osso e metal negro.
-        p.set(0, y + 3, -28, "minecraft:polished_blackstone_stairs[facing=north]");
+        p.set(0, y + 3, -28, "verden_world:trono_real[facing=south]");
         p.box(-1, y + 3, -29, 1, y + 9, -29, "minecraft:netherite_block");
         for (int x : new int[]{-2, 2}) {
             p.box(x, y + 3, -28, x, y + 7, -28, "minecraft:bone_block[axis=y]");

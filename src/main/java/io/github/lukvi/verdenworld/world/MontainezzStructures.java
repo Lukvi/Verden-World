@@ -306,7 +306,8 @@ public final class MontainezzStructures {
         put(out, cx - 2, base + 1, cz + 2, "another_furniture:oak_chair", minX, minZ, maxX, maxZ);
         put(out, cx + 2, base + 1, cz + 2, "handcrafted:oak_chair", minX, minZ, maxX, maxZ);
         put(out, cx - 8, base + 1, cz - 4, "minecraft:smoker", minX, minZ, maxX, maxZ);
-        put(out, cx - 6, base + 1, cz - 4, "minecraft:campfire", minX, minZ, maxX, maxZ);
+        put(out, cx - 6, base + 1, cz - 8, "verden_world:lareira_pedra[facing=south]", minX, minZ, maxX, maxZ);
+        put(out, cx + 8, base + 2, cz - 4, "verden_world:canecas", minX, minZ, maxX, maxZ);
         put(out, cx + 8, base + 1, cz - 4, "minecraft:barrel", minX, minZ, maxX, maxZ);
         put(out, cx + 6, base + 1, cz - 4, "minecraft:chest", minX, minZ, maxX, maxZ);
         put(out, cx + 8, base + 1, cz + 4, "handcrafted:oak_shelf", minX, minZ, maxX, maxZ);

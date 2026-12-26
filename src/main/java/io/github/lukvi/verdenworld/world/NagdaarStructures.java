@@ -153,7 +153,8 @@ public final class NagdaarStructures {
         put(out,cx+2,base+1,cz-2,"verden_world:tavern_stool",minX,minZ,maxX,maxZ);
         // Cozinha, balcão e armazenamento.
         put(out,cx-5,base+1,cz-4,"minecraft:smoker",minX,minZ,maxX,maxZ);
-        put(out,cx-3,base+1,cz-4,"minecraft:campfire",minX,minZ,maxX,maxZ);
+        put(out,cx-3,base+1,cz-5,"verden_world:lareira_pedra[facing=south]",minX,minZ,maxX,maxZ);
+        put(out,cx+5,base+2,cz-4,"verden_world:canecas",minX,minZ,maxX,maxZ);
         put(out,cx+5,base+1,cz-4,"minecraft:barrel",minX,minZ,maxX,maxZ);
         put(out,cx+5,base+1,cz-2,"minecraft:chest",minX,minZ,maxX,maxZ);
         put(out,cx+5,base+1,cz+3,"handcrafted:oak_shelf",minX,minZ,maxX,maxZ);

@@ -63,12 +63,29 @@ final class CityDecor {
                 String name = swaps.get(old.getBlock());
                 // Nos salões das capitais, o lampião pendurado vira lustre.
                 if (capital && old.isOf(Blocks.LANTERN) && old.get(Properties.HANGING)) name = "lustre_cristal";
+                if (old.isOf(Blocks.BOOKSHELF) && capital) {
+                    shelve(world, cp, pos, x, y, z);
+                    continue;
+                }
                 if (name == null) continue;
                 // Parte dos tijolos negros vem rachada, para a fortaleza parecer antiga.
                 if (name.equals("pedra_negra_tijolos") && Math.floorMod(x * 31 + y * 7 + z * 17, 8) == 0)
                     name = "pedra_negra_rachada";
                 world.setBlockState(pos, block(name).getStateWithProperties(old), 2);
             }
+        }
+    }
+
+    /** Só troca a estante que tem parede atrás e sala à frente, para não abrir buracos. */
+    private static void shelve(StructureWorldAccess world, ChunkPos cp, BlockPos.Mutable pos, int x, int y, int z) {
+        for (Direction front : Direction.Type.HORIZONTAL) {
+            int ax = x + front.getOffsetX(), az = z + front.getOffsetZ();
+            int bx = x - front.getOffsetX(), bz = z - front.getOffsetZ();
+            if (ax >> 4 != cp.x || az >> 4 != cp.z || bx >> 4 != cp.x || bz >> 4 != cp.z) continue;
+            if (!world.getBlockState(pos.set(ax, y, az)).isAir() || !solid(world, bx, y, bz)) continue;
+            world.setBlockState(pos.set(x, y, z), block("estante_grimorios").getDefaultState()
+                    .with(Properties.HORIZONTAL_FACING, front), 2);
+            return;
         }
     }
 
