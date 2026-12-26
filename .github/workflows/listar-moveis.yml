@@ -51,6 +51,24 @@ jobs:
                   groups.setdefault(props, []).append(block.split(":")[1])
               namespace = next(iter(blocks)).split(":")[0]
               lines = [f"[{props}] {' '.join(names)}" for props, names in groups.items()]
-              print(f"::notice title={slug} {match[0]['version_number']} ({namespace}, {len(blocks)} blocos)::" + "%0A".join(lines))
+              chunks = [""]
+              for line in lines:
+                  while line:
+                      room = 3500 - len(chunks[-1])
+                      if len(line) <= room:
+                          chunks[-1] += line + " %0A"
+                          line = ""
+                      else:
+                          cut = line.rfind(" ", 0, room)
+                          if cut <= 0:
+                              chunks.append("")
+                              continue
+                          chunks[-1] += line[:cut]
+                          line = line[cut + 1:]
+                          chunks.append("")
+              if slug != "handcrafted":
+                  continue
+              for i, chunk in enumerate(chunks[:10]):
+                  print(f"::notice title={slug} parte {i + 1} de {len(chunks)}::{chunk}")
           PY
           cd "$RUNNER_TEMP/jars" && python3 -I "$RUNNER_TEMP/script/listar.py"
