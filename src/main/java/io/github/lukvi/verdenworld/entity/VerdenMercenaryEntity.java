@@ -71,6 +71,13 @@ public class VerdenMercenaryEntity extends PathAwareEntity implements RangedAtta
         return getType() == MedievalContent.MERCENARY_ARCHER;
     }
 
+    /** Sem isto o braço não se mexe: só monstros e jogadores animam o golpe sozinhos. */
+    @Override
+    public void tickMovement() {
+        tickHandSwing();
+        super.tickMovement();
+    }
+
     @Override
     protected void initGoals() {
         goalSelector.add(0, new SwimGoal(this));

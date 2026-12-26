@@ -50,7 +50,38 @@ public final class VerdenSummonEntity extends VerdenMercenaryEntity {
             for (var mob : getWorld().getEntitiesByClass(net.minecraft.entity.mob.HostileEntity.class, area,
                     hostile -> hostile.getTarget() instanceof PlayerEntity)) mob.setTarget(this);
         }
+        if (age % 100 == 50 && getWorld() instanceof ServerWorld world) special(world);
         super.mobTick();
+    }
+
+    /** Golems e o troll esmagam o chão; espectros, demônios e succubus disparam magia. */
+    private void special(ServerWorld world) {
+        LivingEntity target = getTarget();
+        if (target == null || !target.isAlive() || !canSee(target)) return;
+        var type = getType();
+        if (type == io.github.lukvi.verdenworld.MedievalContent.SUMMON_GOLEM
+                || type == io.github.lukvi.verdenworld.MedievalContent.SUMMON_MAGMA
+                || type == io.github.lukvi.verdenworld.MedievalContent.SUMMON_ICEGOLEM
+                || type == io.github.lukvi.verdenworld.MedievalContent.SUMMON_TITAN
+                || type == io.github.lukvi.verdenworld.MedievalContent.SUMMON_TROLL) {
+            if (squaredDistanceTo(target) > 16.0) return;
+            swingHand(Hand.MAIN_HAND);
+            MagicVfx.shockwave(world, getPos(), school, 4.0);
+            for (var victim : world.getEntitiesByClass(net.minecraft.entity.mob.HostileEntity.class,
+                    getBoundingBox().expand(3.0), LivingEntity::isAlive)) {
+                if (!victim.damage(getDamageSources().mobAttack(this), 6.0F)) continue;
+                victim.takeKnockback(1.0, getX() - victim.getX(), getZ() - victim.getZ());
+                if (school.equals("fire")) victim.setOnFireFor(3);
+                if (school.equals("frost"))
+                    victim.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 60, 2));
+            }
+        } else if (type == io.github.lukvi.verdenworld.MedievalContent.SUMMON_SPECTRE
+                || type == io.github.lukvi.verdenworld.MedievalContent.SUMMON_DEMON
+                || type == io.github.lukvi.verdenworld.MedievalContent.SUMMON_SUCCUBUS) {
+            MagicVfx.cast(this, school);
+            MagicVfx.travel(world, getEyePos(), target.getPos().add(0, target.getHeight() * 0.55, 0), school,
+                    () -> target.damage(getDamageSources().mobAttack(this), 5.0F));
+        }
     }
 
     @Override

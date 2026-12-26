@@ -12,6 +12,7 @@ import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.ai.goal.PounceAtTargetGoal;
 import net.minecraft.entity.LivingEntity;
 import io.github.lukvi.verdenworld.MedievalContent;
+import io.github.lukvi.verdenworld.event.MagicVfx;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
@@ -82,7 +83,51 @@ public class VerdenRaiderEntity extends HostileEntity {
             tickSlam(world);
         } else if (getType() == MedievalContent.BANDIT_CHIEF && specialCooldown == 0) {
             warCry(world);
+        } else if (specialCooldown == 0 && canSee(target)) {
+            tickSpecial(world, target);
         }
+    }
+
+    /** Cavaleiro lança sombra, arqueiro atira fogo, bandido avança e lobo uiva. */
+    private void tickSpecial(ServerWorld world, LivingEntity target) {
+        double distance = squaredDistanceTo(target);
+        if (getType() == MedievalContent.RENEGADE_KNIGHT && distance > 16.0D && distance < 196.0D) {
+            spellShot(world, target, "shadow", 6.0F);
+            specialCooldown = 140;
+        } else if (getType() == MedievalContent.BANDIT_ARCHER && distance < 256.0D) {
+            spellShot(world, target, "fire", 3.0F);
+            specialCooldown = 220;
+        } else if (getType() == MedievalContent.BANDIT && distance > 16.0D && distance < 64.0D && isOnGround()) {
+            Vec3d way = target.getPos().subtract(getPos()).normalize();
+            setVelocity(way.x * 0.9D, 0.38D, way.z * 0.9D);
+            velocityModified = true;
+            swingHand(Hand.MAIN_HAND);
+            MagicVfx.burst(world, getPos().add(0.0D, 0.3D, 0.0D), "wind", 14, 0.3D);
+            specialCooldown = 120;
+        } else if (getType() == MedievalContent.DIRE_WOLF && distance < 100.0D) {
+            playSound(SoundEvents.ENTITY_WOLF_GROWL, 2.0F, 0.6F);
+            MagicVfx.shockwave(world, getPos(), "blood", 5.0D);
+            for (VerdenRaiderEntity ally : world.getEntitiesByClass(VerdenRaiderEntity.class,
+                    getBoundingBox().expand(12.0D), other -> other.getType() == MedievalContent.DIRE_WOLF)) {
+                ally.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, 120, 1));
+                ally.addStatusEffect(new StatusEffectInstance(StatusEffects.STRENGTH, 120));
+                if (ally.getTarget() == null) ally.setTarget(target);
+            }
+            specialCooldown = 300;
+        }
+    }
+
+    /** Magia com aviso: o círculo aparece antes do disparo. */
+    private void spellShot(ServerWorld world, LivingEntity target, String school, float damage) {
+        MagicVfx.cast(this, school);
+        MagicVfx.during(14, age -> {
+            if (age != 13 || !isAlive() || !target.isAlive() || !canSee(target)) return;
+            MagicVfx.travel(world, getEyePos(), target.getPos().add(0.0D, target.getHeight() * 0.55D, 0.0D), school, () -> {
+                if (!target.damage(getDamageSources().mobAttack(this), damage)) return;
+                if (school.equals("fire")) target.setOnFireFor(3);
+                else target.addStatusEffect(new StatusEffectInstance(StatusEffects.WITHER, 60));
+            });
+        });
     }
 
     /** A pancada avisa antes de cair: dá tempo de sair de perto. */
@@ -101,6 +146,7 @@ public class VerdenRaiderEntity extends HostileEntity {
         specialCooldown = 160;
         world.spawnParticles(ParticleTypes.EXPLOSION, getX(), getY() + 0.3D, getZ(), 12, 2.0D, 0.2D, 2.0D, 0.0D);
         playSound(SoundEvents.ENTITY_GENERIC_EXPLODE.value(), 0.8F, 0.7F);
+        MagicVfx.shockwave(world, getPos(), "earth", 4.0D);
         for (LivingEntity victim : world.getEntitiesByClass(LivingEntity.class,
                 getBoundingBox().expand(3.0D, 1.0D, 3.0D),
                 other -> other != this && other.isAlive() && !(other instanceof HostileEntity))) {
@@ -114,6 +160,8 @@ public class VerdenRaiderEntity extends HostileEntity {
     private void warCry(ServerWorld world) {
         specialCooldown = 300;
         playSound(SoundEvents.EVENT_RAID_HORN.value(), 2.0F, 1.0F);
+        swingHand(Hand.MAIN_HAND);
+        MagicVfx.shockwave(world, getPos(), "blood", 6.0D);
         for (VerdenRaiderEntity ally : world.getEntitiesByClass(VerdenRaiderEntity.class,
                 getBoundingBox().expand(16.0D), LivingEntity::isAlive)) {
             ally.addStatusEffect(new StatusEffectInstance(StatusEffects.STRENGTH, 160));
