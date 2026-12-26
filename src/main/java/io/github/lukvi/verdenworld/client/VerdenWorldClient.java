@@ -50,6 +50,7 @@ public final class VerdenWorldClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        VerdenTitleScreen.register();
         ParticleFactoryRegistry factories = ParticleFactoryRegistry.getInstance();
         factories.register(VerdenParticles.FIRE_SPARK, sprites -> (type, world, x, y, z, vx, vy, vz) ->
                 new VerdenMagicParticle(world, x, y, z, vx, vy, vz, sprites, 0xFF8738, 0.13F, 18));
