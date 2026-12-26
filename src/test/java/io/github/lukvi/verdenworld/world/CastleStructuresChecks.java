@@ -23,7 +23,7 @@ public final class CastleStructuresChecks {
             CastleStructures.render(t, cx - site.halfX(), cz - site.halfZ(), cx + site.halfX(), cz + site.halfZ(),
                     (x, y, z, id) -> blocks.put(pack(x - cx, y - base, z - cz), id));
             check(CastleStructures.reserved(t, cx, cz), "área não reservada: " + site.name());
-            walk(site, blocks);
+            walk(site, blocks, CastleStructures.chambers(t, site));
         }
         System.out.println("CastleStructuresChecks: ok");
     }
@@ -39,7 +39,8 @@ public final class CastleStructuresChecks {
                 || id.contains("candle") || id.contains("banner");
     }
 
-    private static void walk(CastleStructures.Site site, Map<Long, String> blocks) {
+    private static void walk(CastleStructures.Site site, Map<Long, String> blocks,
+                             java.util.List<CastleStructures.Chamber> chambers) {
         ArrayDeque<int[]> queue = new ArrayDeque<>();
         Set<Long> seen = new java.util.HashSet<>();
         // Começa do lado de fora, diante do portão sul.
@@ -58,6 +59,21 @@ public final class CastleStructuresChecks {
                 }
             }
         }
+        // Todo cômodo precisa ser alcançável a pé, a partir do portão.
+        StringBuilder closed = new StringBuilder();
+        int floor = 0;
+        for (CastleStructures.Chamber c : chambers) {
+            boolean inside = false;
+            for (int x = c.x0(); x <= c.x1() && !inside; x++)
+                for (int z = c.z0(); z <= c.z1() && !inside; z++)
+                    inside = seen.contains(pack(x, c.y(), z));
+            if (!inside) closed.append("\n    ").append(c.name()).append(" (y ").append(c.y()).append(')');
+        }
+        if (!closed.isEmpty()) System.out.println("  " + site.name() + " sem acesso:" + closed);
+        check(chambers.size() >= 20, "poucos cômodos em " + site.name() + ": " + chambers.size());
+        check(closed.isEmpty(), "cômodos inacessíveis em " + site.name());
+        System.out.println("  " + site.name() + ": " + chambers.size() + " cômodos alcançáveis");
+
         // Todo baú precisa ter um lugar alcançável ao lado.
         int chests = 0, reached = 0;
         StringBuilder missing = new StringBuilder();
