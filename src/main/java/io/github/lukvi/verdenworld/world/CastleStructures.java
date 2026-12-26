@@ -31,7 +31,7 @@ public final class CastleStructures {
             new Site("flerin", "flerin", "Zigurate de Arenito", 72, -12, 58, 66),
             new Site("jord", "jord", "Castelo do Crepúsculo", 45, -55, 68, 72),
             new Site("veroogh", "veroogh", "Partenon, o Palácio Branco", 8, -45, 64, 58),
-            new Site("muros_terror", "nagdaar", "Muros de Terror", 0, 0, 70, 62));
+            new Site("nagdaar", "nagdaar", "Muros de Terror", 0, 0, 70, 62));
 
     private record Voxel(int x, int y, int z, String id) { }
 

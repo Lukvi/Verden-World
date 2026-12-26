@@ -17,6 +17,16 @@ public final class FlerinStructures {
     private static final int CITY_HALF_Z = 300;
 
     public static void render(VerdenTerrain terrain, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
+        draw(terrain, minX, minZ, maxX, maxZ, true, out);
+    }
+
+    /** Só as muralhas, templos, praças, hospedarias e ofícios: as casas vêm de {@link CityStructures}. */
+    public static void landmarks(VerdenTerrain terrain, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
+        draw(terrain, minX, minZ, maxX, maxZ, false, out);
+    }
+
+    private static void draw(VerdenTerrain terrain, int minX, int minZ, int maxX, int maxZ, boolean houses,
+                             Trees.Sink out) {
         Location flerin = terrain.byId.get("flerin");
         if (flerin == null) return;
         if (maxX < flerin.x - CITY_HALF_X - 8 || minX > flerin.x + CITY_HALF_X + 8
@@ -48,17 +58,17 @@ public final class FlerinStructures {
         centralSquare(terrain, flerin.x + 8, flerin.z + 12, minX, minZ, maxX, maxZ, out);
 
         // Lóros: casas compactas e vielas próximas ao portão oeste.
-        districtHouses(terrain, lorosX, lorosZ, 112, 150, 15, 0, minX, minZ, maxX, maxZ, out);
+        if (houses) districtHouses(terrain, lorosX, lorosZ, 112, 150, 15, 0, minX, minZ, maxX, maxZ, out);
         // Khemi: bairro residencial mais espaçoso, com hospedarias e tavernas.
-        districtHouses(terrain, khemiX, khemiZ, 104, 74, 20, 1, minX, minZ, maxX, maxZ, out);
+        if (houses) districtHouses(terrain, khemiX, khemiZ, 104, 74, 20, 1, minX, minZ, maxX, maxZ, out);
         hospitalityBuildings(terrain, khemiX, khemiZ, minX, minZ, maxX, maxZ, out);
         // Djar: núcleo religioso ao norte, com templo e torre reconhecível no horizonte.
-        districtHouses(terrain, djarX, djarZ, 112, 82, 24, 2, minX, minZ, maxX, maxZ, out);
+        if (houses) districtHouses(terrain, djarX, djarZ, 112, 82, 24, 2, minX, minZ, maxX, maxZ, out);
         djarTemple(terrain, djarX - 8, djarZ - 8, minX, minZ, maxX, maxZ, out);
         djarSquare(terrain, djarX - 8, djarZ - 8, minX, minZ, maxX, maxZ, out);
         decaistChurch(terrain, djarX + 70, djarZ + 15, minX, minZ, maxX, maxZ, out);
         // Akhen: setor comercial a leste, mais aberto e preenchido por bancas e lojas.
-        districtHouses(terrain, akhenX, akhenZ, 112, 98, 21, 3, minX, minZ, maxX, maxZ, out);
+        if (houses) districtHouses(terrain, akhenX, akhenZ, 112, 98, 21, 3, minX, minZ, maxX, maxZ, out);
         marketStalls(terrain, akhenX, akhenZ, minX, minZ, maxX, maxZ, out);
         professionWorksites(terrain, flerin.x, flerin.z, minX, minZ, maxX, maxZ, out);
     }

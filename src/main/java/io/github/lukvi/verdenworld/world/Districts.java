@@ -58,13 +58,6 @@ public final class Districts {
         }
         for (String village : new String[]{"villaes", "rodi"})
             list.add(new District(village, "Feira", false, 0, -235, 80, 55, Type.MARKET));
-        // Arrabaldes: casario esparso e hortas entre as muralhas e os bairros.
-        for (String capital : new String[]{"veroogh", "jord", "nagdaar"})
-            for (int[] corner : new int[][]{{-420, -360}, {420, -360}, {-420, 360}, {420, 360}})
-                // Cantos já ocupados por bairros próprios ficam de fora.
-                if (!(capital.equals("jord") && corner[0] > 0 && corner[1] > 0) && !(capital.equals("jord") && corner[0] < 0 && corner[1] < 0)
-                        && !(capital.equals("veroogh") && corner[0] < 0 && corner[1] > 0))
-                    list.add(new District(capital, "Arrabaldes", false, corner[0], corner[1], 80, 75, Type.FARM));
         return List.copyOf(list);
     }
 
@@ -113,6 +106,8 @@ public final class Districts {
         for (District d : ALL) {
             Location at = terrain.byId.get(d.location());
             if (at == null) continue;
+            // Nas capitais o distrito só dá nome e função: as casas são de CityStructures.
+            if (at.isCapital()) continue;
             int cx = at.x + d.dx(), cz = at.z + d.dz();
             // A avenida corre entre o centro e o distrito.
             if (maxX >= Math.min(at.x, cx) - 8 && minX <= Math.max(at.x, cx) + 8

@@ -230,6 +230,14 @@ public final class VerdenTerrain {
             if (w > c.flat) c.flat = w;
         }
 
+        // --- relevo das capitais
+        if (t > 0) for (Location loc : locations) {
+            if (!loc.isCapital()) continue;
+            double dx = x - loc.x, dz = z - loc.z;
+            if (Math.abs(dx) > 1800 || Math.abs(dz) > 1800) continue;
+            h = CityRelief.apply(loc.id, dx, dz, h);
+        }
+
         // --- rios
         double bestScore = 1e18; River br = null; double bs = 0, bd = 0, bhRef = 0, bw2 = 0, bbank = 0;
         if (t > -2) for (River rv : rivers) {
@@ -276,6 +284,23 @@ public final class VerdenTerrain {
         if (t > 0 && (cls == SWAMP || cls == MANGROVE)) {
             double p = nz.fbm(tx / 110.0, tz / 110.0, 3);
             if (p > 0.18) { h = Math.min(h, SEA - 1 - Math.floor((p - 0.18) * 6)); c.water = Math.max(c.water == Column.NO_WATER ? SEA : c.water, SEA); }
+        }
+        // --- rio artificial de Flerin: leito entre cais de pedra
+        Location flerin = byId.get("flerin");
+        if (flerin != null && t > 0) {
+            double dx = x - flerin.x;
+            if (dx >= CityRelief.RIVER_FROM && dx <= CityRelief.RIVER_TO) {
+                double off = Math.abs(z - flerin.z - CityRelief.riverZ(dx));
+                if (off <= CityRelief.RIVER_HALF) {
+                    int level = Math.max(SEA, (int) Math.round((double) flerin.targetY) - 1);
+                    h = Math.min(h, level - 4);
+                    c.water = level; c.river = true;
+                } else if (off <= CityRelief.RIVER_HALF + 20) {
+                    // Cais nivelado e margem suave onde o terreno é mais alto.
+                    double u = Math.max(0, Math.min(1, (off - CityRelief.RIVER_HALF - CityRelief.QUAY) / 16));
+                    h = lerp(flerin.targetY, h, u * u * (3 - 2 * u));
+                }
+            }
         }
         int surface = (int) Math.round(h);
         surface = Math.max(MIN_Y + 8, Math.min(MAX_Y - 6, surface));

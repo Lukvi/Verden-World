@@ -1,0 +1,380 @@
+package io.github.lukvi.verdenworld.world;
+
+import static io.github.lukvi.verdenworld.world.CastleStructures.LOOT;
+import static io.github.lukvi.verdenworld.world.CityStructures.SIGN;
+
+/**
+ * Um prédio de cidade, voltado para a rua. {@code u} corre ao longo da fachada, {@code v} entra no
+ * prédio (0 é a fachada, -1 é a rua) e {@code y} conta a partir do piso do térreo.
+ */
+final class House {
+    private static final int STOREY = 4;
+
+    private final CityStructures.Painter paint;
+    private final CityStructures.Building b;
+    private final CityStructures.Theme theme;
+    private final int width, depth, seed, base, floors;
+    private final boolean alongX, noble;
+    private final String front, into, plusU, minusU;
+    private final String wall, frame, floor, foundation, roofBlock, roofStairs, pane;
+
+    House(CityStructures.Painter paint, CityStructures.Building b) {
+        this.paint = paint;
+        this.b = b;
+        this.theme = paint.spec.theme();
+        this.seed = b.seed();
+        this.base = b.base();
+        this.floors = b.floors();
+        this.noble = b.use() == CityStructures.Use.MANOR;
+        this.alongX = b.face() == CityStructures.Face.NORTH || b.face() == CityStructures.Face.SOUTH;
+        this.width = (alongX ? b.x1() - b.x0() : b.z1() - b.z0()) + 1;
+        this.depth = (alongX ? b.z1() - b.z0() : b.x1() - b.x0()) + 1;
+        this.front = b.face().name().toLowerCase(java.util.Locale.ROOT);
+        this.into = switch (b.face()) {
+            case NORTH -> "south";
+            case SOUTH -> "north";
+            case WEST -> "east";
+            case EAST -> "west";
+        };
+        this.plusU = alongX ? "east" : "south";
+        this.minusU = alongX ? "west" : "north";
+        switch (theme) {
+            case ADOBE -> {
+                wall = pick(seed, "minecraft:terracotta", "minecraft:smooth_sandstone", "minecraft:mud_bricks",
+                        "minecraft:white_terracotta", "minecraft:terracotta", "minecraft:packed_mud", "minecraft:smooth_sandstone",
+                        "minecraft:yellow_terracotta", "minecraft:orange_terracotta");
+                frame = pick(seed >> 3, "minecraft:cut_sandstone", "minecraft:stripped_acacia_log[axis=y]", "minecraft:mud_bricks");
+                floor = "minecraft:smooth_sandstone";
+                foundation = "minecraft:sandstone";
+                roofBlock = "minecraft:smooth_sandstone";
+                roofStairs = "minecraft:smooth_sandstone_stairs";
+                pane = "minecraft:" + pick(seed >> 6, "orange", "cyan", "yellow", "red", "light_blue", "lime") + "_stained_glass_pane";
+            }
+            case DARK -> {
+                wall = pick(seed, "minecraft:deepslate_bricks", "minecraft:stone_bricks", "minecraft:tuff_bricks",
+                        "minecraft:deepslate_bricks", "minecraft:cobbled_deepslate", "minecraft:polished_tuff");
+                frame = pick(seed >> 3, "minecraft:polished_blackstone", "minecraft:dark_oak_log[axis=y]", "minecraft:polished_deepslate");
+                floor = "minecraft:dark_oak_planks";
+                foundation = "minecraft:cobbled_deepslate";
+                String roof = pick(seed >> 6, "deepslate_tile", "deepslate_tile", "polished_blackstone_brick", "dark_oak");
+                roofStairs = "minecraft:" + roof + "_stairs";
+                roofBlock = roof.equals("dark_oak") ? "minecraft:dark_oak_planks" : "minecraft:" + roof + "s";
+                pane = seed % 7 == 0 ? "minecraft:purple_stained_glass_pane" : "minecraft:glass_pane";
+            }
+            case MARBLE -> {
+                wall = pick(seed, "minecraft:calcite", "minecraft:smooth_quartz", "minecraft:polished_diorite",
+                        "minecraft:white_terracotta", "minecraft:calcite", "minecraft:quartz_bricks");
+                frame = pick(seed >> 3, "minecraft:quartz_pillar[axis=y]", "minecraft:stripped_spruce_log[axis=y]", "minecraft:stone_bricks");
+                floor = "minecraft:spruce_planks";
+                foundation = "minecraft:stone_bricks";
+                String roof = pick(seed >> 6, "deepslate_brick", "stone_brick", "deepslate_tile", "dark_prismarine", "stone_brick", "purpur", "spruce", "deepslate_brick");
+                roofStairs = "minecraft:" + roof + "_stairs";
+                roofBlock = switch (roof) {
+                    case "spruce" -> "minecraft:spruce_planks";
+                    case "purpur" -> "minecraft:purpur_block";
+                    case "dark_prismarine" -> "minecraft:dark_prismarine";
+                    default -> "minecraft:" + roof + "s";
+                };
+                pane = "minecraft:" + (seed % 3 == 0 ? "purple" : seed % 3 == 1 ? "light_blue" : "white") + "_stained_glass_pane";
+            }
+            default -> {
+                wall = noble ? "minecraft:polished_blackstone_bricks"
+                        : pick(seed, "minecraft:cobblestone", "minecraft:stone_bricks", "minecraft:mossy_cobblestone",
+                        "minecraft:andesite", "minecraft:packed_mud", "minecraft:cracked_stone_bricks");
+                frame = pick(seed >> 3, "minecraft:spruce_log[axis=y]", "minecraft:dark_oak_log[axis=y]", "minecraft:stone_bricks");
+                floor = "minecraft:spruce_planks";
+                foundation = "minecraft:cobblestone";
+                String roof = noble ? "polished_blackstone_brick" : pick(seed >> 6, "thatch", "spruce", "dark_oak", "dark_oak", "mud_brick");
+                roofStairs = roof.equals("thatch") ? "minecraft:hay_block[axis=x]" : "minecraft:" + roof + "_stairs";
+                roofBlock = roof.equals("thatch") ? "minecraft:hay_block[axis=x]"
+                        : roof.endsWith("brick") ? "minecraft:" + roof + "s" : "minecraft:" + roof + "_planks";
+                pane = "minecraft:iron_bars";
+            }
+        }
+    }
+
+    private static String pick(int seed, String... options) {
+        return options[Math.floorMod(seed, options.length)];
+    }
+
+    // ------------------------------------------------------------------ pincel local
+
+    private int x(int u, int v) {
+        return switch (b.face()) {
+            case NORTH, SOUTH -> b.x0() + u;
+            case WEST -> b.x0() + v;
+            case EAST -> b.x1() - v;
+        };
+    }
+
+    private int z(int u, int v) {
+        return switch (b.face()) {
+            case NORTH -> b.z0() + v;
+            case SOUTH -> b.z1() - v;
+            case WEST, EAST -> b.z0() + u;
+        };
+    }
+
+    private void put(int u, int v, int y, String id) {
+        paint.set(x(u, v), base + y, z(u, v), id);
+    }
+
+    private String connect(String id, boolean front) {
+        boolean eastWest = front == alongX;
+        return id + (eastWest ? "[east=true,west=true]" : "[north=true,south=true]");
+    }
+
+    private String loot(String table) {
+        return "minecraft:chest[facing=" + front + "]" + LOOT + "verden_world:chests/" + table;
+    }
+
+    private String home() { return "home_" + paint.spec.id(); }
+
+    // ------------------------------------------------------------------ construção
+
+    void build() {
+        shell();
+        if (theme == CityStructures.Theme.ADOBE) flatRoof();
+        else gableRoof();
+        door();
+        stairs();
+        furnish();
+        upstairs();
+        facade();
+    }
+
+    private void shell() {
+        for (int u = 0; u < width; u++)
+            for (int v = 0; v < depth; v++) {
+                int ground = paint.ground(x(u, v), z(u, v));
+                int from = ground < 0 ? -6 : Math.min(-1, ground - base - 1);
+                for (int y = from; y < -1; y++) put(u, v, y, foundation);
+                put(u, v, -1, floor);
+                boolean edgeU = u == 0 || u == width - 1, edgeV = v == 0 || v == depth - 1;
+                for (int y = 0; y < floors * STOREY; y++) {
+                    int level = y % STOREY;
+                    if (edgeU || edgeV) {
+                        String id = wall;
+                        if (edgeU && edgeV) id = frame;
+                        else if (level == 3 && theme != CityStructures.Theme.ADOBE) id = frame;
+                        else if (window(u, v, level, y / STOREY, edgeV)) id = connect(pane, edgeV);
+                        put(u, v, y, id);
+                    } else if (level == 3 && y < floors * STOREY - 1) put(u, v, y, floor);
+                    else put(u, v, y, "minecraft:air");
+                }
+            }
+    }
+
+    private boolean window(int u, int v, int level, int storey, boolean alongFront) {
+        boolean tall = noble || theme == CityStructures.Theme.MARBLE;
+        if (level != 1 && !(tall && level == 2)) return false;
+        if (theme == CityStructures.Theme.RUGGED && !noble && storey == 0 && level != 1) return false;
+        int at = alongFront ? u : v, length = alongFront ? width : depth;
+        return at > 0 && at < length - 1 && (at + seed) % 3 == 0;
+    }
+
+    private int doorU() { return width / 2; }
+
+    private void door() {
+        String wood = theme == CityStructures.Theme.ADOBE ? "acacia"
+                : theme == CityStructures.Theme.DARK ? "dark_oak" : "spruce";
+        int u = doorU();
+        put(u, 0, 0, "minecraft:" + wood + "_door[facing=" + into + ",half=lower]");
+        put(u, 0, 1, "minecraft:" + wood + "_door[facing=" + into + ",half=upper]");
+        put(u, 0, -1, floor);
+        put(u, -1, -1, theme == CityStructures.Theme.ADOBE ? "minecraft:cut_sandstone" : foundation);
+        for (int y = 0; y < 3; y++) put(u, -1, y, "minecraft:air");
+        put(u, 1, 0, "minecraft:air");
+        put(u, 1, 1, "minecraft:air");
+    }
+
+    private void stairs() {
+        for (int y = 0; y < (floors - 1) * STOREY + 1 && floors > 1; y++)
+            put(width - 2, depth - 2, y, "minecraft:ladder[facing=" + front + "]");
+    }
+
+    private void flatRoof() {
+        int top = floors * STOREY - 1;
+        for (int u = 0; u < width; u++)
+            for (int v = 0; v < depth; v++) {
+                put(u, v, top, roofBlock);
+                boolean edge = u == 0 || v == 0 || u == width - 1 || v == depth - 1;
+                if (edge) put(u, v, top + 1, (u + v + seed) % 4 == 0 ? "minecraft:sandstone_wall" : wall);
+            }
+        // Vasos para a água da chuva, plantas e, em alguns telhados, uma pequena cúpula.
+        if (seed % 11 == 0 && width >= 7 && depth >= 7) {
+            for (int k = 0; k < 3; k++)
+                for (int u = width / 2 - 2 + k; u <= width / 2 + 2 - k; u++)
+                    for (int v = depth / 2 - 2 + k; v <= depth / 2 + 2 - k; v++) put(u, v, top + 1 + k, "minecraft:smooth_sandstone");
+            put(width / 2, depth / 2, top + 4, "minecraft:cut_sandstone_slab");
+        } else {
+            put(1, 1, top + 1, "minecraft:decorated_pot");
+            if (seed % 3 == 0) put(width - 2, depth - 2, top + 1, "minecraft:potted_cactus");
+            if (seed % 4 == 1) put(1, depth - 2, top + 1, "minecraft:water_cauldron[level=2]");
+        }
+    }
+
+    /** Telhado de duas águas: a cumeeira corre com a rua ou mostra a empena na fachada. */
+    private void gableRoof() {
+        int top = floors * STOREY;
+        boolean facingStreet = width <= 8 && (seed >> 9) % 3 != 0 || depth > width + 2;
+        int span = facingStreet ? width : depth, length = facingStreet ? depth : width;
+        for (int s = 0; s < span; s++) {
+            int rise = Math.min(s, span - 1 - s);
+            boolean ridge = s == span - 1 - s;
+            String slope = s < span - 1 - s ? (facingStreet ? plusU : into) : (facingStreet ? minusU : front);
+            String id = ridge ? roofBlock : roofStairs.contains("_stairs") ? roofStairs + "[facing=" + slope + "]" : roofStairs;
+            for (int l = 0; l < length; l++) {
+                int u = facingStreet ? s : l, v = facingStreet ? l : s;
+                put(u, v, top + rise, id);
+                // Empenas fechadas e sótão vazio sob as águas.
+                boolean gable = l == 0 || l == length - 1;
+                for (int y = top; y < top + rise; y++)
+                    put(u, v, y, gable ? (y == top + 1 && s == span / 2 ? connect(pane, facingStreet) : wall) : "minecraft:air");
+            }
+        }
+        if (seed % 3 == 0) { // chaminé com fumaça
+            int u = 1, v = depth - 2, high = top + Math.min(span / 2, 3) + 1;
+            for (int y = top - 1; y < high; y++) put(u, v, y, "minecraft:cobblestone");
+            put(u, v, high, "minecraft:campfire[lit=true,facing=" + front + "]");
+        }
+    }
+
+    private void furnish() {
+        int back = depth - 2, right = width - 2;
+        put(1, 1, 2, "minecraft:lantern");
+        put(1, 1, 1, "minecraft:spruce_fence");
+        put(1, 1, 0, "minecraft:spruce_fence");
+        switch (b.use()) {
+            case TAVERN, INN -> {
+                for (int u = 1; u <= right - 2; u++) put(u, depth - 3, 0, "minecraft:barrel[facing=up]");
+                put(1, back, 0, loot("cellar"));
+                put(2, back, 0, "minecraft:barrel[facing=" + front + "]");
+                for (int u = 2; u <= right; u += 3)
+                    for (int v = 2; v <= depth - 5; v += 3) {
+                        put(u, v, 0, "verden_world:tavern_table");
+                        put(u - 1, v, 0, "verden_world:tavern_stool");
+                        if (u + 1 <= right) put(u + 1, v, 0, "verden_world:tavern_stool");
+                    }
+                put(right, 1, 0, "minecraft:campfire[lit=true,facing=" + minusU + "]");
+                put(width / 2, depth / 2, 2, "minecraft:lantern[hanging=true]");
+                for (int y = 3; y < STOREY - 1; y++) put(width / 2, depth / 2, y, "minecraft:chain[axis=y]");
+            }
+            case FORGE -> {
+                put(1, back, 0, "minecraft:blast_furnace[facing=" + front + "]");
+                put(2, back, 0, "minecraft:furnace[facing=" + front + "]");
+                put(1, 2, 0, "minecraft:anvil[facing=" + plusU + "]");
+                put(right, 2, 0, "minecraft:grindstone[face=floor,facing=" + front + "]");
+                put(3, back, 0, "minecraft:water_cauldron[level=3]");
+                put(1, depth - 3, 0, loot("barracks"));
+                put(right, 1, 0, "minecraft:smithing_table");
+            }
+            case BAKERY -> {
+                put(1, back, 0, "minecraft:smoker[facing=" + front + "]");
+                put(2, back, 0, "minecraft:furnace[facing=" + front + "]");
+                put(3, back, 0, loot("kitchen"));
+                put(right, 2, 0, "minecraft:hay_block[axis=y]");
+                put(1, depth - 4, 0, "minecraft:crafting_table");
+                put(2, depth - 4, 0, "minecraft:cake");
+            }
+            case APOTHECARY -> {
+                put(1, back, 0, "minecraft:brewing_stand");
+                put(2, back, 0, "minecraft:water_cauldron[level=3]");
+                put(3, back, 0, loot("curios"));
+                for (int v = 2; v < back; v++) put(1, v, 0, v % 2 == 0 ? "minecraft:potted_allium" : "minecraft:potted_fern");
+            }
+            case BOOKSHOP -> {
+                for (int u = 1; u < right; u++)
+                    for (int y = 0; y < 2; y++) put(u, back, y, "minecraft:bookshelf");
+                put(1, 2, 0, "minecraft:lectern[facing=" + front + "]");
+                put(right, 2, 0, loot("library"));
+            }
+            case SHOP -> {
+                for (int u = 1; u <= right - 2; u++) put(u, depth - 3, 0, u % 2 == 0 ? "verden_world:wooden_crate" : "minecraft:barrel[facing=up]");
+                put(1, back, 0, loot(theme == CityStructures.Theme.MARBLE ? "curios" : home()));
+                put(2, back, 0, "minecraft:bookshelf");
+                put(3, back, 0, "minecraft:flower_pot");
+            }
+            case TEMPLE -> {
+                put(width / 2, back, 0, "minecraft:chiseled_stone_bricks");
+                put(width / 2, back, 1, "minecraft:candle[candles=3,lit=true]");
+                put(width / 2, back - 1, 0, "minecraft:lectern[facing=" + front + "]");
+                for (int v = 3; v < back - 2; v += 2)
+                    for (int u = 1; u <= right; u++)
+                        if (Math.abs(u - width / 2) > 0) put(u, v, 0, "minecraft:spruce_stairs[facing=" + front + "]");
+                put(1, back, 0, "minecraft:candle[candles=4,lit=true]");
+            }
+            case BARRACKS -> {
+                for (int u = 2; u <= right - 1; u += 2) bed(u, back - 1, 0, "gray");
+                put(1, back, 0, loot("barracks"));
+                put(right, 2, 0, loot("armory_" + paint.spec.id()));
+                put(1, 3, 0, "minecraft:smithing_table");
+            }
+            default -> {
+                put(1, back, 0, "minecraft:furnace[facing=" + front + "]");
+                put(2, back, 0, "minecraft:barrel[facing=up]");
+                put(1, depth / 2, 0, "minecraft:spruce_fence");
+                put(1, depth / 2, 1, "minecraft:spruce_pressure_plate");
+                put(2, depth / 2, 0, "minecraft:spruce_stairs[facing=" + plusU + "]");
+                if (floors == 1) {
+                    bed(right, 1, 0, "red");
+                    put(1, depth - 3, 0, loot(home()));
+                }
+                if (noble) {
+                    for (int y = 0; y < 3; y++) put(right, depth / 2, y, "minecraft:bookshelf");
+                    for (int u = 2; u <= right - 1; u++)
+                        for (int v = 2; v <= depth - 4; v++) put(u, v, 0, "minecraft:red_carpet");
+                }
+            }
+        }
+    }
+
+    private void bed(int u, int v, int y, String color) {
+        if (v < 1 || v + 1 > depth - 2 || u < 1 || u > width - 2) return;
+        put(u, v, y, "minecraft:" + color + "_bed[facing=" + into + ",part=foot]");
+        put(u, v + 1, y, "minecraft:" + color + "_bed[facing=" + into + ",part=head]");
+    }
+
+    private void upstairs() {
+        for (int storey = 1; storey < floors; storey++) {
+            int y = storey * STOREY;
+            put(width / 2, depth / 2, y + 2, "minecraft:lantern[hanging=true]");
+            if (storey == floors - 1 && theme == CityStructures.Theme.ADOBE) put(width / 2, depth / 2, y + 2, "minecraft:lantern[hanging=true]");
+            boolean inn = b.use() == CityStructures.Use.INN || b.use() == CityStructures.Use.TAVERN;
+            bed(1, 1, y, inn ? "brown" : noble ? "purple" : "red");
+            if (inn) for (int u = 3; u <= width - 3; u += 2) bed(u, 1, y, "brown");
+            put(1, depth - 2, y, loot(noble ? (storey == 1 ? "bedroom" : "treasury") : inn ? "bedroom" : home()));
+            put(2, depth - 2, y, "minecraft:bookshelf");
+            put(width - 2, depth / 2, y, "minecraft:spruce_fence");
+            put(width - 2, depth / 2, y + 1, "minecraft:spruce_pressure_plate");
+        }
+    }
+
+    /** Placas, toldos, sacadas e gárgulas na frente, sobre a rua. */
+    private void facade() {
+        if (b.sign() != null) {
+            put(doorU() - 1, -1, 1, "minecraft:spruce_wall_sign[facing=" + front + "]" + SIGN + b.sign());
+            put(doorU() + 1, -1, 2, "minecraft:lantern");
+            put(doorU() + 1, -1, 1, "minecraft:spruce_trapdoor[facing=" + front + ",half=top,open=false]");
+        }
+        if (theme == CityStructures.Theme.ADOBE) {
+            if (b.sign() != null || seed % 3 == 0) {
+                String cloth = pick(seed >> 4, "orange", "red", "yellow", "cyan", "white", "blue");
+                for (int u = 1; u < width - 1; u++) put(u, -1, 3, "minecraft:" + ((u & 1) == 0 ? cloth : "white") + "_wool");
+            }
+            return;
+        }
+        if (floors >= 2 && seed % 3 == 1) { // sacada
+            for (int u = 1; u < width - 1; u++) {
+                put(u, -1, STOREY - 1, "minecraft:spruce_slab[type=top]");
+                put(u, -1, STOREY, connect(theme == CityStructures.Theme.MARBLE ? "minecraft:iron_bars" : "minecraft:spruce_fence", true));
+            }
+        }
+        if (theme == CityStructures.Theme.DARK && floors >= 3) { // gárgulas nas quinas
+            for (int u : new int[]{0, width - 1})
+                put(u, -1, floors * STOREY - 1, "minecraft:polished_blackstone_brick_stairs[facing=" + into + ",half=top]");
+        }
+        if (theme == CityStructures.Theme.MARBLE && seed % 5 == 2)
+            put(1, -1, 3, "minecraft:purple_wall_banner[facing=" + front + "]");
+    }
+}

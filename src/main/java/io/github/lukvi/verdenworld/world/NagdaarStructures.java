@@ -15,6 +15,14 @@ public final class NagdaarStructures {
     private NagdaarStructures() { }
     private static final int HALF_X = 300, HALF_Z = 235; // a muralha canônica permanece monumental
 
+    /** Só os prédios nomeados: ruas, casas, muralhas e castelo vêm de {@link CityStructures} e {@link CastleStructures}. */
+    public static void landmarks(VerdenTerrain t, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
+        Location city = t.byId.get("nagdaar");
+        if (city == null || maxX < city.x - 320 || minX > city.x + 320
+                || maxZ < city.z - 280 || minZ > city.z + 280) return;
+        poorTavern(t, city.x - 20, city.z + 112, minX, minZ, maxX, maxZ, out);
+    }
+
     public static void render(VerdenTerrain t,int minX,int minZ,int maxX,int maxZ,Trees.Sink out) {
         Location loc=t.byId.get("nagdaar");
         if(loc==null||maxX<loc.x-HALF_X-8||minX>loc.x+HALF_X+8||maxZ<loc.z-HALF_Z-8||minZ>loc.z+HALF_Z+8) return;

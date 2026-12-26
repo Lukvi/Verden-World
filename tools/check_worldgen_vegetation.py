@@ -22,7 +22,9 @@ for renderer in (
     "VerooghStructures", "HyjnottirStructures", "HjamStructures", "HejuryStructures",
     "RodiStructures", "VillaesStructures", "NoticeBoardStructures", "NorthernLandmarksStructures", "IntersectionStructures",
 ):
-    start = source.index(renderer + ".render(")
+    # Nas capitais só os prédios nomeados vêm destas classes; o resto é do CityStructures.
+    method = ".landmarks(" if renderer + ".landmarks(" in source else ".render("
+    start = source.index(renderer + method)
     end = source.find("\n        });", start)
     assert end > start, f"callback de {renderer} não encontrado"
     callback = source[start:end]
@@ -38,7 +40,7 @@ for renderer in ("SettlementDressing.render(", "SettlementPocketParks.render("):
     start = source.index(renderer)
     end = source.find("\n                });", start)
     assert end > start, f"callback de {renderer} não encontrado"
-    assert "placeStructureBlock(" in source[start:end]
+    assert "placeStructureBlock(" in source[start:end] or "placeOutsideCities(" in source[start:end]
     assert "placeArchitectureBlock(" not in source[start:end]
 
 assert "naturalTreeCells.remove(pos.asLong());" in source, "escavações de marcos devem limpar o registro da árvore removida"

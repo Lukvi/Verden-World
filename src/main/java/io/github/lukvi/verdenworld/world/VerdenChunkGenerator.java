@@ -126,15 +126,15 @@ public class VerdenChunkGenerator extends ChunkGenerator {
             }
         });
         io.github.lukvi.verdenworld.core.GroundCover.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), sampledColumns, (x, y, z, id) -> {
-            placeStructureBlock(t, chunk, pos, preArchitectureCells, x, y, z, id, false);
+            placeOutsideCities(t, chunk, pos, preArchitectureCells, x, y, z, id);
         });
         SurfaceDetails.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
-            placeStructureBlock(t, chunk, pos, preArchitectureCells, x, y, z, id, false);
+            placeOutsideCities(t, chunk, pos, preArchitectureCells, x, y, z, id);
         });
         // Pontos de apoio distribuídos nas bordas habitáveis; ruas e arquitetura mantêm prioridade.
         io.github.lukvi.verdenworld.core.SettlementAmenityStructures.render(t, cp.getStartX(), cp.getStartZ(),
                 cp.getEndX(), cp.getEndZ(), (x, y, z, id) ->
-                        placeStructureBlock(t, chunk, pos, preArchitectureCells, x, y, z, id, false));
+                        placeOutsideCities(t, chunk, pos, preArchitectureCells, x, y, z, id));
         WaterCover.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), sampledColumns, (x, y, z, id) -> {
             pos.set(x, y, z);
             BlockState existing = chunk.getBlockState(pos);
@@ -187,8 +187,11 @@ public class VerdenChunkGenerator extends ChunkGenerator {
         // Castelos dos reinos: ocupam a área por inteiro, com salas, masmorras e baús.
         CastleStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(),
                 (x, y, z, id) -> placeCastleBlock(chunk, pos, x, y, z, id));
+        // As capitais: ruas, casas, estabelecimentos, muralhas e pontes.
+        CityStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(),
+                (x, y, z, id) -> placeCastleBlock(chunk, pos, x, y, z, id));
         // Arquitetura canônica de Flerin: renderizada por chunk, com coordenadas determinísticas.
-        FlerinStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
+        FlerinStructures.landmarks(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
             // Flerin usa a mesma prioridade por célula das demais localidades:
             // casas e interiores substituem vias/marcos somente onde há sobreposição.
             placeArchitectureBlock(t, chunk, pos, preArchitectureCells, naturalTreeCells, x, y, z, id, false);
@@ -198,7 +201,7 @@ public class VerdenChunkGenerator extends ChunkGenerator {
             placeArchitectureBlock(t, chunk, pos, preArchitectureCells, naturalTreeCells, x, y, z, id, false);
         });
         // Porto de Jord: cais de carga, quartel austero e pátio naval.
-        PortoJordStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
+        PortoJordStructures.landmarks(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
             placeArchitectureBlock(t, chunk, pos, preArchitectureCells, naturalTreeCells, x, y, z, id, false);
         });
         // Jord: capital sombria, ruas estreitas, forjas e Castelo do Crepúsculo.
@@ -210,7 +213,7 @@ public class VerdenChunkGenerator extends ChunkGenerator {
             placeArchitectureBlock(t, chunk, pos, preArchitectureCells, naturalTreeCells, x, y, z, id, false);
         });
         // Nagdaar: cidade baixa de pedra escura e distrito rico de mansões.
-        NagdaarStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
+        NagdaarStructures.landmarks(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
             placeArchitectureBlock(t, chunk, pos, preArchitectureCells, naturalTreeCells, x, y, z, id, false);
         });
         // Montainezz: cidade de montanha, pequenos templos, tendas, ipês rosas e Casa da Paz.
@@ -222,7 +225,7 @@ public class VerdenChunkGenerator extends ChunkGenerator {
             placeArchitectureBlock(t, chunk, pos, preArchitectureCells, naturalTreeCells, x, y, z, id, false);
         });
         // Veroogh: capital setentrional de mármore claro, portões de bronze e luzes púrpuras.
-        VerooghStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
+        VerooghStructures.landmarks(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
             placeArchitectureBlock(t, chunk, pos, preArchitectureCells, naturalTreeCells, x, y, z, id, false);
         });
         // Hyjnottir: vila de pedra desgastada e pequeno mercado improvisado, conforme o Prelúdio.
@@ -249,9 +252,13 @@ public class VerdenChunkGenerator extends ChunkGenerator {
         KingdomStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) ->
                 placeArchitectureBlock(t, chunk, pos, preArchitectureCells, naturalTreeCells, x, y, z, id, false));
         StreetLife.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) ->
-                placeArchitectureBlock(t, chunk, pos, preArchitectureCells, naturalTreeCells, x, y, z, id, false));
+                {
+            if (!CityStructures.covers(t, x, z)) placeArchitectureBlock(t, chunk, pos, preArchitectureCells, naturalTreeCells, x, y, z, id, false);
+        });
         Districts.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) ->
-                placeArchitectureBlock(t, chunk, pos, preArchitectureCells, naturalTreeCells, x, y, z, id, false));
+                {
+            if (!CityStructures.covers(t, x, z)) placeArchitectureBlock(t, chunk, pos, preArchitectureCells, naturalTreeCells, x, y, z, id, false);
+        });
         // Quadros funcionais são colocados depois da arquitetura para não serem sobrescritos por casas/canais.
         NoticeBoardStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
             placeArchitectureBlock(t, chunk, pos, preArchitectureCells, naturalTreeCells, x, y, z, id, false);
@@ -260,18 +267,18 @@ public class VerdenChunkGenerator extends ChunkGenerator {
         // São adaptações visuais genéricas e nunca substituem blocos já ocupados pela arquitetura.
         io.github.lukvi.verdenworld.core.SettlementDressing.render(t, cp.getStartX(), cp.getStartZ(),
                 cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
-                    placeStructureBlock(t, chunk, pos, preArchitectureCells, x, y, z, id, false);
+                    placeOutsideCities(t, chunk, pos, preArchitectureCells, x, y, z, id);
                 });
         // Pequenos jardins de bairro com bancos e iluminação; adaptação de gameplay, sem impor cânone cultural.
         io.github.lukvi.verdenworld.core.SettlementPocketParks.render(t, cp.getStartX(), cp.getStartZ(),
                 cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
-                    placeStructureBlock(t, chunk, pos, preArchitectureCells, x, y, z, id, false);
+                    placeOutsideCities(t, chunk, pos, preArchitectureCells, x, y, z, id);
                 });
         // Pontos utilitários de bairro, colocados por último e somente em células livres.
         io.github.lukvi.verdenworld.core.SettlementLifeStructures.render(t, cp.getStartX(), cp.getStartZ(),
                 cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
                     pos.set(x, y, z);
-                    if (!preArchitectureCells.contains(pos.asLong()) && chunk.getBlockState(pos).isAir())
+                    if (!CityStructures.covers(t, x, z) && !preArchitectureCells.contains(pos.asLong()) && chunk.getBlockState(pos).isAir())
                         chunk.setBlockState(pos, state(id), false);
                 });
         // Marcos regionais preenchem florestas, pântanos, ilhas, cavernas, montanhas e povoados menores.
@@ -387,7 +394,34 @@ public class VerdenChunkGenerator extends ChunkGenerator {
     }
 
     /** Pavimentação substitui o bloco superior do terreno para que ruas e calçadas fiquem niveladas. */
+    /** Decoradores genéricos não entram nas capitais, que já têm traçado próprio. */
+    private void placeOutsideCities(VerdenTerrain terrain, Chunk chunk, BlockPos.Mutable pos,
+                                    Set<Long> preArchitectureCells, int x, int y, int z, String id) {
+        if (!CityStructures.covers(terrain, x, z))
+            placeStructureBlock(terrain, chunk, pos, preArchitectureCells, x, y, z, id, false);
+    }
+
+    private void placeSign(Chunk chunk, BlockPos pos, BlockState placed, String text) {
+        chunk.setBlockState(pos, placed, false);
+        String[] lines = text.split("\\|");
+        var messages = new net.minecraft.nbt.NbtList();
+        for (int i = 0; i < 4; i++)
+            messages.add(net.minecraft.nbt.NbtString.of("\"" + (i < lines.length ? lines[i] : "") + "\""));
+        var front = new net.minecraft.nbt.NbtCompound();
+        front.put("messages", messages);
+        var nbt = new net.minecraft.nbt.NbtCompound();
+        nbt.put("front_text", front);
+        var sign = new net.minecraft.block.entity.SignBlockEntity(pos.toImmutable(), placed);
+        sign.read(nbt, net.minecraft.registry.DynamicRegistryManager.EMPTY);
+        chunk.setBlockEntity(sign);
+    }
+
     private void placeCastleBlock(Chunk chunk, BlockPos.Mutable pos, int x, int y, int z, String id) {
+        int sign = id.indexOf(CityStructures.SIGN);
+        if (sign >= 0) {
+            placeSign(chunk, pos.set(x, y, z), state(id.substring(0, sign)), id.substring(sign + CityStructures.SIGN.length()));
+            return;
+        }
         int loot = id.indexOf(CastleStructures.LOOT);
         BlockState placed = state(loot < 0 ? id : id.substring(0, loot));
         pos.set(x, y, z);

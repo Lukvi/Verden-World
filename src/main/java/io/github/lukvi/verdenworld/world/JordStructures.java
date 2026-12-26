@@ -16,6 +16,17 @@ public final class JordStructures {
 
     private JordStructures() { }
 
+    /** Só os prédios nomeados: ruas, casas, muralhas e castelo vêm de {@link CityStructures} e {@link CastleStructures}. */
+    public static void landmarks(VerdenTerrain t, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
+        Location city = t.byId.get("jord");
+        if (city == null || maxX < city.x - 320 || minX > city.x + 320
+                || maxZ < city.z - 280 || minZ > city.z + 280) return;
+        market(t, city.x - 145, city.z + 105, minX, minZ, maxX, maxZ, out);
+        barracks(t, city.x + 170, city.z + 75, minX, minZ, maxX, maxZ, out);
+        forge(t, city.x - 215, city.z - 105, minX, minZ, maxX, maxZ, out);
+        forge(t, city.x - 75, city.z + 190, minX, minZ, maxX, maxZ, out);
+    }
+
     public static void render(VerdenTerrain t, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
         Location city = t.byId.get("jord");
         if (city == null || maxX < city.x - HALF_X - 12 || minX > city.x + HALF_X + 12

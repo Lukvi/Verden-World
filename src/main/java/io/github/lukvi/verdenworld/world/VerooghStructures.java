@@ -15,6 +15,17 @@ public final class VerooghStructures {
 
     private VerooghStructures() { }
 
+    /** Só os prédios nomeados: ruas, casas, muralhas e castelo vêm de {@link CityStructures} e {@link CastleStructures}. */
+    public static void landmarks(VerdenTerrain t, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
+        Location city = t.byId.get("veroogh");
+        if (city == null || maxX < city.x - 320 || minX > city.x + 320
+                || maxZ < city.z - 280 || minZ > city.z + 280) return;
+        marketSquare(t, city.x - 105, city.z + 90, minX, minZ, maxX, maxZ, out);
+        civicFountain(t, city.x + 112, city.z + 12, minX, minZ, maxX, maxZ, out);
+        courtyard(t, city.x - 215, city.z - 42, 0, minX, minZ, maxX, maxZ, out);
+        courtyard(t, city.x + 210, city.z + 145, 1, minX, minZ, maxX, maxZ, out);
+    }
+
     public static void render(VerdenTerrain t, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
         Location city = t.byId.get("veroogh");
         if (city == null || maxX < city.x - HALF_X - 12 || minX > city.x + HALF_X + 12

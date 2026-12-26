@@ -33,7 +33,7 @@ runes|Runes|ilha|Mar Hojre|223200|36800|0|0|MAPA|0
 belins|Belins|ilha|Mar Hojre|213200|94800|0|0|MAPA|0
 grandeza|Grandeza|vila-militar|Jord (Sul)|-34800|91600|50|160|GUIA-POS?|0
 pilares_maariz|Pilares de pedra e corais|acidente-marítimo|Mar Hojre|211200|4800|0|0|GUIA-POS?|0
-muros_terror|Muros de Terror (fortaleza)|fortaleza|Nagdaar (Oeste)|-145600|-42000|80|180|CANON|0
+muros_terror|Muros de Terror (fortaleza)|fortaleza|Nagdaar (Oeste)|-145600|-43200|220|150|CANON|0
 floresta_brottus|Floresta Brottus|floresta|Nagdaar (Oeste)|-120800|-67200|0|0|CANON|0
 floresta_morke|Floresta Morke|floresta|Centro|-66800|-5200|0|0|CANON|0
 floresta_gron|Floresta Gron|floresta|Nagdaar/Jord|-156800|48800|0|0|CANON|0

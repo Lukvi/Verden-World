@@ -281,15 +281,26 @@ public class CoreChecks {
             t.sample(l.x, l.z, c);
             boolean marine = l.kind.equals("acidente-marítimo");
             check(marine || !c.sea, "localidade no mar: " + l.id + " (costa " + c.coastPx + ")");
-            if (l.targetY > 0) check(Math.abs(c.surface - l.targetY) <= 1, "platô de " + l.id + " fora do alvo: " + c.surface + " vs " + l.targetY);
+            // Os Muros de Terror ficam dentro de Nagdaar, no alto da colina da cidade.
+            if (l.id.equals("muros_terror")) check(c.surface > l.targetY + 20, "fortaleza de Nagdaar fora da elevação: " + c.surface);
+            else if (l.targetY > 0 && !(l.isCapital() && !l.id.equals("flerin"))) check(Math.abs(c.surface - l.targetY) <= 1, "platô de " + l.id + " fora do alvo: " + c.surface + " vs " + l.targetY);
         }
-        // 4. capitais: núcleo urbano plano e seco, sem nivelar quilômetros de paisagem ao redor.
+        // 4. capitais: Flerin é plana fora do rio; Jord, Nagdaar e Veroogh sobem em direção aos castelos, sempre secas.
         for (Location l : t.locations) if (l.isCapital()) {
+            boolean flerin = l.id.equals("flerin");
             int min = 999, max = -999;
-            for (int dx = -100; dx <= 100; dx += 25) for (int dz = -100; dz <= 100; dz += 25) {
+            for (int dx = -200; dx <= 200; dx += 25) for (int dz = -200; dz <= 200; dz += 25) {
+                if (flerin && Math.abs(dz - CityRelief.riverZ(dx)) <= CityRelief.RIVER_HALF + CityRelief.QUAY + 22) continue;
                 t.sample(l.x + dx, l.z + dz, c); min = Math.min(min, c.surface); max = Math.max(max, c.surface); check(!c.hasWater(), "água dentro do núcleo urbano de " + l.id);
             }
-            check(max - min <= 2, "núcleo urbano de " + l.id + " não é plano: " + min + ".." + max);
+            if (flerin) check(max - min <= 2, "núcleo urbano de flerin não é plano: " + min + ".." + max);
+            else check(max - min >= 8 && max - min <= 70, "relevo urbano de " + l.id + " fora do esperado: " + min + ".." + max);
+        }
+        // O rio artificial de Flerin corre até o leste da cidade.
+        Location flerinCity = t.byId.get("flerin");
+        for (int dx = -300; dx <= 2000; dx += 100) {
+            t.sample(flerinCity.x + dx, flerinCity.z + (int) Math.round(CityRelief.riverZ(dx)), c);
+            check(c.hasWater(), "rio de Flerin seco em dx=" + dx);
         }
         // 5. rios definitivos têm água no meio do curso
         for (VerdenTerrain.RiverInfo rv : t.riverInfos()) {

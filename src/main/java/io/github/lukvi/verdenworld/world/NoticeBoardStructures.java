@@ -21,8 +21,8 @@ public final class NoticeBoardStructures {
         place(terrain, "hyjnottir", 0, 0, minX, minZ, maxX, maxZ, out);
         place(terrain, "porto_jord", 110, 0, minX, minZ, maxX, maxZ, out);
         place(terrain, "jord", -145, 105, minX, minZ, maxX, maxZ, out);
-        place(terrain, "nagdaar", 0, 0, minX, minZ, maxX, maxZ, out);
-        place(terrain, "veroogh", 0, 0, minX, minZ, maxX, maxZ, out);
+        place(terrain, "nagdaar", 8, 150, minX, minZ, maxX, maxZ, out);
+        place(terrain, "veroogh", 14, 130, minX, minZ, maxX, maxZ, out);
         place(terrain, "montainezz", 20, 15, minX, minZ, maxX, maxZ, out);
         place(terrain, "suttbahr", 18, 12, minX, minZ, maxX, maxZ, out);
         place(terrain, "verfaeg", 0, 0, minX, minZ, maxX, maxZ, out);

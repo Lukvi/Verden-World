@@ -41,7 +41,7 @@ assert "preArchitectureCells.remove(key)" in preview
 road = generator.index("RoadNetworkStructures.render(")
 local = generator.index("SettlementRoadStructures.render(")
 regional = generator.index("RegionalRoadStructures.render(")
-architecture = generator.index("FlerinStructures.render(")
+architecture = generator.index("FlerinStructures.landmarks(")
 dressing = generator.index("SettlementDressing.render(")
 parks = generator.index("SettlementPocketParks.render(")
 live = generator.index("SettlementLifeStructures.render(")

@@ -1,20 +1,19 @@
 package io.github.lukvi.verdenworld.core;
 
+import io.github.lukvi.verdenworld.world.CityStructures;
+
 import io.github.lukvi.verdenworld.world.FlerinStructures;
 import io.github.lukvi.verdenworld.world.GeerdStructures;
 import io.github.lukvi.verdenworld.world.HejuryStructures;
 import io.github.lukvi.verdenworld.world.HjamStructures;
 import io.github.lukvi.verdenworld.world.HyjnottirStructures;
-import io.github.lukvi.verdenworld.world.JordStructures;
 import io.github.lukvi.verdenworld.world.MontainezzStructures;
-import io.github.lukvi.verdenworld.world.NagdaarStructures;
 import io.github.lukvi.verdenworld.world.OkseStructures;
 import io.github.lukvi.verdenworld.world.PortoJordStructures;
 import io.github.lukvi.verdenworld.world.RodiStructures;
 import io.github.lukvi.verdenworld.world.VerfaegStructures;
 import io.github.lukvi.verdenworld.world.RegionalRoadStructures;
 import io.github.lukvi.verdenworld.world.SettlementRoadStructures;
-import io.github.lukvi.verdenworld.world.VerooghStructures;
 import io.github.lukvi.verdenworld.world.VillaesStructures;
 import java.awt.image.BufferedImage;
 import javax.imageio.ImageIO;
@@ -122,9 +121,9 @@ public final class StructurePreviewDiagnostics {
         };
         switch (preview.id) {
             case "flerin" -> FlerinStructures.render(terrain, minX, minZ, maxX, maxZ, structureSink);
-            case "veroogh" -> VerooghStructures.render(terrain, minX, minZ, maxX, maxZ, structureSink);
-            case "jord" -> JordStructures.render(terrain, minX, minZ, maxX, maxZ, structureSink);
-            case "nagdaar" -> NagdaarStructures.render(terrain, minX, minZ, maxX, maxZ, structureSink);
+            case "veroogh" -> CityStructures.render(terrain, minX, minZ, maxX, maxZ, structureSink);
+            case "jord" -> CityStructures.render(terrain, minX, minZ, maxX, maxZ, structureSink);
+            case "nagdaar" -> CityStructures.render(terrain, minX, minZ, maxX, maxZ, structureSink);
             case "montainezz" -> MontainezzStructures.render(terrain, minX, minZ, maxX, maxZ, structureSink);
             case "geerd" -> GeerdStructures.render(terrain, minX, minZ, maxX, maxZ, structureSink);
             case "hyjnottir" -> HyjnottirStructures.render(terrain, minX, minZ, maxX, maxZ, structureSink);
