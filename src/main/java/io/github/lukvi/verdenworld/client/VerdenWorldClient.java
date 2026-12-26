@@ -42,48 +42,11 @@ public final class VerdenWorldClient implements ClientModInitializer {
     private static volatile int maximumAura = 100;
     private static volatile String[] equippedAbilityNames = {"", "", "", ""};
     private static volatile int abilityCooldownsPacked;
-    private static void drawAuraGlyph(net.minecraft.client.gui.DrawContext context, int x, int y,
-                                      int glow, int core) {
-        context.fill(x + 4, y, x + 8, y + 2, glow);
-        context.fill(x + 2, y + 2, x + 10, y + 5, glow);
-        context.fill(x + 1, y + 5, x + 11, y + 9, glow);
-        context.fill(x + 3, y + 9, x + 9, y + 12, glow);
-        context.fill(x + 5, y + 12, x + 7, y + 14, glow);
-        context.fill(x + 4, y + 3, x + 8, y + 9, core);
-        context.fill(x + 5, y + 9, x + 7, y + 11, core);
-    }
-
-    /** Sigilos pixel art de cada família de habilidade, desenhados sem sprites vanilla. */
-    private static void drawAbilityGlyph(net.minecraft.client.gui.DrawContext context, int x, int y,
-                                         String effect) {
-        switch (effect) {
-            case "fireball" -> {
-                context.fill(x + 4, y, x + 6, y + 3, 0xFFFFD16A);
-                context.fill(x + 2, y + 3, x + 8, y + 7, 0xFFFF8A35);
-                context.fill(x, y + 5, x + 4, y + 9, 0xFFE94E38);
-                context.fill(x + 6, y + 6, x + 10, y + 9, 0xFFFFA044);
-                context.fill(x + 3, y + 7, x + 7, y + 10, 0xFFFFD16A);
-            }
-            case "light_ray", "sonic_note", "blink", "invisibility", "night_invisibility" -> {
-                context.fill(x + 4, y, x + 6, y + 10, 0xFFEAD0FF);
-                context.fill(x + 2, y + 3, x + 8, y + 7, 0xFFB77CE0);
-                context.fill(x, y + 4, x + 10, y + 6, 0xFFDCC0FF);
-                context.fill(x + 3, y + 2, x + 7, y + 8, 0xFFF8EFFF);
-            }
-            case "healing_ally" -> {
-                context.fill(x + 1, y + 1, x + 5, y + 5, 0xFF73D6A0);
-                context.fill(x + 6, y + 1, x + 10, y + 5, 0xFF73D6A0);
-                context.fill(x + 3, y + 4, x + 8, y + 8, 0xFF4AAE83);
-                context.fill(x + 4, y + 7, x + 7, y + 10, 0xFF4AAE83);
-                context.fill(x + 4, y + 3, x + 7, y + 6, 0xFFE9FFE9);
-            }
-            default -> {
-                context.fill(x + 4, y, x + 6, y + 10, 0xFFB77CE0);
-                context.fill(x, y + 4, x + 10, y + 6, 0xFFB77CE0);
-                context.fill(x + 3, y + 3, x + 7, y + 7, 0xFFEAD0FF);
-            }
-        }
-    }
+    /** Aura atual, para a HUD e o Grimório. */
+    static int aura() { return currentAura; }
+    static int auraMaximum() { return maximumAura; }
+    static String slotState(int slot) { return equippedAbilityNames[slot]; }
+    static int cooldownsPacked() { return abilityCooldownsPacked; }
 
     @Override
     public void onInitializeClient() {
@@ -96,6 +59,26 @@ public final class VerdenWorldClient implements ClientModInitializer {
                 new VerdenFireflyParticle(world, x, y, z, sprites));
         factories.register(VerdenParticles.HEALING_MOTE, sprites -> (type, world, x, y, z, vx, vy, vz) ->
                 new VerdenMagicParticle(world, x, y, z, vx, vy, vz, sprites, 0x72E0A7, 0.12F, 22));
+        factories.register(VerdenParticles.FROST_SHARD, sprites -> (type, world, x, y, z, vx, vy, vz) ->
+                new VerdenMagicParticle(world, x, y, z, vx, vy, vz, sprites, 0x8FD8FF, 0.12F, 18));
+        factories.register(VerdenParticles.STORM_SPARK, sprites -> (type, world, x, y, z, vx, vy, vz) ->
+                new VerdenMagicParticle(world, x, y, z, vx, vy, vz, sprites, 0xFFE45C, 0.11F, 12));
+        factories.register(VerdenParticles.SHADOW_WISP, sprites -> (type, world, x, y, z, vx, vy, vz) ->
+                new VerdenMagicParticle(world, x, y, z, vx, vy, vz, sprites, 0x7A3FB8, 0.15F, 22));
+        factories.register(VerdenParticles.LEAF_MOTE, sprites -> (type, world, x, y, z, vx, vy, vz) ->
+                new VerdenMagicParticle(world, x, y, z, vx, vy, vz, sprites, 0x6FCB5A, 0.12F, 24));
+        factories.register(VerdenParticles.BLOOD_DROP, sprites -> (type, world, x, y, z, vx, vy, vz) ->
+                new VerdenMagicParticle(world, x, y, z, vx, vy, vz, sprites, 0xD8394A, 0.11F, 18));
+        factories.register(VerdenParticles.SOUND_NOTE, sprites -> (type, world, x, y, z, vx, vy, vz) ->
+                new VerdenMagicParticle(world, x, y, z, vx, vy, vz, sprites, 0x5FD6D0, 0.12F, 18));
+        factories.register(VerdenParticles.WIND_PUFF, sprites -> (type, world, x, y, z, vx, vy, vz) ->
+                new VerdenMagicParticle(world, x, y, z, vx, vy, vz, sprites, 0xE4F6F0, 0.14F, 14));
+        factories.register(VerdenParticles.EARTH_CHIP, sprites -> (type, world, x, y, z, vx, vy, vz) ->
+                new VerdenMagicParticle(world, x, y, z, vx, vy, vz, sprites, 0xB98D58, 0.12F, 20));
+        factories.register(VerdenParticles.STEEL_GLINT, sprites -> (type, world, x, y, z, vx, vy, vz) ->
+                new VerdenMagicParticle(world, x, y, z, vx, vy, vz, sprites, 0xD6DEEC, 0.09F, 12));
+        factories.register(VerdenParticles.RUNE, sprites -> (type, world, x, y, z, vx, vy, vz) ->
+                new VerdenMagicParticle(world, x, y, z, vx, vy, vz, sprites, 0xB89CFF, 0.12F, 18));
         // A folhagem possui pixels transparentes; cutout evita um bloco opaco ao redor das folhas.
         BlockRenderLayerMap.INSTANCE.putBlock(VerdenWorldMod.VERDEN_PLANTER, RenderLayer.getCutout());
         EntityModelLayerRegistry.registerModelLayer(CargoCartModel.LAYER, CargoCartModel::getTexturedModelData);
@@ -199,9 +182,21 @@ public final class VerdenWorldClient implements ClientModInitializer {
             maximumAura = 100;
             equippedAbilityNames = new String[] {"", "", "", ""};
             abilityCooldownsPacked = 0;
+            MagicClientState.update("");
         });
-        // Aura não ocupa mais a tela durante a exploração. O valor permanece
-        // disponível nos sistemas de personagem e grimório, sem HUD persistente.
+        // A HUD de magia só aparece quando há habilidades equipadas.
+        MagicHud.register();
+        ClientPlayNetworking.registerGlobalReceiver(io.github.lukvi.verdenworld.network.VerdenAbilityStatePayload.ID,
+                (payload, context) -> {
+                    MagicClientState.update(payload.data());
+                    if (context.client().currentScreen instanceof GrimoireScreen screen) screen.refresh();
+                });
+        KeyBinding grimoireKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.verden_world.grimoire", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_R, "category.verden_world"));
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            if (grimoireKey.wasPressed() && client.player != null && client.currentScreen == null)
+                client.setScreen(new GrimoireScreen());
+        });
         ClientPlayNetworking.registerGlobalReceiver(VerdenIntroductionPayload.ID, (payload, context) -> {
             if (payload.stage() >= 99) context.client().setScreen(new VerdenArrivalScreen());
             else if (payload.stage() == 7) context.client().setScreen(new CharacterIdentityScreen(""));

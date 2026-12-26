@@ -23,8 +23,18 @@ public final class AbilityAdaptationPolicyChecks {
                 "cura individual deve ser distinta da habilidade de purificação");
 
         require(AbilityAdaptationPolicy.resolve("Sacerdote", "Sacerdote Purificante", "Cura",
-                "Cura doenças e pragas.").isEmpty(),
+                "Cura doenças e pragas.").orElseThrow().effect().startsWith("art:cleanse:"),
                 "cura de doenças não pode ser convertida em cura de HP");
+        // O run_checks gera a lista de todas as habilidades do Tomo (classe, subclasse, nome, texto).
+        try {
+            for (String line : java.nio.file.Files.readAllLines(java.nio.file.Path.of(args[0]))) {
+                String[] row = line.split("\t", -1);
+                require(AbilityAdaptationPolicy.resolve(row[0], row[1], row[2], row[3]).isPresent(),
+                        "sem efeito jogável: " + row[1] + "|" + row[2]);
+            }
+        } catch (java.io.IOException error) {
+            throw new java.io.UncheckedIOException(error);
+        }
         var fireShield = AbilityAdaptationPolicy.resolve("Mago", "Mago Vulcânico", "Escudo de Fogo",
                 "Cria uma barreira ígnea que resiste a 2 golpes.").orElseThrow();
         require(fireShield.effect().equals("hit_shield") && fireShield.auraCost() == 0

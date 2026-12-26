@@ -51,7 +51,27 @@ final class MedievalClient {
         register(MedievalContent.BANDIT_CHIEF, CHIEF, "bandit_chief", 1.12F);
         EntityRendererRegistry.register(MedievalContent.STONE_GOLEM,
                 context -> new Heavy<>(context, GOLEM, "stone_golem", 1.35F));
-        EntityRendererRegistry.register(MedievalContent.DIRE_WOLF, Wolf::new);
+        EntityRendererRegistry.register(MedievalContent.DIRE_WOLF,
+                context -> new Wolf<>(context, "dire_wolf"));
+        register(MedievalContent.SUMMON_SPECTRE, KNIGHT, "summon_spectre", 1.0F);
+        register(MedievalContent.SUMMON_DEMON, CHIEF, "summon_demon", 1.0F);
+        register(MedievalContent.SUMMON_SUCCUBUS, MERCENARY, "summon_succubus", 0.98F);
+        register(MedievalContent.SUMMON_BONES, BANDIT, "summon_bones", 0.95F);
+        register(MedievalContent.SUMMON_ILLUSION, MERCENARY, "summon_illusion", 1.0F);
+        EntityRendererRegistry.register(MedievalContent.SUMMON_GOLEM,
+                context -> new Heavy<>(context, GOLEM, "summon_golem", 1.0F));
+        EntityRendererRegistry.register(MedievalContent.SUMMON_MAGMA,
+                context -> new Heavy<>(context, GOLEM, "summon_magma", 1.0F));
+        EntityRendererRegistry.register(MedievalContent.SUMMON_ICEGOLEM,
+                context -> new Heavy<>(context, GOLEM, "summon_ice_golem", 1.0F));
+        EntityRendererRegistry.register(MedievalContent.SUMMON_TITAN,
+                context -> new Heavy<>(context, GOLEM, "summon_titan", 1.8F));
+        EntityRendererRegistry.register(MedievalContent.SUMMON_TROLL,
+                context -> new Heavy<>(context, TROLL, "summon_troll", 1.35F));
+        EntityRendererRegistry.register(MedievalContent.SUMMON_GOLEMITE,
+                context -> new Heavy<>(context, GOLEM, "summon_golemite", 0.45F));
+        EntityRendererRegistry.register(MedievalContent.SUMMON_WOLF,
+                context -> new Wolf<>(context, "summon_wolf"));
         EntityRendererRegistry.register(MedievalContent.KNIFE_ENTITY,
                 context -> new net.minecraft.client.render.entity.FlyingItemEntityRenderer<>(context));
     }
@@ -121,10 +141,11 @@ final class MedievalClient {
     }
 
     private static final class Wolf<T extends MobEntity> extends MobEntityRenderer<T, FaunaModel<T>> {
-        private final Identifier texture = skin("dire_wolf");
+        private final Identifier texture;
 
-        Wolf(EntityRendererFactory.Context context) {
+        Wolf(EntityRendererFactory.Context context, String name) {
             super(context, new FaunaModel<>(context.getPart(WOLF), false), 0.6F);
+            this.texture = skin(name);
         }
 
         @Override

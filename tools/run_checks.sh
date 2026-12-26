@@ -627,7 +627,17 @@ PY
 
 # Cura só é aplicada a aliado ferido e não consome Aura se o alvo for inválido.
 java -cp "$OUT" io.github.lukvi.verdenworld.core.AbilityEffectPolicyChecks
-java -cp "$OUT" io.github.lukvi.verdenworld.core.AbilityAdaptationPolicyChecks
+python3 - "$OUT/abilities.tsv" <<'PY'
+import json, sys
+canon = json.load(open("src/main/resources/data/verden_world/rpg/canon.json", encoding="utf-8"))
+with open(sys.argv[1], "w", encoding="utf-8") as out:
+    for class_name, klass in canon["classes"].items():
+        for sub_name, sub in klass["subs"].items():
+            for raw in sub["hab"]:
+                name, _, text = raw.partition("|")
+                out.write("\t".join((class_name, sub_name, name, " ".join(text.split()))) + "\n")
+PY
+java -cp "$OUT" io.github.lukvi.verdenworld.core.AbilityAdaptationPolicyChecks "$OUT/abilities.tsv"
 java -cp "$OUT" io.github.lukvi.verdenworld.core.AbilityOwnershipPolicyChecks
 java -cp "$OUT" io.github.lukvi.verdenworld.core.AbilityRuleProfileChecks
 java -cp "$OUT" io.github.lukvi.verdenworld.core.CombatShieldPolicyChecks
@@ -640,7 +650,8 @@ from pathlib import Path
 screen = Path("src/main/java/io/github/lukvi/verdenworld/client/GrimoireScreen.java").read_text(encoding="utf-8")
 panel = Path("src/main/java/io/github/lukvi/verdenworld/client/VerdenPanelScreen.java").read_text(encoding="utf-8")
 service = Path("src/main/java/io/github/lukvi/verdenworld/event/AbilityService.java").read_text(encoding="utf-8")
-assert 'drawButton(context, left + 16, top + 254, 142, 20, tr("screen.verden_world.grimoire.equip"))' in screen
+assert 'submitSelectedAbility("equip", target)' in screen, "o Grimório deve equipar nos quatro espaços"
+assert 'new VerdenAbilityPayload("path"' in screen, "o Grimório deve permitir escolher classe e subclasse"
 assert "esmeraldas" not in screen, "a interface não pode exibir moeda diferente da cobrada pelo servidor"
 assert "learnPrice" not in screen, "preços duplicados na tela podem divergir das regras do servidor"
 assert 'case "learn" -> learn(player, state, payload.abilityId())' in service
@@ -661,8 +672,8 @@ progress = Path("src/main/java/io/github/lukvi/verdenworld/player/PlayerProgress
 assert 'put("ability_daily_uses"' in progress and 'getCompound("ability_daily_uses")' in progress, "usos diários precisam sobreviver ao save/load"
 assert 'put("ability_invulnerability"' in progress and 'getCompound("ability_invulnerability")' in progress, "invulnerabilidade precisa sobreviver ao save/load"
 assert 'put("combat_shields"' in progress and 'getCompound("combat_shields")' in progress, "barreiras por golpes precisam sobreviver ao save/load"
-assert "if (y >= 252 && y <= 276)" in screen, "a área clicável deve acompanhar a posição dos botões"
-assert "private static final int PANEL_H = 306;" in screen, "o painel deve comportar o resumo de regras"
+assert "ButtonWidget.builder" in screen, "botões nativos mantêm desenho e área clicável juntos"
+assert "private static final int PANEL_H = 232;" in screen, "o painel deve caber em telas pequenas"
 assert 'countMonters(player) < price' in service, "o servidor deve continuar validando o saldo real"
 PY
 
@@ -911,7 +922,7 @@ assert "PANEL_HEIGHT = 112" in intro, "diálogo comum deve usar painel compacto"
 assert "choiceStage == 1 ? 150 : PANEL_HEIGHT" in intro, "etapas com escolhas precisam reservar altura própria"
 assert "int y = panelTop + 88 + row * 18;" in intro, "botões de escolha não acompanham o painel compacto"
 assert "int y = panelTop + 88 + (i / 2) * 18;" in intro, "áreas de clique das escolhas não acompanham os botões"
-assert "HudRenderCallback.EVENT.register" not in Path("src/main/java/io/github/lukvi/verdenworld/client/VerdenWorldClient.java").read_text(encoding="utf-8"), "Aura não deve manter uma HUD persistente sobre a exploração"
+assert "if (!any) return;" in Path("src/main/java/io/github/lukvi/verdenworld/client/MagicHud.java").read_text(encoding="utf-8"), "a HUD de magia não aparece sem habilidades equipadas"
 PY
 
 # Residentes usam o SeatEntity oficial do Another Furniture apenas em descanso/social,
@@ -1581,16 +1592,15 @@ assert "discoverHomeAnchor" not in routine, "não pode existir redescoberta de c
 assert 'nbt.putInt("verden_home_x", savedHome.getX())' in entity, "endereço residencial deve persistir no NBT"
 PY
 
-# Aura permanece sincronizada para sistemas de personagem, mas sem overlay persistente invasivo.
-echo "[checks] HUD de Aura: sem sobreposição persistente; estado sincronizado"
+# Aura sincronizada; a HUD de magia só aparece com habilidades equipadas.
+echo "[checks] HUD de magia e estado sincronizado"
 python3 - <<'PY'
 from pathlib import Path
 client = Path("src/main/java/io/github/lukvi/verdenworld/client/VerdenWorldClient.java").read_text(encoding="utf-8")
 payload = Path("src/main/java/io/github/lukvi/verdenworld/network/VerdenAuraPayload.java").read_text(encoding="utf-8")
 service = Path("src/main/java/io/github/lukvi/verdenworld/event/AbilityService.java").read_text(encoding="utf-8")
-assert "HudRenderCallback.EVENT.register" not in client, "Aura não deve desenhar um overlay persistente"
-assert "drawAuraGlyph(drawContext" not in client and "drawAbilityGlyph(drawContext" not in client
-assert "Aura não ocupa mais a tela durante a exploração." in client
+hud = Path("src/main/java/io/github/lukvi/verdenworld/client/MagicHud.java").read_text(encoding="utf-8")
+assert "MagicHud.register();" in client and "if (!any) return;" in hud, "HUD de magia só com habilidades equipadas"
 assert "ClientPlayNetworking.registerGlobalReceiver(VerdenAuraPayload.ID" in client
 assert "maximumAura = AuraHudPolicy.normalizeMaximum(payload.maximum())" in client
 assert "currentAura = AuraHudPolicy.normalizeCurrent(payload.current(), maximumAura)" in client
@@ -1599,7 +1609,7 @@ assert "String slot1, String slot2, String slot3, String slot4, int cooldownsPac
 assert "equippedAbilityName(equipped, 0)" in service and "equippedAbilityName(equipped, 3)" in service
 assert "packCooldownSeconds(state, player, equipped, worldTime)" in service
 assert "state.remainingAbilityCooldownTicks(player.getUuid(), equipped.get(slot), worldTime)" in service
-print("AuraHudPolicyChecks: sem HUD invasivo; Aura, quatro habilidades e recargas continuam sincronizadas.")
+print("AuraHudPolicyChecks: Aura, quatro habilidades e recargas continuam sincronizadas.")
 PY
 
 # Leviatã: atlas procedural deve corresponder ao modelo e preservar canais RGB.
@@ -1705,19 +1715,9 @@ python3 - <<'PY'
 from pathlib import Path
 
 source = Path("src/main/java/io/github/lukvi/verdenworld/client/GrimoireScreen.java").read_text(encoding="utf-8")
-guard = source.find("if (classes.isEmpty())")
-indexed_access = source.find("classes.get(Math.floorMod(classIndex, classes.size()))")
-assert guard >= 0, "GrimoireScreen precisa tratar classes vazias"
-assert indexed_access > guard, "a guarda de classes vazias deve vir antes do acesso indexado"
-assert 'Text.translatable("screen.verden_world.grimoire.empty.abilities")' in source, "estado vazio precisa de mensagem localizada"
-handler = source.find("public boolean mouseClicked(")
-click_guard = source.find("if (classes.isEmpty()) return true;", handler)
-click_access = source.find("classes.get(", handler)
-assert handler >= 0 and click_guard > handler, "cliques precisam ser ignorados com segurança quando a lista está vazia"
-assert click_access < 0 or click_access > click_guard, "a guarda de clique deve preceder qualquer acesso indexado"
-key_handler = source.find("public boolean keyPressed(")
-escape_guard = source.find("keyCode == GLFW.GLFW_KEY_ESCAPE", key_handler)
-assert key_handler >= 0 and escape_guard > key_handler, "Escape deve continuar funcionando em estados vazios"
+assert source.count("if (entries.isEmpty())") >= 2, "listas vazias não podem ser acessadas por índice"
+assert "if (chosen == null) return;" in source, "classe ausente não pode derrubar a tela"
+assert "return super.keyPressed(keyCode, scanCode, modifiers);" in source, "Escape precisa continuar fechando a tela"
 for key in ("GLFW_KEY_LEFT", "GLFW_KEY_RIGHT", "GLFW_KEY_ENTER", "GLFW_KEY_1", "GLFW_KEY_4"):
     assert key in source, f"atalho de teclado ausente: {key}"
 print("GrimoireScreen: estados vazios, Escape e navegação por teclado protegidos.")
@@ -2444,19 +2444,16 @@ print(f"IntroductionLocalizationChecks: {len(keys)} chaves presentes em PT-BR e 
 PY
 
 
-# Os rótulos antigos continuam traduzidos, mas não são desenhados como overlay persistente.
-echo "[checks] HUD: traduções preservadas sem reintroduzir a sobreposição de Aura"
+echo "[checks] HUD: traduções preservadas"
 python3 - <<'PY'
 import json
 from pathlib import Path
 client = Path("src/main/java/io/github/lukvi/verdenworld/client/VerdenWorldClient.java").read_text(encoding="utf-8")
-assert "HudRenderCallback.EVENT.register" not in client
-assert "Aura não ocupa mais a tela durante a exploração." in client
 for locale in ("pt_br", "en_us"):
     language = json.loads(Path(f"src/main/resources/assets/verden_world/lang/{locale}.json").read_text(encoding="utf-8"))
     assert "%s" in language.get("hud.verden_world.aura", ""), f"chave de Aura sem valores em {locale}"
     assert language.get("hud.verden_world.beast_form", "").strip(), f"forma bestial sem tradução em {locale}"
-print("AuraHudLocalizationChecks: traduções PT-BR/EN-US preservadas sem HUD invasivo.")
+print("AuraHudLocalizationChecks: traduções PT-BR/EN-US preservadas.")
 PY
 
 
@@ -2469,14 +2466,13 @@ screen = Path("src/main/java/io/github/lukvi/verdenworld/client/GrimoireScreen.j
 panel = Path("src/main/java/io/github/lukvi/verdenworld/client/VerdenPanelScreen.java").read_text(encoding="utf-8")
 service = Path("src/main/java/io/github/lukvi/verdenworld/event/AbilityService.java").read_text(encoding="utf-8")
 keys = [
-    "screen.verden_world.grimoire.title", "screen.verden_world.grimoire.subtitle", "screen.verden_world.grimoire.open",
-    "screen.verden_world.grimoire.empty.title", "screen.verden_world.grimoire.empty.description",
-    "screen.verden_world.grimoire.empty.abilities", "screen.verden_world.grimoire.empty.subclass",
-    "screen.verden_world.grimoire.path", "screen.verden_world.grimoire.trail",
-    "screen.verden_world.grimoire.ability_count", "screen.verden_world.grimoire.no_trail_abilities",
-    "screen.verden_world.grimoire.equip", "screen.verden_world.grimoire.slot",
-    "screen.verden_world.grimoire.controls.primary", "screen.verden_world.grimoire.controls.secondary",
-    "screen.verden_world.grimoire.empty_trail",
+    "screen.verden_world.grimoire.title", "screen.verden_world.grimoire.open",
+    "screen.verden_world.grimoire.tab.path", "screen.verden_world.grimoire.tab.abilities",
+    "screen.verden_world.grimoire.tab.spells", "screen.verden_world.grimoire.choose",
+    "screen.verden_world.grimoire.change", "screen.verden_world.grimoire.current",
+    "screen.verden_world.grimoire.buy", "screen.verden_world.grimoire.balance",
+    "screen.verden_world.grimoire.cost", "screen.verden_world.grimoire.choose_first",
+    "screen.verden_world.grimoire.slots", "screen.verden_world.grimoire.slot",
     "message.verden_world.ability.unknown", "message.verden_world.ability.already_learned",
     "message.verden_world.ability.innate", "message.verden_world.ability.not_owned",
     "message.verden_world.ability.not_adapted", "message.verden_world.ability.wrong_path",
@@ -2501,7 +2497,7 @@ for locale in ("pt_br", "en_us"):
 for key in keys:
     if key.startswith("screen.verden_world.grimoire."):
         assert (f'Text.translatable("{key}"' in screen
-                or f'tr("{key}"' in screen
+                or f'"{key}"' in screen
                 or (key == "screen.verden_world.grimoire.open"
                     and f'Text.translatable("{key}"' in panel)), f"Grimório/painel sem usar tradução: {key}"
     else:

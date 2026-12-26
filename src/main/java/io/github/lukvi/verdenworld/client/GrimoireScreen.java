@@ -1,47 +1,43 @@
 package io.github.lukvi.verdenworld.client;
 
 import io.github.lukvi.verdenworld.VerdenWorldMod;
+import io.github.lukvi.verdenworld.core.AbilityAdaptationPolicy;
+import io.github.lukvi.verdenworld.core.ArcaneArts;
 import io.github.lukvi.verdenworld.core.GrimoireSpells;
 import io.github.lukvi.verdenworld.core.RpgCanon;
 import io.github.lukvi.verdenworld.network.VerdenAbilityPayload;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import java.text.Normalizer;
-import java.util.Locale;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.text.StringVisitable;
 import net.minecraft.text.Text;
 import org.lwjgl.glfw.GLFW;
 
+import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
-/** Códice portátil de consulta: exibe fielmente habilidades registradas no Tomo. */
+/** Grimório: escolher caminho, equipar habilidades de classe e comprar magias. */
 public final class GrimoireScreen extends Screen {
-    private static final int PANEL_W = 390;
-    private static final int PANEL_H = 306;
+    private static final int PANEL_W = 400;
+    private static final int PANEL_H = 232;
+    private static final int PER_PAGE = 8;
+    /** Igual ao preço cobrado pelo servidor; a tela apenas informa. */
+    private static final int CHANGE_PRICE = 20;
+
     private final RpgCanon canon = VerdenWorldMod.rpgCanon();
-    private final List<RpgCanon.CharacterClass> classes = withGrimoire(canon);
-    private int classIndex;
-    private int subclassIndex;
+    private int tab;
+    private String viewedClass = "";
+    private String viewedSubclass = "";
     private int abilityIndex;
+    private int spellIndex;
+    private int page;
     private int left;
     private int top;
 
-    /** As magias do Grimório abrem a tela; as habilidades de classe vêm depois. */
-    private static List<RpgCanon.CharacterClass> withGrimoire(RpgCanon canon) {
-        var categories = new java.util.LinkedHashMap<String, List<RpgCanon.Ability>>();
-        for (var spell : GrimoireSpells.ALL)
-            categories.computeIfAbsent(spell.category(), ignored -> new ArrayList<>()).add(new RpgCanon.Ability(
-                    spell.name(), spell.description() + " (" + spell.price() + " Mønters, "
-                    + spell.auraCost() + " de Aura)"));
-        var subclasses = new java.util.LinkedHashMap<String, RpgCanon.Subclass>();
-        categories.forEach((name, spells) -> subclasses.put(name, new RpgCanon.Subclass(name, "", "", "", spells)));
-        var result = new ArrayList<RpgCanon.CharacterClass>();
-        result.add(new RpgCanon.CharacterClass(GrimoireSpells.BOOK, 0,
-                "Magias que qualquer um pode estudar, pagando em Mønters.", subclasses));
-        result.addAll(canon.classes().values());
-        return result;
-    }
+    private record Entry(String id, String name, String description, String effect, int aura, int seconds) { }
 
     public GrimoireScreen() {
         super(Text.translatable("item.verden_world.grimoire"));
@@ -50,370 +46,296 @@ public final class GrimoireScreen extends Screen {
     @Override
     protected void init() {
         left = (width - PANEL_W) / 2;
-        top = (height - PANEL_H) / 2;
+        top = Math.max(2, (height - PANEL_H) / 2);
+        if (viewedClass.isEmpty()) {
+            ClientPlayNetworking.send(new VerdenAbilityPayload("state", "", 0));
+            tab = MagicClientState.characterClass.isEmpty() ? 0 : 1;
+            viewedClass = MagicClientState.characterClass.isEmpty()
+                    ? canon.classes().keySet().stream().findFirst().orElse("") : MagicClientState.characterClass;
+            viewedSubclass = MagicClientState.subclass;
+        }
+        rebuild();
+    }
+
+    /** O servidor mandou um estado novo. */
+    void refresh() {
+        rebuild();
+    }
+
+    private void rebuild() {
+        clearChildren();
+        String[] tabs = {"screen.verden_world.grimoire.tab.path", "screen.verden_world.grimoire.tab.abilities",
+                "screen.verden_world.grimoire.tab.spells"};
+        for (int i = 0; i < tabs.length; i++) {
+            int chosen = i;
+            Text label = Text.translatable(tabs[i]);
+            button(left + 150 + i * 82, top + 5, 80, 18, i == tab ? Text.literal("• ").append(label) : label, () -> {
+                tab = chosen;
+                page = 0;
+                rebuild();
+            });
+        }
+        if (tab == 0) buildPath();
+        else if (tab == 1) buildList(classAbilities(), abilityIndex, index -> abilityIndex = index);
+        else buildList(spells(), spellIndex, index -> spellIndex = index);
+        for (int slot = 0; slot < 4; slot++) {
+            int target = slot;
+            String name = slotName(slot);
+            button(left + 8 + slot * 97, top + PANEL_H - 22, 93, 18,
+                    Text.literal(textRenderer.trimToWidth((slot + 1) + " " + (name.isEmpty() ? "—" : name), 86)),
+                    () -> ClientPlayNetworking.send(new VerdenAbilityPayload("clear", "", target)));
+        }
+    }
+
+    private void buildPath() {
+        int row = 0;
+        for (String name : canon.classes().keySet()) {
+            button(left + 8, top + 30 + row++ * 15, 90, 14, Text.literal(name), () -> {
+                viewedClass = name;
+                viewedSubclass = "";
+                rebuild();
+            });
+        }
+        RpgCanon.CharacterClass chosen = canon.characterClass(viewedClass);
+        if (chosen == null) return;
+        row = 0;
+        for (String name : chosen.subclasses().keySet()) {
+            button(left + 102, top + 30 + row++ * 18, 120, 16,
+                    Text.literal(textRenderer.trimToWidth(name, 114)), () -> {
+                        viewedSubclass = name;
+                        rebuild();
+                    });
+        }
+        if (!chosen.subclasses().containsKey(viewedSubclass)
+                || viewedSubclass.equals(MagicClientState.subclass)) return;
+        Text label = MagicClientState.subclass.isEmpty()
+                ? Text.translatable("screen.verden_world.grimoire.choose")
+                : Text.translatable("screen.verden_world.grimoire.change", CHANGE_PRICE);
+        button(left + 230, top + 182, 160, 20, label, () -> ClientPlayNetworking.send(
+                new VerdenAbilityPayload("path", viewedClass + "|" + viewedSubclass, 0)));
+    }
+
+    private void buildList(List<Entry> entries, int selected, java.util.function.IntConsumer select) {
+        int pages = Math.max(1, (entries.size() + PER_PAGE - 1) / PER_PAGE);
+        page = Math.floorMod(page, pages);
+        for (int i = page * PER_PAGE; i < Math.min(entries.size(), (page + 1) * PER_PAGE); i++) {
+            int index = i;
+            button(left + 8, top + 30 + (i % PER_PAGE) * 19, 140, 17,
+                    Text.literal(textRenderer.trimToWidth(entries.get(i).name(), 134)), () -> {
+                        select.accept(index);
+                        rebuild();
+                    });
+        }
+        if (pages > 1) {
+            button(left + 8, top + 184, 20, 16, Text.literal("‹"), () -> {
+                page--;
+                rebuild();
+            });
+            button(left + 128, top + 184, 20, 16, Text.literal("›"), () -> {
+                page++;
+                rebuild();
+            });
+        }
+        if (entries.isEmpty()) return;
+        Entry entry = entries.get(Math.min(selected, entries.size() - 1));
+        if (tab == 2 && !MagicClientState.learned.contains(entry.id())) {
+            GrimoireSpells.Spell spell = GrimoireSpells.byId(entry.id());
+            if (spell != null) button(left + 184, top + 180, 180, 20,
+                    Text.translatable("screen.verden_world.grimoire.buy", spell.price()),
+                    () -> submitSelectedAbility("learn", 0));
+            return;
+        }
+        for (int slot = 0; slot < 4; slot++) {
+            int target = slot;
+            button(left + 156 + slot * 60, top + 180, 57, 20,
+                    Text.translatable("screen.verden_world.grimoire.slot", slot + 1),
+                    () -> submitSelectedAbility("equip", target));
+        }
+    }
+
+    private void submitSelectedAbility(String action, int slot) {
+        List<Entry> entries = tab == 1 ? classAbilities() : tab == 2 ? spells() : List.of();
+        if (entries.isEmpty()) return;
+        int selected = tab == 1 ? abilityIndex : spellIndex;
+        ClientPlayNetworking.send(new VerdenAbilityPayload(action,
+                entries.get(Math.min(selected, entries.size() - 1)).id(), slot));
+    }
+
+    private List<Entry> classAbilities() {
+        List<Entry> entries = new ArrayList<>();
+        RpgCanon.CharacterClass chosen = canon.characterClass(MagicClientState.characterClass);
+        if (chosen == null) return entries;
+        RpgCanon.Subclass trail = chosen.subclasses().get(MagicClientState.subclass);
+        if (trail == null) return entries;
+        for (RpgCanon.Ability ability : trail.abilities()) {
+            var adaptation = AbilityAdaptationPolicy.resolve(chosen.name(), trail.name(),
+                    ability.name(), ability.description());
+            entries.add(new Entry(slug(chosen.name()) + "." + slug(trail.name()) + "." + slug(ability.name()),
+                    ability.name(), ability.description(), adaptation.map(value -> value.effect()).orElse(""),
+                    adaptation.map(value -> value.auraCost()).orElse(0),
+                    adaptation.map(value -> value.cooldownTicks() / 20).orElse(0)));
+        }
+        return entries;
+    }
+
+    private List<Entry> spells() {
+        List<Entry> entries = new ArrayList<>();
+        for (var spell : GrimoireSpells.ALL)
+            entries.add(new Entry(spell.id(), spell.name(), spell.description(), "spell:" + spell.key(),
+                    spell.auraCost(), spell.cooldownTicks() / 20));
+        return entries;
+    }
+
+    private String slotName(int slot) {
+        String state = VerdenWorldClient.slotState(slot);
+        return state.substring(state.indexOf('|') + 1);
+    }
+
+    private int monters() {
+        if (client == null || client.player == null) return 0;
+        int count = 0;
+        for (int i = 0; i < client.player.getInventory().size(); i++) {
+            var stack = client.player.getInventory().getStack(i);
+            if (stack.isOf(VerdenWorldMod.MONTER)) count += stack.getCount();
+        }
+        return count;
+    }
+
+    private void button(int x, int y, int buttonWidth, int buttonHeight, Text label, Runnable action) {
+        addDrawableChild(ButtonWidget.builder(label, pressed -> action.run())
+                .dimensions(x, y, buttonWidth, buttonHeight).build());
     }
 
     @Override
-    public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) { }
+    public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) {
+        context.fill(0, 0, width, height, 0xC00E0B14);
+        context.fill(left - 3, top - 3, left + PANEL_W + 3, top + PANEL_H + 3, 0xFF8B7048);
+        context.fill(left - 1, top - 1, left + PANEL_W + 1, top + PANEL_H + 1, 0xFF17131F);
+        context.fill(left, top, left + PANEL_W, top + PANEL_H, 0xFF221C2E);
+        context.fill(left, top, left + PANEL_W, top + 27, 0xFF33284A);
+    }
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        context.fill(0, 0, width, height, 0xC0101713);
-        context.fill(left - 5, top - 5, left + PANEL_W + 5, top + PANEL_H + 5, 0xFF101713);
-        context.fill(left - 3, top - 3, left + PANEL_W + 3, top + PANEL_H + 3, 0xFF8B7048);
-        context.fill(left - 1, top - 1, left + PANEL_W + 1, top + PANEL_H + 1, 0xFF17221C);
-        context.fill(left, top, left + PANEL_W, top + PANEL_H, 0xFF202A25);
-        context.fill(left + 2, top + 2, left + PANEL_W - 2, top + 32, 0xFF30463B);
-        context.fill(left + 2, top + 30, left + PANEL_W - 2, top + 32, 0xFF80613B);
-        context.fill(left + 10, top + 7, left + 12, top + 26, 0xFFE3BC78);
+        super.render(context, mouseX, mouseY, delta);
         context.drawTextWithShadow(textRenderer, Text.translatable("screen.verden_world.grimoire.title"),
-                left + 18, top + 11, 0xFFFFD88A);
-        context.drawTextWithShadow(textRenderer, Text.translatable("screen.verden_world.grimoire.subtitle"),
-                left + 16, top + 43, 0xFFD8D8C9);
-        context.fill(left + 14, top + 58, left + PANEL_W - 14, top + 59, 0xFF526454);
+                left + 8, top + 10, 0xFFFFD88A);
+        if (tab == 0) drawPath(context);
+        else drawEntry(context, tab == 1 ? classAbilities() : spells(), tab == 1 ? abilityIndex : spellIndex);
+        context.drawTextWithShadow(textRenderer, Text.translatable("screen.verden_world.grimoire.slots"),
+                left + 8, top + PANEL_H - 31, 0xFF9C93AE);
+    }
 
-        // Um Tomo incompleto ou um arquivo de dados temporariamente vazio não pode
-        // derrubar a tela: apresente um estado vazio legível e preserve a navegação.
-        if (classes.isEmpty()) {
-            context.fill(left + 14, top + 76, left + PANEL_W - 14, top + 266, 0xFF18221D);
-            context.fill(left + 18, top + 80, left + 20, top + 262, 0xFF80613B);
-            drawMagicSigil(context, left + 30, top + 94, "arcano");
-            context.drawTextWithShadow(textRenderer, Text.translatable("screen.verden_world.grimoire.empty.title"),
-                    left + 56, top + 98, 0xFFF0E5CE);
-            drawWrapped(context, tr("screen.verden_world.grimoire.empty.description"),
-                    left + 30, top + 128, PANEL_W - 60, 4, 12, 0xFFBFB39C);
-            context.drawTextWithShadow(textRenderer, Text.translatable("screen.verden_world.grimoire.empty.abilities"),
-                    left + 30, top + 190, 0xFFBFB39C);
+    private void drawPath(DrawContext context) {
+        int x = left + 230;
+        RpgCanon.CharacterClass chosen = canon.characterClass(viewedClass);
+        if (chosen == null) return;
+        RpgCanon.Subclass trail = chosen.subclasses().get(viewedSubclass);
+        if (trail == null) {
+            drawWrapped(context, chosen.summary(), x, top + 32, 162, 12, 0xFFE5DDCC);
             return;
         }
+        int y = top + 32;
+        context.drawTextWithShadow(textRenderer, Text.literal(textRenderer.trimToWidth(trail.name(), 162)),
+                x, y, 0xFFFFD88A);
+        y += 12;
+        if (viewedSubclass.equals(MagicClientState.subclass)) {
+            context.drawTextWithShadow(textRenderer, Text.translatable("screen.verden_world.grimoire.current"),
+                    x, y, 0xFF8FE08A);
+            y += 12;
+        }
+        y = drawWrapped(context, tr("screen.verden_world.grimoire.weapons", trail.weapons()), x, y, 162, 2,
+                0xFFBFB39C);
+        y = drawWrapped(context, tr("screen.verden_world.grimoire.armor", trail.armor()), x, y, 162, 2,
+                0xFFBFB39C) + 4;
+        for (RpgCanon.Ability ability : trail.abilities()) {
+            if (y > top + 170) break;
+            y = drawWrapped(context, "• " + ability.name(), x, y, 162, 1, 0xFFE5DDCC);
+        }
+    }
 
-        RpgCanon.CharacterClass characterClass = classes.get(Math.floorMod(classIndex, classes.size()));
-        List<RpgCanon.Subclass> subclasses = new ArrayList<>(characterClass.subclasses().values());
-        if (subclasses.isEmpty()) {
-            context.drawTextWithShadow(textRenderer, Text.translatable("screen.verden_world.grimoire.empty.subclass"),
-                    left + 18, top + 90, 0xFFE5DDCC);
+    private void drawEntry(DrawContext context, List<Entry> entries, int selected) {
+        int x = left + 156;
+        if (entries.isEmpty()) {
+            drawWrapped(context, tr("screen.verden_world.grimoire.choose_first"), x, top + 34, 236, 3, 0xFFE5DDCC);
             return;
         }
-        subclassIndex = Math.floorMod(subclassIndex, subclasses.size());
-        RpgCanon.Subclass subclass = subclasses.get(subclassIndex);
-        List<RpgCanon.Ability> abilities = subclass.abilities();
-        abilityIndex = abilities.isEmpty() ? 0 : Math.floorMod(abilityIndex, abilities.size());
-
-        drawSelector(context, tr("screen.verden_world.grimoire.path"), characterClass.cac() == 0 ? characterClass.name()
-                : characterClass.name() + " · CAC " + characterClass.cac(),
-                top + 72);
-        drawSelector(context, tr("screen.verden_world.grimoire.trail"), subclass.name(), top + 104);
-
-        drawWrapped(context, characterClass.summary(), left + 18, top + 137, PANEL_W - 36, 2, 10, 0xFFBFB39C);
-        context.fill(left + 14, top + 163, left + PANEL_W - 14, top + 164, 0xFF756044);
-
+        Entry ability = entries.get(Math.min(selected, entries.size() - 1));
+        Entry entry = ability;
+        String[] look = ArcaneArts.look(entry.effect());
+        context.fill(x, top + 31, x + 22, top + 53, 0xFF000000 | ArcaneArts.color(look[0]));
+        context.fill(x + 1, top + 32, x + 21, top + 52, 0xFF140F1C);
+        MagicHud.icon(context, x + 3, top + 34, look);
+        context.drawTextWithShadow(textRenderer, Text.literal(textRenderer.trimToWidth(entry.name(), 208)),
+                x + 28, top + 33, 0xFFFFD88A);
         context.drawTextWithShadow(textRenderer,
-                Text.translatable("screen.verden_world.grimoire.ability_count", abilities.isEmpty() ? "0/0" : (abilityIndex + 1) + "/" + abilities.size()),
-                left + 18, top + 176, 0xFFFFD98E);
-        context.drawTextWithShadow(textRenderer, Text.literal("‹"), left + PANEL_W - 78, top + 176, 0xFFFFD98E);
-        context.drawTextWithShadow(textRenderer, Text.literal("›"), left + PANEL_W - 28, top + 176, 0xFFFFD98E);
-
-        if (abilities.isEmpty()) {
-            context.drawTextWithShadow(textRenderer, Text.translatable("screen.verden_world.grimoire.no_trail_abilities"),
-                    left + 18, top + 196, 0xFFE5DDCC);
-        } else {
-            RpgCanon.Ability ability = abilities.get(abilityIndex);
-            drawMagicSigil(context, left + 18, top + 196, ability.name() + " " + ability.description());
-            context.drawTextWithShadow(textRenderer, Text.literal(ability.name()),
-                    left + 40, top + 196, 0xFFF0E5CE);
-            drawWrapped(context, ability.description(), left + 40, top + 211, PANEL_W - 58, 2, 11, 0xFFE5DDCC);
-            drawWrapped(context, ruleSummary(ability.description()), left + 40, top + 234,
-                    PANEL_W - 58, 1, 10, 0xFFFFD98E);
-        }
-
-        if (!abilities.isEmpty()) {
-            RpgCanon.Ability selected = abilities.get(abilityIndex);
-            String selectedId = abilityId(characterClass.name(), subclass.name(), selected.name());
-            // O servidor é a fonte de verdade para custo, pré-requisitos e disponibilidade.
-            // Não duplicar preços nem inferir implementação pelo nome da habilidade na interface.
-            if (showingSpells())
-                drawButton(context, left + 16, top + 254, 142, 20, tr("screen.verden_world.grimoire.learn"));
-            else
-                drawButton(context, left + 16, top + 254, 142, 20, tr("screen.verden_world.grimoire.equip"));
-
-            for (int slot = 0; slot < 4; slot++)
-                drawButton(context, left + 164 + slot * 51, top + 254, 47, 20, Text.translatable("screen.verden_world.grimoire.slot", slot + 1).getString());
-            context.drawTextWithShadow(textRenderer,
-                    Text.translatable("screen.verden_world.grimoire.controls.primary"),
-                    left + 18, top + 278, 0xFFBFB39C);
-            context.drawTextWithShadow(textRenderer,
-                    Text.translatable("screen.verden_world.grimoire.controls.secondary"),
-                    left + 18, top + 290, 0xFFBFB39C);
-        } else {
-            context.drawTextWithShadow(textRenderer, Text.translatable("screen.verden_world.grimoire.empty_trail"),
-                    left + 18, top + 263, 0xFFBFB39C);
-        }
+                Text.translatable("screen.verden_world.grimoire.cost", entry.aura(), entry.seconds()),
+                x + 28, top + 44, 0xFFB7A6E8);
+        drawWrapped(context, entry.description(), x, top + 60, 236, 8, 0xFFE5DDCC);
+        drawWrapped(context, ruleSummary(ability.description()), x, top + 146, 236, 2, 0xFFFFD98E);
+        if (tab == 2) context.drawTextWithShadow(textRenderer,
+                Text.translatable("screen.verden_world.grimoire.balance", monters()), x, top + 166, 0xFFFFE4AD);
+        if (entries.size() > PER_PAGE) context.drawCenteredTextWithShadow(textRenderer,
+                Text.translatable("screen.verden_world.grimoire.page", page + 1,
+                        (entries.size() + PER_PAGE - 1) / PER_PAGE), left + 78, top + 188, 0xFF9C93AE);
     }
 
     /** Resume apenas números e limites que já aparecem literalmente no texto do Tomo. */
     private String ruleSummary(String description) {
         var profile = io.github.lukvi.verdenworld.core.AbilityRuleProfile.parse(description);
         List<String> facts = new ArrayList<>();
-        profile.damage().ifPresent(dice -> facts.add(Text.translatable(
-                "screen.verden_world.grimoire.rule.damage", dice.dice() + "d" + dice.sides()
-                        + (dice.modifier() > 0 ? "+" + dice.modifier()
-                        : dice.modifier() < 0 ? Integer.toString(dice.modifier()) : "")).getString()));
-        if (profile.durationSeconds().isPresent()) facts.add(Text.translatable(
-                "screen.verden_world.grimoire.rule.duration", profile.durationSeconds().getAsInt() / 60).getString());
-        if (profile.usesPerDay().isPresent()) facts.add(Text.translatable(
-                "screen.verden_world.grimoire.rule.daily", profile.usesPerDay().getAsInt()).getString());
-        if (profile.usesPerWeek().isPresent()) facts.add(Text.translatable(
-                "screen.verden_world.grimoire.rule.weekly", profile.usesPerWeek().getAsInt()).getString());
-        if (profile.hitsToBreak().isPresent()) facts.add(Text.translatable(
-                "screen.verden_world.grimoire.rule.hits", profile.hitsToBreak().getAsInt()).getString());
-        return facts.isEmpty() ? tr("screen.verden_world.grimoire.rule.unspecified")
-                : String.join(" · ", facts);
+        profile.damage().ifPresent(dice -> facts.add(tr("screen.verden_world.grimoire.rule.damage",
+                dice.dice() + "d" + dice.sides() + (dice.modifier() > 0 ? "+" + dice.modifier()
+                        : dice.modifier() < 0 ? Integer.toString(dice.modifier()) : ""))));
+        if (profile.durationSeconds().isPresent()) facts.add(tr("screen.verden_world.grimoire.rule.duration",
+                profile.durationSeconds().getAsInt() / 60));
+        if (profile.usesPerDay().isPresent()) facts.add(tr("screen.verden_world.grimoire.rule.daily",
+                profile.usesPerDay().getAsInt()));
+        if (profile.usesPerWeek().isPresent()) facts.add(tr("screen.verden_world.grimoire.rule.weekly",
+                profile.usesPerWeek().getAsInt()));
+        if (profile.hitsToBreak().isPresent()) facts.add(tr("screen.verden_world.grimoire.rule.hits",
+                profile.hitsToBreak().getAsInt()));
+        return String.join(" · ", facts);
     }
 
-    /**
-     * Sigilos pixel art próprios para distinguir visualmente famílias de efeitos.
-     * A classificação é apenas uma adaptação de interface; não altera o cânone nem a mecânica.
-     */
-    private static String tr(String key) { return Text.translatable(key).getString(); }
-
-    private void drawMagicSigil(DrawContext context, int x, int y, String description) {
-        String value = description.toLowerCase(Locale.ROOT);
-        String[] pattern;
-        int primary;
-        int secondary;
-        int highlight = 0xFFFFE7C2;
-        if (value.contains("cura") || value.contains("curar") || value.contains("healing")) {
-            primary = 0xFF4F9B78; secondary = 0xFFA7E2B2;
-            pattern = new String[] {"00011000", "00011000", "00111100", "11111111",
-                    "11111111", "00111100", "00011000", "00011000"};
-        } else if (value.contains("fogo") || value.contains("chama") || value.contains("raio")
-                || value.contains("relâmpago") || value.contains("fire")) {
-            primary = 0xFFB85D36; secondary = 0xFFF0B45B;
-            pattern = new String[] {"00011000", "00111100", "00101100", "01101110",
-                    "01111110", "00111100", "00011000", "00010000"};
-        } else if (value.contains("barreira") || value.contains("escudo")
-                || value.contains("proteção") || value.contains("defesa")) {
-            primary = 0xFF477EAA; secondary = 0xFF9ED2E7;
-            pattern = new String[] {"00111100", "01111110", "11111111", "11111111",
-                    "01111110", "00111100", "00011000", "00011000"};
-        } else if (value.contains("invis") || value.contains("sombra") || value.contains("veneno")) {
-            primary = 0xFF70559A; secondary = 0xFFC3A7E8;
-            pattern = new String[] {"00011000", "01111110", "11011011", "10111101",
-                    "10111101", "11011011", "01111110", "00011000"};
-        } else {
-            primary = 0xFF8065B5; secondary = 0xFFC6B4EF;
-            pattern = new String[] {"00011000", "00111100", "01111110", "11111111",
-                    "11111111", "01111110", "00111100", "00011000"};
-        }
-        context.fill(x, y, x + 18, y + 18, 0xFF111914);
-        context.fill(x + 1, y + 1, x + 17, y + 17, 0xFF29332D);
-        for (int row = 0; row < pattern.length; row++) {
-            for (int col = 0; col < pattern[row].length(); col++) {
-                if (pattern[row].charAt(col) == '1') {
-                    int color = (row + col) % 3 == 0 ? secondary : primary;
-                    context.fill(x + 2 + col * 2, y + 2 + row * 2,
-                            x + 4 + col * 2, y + 4 + row * 2, color);
-                }
-            }
-        }
-        context.fill(x + 8, y + 8, x + 10, y + 10, highlight);
+    private static String tr(String key, Object... args) {
+        return Text.translatable(key, args).getString();
     }
 
-    private void drawButton(DrawContext context, int x, int y, int width, int height, String label) {
-        context.fill(x, y, x + width, y + height, 0xFF111914);
-        context.fill(x + 1, y + 1, x + width - 1, y + height - 1, 0xFF536B57);
-        context.fill(x + 1, y + 1, x + width - 1, y + 2, 0xFFE3BC78);
-        context.drawCenteredTextWithShadow(textRenderer, Text.literal(label), x + width / 2,
-                y + Math.max(2, (height - 9) / 2), 0xFFFFE4AD);
-    }
-
-    private String abilityId(String characterClass, String subclass, String ability) {
-        return slug(characterClass) + "." + slug(subclass) + "." + slug(ability);
-    }
-
-    private String slug(String value) {
+    private static String slug(String value) {
         return Normalizer.normalize(value, Normalizer.Form.NFD).replaceAll("\\p{M}", "")
                 .toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "_").replaceAll("^_|_$", "");
     }
 
-    private void drawSelector(DrawContext context, String label, String value, int y) {
-        context.fill(left + 14, y - 5, left + PANEL_W - 14, y + 19, 0xFF29372F);
-        context.fill(left + 14, y - 5, left + 16, y + 19, 0xFF80613B);
-        context.drawTextWithShadow(textRenderer, Text.literal(label), left + 18, y, 0xFFBFB39C);
-        context.drawTextWithShadow(textRenderer, Text.literal("‹"), left + 111, y, 0xFFFFD98E);
-        context.drawTextWithShadow(textRenderer,
-                Text.literal(textRenderer.trimToWidth(value, PANEL_W - 165)),
-                left + 128, y, 0xFFF0E5CE);
-        context.drawTextWithShadow(textRenderer, Text.literal("›"), left + PANEL_W - 27, y, 0xFFFFD98E);
-    }
-
-    private void drawWrapped(DrawContext context, String value, int x, int y, int maxWidth,
-                             int maxLines, int lineHeight, int color) {
-        if (value == null || value.isBlank() || maxLines <= 0) return;
-        String[] words = value.trim().replaceAll("\\s+", " ").split(" ");
-        List<String> lines = new ArrayList<>();
-        StringBuilder line = new StringBuilder();
-        boolean truncated = false;
-
-        for (int wordIndex = 0; wordIndex < words.length && !truncated; wordIndex++) {
-            String remaining = words[wordIndex];
-            String candidate = line.isEmpty() ? remaining : line + " " + remaining;
-            if (textRenderer.getWidth(candidate) <= maxWidth) {
-                line.setLength(0);
-                line.append(candidate);
-                continue;
-            }
-
-            if (!line.isEmpty()) {
-                lines.add(line.toString());
-                line.setLength(0);
-                if (lines.size() >= maxLines) {
-                    truncated = true;
-                    break;
-                }
-            }
-
-            while (!remaining.isEmpty() && textRenderer.getWidth(remaining) > maxWidth) {
-                String part = textRenderer.trimToWidth(remaining, maxWidth);
-                if (part.isEmpty()) {
-                    truncated = true;
-                    break;
-                }
-                lines.add(part);
-                remaining = remaining.substring(part.length());
-                if (lines.size() >= maxLines) {
-                    truncated = !remaining.isEmpty() || wordIndex < words.length - 1;
-                    break;
-                }
-            }
-            if (!truncated) line.append(remaining);
-        }
-
-        if (!truncated && !line.isEmpty()) {
-            if (lines.size() < maxLines) lines.add(line.toString());
-            else truncated = true;
-        }
-        if (truncated && !lines.isEmpty()) {
-            int last = lines.size() - 1;
-            String visible = lines.get(last);
-            while (!visible.isEmpty() && textRenderer.getWidth(visible + "…") > maxWidth)
-                visible = visible.substring(0, visible.length() - 1);
-            lines.set(last, visible + "…");
-        }
-        for (int i = 0; i < lines.size(); i++)
-            context.drawTextWithShadow(textRenderer, Text.literal(lines.get(i)), x, y + i * lineHeight, color);
+    /** Devolve a linha seguinte ao texto desenhado. */
+    private int drawWrapped(DrawContext context, String value, int x, int y, int maxWidth, int maxLines, int color) {
+        if (value == null || value.isBlank()) return y;
+        var lines = textRenderer.wrapLines(StringVisitable.plain(value), maxWidth);
+        for (int i = 0; i < Math.min(maxLines, lines.size()); i++, y += 10)
+            context.drawTextWithShadow(textRenderer, lines.get(i), x, y, color);
+        return y;
     }
 
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        // Nunca bloquear Escape: o jogador precisa conseguir fechar a tela mesmo
-        // quando o Tomo estiver sem dados.
-        if (keyCode == GLFW.GLFW_KEY_ESCAPE || classes.isEmpty()) {
-            return super.keyPressed(keyCode, scanCode, modifiers);
-        }
-        RpgCanon.CharacterClass characterClass = classes.get(Math.floorMod(classIndex, classes.size()));
-        List<RpgCanon.Subclass> subclasses = new ArrayList<>(characterClass.subclasses().values());
-        if (keyCode == GLFW.GLFW_KEY_A || keyCode == GLFW.GLFW_KEY_D) {
-            classIndex = Math.floorMod(classIndex + (keyCode == GLFW.GLFW_KEY_A ? -1 : 1), classes.size());
-            subclassIndex = 0;
-            abilityIndex = 0;
-            return true;
-        }
-        if (keyCode == GLFW.GLFW_KEY_W || keyCode == GLFW.GLFW_KEY_S) {
-            if (!subclasses.isEmpty()) {
-                subclassIndex = Math.floorMod(subclassIndex + (keyCode == GLFW.GLFW_KEY_W ? -1 : 1), subclasses.size());
-                abilityIndex = 0;
-            }
-            return true;
-        }
-        if (subclasses.isEmpty()) return super.keyPressed(keyCode, scanCode, modifiers);
-        RpgCanon.Subclass subclass = subclasses.get(Math.floorMod(subclassIndex, subclasses.size()));
-        List<RpgCanon.Ability> abilities = subclass.abilities();
-        if (keyCode == GLFW.GLFW_KEY_LEFT || keyCode == GLFW.GLFW_KEY_RIGHT) {
-            if (!abilities.isEmpty()) {
-                abilityIndex = Math.floorMod(abilityIndex + (keyCode == GLFW.GLFW_KEY_LEFT ? -1 : 1), abilities.size());
-            }
-            return true;
-        }
-        if (keyCode == GLFW.GLFW_KEY_ENTER || keyCode == GLFW.GLFW_KEY_KP_ENTER) {
-            // Enter aprende uma magia do Grimório; numa habilidade inata, equipa.
-            if (showingSpells()) submitSelectedAbility("learn", -1);
-            else submitSelectedAbility("equip", 0);
+        if (keyCode == GLFW.GLFW_KEY_ENTER) {
+            submitSelectedAbility("equip", 0);
             return true;
         }
         if (keyCode >= GLFW.GLFW_KEY_1 && keyCode <= GLFW.GLFW_KEY_4) {
             submitSelectedAbility("equip", keyCode - GLFW.GLFW_KEY_1);
             return true;
         }
+        if (tab != 0 && (keyCode == GLFW.GLFW_KEY_LEFT || keyCode == GLFW.GLFW_KEY_RIGHT)) {
+            page += keyCode == GLFW.GLFW_KEY_LEFT ? -1 : 1;
+            rebuild();
+            return true;
+        }
         return super.keyPressed(keyCode, scanCode, modifiers);
     }
 
-    private void submitSelectedAbility(String action, int slot) {
-        if (classes.isEmpty()) return;
-        RpgCanon.CharacterClass characterClass = classes.get(Math.floorMod(classIndex, classes.size()));
-        List<RpgCanon.Subclass> subclasses = new ArrayList<>(characterClass.subclasses().values());
-        if (subclasses.isEmpty()) return;
-        RpgCanon.Subclass subclass = subclasses.get(Math.floorMod(subclassIndex, subclasses.size()));
-        List<RpgCanon.Ability> abilities = subclass.abilities();
-        if (abilities.isEmpty()) return;
-        RpgCanon.Ability ability = abilities.get(Math.floorMod(abilityIndex, abilities.size()));
-        String key = abilityId(characterClass.name(), subclass.name(), ability.name());
-        ClientPlayNetworking.send(new VerdenAbilityPayload(action, key, slot));
-    }
-
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (button != 0) return super.mouseClicked(mouseX, mouseY, button);
-        // O estado vazio também precisa ser seguro para cliques nas áreas dos seletores.
-        if (classes.isEmpty()) return true;
-        int x = (int) mouseX - left;
-        int y = (int) mouseY - top;
-        if (x < 0 || x > PANEL_W || y < 0 || y > PANEL_H) return super.mouseClicked(mouseX, mouseY, button);
-        if (y >= 64 && y <= 88) {
-            classIndex = Math.floorMod(classIndex + (x < 120 ? -1 : 1), classes.size());
-            subclassIndex = 0;
-            abilityIndex = 0;
-            return true;
-        }
-        if (y >= 96 && y <= 120) {
-            List<RpgCanon.Subclass> subclasses = new ArrayList<>(classes.get(classIndex).subclasses().values());
-            if (!subclasses.isEmpty()) subclassIndex = Math.floorMod(subclassIndex + (x < 120 ? -1 : 1), subclasses.size());
-            abilityIndex = 0;
-            return true;
-        }
-        if (y >= 168 && y <= 190 && x >= PANEL_W - 92) {
-            List<RpgCanon.Subclass> subclasses = new ArrayList<>(classes.get(classIndex).subclasses().values());
-            if (!subclasses.isEmpty()) {
-                int count = subclasses.get(subclassIndex).abilities().size();
-                if (count > 0) abilityIndex = Math.floorMod(abilityIndex + (x < PANEL_W - 52 ? -1 : 1), count);
-            }
-            return true;
-        }
-        if (y >= 252 && y <= 276) {
-            List<RpgCanon.Subclass> subclasses = new ArrayList<>(classes.get(classIndex).subclasses().values());
-            if (subclasses.isEmpty() || subclasses.get(subclassIndex).abilities().isEmpty()) return true;
-            RpgCanon.Ability ability = subclasses.get(subclassIndex).abilities().get(abilityIndex);
-            String key = abilityId(classes.get(classIndex).name(), subclasses.get(subclassIndex).name(), ability.name());
-            if (x >= 16 && x <= 158) {
-                ClientPlayNetworking.send(new VerdenAbilityPayload(
-                        showingSpells() ? "learn" : "equip", key, showingSpells() ? -1 : 0));
-                return true;
-            }
-            if (x >= 164 && x < 368) {
-                int slot = Math.min(3, (x - 164) / 51);
-                ClientPlayNetworking.send(new VerdenAbilityPayload("equip", key, slot));
-                return true;
-            }
-        }
-        return super.mouseClicked(mouseX, mouseY, button);
+    public boolean shouldPause() {
+        return false;
     }
-
-    /** Magias do Grimório são compradas; habilidades de classe já são inatas. */
-    private boolean showingSpells() {
-        return !classes.isEmpty() && classes.get(Math.floorMod(classIndex, classes.size()))
-                .name().equals(GrimoireSpells.BOOK);
-    }
-
-    @Override
-    public boolean shouldPause() { return false; }
 }

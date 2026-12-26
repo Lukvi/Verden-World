@@ -16,6 +16,15 @@ public final class AbilityAdaptationPolicy {
         }
     }
 
+    /** Adaptações revisadas palavra por palavra: se o texto mudar, voltam a exigir revisão. */
+    private static final java.util.Set<String> KNOWN = java.util.Set.of(
+            "Mago Arcano|Raio de Luz", "Feiticeiro Evocador|Raio de Luz", "Mago Vulcânico|Bola de Fogo",
+            "Sacerdote Sombrio|Cura", "Mago Vulcânico|Escudo de Fogo", "Monge Alcoólatra|Chi Etílico",
+            "Paladino Divino|Aura Protetora", "Assassino Salafrário|Invisibilidade", "Assassino Venenoso|Invisibilidade",
+            "Assassino das Sombras|Camuflagem das Sombras", "Bruxo Controlador|Vórtice Sombrio",
+            "Bruxo Ceifador|Névoa do Vazio", "Bruxo Controlador|Chamas Negras", "Bardo Banjista|Notas Ofensivas",
+            "Bardo Flautista|Notas Ofensivas", "Bardo Banjista|Check de Proteção");
+
     private AbilityAdaptationPolicy() { }
 
     public static Optional<Adaptation> resolve(String characterClass, String subclass,
@@ -99,6 +108,11 @@ public final class AbilityAdaptationPolicy {
                 && ability.equals("Check de Proteção")
                 && description.equals("Melodia defensiva que cria uma barreira que resiste a 2 golpes.")) {
             return Optional.of(new Adaptation("hit_shield", 0, 0));
+        }
+        // As demais habilidades do Tomo usam o catálogo de efeitos da adaptação.
+        if (!description.isBlank() && !KNOWN.contains(subclass + "|" + ability) && subclass.startsWith(characterClass)) {
+            return ArcaneArts.find(subclass, ability)
+                    .map(art -> new Adaptation(art.effect(), art.auraCost(), art.cooldownSeconds() * 20));
         }
         return Optional.empty();
     }

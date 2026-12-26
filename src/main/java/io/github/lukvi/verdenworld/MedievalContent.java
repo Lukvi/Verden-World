@@ -108,6 +108,47 @@ public final class MedievalContent {
                     io.github.lukvi.verdenworld.entity.VerdenMercenaryEntity::new, SpawnGroup.MISC)
                     .dimensions(0.6F, 1.95F));
 
+    public static final EntityType<io.github.lukvi.verdenworld.entity.VerdenSummonEntity> SUMMON_GOLEM =
+            summon("summon_golem", 0.9F, 2.0F);
+    public static final EntityType<io.github.lukvi.verdenworld.entity.VerdenSummonEntity> SUMMON_MAGMA =
+            summon("summon_magma", 0.9F, 2.0F);
+    public static final EntityType<io.github.lukvi.verdenworld.entity.VerdenSummonEntity> SUMMON_ICEGOLEM =
+            summon("summon_ice_golem", 0.9F, 2.0F);
+    public static final EntityType<io.github.lukvi.verdenworld.entity.VerdenSummonEntity> SUMMON_TITAN =
+            summon("summon_titan", 1.6F, 3.6F);
+    public static final EntityType<io.github.lukvi.verdenworld.entity.VerdenSummonEntity> SUMMON_TROLL =
+            summon("summon_troll", 1.0F, 2.8F);
+    public static final EntityType<io.github.lukvi.verdenworld.entity.VerdenSummonEntity> SUMMON_WOLF =
+            summon("summon_wolf", 0.8F, 0.9F);
+    public static final EntityType<io.github.lukvi.verdenworld.entity.VerdenSummonEntity> SUMMON_SPECTRE =
+            summon("summon_spectre", 0.6F, 1.95F);
+    public static final EntityType<io.github.lukvi.verdenworld.entity.VerdenSummonEntity> SUMMON_DEMON =
+            summon("summon_demon", 0.6F, 1.95F);
+    public static final EntityType<io.github.lukvi.verdenworld.entity.VerdenSummonEntity> SUMMON_SUCCUBUS =
+            summon("summon_succubus", 0.6F, 1.95F);
+    public static final EntityType<io.github.lukvi.verdenworld.entity.VerdenSummonEntity> SUMMON_BONES =
+            summon("summon_bones", 0.6F, 1.8F);
+    public static final EntityType<io.github.lukvi.verdenworld.entity.VerdenSummonEntity> SUMMON_ILLUSION =
+            summon("summon_illusion", 0.6F, 1.95F);
+    public static final EntityType<io.github.lukvi.verdenworld.entity.VerdenSummonEntity> SUMMON_GOLEMITE =
+            summon("summon_golemite", 0.5F, 0.9F);
+
+    private static EntityType<io.github.lukvi.verdenworld.entity.VerdenSummonEntity> summon(String path, float width,
+                                                                                       float height) {
+        return entity(path, EntityType.Builder.<io.github.lukvi.verdenworld.entity.VerdenSummonEntity>create(
+                io.github.lukvi.verdenworld.entity.VerdenSummonEntity::new, SpawnGroup.MISC).dimensions(width, height));
+    }
+
+    private static void summonAttributes(EntityType<io.github.lukvi.verdenworld.entity.VerdenSummonEntity> type,
+                                         double health, double speed, double damage, double knockbackResistance) {
+        FabricDefaultAttributeRegistry.register(type, net.minecraft.entity.mob.MobEntity.createMobAttributes()
+                .add(EntityAttributes.GENERIC_MAX_HEALTH, health)
+                .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, speed)
+                .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, damage)
+                .add(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, knockbackResistance)
+                .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 24.0));
+    }
+
     private MedievalContent() { }
 
     public static void register() {
@@ -126,6 +167,18 @@ public final class MedievalContent {
                     .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 3.0)
                     .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 20.0));
         }
+        summonAttributes(SUMMON_GOLEM, 40.0, 0.24, 6.0, 0.6);
+        summonAttributes(SUMMON_MAGMA, 44.0, 0.24, 7.0, 0.6);
+        summonAttributes(SUMMON_ICEGOLEM, 40.0, 0.24, 6.0, 0.6);
+        summonAttributes(SUMMON_TITAN, 160.0, 0.22, 14.0, 1.0);
+        summonAttributes(SUMMON_TROLL, 80.0, 0.25, 9.0, 0.8);
+        summonAttributes(SUMMON_WOLF, 22.0, 0.38, 4.0, 0.0);
+        summonAttributes(SUMMON_SPECTRE, 34.0, 0.3, 7.0, 0.3);
+        summonAttributes(SUMMON_DEMON, 30.0, 0.32, 6.0, 0.2);
+        summonAttributes(SUMMON_SUCCUBUS, 28.0, 0.34, 5.0, 0.1);
+        summonAttributes(SUMMON_BONES, 16.0, 0.3, 4.0, 0.0);
+        summonAttributes(SUMMON_ILLUSION, 20.0, 0.3, 0.0, 0.0);
+        summonAttributes(SUMMON_GOLEMITE, 14.0, 0.3, 3.0, 0.2);
         egg("mercenary_spawn_egg", MERCENARY, 0x2F4F6F, 0xC9A24A);
         egg("mercenary_archer_spawn_egg", MERCENARY_ARCHER, 0x6F5A2F, 0x2F4F6F);
         egg("bandit_chief_spawn_egg", BANDIT_CHIEF, 0x3A2A20, 0xC9A24A);

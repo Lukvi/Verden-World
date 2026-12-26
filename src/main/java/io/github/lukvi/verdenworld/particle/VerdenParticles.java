@@ -13,6 +13,16 @@ public final class VerdenParticles {
     public static final SimpleParticleType HEALING_MOTE = FabricParticleTypes.simple();
 
     public static final SimpleParticleType FIREFLY = FabricParticleTypes.simple();
+    public static final SimpleParticleType FROST_SHARD = FabricParticleTypes.simple();
+    public static final SimpleParticleType STORM_SPARK = FabricParticleTypes.simple();
+    public static final SimpleParticleType SHADOW_WISP = FabricParticleTypes.simple();
+    public static final SimpleParticleType LEAF_MOTE = FabricParticleTypes.simple();
+    public static final SimpleParticleType BLOOD_DROP = FabricParticleTypes.simple();
+    public static final SimpleParticleType SOUND_NOTE = FabricParticleTypes.simple();
+    public static final SimpleParticleType WIND_PUFF = FabricParticleTypes.simple();
+    public static final SimpleParticleType EARTH_CHIP = FabricParticleTypes.simple();
+    public static final SimpleParticleType STEEL_GLINT = FabricParticleTypes.simple();
+    public static final SimpleParticleType RUNE = FabricParticleTypes.simple();
 
     private VerdenParticles() { }
 
@@ -21,5 +31,15 @@ public final class VerdenParticles {
         Registry.register(Registries.PARTICLE_TYPE, Identifier.of("verden_world", "light_shard"), LIGHT_SHARD);
         Registry.register(Registries.PARTICLE_TYPE, Identifier.of("verden_world", "healing_mote"), HEALING_MOTE);
         Registry.register(Registries.PARTICLE_TYPE, Identifier.of("verden_world", "firefly"), FIREFLY);
+        Registry.register(Registries.PARTICLE_TYPE, Identifier.of("verden_world", "frost_shard"), FROST_SHARD);
+        Registry.register(Registries.PARTICLE_TYPE, Identifier.of("verden_world", "storm_spark"), STORM_SPARK);
+        Registry.register(Registries.PARTICLE_TYPE, Identifier.of("verden_world", "shadow_wisp"), SHADOW_WISP);
+        Registry.register(Registries.PARTICLE_TYPE, Identifier.of("verden_world", "leaf_mote"), LEAF_MOTE);
+        Registry.register(Registries.PARTICLE_TYPE, Identifier.of("verden_world", "blood_drop"), BLOOD_DROP);
+        Registry.register(Registries.PARTICLE_TYPE, Identifier.of("verden_world", "sound_note"), SOUND_NOTE);
+        Registry.register(Registries.PARTICLE_TYPE, Identifier.of("verden_world", "wind_puff"), WIND_PUFF);
+        Registry.register(Registries.PARTICLE_TYPE, Identifier.of("verden_world", "earth_chip"), EARTH_CHIP);
+        Registry.register(Registries.PARTICLE_TYPE, Identifier.of("verden_world", "steel_glint"), STEEL_GLINT);
+        Registry.register(Registries.PARTICLE_TYPE, Identifier.of("verden_world", "rune"), RUNE);
     }
 }

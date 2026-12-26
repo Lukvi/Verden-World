@@ -8,6 +8,7 @@ import io.github.lukvi.verdenworld.core.CharacterProgress;
 import io.github.lukvi.verdenworld.core.CharacterAttributePolicy;
 import io.github.lukvi.verdenworld.network.VerdenAbilityPayload;
 import io.github.lukvi.verdenworld.network.VerdenAuraPayload;
+import io.github.lukvi.verdenworld.network.VerdenAbilityStatePayload;
 import io.github.lukvi.verdenworld.player.PlayerProgressState;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -53,6 +54,8 @@ public final class AbilityService {
 
     public static void register() {
         SpellCaster.register();
+        ClassArts.register();
+        MagicVfx.register();
         // O tick é global: jogadores em Nether/End também regeneram Aura.
         // O relógio do Overworld mantém uma única referência temporal persistente.
         ServerTickEvents.END_SERVER_TICK.register(server -> {
@@ -80,6 +83,15 @@ public final class AbilityService {
                 context.server().execute(() -> handle(context.player(), payload)));
     }
 
+    /** Classe, subclasse, magias aprendidas e espaços, para o Grimório. */
+    private static void sendPathState(ServerPlayerEntity player, PlayerProgressState state) {
+        var sheet = state.characterSheet(player.getUuid());
+        ServerPlayNetworking.send(player, new VerdenAbilityStatePayload(sheet.getString("class") + "\n"
+                + sheet.getString("subclass") + "\n"
+                + String.join(",", state.learnedAbilities(player.getUuid())) + "\n"
+                + String.join(",", state.equippedAbilities(player.getUuid()))));
+    }
+
     public static void sendAbilityState(ServerPlayerEntity player) {
         PlayerProgressState state = PlayerProgressState.get(player.getServerWorld());
         CharacterProgress progress = state.characterProgress(player.getUuid());
@@ -92,6 +104,7 @@ public final class AbilityService {
                 equippedAbilityName(equipped, 0), equippedAbilityName(equipped, 1),
                 equippedAbilityName(equipped, 2), equippedAbilityName(equipped, 3),
                 packCooldownSeconds(state, player, equipped, worldTime)));
+        sendPathState(player, state);
     }
 
     /**
@@ -132,6 +145,12 @@ public final class AbilityService {
             case "learn" -> learn(player, state, payload.abilityId());
             case "equip" -> equip(player, state, payload.abilityId(), payload.slot());
             case "use" -> use(player, state, payload.slot());
+            case "path" -> choosePath(player, state, payload.abilityId());
+            case "clear" -> {
+                if (payload.slot() >= 0 && payload.slot() < SLOT_COUNT) state.clearSlot(player.getUuid(), payload.slot());
+                sendAbilityState(player);
+            }
+            case "state" -> sendAbilityState(player);
             default -> { }
         }
     }
@@ -181,6 +200,56 @@ public final class AbilityService {
         if (!player.getAbilities().creativeMode) removeMonters(player, price);
         state.learnGrimoireAbility(player.getUuid(), abilityId);
         player.sendMessage(Text.translatable("message.verden_world.ability.learned", ability.name()).formatted(net.minecraft.util.Formatting.GREEN), true);
+        sendAbilityState(player);
+    }
+
+    /** Trocar de caminho depois da primeira escolha custa Mønters (valor de gameplay). */
+    public static final int PATH_CHANGE_PRICE = 20;
+
+    private static void choosePath(ServerPlayerEntity player, PlayerProgressState state, String path) {
+        String[] parts = path.split("\\|", -1);
+        if (parts.length != 2 || !VerdenWorldMod.rpgCanon().hasSubclass(parts[0], parts[1])) {
+            player.sendMessage(Text.translatable("message.verden_world.ability.unknown"), true);
+            return;
+        }
+        var sheet = state.characterSheet(player.getUuid());
+        String current = sheet.getString("subclass");
+        if (current.equals(parts[1]) && sheet.getString("class").equals(parts[0])) return;
+        boolean paid = !current.isEmpty() && !player.getAbilities().creativeMode;
+        if (paid && countMonters(player) < PATH_CHANGE_PRICE) {
+            player.sendMessage(Text.translatable("message.verden_world.path.price", PATH_CHANGE_PRICE), true);
+            return;
+        }
+        if (paid) removeMonters(player, PATH_CHANGE_PRICE);
+        state.choosePath(player.getUuid(), parts[0], parts[1]);
+        CharacterHealthService.apply(player);
+        // Habilidades do caminho antigo saem dos espaços; magias compradas continuam.
+        var equipped = state.equippedAbilities(player.getUuid());
+        for (int slot = 0; slot < equipped.size(); slot++) {
+            AbilityInfo old = find(equipped.get(slot));
+            if (old != null && old.origin() == io.github.lukvi.verdenworld.core.AbilityOwnershipPolicy.Origin.CLASS_INNATE
+                    && !matchesCharacterPath(state, player.getUuid(), old)) state.clearSlot(player.getUuid(), slot);
+        }
+        MagicVfx.cast(player, "arcane");
+        player.sendMessage(Text.translatable("message.verden_world.path.chosen", parts[0], parts[1])
+                .formatted(net.minecraft.util.Formatting.GOLD), false);
+        autoEquip(player, state, parts[0], parts[1]);
+        sendAbilityState(player);
+    }
+
+    /** Quem escolhe um caminho já sai com as primeiras habilidades prontas para usar. */
+    private static void autoEquip(ServerPlayerEntity player, PlayerProgressState state,
+                                  String characterClass, String subclass) {
+        var chosen = VerdenWorldMod.rpgCanon().characterClass(characterClass).subclasses().get(subclass);
+        for (RpgCanon.Ability ability : chosen.abilities()) {
+            var equipped = state.equippedAbilities(player.getUuid());
+            int free = 0;
+            while (free < equipped.size() && !equipped.get(free).isBlank()) free++;
+            if (free >= SLOT_COUNT) return;
+            AbilityInfo info = find(id(characterClass, subclass, ability.name()));
+            if (info != null && !info.effect().equals("unimplemented") && !equipped.contains(info.id()))
+                state.equipAbility(player.getUuid(), free, info.id(), SLOT_COUNT, true);
+        }
     }
 
     private static void equip(ServerPlayerEntity player, PlayerProgressState state, String abilityId, int slot) {
@@ -196,6 +265,7 @@ public final class AbilityService {
         }
         if (state.equipAbility(player.getUuid(), slot, abilityId, SLOT_COUNT, innatePath))
             player.sendMessage(Text.translatable("message.verden_world.ability.equipped", slot + 1), true);
+        sendAbilityState(player);
     }
 
     private static void use(ServerPlayerEntity player, PlayerProgressState state, int slot) {
@@ -207,7 +277,9 @@ public final class AbilityService {
         if (slot < 0 || slot >= SLOT_COUNT) return;
         var equipped = state.equippedAbilities(player.getUuid());
         if (slot >= equipped.size() || equipped.get(slot).isBlank()) {
-            player.sendMessage(Text.translatable("message.verden_world.ability.empty_slot"), true);
+            player.sendMessage(state.characterSheet(player.getUuid()).getString("class").isEmpty()
+                    ? Text.translatable("message.verden_world.path.hint")
+                    : Text.translatable("message.verden_world.ability.empty_slot"), true);
             return;
         }
         AbilityInfo ability = find(equipped.get(slot));
@@ -242,6 +314,7 @@ public final class AbilityService {
             return;
         }
         if (!execute(player, ability)) return;
+        MagicVfx.cast(player, io.github.lukvi.verdenworld.core.ArcaneArts.look(ability.effect())[0]);
         if (dailyLimit > 0 && !state.recordDailyAbilityUse(player.getUuid(), ability.id(), currentDay, dailyLimit)) {
             player.sendMessage(Text.translatable("message.verden_world.ability.daily_limit", dailyLimit), true);
             return;
@@ -254,6 +327,8 @@ public final class AbilityService {
 
     private static boolean execute(ServerPlayerEntity player, AbilityInfo ability) {
         ServerWorld world = player.getServerWorld();
+        if (ability.effect().startsWith("art:"))
+            return ClassArts.perform(player, ability.effect(), ability.description());
         if (ability.effect().startsWith("spell:"))
             return SpellCaster.cast(player, ability.effect().substring(6), findTarget(player, 18.0, false));
         switch (ability.effect()) {
@@ -419,7 +494,7 @@ public final class AbilityService {
     }
 
     /** Teleporte ao longo do olhar, até o alcance do texto, parando antes de atravessar blocos. */
-    private static boolean blinkForward(ServerPlayerEntity player, ServerWorld world, double maxBlocks) {
+    static boolean blinkForward(ServerPlayerEntity player, ServerWorld world, double maxBlocks) {
         Vec3d look = player.getRotationVec(1.0F).normalize();
         Vec3d eye = player.getEyePos();
         BlockHitResult hit = world.raycast(new RaycastContext(eye, eye.add(look.multiply(maxBlocks)),
@@ -494,7 +569,7 @@ public final class AbilityService {
         return result;
     }
 
-    private static LivingEntity findTarget(ServerPlayerEntity player, double range, boolean alliesOnly) {
+    static LivingEntity findTarget(ServerPlayerEntity player, double range, boolean alliesOnly) {
         Vec3d look = player.getRotationVec(1.0F).normalize();
         Box search = player.getBoundingBox().stretch(look.multiply(range)).expand(1.4);
         return player.getWorld().getOtherEntities(player, search,

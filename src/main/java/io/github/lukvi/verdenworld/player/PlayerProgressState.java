@@ -402,6 +402,29 @@ public final class PlayerProgressState extends PersistentState {
         return aura(playerId, safeMaximum);
     }
 
+    public void restoreAura(UUID playerId, int amount, int maximum) {
+        aura.put(playerId, Math.min(Math.max(1, maximum), aura(playerId, maximum) + Math.max(0, amount)));
+        markDirty();
+    }
+
+    public void clearSlot(UUID playerId, int slot) {
+        List<String> slots = new ArrayList<>(equippedAbilities.getOrDefault(playerId, List.of()));
+        if (slot < 0 || slot >= slots.size()) return;
+        slots.set(slot, "");
+        equippedAbilities.put(playerId, slots);
+        markDirty();
+    }
+
+    /** Define classe e subclasse preservando raça e perícias já anotadas na ficha. */
+    public void choosePath(UUID playerId, String characterClass, String subclass) {
+        NbtCompound sheet = characterSheets.containsKey(playerId) ? characterSheets.get(playerId).copy() : new NbtCompound();
+        sheet.putInt("schema_version", 1);
+        sheet.putString("class", characterClass);
+        sheet.putString("subclass", subclass);
+        characterSheets.put(playerId, sheet);
+        markDirty();
+    }
+
     public boolean spendAura(UUID playerId, int amount) {
         return spendAura(playerId, amount, MAX_AURA);
     }

@@ -44,7 +44,7 @@ import java.util.UUID;
  * Mercenário contratável: recebe em Mønters, acompanha o contratante por um dia de jogo e
  * enfrenta monstros. Preço e duração são valores de gameplay.
  */
-public final class VerdenMercenaryEntity extends PathAwareEntity implements RangedAttackMob {
+public class VerdenMercenaryEntity extends PathAwareEntity implements RangedAttackMob {
     public static final int PRICE = 40;
     private static final long CONTRACT_TICKS = 24000L;
 
@@ -55,6 +55,16 @@ public final class VerdenMercenaryEntity extends PathAwareEntity implements Rang
 
     public VerdenMercenaryEntity(EntityType<? extends PathAwareEntity> type, World world) {
         super(type, world);
+    }
+
+    /** Liga a criatura a um dono por um tempo (usado também pelas invocações). */
+    protected void bind(UUID owner, long until) {
+        employer = owner;
+        contractEnd = until;
+    }
+
+    public UUID employer() {
+        return employer;
     }
 
     private boolean isArcher() {
