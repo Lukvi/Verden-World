@@ -4,7 +4,6 @@ Uma linha por tarefa em andamento. Apague a sua quando terminar.
 
 | Agente / conversa | Área (pastas, classes ou tema) | Desde |
 |---|---|---|
-| Claude (personagem) | parte 3, encargos: `core/QuestPolicy`, `player/ErrandState`, `event/ResidentDialogueService`, diário, bússola e viagem | 26/12 |
 | Claude (NPCs, mobs, itens e magia) | mercenários; inimigos medievais; texturas e modelos de itens (`tools/arte`); sistema de magia (classes, subclasses, habilidades, HUD e efeitos) | 26/12 |
 
 Exemplos de área: combate e monstros · itens e armas · moradores e diálogos · mapa e construções · magia e habilidades · interface.
