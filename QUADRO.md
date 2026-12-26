@@ -6,5 +6,6 @@ Uma linha por tarefa em andamento. Apague a sua quando terminar.
 |---|---|---|
 | Claude (NPCs, mobs e itens) | mercenários; inimigos medievais (`VerdenRaiderEntity`, `Medieval*`); itens de troféu dos monstros; `tools/arte` | 25/12 |
 | Claude (cidades e castelos) | mapa e construções: cidades, relevo urbano, castelos e interiores (`core/VerdenTerrain`, `core/CityRelief`, `world/*Structures`, `world/Districts`, `world/House`) e os testes dessas classes | 25/12 |
+| Claude (moradores) | moradores e diálogos: população e rotina (`ResidentPopulationService`, `VerdenResidentEntity`, `event/Resident*`, `core/SettlementLore`) e os testes dessas classes | 26/12 |
 
 Exemplos de área: combate e monstros · itens e armas · moradores e diálogos · mapa e construções · magia e habilidades · interface.
