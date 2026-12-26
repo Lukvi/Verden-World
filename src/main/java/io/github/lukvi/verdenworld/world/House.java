@@ -137,9 +137,9 @@ final class House {
         if (theme == CityStructures.Theme.ADOBE) flatRoof();
         else gableRoof();
         door();
-        stairs();
         furnish();
         upstairs();
+        stairs();
         facade();
     }
 
@@ -252,9 +252,11 @@ final class House {
                 put(2, back, 0, "minecraft:barrel[facing=" + front + "]");
                 for (int u = 2; u <= right; u += 3)
                     for (int v = 2; v <= depth - 5; v += 3) {
+                        // O corredor entre a porta e o fundo fica sempre livre.
+                        if (u == doorU()) continue;
                         put(u, v, 0, "verden_world:tavern_table");
-                        put(u - 1, v, 0, "verden_world:tavern_stool");
-                        if (u + 1 <= right) put(u + 1, v, 0, "verden_world:tavern_stool");
+                        if (u - 1 != doorU()) put(u - 1, v, 0, "verden_world:tavern_stool");
+                        if (u + 1 <= right && u + 1 != doorU()) put(u + 1, v, 0, "verden_world:tavern_stool");
                     }
                 put(right, 1, 0, "minecraft:campfire[lit=true,facing=" + minusU + "]");
                 put(width / 2, depth / 2, 2, "minecraft:lantern[hanging=true]");
@@ -316,7 +318,15 @@ final class House {
                 put(1, depth / 2, 0, "minecraft:spruce_fence");
                 put(1, depth / 2, 1, "minecraft:spruce_pressure_plate");
                 put(2, depth / 2, 0, "minecraft:spruce_stairs[facing=" + plusU + "]");
-                if (floors == 1) {
+                if (floors == 1 && depth >= 8 && width >= 6) {
+                    // Parede com porta separando a sala e a cozinha do quarto.
+                    int wallV = depth - 5;
+                    wallAcross(wallV, 0, width / 2);
+                    bed(right, wallV + 1, 0, "red");
+                    put(1, back, 0, loot(home()));
+                    put(1, wallV - 1, 0, "minecraft:furnace[facing=" + front + "]");
+                    put(2, back, 0, "minecraft:bookshelf");
+                } else if (floors == 1) {
                     bed(right, 1, 0, "red");
                     put(1, depth - 3, 0, loot(home()));
                 }
@@ -341,6 +351,12 @@ final class House {
             put(width / 2, depth / 2, y + 2, "minecraft:lantern[hanging=true]");
             if (storey == floors - 1 && theme == CityStructures.Theme.ADOBE) put(width / 2, depth / 2, y + 2, "minecraft:lantern[hanging=true]");
             boolean inn = b.use() == CityStructures.Use.INN || b.use() == CityStructures.Use.TAVERN;
+            if (inn && width >= 9 && depth >= 9) {
+                inn(storey, y);
+                continue;
+            }
+            // Dois cômodos por andar nas casas fundas.
+            if (depth >= 8 && width >= 5) wallAcross(depth / 2, y, width / 2);
             bed(1, 1, y, inn ? "brown" : noble ? "purple" : "red");
             if (inn) for (int u = 3; u <= width - 3; u += 2) bed(u, 1, y, "brown");
             put(1, depth - 2, y, loot(noble ? (storey == 1 ? "bedroom" : "treasury") : inn ? "bedroom" : home()));
@@ -348,6 +364,48 @@ final class House {
             put(width - 2, depth / 2, y, "minecraft:spruce_fence");
             put(width - 2, depth / 2, y + 1, "minecraft:spruce_pressure_plate");
         }
+    }
+
+    /** Parede interna de fachada a fachada lateral, com uma porta de dois blocos em {@code gap}. */
+    private void wallAcross(int v, int y, int gap) {
+        for (int u = 1; u <= width - 2; u++)
+            for (int dy = 0; dy < STOREY - 1; dy++)
+                put(u, v, y + dy, u == gap && dy < 2 ? "minecraft:air" : wall);
+        put(gap, v - 1, y, "minecraft:air");
+        put(gap, v - 1, y + 1, "minecraft:air");
+        put(gap, v + 1, y, "minecraft:air");
+        put(gap, v + 1, y + 1, "minecraft:air");
+    }
+
+    /** Andar de estalagem: corredor no meio e um quarto com cama e baú de cada lado. */
+    private void inn(int storey, int y) {
+        int mid = width / 2;
+        for (int v = 1; v <= depth - 2; v++)
+            for (int side : new int[]{mid - 1, mid + 1})
+                for (int dy = 0; dy < STOREY - 1; dy++) put(side, v, y + dy, wall);
+        for (int from = 1; from + 1 <= depth - 2; from += 4) {
+            int to = Math.min(from + 2, depth - 2);
+            if (depth - 2 - to < 3) to = depth - 2; // a sobra vai para o último quarto
+            if (to < depth - 2)
+                for (int dy = 0; dy < STOREY - 1; dy++)
+                    for (int u = 1; u <= width - 2; u++)
+                        if (u < mid - 1 || u > mid + 1) put(u, to + 1, y + dy, wall);
+            for (int side : new int[]{mid - 1, mid + 1}) {
+                put(side, from, y, "minecraft:air");
+                put(side, from, y + 1, "minecraft:air");
+            }
+            bed(1, from, y, "brown");
+            bed(width - 2, from, y, "brown");
+            if (from + 2 <= to) {
+                put(1, to, y, loot("bedroom"));
+                if (to < depth - 2) put(width - 2, to, y, "minecraft:barrel[facing=up]");
+            }
+            put(mid, from + 1, y + 2, "minecraft:lantern[hanging=true]");
+            if (to == depth - 2) break;
+        }
+        // O último quarto da direita abraça a escada.
+        put(width - 3, depth - 2, y, "minecraft:air");
+        put(width - 3, depth - 2, y + 1, "minecraft:air");
     }
 
     /** Placas, toldos, sacadas e gárgulas na frente, sobre a rua. */
