@@ -117,6 +117,7 @@ public final class KingdomStructures {
         c.set(x, base + 1, z - halfZ + 1, "minecraft:crafting_table");
         c.set(x + halfX - 1, base + 1, z + halfZ - 1, s.lamp());
         c.set(x + 1, base + 1, z1 + 1, "minecraft:barrel");
+        FurnitureStructures.house(c, x, z, base, halfX, halfZ, s);
     }
 
     static void lampPost(Canvas c, int x, int z, Style s) {

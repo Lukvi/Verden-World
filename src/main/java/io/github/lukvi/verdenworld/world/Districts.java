@@ -249,6 +249,7 @@ public final class Districts {
         c.set(x, base + 1, z, "minecraft:oak_stairs[facing=east]");
         c.set(x, base + 4, z, "minecraft:lantern[hanging=true]");
         c.set(x, base + 9, z, "minecraft:lantern[hanging=true]");
+        FurnitureStructures.townhouse(c, x, z, base, s);
         c.footing(x0, z0, x1, z1, base, "minecraft:cobblestone");
         c.fill(x0, base, z0, x1, base, z1, s.floor());
         for (int y = base + 1; y <= base + 10; y++) {

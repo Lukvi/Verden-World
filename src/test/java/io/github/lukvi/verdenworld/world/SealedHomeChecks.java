@@ -43,6 +43,7 @@ public final class SealedHomeChecks {
             Map<Cell, String> blocks = new HashMap<>();
             int minX = location.x - 520, minZ = location.z - 520, maxX = location.x + 520, maxZ = location.z + 520;
             Trees.Sink firstSolidWins = (x, y, z, id) -> {
+                        checkFurniture(id);
                         Cell cell = new Cell(x, y, z);
                         String existing = blocks.get(cell);
                         if (existing == null || existing.equals("minecraft:air")) blocks.put(cell, id);
@@ -93,6 +94,29 @@ public final class SealedHomeChecks {
             }
         }
         return false;
+    }
+
+    /** Propriedade ou valor inexistente nos mods derruba a geração do mundo. */
+    private static void checkFurniture(String id) {
+        if (!id.startsWith("handcrafted:") && !id.startsWith("another_furniture:")) return;
+        String[] parts = id.split("[\\[\\]]");
+        String name = parts[0].substring(parts[0].indexOf(':') + 1);
+        if (parts.length == 1) return;
+        for (String pair : parts[1].split(",")) {
+            String[] kv = pair.split("=");
+            boolean ok = switch (kv[0]) {
+                case "facing" -> kv[1].matches("north|south|east|west") && !name.endsWith("_table")
+                        || kv[1].matches("north|south|east|west") && name.endsWith("_side_table");
+                case "counter" -> name.endsWith("_counter") && kv[1].endsWith("_planks");
+                case "type" -> name.endsWith("_counter") && kv[1].matches("[123]")
+                        || name.endsWith("_cupboard") && kv[1].matches("[12]")
+                        || parts[0].startsWith("handcrafted:") && name.endsWith("_shelf") && kv[1].matches("[1-5]");
+                case "color" -> parts[0].startsWith("handcrafted:") && name.endsWith("_couch");
+                case "books" -> name.equals("stackable_book") && kv[1].matches("[1-4]");
+                default -> false;
+            };
+            if (!ok) throw new AssertionError("propriedade de móvel inválida: " + id);
+        }
     }
 
     private static boolean isStair(String id) {
