@@ -201,11 +201,11 @@ public class VerdenChunkGenerator extends ChunkGenerator {
             placeArchitectureBlock(t, chunk, pos, preArchitectureCells, naturalTreeCells, x, y, z, id, false);
         });
         // Porto de Jord: cais de carga, quartel austero e pátio naval.
-        PortoJordStructures.landmarks(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
+        PortoJordStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
             placeArchitectureBlock(t, chunk, pos, preArchitectureCells, naturalTreeCells, x, y, z, id, false);
         });
         // Jord: capital sombria, ruas estreitas, forjas e Castelo do Crepúsculo.
-        JordStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
+        JordStructures.landmarks(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
             placeArchitectureBlock(t, chunk, pos, preArchitectureCells, naturalTreeCells, x, y, z, id, false);
         });
         // Verfaeg: pequeno núcleo de pedra escura, campo arenoso e cerca de entrada.
