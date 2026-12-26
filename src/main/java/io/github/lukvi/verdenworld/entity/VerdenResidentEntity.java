@@ -46,6 +46,8 @@ public final class VerdenResidentEntity extends VillagerEntity {
             VerdenResidentEntity.class, TrackedDataHandlerRegistry.INTEGER);
     private String routineDestination = "";
     private BlockPos homeAnchor;
+    /** Onde o figurante apareceu: a rotina de quem não tem casa acontece por perto. */
+    private BlockPos ambientAnchor;
     private String homeAnchorDimension;
     private long lastWorkshopProductionTick = Long.MIN_VALUE;
     private final io.github.lukvi.verdenworld.core.WorkshopCooldownLedger workshopCooldowns =
@@ -201,6 +203,12 @@ public final class VerdenResidentEntity extends VillagerEntity {
     }
 
     /** Endereço físico de referência do morador; persiste entre sessões e não força chunks. */
+    public BlockPos getAmbientAnchor() { return ambientAnchor; }
+
+    public void setAmbientAnchor(BlockPos position) {
+        ambientAnchor = position == null ? null : position.toImmutable();
+    }
+
     public BlockPos getHomeAnchor() {
         if (homeAnchor == null) return null;
         String currentDimension = getWorld().getRegistryKey().getValue().toString();
@@ -536,6 +544,7 @@ public final class VerdenResidentEntity extends VillagerEntity {
             nbt.putInt("verden_intro_crowd_z", introductionCrowdAnchor.getZ());
         }
         nbt.putString("verden_routine_destination", routineDestination);
+        if (ambientAnchor != null) nbt.putLong("verden_ambient_anchor", ambientAnchor.asLong());
         nbt.putLong("verden_last_workshop_production", lastWorkshopProductionTick);
         NbtCompound workshopTicks = new NbtCompound();
         workshopCooldowns.snapshot().forEach(workshopTicks::putLong);
@@ -558,6 +567,8 @@ public final class VerdenResidentEntity extends VillagerEntity {
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
+        ambientAnchor = nbt.contains("verden_ambient_anchor")
+                ? BlockPos.fromLong(nbt.getLong("verden_ambient_anchor")) : null;
         if (nbt.contains("verden_resident_profile")) {
             dataTracker.set(PROFILE_ID, nbt.getString("verden_resident_profile"));
         }

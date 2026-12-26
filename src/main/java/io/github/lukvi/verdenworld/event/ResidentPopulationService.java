@@ -4,6 +4,7 @@ import io.github.lukvi.verdenworld.world.VerdenChunkGenerator;
 import net.minecraft.world.Heightmap;
 import io.github.lukvi.verdenworld.VerdenWorldMod;
 import io.github.lukvi.verdenworld.core.Location;
+import io.github.lukvi.verdenworld.core.PopulationPolicy;
 import io.github.lukvi.verdenworld.core.VerdenTerrain;
 import io.github.lukvi.verdenworld.entity.ResidentProfile;
 import io.github.lukvi.verdenworld.entity.VerdenResidentEntity;
@@ -14,33 +15,15 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.block.Blocks;
 import net.minecraft.util.math.Box;
 
-import java.util.List;
-import java.util.Locale;
 import java.util.HashSet;
 import java.util.Set;
 
 /**
- * População ambiente genérica. O limite varia de 16 habitantes em vilas a 32
- * nas capitais, distribuídos por pontos seguros ao redor das ruas e moradias.
- * São figurantes de gameplay, não personagens, profissões ou costumes atribuídos pelo cânone.
- * Só tenta povoar localidades próximas de jogadores e chunks já carregados.
+ * População ambiente genérica, criada em volta de cada jogador por toda a localidade
+ * (limites em {@link PopulationPolicy}). São figurantes de gameplay, não personagens,
+ * profissões ou costumes atribuídos pelo cânone. Só usa chunks já carregados.
  */
 public final class ResidentPopulationService {
-    private static final int PLAYER_RADIUS = 260;
-    private static final int POPULATION_RADIUS = 96;
-    private static final int VILLAGE_RESIDENT_CAP = 16;
-    private static final int[][] SPAWN_OFFSETS = {
-            {-34, -18}, {-18, 31}, {27, -29}, {38, 16},
-            {-48, 8}, {9, 48}, {51, -4}, {-8, -49},
-            {-66, -32}, {-59, 42}, {63, 38}, {72, -18},
-            {-27, 72}, {31, 69}, {-76, 5}, {5, -75},
-            {-88, -18}, {-82, 58}, {84, 22}, {19, 88},
-            {-12, -88}, {91, -42}, {-91, 39}, {47, -86},
-            {-96, 0}, {96, 0}, {0, -96}, {0, 96},
-            {-68, -68}, {68, -68}, {-68, 68}, {68, 68},
-            {-45, -84}, {45, -84}, {-45, 84}, {45, 84}
-    };
-
     private ResidentPopulationService() { }
 
     public static void register() {
@@ -52,25 +35,31 @@ public final class ResidentPopulationService {
         if (!(world.getChunkManager().getChunkGenerator() instanceof io.github.lukvi.verdenworld.world.VerdenChunkGenerator)) return;
 
         VerdenTerrain terrain = VerdenWorldMod.terrain();
-        Set<String> populatedThisTick = new HashSet<>();
+        Set<String> servedThisTick = new HashSet<>();
         for (ServerPlayerEntity player : world.getPlayers()) {
             if (player.isSpectator()) continue;
             Location nearby = nearestSettlement(terrain, player);
-            if (nearby == null || !populatedThisTick.add(nearby.id)) continue;
-            int batch = nearby.isCapital() ? 3 : "cidade-montanha".equals(nearby.kind) ? 2 : 1;
-            for (int i = 0; i < batch; i++) populateOne(world, nearby);
+            if (nearby == null) continue;
+            if (servedThisTick.add(nearby.id)) {
+                spawnNamedResidents(world, nearby);
+                if ("nagdaar".equals(nearby.id)) spawnNagdaarPatrol(world, nearby);
+            }
+            int batch = PopulationPolicy.batch(nearby.isCapital(), nearby.kind);
+            for (int i = 0; i < batch; i++) populateOne(world, nearby, player);
         }
     }
 
     private static Location nearestSettlement(VerdenTerrain terrain, ServerPlayerEntity player) {
         Location nearest = null;
-        double bestDistance = (double) PLAYER_RADIUS * PLAYER_RADIUS;
+        double bestDistance = Double.MAX_VALUE;
         for (Location location : terrain.locations) {
             if (!isSettlement(location)) continue;
+            double reach = PopulationPolicy.extent(location.isCapital(), location.kind)
+                    + PopulationPolicy.LOCAL_RADIUS;
             double dx = location.x - player.getX();
             double dz = location.z - player.getZ();
             double distance = dx * dx + dz * dz;
-            if (distance < bestDistance) {
+            if (distance <= reach * reach && distance < bestDistance) {
                 bestDistance = distance;
                 nearest = location;
             }
@@ -203,50 +192,46 @@ public final class ResidentPopulationService {
         }
     }
 
-    private static int populationCap(Location location) {
-        if (location.isCapital()) return 32;
-        if ("cidade-montanha".equals(location.kind)) return 24;
-        return VILLAGE_RESIDENT_CAP;
-    }
+    /** Cria no máximo um figurante perto do jogador, respeitando os limites locais e da localidade. */
+    private static void populateOne(ServerWorld world, Location location, ServerPlayerEntity player) {
+        boolean capital = location.isCapital();
+        int extent = PopulationPolicy.extent(capital, location.kind);
+        Box whole = new Box(location.x - extent, world.getBottomY(), location.z - extent,
+                location.x + extent, world.getTopY(), location.z + extent);
+        int total = world.getEntitiesByType(VerdenWorldMod.RESIDENT, whole, VerdenResidentEntity::isAlive).size();
+        if (total >= PopulationPolicy.totalCap(capital, location.kind)) return;
+        int radius = PopulationPolicy.LOCAL_RADIUS;
+        Box around = new Box(player.getX() - radius, world.getBottomY(), player.getZ() - radius,
+                player.getX() + radius, world.getTopY(), player.getZ() + radius);
+        if (world.getEntitiesByType(VerdenWorldMod.RESIDENT, around, VerdenResidentEntity::isAlive).size()
+                >= PopulationPolicy.localCap(capital, location.kind)) return;
 
-    private static void populateOne(ServerWorld world, Location location) {
-        spawnNamedResidents(world, location);
-        if ("nagdaar".equals(location.id)) spawnNagdaarPatrol(world, location);
-        Box area = new Box(location.x - POPULATION_RADIUS, world.getBottomY(), location.z - POPULATION_RADIUS,
-                location.x + POPULATION_RADIUS, world.getTopY(), location.z + POPULATION_RADIUS);
-        List<VerdenResidentEntity> residents = world.getEntitiesByType(
-                VerdenWorldMod.RESIDENT, area, VerdenResidentEntity::isAlive);
-        if (residents.size() >= populationCap(location)) return;
-
-        int start = Math.floorMod(location.id.hashCode() + residents.size() * 3, SPAWN_OFFSETS.length);
-        for (int attempt = 0; attempt < SPAWN_OFFSETS.length; attempt++) {
-            int[] offset = SPAWN_OFFSETS[(start + attempt) % SPAWN_OFFSETS.length];
-            int x = location.x + offset[0];
-            int z = location.z + offset[1];
-            if (!world.getChunkManager().isChunkLoaded(x >> 4, z >> 4)) continue;
+        for (int attempt = 0; attempt < 24; attempt++) {
+            int[] offset = PopulationPolicy.ringOffset(world.getTime() * 31L + attempt * 7919L
+                    + total * 131L + player.getUuid().hashCode());
+            int x = player.getBlockX() + offset[0];
+            int z = player.getBlockZ() + offset[1];
+            if (Math.abs(x - location.x) > extent || Math.abs(z - location.z) > extent) continue;
 
             BlockPos feet = findSafeStandPosition(world, x, z);
             if (feet == null) continue;
-            int y = feet.getY();
-
             VerdenResidentEntity resident = VerdenWorldMod.RESIDENT.create(world);
             if (resident == null) continue;
             // Um figurante ocasional recebe o arquétipo de viajante; os demais
             // continuam habitantes neutros, sem nome ou história predefinidos.
-            boolean traveler = Math.floorMod(location.id.hashCode() * 31 + residents.size() * 17, 6) == 0;
+            boolean traveler = Math.floorMod(location.id.hashCode() * 31 + total * 17, 6) == 0;
             resident.assignProfile(traveler ? ResidentProfile.TRAVELER
-                    : ResidentProfile.ambientLocal(location.id, residents.size()));
+                    : ResidentProfile.ambientLocal(location.id, total));
             // Viajantes ambientes também são encontros temporários: sem prazo, o perfil
             // seria permanente, pois entidades recém-criadas não passam pela leitura NBT.
             if (traveler) resident.scheduleTravelerDeparture(world.getTime(),
                     io.github.lukvi.verdenworld.core.TravelerDeparturePolicy.DEFAULT_LIFETIME_TICKS);
             resident.assignIdentity(location.id);
             resident.setCustomNameVisible(false);
-            resident.refreshPositionAndAngles(x + 0.5, y, z + 0.5,
-                    (float) Math.floorMod(location.id.hashCode() * 31 + residents.size() * 47, 360), 0.0F);
+            resident.setAmbientAnchor(feet);
+            resident.refreshPositionAndAngles(x + 0.5, feet.getY(), z + 0.5,
+                    (float) Math.floorMod(location.id.hashCode() * 31 + total * 47, 360), 0.0F);
             // Uma cama é desejável, mas não requisito para a população ambiente.
-            // Cidades sem casas residenciais prontas ainda devem parecer habitadas;
-            // o serviço de rotina mantém esses moradores no local durante o descanso.
             if (!traveler) ResidentHomeAssignmentService.ensureHome(world, resident, location);
             if (!world.isSpaceEmpty(resident)) {
                 resident.discard();
@@ -254,7 +239,7 @@ public final class ResidentPopulationService {
             }
             if (world.spawnEntity(resident)) {
                 VerdenWorldMod.LOG.debug("Habitante ambiente criado perto de {} em ({}, {}, {})",
-                        location.name, x, y, z);
+                        location.name, x, feet.getY(), z);
                 return;
             }
             resident.discard();

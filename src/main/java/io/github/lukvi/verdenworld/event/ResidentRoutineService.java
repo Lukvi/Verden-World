@@ -10,6 +10,7 @@ import net.minecraft.block.Blocks;
 import io.github.lukvi.verdenworld.core.DailyRoutine;
 import io.github.lukvi.verdenworld.core.GuardAlertPolicy;
 import io.github.lukvi.verdenworld.core.Location;
+import io.github.lukvi.verdenworld.core.PopulationPolicy;
 import io.github.lukvi.verdenworld.core.VerdenCalendar;
 import io.github.lukvi.verdenworld.core.WorkshopProductionPolicy;
 import io.github.lukvi.verdenworld.core.WorkstationReservationPolicy;
@@ -260,7 +261,9 @@ public final class ResidentRoutineService {
                 if (location.pending || !isRoutineSettlement(location)) continue;
                 double dx = location.x - player.getX();
                 double dz = location.z - player.getZ();
-                if (dx * dx + dz * dz <= 220.0 * 220.0) activeLocalities.add(location.id);
+                double reach = PopulationPolicy.extent(location.isCapital(), location.kind)
+                        + PopulationPolicy.LOCAL_RADIUS;
+                if (dx * dx + dz * dz <= reach * reach) activeLocalities.add(location.id);
             }
         }
 
@@ -273,8 +276,9 @@ public final class ResidentRoutineService {
                     world.isThundering() || world.isRaining());
             boolean weatherEvent = "home".equals(eventDestination);
             boolean communityEvent = "square".equals(eventDestination);
-            Box area = new Box(location.x - 112, world.getBottomY(), location.z - 112,
-                    location.x + 112, world.getTopY(), location.z + 112);
+            int extent = PopulationPolicy.extent(location.isCapital(), location.kind);
+            Box area = new Box(location.x - extent, world.getBottomY(), location.z - extent,
+                    location.x + extent, world.getTopY(), location.z + extent);
             for (VerdenResidentEntity resident : world.getEntitiesByType(VerdenWorldMod.RESIDENT,
                     area, ResidentRoutineService::usesAmbientRoutine)) {
                 // A falta de cama não deve congelar a vida diurna da localidade.
@@ -290,6 +294,11 @@ public final class ResidentRoutineService {
                         resident.getProfileId(), minuteOfDay,
                         world.isThundering() || world.isRaining() || weatherEvent,
                         communityEvent, scheduleOffset);
+                // Parte dos moradores passa o turno em casa, para as casas terem gente.
+                if (!communityEvent && resident.getHomeAnchor() != null
+                        && PopulationPolicy.staysHome(resident.getUuid().hashCode(), minuteOfDay))
+                    plan = new io.github.lukvi.verdenworld.core.AmbientRoutinePlanner.Plan(
+                            DailyRoutine.Activity.REST, 0, 0, true, 0.0);
                 DailyRoutine.Activity activity = plan.activity();
 
                 // A rotina genérica e a dos moradores nomeados usam a mesma
@@ -326,8 +335,12 @@ public final class ResidentRoutineService {
 
                 // Os destinos variam por arquétipo, mantendo a identidade de cada
                 // figurante e sem atribuir profissões ou costumes canônicos.
-                int desiredX = location.x + plan.offsetX() + spreadX;
-                int desiredZ = location.z + plan.offsetZ() + spreadZ;
+                // Cada um vive em volta da própria casa (ou de onde apareceu); só os
+                // eventos da comunidade levam todos à praça, no centro.
+                BlockPos base = communityEvent ? null : resident.getHomeAnchor() != null
+                        ? resident.getHomeAnchor() : resident.getAmbientAnchor();
+                int desiredX = (base == null ? location.x : base.getX()) + plan.offsetX() + spreadX;
+                int desiredZ = (base == null ? location.z : base.getZ()) + plan.offsetZ() + spreadZ;
                 // A agenda só muda a cada poucos minutos; procurar um piso caminhável
                 // a cada ciclo de 100 ticks repetia dezenas de leituras por residente.
                 // Cache individual curto mantém os destinos responsivos a alterações do jogador.
