@@ -17,36 +17,53 @@ public final class IntersectionStructures {
         if (maxX < -R || minX > R || maxZ < -R || minZ > R) return;
         bridge(t, minX, minZ, maxX, maxZ, out);
         approaches(t, minX, minZ, maxX, maxZ, out);
-        marketBank(t, -66, -38, minX, minZ, maxX, maxZ, out, 0);
-        marketBank(t, 66, -38, minX, minZ, maxX, maxZ, out, 1);
+        marketBank(t, -84, -44, minX, minZ, maxX, maxZ, out, 0);
+        marketBank(t, 84, -44, minX, minZ, maxX, maxZ, out, 1);
         waymarker(t, -58, 28, minX, minZ, maxX, maxZ, out);
         fishingLanding(t, 0, 62, minX, minZ, maxX, maxZ, out);
     }
 
+    private static final int SPAN = 62, CROWN = 81;
+
+    /** Tabuleiro em arco: desce do meio do rio até encostar no chão das duas margens. */
+    private static int deck(VerdenTerrain t, int x) {
+        int end = t.surfaceY(x < 0 ? -SPAN : SPAN, 0) + 1;
+        double k = (double) Math.abs(x) / SPAN;
+        return (int) Math.round(CROWN + (end - CROWN) * k * k);
+    }
+
     private static void bridge(VerdenTerrain t, int ax, int az, int bx, int bz, Trees.Sink o) {
-        // Travessia curta de pedra sobre o ponto de encontro dos cursos d'água.
-        for (int x = -48; x <= 48; x++) {
+        for (int x = -SPAN; x <= SPAN; x++) {
+            int deck = deck(t, x);
             Column c = t.sample(x, 0);
-            int deck = c.hasWater() ? Math.max(c.water + 4, 78) : c.surface + 1;
-            for (int z = -3; z <= 3; z++) put(o, x, deck, z, "minecraft:stone_bricks", ax, az, bx, bz);
+            for (int z = -3; z <= 3; z++) {
+                put(o, x, deck, z, Math.abs(z) == 3 ? "minecraft:stone_bricks" : "minecraft:cobblestone",
+                        ax, az, bx, bz);
+                put(o, x, deck - 1, z, "minecraft:stone_bricks", ax, az, bx, bz);
+            }
             for (int z : new int[]{-4, 4}) {
-                put(o, x, deck + 1, z, "minecraft:stone_brick_wall", ax, az, bx, bz);
-                if (Math.floorMod(x, 8) == 0) put(o, x, deck + 2, z, "minecraft:lantern", ax, az, bx, bz);
+                put(o, x, deck, z, "minecraft:stone_bricks", ax, az, bx, bz);
+                put(o, x, deck + 1, z, "minecraft:mossy_stone_brick_wall", ax, az, bx, bz);
+                if (Math.floorMod(x, 12) == 0) {
+                    put(o, x, deck + 1, z, "minecraft:stone_bricks", ax, az, bx, bz);
+                    put(o, x, deck + 2, z, "minecraft:lantern", ax, az, bx, bz);
+                }
             }
-            if (Math.floorMod(x + 48, 24) == 0) {
-                for (int y = c.surface + 1; y < deck; y++) put(o, x, y, 0, "minecraft:stone_bricks", ax, az, bx, bz);
-            }
+            // Pilares a cada 16 blocos; entre eles, a pedra desce em curva formando os arcos.
+            int fromPier = Math.floorMod(x + 8, 16);
+            fromPier = Math.min(fromPier, 16 - fromPier);
+            int bottom = fromPier <= 1 ? c.surface + 1 : deck - 1 - Math.max(0, 4 - fromPier / 2);
+            for (int y = Math.max(bottom, c.surface + 1); y < deck - 1; y++)
+                for (int z = -3; z <= 3; z++) put(o, x, y, z, "minecraft:stone_bricks", ax, az, bx, bz);
         }
-        for (int x : new int[]{-48, 48}) for (int z = -5; z <= 5; z++)
-            put(o, x, t.surfaceY(x, z) + 1, z, "minecraft:chiseled_stone_bricks", ax, az, bx, bz);
     }
 
     private static void approaches(VerdenTerrain t, int ax, int az, int bx, int bz, Trees.Sink o) {
-        for (int x : new int[]{-1, 1}) for (int i = 49; i <= 92; i++) {
+        for (int x : new int[]{-1, 1}) for (int i = SPAN + 1; i <= 100; i++) {
             int px = x * i;
             Column c = t.sample(px, 0);
             if (!c.sea && !c.hasWater()) {
-                for (int z = -2; z <= 2; z++) put(o, px, c.surface + 1, z, "minecraft:gravel", ax, az, bx, bz);
+                for (int z = -2; z <= 2; z++) put(o, px, c.surface, z, "minecraft:gravel", ax, az, bx, bz);
             }
         }
     }

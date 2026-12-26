@@ -40,6 +40,9 @@ public final class VerdenTerrain {
     private final List<Lake> lakes = new ArrayList<>();
     private final boolean includePending;
 
+    /** Nível da água onde os rios se encontram; igual ao da lagoa central. */
+    private static final int CONFLUENCE_LEVEL = 74;
+
     // ------------------------------------------------------------------ carregamento
     public static VerdenTerrain loadFromClasspath() throws IOException {
         return load(n -> VerdenTerrain.class.getResourceAsStream("/verden_world/maps/" + n));
@@ -240,12 +243,20 @@ public final class VerdenTerrain {
 
         // --- rios
         double bestScore = 1e18; River br = null; double bs = 0, bd = 0, bhRef = 0, bw2 = 0, bbank = 0;
+        // Perto da Interseção as margens ficam irregulares, abrem-se em várzea e os braços
+        // compartilham o mesmo nível de água.
+        double junction = smooth(1 - (Math.hypot(x, z) - 60) / 340);
+        double rx = x, rz = z;
+        if (junction > 0) {
+            rx += junction * 24 * nz.fbm(x / 90.0 + 17.3, z / 90.0, 3);
+            rz += junction * 24 * nz.fbm(x / 90.0, z / 90.0 + 41.7, 3);
+        }
         if (t > -2) for (River rv : rivers) {
             if (rv.pending && !includePending) continue;
             if (x < rv.minX || x > rv.maxX || z < rv.minZ || z > rv.maxZ) continue;
-            RiverHit hit = rv.nearest(x, z);
+            RiverHit hit = rv.nearest(rx, rz);
             double wm = 1 + 0.25 * nz.noise(tx / 500.0, tz / 500.0);
-            double w2 = 0.5 * rv.width * wm, bank = Math.max(70 * WORLD_SCALE, rv.width * 1.1);
+            double w2 = 0.5 * rv.width * wm, bank = Math.max(70 * WORLD_SCALE, rv.width * 1.1) + 110 * junction;
             if (hit.distance < w2 + bank) {
                 double score = hit.distance / (w2 + bank);
                 if (score < bestScore) { bestScore = score; br = rv; bs = hit.progress; bd = hit.distance; bw2 = w2; bbank = bank;
@@ -255,6 +266,7 @@ public final class VerdenTerrain {
         if (br != null) {
             double e = smooth(bs);
             double wl = Math.min(lerp(br.wl0, br.wl1, e), bhRef - 1.5);
+            if (junction > 0) wl = lerp(wl, CONFLUENCE_LEVEL, junction);
             int WL = (int) Math.floor(Math.max(SEA, wl));
             if (bd < bw2) {
                 double q = bd / bw2;
@@ -275,7 +287,7 @@ public final class VerdenTerrain {
             if (q < 1) {
                 h = Math.min(h, lk.level - 1 - Math.floor(7 * Math.pow(1 - q, 1.4)));
                 c.water = Math.max(c.water == Column.NO_WATER ? lk.level : c.water, lk.level); c.lake = true;
-            } else if (q < 1.22) {
+            } else if (q < 1.22 && !c.river) {   // a borda do lago não fecha a foz dos rios
                 double u = smooth((q - 1) / 0.22);
                 h = Math.max(Math.min(h, lk.level + 0.5 + (h - (lk.level + 0.5)) * u), lk.level + 1);
             }
