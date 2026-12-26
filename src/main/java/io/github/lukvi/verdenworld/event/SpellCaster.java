@@ -71,6 +71,31 @@ final class SpellCaster {
 
     /** Devolve false quando nada aconteceu, para não cobrar Aura nem recarga. */
     static boolean cast(ServerPlayerEntity player, String key, LivingEntity target) {
+        Vec3d aim = target == null ? null : target.getPos().add(0, target.getHeight() * 0.55, 0);
+        if (!apply(player, key, target)) return false;
+        show(player, key, aim);
+        return true;
+    }
+
+    /** Projétil, onda ou cúpula na cor da escola, por cima do efeito de cada magia. */
+    private static void show(ServerPlayerEntity player, String key, Vec3d aim) {
+        ServerWorld world = player.getServerWorld();
+        String school = io.github.lukvi.verdenworld.core.ArcaneArts.look("spell:" + key)[0];
+        switch (key) {
+            case "pirocinese", "gelo", "telecinese", "hipnose", "aura_explosiva", "magia_negra" -> {
+                if (aim != null) MagicVfx.travel(world, player.getEyePos().add(0, -0.2, 0), aim, school, () -> { });
+            }
+            case "vento", "hidrocinese", "areia", "pragas" -> MagicVfx.shockwave(world, player.getPos(), school, 7.0);
+            case "luz", "crono" -> MagicVfx.shockwave(world, player.getPos(), school, 9.0);
+            case "nevoa" -> MagicVfx.rain(world, player.getPos(), school, 6.0, 40);
+            case "defesa" -> MagicVfx.dome(player, school, 200);
+            case "cura" -> MagicVfx.dome(player, school, 40);
+            case "thuum" -> MagicVfx.shockwave(world, player.getPos(), school, 4.0);
+            default -> MagicVfx.burst(world, player.getPos().add(0, 1, 0), school, 40, 0.7);
+        }
+    }
+
+    private static boolean apply(ServerPlayerEntity player, String key, LivingEntity target) {
         ServerWorld world = player.getServerWorld();
         switch (key) {
             case "pirocinese" -> {

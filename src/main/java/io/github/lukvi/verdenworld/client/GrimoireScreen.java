@@ -34,6 +34,7 @@ public final class GrimoireScreen extends Screen {
     private int abilityIndex;
     private int spellIndex;
     private int page;
+    private boolean awaitingState;
     private int left;
     private int top;
 
@@ -48,6 +49,7 @@ public final class GrimoireScreen extends Screen {
         left = (width - PANEL_W) / 2;
         top = Math.max(2, (height - PANEL_H) / 2);
         if (viewedClass.isEmpty()) {
+            awaitingState = MagicClientState.characterClass.isEmpty();
             ClientPlayNetworking.send(new VerdenAbilityPayload("state", "", 0));
             tab = MagicClientState.characterClass.isEmpty() ? 0 : 1;
             viewedClass = MagicClientState.characterClass.isEmpty()
@@ -59,6 +61,12 @@ public final class GrimoireScreen extends Screen {
 
     /** O servidor mandou um estado novo. */
     void refresh() {
+        if (awaitingState && !MagicClientState.characterClass.isEmpty()) {
+            tab = 1;
+            viewedClass = MagicClientState.characterClass;
+            viewedSubclass = MagicClientState.subclass;
+        }
+        awaitingState = false;
         rebuild();
     }
 
@@ -90,18 +98,21 @@ public final class GrimoireScreen extends Screen {
     private void buildPath() {
         int row = 0;
         for (String name : canon.classes().keySet()) {
-            button(left + 8, top + 30 + row++ * 15, 90, 14, Text.literal(name), () -> {
+            // Duas colunas: são 17 classes e uma só passaria da tela.
+            Text label = Text.literal(textRenderer.trimToWidth(name, 68));
+            button(left + 8 + (row % 2) * 73, top + 30 + (row / 2) * 16, 71, 15, label, () -> {
                 viewedClass = name;
                 viewedSubclass = "";
                 rebuild();
             });
+            row++;
         }
         RpgCanon.CharacterClass chosen = canon.characterClass(viewedClass);
         if (chosen == null) return;
         row = 0;
         for (String name : chosen.subclasses().keySet()) {
-            button(left + 102, top + 30 + row++ * 18, 120, 16,
-                    Text.literal(textRenderer.trimToWidth(name, 114)), () -> {
+            button(left + 158, top + 30 + row++ * 18, 106, 16,
+                    Text.literal(textRenderer.trimToWidth(name, 100)), () -> {
                         viewedSubclass = name;
                         rebuild();
                     });
@@ -111,7 +122,7 @@ public final class GrimoireScreen extends Screen {
         Text label = MagicClientState.subclass.isEmpty()
                 ? Text.translatable("screen.verden_world.grimoire.choose")
                 : Text.translatable("screen.verden_world.grimoire.change", CHANGE_PRICE);
-        button(left + 230, top + 182, 160, 20, label, () -> ClientPlayNetworking.send(
+        button(left + 270, top + 182, 124, 20, label, () -> ClientPlayNetworking.send(
                 new VerdenAbilityPayload("path", viewedClass + "|" + viewedSubclass, 0)));
     }
 
@@ -227,16 +238,16 @@ public final class GrimoireScreen extends Screen {
     }
 
     private void drawPath(DrawContext context) {
-        int x = left + 230;
+        int x = left + 270;
         RpgCanon.CharacterClass chosen = canon.characterClass(viewedClass);
         if (chosen == null) return;
         RpgCanon.Subclass trail = chosen.subclasses().get(viewedSubclass);
         if (trail == null) {
-            drawWrapped(context, chosen.summary(), x, top + 32, 162, 12, 0xFFE5DDCC);
+            drawWrapped(context, chosen.summary(), x, top + 32, 124, 14, 0xFFE5DDCC);
             return;
         }
         int y = top + 32;
-        context.drawTextWithShadow(textRenderer, Text.literal(textRenderer.trimToWidth(trail.name(), 162)),
+        context.drawTextWithShadow(textRenderer, Text.literal(textRenderer.trimToWidth(trail.name(), 124)),
                 x, y, 0xFFFFD88A);
         y += 12;
         if (viewedSubclass.equals(MagicClientState.subclass)) {
@@ -244,13 +255,13 @@ public final class GrimoireScreen extends Screen {
                     x, y, 0xFF8FE08A);
             y += 12;
         }
-        y = drawWrapped(context, tr("screen.verden_world.grimoire.weapons", trail.weapons()), x, y, 162, 2,
+        y = drawWrapped(context, tr("screen.verden_world.grimoire.weapons", trail.weapons()), x, y, 124, 3,
                 0xFFBFB39C);
-        y = drawWrapped(context, tr("screen.verden_world.grimoire.armor", trail.armor()), x, y, 162, 2,
+        y = drawWrapped(context, tr("screen.verden_world.grimoire.armor", trail.armor()), x, y, 124, 3,
                 0xFFBFB39C) + 4;
         for (RpgCanon.Ability ability : trail.abilities()) {
             if (y > top + 170) break;
-            y = drawWrapped(context, "• " + ability.name(), x, y, 162, 1, 0xFFE5DDCC);
+            y = drawWrapped(context, "• " + ability.name(), x, y, 124, 1, 0xFFE5DDCC);
         }
     }
 
