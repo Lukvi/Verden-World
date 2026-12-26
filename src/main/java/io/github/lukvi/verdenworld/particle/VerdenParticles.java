@@ -12,11 +12,14 @@ public final class VerdenParticles {
     public static final SimpleParticleType LIGHT_SHARD = FabricParticleTypes.simple();
     public static final SimpleParticleType HEALING_MOTE = FabricParticleTypes.simple();
 
+    public static final SimpleParticleType FIREFLY = FabricParticleTypes.simple();
+
     private VerdenParticles() { }
 
     public static void register() {
         Registry.register(Registries.PARTICLE_TYPE, Identifier.of("verden_world", "fire_spark"), FIRE_SPARK);
         Registry.register(Registries.PARTICLE_TYPE, Identifier.of("verden_world", "light_shard"), LIGHT_SHARD);
         Registry.register(Registries.PARTICLE_TYPE, Identifier.of("verden_world", "healing_mote"), HEALING_MOTE);
+        Registry.register(Registries.PARTICLE_TYPE, Identifier.of("verden_world", "firefly"), FIREFLY);
     }
 }

@@ -92,6 +92,8 @@ public final class VerdenWorldClient implements ClientModInitializer {
                 new VerdenMagicParticle(world, x, y, z, vx, vy, vz, sprites, 0xFF8738, 0.13F, 18));
         factories.register(VerdenParticles.LIGHT_SHARD, sprites -> (type, world, x, y, z, vx, vy, vz) ->
                 new VerdenMagicParticle(world, x, y, z, vx, vy, vz, sprites, 0xDCC6FF, 0.105F, 14));
+        factories.register(VerdenParticles.FIREFLY, sprites -> (type, world, x, y, z, vx, vy, vz) ->
+                new VerdenFireflyParticle(world, x, y, z, sprites));
         factories.register(VerdenParticles.HEALING_MOTE, sprites -> (type, world, x, y, z, vx, vy, vz) ->
                 new VerdenMagicParticle(world, x, y, z, vx, vy, vz, sprites, 0x72E0A7, 0.12F, 22));
         // A folhagem possui pixels transparentes; cutout evita um bloco opaco ao redor das folhas.
@@ -136,6 +138,8 @@ public final class VerdenWorldClient implements ClientModInitializer {
             if (entityRenderer instanceof PlayerEntityRenderer playerRenderer) {
                 registrationHelper.register(new LycanthropyPlayerFeature(playerRenderer,
                         context.getPart(LycanthropyPlayerModel.LAYER)));
+                registrationHelper.register(new RaceTraitFeature(playerRenderer,
+                        context.getPart(RaceTraitFeature.LAYER)));
             }
         });
         // Texturas procedurais criam IDs OpenGL. O entrypoint de ClientModInitializer
@@ -153,6 +157,7 @@ public final class VerdenWorldClient implements ClientModInitializer {
         MedievalClient.register();
         ItemTooltips.register();
         ArrivalBannerHud.register();
+        RaceTraitFeature.register();
         FaunaClient.register();
         ClientPlayNetworking.registerGlobalReceiver(VerdenAuraPayload.ID, (payload, context) -> {
             maximumAura = AuraHudPolicy.normalizeMaximum(payload.maximum());

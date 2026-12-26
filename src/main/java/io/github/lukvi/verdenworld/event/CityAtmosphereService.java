@@ -15,6 +15,8 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.World;
+import net.minecraft.world.LightType;
+import io.github.lukvi.verdenworld.particle.VerdenParticles;
 import org.joml.Vector3f;
 
 /** Névoa, pétalas e luzes ao redor de quem está numa das cidades marcantes. */
@@ -37,9 +39,24 @@ public final class CityAtmosphereService {
                 CityAtmospherePolicy.Mood mood = CityAtmospherePolicy.moodFor(location.id);
                 if (mood == CityAtmospherePolicy.Mood.NONE || !LocationDiscoveryPolicy.isWithinDiscoveryRange(
                         location, player.getBlockX(), player.getBlockZ())) continue;
-                emit(world, player, mood, CityAtmospherePolicy.density(mood, hour));
+                if (mood != CityAtmospherePolicy.Mood.RIVER_FIREFLIES)
+                    emit(world, player, mood, CityAtmospherePolicy.density(mood, hour));
+                emitFireflies(world, player, CityAtmospherePolicy.fireflies(mood, hour));
                 break;
             }
+        }
+    }
+
+    private static void emitFireflies(ServerWorld world, ServerPlayerEntity player, int amount) {
+        Random random = world.getRandom();
+        for (int i = 0; i < amount; i++) {
+            double x = player.getX() + random.nextDouble() * 24 - 12;
+            double y = player.getY() + 0.4 + random.nextDouble() * 2.5;
+            double z = player.getZ() + random.nextDouble() * 24 - 12;
+            // Aceita a sombra das árvores, mas não o interior das casas.
+            BlockPos pos = BlockPos.ofFloored(x, y, z);
+            if (!world.isAir(pos) || world.getLightLevel(LightType.SKY, pos) < 9) continue;
+            world.spawnParticles(player, VerdenParticles.FIREFLY, false, x, y, z, 1, 0.1, 0.1, 0.1, 0.01);
         }
     }
 

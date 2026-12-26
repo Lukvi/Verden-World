@@ -62,6 +62,9 @@ public final class ArrivalBannerHud {
         context.fill(bx - 3, by - 2, bx + 4, by + 3, argb(alpha, accent));
         if (night) context.fill(bx, by - 3, bx + 4, by + 1, argb(alpha, 0x26304A)); // minguante
 
+        drawCrest(context, current.name(), centre - 82, top + 6, alpha);
+        drawCrest(context, current.name(), centre + 65, top + 6, alpha);
+
         context.getMatrices().push();
         context.getMatrices().translate(centre, top + 29, 0);
         context.getMatrices().scale(2F, 2F, 1F);
@@ -80,6 +83,38 @@ public final class ArrivalBannerHud {
         if (current.experience() > 0) context.drawCenteredTextWithShadow(client.textRenderer,
                 "Lugar descoberto: +" + current.experience() + " XP de Exploração",
                 centre, top + 81, argb(alpha, 0xFFD36B));
+    }
+
+    /** Fênix sobre espadas cruzadas, o símbolo de Jord. */
+    private static final String[] PHOENIX = {
+            "#.....###.....#",
+            "##.....#.....##",
+            "###...###...###",
+            ".####.###.####.",
+            "..###########..",
+            "....#######....",
+            "......###......",
+            ".x...#.#.#...x.",
+            "..x.#..#..#.x..",
+            "...x.......x...",
+            "..x.x.....x.x..",
+    };
+
+    private static void drawCrest(DrawContext context, String place, int x, int y, int alpha) {
+        boolean jord = place.equals("Jord") || place.equals("Porto de Jord");
+        boolean flerin = place.equals("Flerin");
+        if (!jord && !flerin) return;
+        context.fill(x, y, x + 17, y + 17, argb(alpha, 0xC9A24B));
+        context.fill(x + 1, y + 1, x + 16, y + 16, argb(alpha, jord ? 0x17151C : 0xA8322D));
+        if (!jord) return; // Flerin: bandeira avermelhada; o símbolo não é descrito.
+        for (int row = 0; row < PHOENIX.length; row++) {
+            for (int column = 0; column < PHOENIX[row].length(); column++) {
+                char pixel = PHOENIX[row].charAt(column);
+                if (pixel == '.') continue;
+                context.fill(x + 1 + column, y + 3 + row, x + 2 + column, y + 4 + row,
+                        argb(alpha, pixel == '#' ? 0xF2C14E : 0xBFC3CC));
+            }
+        }
     }
 
     private static int arcX(int centre, float step) {
