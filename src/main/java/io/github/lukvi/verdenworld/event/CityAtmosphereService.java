@@ -24,6 +24,11 @@ public final class CityAtmosphereService {
     private static final ParticleEffect PURPLE_LIGHT =
             new DustParticleEffect(new Vector3f(0.62F, 0.32F, 0.92F), 1.1F);
 
+    private static final ParticleEffect GREY_MIST =
+            new DustParticleEffect(new Vector3f(0.55F, 0.57F, 0.60F), 3.0F);
+    private static final ParticleEffect SAND =
+            new DustParticleEffect(new Vector3f(0.83F, 0.70F, 0.45F), 1.3F);
+
     private CityAtmosphereService() { }
 
     public static void register() {
@@ -41,9 +46,21 @@ public final class CityAtmosphereService {
                         location, player.getBlockX(), player.getBlockZ())) continue;
                 if (mood != CityAtmospherePolicy.Mood.RIVER_FIREFLIES)
                     emit(world, player, mood, CityAtmospherePolicy.density(mood, hour));
+                emitSnow(world, player, CityAtmospherePolicy.snow(mood));
                 emitFireflies(world, player, CityAtmospherePolicy.fireflies(mood, hour));
                 break;
             }
+        }
+    }
+
+    private static void emitSnow(ServerWorld world, ServerPlayerEntity player, int amount) {
+        Random random = world.getRandom();
+        for (int i = 0; i < amount; i++) {
+            double x = player.getX() + random.nextDouble() * 28 - 14;
+            double y = player.getY() + 4 + random.nextDouble() * 6;
+            double z = player.getZ() + random.nextDouble() * 28 - 14;
+            if (!world.isSkyVisible(BlockPos.ofFloored(x, y, z))) continue;
+            world.spawnParticles(player, ParticleTypes.SNOWFLAKE, false, x, y, z, 1, 0.4, 0.2, 0.4, 0.01);
         }
     }
 
@@ -69,6 +86,8 @@ public final class CityAtmosphereService {
             double y = player.getY() + switch (mood) {
                 case JORD_FOG -> random.nextDouble() * 2.5;
                 case MONTAINEZZ_PETALS -> 3 + random.nextDouble() * 5;
+                case SWAMP_MIST, NAGDAAR_HAZE -> random.nextDouble() * 2;
+                case DESERT_SAND -> random.nextDouble() * 1.8;
                 default -> 1 + random.nextDouble() * 4;
             };
             // Só a céu aberto, para nada aparecer dentro das casas.
@@ -78,9 +97,16 @@ public final class CityAtmosphereService {
                 case JORD_FOG -> i % 4 == 0 ? ParticleTypes.CAMPFIRE_COSY_SMOKE : ParticleTypes.CLOUD;
                 // Pétalas dos ipês rosas (partícula de cerejeira como substituta).
                 case MONTAINEZZ_PETALS -> ParticleTypes.CHERRY_LEAVES;
+                case SWAMP_MIST, NAGDAAR_HAZE -> i % 3 == 0 ? GREY_MIST : ParticleTypes.CLOUD;
+                case DESERT_SAND -> SAND;
                 default -> PURPLE_LIGHT;
             };
-            world.spawnParticles(player, effect, false, x, y, z, 1, 0.3, 0.1, 0.3, 0.005);
+            if (mood == CityAtmospherePolicy.Mood.DESERT_SAND) {
+                // Contagem zero: os três valores viram a direção do vento.
+                world.spawnParticles(player, effect, false, x, y, z, 0, 1.0, 0.05, 0.35, 1.6);
+            } else {
+                world.spawnParticles(player, effect, false, x, y, z, 1, 0.3, 0.1, 0.3, 0.005);
+            }
         }
     }
 }

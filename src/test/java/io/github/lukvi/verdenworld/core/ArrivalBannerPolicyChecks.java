@@ -10,6 +10,8 @@ public final class ArrivalBannerPolicyChecks {
         check(ArrivalBannerPolicy.skyProgress(0, 0) == 0.5F, "meia-noite no alto");
         check(ArrivalBannerPolicy.isNight(18) && !ArrivalBannerPolicy.isNight(6), "limites da noite");
         check(!ArrivalBannerPolicy.stillInside(null, 0, 0), "sem local");
+        check(ArrivalBannerPolicy.kindLabel("deserto").equals("Deserto"), "tipo do deserto");
+        check(ArrivalBannerPolicy.line("Flerin", true, 12).equals(ArrivalBannerPolicy.mood(true, 12)), "frase padrão");
         System.out.println("ArrivalBannerPolicyChecks: OK");
     }
 

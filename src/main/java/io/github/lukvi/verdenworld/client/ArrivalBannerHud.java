@@ -102,7 +102,7 @@ public final class ArrivalBannerHud {
                 ArrivalBannerPolicy.kindLabel(current.kind()) + ", dia " + current.day() + " do mês "
                         + current.month() + ", " + time.formatted(), centre, top + 55, argb(alpha, 0xD8D2C4));
         context.drawCenteredTextWithShadow(client.textRenderer,
-                ArrivalBannerPolicy.mood(current.settlement(), time.hour()), centre, top + 67, argb(alpha, accent));
+                ArrivalBannerPolicy.line(current.name(), current.settlement(), time.hour()), centre, top + 67, argb(alpha, accent));
         if (current.experience() > 0) context.drawCenteredTextWithShadow(client.textRenderer,
                 "Lugar descoberto: +" + current.experience() + " XP de Exploração",
                 centre, top + 81, argb(alpha, 0xFFD36B));

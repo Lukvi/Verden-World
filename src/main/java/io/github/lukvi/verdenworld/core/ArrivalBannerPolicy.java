@@ -43,6 +43,21 @@ public final class ArrivalBannerPolicy {
         return settlement ? "As ruas se aquietam" : "Noite aberta";
     }
 
+    /** Frase própria de alguns lugares, a partir das descrições dos livros; senão, a da hora. */
+    public static String line(String name, boolean settlement, int hour) {
+        String place = switch (name) {
+            case "Nagdaar" -> "Pedra cinzenta sob nuvens pesadas";
+            case "Geerd" -> "Casas de pedra contra o vento e a neve";
+            case "Interseção dos Rios" -> "Onde os rios verderinos se cruzam";
+            case "Veroogh" -> "Torres sob o céu do Norte";
+            default -> null;
+        };
+        if (place != null) return place;
+        if (name.contains("Yettus")) return "Areia levada pelo vento seco";
+        if (name.startsWith("Pântano")) return "Névoa acinzentada sobre águas escuras";
+        return mood(settlement, hour);
+    }
+
     public static String kindLabel(String kind) {
         return switch (kind) {
             case "capital" -> "Capital";
@@ -53,7 +68,19 @@ public final class ArrivalBannerPolicy {
             case "ilha-vila" -> "Vila insular";
             case "ilha-cidade" -> "Cidade insular";
             case "minas" -> "Minas";
-            default -> "Localidade";
+            case "deserto" -> "Deserto";
+            case "floresta" -> "Floresta";
+            case "pântano" -> "Pântano";
+            case "tundra-geleira" -> "Tundra";
+            case "lago", "lago/confluência" -> "Lago";
+            case "campos" -> "Campos";
+            case "caverna" -> "Caverna";
+            case "cordilheira" -> "Cordilheira";
+            case "torre", "fortaleza-torre" -> "Torre";
+            case "fortaleza" -> "Fortaleza";
+            case "templo-ilha" -> "Templo insular";
+            case "ilha-porto (piratas)" -> "Porto pirata";
+            default -> kind.startsWith("ilha") ? "Ilha" : "Localidade";
         };
     }
 }
