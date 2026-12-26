@@ -258,6 +258,15 @@ public final class CastleStructures {
                     p.set(x, y, z, look.wood() + "_stairs[facing=" + (x < mx ? "west" : "east") + "]");
                 p.set(x0, y, z1, "minecraft:flowering_azalea");
                 p.set(x1, y, z1, "minecraft:flowering_azalea");
+                // Salas amplas ganham mais mesas e poltronas.
+                for (int x = x0 + 3; x <= x1 - 3; x += 8) for (int z = z0 + 5; z <= z1 - 3; z += 8) {
+                    if (Math.abs(x - mx) < 6 && Math.abs(z - mz) < 6) continue;
+                    p.box(x - 1, y, z - 1, x + 1, y, z + 1, look.carpet());
+                    p.set(x, y, z, look.wood() + "_fence");
+                    p.set(x, y + 1, z, look.wood() + "_pressure_plate");
+                    p.set(x - 2, y, z, look.wood() + "_stairs[facing=west]");
+                    p.set(x + 2, y, z, look.wood() + "_stairs[facing=east]");
+                }
                 chest(p, x1, y, z0, "west", "bedroom");
             }
             case GALLERY -> {
@@ -612,6 +621,20 @@ public final class CastleStructures {
             room(p, f == 1 ? "Sala de espera leste" : "Mirante leste", Room.LOUNGE, 26, -54, 43, 16, y, storey, f == 1 ? "O" : "S", look);
         }
         verooghThrone(p, storey, look);
+
+        // Os cômodos entre o saguão e as alas, em cada andar (no de hospedagem já há quartos).
+        String[][] front = {
+                {"Posto da guarda do portão", "Sala dos arautos"}, {"Vestíbulo dos nobres", "Sala de recepção"},
+                {"Sala de música da corte", "Sala dos retratos"}, null,
+                {"Arquivo da biblioteca", "Sala dos mapas antigos"}, {"Oratório real", "Sala das joias"}};
+        Room[][] frontRooms = {
+                {Room.ARMORY, Room.STUDY}, {Room.LOUNGE, Room.DINING}, {Room.LOUNGE, Room.GALLERY}, null,
+                {Room.LIBRARY, Room.WAR}, {Room.CHAPEL, Room.TREASURY}};
+        for (int f = 0; f < front.length; f++) {
+            if (front[f] == null) continue;
+            room(p, front[f][0], frontRooms[f][0], -43, 25, -26, 42, f * storey, storey, "O", look);
+            room(p, front[f][1], frontRooms[f][1], 26, 25, 43, 42, f * storey, storey, "L", look);
+        }
 
         // Quarto andar (ala de hospedagem), sétimo piso (o "sexto andar" dos hóspedes ilustres).
         guestFloor(p, "Hospedagem do 3º andar", 3 * storey, storey, look);
