@@ -23,47 +23,120 @@ public final class IntersectionStructures {
         fishingLanding(t, 0, 62, minX, minZ, maxX, maxZ, out);
     }
 
-    private static final int SPAN = 62, CROWN = 81;
+    /**
+     * Onde a ponte começa e termina: só o trecho molhado mais os encontros em terra.
+     * {início, fim, primeira água, última água}.
+     */
+    private static int[] span(VerdenTerrain t) {
+        int first = 0, last = 0;
+        for (int x = -90; x <= 90; x++) {
+            boolean wet = t.sample(x, -3).hasWater() || t.sample(x, 0).hasWater() || t.sample(x, 3).hasWater();
+            if (wet) {
+                first = Math.min(first, x);
+                last = Math.max(last, x);
+            }
+        }
+        return new int[]{first - RAMP, last + RAMP, first, last};
+    }
 
-    /** Tabuleiro em arco: desce do meio do rio até encostar no chão das duas margens. */
-    private static int deck(VerdenTerrain t, int x) {
-        int end = t.surfaceY(x < 0 ? -SPAN : SPAN, 0) + 1;
-        double k = (double) Math.abs(x) / SPAN;
-        return (int) Math.round(CROWN + (end - CROWN) * k * k);
+    private static final int RAMP = 14, TOP = 80;
+
+    /** Altura do piso em meios blocos: rampa suave nas pontas e tabuleiro quase plano no meio. */
+    private static int deckHalf(VerdenTerrain t, int x, int[] span) {
+        int end = x - span[0] < span[1] - x ? span[0] : span[1];
+        double start = t.surfaceY(end, 0) + 0.5;
+        double k = Math.min(1, Math.abs(x - end) / (RAMP + 4.0));
+        return (int) Math.round(2 * (start + (TOP - start) * k * k * (3 - 2 * k)));
     }
 
     private static void bridge(VerdenTerrain t, int ax, int az, int bx, int bz, Trees.Sink o) {
-        for (int x = -SPAN; x <= SPAN; x++) {
-            int deck = deck(t, x);
-            Column c = t.sample(x, 0);
-            for (int z = -3; z <= 3; z++) {
-                put(o, x, deck, z, Math.abs(z) == 3 ? "minecraft:stone_bricks" : "minecraft:cobblestone",
-                        ax, az, bx, bz);
-                put(o, x, deck - 1, z, "minecraft:stone_bricks", ax, az, bx, bz);
+        int[] span = span(t);
+        int from = span[2] - 1, to = span[3] + 1;
+        int arches = Math.max(2, Math.round((to - from) / 17F));
+        double width = (to - from) / (double) arches;
+        for (int x = span[0]; x <= span[1]; x++) {
+            int half = deckHalf(t, x, span);
+            int deck = half / 2;          // último bloco inteiro
+            boolean slab = half % 2 != 0; // meio bloco por cima
+            int ground = Math.min(t.surfaceY(x, -3), t.surfaceY(x, 3));
+
+            // Quanto falta para o pilar mais próximo e onde estamos dentro do arco.
+            double along = (x - from) / width;
+            double toPier = x < from || x > to ? 99 : Math.abs(along - Math.round(along)) * width;
+            int soffit = ground + 1; // fora do rio, maciço até o chão
+            if (x >= from && x <= to && toPier > 1.5) {
+                double u = 2 * (along - Math.floor(along)) - 1;
+                u = Math.max(-1, Math.min(1, u * width / (width - 3)));
+                int spring = 74;
+                soffit = spring + (int) Math.round((deck - 1 - spring) * Math.sqrt(1 - u * u));
             }
+            for (int z = -4; z <= 4; z++) {
+                boolean face = Math.abs(z) == 4;
+                for (int y = soffit; y < deck; y++) {
+                    // Aduelas escuras desenham a curva de cada arco nas duas faces.
+                    String stone = face && y == soffit && toPier > 1.5 && x > from && x < to
+                            ? "minecraft:deepslate_bricks"
+                            : Math.floorMod(x * 7 + y * 13 + z, 11) == 0 ? "minecraft:mossy_stone_bricks"
+                            : "minecraft:stone_bricks";
+                    put(o, x, y, z, stone, ax, az, bx, bz);
+                }
+                String floor = face ? "minecraft:stone_bricks"
+                        : Math.abs(z) == 3 ? "minecraft:polished_andesite" : "minecraft:cobblestone";
+                put(o, x, deck, z, floor, ax, az, bx, bz);
+                if (slab && !face) put(o, x, deck + 1, z, (Math.abs(z) == 3 ? "minecraft:polished_andesite_slab"
+                        : "minecraft:cobblestone_slab") + "[type=bottom]", ax, az, bx, bz);
+            }
+            // Parapeito baixo; as ligações vão no estado porque o gerador não as calcula.
+            int rail = deck + (slab ? 2 : 1);
             for (int z : new int[]{-4, 4}) {
-                put(o, x, deck, z, "minecraft:stone_bricks", ax, az, bx, bz);
-                put(o, x, deck + 1, z, "minecraft:mossy_stone_brick_wall", ax, az, bx, bz);
-                if (Math.floorMod(x, 12) == 0) {
-                    put(o, x, deck + 1, z, "minecraft:stone_bricks", ax, az, bx, bz);
-                    put(o, x, deck + 2, z, "minecraft:lantern", ax, az, bx, bz);
+                if (slab) put(o, x, deck + 1, z, "minecraft:stone_bricks", ax, az, bx, bz);
+                put(o, x, rail, z, "minecraft:stone_brick_wall[east=low,west=low,up=false]", ax, az, bx, bz);
+            }
+        }
+        for (int i = 0; i <= arches; i++) pier(t, (int) Math.round(from + i * width), span, ax, az, bx, bz, o);
+        for (int end : new int[]{span[0], span[1]}) gate(t, end, ax, az, bx, bz, o);
+    }
+
+    /** Pilar com talha-mar em ponta dos dois lados e um lampião no parapeito. */
+    private static void pier(VerdenTerrain t, int x, int[] span, int ax, int az, int bx, int bz, Trees.Sink o) {
+        int deck = deckHalf(t, x, span) / 2;
+        for (int side : new int[]{-1, 1}) {
+            for (int out = 5; out <= 7; out++) {
+                int reach = 7 - out; // 2, 1, 0: a ponta
+                for (int dx = -reach; dx <= reach; dx++) {
+                    int z = side * out;
+                    int top = Math.min(deck - 2, 77 - (out - 5));
+                    for (int y = t.surfaceY(x + dx, z) + 1; y <= top; y++)
+                        put(o, x + dx, y, z, y <= 74 ? "minecraft:mossy_cobblestone" : "minecraft:stone_bricks",
+                                ax, az, bx, bz);
+                    put(o, x + dx, top + 1, z, "minecraft:stone_brick_slab[type=bottom]", ax, az, bx, bz);
                 }
             }
-            // Pilares a cada 16 blocos; entre eles, a pedra desce em curva formando os arcos.
-            int fromPier = Math.floorMod(x + 8, 16);
-            fromPier = Math.min(fromPier, 16 - fromPier);
-            int bottom = fromPier <= 1 ? c.surface + 1 : deck - 1 - Math.max(0, 4 - fromPier / 2);
-            for (int y = Math.max(bottom, c.surface + 1); y < deck - 1; y++)
-                for (int z = -3; z <= 3; z++) put(o, x, y, z, "minecraft:stone_bricks", ax, az, bx, bz);
+            int z = side * 4, rail = (deckHalf(t, x, span) + 1) / 2 + 1;
+            put(o, x, rail, z, "minecraft:chiseled_stone_bricks", ax, az, bx, bz);
+            put(o, x, rail + 1, z, "minecraft:lantern", ax, az, bx, bz);
+        }
+    }
+
+    /** Par de marcos de pedra em cada entrada, largo o bastante para as carroças. */
+    private static void gate(VerdenTerrain t, int x, int ax, int az, int bx, int bz, Trees.Sink o) {
+        for (int z : new int[]{-5, -4, 4, 5}) {
+            int ground = t.surfaceY(x, z);
+            for (int y = ground + 1; y <= ground + 4; y++)
+                put(o, x, y, z, y == ground + 4 ? "minecraft:chiseled_stone_bricks" : "minecraft:stone_bricks",
+                        ax, az, bx, bz);
+            put(o, x, ground + 5, z, Math.abs(z) == 4 ? "minecraft:lantern" : "minecraft:stone_brick_slab[type=bottom]",
+                    ax, az, bx, bz);
         }
     }
 
     private static void approaches(VerdenTerrain t, int ax, int az, int bx, int bz, Trees.Sink o) {
-        for (int x : new int[]{-1, 1}) for (int i = SPAN + 1; i <= 100; i++) {
-            int px = x * i;
-            Column c = t.sample(px, 0);
+        int[] span = span(t);
+        for (int x = -100; x <= 100; x++) {
+            if (x >= span[0] && x <= span[1]) continue;
+            Column c = t.sample(x, 0);
             if (!c.sea && !c.hasWater()) {
-                for (int z = -2; z <= 2; z++) put(o, px, c.surface, z, "minecraft:gravel", ax, az, bx, bz);
+                for (int z = -3; z <= 3; z++) put(o, x, c.surface, z, "minecraft:gravel", ax, az, bx, bz);
             }
         }
     }
