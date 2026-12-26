@@ -86,7 +86,8 @@ public final class ExplorationService {
             if (arrival != null) {
                 CURRENT.put(player.getUuid(), arrival);
                 ServerPlayNetworking.send(player, new VerdenArrivalBannerPayload(arrival.name, arrival.kind,
-                        arrival.isSettlement(), date.dayOfMonth(), (int) date.monthNumber(), arrivalExperience));
+                        arrival.isSettlement(), date.dayOfMonth(), (int) date.monthNumber(), arrivalExperience,
+                        arrival.x, arrival.z));
             }
             if (discovered == 0 && newArea) {
                 player.sendMessage(Text.literal("Nova área explorada  ·  +"

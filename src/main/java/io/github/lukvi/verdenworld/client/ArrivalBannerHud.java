@@ -16,6 +16,9 @@ import net.minecraft.sound.SoundEvents;
 public final class ArrivalBannerHud {
     private static VerdenArrivalBannerPayload current;
     private static int age;
+    /** Capital recém-descoberta esperando a tela ficar livre para o sobrevoo. */
+    private static VerdenArrivalBannerPayload flyover;
+    private static int flyoverWait;
 
     private ArrivalBannerHud() { }
 
@@ -26,15 +29,32 @@ public final class ArrivalBannerHud {
         ClientPlayNetworking.registerGlobalReceiver(VerdenArrivalBannerPayload.ID, (payload, context) -> {
             current = payload;
             age = 0;
+            // Flerin já tem o panorama da introdução.
+            if (payload.experience() > 0 && payload.kind().equals("capital")
+                    && !payload.name().equals("Flerin")) {
+                flyover = payload;
+                flyoverWait = 200;
+            }
             context.client().getSoundManager().play(PositionedSoundInstance.master(
                     SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME, payload.experience() > 0 ? 1.2F : 0.8F, 0.6F));
         });
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            if (flyover != null) {
+                // Só começa a pé, em chão firme e sem outra tela; senão desiste.
+                if (client.currentScreen == null && client.player != null && client.player.isOnGround()
+                        && !client.player.hasVehicle() && client.player.hurtTime == 0) {
+                    client.setScreen(new CapitalFlyoverScreen(flyover));
+                    flyover = null;
+                } else if (--flyoverWait <= 0) flyover = null;
+            }
             // Com uma tela aberta o cartão espera, para não passar sem ser visto.
             if (current != null && client.currentScreen == null
                     && ++age >= ArrivalBannerPolicy.TOTAL_TICKS) current = null;
         });
-        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> current = null);
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
+            current = null;
+            flyover = null;
+        });
         HudRenderCallback.EVENT.register((context, tickCounter) ->
                 render(context, tickCounter.getTickDelta(false)));
     }
