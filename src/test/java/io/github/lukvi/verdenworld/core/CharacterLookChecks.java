@@ -12,6 +12,18 @@ public final class CharacterLookChecks {
         require(Appearance.unpack(-1).equals(Appearance.unpack(Appearance.unpack(-1).pack())),
                 "valores inválidos vindos da rede são corrigidos");
 
+        Appearance off = look.toggleHidden();
+        require(off.hidden() && Appearance.unpack(off.pack()).equals(off), "só a skin é salva");
+        require(off.step(0, 1).hidden() && off.toggleHidden().equals(look), "as escolhas são mantidas");
+
+        require(!FastTravelPolicy.allowed(false, false, false), "lugar desconhecido");
+        require(FastTravelPolicy.allowed(false, true, false) && FastTravelPolicy.allowed(true, false, false),
+                "capitais e lugares descobertos");
+        require(!FastTravelPolicy.allowed(true, true, true), "lugar pendente");
+        require(FastTravelPolicy.price(2000, false) == 0 && FastTravelPolicy.price(25000, false) == 3, "preço");
+        require(FastTravelPolicy.price(1_000_000, false) == FastTravelPolicy.MAX_PRICE
+                && FastTravelPolicy.price(1_000_000, true) == 0, "teto e criativo");
+
         // Olhando para o sul (0): o sul fica no centro, o oeste à direita, o leste à esquerda.
         require(Math.abs(CompassPolicy.relative(0, 10, 0)) < 0.01F, "sul no centro");
         require(Math.abs(CompassPolicy.relative(-10, 0, 0) - 90F) < 0.01F, "oeste à direita");

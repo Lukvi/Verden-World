@@ -44,7 +44,7 @@ public final class CompassService {
             if (packed != null) sendLook(player, packed);
             if (!verden) continue;
             if (packed == null && HINTED.add(player.getUuid())) player.sendMessage(Text.literal(
-                    "Aperte K para criar a aparência do seu personagem. N mostra ou esconde a bússola."), false);
+                    "Aperte K para criar a aparência do seu personagem. J abre o diário e a viagem, N mostra ou esconde a bússola."), false);
             ErrandState.Active errand = ErrandState.get(world).active(player.getUuid());
             ServerPlayNetworking.send(player, new VerdenCompassPayload(
                     String.join(",", PlayerProgressState.get(world).discoveredLocationIds(player.getUuid())),

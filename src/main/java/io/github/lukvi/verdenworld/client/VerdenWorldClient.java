@@ -162,6 +162,14 @@ public final class VerdenWorldClient implements ClientModInitializer {
         RaceTraitFeature.register();
         AppearanceFeature.register();
         CompassHud.register();
+        ClientPlayNetworking.registerGlobalReceiver(io.github.lukvi.verdenworld.network.VerdenJournalPayload.ID,
+                (payload, context) -> context.client().setScreen(new JournalScreen(payload.data())));
+        KeyBinding journalKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.verden_world.journal", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_J, "category.verden_world"));
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            if (journalKey.wasPressed() && client.player != null && client.currentScreen == null)
+                ClientPlayNetworking.send(new io.github.lukvi.verdenworld.network.VerdenJournalRequestPayload(""));
+        });
         KeyBinding appearanceKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.verden_world.appearance", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_K, "category.verden_world"));
         ClientTickEvents.END_CLIENT_TICK.register(client -> {

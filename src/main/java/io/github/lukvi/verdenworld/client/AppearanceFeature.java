@@ -158,7 +158,7 @@ public final class AppearanceFeature extends
                        AbstractClientPlayerEntity player, float limbAngle, float limbDistance,
                        float tickDelta, float animationProgress, float headYaw, float headPitch) {
         Appearance look = look(player.getUuid());
-        if (look.equals(Appearance.NONE) || player.isInvisible()
+        if (look.equals(Appearance.NONE) || look.hidden() || player.isInvisible()
                 || LycanthropyClientState.isTransformed(player.getUuid())) return;
         matrices.push();
         getContextModel().getHead().rotate(matrices);
