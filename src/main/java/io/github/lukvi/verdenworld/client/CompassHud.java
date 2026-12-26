@@ -23,7 +23,7 @@ public final class CompassHud {
     private static final int HALF_WIDTH = 91;
     private static final int RANGE = 1200;
     private static Set<String> discovered = Set.of();
-    private static String errand = "";
+    private static Set<String> errands = Set.of();
     private static boolean available;
     private static boolean enabled = true;
 
@@ -37,12 +37,12 @@ public final class CompassHud {
         });
         ClientPlayNetworking.registerGlobalReceiver(VerdenCompassPayload.ID, (payload, context) -> {
             discovered = payload.discovered().isEmpty() ? Set.of() : Set.of(payload.discovered().split(","));
-            errand = payload.errand();
+            errands = payload.errand().isEmpty() ? Set.of() : Set.of(payload.errand().split(","));
             available = true;
         });
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
             discovered = Set.of();
-            errand = "";
+            errands = Set.of();
             available = false;
         });
         HudRenderCallback.EVENT.register((context, tickCounter) -> render(context, tickCounter.getTickDelta(false)));
@@ -84,7 +84,7 @@ public final class CompassHud {
         for (Location place : VerdenWorldMod.terrain().locations) {
             if (place.pending) continue;
             boolean known = discovered.contains(place.id);
-            boolean target = place.id.equals(errand);
+            boolean target = errands.contains(place.id);
             if (!place.isSettlement() && !known && !target) continue;
             double dx = place.x + 0.5 - client.player.getX(), dz = place.z + 0.5 - client.player.getZ();
             int distance = (int) Math.sqrt(dx * dx + dz * dz);
@@ -106,7 +106,7 @@ public final class CompassHud {
             }
         }
         if (focus != null) {
-            String name = discovered.contains(focus.id) || focus.id.equals(errand) ? focus.name : "Lugar desconhecido";
+            String name = discovered.contains(focus.id) || errands.contains(focus.id) ? focus.name : "Lugar desconhecido";
             context.drawCenteredTextWithShadow(client.textRenderer, name + " · " + focusDistance + " m",
                     centre, top + 22, 0xFFFFDFA2);
         }

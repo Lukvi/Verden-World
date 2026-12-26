@@ -9,9 +9,10 @@ import io.github.lukvi.verdenworld.player.ErrandState;
 import io.github.lukvi.verdenworld.player.PlayerProgressState;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.registry.Registries;
+import net.minecraft.nbt.NbtList;
 import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.util.Identifier;
+
+import java.util.UUID;
 
 /** Monta o diário do personagem a partir do progresso salvo no servidor. */
 public final class JournalService {
@@ -19,9 +20,23 @@ public final class JournalService {
 
     public static void register() {
         ServerPlayNetworking.registerGlobalReceiver(VerdenJournalRequestPayload.ID, (payload, context) -> {
-            if (payload.destination().isEmpty()) send(context.player());
+            if (payload.destination().startsWith(ABANDON)) abandon(context.player(), payload.destination());
+            else if (payload.destination().isEmpty()) send(context.player());
             else FastTravelService.travel(context.player(), payload.destination());
         });
+    }
+
+    /** Prefixo do pedido de desistência: o restante é o identificador de quem deu o encargo. */
+    public static final String ABANDON = "desistir:";
+
+    private static void abandon(ServerPlayerEntity player, String request) {
+        try {
+            ErrandState.get(player.getServerWorld()).abandon(player.getUuid(),
+                    UUID.fromString(request.substring(ABANDON.length())));
+        } catch (IllegalArgumentException invalid) {
+            return;
+        }
+        send(player);
     }
 
     private static void send(ServerPlayerEntity player) {
@@ -38,14 +53,17 @@ public final class JournalService {
         data.putString("xp", character.experienceIntoLevel() + " / " + character.experienceRequiredForLevel());
         data.putDouble("xp_ratio", character.progressToNextLevel());
 
-        ErrandState.Active errand = ErrandState.get(player.getServerWorld()).active(player.getUuid());
-        if (errand != null) {
-            Location where = VerdenWorldMod.terrain().byId.get(errand.settlement());
-            data.putString("errand", "Levar " + errand.amount() + " × "
-                    + Registries.ITEM.get(Identifier.of(errand.itemId())).getName().getString()
-                    + " a " + (where == null ? errand.settlement() : where.name)
-                    + " (" + errand.monters() + " Mønters)");
+        NbtList errands = new NbtList();
+        StringBuilder targets = new StringBuilder();
+        for (ErrandState.Active errand : ErrandState.get(player.getServerWorld()).active(player.getUuid())) {
+            NbtCompound entry = new NbtCompound();
+            entry.putString("text", QuestProgressService.describe(errand));
+            entry.putString("giver", errand.giver().toString());
+            errands.add(entry);
+            targets.append(errand.destination()).append(',');
         }
+        data.put("errands", errands);
+        data.putString("targets", targets.toString());
 
         data.putString("discovered", String.join(",", progress.discoveredLocationIds(player.getUuid())));
         NbtCompound reputation = new NbtCompound();

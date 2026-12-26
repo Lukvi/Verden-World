@@ -35,7 +35,10 @@ public final class FastTravelService {
             return;
         }
         PlayerProgressState progress = PlayerProgressState.get(world);
-        if (!FastTravelPolicy.allowed(progress.hasDiscoveredLocation(player.getUuid(), location.id),
+        // Quem recebe um encargo aprende o caminho até onde precisa ir.
+        boolean errand = io.github.lukvi.verdenworld.player.ErrandState.get(world).active(player.getUuid()).stream()
+                .anyMatch(active -> active.destination().equals(location.id));
+        if (!FastTravelPolicy.allowed(errand || progress.hasDiscoveredLocation(player.getUuid(), location.id),
                 location.isCapital(), location.pending)) {
             refuse(player, "Você ainda não conhece o caminho.");
             return;

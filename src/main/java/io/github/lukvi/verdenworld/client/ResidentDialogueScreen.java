@@ -21,7 +21,8 @@ public final class ResidentDialogueScreen extends Screen {
             "pessoa", "E você?",
             "ajuda", "Precisa de ajuda?",
             "aceitar", "Eu ajudo",
-            "entregar", "Trouxe o que pediu",
+            "entregar", "Concluir o encargo",
+            "entregar_carta", "Tenho uma entrega",
             "abandonar", "Desistir do encargo",
             "adeus", "Até logo");
 

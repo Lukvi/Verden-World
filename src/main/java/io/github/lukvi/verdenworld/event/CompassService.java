@@ -45,10 +45,12 @@ public final class CompassService {
             if (!verden) continue;
             if (packed == null && HINTED.add(player.getUuid())) player.sendMessage(Text.literal(
                     "Aperte K para criar a aparência do seu personagem. J abre o diário e a viagem, N mostra ou esconde a bússola."), false);
-            ErrandState.Active errand = ErrandState.get(world).active(player.getUuid());
+            String targets = ErrandState.get(world).active(player.getUuid()).stream()
+                    .map(ErrandState.Active::destination).distinct()
+                    .collect(java.util.stream.Collectors.joining(","));
             ServerPlayNetworking.send(player, new VerdenCompassPayload(
                     String.join(",", PlayerProgressState.get(world).discoveredLocationIds(player.getUuid())),
-                    errand == null ? "" : errand.settlement()));
+                    targets));
         }
     }
 

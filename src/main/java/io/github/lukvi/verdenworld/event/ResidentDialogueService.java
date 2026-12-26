@@ -1,9 +1,9 @@
 package io.github.lukvi.verdenworld.event;
 
 import io.github.lukvi.verdenworld.VerdenWorldMod;
-import io.github.lukvi.verdenworld.core.ErrandPolicy;
 import io.github.lukvi.verdenworld.core.Location;
 import io.github.lukvi.verdenworld.core.PlayerProgress;
+import io.github.lukvi.verdenworld.core.QuestPolicy;
 import io.github.lukvi.verdenworld.core.SettlementLore;
 import io.github.lukvi.verdenworld.core.VerdenCalendar;
 import io.github.lukvi.verdenworld.entity.ResidentProfile;
@@ -65,8 +65,9 @@ public final class ResidentDialogueService {
             case "ajuda" -> offer(player, resident);
             case "aceitar" -> accept(player, resident);
             case "entregar" -> deliver(player, resident);
+            case "entregar_carta" -> handOver(player, resident);
             case "abandonar" -> {
-                ErrandState.get(player.getServerWorld()).abandon(player.getUuid());
+                ErrandState.get(player.getServerWorld()).abandon(player.getUuid(), resident.getUuid());
                 say(player, resident, "Sem problema. Outra pessoa dá um jeito.");
             }
             default -> { }
@@ -102,21 +103,37 @@ public final class ResidentDialogueService {
             say(player, resident, refusal);
             return;
         }
-        ErrandPolicy.Errand errand = ErrandPolicy.offer(settlementId(resident), resident.getUuid(), today(player));
-        send(player, resident, List.of(Text.literal(errand.request()), terms(errand.amount(),
-                item(errand.itemId()), errand.monters())), "aceitar", "adeus");
+        QuestPolicy.Quest quest = quest(player, resident);
+        send(player, resident, List.of(Text.literal(quest.request()), terms(quest)), "aceitar", "adeus");
+    }
+
+    private static QuestPolicy.Quest quest(ServerPlayerEntity player, VerdenResidentEntity resident) {
+        return QuestPolicy.offer(settlementId(resident), resident.getUuid(), today(player),
+                destinations(location(resident)));
+    }
+
+    /** Os três povoados mais próximos servem de destino para entregas. */
+    private static List<QuestPolicy.Destination> destinations(Location from) {
+        if (from == null) return List.of();
+        return VerdenWorldMod.terrain().locations.stream()
+                .filter(place -> place.isSettlement() && !place.pending && !place.id.equals(from.id))
+                .map(place -> new QuestPolicy.Destination(place.id, place.name,
+                        Math.hypot(place.x - from.x, place.z - from.z)))
+                .sorted(java.util.Comparator.comparingDouble(QuestPolicy.Destination::distance))
+                .limit(3)
+                .toList();
     }
 
     private static void accept(ServerPlayerEntity player, VerdenResidentEntity resident) {
         if (refusal(player, resident) != null) return;
-        String settlement = settlementId(resident);
-        ErrandPolicy.Errand errand = ErrandPolicy.offer(settlement, resident.getUuid(), today(player));
+        QuestPolicy.Quest quest = quest(player, resident);
         ErrandState.get(player.getServerWorld()).accept(player.getUuid(), new ErrandState.Active(
-                resident.getUuid(), settlement, errand.itemId(), errand.amount(), errand.monters(),
-                errand.experience()));
+                resident.getUuid(), settlementId(resident), quest.kind(), quest.itemId(), quest.target(),
+                quest.amount(), 0, quest.monters(), quest.experience()));
         // Quem deu o encargo não pode desaparecer antes de recebê-lo.
         resident.setPersistent();
-        say(player, resident, "Obrigado. Volte aqui quando tiver tudo.");
+        say(player, resident, QuestPolicy.DELIVERY.equals(quest.kind())
+                ? "Aqui está a encomenda. Cuide bem dela." : "Obrigado. Volte aqui quando terminar.");
     }
 
     /** Motivo para não haver encargo agora; null quando o morador pode pedir. */
@@ -125,15 +142,30 @@ public final class ResidentDialogueService {
         if (ResidentProfile.TRAVELER.id().equals(profile)) return "Estou só de passagem, não tenho o que pedir.";
         if (ResidentProfile.NAGDAAR_PATROL.id().equals(profile)) return "Estou em serviço. Siga seu caminho.";
         ErrandState state = ErrandState.get(player.getServerWorld());
-        if (state.active(player.getUuid()) != null) return "Você já está ajudando alguém. Termine isso primeiro.";
+        if (state.from(player.getUuid(), resident.getUuid()) != null) return "Primeiro termine o que já pedi.";
+        if (state.active(player.getUuid()).size() >= QuestPolicy.MAX_ACTIVE)
+            return "Você já tem encargos demais. Termine algum primeiro.";
         if (state.doneToday(player.getUuid(), resident.getUuid(), today(player))) return "Por hoje já me ajudou bastante.";
         return null;
     }
 
     private static void deliver(ServerPlayerEntity player, VerdenResidentEntity resident) {
-        ErrandState state = ErrandState.get(player.getServerWorld());
-        ErrandState.Active errand = state.active(player.getUuid());
-        if (errand == null || !errand.giver().equals(resident.getUuid())) return;
+        ErrandState.Active errand = ErrandState.get(player.getServerWorld())
+                .from(player.getUuid(), resident.getUuid());
+        if (errand == null || QuestPolicy.DELIVERY.equals(errand.kind())) return;
+        if (QuestPolicy.HUNT.equals(errand.kind())) {
+            if (errand.progress() < errand.amount()) {
+                say(player, resident, "Ainda não. Você derrubou " + errand.progress() + " de " + errand.amount() + ".");
+                return;
+            }
+        } else if (!takeItems(player, resident, errand)) {
+            return;
+        }
+        finish(player, resident, errand);
+    }
+
+    private static boolean takeItems(ServerPlayerEntity player, VerdenResidentEntity resident,
+                                     ErrandState.Active errand) {
         Item item = item(errand.itemId());
         var inventory = player.getInventory();
         int available = 0;
@@ -143,7 +175,7 @@ public final class ResidentDialogueService {
         if (available < errand.amount()) {
             send(player, resident, List.of(Text.literal("Ainda falta. Você tem " + available + " de " + errand.amount() + ":"),
                     item.getName()));
-            return;
+            return false;
         }
         int remaining = errand.amount();
         for (int slot = 0; slot < inventory.size() && remaining > 0; slot++) {
@@ -154,11 +186,29 @@ public final class ResidentDialogueService {
             remaining -= taken;
         }
         inventory.markDirty();
+        return true;
+    }
+
+    /** Uma entrega pode ser recebida por qualquer morador do destino. */
+    private static void handOver(ServerPlayerEntity player, VerdenResidentEntity resident) {
+        ErrandState.Active errand = pendingDelivery(player, resident);
+        if (errand != null) finish(player, resident, errand);
+    }
+
+    private static ErrandState.Active pendingDelivery(ServerPlayerEntity player, VerdenResidentEntity resident) {
+        String here = settlementId(resident);
+        return ErrandState.get(player.getServerWorld()).active(player.getUuid()).stream()
+                .filter(errand -> QuestPolicy.DELIVERY.equals(errand.kind()) && errand.target().equals(here))
+                .findFirst().orElse(null);
+    }
+
+    private static void finish(ServerPlayerEntity player, VerdenResidentEntity resident, ErrandState.Active errand) {
         long day = today(player);
-        state.complete(player.getUuid(), day);
-        inventory.offerOrDrop(new ItemStack(VerdenWorldMod.MONTER, errand.monters()));
+        ErrandState.get(player.getServerWorld()).complete(player.getUuid(), errand, day);
+        player.getInventory().offerOrDrop(new ItemStack(VerdenWorldMod.MONTER, errand.monters()));
         PlayerSkillEvents.award(player.getServerWorld(), player, PlayerProgress.Skill.SOCIAL, errand.experience());
         PlayerProgressState progress = PlayerProgressState.get(player.getServerWorld());
+        progress.earnCharacterExperience(player.getUuid(), errand.experience());
         Location location = location(resident);
         if (location != null) progress.earnRegionalReputation(player.getUuid(), location.region, 1);
         var previous = ResidentConversationService.recordInteraction(player, resident, progress, day);
@@ -175,8 +225,10 @@ public final class ResidentDialogueService {
                              String... explicit) {
         List<String> options = new ArrayList<>(List.of(explicit));
         if (options.isEmpty()) {
-            ErrandState.Active errand = ErrandState.get(player.getServerWorld()).active(player.getUuid());
-            if (errand != null && errand.giver().equals(resident.getUuid())) options.add("entregar");
+            ErrandState.Active errand = ErrandState.get(player.getServerWorld())
+                    .from(player.getUuid(), resident.getUuid());
+            if (errand != null && !QuestPolicy.DELIVERY.equals(errand.kind())) options.add("entregar");
+            if (pendingDelivery(player, resident) != null) options.add("entregar_carta");
             options.add("lugar");
             options.add("novidades");
             options.add("pessoa");
@@ -191,9 +243,13 @@ public final class ResidentDialogueService {
                 lines, List.copyOf(options)));
     }
 
-    private static Text terms(int amount, Item item, int monters) {
-        return Text.literal("Pedido: " + amount + " × ").append(item.getName())
-                .append(Text.literal("  ·  Recompensa: " + monters + " Mønters"));
+    private static Text terms(QuestPolicy.Quest quest) {
+        var reward = Text.literal("  ·  Recompensa: " + quest.monters() + " Mønters");
+        if (QuestPolicy.FETCH.equals(quest.kind()))
+            return Text.literal("Pedido: " + quest.amount() + " × ").append(item(quest.itemId()).getName()).append(reward);
+        return Text.literal(QuestPolicy.HUNT.equals(quest.kind())
+                ? "Caçada: " + quest.amount() + " " + QuestPolicy.preyName(quest.target())
+                : "Entrega").append(reward);
     }
 
     private static Item item(String id) {

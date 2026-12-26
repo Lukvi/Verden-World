@@ -3,12 +3,16 @@ package io.github.lukvi.verdenworld.client;
 import io.github.lukvi.verdenworld.VerdenWorldMod;
 import io.github.lukvi.verdenworld.core.FastTravelPolicy;
 import io.github.lukvi.verdenworld.core.Location;
+import io.github.lukvi.verdenworld.core.QuestPolicy;
+import io.github.lukvi.verdenworld.event.JournalService;
 import io.github.lukvi.verdenworld.network.VerdenJournalRequestPayload;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtElement;
+import net.minecraft.nbt.NbtList;
 import net.minecraft.text.Text;
 
 import java.util.Comparator;
@@ -18,10 +22,13 @@ import java.util.Set;
 /** Diário: personagem e encargo, lugares (com viagem) e reputação. */
 public final class JournalScreen extends Screen {
     private static final int W = 320, H = 210, ROWS = 9;
-    private static final String[] TABS = {"Personagem", "Viajar", "Reputação"};
+    private static final String[] TABS = {"Personagem", "Viajar", "Reputação", "Encargos"};
     private final NbtCompound data;
     private final List<Location> places;
     private final Set<String> discovered;
+    private final Set<String> targets;
+    private final NbtList errands;
+    private final ButtonWidget[] abandon = new ButtonWidget[QuestPolicy.MAX_ACTIVE];
     private int tab, scroll;
     private int left, top;
     private Location selected;
@@ -32,8 +39,12 @@ public final class JournalScreen extends Screen {
         this.data = data;
         String ids = data.getString("discovered");
         discovered = ids.isEmpty() ? Set.of() : Set.of(ids.split(","));
+        String wanted = data.getString("targets");
+        targets = wanted.isEmpty() ? Set.of() : Set.of(wanted.split(","));
+        errands = data.getList("errands", NbtElement.COMPOUND_TYPE);
         places = VerdenWorldMod.terrain().locations.stream()
-                .filter(place -> FastTravelPolicy.allowed(discovered.contains(place.id), place.isCapital(), place.pending))
+                .filter(place -> FastTravelPolicy.allowed(discovered.contains(place.id) || targets.contains(place.id),
+                        place.isCapital(), place.pending))
                 .sorted(Comparator.comparingDouble(this::distance))
                 .toList();
     }
@@ -50,16 +61,28 @@ public final class JournalScreen extends Screen {
             final int index = i;
             addDrawableChild(ButtonWidget.builder(Text.literal(TABS[i]), b -> {
                 tab = index;
-                travel.visible = tab == 1;
-            }).dimensions(left + 6 + i * 104, top + 6, 100, 20).build());
+                updateButtons();
+            }).dimensions(left + 6 + i * 78, top + 6, 74, 20).build());
+        }
+        for (int i = 0; i < abandon.length; i++) {
+            final int index = i;
+            abandon[i] = addDrawableChild(ButtonWidget.builder(Text.literal("Desistir"), b -> {
+                if (index < errands.size()) ClientPlayNetworking.send(new VerdenJournalRequestPayload(
+                        JournalService.ABANDON + errands.getCompound(index).getString("giver")));
+            }).dimensions(left + W - 76, top + 50 + i * 44, 66, 18).build());
         }
         travel = addDrawableChild(ButtonWidget.builder(Text.literal("Viajar"), b -> {
             if (selected == null) return;
             ClientPlayNetworking.send(new VerdenJournalRequestPayload(selected.id));
             close();
         }).dimensions(left + W - 86, top + H - 26, 80, 20).build());
-        travel.visible = tab == 1;
         travel.active = selected != null;
+        updateButtons();
+    }
+
+    private void updateButtons() {
+        travel.visible = tab == 1;
+        for (int i = 0; i < abandon.length; i++) abandon[i].visible = tab == 3 && i < errands.size();
     }
 
     @Override public boolean mouseClicked(double mouseX, double mouseY, int button) {
@@ -87,7 +110,8 @@ public final class JournalScreen extends Screen {
         context.fill(left + 4, top + 28, left + W - 4, top + 29, 0xFFE3C78B);
         if (tab == 0) renderCharacter(context);
         else if (tab == 1) renderPlaces(context, mouseX, mouseY);
-        else renderReputation(context);
+        else if (tab == 2) renderReputation(context);
+        else renderErrands(context);
     }
 
     private void line(DrawContext context, String text, int y, int color) {
@@ -105,9 +129,9 @@ public final class JournalScreen extends Screen {
                 0xFF8FBF6A);
         if (!"0".equals(data.getString("points")))
             line(context, "Pontos de atributo para gastar: " + data.getString("points"), 82, 0xFFB9D99A);
-        line(context, "ENCARGO", 106, 0xFFFFDFA2);
-        line(context, data.contains("errand") ? data.getString("errand")
-                : "Nenhum. Pergunte aos moradores se precisam de ajuda.", 120, 0xFFD7D3C8);
+        line(context, "ENCARGOS ATIVOS: " + errands.size() + " de " + QuestPolicy.MAX_ACTIVE, 106, 0xFFFFDFA2);
+        line(context, errands.isEmpty() ? "Pergunte aos moradores se precisam de ajuda."
+                : "Veja os detalhes na aba Encargos.", 120, 0xFFD7D3C8);
         long capitals = places.stream().filter(Location::isCapital).count();
         line(context, "Lugares descobertos: " + discovered.size() + "   ·   Capitais conhecidas: " + capitals,
                 146, 0xFFD7D3C8);
@@ -148,6 +172,19 @@ public final class JournalScreen extends Screen {
             context.drawTextWithShadow(textRenderer, Text.literal(String.valueOf(value)),
                     left + W - 32, top + y, 0xFFFFDFA2);
             y += 18;
+        }
+    }
+
+    private void renderErrands(DrawContext context) {
+        if (errands.isEmpty()) {
+            line(context, "Nenhum encargo. Converse com os moradores.", 40, 0xFFD7D3C8);
+            return;
+        }
+        for (int i = 0; i < errands.size() && i < abandon.length; i++) {
+            var wrapped = textRenderer.wrapLines(Text.literal(errands.getCompound(i).getString("text")), W - 100);
+            for (int l = 0; l < wrapped.size() && l < 3; l++)
+                context.drawTextWithShadow(textRenderer, wrapped.get(l), left + 12, top + 46 + i * 44 + l * 11,
+                        0xFFF0EEE8);
         }
     }
 
