@@ -147,156 +147,289 @@ public final class CastleStructures {
         p.set(x, y, z + 1, "minecraft:" + colour + "_bed[facing=north,part=foot]");
     }
 
-    /** Mobília de um cômodo. O retângulo é o espaço livre interno; y é o primeiro bloco sobre o piso. */
+    /**
+     * Mobília com Handcrafted, Another Furniture e os blocos de Verden. O meio de cada parede
+     * e a cruz central ficam livres, para que as portas nunca sejam bloqueadas; salas grandes
+     * repetem os conjuntos até preencher o espaço.
+     */
     private static void furnish(Plan p, Room room, int x0, int z0, int x1, int z1, int y, int height, Look look) {
         int mx = (x0 + x1) / 2, mz = (z0 + z1) / 2;
-        for (int x : new int[]{x0 + 2, x1 - 2}) for (int z : new int[]{z0 + 2, z1 - 2}) chandelier(p, x, y + height - 1, z, 2);
+        Fit f = new Fit(look);
+        for (int x : new int[]{x0 + 3, x1 - 3}) for (int z : new int[]{z0 + 3, z1 - 3}) chandelier(p, x, y + height - 1, z, 3);
         switch (room) {
             case LIBRARY -> {
-                for (int x = x0; x <= x1; x += 3) p.box(x, y, z0 + 2, x, y + 3, z1 - 2, "minecraft:bookshelf");
-                p.box(x0, y, z0, x1, y + 3, z0, "minecraft:bookshelf");
-                p.box(x0 + 1, y, mz, x1 - 1, y + 3, mz, "minecraft:air");
-                p.set(mx, y, mz, "minecraft:lectern[facing=south]");
-                chest(p, x1, y, z1, "west", "library");
+                for (int x = x0; x <= x1; x++) if (Math.abs(x - mx) > 2) {
+                    p.box(x, y, z0, x, y + 3, z0, "minecraft:bookshelf");
+                    p.box(x, y, z1, x, y + 3, z1, "minecraft:bookshelf");
+                }
+                for (int x = x0 + 3; x <= x1 - 3; x += 4) if (Math.abs(x - mx) > 2)
+                    for (int z = z0 + 3; z <= z1 - 3; z++) if (Math.abs(z - mz) > 2) p.box(x, y, z, x, y + 2, z, "minecraft:bookshelf");
+                p.set(mx + 2, y, mz + 2, f.hc("desk[facing=north,color=" + f.color + "]"));
+                p.set(mx + 2, y, mz + 3, f.hc("chair[facing=north,color=" + f.color + "]"));
+                p.set(mx + 2, y + 1, mz + 2, "handcrafted:stackable_book[facing=south,books=3]");
+                p.set(mx - 2, y, mz - 2, "minecraft:lectern[facing=south]");
+                chest(p, x1, y, z1 - 1, "west", "library");
             }
             case DINING -> {
-                p.box(mx - 1, y, z0 + 2, mx, y, z1 - 2, look.wood() + "_slab[type=top]");
-                for (int z = z0 + 2; z <= z1 - 2; z += 2) {
-                    p.set(mx - 2, y, z, look.wood() + "_stairs[facing=west]");
-                    p.set(mx + 1, y, z, look.wood() + "_stairs[facing=east]");
-                    if (z % 4 == 0) p.set(mx, y + 1, z, "minecraft:candle[candles=3,lit=true]");
+                for (int x : columns(x0, x1)) {
+                    for (int z = z0 + 3; z <= z1 - 3; z++) {
+                        if (Math.abs(z - mz) <= 1) continue;
+                        p.set(x, y, z, f.hc("table[color=" + f.color + ",shape=" + (z == z0 + 3 || z == mz + 2 ? "north_side"
+                                : z == z1 - 3 || z == mz - 2 ? "south_side" : "north_south_center") + "]"));
+                        p.set(x - 1, y, z, f.hc("chair[facing=east,color=" + f.color + "]"));
+                        p.set(x + 1, y, z, f.hc("chair[facing=west,color=" + f.color + "]"));
+                        if (Math.floorMod(z, 3) == 0) p.set(x, y + 1, z, "handcrafted:white_crockery_combo[facing=south]");
+                        else if (Math.floorMod(z, 3) == 1) p.set(x, y + 1, z, "minecraft:candle[candles=3,lit=true]");
+                    }
                 }
+                sideboards(p, f, x0, z0, x1, z1, y);
             }
             case KITCHEN -> {
-                for (int x = x0; x <= x1; x += 2) p.set(x, y, z0, x % 4 == 0 ? "minecraft:smoker[facing=south]" : "minecraft:furnace[facing=south]");
-                p.set(x0, y, z1, "minecraft:water_cauldron[level=3]");
-                p.box(mx - 2, y, mz, mx + 2, y, mz, look.wood() + "_slab[type=top]");
-                p.box(x1, y, z0 + 2, x1, y + 1, z1 - 2, "minecraft:barrel");
-                chest(p, x0 + 2, y, z1, "north", "kitchen");
+                for (int x = x0; x <= x1; x++) if (Math.abs(x - mx) > 2) {
+                    switch (Math.floorMod(x - x0, 4)) {
+                        case 0 -> p.set(x, y, z0, "handcrafted:oven[facing=south]");
+                        case 1 -> p.set(x, y, z0, "minecraft:smoker[facing=south]");
+                        default -> {
+                            p.set(x, y, z0, f.hc("counter[facing=south,counter=" + f.wood + "_planks,type=" + (1 + Math.floorMod(x, 3)) + "]"));
+                            p.set(x, y + 1, z0, "handcrafted:wood_crockery_combo[facing=south]");
+                        }
+                    }
+                    p.set(x, y + 2, z0, "handcrafted:kitchen_hood[facing=south]");
+                    p.set(x, y, z1, x % 2 == 0 ? "minecraft:barrel[facing=up]" : f.hc("cupboard[facing=north,type=1]"));
+                    if (x % 2 == 0) p.set(x, y + 1, z1, "handcrafted:berry_jam_jar[facing=north,jars=3]");
+                }
+                for (int x : columns(x0, x1)) for (int z = z0 + 4; z <= z1 - 4; z++) if (Math.abs(z - mz) > 1)
+                    p.set(x, y, z, f.hc("counter[facing=east,counter=" + f.wood + "_planks,type=2]"));
+                p.set(x0, y, z0 + 2, "minecraft:water_cauldron[level=3]");
+                chest(p, x0, y, z1 - 2, "east", "kitchen");
             }
             case ARMORY -> {
-                for (int x = x0; x <= x1; x += 3) {
-                    p.set(x, y, z0, "minecraft:smithing_table");
-                    p.set(x, y + 2, z0, "minecraft:iron_block");
-                    p.set(x, y, z1, "minecraft:grindstone[face=floor]");
+                for (int x = x0; x <= x1; x += 2) if (Math.abs(x - mx) > 2) {
+                    p.set(x, y, z0, x % 4 == 0 ? "minecraft:smithing_table" : "minecraft:grindstone[face=floor,facing=south]");
+                    p.set(x, y + 2, z0, f.af("shelf[facing=south]"));
+                    p.set(x, y, z1, "verden_world:wooden_crate");
                 }
-                p.set(mx, y, mz, "minecraft:anvil");
-                chest(p, x0, y, mz, "east", look.loot());
-                chest(p, x1, y, mz, "west", look.loot());
+                for (int x : columns(x0, x1)) for (int z = z0 + 4; z <= z1 - 4; z += 3) if (Math.abs(z - mz) > 1) {
+                    p.set(x, y, z, "minecraft:spruce_fence");
+                    p.set(x, y + 1, z, "minecraft:chain[axis=y]");
+                    p.set(x + 1, y, z, "minecraft:anvil[facing=east]");
+                }
+                chest(p, x0, y, z0 + 2, "east", look.loot());
+                chest(p, x1, y, z1 - 2, "west", look.loot());
             }
             case BARRACKS -> {
-                for (int x = x0 + 1; x <= x1 - 1; x += 3) {
-                    bed(p, x, y, z0, "brown");
-                    bed(p, x, y, z1 - 1, "brown");
-                    p.set(x + 1, y, z0, "minecraft:barrel");
+                for (int x = x0 + 1; x <= x1 - 1; x += 3) if (Math.abs(x - mx) > 2) {
+                    bed(p, x, y, z0, f.color);
+                    bed(p, x, y, z1 - 1, f.color);
+                    p.set(x + 1, y, z0, f.hc("nightstand[facing=south,color=" + f.color + "]"));
+                    p.set(x + 1, y, z1, "minecraft:barrel[facing=up]");
                 }
-                chest(p, mx, y, mz, "south", "barracks");
+                for (int x : columns(x0, x1)) for (int z = z0 + 5; z <= z1 - 5; z += 6) if (Math.abs(z - mz) > 2)
+                    tableSet(p, f, x, y, z);
+                chest(p, x0, y, z0 + 3, "east", "barracks");
             }
             case GUEST, ROYAL -> {
-                String colour = room == Room.ROYAL ? "red" : "white";
-                p.box(x0 + 1, y, z0 + 1, x1 - 1, y, z1 - 1, look.carpet());
-                bed(p, mx, y, z0, colour);
-                bed(p, mx + 1, y, z0, colour);
-                p.box(x0, y, z0, x0, y + 2, z0 + 3, "minecraft:bookshelf");
-                p.set(mx - 1, y, z0, "minecraft:lantern");
-                chest(p, x1, y, z0, "west", room == Room.ROYAL ? "treasury" : "bedroom");
-                p.set(mx, y, z1 - 2, look.wood() + "_slab[type=top]");
-                p.set(mx, y, z1 - 3, look.wood() + "_stairs[facing=north]");
-                if (room == Room.ROYAL) p.box(x1, y, mz, x1, y + height - 2, mz, look.banner());
+                boolean royal = room == Room.ROYAL;
+                p.box(x0 + 2, y, z0 + 2, x1 - 2, y, z1 - 2, look.carpet());
+                int bx = x0 + 2;
+                fancyBed(p, f, bx, y, z0, "left");
+                fancyBed(p, f, bx + 1, y, z0, "right");
+                p.set(bx - 1, y, z0, f.hc("nightstand[facing=south,color=" + f.color + "]"));
+                p.set(bx + 2, y, z0, f.hc("nightstand[facing=south,color=" + f.color + "]"));
+                p.set(bx - 1, y + 1, z0, "minecraft:lantern");
+                // Guarda-roupa, escrivaninha, sofá e mesinha.
+                p.set(x1, y, z0, f.hc("cupboard[facing=west,type=2]"));
+                p.set(x1, y + 1, z0, f.hc("cupboard[facing=west,type=2]"));
+                p.set(x1, y, z0 + 1, f.hc("drawer[facing=west]"));
+                p.set(x0, y, z1 - 2, f.hc("desk[facing=east,color=" + f.color + "]"));
+                p.set(x0 + 1, y, z1 - 2, f.hc("chair[facing=west,color=" + f.color + "]"));
+                p.set(x1, y, z1 - 2, "minecraft:bookshelf");
+                p.set(x1, y + 1, z1 - 2, "handcrafted:stackable_book[facing=west,books=2]");
+                for (int x = x1 - 4; x <= x1 - 2; x++) p.set(x, y, z1, f.hc("couch[facing=north,color=" + f.color + "]"));
+                p.set(x1 - 3, y, z1 - 2, f.hc("side_table[facing=north,color=" + f.color + "]"));
+                p.set(x0, y, z1, "minecraft:flowering_azalea");
+                if (royal) {
+                    for (int x : columns(x0, x1)) for (int z = mz + 3; z <= z1 - 5; z += 5) tableSet(p, f, x, y, z);
+                    p.box(x0, y, z0 + 3, x0, y + 2, z0 + 4, "minecraft:bookshelf");
+                    p.box(x1, y, mz + 3, x1, y + height - 3, mz + 3, look.banner());
+                }
+                chest(p, x1, y, z0 + 3, "west", royal ? "treasury" : "bedroom");
             }
             case BATH -> {
-                p.walls(mx - 3, y, mz - 3, mx + 3, y, mz + 3, "minecraft:smooth_quartz");
-                p.box(mx - 2, y - 1, mz - 2, mx + 2, y - 1, mz + 2, "minecraft:prismarine_bricks");
-                p.box(mx - 2, y, mz - 2, mx + 2, y, mz + 2, "minecraft:water");
-                p.set(mx, y, mz + 3, "minecraft:smooth_quartz_slab");
-                p.set(x0, y, z0, "minecraft:water_cauldron[level=3]");
-                p.box(x1, y, z0, x1, y + 1, z0 + 2, "minecraft:barrel");
+                p.walls(mx - 4, y, mz - 4, mx + 4, y, mz + 4, "minecraft:smooth_quartz_slab");
+                p.box(mx - 3, y - 1, mz - 3, mx + 3, y - 1, mz + 3, "minecraft:prismarine_bricks");
+                p.box(mx - 2, y - 1, mz - 2, mx + 2, y - 1, mz + 2, "minecraft:water");
+                for (int x = x0; x <= x1; x += 2) if (Math.abs(x - mx) > 2) {
+                    p.set(x, y, z0, "minecraft:water_cauldron[level=3]");
+                    p.set(x, y, z1, f.hc("bench[facing=north,color=" + f.color + "]"));
+                    p.set(x, y + 2, z0, f.af("shelf[facing=south]"));
+                }
+                p.set(x0, y, z0 + 2, f.hc("cupboard[facing=east,type=1]"));
+                p.set(x1, y, z0 + 2, "minecraft:flowering_azalea");
             }
             case CELLAR -> {
-                for (int x = x0; x <= x1; x += 3) p.box(x, y, z0, x, y + 2, z1 - 2, "minecraft:barrel[facing=east]");
-                p.box(x0, y, mz, x1, y + 2, mz, "minecraft:air");
-                chest(p, x1, y, z1, "west", "cellar");
+                for (int x = x0; x <= x1; x += 3) if (Math.abs(x - mx) > 1)
+                    for (int z = z0; z <= z1; z++) if (Math.abs(z - mz) > 1) {
+                        p.set(x, y, z, "minecraft:barrel[facing=east]");
+                        p.set(x, y + 1, z, z % 2 == 0 ? "minecraft:barrel[facing=east]" : "handcrafted:berry_jam_jar[facing=east,jars=3]");
+                        if (x + 1 <= x1 && z % 3 == 0) p.set(x + 1, y, z, "verden_world:wooden_crate");
+                    }
+                chest(p, mx + 2, y, z1, "north", "cellar");
             }
             case WAR -> {
-                p.box(mx - 3, y, mz - 2, mx + 3, y, mz + 2, look.wood() + "_slab[type=top]");
+                for (int x = mx - 3; x <= mx + 3; x++) for (int z = mz - 2; z <= mz + 2; z++)
+                    p.set(x, y, z, look.wood() + "_slab[type=top]");
                 p.set(mx, y, mz, "minecraft:cartography_table");
+                p.set(mx - 2, y + 1, mz, "minecraft:white_carpet");
+                p.set(mx + 2, y + 1, mz, "minecraft:candle[candles=4,lit=true]");
                 for (int x = mx - 3; x <= mx + 3; x += 2) {
-                    p.set(x, y, mz - 3, look.wood() + "_stairs[facing=north]");
-                    p.set(x, y, mz + 3, look.wood() + "_stairs[facing=south]");
+                    p.set(x, y, mz - 3, f.hc("chair[facing=south,color=" + f.color + "]"));
+                    p.set(x, y, mz + 3, f.hc("chair[facing=north,color=" + f.color + "]"));
                 }
-                for (int x = x0; x <= x1; x += 4) p.box(x, y + 1, z0, x, y + height - 2, z0, look.banner());
-                chest(p, x0, y, z1, "east", look.loot());
+                for (int x = x0 + 1; x <= x1 - 1; x += 4) if (Math.abs(x - mx) > 2) {
+                    p.box(x, y + 2, z0, x, y + height - 3, z0, look.banner());
+                    p.set(x, y, z0, f.hc("drawer[facing=south]"));
+                }
+                sideboards(p, f, x0, z0, x1, z1, y);
+                chest(p, x0, y, z1 - 2, "east", look.loot());
             }
             case STUDY -> {
-                p.box(x0, y, z0, x1, y + 2, z0, "minecraft:bookshelf");
-                p.set(mx, y, mz, "minecraft:lectern[facing=south]");
-                p.set(mx + 2, y, mz, "minecraft:brewing_stand");
-                p.set(mx - 2, y, mz, "minecraft:enchanting_table");
-                chest(p, x1, y, z1, "west", "library");
+                for (int x = x0; x <= x1; x++) if (Math.abs(x - mx) > 2) p.box(x, y, z0, x, y + 2, z0, "minecraft:bookshelf");
+                for (int x : columns(x0, x1)) for (int z = z0 + 4; z <= z1 - 3; z += 5) if (Math.abs(z - mz) > 1) {
+                    p.set(x, y, z, f.hc("desk[facing=south,color=" + f.color + "]"));
+                    p.set(x, y + 1, z, "handcrafted:stackable_book[facing=south,books=" + (1 + Math.floorMod(x + z, 4)) + "]");
+                    p.set(x, y, z + 1, f.hc("chair[facing=north,color=" + f.color + "]"));
+                    p.set(x + 1, y, z, f.hc("side_table[facing=south,color=" + f.color + "]"));
+                }
+                p.set(x0, y, mz - 3, "minecraft:enchanting_table");
+                p.set(x1, y, mz - 3, "minecraft:brewing_stand");
+                sideboards(p, f, x0, z0, x1, z1, y);
+                chest(p, x1, y, z1 - 2, "west", "library");
             }
             case TREASURY -> {
-                for (int x = x0 + 1; x <= x1 - 1; x += 3) {
+                for (int x = x0 + 1; x <= x1 - 1; x += 3) if (Math.abs(x - mx) > 2) {
                     chest(p, x, y, z0, "south", "treasury");
                     p.set(x, y, z1, "minecraft:gold_block");
+                    p.set(x, y + 1, z1, "handcrafted:golden_thin_pot");
                 }
-                p.set(mx, y, mz, "minecraft:amethyst_block");
+                for (int x : columns(x0, x1)) for (int z = z0 + 4; z <= z1 - 4; z += 4) if (Math.abs(z - mz) > 1) {
+                    p.set(x, y, z, "verden_world:marmore_coluna");
+                    p.set(x, y + 1, z, "handcrafted:golden_wide_pot");
+                }
+                p.set(mx + 2, y, mz + 2, "minecraft:amethyst_block");
             }
             case CHAPEL -> {
-                p.box(mx, y, z0 + 2, mx, y, z1, look.carpet());
-                p.set(mx, y, z0, "minecraft:gold_block");
-                p.set(mx, y + 1, z0, "minecraft:candle[candles=4,lit=true]");
-                for (int z = z0 + 3; z <= z1 - 1; z += 2) for (int x = x0 + 1; x <= x1 - 1; x++)
-                    if (Math.abs(x - mx) > 1) p.set(x, y, z, look.wood() + "_stairs[facing=south]");
+                p.box(mx - 1, y, z0 + 2, mx + 1, y, z1, look.carpet());
+                p.box(mx - 3, y, z0, mx + 3, y, z0, "minecraft:gold_block");
+                for (int x = mx - 3; x <= mx + 3; x += 2) p.set(x, y + 1, z0, "minecraft:candle[candles=4,lit=true]");
+                for (int z = z0 + 4; z <= z1 - 2; z += 2) if (Math.abs(z - mz) > 1)
+                    for (int x = x0 + 1; x <= x1 - 1; x++)
+                        if (Math.abs(x - mx) > 2) p.set(x, y, z, f.hc("dining_bench[facing=north]"));
+                chest(p, x0, y, z0 + 2, "east", "curios");
             }
             case STAIRS -> { }
             case LOUNGE -> {
-                p.box(mx - 2, y, mz - 2, mx + 2, y, mz + 2, look.carpet());
-                p.box(mx - 2, y, z0, mx + 2, y + 3, z0, "minecraft:bricks");
-                p.box(mx - 1, y, z0, mx + 1, y + 1, z0, "minecraft:air");
-                p.set(mx, y, z0, "minecraft:campfire[lit=true]");
-                for (int x = mx - 3; x <= mx + 3; x += 6) for (int z = mz - 1; z <= mz + 1; z++)
-                    p.set(x, y, z, look.wood() + "_stairs[facing=" + (x < mx ? "west" : "east") + "]");
-                p.set(x0, y, z1, "minecraft:flowering_azalea");
-                p.set(x1, y, z1, "minecraft:flowering_azalea");
-                // Salas amplas ganham mais mesas e poltronas.
-                for (int x = x0 + 3; x <= x1 - 3; x += 8) for (int z = z0 + 5; z <= z1 - 3; z += 8) {
-                    if (Math.abs(x - mx) < 6 && Math.abs(z - mz) < 6) continue;
-                    p.box(x - 1, y, z - 1, x + 1, y, z + 1, look.carpet());
-                    p.set(x, y, z, look.wood() + "_fence");
-                    p.set(x, y + 1, z, look.wood() + "_pressure_plate");
-                    p.set(x - 2, y, z, look.wood() + "_stairs[facing=west]");
-                    p.set(x + 2, y, z, look.wood() + "_stairs[facing=east]");
+                // Lareira na parede norte, ao lado da porta.
+                int fx = x0 + 3;
+                p.box(fx - 2, y, z0, fx + 2, y + 3, z0, "minecraft:bricks");
+                p.box(fx - 1, y, z0, fx + 1, y + 1, z0, "minecraft:air");
+                p.set(fx, y, z0, "minecraft:campfire[lit=true]");
+                for (int x = fx - 1; x <= fx + 1; x++) p.set(x, y, z0 + 3, f.hc("couch[facing=north,color=" + f.color + "]"));
+                for (int x : columns(x0, x1)) for (int z = z0 + 5; z <= z1 - 3; z += 6) if (Math.abs(z - mz) > 2) {
+                    p.box(x - 2, y, z - 2, x + 2, y, z + 2, look.carpet());
+                    p.set(x, y, z, f.af("table"));
+                    p.set(x, y + 1, z, "handcrafted:terracotta_cup[facing=south,pieces=3]");
+                    p.set(x - 2, y, z, "another_furniture:" + f.color + "_sofa[facing=east]");
+                    p.set(x + 2, y, z, "another_furniture:" + f.color + "_sofa[facing=west]");
+                    p.set(x, y, z - 2, f.hc("chair[facing=south,color=" + f.color + "]"));
                 }
+                for (int x : new int[]{x0, x1}) {
+                    p.set(x, y, z1, "minecraft:flowering_azalea");
+                    p.set(x, y, z0 + 2, "another_furniture:" + f.color + "_lamp[base=true,facing=up,lit=true]");
+                }
+                sideboards(p, f, x0, z0, x1, z1, y);
                 chest(p, x1, y, z0, "west", "bedroom");
             }
             case GALLERY -> {
                 String[] art = {"red", "blue", "green", "purple", "orange", "cyan"};
                 for (int x = x0 + 1, n = 0; x + 2 <= x1; x += 5, n++) {
+                    if (Math.abs(x + 1 - mx) <= 3) continue;
                     p.box(x, y + 1, z0 - 1, x + 2, y + 4, z0 - 1, "minecraft:gold_block");
                     p.box(x + 1, y + 2, z0 - 1, x + 1, y + 3, z0 - 1, "minecraft:" + art[n % art.length] + "_glazed_terracotta");
                 }
-                for (int x = x0 + 2; x <= x1 - 2; x += 5) {
-                    p.set(x, y, mz, "minecraft:chiseled_stone_bricks");
-                    p.set(x, y + 1, mz, "minecraft:flower_pot");
+                for (int x : columns(x0, x1)) for (int z = z0 + 4; z <= z1 - 3; z += 5) if (Math.abs(z - mz) > 1) {
+                    p.set(x, y, z, "verden_world:marmore_coluna");
+                    p.set(x, y + 1, z, "handcrafted:" + (z % 2 == 0 ? "blue_glazed_thick_pot" : "white_glazed_wide_pot"));
+                    p.set(x, y, z + 2, f.hc("bench[facing=north,color=" + f.color + "]"));
                 }
-                chest(p, x0, y, z1, "east", "curios");
+                chest(p, x0, y, z1 - 2, "east", "curios");
             }
             case DRESSING -> {
-                p.box(x0, y, z0, x0, y + 2, z1 - 3, "minecraft:barrel[facing=east]");
-                p.box(x1, y, z0 + 1, x1, y + 2, z0 + 3, "minecraft:light_blue_stained_glass_pane[north=true,south=true]");
+                for (int z = z0; z <= z1; z++) if (Math.abs(z - mz) > 1) {
+                    p.set(x0, y, z, f.hc("cupboard[facing=east,type=1]"));
+                    p.set(x0, y + 1, z, f.hc("cupboard[facing=east,type=2]"));
+                    p.set(x1, y, z, f.af("drawer[facing=west]"));
+                }
                 p.box(mx - 2, y, mz - 2, mx + 2, y, mz + 2, look.carpet());
-                p.set(mx, y, z0, "minecraft:loom");
-                chest(p, x1, y, z1, "west", "bedroom");
+                p.set(mx + 2, y, z0, "minecraft:loom[facing=south]");
+                p.set(mx - 2, y, z0 + 1, "another_furniture:" + f.color + "_tall_stool");
+                chest(p, mx + 2, y, z1, "north", "bedroom");
             }
             case ASSEMBLY -> {
                 p.box(mx - 1, y, z0 + 5, mx + 1, y, z1, look.carpet());
                 p.box(mx - 4, y, z0 + 1, mx + 4, y, z0 + 2, look.trim());
                 p.set(mx, y + 1, z0 + 2, "minecraft:lectern[facing=south]");
-                for (int z = z0 + 7; z <= z1 - 3; z += 3) for (int x = x0 + 2; x <= x1 - 2; x++)
-                    if (Math.abs(x - mx) > 2) p.set(x, y, z, look.wood() + "_stairs[facing=south]");
+                for (int z = z0 + 7; z <= z1 - 3; z += 3) if (Math.abs(z - mz) > 1)
+                    for (int x = x0 + 2; x <= x1 - 2; x++)
+                        if (Math.abs(x - mx) > 2) p.set(x, y, z, f.hc("dining_bench[facing=north]"));
                 for (int x = x0 + 2; x <= x1 - 2; x += 8) p.box(x, y + 1, z0, x, y + height - 2, z0, look.banner());
             }
         }
+    }
+
+    /** Madeira e cor dos móveis, tiradas do estilo do castelo. */
+    private static final class Fit {
+        final String wood, color;
+
+        Fit(Look look) {
+            wood = look.wood().substring(look.wood().indexOf(':') + 1);
+            color = look.carpet().substring(look.carpet().indexOf(':') + 1).replace("_carpet", "");
+        }
+
+        String hc(String piece) { return "handcrafted:" + wood + "_" + piece; }
+
+        String af(String piece) { return "another_furniture:" + wood + "_" + piece; }
+    }
+
+    /** Fileiras de móveis: o centro de cada metade da sala, repetido nas salas largas. */
+    private static List<Integer> columns(int x0, int x1) {
+        List<Integer> xs = new ArrayList<>();
+        int mx = (x0 + x1) / 2;
+        for (int x = x0 + 2; x <= x1 - 2; x += 5) if (Math.abs(x - mx) >= 2) xs.add(x);
+        return xs;
+    }
+
+    /** Gavetas, louça e prateleiras encostadas nas paredes leste e oeste. */
+    private static void sideboards(Plan p, Fit f, int x0, int z0, int x1, int z1, int y) {
+        int mz = (z0 + z1) / 2;
+        for (int z = z0 + 4; z <= z1 - 4; z += 2) if (Math.abs(z - mz) > 2) {
+            p.set(x0, y, z, f.hc("drawer[facing=east]"));
+            p.set(x0, y + 1, z, "handcrafted:white_crockery_combo[facing=east]");
+            p.set(x1, y + 2, z, f.hc("shelf[facing=west,type=" + (1 + Math.floorMod(z, 5)) + "]"));
+        }
+    }
+
+    private static void tableSet(Plan p, Fit f, int x, int y, int z) {
+        p.set(x, y, z, f.af("table"));
+        p.set(x, y + 1, z, "handcrafted:terracotta_cup[facing=south,pieces=2]");
+        p.set(x - 1, y, z, f.af("chair[facing=east]"));
+        p.set(x + 1, y, z, f.af("chair[facing=west]"));
+    }
+
+    private static void fancyBed(Plan p, Fit f, int x, int y, int z, String shape) {
+        String bed = f.hc("fancy_bed[facing=north,color=" + f.color + ",shape=" + shape + ",part=");
+        p.set(x, y, z, bed + "head]");
+        p.set(x, y, z + 1, bed + "foot]");
     }
 
     /** Lance de escada: abre o piso de cima e deixa três blocos livres sobre cada degrau. */
@@ -735,9 +868,9 @@ public final class CastleStructures {
 
     /**
      * Castelo do Crepúsculo: pedra negra no alto de uma colina, escadaria e portão de ferro, janelas
-     * altas e arqueadas com vitrais vermelhos e púrpura cobertas por cortinas, corredores que se
-     * estendem como um labirinto, estátuas de guerreiros, colunas negras entalhadas e a porta de
-     * madeira escura do salão do trono, com o piso em espiral e o trono sobre três degraus.
+     * altas com vitrais cobertas por cortinas, longos corredores que se cruzam, estátuas de
+     * guerreiros, colunas negras e a porta de madeira escura do salão do trono, com o piso em
+     * espiral e o trono sobre três degraus. O salão ocupa sozinho a metade norte, com pé-direito duplo.
      */
     private static void jord(Plan p) {
         Look look = new Look("minecraft:polished_blackstone_bricks", "minecraft:chiseled_polished_blackstone",
@@ -764,91 +897,95 @@ public final class CastleStructures {
         block(p, -34, -36, 34, 36, hill, storey, floors, 8, look);
         dungeon(p, 34, 36, hill, look);
 
-        // Térreo: um labirinto de pedra entre o portão e o salão do trono.
-        int y = hill, ceil = y + storey - 2;
-        p.box(-33, y, -3, 33, ceil, 35, "minecraft:cobbled_deepslate");
-        int[][] maze = {
-                {-5, 26, 5, 37}, {-22, 27, -5, 30}, {-22, 14, -19, 27}, {-22, 14, 14, 17},
-                {11, 17, 14, 27}, {11, 24, 22, 27}, {19, 8, 22, 24}, {0, 8, 22, 11}, {-6, -3, 6, 11}};
-        for (int[] m : maze) {
-            p.box(m[0], y, m[1], m[2], y + 5, m[3], "minecraft:air");
-            p.box(m[0], y - 1, m[1], m[2], y - 1, m[3], "minecraft:deepslate_tiles");
-            for (int x = m[0] + 1; x <= m[2]; x += 6) for (int z = m[1] + 1; z <= m[3]; z += 6) chandelier(p, x, y + 6, z, 2);
-        }
-        for (int[] statue : new int[][]{{-4, 27}, {4, 27}, {-22, 16}, {14, 26}, {22, 10}}) {
-            p.set(statue[0], y, statue[1], look.trim());
-            p.set(statue[0], y + 1, statue[1], "minecraft:waxed_weathered_cut_copper");
-            p.set(statue[0], y + 2, statue[1], "minecraft:waxed_exposed_copper");
-        }
-        // Antessala de colunas negras entalhadas.
-        for (int z = -1; z <= 7; z += 4) for (int x : new int[]{-5, 5}) p.box(x, y, z, x, y + 5, z, look.pillar());
-        p.chambers.add(new Chamber("Antessala das colunas", -4, y, -2, 4, 9));
-        room(p, "Sala da guarda", Room.BARRACKS, -32, 2, -24, 34, y, storey, "", look);
-        passage(p, -23, 19, -22, 21, y, look);
-        room(p, "Armaria", Room.ARMORY, -17, 20, -8, 24, y, storey, "", look);
-        passage(p, -19, 21, -17, 23, y, look);
-        room(p, "Cozinha", Room.KITCHEN, -17, 0, -8, 12, y, storey, "", look);
-        passage(p, -13, 12, -11, 14, y, look);
-        room(p, "Refeitório", Room.DINING, -4, 19, 9, 24, y, storey, "", look);
-        passage(p, 1, 17, 3, 19, y, look);
-        room(p, "Adega", Room.CELLAR, 9, -1, 17, 6, y, storey, "", look);
-        passage(p, 12, 6, 14, 8, y, look);
-        // Sala com a descida para as masmorras.
-        p.box(25, y, 20, 33, ceil, 35, "minecraft:air");
-        for (int i = 0; i < 8; i++) p.box(29, y - 8 + i + 1, 32 - i, 31, y - 8 + i + 3, 32 - i, "minecraft:air");
-        for (int i = 0; i < 8; i++) p.box(29, y - 8 + i, 32 - i, 31, y - 8 + i, 32 - i, look.wood() + "_stairs[facing=north]");
-        passage(p, 22, 24, 25, 26, y, look);
-        p.chambers.add(new Chamber("Descida às masmorras", 25, y, 20, 28, 35));
-
         jordThrone(p, hill, storey, look);
-        // Galeria sobre o salão do trono, por onde se passa da escadaria ao segundo piso.
-        int gallery = hill + storey;
-        p.box(-33, gallery - 1, -6, 33, gallery - 1, -5, look.trim());
-        p.box(-33, gallery, -6, 33, gallery + 3, -5, "minecraft:air");
-        for (int x = -24; x <= 24; x++) p.set(x, gallery, -7, "minecraft:polished_blackstone_brick_wall");
-        passage(p, -1, -5, 1, -2, gallery, look);
-        passage(p, 25, -14, 25, -13, hill, look);
 
-        // Segundo piso: salão de jantar do rei, capela e galeria sobre o labirinto.
+        // A mesma planta em todos os andares: galeria central, dois corredores e salas regulares.
+        String[][] front = {
+                {"Cozinha", "Adega", "Sala da guarda", "Armaria", "Refeitório"},
+                {"Sala de música", "Salão de jantar real", "Alojamento dos criados", "Galeria dos antepassados", "Capela do castelo"},
+                {"Gabinete do rei", "Aposentos do rei Konge", "Quarto de vestir", "Sala de audiências", "Aposentos da família real"},
+                {"Alojamento da Guarda Real", "Sala de armas da Guarda", "Quarto de banho", "Sala de estar", "Quarto dos capitães"}};
+        Room[][] kinds = {
+                {Room.KITCHEN, Room.CELLAR, Room.BARRACKS, Room.ARMORY, Room.DINING},
+                {Room.LOUNGE, Room.DINING, Room.BARRACKS, Room.GALLERY, Room.CHAPEL},
+                {Room.STUDY, Room.ROYAL, Room.DRESSING, Room.LOUNGE, Room.ROYAL},
+                {Room.BARRACKS, Room.ARMORY, Room.BATH, Room.LOUNGE, Room.GUEST}};
+        for (int f = 0; f < floors; f++) {
+            int y = hill + f * storey, ceil = y + storey - 2;
+            room(p, front[f][0], kinds[f][0], -16, -2, -6, 13, y, storey, "OL", look);
+            room(p, front[f][1], kinds[f][1], -16, 19, -6, 34, y, storey, "OL", look);
+            room(p, front[f][2], kinds[f][2], -33, 19, -22, 34, y, storey, "L", look);
+            room(p, front[f][3], kinds[f][3], 6, -2, 16, 13, y, storey, "OL", look);
+            room(p, front[f][4], kinds[f][4], 6, 19, 16, 34, y, storey, "OL", look);
+            // Salas das escadas, uma de cada lado.
+            for (int side : new int[]{-1, 1}) {
+                p.walls(side < 0 ? -34 : 21, y, -3, side < 0 ? -21 : 34, ceil, 14, look.wall());
+                passage(p, side < 0 ? -22 : 19, 4, side < 0 ? -19 : 22, 6, y, look);
+                p.chambers.add(new Chamber("Escadaria " + (side < 0 ? "oeste" : "leste"), side < 0 ? -25 : 22, y, 8, side < 0 ? -22 : 25, 12));
+            }
+            // Corredores com lanternas e, no central, colunas negras e estátuas de guerreiros.
+            for (int x : new int[]{-19, 0, 19}) for (int z = 2; z <= 32; z += 6) chandelier(p, x, ceil + 1, z, 2);
+            for (int z = 2; z <= 32; z += 10) for (int x : new int[]{-4, 4}) {
+                if (Math.abs(z - (x < 0 ? 5 : 26)) < 3) continue;
+                p.box(x, y, z, x, ceil, z, look.pillar());
+            }
+            for (int[] statue : new int[][]{{-4, 16}, {4, 16}}) {
+                p.set(statue[0], y, statue[1], look.trim());
+                p.set(statue[0], y + 1, statue[1], "minecraft:waxed_weathered_cut_copper");
+                p.set(statue[0], y + 2, statue[1], "minecraft:waxed_exposed_copper");
+            }
+        }
+        p.chambers.add(new Chamber("Antessala das colunas", -3, hill, -2, 3, 10));
+        p.chambers.add(new Chamber("Descida às masmorras", 22, hill, 19, 27, 34));
+        // Sala com a descida para as masmorras, a leste.
+        p.walls(21, hill, 18, 34, hill + storey - 2, 35, look.wall());
+        passage(p, 19, 25, 22, 27, hill, look);
+        for (int i = 0; i < 8; i++) p.box(29, hill - 8 + i + 1, 32 - i, 31, hill - 8 + i + 3, 32 - i, "minecraft:air");
+        for (int i = 0; i < 8; i++) p.box(29, hill - 8 + i, 32 - i, 31, hill - 8 + i, 32 - i, look.wood() + "_stairs[facing=north]");
         int f1 = hill + storey;
-        room(p, "Salão de jantar real", Room.DINING, -32, 1, -8, 34, f1, storey, "L", look);
-        room(p, "Capela do castelo", Room.CHAPEL, 8, 1, 32, 18, f1, storey, "O", look);
-        room(p, "Galeria dos antepassados", Room.GALLERY, 8, 20, 32, 34, f1, storey, "O", look);
-        // Terceiro piso: aposentos do rei com a sacada, conselho, biblioteca.
-        int f2 = hill + 2 * storey;
-        room(p, "Aposentos do rei Konge", Room.ROYAL, -16, 18, 16, 34, f2, storey, "N", look);
-        room(p, "Sala do conselho", Room.WAR, -32, -34, -2, -12, f2, storey, "S", look);
-        room(p, "Biblioteca", Room.LIBRARY, 2, -34, 32, -12, f2, storey, "S", look);
-        room(p, "Gabinete do rei", Room.STUDY, -32, 14, -19, 34, f2, storey, "L", look);
-        room(p, "Tesouro", Room.TREASURY, 19, 14, 32, 34, f2, storey, "O", look);
+        room(p, "Depósito de tapeçarias", Room.CELLAR, 22, 19, 33, 34, f1, storey, "O", look);
+        for (int f = 2; f < floors; f++)
+            room(p, f == 2 ? "Biblioteca dos conselheiros" : "Quarto de hóspedes da torre", f == 2 ? Room.LIBRARY : Room.GUEST,
+                    22, 19, 33, 34, hill + f * storey, storey, "O", look);
+
+        // Metade norte dos dois andares de cima, sobre o salão do trono.
+        String[][] back = {
+                {"Sala do conselho", "Sala de mapas", "Biblioteca", "Tesouro"},
+                {"Quarto de hóspedes 1", "Quarto de hóspedes 2", "Quarto de hóspedes 3", "Quarto de hóspedes 4"}};
+        Room[][] backKinds = {{Room.WAR, Room.STUDY, Room.LIBRARY, Room.TREASURY}, {Room.GUEST, Room.GUEST, Room.GUEST, Room.GUEST}};
+        for (int f = 2; f < floors; f++) {
+            int y = hill + f * storey;
+            room(p, back[f - 2][0], backKinds[f - 2][0], -33, -35, -6, -21, y, storey, "L", look);
+            room(p, back[f - 2][1], backKinds[f - 2][1], -33, -19, -6, -5, y, storey, "L", look);
+            room(p, back[f - 2][2], backKinds[f - 2][2], 6, -35, 33, -21, y, storey, "O", look);
+            room(p, back[f - 2][3], backKinds[f - 2][3], 6, -19, 33, -5, y, storey, "O", look);
+            passage(p, -4, -5, 4, -3, y, look);
+            for (int z = -32; z <= -8; z += 6) chandelier(p, 0, y + storey - 1, z, 2);
+        }
+        stairwell(p, 26, -2, hill, storey, floors, look);
+        stairwell(p, -32, -2, hill, storey, floors, look);
+
         // Sacada do rei, voltada para a cidade.
+        int f2 = hill + 2 * storey;
         p.box(-8, f2 - 1, 37, 8, f2 - 1, 41, look.trim());
         for (int x = -8; x <= 8; x++) p.set(x, f2, 41, "minecraft:polished_blackstone_brick_wall");
         for (int z = 37; z <= 40; z++) for (int x : new int[]{-8, 8}) p.set(x, f2, z, "minecraft:polished_blackstone_brick_wall");
         passage(p, -1, 34, 1, 37, f2, look);
         p.chambers.add(new Chamber("Sacada do rei", -7, f2, 38, 7, 40));
-        // Quarto piso: hóspedes, quarto de banho e a Guarda Real.
-        int f3 = hill + 3 * storey;
-        int n = 1;
-        for (int x = -32; x <= 20; x += 13)
-            room(p, "Quarto de hóspedes " + n++, Room.GUEST, x, -34, x + 11, -20, f3, storey, "S", look);
-        room(p, "Quarto de banho", Room.BATH, -32, -12, -18, -5, f3, storey, "L", look);
-        room(p, "Alojamento da Guarda Real", Room.BARRACKS, -32, 16, -8, 34, f3, storey, "N", look);
-        room(p, "Sala de armas da Guarda", Room.ARMORY, 8, 16, 32, 34, f3, storey, "N", look);
-
-        stairwell(p, 26, -14, hill, storey, floors, look);
-        stairwell(p, -32, -14, f1, storey, 3, look);
 
         // Portão de ferro e a grande porta.
-        p.box(-4, hill, 36, 4, hill + 6, 37, "minecraft:air");
+        p.box(-4, hill, 35, 4, hill + 6, 37, "minecraft:air");
         for (int x = -4; x <= 4; x++) p.box(x, hill + 5, 36, x, hill + 6, 36, "minecraft:iron_bars[east=true,west=true]");
         for (int x : new int[]{-6, 6}) p.box(x, hill, 37, x, hill + 12, 37, look.pillar());
-        // Vitrais púrpura alternados e cortinas espessas cobrindo as janelas por dentro.
+        // Vitrais púrpura e cortinas pesadas cobrindo as janelas por dentro.
         for (int f = 0; f < floors; f++) for (int x = -29; x <= 25; x += 16) for (int z : new int[]{-36, 36}) {
-            if (Math.abs(x) < 8 && z > 0) continue;
-            int base = hill + f * storey;
+            if (Math.abs(x) < 8 && z > 0 || f < 2 && z < 0) continue;
+            int base = hill + f * storey, inside = z + (z < 0 ? 1 : -1);
             p.box(x, base + 1, z, x + 2, base + 5, z, "minecraft:purple_stained_glass");
-            p.box(x, base + 1, z + (z < 0 ? 1 : -1), x, base + 6, z + (z < 0 ? 1 : -1), "minecraft:black_wool");
+            for (int dx = 0; dx <= 2; dx++) for (int dy = 1; dy <= 5; dy++)
+                p.set(x + dx, base + dy, inside, "another_furniture:black_curtain[facing=" + (z < 0 ? "south" : "north")
+                        + ",horizontal=" + (dx == 0 ? "left" : dx == 2 ? "right" : "middle")
+                        + ",vertical=" + (dy == 5 ? "up" : "down") + ",open=false]");
         }
         pitched(p, -34, -36, 34, 36, hill + floors * storey, 14, "minecraft:deepslate_tiles");
         // Contrafortes, gárgulas e torres pontiagudas.
@@ -865,45 +1002,47 @@ public final class CastleStructures {
 
     private static void jordThrone(Plan p, int ground, int storey, Look look) {
         int y = ground, ceil = ground + 2 * storey - 2, z0 = -35, z1 = -5;
-        p.box(-24, y, z0, 24, ceil, z1, "minecraft:air");
-        p.box(-25, y, z0, -25, ceil, z1, look.wall());
-        p.box(25, y, z0, 25, ceil, z1, look.wall());
+        // O salão vai de parede a parede: nada o atravessa nem sobra cômodo morto ao redor.
+        p.box(-33, y, z0, 33, ceil, z1, "minecraft:air");
         p.box(-33, y, -4, 33, ceil, -4, look.wall());
         // Porta imensa de madeira escura reforçada.
-        p.box(-4, y, -4, 4, y + 6, -4, "minecraft:air");
+        p.box(-4, y, -4, 4, y + 6, -3, "minecraft:air");
         for (int x : new int[]{-5, 5}) p.box(x, y, -4, x, y + 7, -4, "minecraft:dark_oak_log[axis=y]");
         p.box(-5, y + 7, -4, 5, y + 7, -4, "minecraft:iron_block");
-        for (int x = -24; x <= 24; x++) for (int z = z0; z <= z1; z++) {
+        for (int x = -33; x <= 33; x++) for (int z = z0; z <= z1; z++) {
             double radius = Math.hypot(x, z - (z0 + 7)), angle = Math.atan2(z - (z0 + 7), x);
             boolean arm = Math.floorMod((int) Math.floor(radius / 3.0 - angle * 2.0 / Math.PI), 2) == 0;
             p.set(x, y - 1, z, arm ? "minecraft:polished_blackstone" : "minecraft:polished_deepslate");
         }
         for (int z = z0 + 8; z <= z1 - 3; z += 6) {
-            for (int x : new int[]{-12, 12}) p.box(x, y, z, x, ceil, z, look.pillar());
-            for (int x : new int[]{-5, 5}) chandelier(p, x, ceil + 1, z, 7);
-            for (int x : new int[]{-24, 24}) p.box(x, y + 1, z - 1, x, ceil - 1, z + 1, look.banner());
+            for (int x : new int[]{-18, 18}) p.box(x, y, z, x, ceil, z, look.pillar());
+            for (int x : new int[]{-9, 9}) chandelier(p, x, ceil + 1, z, 5);
+            // Grandes tapeçarias nas paredes.
+            for (int x : new int[]{-33, 33}) p.box(x, y + 2, z - 1, x, ceil - 2, z + 1, look.banner());
+            for (int x : new int[]{-23, 23}) p.set(x, y, z, "verden_world:braseiro_ferro");
         }
-        p.box(-1, y, z0 + 9, 1, y, z1, "minecraft:red_carpet");
+        p.box(-1, y, z0 + 9, 1, y, z1 + 1, "minecraft:red_carpet");
         for (int step = 0; step < 3; step++)
             p.box(-7 + step, y + step, z0, 7 - step, y + step, z0 + 8 - step * 2, look.trim());
-        p.set(0, y + 3, z0 + 2, "minecraft:polished_blackstone_stairs[facing=north]");
+        p.set(0, y + 3, z0 + 2, "handcrafted:dark_oak_chair[facing=south,color=red]");
         p.box(-1, y + 3, z0 + 1, 1, y + 8, z0 + 1, "minecraft:iron_block");
         for (int x : new int[]{-3, 3}) {
             p.box(x, y + 3, z0 + 1, x, y + 10, z0 + 1, look.pillar());
             p.set(x, y + 11, z0 + 1, "minecraft:soul_lantern");
         }
-        // Armário baixo embutido na parede lateral.
-        chest(p, 24, y, z0 + 5, "west", "treasury");
-        p.set(24, y + 1, z0 + 5, "minecraft:dark_oak_trapdoor[facing=west,open=true]");
-        p.chambers.add(new Chamber("Salão do trono", -20, y, -28, 20, -8));
+        // Armário baixo de madeira antiga embutido na parede lateral.
+        for (int z = z0 + 4; z <= z0 + 6; z++) p.set(33, y, z, "handcrafted:dark_oak_drawer[facing=west]");
+        chest(p, 33, y, z0 + 7, "west", "treasury");
+        p.chambers.add(new Chamber("Salão do trono", -20, y, -26, 20, -8));
     }
 
     // ------------------------------------------------------------------ Zigurate de Arenito
 
     /**
-     * Zigurate de Arenito: degraus dourados com uma escadaria que sobe em espiral, corredor de
-     * afrescos, arco de mármore e ouro para o grande salão, corredores iluminados por velas e,
-     * no topo, a espaçosa sala do trono de janelas amplas e arqueadas e o parapeito.
+     * Zigurate de Arenito: degraus dourados com uma escadaria que sobe em espiral por fora,
+     * corredor de afrescos, arco de mármore e ouro para o grande salão e, no topo, a sala do trono
+     * de janelas amplas. Por dentro, cada andar tem um salão central, salas dos dois lados e a
+     * escada numa sala própria a oeste, que não atravessa a sala do trono.
      */
     private static void zigurate(Plan p) {
         Look look = new Look("minecraft:cut_sandstone", "minecraft:chiseled_sandstone", "minecraft:smooth_sandstone",
@@ -911,7 +1050,7 @@ public final class CastleStructures {
                 "minecraft:yellow_wool", "minecraft:orange_carpet", "minecraft:acacia", "minecraft:lantern",
                 "armory_flerin");
         int[] half = {48, 41, 34, 27, 20};
-        int storey = 8;
+        int storey = 8, top = 4 * storey;
         for (int level = 0; level < half.length; level++) {
             int r = half[level], y = level * storey;
             p.box(-r, y - 1, -r, r, y - 1, r, look.floor());
@@ -928,93 +1067,88 @@ public final class CastleStructures {
                 arched(p, i, y, side, true, storey, look);
                 arched(p, side, y, i, false, storey, look);
             }
-            for (int i = -r + 6; i <= r - 6; i += 9) for (int side : new int[]{-r + 1, r - 1}) {
-                p.set(i, y, side, "minecraft:candle[candles=3,lit=true]");
-                p.set(side, y, i, "minecraft:candle[candles=3,lit=true]");
-            }
         }
-        // Térreo: corredor dos afrescos, arco de mármore e ouro e o salão da assembleia.
-        p.box(-5, 0, 22, -5, 6, 47, look.wall());
-        p.box(5, 0, 22, 5, 6, 47, look.wall());
-        String[] fresco = {"orange", "yellow", "brown", "red"};
-        for (int z = 25; z <= 44; z += 4) for (int x : new int[]{-5, 5}) {
-            p.box(x, 2, z, x, 4, z + 2, "minecraft:" + fresco[(z / 4) % fresco.length] + "_glazed_terracotta");
-            chandelier(p, 0, 7, z, 2);
-        }
-        for (int z : new int[]{26, 38}) {
-            p.box(-5, 0, z, -5, 3, z + 2, "minecraft:air");
-            p.box(5, 0, z, 5, 3, z + 2, "minecraft:air");
-        }
-        p.box(-4, 0, 22, 4, 6, 47, "minecraft:air");
-        p.box(-1, 0, 22, 1, 0, 47, look.carpet());
-        room(p, "Grande salão da assembleia", Room.ASSEMBLY, -7, -30, 20, 20, 0, storey, "", look);
-        p.box(-4, 0, 21, 4, 5, 21, "minecraft:air");
-        for (int x : new int[]{-5, 5}) p.box(x, 0, 21, x, 6, 21, "minecraft:smooth_quartz");
-        p.box(-5, 6, 21, 5, 6, 21, "minecraft:gold_block");
-        String[] west = {"Armaria", "Sala da guarda", "Cozinha", "Despensa"};
-        Room[] westRooms = {Room.ARMORY, Room.BARRACKS, Room.KITCHEN, Room.CELLAR};
-        String[] east = {"Refeitório", "Alojamento dos servos", "Sala dos curandeiros", "Depósito de água"};
-        Room[] eastRooms = {Room.DINING, Room.BARRACKS, Room.STUDY, Room.BATH};
-        int[][] four = {{23, 45}, {0, 21}, {-23, -2}, {-45, -25}};
-        for (int i = 0; i < 4; i++) {
-            room(p, west[i], westRooms[i], -45, four[i][0], -24, four[i][1], 0, storey, "L", look);
-            room(p, east[i], eastRooms[i], 24, four[i][0], 45, four[i][1], 0, storey, "O", look);
-        }
-        // Segundo degrau: pergaminhos e conselho.
-        room(p, "Biblioteca de pergaminhos", Room.LIBRARY, -6, -38, 38, -12, 8, storey, "S", look);
-        room(p, "Sala do conselho", Room.WAR, -6, 12, 38, 38, 8, storey, "N", look);
-        room(p, "Alto Comando", Room.WAR, -38, -38, -10, -16, 8, storey, "S", look);
-        room(p, "Sala dos escribas", Room.STUDY, -38, 18, -10, 38, 8, storey, "N", look);
-        room(p, "Salão de refeições dos nobres", Room.DINING, 14, -7, 38, 7, 8, storey, "O", look);
-        // Terceiro degrau: hóspedes e banhos.
-        int n = 1;
-        for (int x : new int[]{-6, 8, 22}) {
-            room(p, "Quarto de hóspedes " + n++, Room.GUEST, x, -31, x + 9, -16, 16, storey, "S", look);
-            room(p, "Quarto de hóspedes " + n++, Room.GUEST, x, 16, x + 9, 31, 16, storey, "N", look);
-        }
-        room(p, "Banhos", Room.BATH, -31, -31, -10, -14, 16, storey, "S", look);
-        room(p, "Sala de estar", Room.LOUNGE, -31, 16, -10, 31, 16, storey, "N", look);
-        // Quarto degrau: os aposentos da família Mubarak.
-        room(p, "Aposentos da rainha Lena", Room.ROYAL, -4, -24, 24, -10, 24, storey, "S", look);
-        room(p, "Aposentos do príncipe", Room.ROYAL, -4, 10, 24, 24, 24, storey, "N", look);
-        room(p, "Santuário", Room.CHAPEL, -24, -24, -8, -8, 24, storey, "S", look);
-        room(p, "Tesouro dos Mubarak", Room.TREASURY, 12, -6, 24, 6, 24, storey, "O", look);
-        stairwell(p, -18, -4, 0, storey, half.length, look);
 
-        // Topo: a sala do trono.
-        int top = 4 * storey;
-        for (int i = -15; i <= 9; i += 8) {
-            p.box(i, top + 1, -20, i + 4, top + 4, -20, "minecraft:air");
-            p.box(i + 1, top + 5, -20, i + 3, top + 5, -20, "minecraft:air");
-            for (int x : new int[]{-20, 20}) {
-                p.box(x, top + 1, i, x, top + 4, i + 4, "minecraft:air");
-                p.box(x, top + 5, i + 1, x, top + 5, i + 3, "minecraft:air");
+        String[][] names = {
+                {"Armaria", "Sala da guarda", "Cozinha", "Despensa", "Refeitório", "Alojamento dos servos", "Sala dos curandeiros", "Banhos dos servos"},
+                {"Biblioteca de pergaminhos", "Sala dos escribas", "Sala de estudos", "Arquivo do reino",
+                        "Sala do conselho", "Alto Comando", "Salão de refeições dos nobres", "Sala de música"},
+                {"Quarto de hóspedes 1", "Quarto de hóspedes 2", "Banhos", "Sala de estar",
+                        "Quarto de hóspedes 3", "Quarto de hóspedes 4", "Sala dos nobres", "Quarto de vestir"},
+                {"Aposentos da rainha Lena", "Santuário", "Antecâmara real", "Sala de jantar da família",
+                        "Aposentos do príncipe", "Tesouro dos Mubarak", "Gabinete da rainha", "Banho real"}};
+        Room[][] kinds = {
+                {Room.ARMORY, Room.BARRACKS, Room.KITCHEN, Room.CELLAR, Room.DINING, Room.BARRACKS, Room.STUDY, Room.BATH},
+                {Room.LIBRARY, Room.STUDY, Room.STUDY, Room.LIBRARY, Room.WAR, Room.WAR, Room.DINING, Room.LOUNGE},
+                {Room.GUEST, Room.GUEST, Room.BATH, Room.LOUNGE, Room.GUEST, Room.GUEST, Room.LOUNGE, Room.DRESSING},
+                {Room.ROYAL, Room.CHAPEL, Room.LOUNGE, Room.DINING, Room.ROYAL, Room.TREASURY, Room.STUDY, Room.BATH}};
+        for (int level = 0; level < 4; level++) {
+            int h = half[level] - 1, y = level * storey;
+            List<int[]> north = bands(-h, 10, level < 2 ? 3 : 2);
+            List<int[]> west = new ArrayList<>(north), east = new ArrayList<>(north);
+            east.add(new int[]{12, 19});
+            west.add(new int[]{21, h});
+            east.add(new int[]{21, h});
+            int n = 0;
+            for (int[] band : west) room(p, names[level][n % 4], kinds[level][n++ % 4], -h, band[0], -13, band[1], y, storey, "L", look);
+            // Os três ou quatro primeiros nomes vão a oeste; os demais, a leste.
+            int m = 0;
+            for (int[] band : east) room(p, names[level][4 + m % 4] + (m >= 4 ? " II" : ""), kinds[level][4 + m++ % 4], 13, band[0], h, band[1], y, storey, "O", look);
+            // Sala da escada.
+            p.walls(-h - 1, y, 11, -12, y + storey - 2, 20, look.wall());
+            passage(p, -13, 12, -11, 14, y, look);
+            p.chambers.add(new Chamber("Escadaria do " + (level + 1) + "º degrau", -h, y, 12, -13, 13));
+        }
+
+        // Térreo: corredor dos afrescos, arco de mármore e ouro e o salão da assembleia.
+        room(p, "Grande salão da assembleia", Room.ASSEMBLY, -11, -47, 11, 19, 0, storey, "", look);
+        passage(p, -12, 3, -10, 5, 0, look);
+        for (int[] band : bands(-47, 10, 3)) {
+            int mz = (band[0] + band[1]) / 2;
+            passage(p, -14, mz - 1, -11, mz + 1, 0, look);
+            passage(p, 11, mz - 1, 14, mz + 1, 0, look);
+        }
+        passage(p, -14, 33, -11, 35, 0, look);
+        passage(p, 11, 33, 14, 35, 0, look);
+        passage(p, 11, 14, 14, 16, 0, look);
+        p.box(-11, 0, 21, 11, 6, 47, "minecraft:air");
+        for (int x : new int[]{-12, 12}) p.box(x, 0, 21, x, 6, 47, look.wall());
+        passage(p, -13, 33, -11, 35, 0, look);
+        passage(p, 11, 33, 13, 35, 0, look);
+        String[] fresco = {"orange", "yellow", "brown", "red"};
+        for (int z = 23; z <= 44; z += 7) for (int x : new int[]{-12, 12}) {
+            if (Math.abs(z + 1 - 34) < 4) continue;
+            p.box(x, 2, z, x, 4, z + 2, "minecraft:" + fresco[(z / 7) % fresco.length] + "_glazed_terracotta");
+        }
+        for (int z = 25; z <= 45; z += 5) for (int x : new int[]{-7, 7}) {
+            p.box(x, 0, z, x, 6, z, look.pillar());
+            p.set(x, 0, z + 1, "minecraft:candle[candles=4,lit=true]");
+            chandelier(p, x / 2, 7, z, 2);
+        }
+        p.box(-1, 0, 21, 1, 0, 47, look.carpet());
+        p.box(-11, 0, 20, 11, 6, 20, look.wall());
+        p.box(-4, 0, 20, 4, 5, 20, "minecraft:air");
+        for (int x : new int[]{-5, 5}) p.box(x, 0, 20, x, 6, 20, "minecraft:smooth_quartz");
+        p.box(-5, 6, 20, 5, 6, 20, "minecraft:gold_block");
+        p.box(-1, 0, 17, 1, 0, 20, look.carpet());
+        // Salões centrais dos degraus do meio.
+        String[] halls = {"Galeria dos pergaminhos", "Galeria dos hóspedes", "Salão da família Mubarak"};
+        for (int level = 1; level < 4; level++) {
+            int h = half[level] - 1, y = level * storey;
+            p.chambers.add(new Chamber(halls[level - 1], -10, y, -h, 10, h));
+            p.box(-1, y, -h, 1, y, h, look.carpet());
+            for (int z = -h + 4; z <= h - 4; z += 7) {
+                for (int x : new int[]{-8, 8}) {
+                    p.box(x, y, z, x, y + storey - 2, z, look.pillar());
+                    p.set(x, y, z + 2, "handcrafted:acacia_bench[facing=" + (x < 0 ? "east" : "west") + ",color=orange]");
+                    p.set(x, y, z - 2, "handcrafted:terracotta_wide_pot");
+                }
+                chandelier(p, 0, y + storey - 1, z, 2);
             }
         }
-        // Mosaico de Lys na parede sul.
-        String[] lys = {"yellow", "lime", "light_blue", "pink", "orange"};
-        for (int x = -8; x <= 8; x++) for (int y = 0; y <= 6; y++)
-            if (x * x / 64.0 + (y - 3) * (y - 3) / 12.0 <= 1 && !(y < 4 && Math.abs(x) < 4))
-                p.set(x, top + y, 20, "minecraft:" + lys[Math.floorMod(x * 3 + y * 5, lys.length)] + "_stained_glass");
-        p.box(-3, top, 20, 3, top + 3, 20, "minecraft:air");
-        p.box(-5, top, -18, 5, top, -12, "minecraft:polished_diorite");
-        p.box(-3, top + 1, -18, 3, top + 1, -15, "minecraft:smooth_quartz");
-        p.set(0, top + 2, -16, "minecraft:quartz_stairs[facing=north]");
-        p.box(-1, top + 2, -17, 1, top + 5, -17, "minecraft:smooth_quartz");
-        p.set(0, top + 6, -17, "minecraft:gold_block");
-        p.set(0, top + 5, -16, "minecraft:emerald_block");
-        for (int x : new int[]{-1, 1}) p.set(x, top + 2, -16, "minecraft:gold_block");
-        p.box(-1, top, -11, 1, top, 18, look.carpet());
-        for (int z = -14; z <= 10; z += 8) for (int x : new int[]{-12, 12}) {
-            p.box(x, top, z, x, top + 5, z, look.pillar());
-            p.box(x < 0 ? -19 : 19, top + 1, z, x < 0 ? -19 : 19, top + 5, z + 2, look.banner());
-            chandelier(p, x / 2, top + 7, z, 2);
-        }
-        p.chambers.add(new Chamber("Sala do trono", -10, top, -10, 10, 16));
-        p.box(-3, top, 20, 3, top + 3, 20, "minecraft:air");
-        p.chambers.add(new Chamber("Parapeito", -18, top, 21, 18, 26));
-        // Cúpula baixa sobre a sala do trono.
-        pitched(p, -20, -20, 20, 20, top + 8, 4, look.roof());
+
+        zigurateThrone(p, top, storey, look);
+        stairwell(p, -19, 12, 0, storey, half.length, look);
 
         // Escadaria em espiral por fora: cada degrau do zigurate é vencido por uma face diferente.
         for (int level = 0; level < half.length - 1; level++) {
@@ -1046,6 +1180,65 @@ public final class CastleStructures {
         for (int x = -56; x <= 56; x++) for (int z : new int[]{-64, 64}) if (z < 0 || Math.abs(x) > 8) p.box(x, 0, z, x, 3, z, look.wall());
         for (int z = -64; z <= 64; z++) for (int x : new int[]{-56, 56}) p.box(x, 0, z, x, 3, z, look.wall());
         p.box(-3, -1, 49, 3, -1, 66, "minecraft:smooth_sandstone");
+    }
+
+    /** Divide o intervalo em faixas iguais separadas por uma parede. */
+    private static List<int[]> bands(int from, int to, int count) {
+        List<int[]> out = new ArrayList<>();
+        int size = (to - from + 1 - (count - 1)) / count, at = from;
+        for (int i = 0; i < count; i++) {
+            int end = i == count - 1 ? to : at + size - 1;
+            out.add(new int[]{at, end});
+            at = end + 2;
+        }
+        return out;
+    }
+
+    /** Topo: vestíbulo com a escada ao sul e, atrás da porta imponente, a sala do trono livre. */
+    private static void zigurateThrone(Plan p, int top, int storey, Look look) {
+        // Janelas amplas e arqueadas.
+        for (int i = -15; i <= 9; i += 8) {
+            p.box(i, top + 1, -20, i + 4, top + 4, -20, "minecraft:air");
+            p.box(i + 1, top + 5, -20, i + 3, top + 5, -20, "minecraft:air");
+        }
+        for (int i = -15; i <= 1; i += 8) for (int x : new int[]{-20, 20}) {
+            p.box(x, top + 1, i, x, top + 4, i + 4, "minecraft:air");
+            p.box(x, top + 5, i + 1, x, top + 5, i + 3, "minecraft:air");
+        }
+        // Parede e porta entre o vestíbulo e o trono.
+        p.box(-19, top, 11, 19, top + storey - 2, 11, look.wall());
+        p.box(-3, top, 11, 3, top + 4, 11, "minecraft:air");
+        for (int x : new int[]{-4, 4}) p.box(x, top, 11, x, top + 5, 11, "minecraft:smooth_quartz");
+        p.box(-4, top + 5, 11, 4, top + 5, 11, "minecraft:gold_block");
+        // Enorme mosaico de Lys na parede oeste da sala do trono.
+        String[] lys = {"yellow", "lime", "light_blue", "pink", "orange"};
+        for (int z = -8; z <= 8; z++) for (int y = 0; y <= 6; y++)
+            if (z * z / 72.0 + (y - 3) * (y - 3) / 12.0 <= 1)
+                p.set(-20, top + y, z - 2, "minecraft:" + lys[Math.floorMod(z * 3 + y * 5, lys.length)] + "_glazed_terracotta");
+        // Trono de pedra branca, ouro e pedras preciosas sobre o pedestal de mármore.
+        p.box(-5, top, -19, 5, top, -13, "minecraft:polished_diorite");
+        p.box(-3, top + 1, -19, 3, top + 1, -15, "minecraft:smooth_quartz");
+        p.set(0, top + 2, -17, "minecraft:quartz_stairs[facing=north]");
+        p.box(-1, top + 2, -18, 1, top + 5, -18, "minecraft:smooth_quartz");
+        p.set(0, top + 6, -18, "minecraft:gold_block");
+        p.set(0, top + 4, -17, "minecraft:emerald_block");
+        for (int x : new int[]{-1, 1}) p.set(x, top + 2, -17, "minecraft:gold_block");
+        p.box(-1, top, -12, 1, top, 19, look.carpet());
+        for (int z = -12; z <= 6; z += 6) for (int x : new int[]{-12, 12}) {
+            p.box(x, top, z, x, top + storey - 2, z, look.pillar());
+            chandelier(p, x / 2, top + storey - 1, z, 2);
+            p.set(x < 0 ? x - 3 : x + 3, top, z, "handcrafted:golden_wide_pot");
+        }
+        for (int z = -16; z <= 4; z += 10) p.box(19, top + 1, z + 8, 19, top + 5, z + 8, look.banner());
+        for (int x : new int[]{-8, 8}) p.set(x, top, -16, "verden_world:braseiro_ferro");
+        // Vestíbulo: bancos para quem espera a audiência.
+        for (int x = 6; x <= 16; x += 2) p.set(x, top, 19, "handcrafted:acacia_bench[facing=north,color=orange]");
+        p.box(-3, top, 20, 3, top + 3, 20, "minecraft:air");
+        p.chambers.add(new Chamber("Sala do trono", -10, top, -10, 10, 8));
+        p.chambers.add(new Chamber("Vestíbulo do trono", -10, top, 13, 16, 18));
+        p.chambers.add(new Chamber("Parapeito", -18, top, 21, 18, 26));
+        // Cúpula baixa sobre a sala do trono.
+        pitched(p, -20, -20, 20, 20, top + 8, 4, look.roof());
     }
 
     // ------------------------------------------------------------------ Muros de Terror

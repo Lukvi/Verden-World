@@ -242,12 +242,16 @@ final class House {
 
     private void furnish() {
         int back = depth - 2, right = width - 2;
-        put(1, 1, 2, "minecraft:lantern");
-        put(1, 1, 1, "minecraft:spruce_fence");
-        put(1, 1, 0, "minecraft:spruce_fence");
+        put(1, 1, 0, hc("drawer[facing=" + plusU + "]"));
+        put(1, 1, 1, "another_furniture:" + color() + "_lamp[base=true,facing=up,lit=true]");
         switch (b.use()) {
             case TAVERN, INN -> {
                 for (int u = 1; u <= right - 2; u++) put(u, depth - 3, 0, "minecraft:barrel[facing=up]");
+                for (int u = 1; u <= right - 2; u++) {
+                    put(u, depth - 3, 1, u % 2 == 0 ? "handcrafted:terracotta_cup[facing=" + front + ",pieces=" + (1 + u % 4) + "]"
+                            : "handcrafted:berry_jam_jar[facing=" + front + ",jars=2]");
+                    put(u, back, 2, af("shelf[facing=" + front + "]"));
+                }
                 put(1, back, 0, loot("cellar"));
                 put(2, back, 0, "minecraft:barrel[facing=" + front + "]");
                 for (int u = 2; u <= right; u += 3)
@@ -270,6 +274,7 @@ final class House {
                 put(3, back, 0, "minecraft:water_cauldron[level=3]");
                 put(1, depth - 3, 0, loot("barracks"));
                 put(right, 1, 0, "minecraft:smithing_table");
+                put(1, back, 1, af("shelf[facing=" + front + "]"));
             }
             case BAKERY -> {
                 put(1, back, 0, "minecraft:smoker[facing=" + front + "]");
@@ -277,25 +282,32 @@ final class House {
                 put(3, back, 0, loot("kitchen"));
                 put(right, 2, 0, "minecraft:hay_block[axis=y]");
                 put(1, depth - 4, 0, "minecraft:crafting_table");
-                put(2, depth - 4, 0, "minecraft:cake");
+                put(2, depth - 4, 0, hc("counter[facing=" + front + ",counter=" + wood() + "_planks,type=1]"));
+                put(2, depth - 4, 1, "minecraft:cake");
+                put(1, back, 1, "handcrafted:wood_crockery_combo[facing=" + front + "]");
             }
             case APOTHECARY -> {
                 put(1, back, 0, "minecraft:brewing_stand");
                 put(2, back, 0, "minecraft:water_cauldron[level=3]");
                 put(3, back, 0, loot("curios"));
                 for (int v = 2; v < back; v++) put(1, v, 0, v % 2 == 0 ? "minecraft:potted_allium" : "minecraft:potted_fern");
+                put(right, 2, 0, hc("desk[facing=" + minusU + ",color=" + color() + "]"));
+                put(right, 2, 1, "handcrafted:stackable_book[facing=" + front + ",books=2]");
             }
             case BOOKSHOP -> {
                 for (int u = 1; u < right; u++)
                     for (int y = 0; y < 2; y++) put(u, back, y, "minecraft:bookshelf");
                 put(1, 2, 0, "minecraft:lectern[facing=" + front + "]");
+                put(right, 3, 0, hc("desk[facing=" + minusU + ",color=" + color() + "]"));
+                put(right - 1, 3, 0, hc("chair[facing=" + plusU + ",color=" + color() + "]"));
                 put(right, 2, 0, loot("library"));
             }
             case SHOP -> {
                 for (int u = 1; u <= right - 2; u++) put(u, depth - 3, 0, u % 2 == 0 ? "verden_world:wooden_crate" : "minecraft:barrel[facing=up]");
                 put(1, back, 0, loot(theme == CityStructures.Theme.MARBLE ? "curios" : home()));
                 put(2, back, 0, "minecraft:bookshelf");
-                put(3, back, 0, "minecraft:flower_pot");
+                put(3, back, 0, "handcrafted:" + (seed % 2 == 0 ? "blue_glazed_thick_pot" : "terracotta_wide_pot"));
+                for (int u = 1; u <= right - 2; u++) put(u, back, 2, af("shelf[facing=" + front + "]"));
             }
             case TEMPLE -> {
                 put(width / 2, back, 0, "minecraft:chiseled_stone_bricks");
@@ -303,7 +315,7 @@ final class House {
                 put(width / 2, back - 1, 0, "minecraft:lectern[facing=" + front + "]");
                 for (int v = 3; v < back - 2; v += 2)
                     for (int u = 1; u <= right; u++)
-                        if (Math.abs(u - width / 2) > 0) put(u, v, 0, "minecraft:spruce_stairs[facing=" + front + "]");
+                        if (Math.abs(u - width / 2) > 0) put(u, v, 0, hc("dining_bench[facing=" + into + "]"));
                 put(1, back, 0, "minecraft:candle[candles=4,lit=true]");
             }
             case BARRACKS -> {
@@ -311,13 +323,17 @@ final class House {
                 put(1, back, 0, loot("barracks"));
                 put(right, 2, 0, loot("armory_" + paint.spec.id()));
                 put(1, 3, 0, "minecraft:smithing_table");
+                put(1, back - 2, 0, "verden_world:wooden_crate");
             }
             default -> {
-                put(1, back, 0, "minecraft:furnace[facing=" + front + "]");
-                put(2, back, 0, "minecraft:barrel[facing=up]");
-                put(1, depth / 2, 0, "minecraft:spruce_fence");
-                put(1, depth / 2, 1, "minecraft:spruce_pressure_plate");
-                put(2, depth / 2, 0, "minecraft:spruce_stairs[facing=" + plusU + "]");
+                put(1, back, 0, "handcrafted:oven[facing=" + front + "]");
+                put(2, back, 0, hc("counter[facing=" + front + ",counter=" + wood() + "_planks,type=" + (1 + Math.floorMod(seed, 3)) + "]"));
+                put(2, back, 1, "handcrafted:" + (seed % 2 == 0 ? "wood" : "white") + "_crockery_combo[facing=" + front + "]");
+                put(3, back, 0, hc("cupboard[facing=" + front + ",type=" + (1 + Math.floorMod(seed, 2)) + "]"));
+                put(1, depth / 2, 0, af("table"));
+                put(1, depth / 2, 1, "handcrafted:terracotta_cup[facing=" + front + ",pieces=2]");
+                put(2, depth / 2, 0, af("chair[facing=" + minusU + "]"));
+                put(right, depth / 2 - 1, 0, hc("side_table[facing=" + minusU + ",color=" + color() + "]"));
                 if (floors == 1 && depth >= 8 && width >= 6) {
                     // Parede com porta separando a sala e a cozinha do quarto.
                     int wallV = depth - 5;
@@ -338,6 +354,23 @@ final class House {
             }
         }
     }
+
+    private String wood() {
+        return theme == CityStructures.Theme.ADOBE ? "acacia" : theme == CityStructures.Theme.DARK ? "dark_oak" : "spruce";
+    }
+
+    private String color() {
+        return switch (theme) {
+            case ADOBE -> pick(seed >> 5, "orange", "yellow", "red");
+            case DARK -> pick(seed >> 5, "purple", "black", "red");
+            case MARBLE -> pick(seed >> 5, "purple", "white", "light_blue");
+            default -> pick(seed >> 5, "green", "brown", "red");
+        };
+    }
+
+    private String hc(String piece) { return "handcrafted:" + wood() + "_" + piece; }
+
+    private String af(String piece) { return "another_furniture:" + wood() + "_" + piece; }
 
     private void bed(int u, int v, int y, String color) {
         if (v < 1 || v + 1 > depth - 2 || u < 1 || u > width - 2) return;
@@ -360,9 +393,10 @@ final class House {
             bed(1, 1, y, inn ? "brown" : noble ? "purple" : "red");
             if (inn) for (int u = 3; u <= width - 3; u += 2) bed(u, 1, y, "brown");
             put(1, depth - 2, y, loot(noble ? (storey == 1 ? "bedroom" : "treasury") : inn ? "bedroom" : home()));
-            put(2, depth - 2, y, "minecraft:bookshelf");
-            put(width - 2, depth / 2, y, "minecraft:spruce_fence");
-            put(width - 2, depth / 2, y + 1, "minecraft:spruce_pressure_plate");
+            put(2, depth - 2, y, seed % 2 == 0 ? "minecraft:bookshelf" : hc("cupboard[facing=" + front + ",type=2]"));
+            put(width - 2, 1, y, hc("nightstand[facing=" + into + ",color=" + color() + "]"));
+            put(width - 2, depth / 2 - 1, y, hc("desk[facing=" + minusU + ",color=" + color() + "]"));
+            put(width - 3, depth / 2 - 1, y, hc("chair[facing=" + plusU + ",color=" + color() + "]"));
         }
     }
 
