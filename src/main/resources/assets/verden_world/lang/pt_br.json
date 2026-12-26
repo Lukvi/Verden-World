@@ -482,5 +482,12 @@
   "message.verden_world.mercenary.wait": "Vou esperar aqui.",
   "message.verden_world.mercenary.follow": "Vamos.",
   "message.verden_world.mercenary.busy": "Já tenho um contrato.",
-  "message.verden_world.mercenary.ended": "O contrato do mercenário terminou."
+  "message.verden_world.mercenary.ended": "O contrato do mercenário terminou.",
+  "block.verden_world.marmore_montainezz": "Mármore de Montainezz",
+  "block.verden_world.pedra_negra_nagdaar": "Pedra negra de Nagdaar",
+  "block.verden_world.candelabro_veroogh": "Candelabro de chama púrpura",
+  "block.verden_world.poste_chama_palida": "Poste de chama pálida",
+  "block.verden_world.estandarte_jord": "Estandarte de Jord",
+  "block.verden_world.estandarte_flerin": "Estandarte de Flerin",
+  "itemGroup.verden_world.decoracao": "Decoração de Verden"
 }

@@ -376,5 +376,12 @@
   "message.verden_world.mercenary.wait": "I will wait here.",
   "message.verden_world.mercenary.follow": "Lead on.",
   "message.verden_world.mercenary.busy": "I am already under contract.",
-  "message.verden_world.mercenary.ended": "The mercenary contract has ended."
+  "message.verden_world.mercenary.ended": "The mercenary contract has ended.",
+  "block.verden_world.marmore_montainezz": "Montainezz Marble",
+  "block.verden_world.pedra_negra_nagdaar": "Nagdaar Black Stone",
+  "block.verden_world.candelabro_veroogh": "Purple Flame Candelabrum",
+  "block.verden_world.poste_chama_palida": "Pale Flame Post",
+  "block.verden_world.estandarte_jord": "Banner of Jord",
+  "block.verden_world.estandarte_flerin": "Banner of Flerin",
+  "itemGroup.verden_world.decoracao": "Verden Decoration"
 }

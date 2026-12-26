@@ -158,7 +158,7 @@ public final class VerdenWorldClient implements ClientModInitializer {
         EntityRendererRegistry.register(VerdenWorldMod.LYCANTHROPE, VerdenLycanthropeRenderer::new);
         MedievalClient.register();
         ItemTooltips.register();
-        ArrivalBannerHud.register();
+        CapitalFlyoverTrigger.register();
         RaceTraitFeature.register();
         AppearanceFeature.register();
         CompassHud.register();

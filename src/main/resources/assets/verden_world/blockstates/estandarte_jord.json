@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "verden_world:block/estandarte_jord"
+    },
+    "facing=east": {
+      "model": "verden_world:block/estandarte_jord",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "verden_world:block/estandarte_jord",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "verden_world:block/estandarte_jord",
+      "y": 270
+    }
+  }
+}

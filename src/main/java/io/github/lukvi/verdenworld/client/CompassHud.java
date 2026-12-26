@@ -52,7 +52,7 @@ public final class CompassHud {
         MinecraftClient client = MinecraftClient.getInstance();
         if (!available || !enabled || client.player == null || client.world == null || client.options.hudHidden
                 || client.currentScreen != null || client.getDebugHud().shouldShowDebugHud()
-                || ArrivalBannerHud.isShowing() || client.world.getRegistryKey() != World.OVERWORLD) return;
+                || client.world.getRegistryKey() != World.OVERWORLD) return;
         float yaw = client.player.getYaw(delta);
         int centre = context.getScaledWindowWidth() / 2, top = 4;
 

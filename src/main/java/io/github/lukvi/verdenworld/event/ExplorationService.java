@@ -89,7 +89,11 @@ public final class ExplorationService {
                         arrival.isSettlement(), date.dayOfMonth(), (int) date.monthNumber(), arrivalExperience,
                         arrival.x, arrival.z));
             }
-            if (discovered == 0 && newArea) {
+            if (discovered > 0) {
+                player.sendMessage(Text.literal("Novo local descoberto: " + arrival.name + "  ·  +"
+                        + LocationDiscoveryPolicy.totalExperience(newArea, discovered) + " XP Exploração")
+                        .formatted(Formatting.GOLD), true);
+            } else if (newArea) {
                 player.sendMessage(Text.literal("Nova área explorada  ·  +"
                         + LocationDiscoveryPolicy.EXPERIENCE_PER_AREA
                         + " XP Exploração").formatted(Formatting.GOLD), true);
