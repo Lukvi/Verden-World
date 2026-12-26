@@ -5,7 +5,7 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 
-/** Inicia o sobrevoo quando uma capital é descoberta. */
+/** Inicia o sobrevoo quando uma capital ou um lugar marcante é descoberto. */
 public final class CapitalFlyoverTrigger {
     private static VerdenArrivalBannerPayload pending;
     private static int wait;
@@ -15,8 +15,9 @@ public final class CapitalFlyoverTrigger {
     public static void register() {
         ClientPlayNetworking.registerGlobalReceiver(VerdenArrivalBannerPayload.ID, (payload, context) -> {
             // Flerin já tem o panorama da introdução.
-            if (payload.experience() > 0 && payload.kind().equals("capital")
-                    && !payload.name().equals("Flerin")) {
+            boolean landmark = payload.kind().equals("capital") || payload.name().equals("Montainezz")
+                    || payload.name().equals("Porto de Jord") || payload.name().equals("Interseção dos Rios");
+            if (payload.experience() > 0 && landmark && !payload.name().equals("Flerin")) {
                 pending = payload;
                 wait = 200;
             }

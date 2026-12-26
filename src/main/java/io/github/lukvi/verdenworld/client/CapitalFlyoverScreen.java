@@ -86,7 +86,7 @@ public final class CapitalFlyoverScreen extends Screen {
         context.getMatrices().scale(2.5F, 2.5F, 1F);
         context.drawCenteredTextWithShadow(textRenderer, place.name(), 0, 0, alpha << 24 | 0xFFDFA0);
         context.getMatrices().pop();
-        context.drawCenteredTextWithShadow(textRenderer, "Capital descoberta",
+        context.drawCenteredTextWithShadow(textRenderer, place.kind().equals("capital") ? "Capital descoberta" : "Lugar descoberto",
                 width / 2, height - height / 9 - 14, alpha << 24 | 0xF0EEE8);
         context.drawTextWithShadow(textRenderer, "Esc: pular", 8, height - 12, 0xFF9A968C);
     }

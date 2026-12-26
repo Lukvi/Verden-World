@@ -287,7 +287,7 @@ els = [el((7.5,9,7.5),(8.5,16,8.5),"gold"), el((6,8,6),(10,10,10),"gold"),
        el((3,6.5,7.5),(13,7.5,8.5),"gold"), el((7.5,6.5,3),(8.5,7.5,13),"gold"), el((7,2,7),(9,6,9),"gem"), el((7.5,0,7.5),(8.5,2,8.5),"gem")]
 for x, z in ((2,2),(13,2),(2,13),(13,13),(2,7.5),(13,7.5)):
     els += [el((x,7,z),(x+1,10,z+1),"wax"), el((x+.25,10,z+.25),(x+.75,11.5,z+.75),"flame"), el((x+.25,3,z+.25),(x+.75,6,z+.75),"gem")]
-dump(A / "models/block/lustre_cristal.json", model({"gold":"ouro_real","wax":"cera","flame":"chama_palida","gem":"cristal_lustre","particle":"ouro_real"}, els))
+dump(A / "models/block/lustre_cristal.json", model({"gold":"ouro_real","wax":"cera","flame":"brasa","gem":"cristal_lustre","particle":"ouro_real"}, els))
 def seat(name, back, crest):
     els = [el((x,0,z),(x+2,6,z+2),"gold") for x in (2,12) for z in (2,12)]
     els += [el((2,6,2),(14,8,14),"gold"), el((3,8,2.5),(13,9.5,12),"velvet"), el((2,8,12),(4,back,14),"gold"),
@@ -318,7 +318,88 @@ for e in els[1:]:
 dump(A / f"models/block/{n}.json", model({"rod":"ouro_real","cloth":n,"tail":n+"_ponta","particle":n}, els)); facing(n)
 dump(A / "models/block/tapete_real.json", {"parent":"minecraft:block/carpet","textures":{"wool":B+"tapete_real"}}); simple("tapete_real"); item("tapete_real")
 
+# --- porto: barril, caixa de peixe, rede, cabeço e âncora
+def planks(base, seed):
+    im = stone(base, 14, seed); d = ImageDraw.Draw(im)
+    for x in range(0, 32, 6):
+        d.line([(x, 0), (x, 31)], fill=shade(base, -45))
+        d.line([(x + 1, 0), (x + 1, 31)], fill=shade(base, 20))
+    return im
+net = Image.new("RGBA", (N, N)); d = ImageDraw.Draw(net)
+for k in range(-32, 64, 7):
+    d.line([(k, 0), (k + 31, 31)], fill=(196, 170, 120, 255)); d.line([(k, 0), (k - 31, 31)], fill=(166, 140, 96, 255))
+d.line([(0, 1), (31, 1)], fill=(120, 92, 56, 255), width=3)
+for x in (5, 16, 27): d.ellipse([x - 3, 0, x + 2, 5], fill=(176, 60, 44, 255))
+fish = stone((112, 138, 152), 18, 52); d = ImageDraw.Draw(fish)
+for y in range(3, 32, 8):
+    for x in range(1 + (y % 16) // 2, 30, 14):
+        d.ellipse([x, y, x + 10, y + 4], fill=(184, 202, 212, 255), outline=(70, 90, 104, 255))
+        d.polygon([(x + 10, y + 2), (x + 13, y), (x + 13, y + 4)], fill=(150, 172, 186, 255)); d.point((x + 2, y + 1), fill=(20, 24, 28, 255))
+extra = {"madeira_porto": planks((136, 92, 52), 50), "terra_vaso": stone((86, 60, 40), 30, 51), "peixes": fish, "rede_pesca": net}
+tex.update(extra)
+for n, im in extra.items(): im.save(A / f"textures/block/{n}.png")
+els = [el((4,0,4),(12,16,12),"wood"), el((3,1,3),(13,15,13),"wood"), el((2,3,4),(14,13,12),"wood"), el((4,3,2),(12,13,14),"wood")]
+for y in (3, 11.5): els += [el((1.8,y,3.8),(14.2,y+1.5,12.2),"iron"), el((3.8,y,1.8),(12.2,y+1.5,14.2),"iron")]
+dump(A / "models/block/barril_porto.json", model({"wood":"madeira_porto","iron":"ferro_escuro","particle":"madeira_porto"}, els))
+els = [el((1,0,2),(15,2,14),"wood"), el((1,2,2),(15,7,3),"wood"), el((1,2,13),(15,7,14),"wood"),
+       el((1,2,3),(2,7,13),"wood"), el((14,2,3),(15,7,13),"wood"), el((2,2,3),(14,5.5,13),"fish"), el((4,5.5,5),(11,6.5,10),"fish")]
+dump(A / "models/block/caixa_peixe.json", model({"wood":"madeira_porto","fish":"peixes","particle":"madeira_porto"}, els))
+els = [el((3,0,3),(13,2,13),"iron"), el((5,2,5),(11,10,11),"iron"), el((3.5,10,3.5),(12.5,13,12.5),"iron"), el((4.5,4,4.5),(11.5,7,11.5),"rope")]
+dump(A / "models/block/cabeco_amarracao.json", model({"iron":"ferro_escuro","rope":"rede_pesca","particle":"ferro_escuro"}, els))
+els = [el((7,1,7),(9,14,9),"iron"), el((3,11,7),(13,12.5,9),"iron"), el((6,14,7),(10,15,9),"iron"), el((6,15,7),(7,16,9),"iron"),
+       el((9,15,7),(10,16,9),"iron"), el((2,0,7),(14,2,9),"iron"), el((2,2,7),(4,5,9),"iron"), el((12,2,7),(14,5,9),"iron"),
+       el((1,4,7),(5,5.5,9),"iron"), el((11,4,7),(15,5.5,9),"iron")]
+dump(A / "models/block/ancora.json", model({"iron":"ferro_escuro","particle":"ferro_escuro"}, els))
+els = [el((0,0,15),(16,16,15.5),"net",("north","south"))]
+dump(A / "models/block/rede_pesca.json", model({"net":"rede_pesca","particle":"rede_pesca"}, els))
+for n in ("barril_porto", "caixa_peixe", "cabeco_amarracao"): simple(n); item(n)
+for n in ("ancora", "rede_pesca"): facing(n)
+vp = A / "models/block/vaso_ipe.json"; vm = json.loads(vp.read_text())
+vm["textures"]["soil"] = B + "terra_vaso"; vm["elements"].append(el((4.5,7.5,4.5),(11.5,7.8,11.5),"soil")); dump(vp, vm)
+
+# --- interiores: lareira, mesa de mapas, estante e canecas
+chart = stone((214, 190, 140), 14, 60); d = ImageDraw.Draw(chart); ink = (96, 66, 40, 255)
+d.line([(2, 6), (9, 10), (14, 16), (16, 16), (22, 21), (30, 24)], fill=(70, 112, 150, 255), width=2)
+d.line([(29, 3), (22, 9), (16, 16), (9, 23), (5, 30)], fill=(70, 112, 150, 255), width=2)
+for x, y in ((16, 16), (7, 25), (25, 7), (24, 27)): d.rectangle([x - 1, y - 1, x + 1, y + 1], fill=(160, 40, 36, 255))
+for x, y in ((6, 16), (10, 4), (27, 14)): d.polygon([(x - 2, y + 2), (x, y - 2), (x + 2, y + 2)], outline=ink)
+d.rectangle([0, 0, 31, 31], outline=ink)
+books = stone((60, 40, 28), 8, 61); d = ImageDraw.Draw(books); r = random.Random(62)
+for top in (1, 17):
+    x = 1
+    while x < 29:
+        w, h = r.randint(2, 4), r.randint(10, 14)
+        colour = r.choice([(140, 46, 40), (46, 84, 60), (50, 62, 110), (120, 88, 44), (96, 52, 108)])
+        d.rectangle([x, top + 14 - h, min(30, x + w - 1), top + 13], fill=shade(colour, 0))
+        d.line([(x, top + 16 - h), (min(30, x + w - 1), top + 16 - h)], fill=(222, 180, 90, 255))
+        x += w + 1
+extra = {"mapa_verden": chart, "lombadas": books}
+tex.update(extra)
+for n, im in extra.items(): im.save(A / f"textures/block/{n}.png")
+els = [el((0,0,6),(4,12,16),"rock"), el((12,0,6),(16,12,16),"rock"), el((4,0,13),(12,12,16),"soot"), el((0,12,4),(16,14,16),"rock"),
+       el((3,14,9),(13,16,16),"rock"), el((0,0,4),(16,1,6),"rock"), el((4,0,6),(12,1,13),"soot"),
+       el((5,1,8),(11,3,10),"wood"), el((6,3,9),(10,5,11),"coal")]
+dump(A / "models/block/lareira_pedra.json", model({"rock":"pedra_negra_tijolos","soot":"ferro_escuro","wood":"madeira_porto","coal":"brasa","particle":"pedra_negra_tijolos"}, els))
+els = [el((x,0,z),(x+2,11,z+2),"wood") for x in (1,13) for z in (1,13)]
+els += [el((0,11,0),(16,13,16),"wood"), el((1,13,1),(15,13.2,15),"map"), el((3,13.2,3),(4,15,4),"wax"), el((10,13.2,9),(11,14.5,10),"iron")]
+dump(A / "models/block/mesa_mapas.json", model({"wood":"madeira_porto","map":"mapa_verden","wax":"cera","iron":"ferro_escuro","particle":"madeira_porto"}, els))
+els = [el((0,0,8),(1,16,16),"wood"), el((15,0,8),(16,16,16),"wood"), el((1,0,15),(15,16,16),"wood")]
+els += [el((1,y,8),(15,y+1,15),"wood") for y in (0,7.5,15)]
+els.append(el((1,1,9),(15,15,10),"books",("north",)))
+els[-1]["faces"]["north"]["uv"] = [0, 0, 16, 16]
+dump(A / "models/block/estante_grimorios.json", model({"wood":"madeira_porto","books":"lombadas","particle":"madeira_porto"}, els))
+els = []
+for x, z in ((2,3),(9,7),(4,10)):
+    els += [el((x,0,z),(x+4,5,z+4),"wood"), el((x,1,z),(x+4,1.8,z+4),"iron"), el((x+4,1,z+1.5),(x+5,4,z+2.5),"wood"), el((x+.5,5,z+.5),(x+3.5,5.8,z+3.5),"foam")]
+dump(A / "models/block/canecas.json", model({"wood":"madeira_porto","iron":"ferro_escuro","foam":"cera","particle":"madeira_porto"}, els))
+for n in ("mesa_mapas", "canecas"): simple(n); item(n)
+for n in ("lareira_pedra", "estante_grimorios"): facing(n)
+
 names = {
+ "lareira_pedra":("Lareira de pedra","Stone Fireplace"), "mesa_mapas":("Mesa de mapas","Map Table"),
+ "estante_grimorios":("Estante de grimórios","Grimoire Shelf"), "canecas":("Canecas","Tankards"),
+ "barril_porto":("Barril do porto","Harbor Barrel"), "caixa_peixe":("Caixa de peixes","Fish Crate"),
+ "cabeco_amarracao":("Cabeço de amarração","Mooring Bollard"), "ancora":("Âncora","Anchor"), "rede_pesca":("Rede de pesca","Fishing Net"),
  "lustre_cristal":("Lustre de cristal","Crystal Chandelier"), "poltrona_real":("Poltrona real","Royal Armchair"),
  "trono_real":("Trono real","Royal Throne"), "tapecaria_flerin":("Tapeçaria de Flerin","Flerin Tapestry"),
  "tapete_real":("Tapete real","Royal Rug"), "cristal_yettus":("Cristais de Yettus","Yettus Crystals"),
@@ -364,11 +445,20 @@ recipe("poltrona_real", ["minecraft:red_wool","minecraft:gold_nugget","minecraft
 recipe("trono_real", [V+"poltrona_real","minecraft:gold_block"], 1)
 recipe("tapecaria_flerin", [V+"estandarte_flerin","minecraft:red_wool"], 1)
 recipe("tapete_real", ["minecraft:red_carpet","minecraft:gold_nugget"], 1)
+recipe("barril_porto", ["minecraft:barrel","minecraft:iron_nugget"], 1)
+recipe("caixa_peixe", ["minecraft:barrel","minecraft:cod"], 1)
+recipe("cabeco_amarracao", ["minecraft:iron_ingot","minecraft:lead"], 1)
+recipe("ancora", ["minecraft:iron_ingot","minecraft:iron_block"], 1)
+recipe("rede_pesca", ["minecraft:string","minecraft:string","minecraft:stick"], 2)
+recipe("lareira_pedra", [V+"pedra_negra_tijolos","minecraft:campfire"], 1)
+recipe("mesa_mapas", ["minecraft:crafting_table","minecraft:map"], 1)
+recipe("estante_grimorios", ["minecraft:bookshelf","minecraft:book"], 1)
+recipe("canecas", ["minecraft:bowl","minecraft:wheat"], 1)
 recipe("cristal_yettus", ["minecraft:amethyst_shard","minecraft:orange_dye"], 1)
 tags = R / "data/minecraft/tags/block"
 pick = json.loads((tags/"mineable/pickaxe.json").read_text())
 for n in names:
-    if not n.startswith(("estandarte", "vitral", "vaso", "tapecaria", "tapete", "poltrona", "trono")) and V+n not in pick["values"]: pick["values"].append(V+n)
+    if not n.startswith(("estandarte", "vitral", "vaso", "tapecaria", "tapete", "poltrona", "trono", "rede", "caixa", "barril", "mesa", "estante", "canecas")) and V+n not in pick["values"]: pick["values"].append(V+n)
 dump(tags/"mineable/pickaxe.json", pick)
 dump(tags/"walls.json", {"values":[V+wall]})
 

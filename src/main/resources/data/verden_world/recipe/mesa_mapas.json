@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "minecraft:crafting_table"
+    },
+    {
+      "item": "minecraft:map"
+    }
+  ],
+  "result": {
+    "id": "verden_world:mesa_mapas",
+    "count": 1
+  }
+}

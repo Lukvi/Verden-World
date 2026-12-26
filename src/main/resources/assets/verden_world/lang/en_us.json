@@ -444,5 +444,14 @@
   "screen.verden_world.grimoire.armor": "Armor: %s",
   "screen.verden_world.grimoire.page": "Page %s/%s",
   "key.verden_world.grimoire": "Open the Grimoire",
-  "message.verden_world.art.robbed": "Nothing left to take from this target."
+  "message.verden_world.art.robbed": "Nothing left to take from this target.",
+  "block.verden_world.barril_porto": "Harbor Barrel",
+  "block.verden_world.caixa_peixe": "Fish Crate",
+  "block.verden_world.cabeco_amarracao": "Mooring Bollard",
+  "block.verden_world.ancora": "Anchor",
+  "block.verden_world.rede_pesca": "Fishing Net",
+  "block.verden_world.lareira_pedra": "Stone Fireplace",
+  "block.verden_world.mesa_mapas": "Map Table",
+  "block.verden_world.estante_grimorios": "Grimoire Shelf",
+  "block.verden_world.canecas": "Tankards"
 }

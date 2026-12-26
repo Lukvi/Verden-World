@@ -550,5 +550,14 @@
   "screen.verden_world.grimoire.armor": "Armadura: %s",
   "screen.verden_world.grimoire.page": "Página %s/%s",
   "key.verden_world.grimoire": "Abrir o Grimório",
-  "message.verden_world.art.robbed": "Não há mais nada para pegar deste alvo."
+  "message.verden_world.art.robbed": "Não há mais nada para pegar deste alvo.",
+  "block.verden_world.barril_porto": "Barril do porto",
+  "block.verden_world.caixa_peixe": "Caixa de peixes",
+  "block.verden_world.cabeco_amarracao": "Cabeço de amarração",
+  "block.verden_world.ancora": "Âncora",
+  "block.verden_world.rede_pesca": "Rede de pesca",
+  "block.verden_world.lareira_pedra": "Lareira de pedra",
+  "block.verden_world.mesa_mapas": "Mesa de mapas",
+  "block.verden_world.estante_grimorios": "Estante de grimórios",
+  "block.verden_world.canecas": "Canecas"
 }

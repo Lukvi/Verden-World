@@ -3,7 +3,7 @@
   "textures": {
     "gold": "verden_world:block/ouro_real",
     "wax": "verden_world:block/cera",
-    "flame": "verden_world:block/chama_palida",
+    "flame": "verden_world:block/brasa",
     "gem": "verden_world:block/cristal_lustre",
     "particle": "verden_world:block/ouro_real"
   },

@@ -1,6 +1,7 @@
 package io.github.lukvi.verdenworld;
 
 import io.github.lukvi.verdenworld.block.FlameDecorBlock;
+import io.github.lukvi.verdenworld.block.HearthBlock;
 import io.github.lukvi.verdenworld.block.SeatDecorBlock;
 import io.github.lukvi.verdenworld.block.WallBannerBlock;
 import java.util.ArrayList;
@@ -82,6 +83,18 @@ public final class DecorContent {
                 Block.Settings.copy(Blocks.AMETHYST_CLUSTER).luminance(state -> 9).nonOpaque(),
                 new DustParticleEffect(new Vector3f(1.0F, 0.74F, 0.30F), 0.6F),
                 Block.createCuboidShape(3, 0, 3, 13, 14, 13), new double[][] {{0.5, 0.9, 0.5}}));
+
+        add("barril_porto", new Block(Block.Settings.copy(Blocks.BARREL).nonOpaque()));
+        add("caixa_peixe", new SeatDecorBlock(Block.Settings.copy(Blocks.BARREL).nonOpaque()));
+        add("cabeco_amarracao", new SeatDecorBlock(Block.Settings.copy(Blocks.CHAIN).nonOpaque()));
+        add("ancora", new WallBannerBlock(Block.Settings.copy(Blocks.CHAIN).noCollision().nonOpaque()));
+        add("rede_pesca", new WallBannerBlock(Block.Settings.copy(Blocks.COBWEB).noCollision().nonOpaque()));
+
+        add("lareira_pedra", new HearthBlock(
+                Block.Settings.copy(Blocks.STONE_BRICKS).luminance(state -> 14).nonOpaque()));
+        add("mesa_mapas", new Block(Block.Settings.copy(Blocks.OAK_PLANKS).nonOpaque()));
+        add("estante_grimorios", new SeatDecorBlock(Block.Settings.copy(Blocks.BOOKSHELF).nonOpaque()));
+        add("canecas", new Block(Block.Settings.copy(Blocks.FLOWER_POT).nonOpaque()));
 
         Registry.register(Registries.ITEM_GROUP, VerdenWorldMod.id("decoracao"), FabricItemGroup.builder()
                 .displayName(Text.translatable("itemGroup.verden_world.decoracao"))
