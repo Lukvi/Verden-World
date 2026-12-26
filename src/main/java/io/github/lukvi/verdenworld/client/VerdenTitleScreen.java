@@ -21,6 +21,11 @@ import net.minecraft.client.render.entity.model.EntityModelLayer;
 import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.text.Text;
+import net.minecraft.item.Items;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Item;
+import net.minecraft.client.render.model.json.ModelTransformationMode;
+import net.minecraft.client.util.SkinTextures;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.RotationAxis;
@@ -35,6 +40,8 @@ public final class VerdenTitleScreen extends Screen {
             {0, 2.5F, -5, 1.5F, 20}, {-4.5F, 1, 0, 1.9F, 30}};
     private final float[] camera = {0, 1.5F, 0, 0.7F, -40};
     private long last;
+    private static final long SCENE_MS = 16_000L;
+    private static long skip;
 
     private VerdenTitleScreen() {
         super(Text.literal("Verden"));
@@ -56,6 +63,8 @@ public final class VerdenTitleScreen extends Screen {
         add("menu.multiplayer", y + 22, () -> client.setScreen(new MultiplayerScreen(this)));
         add("menu.options", y + 44, () -> client.setScreen(new OptionsScreen(this, client.options)));
         add("menu.quit", y + 66, () -> client.scheduleStop());
+        addDrawableChild(ButtonWidget.builder(Text.literal("Próxima cena"), b -> skip += SCENE_MS)
+                .dimensions(width - 180, height - 24, 84, 18).build());
         addDrawableChild(ButtonWidget.builder(Text.literal("Menu original"), b -> {
             useVanilla = true;
             client.setScreen(new TitleScreen());
@@ -108,10 +117,13 @@ public final class VerdenTitleScreen extends Screen {
         m.translate(-camera[0], -camera[1], -camera[2]);
         DiffuseLighting.enableGuiDepthLighting();
         scenery(context, m, time);
-        people(context, m, time, mouseX);
+        people(context, m, time);
         context.draw();
         m.pop();
-        RenderSystem.clear(0x100, false); // limpa a profundidade para os botões ficarem na frente
+        RenderSystem.clear(0x100, false); // limpa a profundidade para a interface ficar na frente
+        long phase = (now + skip) % SCENE_MS;
+        long edge = Math.min(phase, SCENE_MS - phase);
+        if (edge < 500) context.fill(0, 0, width, height, (int) (255 - edge * 255 / 500) << 24);
     }
 
     @Override
@@ -125,7 +137,10 @@ public final class VerdenTitleScreen extends Screen {
         m.scale(2.5F, 2.5F, 1);
         context.drawTextWithShadow(textRenderer, "VERDEN", 0, 0, 0xEBE0C8);
         m.pop();
-        context.drawTextWithShadow(textRenderer, "Praça de Flerin", 54, 40, 0xC9A35D);
+        boolean north = scene() == 1;
+        context.drawTextWithShadow(textRenderer, north ? "O Norte" : "Praça de Flerin", 54, 40, 0xC9A35D);
+        context.drawTextWithShadow(textRenderer, north ? "Luke, Milly, Yann e você" : "Liam, Hiraku, Rose e você",
+                54, 52, 0xEBE0C8);
     }
 
     /** Caixa feita com um bloco do jogo: canto mínimo (x, y, z) e tamanho (w, h, d). */
@@ -148,7 +163,9 @@ public final class VerdenTitleScreen extends Screen {
             for (int z = -9; z <= 7; z++) {
                 double r = Math.hypot(x, z + 1);
                 if (r > 9.6) continue;
-                block(c, m, (x * 7 + z * 13 & 7) == 0 ? Blocks.SMOOTH_SANDSTONE : Blocks.SAND, x - .5F, -1, z - .5F);
+                Block ground = scene() == 1 ? Blocks.SNOW_BLOCK
+                        : (x * 7 + z * 13 & 7) == 0 ? Blocks.SMOOTH_SANDSTONE : Blocks.SAND;
+                block(c, m, ground, x - .5F, -1, z - .5F);
                 if (r > 7.5 || z > 4) block(c, m, Blocks.SANDSTONE, x - .5F, -2, z - .5F);
                 if (r < 7) box(c, m, Blocks.TERRACOTTA, x - .5F, -3 - (float) (7 - r) * .3F, z - .5F, 1, 2, 1);
             }
@@ -228,25 +245,107 @@ public final class VerdenTitleScreen extends Screen {
         box(c, m, Blocks.SMOOTH_SANDSTONE, -6.45F, 2.5F + nod, 3.6F, .9F, .45F, .5F);
     }
 
-    private void people(DrawContext c, MatrixStack m, float time, int mouseX) {
-        float look = (mouseX / (float) width - 0.5F) * 1.2F;
-        player(c, m, "liam", -1.9F, 0, 2, 12, look + (float) Math.sin(time * .7F) * .15F, 0);
-        player(c, m, "hiraku", 1.9F, 0, 1.9F, -12, look + (float) Math.sin(time * .7F + 2) * .15F, 0);
-        player(c, m, "rose", 0, 0, 2.8F, 0, look, -1.2F + (float) Math.sin(time * 2) * .08F);
-        player(c, m, "encantador", -5.2F, .3F, .3F, 55, 0, -1.1F);
+    /** Cenas que se revezam: 0 = Liam, Hiraku e Rose em Flerin; 1 = Luke, Milly e Yann no Norte. */
+    private static int scene() {
+        return (int) ((Util.getMeasuringTimeMs() + skip) / SCENE_MS % 2);
+    }
+
+    private void people(DrawContext c, MatrixStack m, float time) {
+        float wave = (float) Math.sin(time * 2);
+        if (scene() == 0) {
+            // Rose examina uma moeda, Hiraku lê o livro de capa escura, Liam dá as cartas à mesa
+            npc(c, m, "rose", -.3F, 0, 2.6F, 10, -1.25F + wave * .08F, false);
+            item(c, m, Items.GOLD_NUGGET, -.62F, 1.35F, 3.15F, time * 90, .5F);
+            box(c, m, Blocks.BARREL, -2.7F, 0, 1.4F, .8F, .7F, .8F);
+            npc(c, m, "hiraku", -2.3F, -.05F, 1.8F, 25, -1.0F, true);
+            item(c, m, Items.BOOK, -2.0F, .85F, 2.45F, 20, .55F);
+            npc(c, m, "liam", 3.2F, 0, 2.9F, 90, -1.1F + wave * .25F, false);
+            item(c, m, Items.PAPER, 3.75F, 1.25F, 2.9F, 90, .5F);
+            box(c, m, Blocks.BARREL, 1.2F, 0, 2.0F, .8F, .7F, .8F);
+            player(c, m, 1.6F, -.05F, 2.4F, -20, -.7F);
+            item(c, m, Items.BREAD, 1.45F, .95F, 3.05F, time * 20, .5F);
+        } else {
+            // Yann cuida da panela, Milly prepara flechas, Luke se aquece junto ao fogo
+            block(c, m, Blocks.CAMPFIRE, -.5F, 0, 2.3F);
+            box(c, m, Blocks.CAULDRON, -.3F, .55F, 2.5F, .6F, .6F, .6F);
+            npc(c, m, "yann", -1.7F, 0, 2.8F, 90, -1.0F + wave * .2F, false);
+            box(c, m, Blocks.SPRUCE_LOG, 1.2F, 0, 2.5F, .8F, .7F, 1);
+            npc(c, m, "luke", 1.6F, -.05F, 3.0F, -90, -1.3F, true);
+            box(c, m, Blocks.SPRUCE_LOG, -2.9F, 0, .8F, .8F, .7F, .8F);
+            npc(c, m, "milly", -2.5F, -.05F, 1.2F, 35, -.9F, true);
+            item(c, m, Items.ARROW, -2.15F, .9F, 1.85F, 35 + wave * 8, .7F);
+            item(c, m, Items.BOW, -3.2F, .7F, 1.1F, 70, .9F);
+            player(c, m, .4F, 0, 4.1F, 180, -.9F);
+        }
         mob(c, m, EntityModelLayers.CAT, Identifier.ofVanilla("textures/entity/cat/all_black.png"), 1.3F, .5F, -.3F, -20);
         mob(c, m, EntityModelLayers.PARROT, Identifier.ofVanilla("textures/entity/parrot/parrot_red_blue.png"), -5.3F, 4.3F, 3.2F, 25);
     }
 
-    private void player(DrawContext c, MatrixStack m, String skin, float x, float y, float z, float yaw,
-                        float headYaw, float armPitch) {
-        ModelPart root = client.getEntityModelLoader().getModelPart(EntityModelLayers.PLAYER);
-        root.getChild("head").yaw = headYaw;
-        root.getChild("hat").yaw = headYaw;
+    /** Personagem com o mesmo modelo e formato de pele dos moradores do mod. */
+    private void npc(DrawContext c, MatrixStack m, String name, float x, float y, float z, float yaw,
+                     float armPitch, boolean sitting) {
+        ModelPart root = client.getEntityModelLoader().getModelPart(VerdenResidentModel.LAYER);
+        ModelPart head = root.getChild("head");
+        ModelPart body = root.getChild("body");
+        boolean woman = name.equals("rose") || name.equals("milly");
+        boolean cape = name.equals("liam") || name.equals("hiraku") || name.equals("luke") || name.equals("milly");
+        show(head, "vendor_cap", false);
+        show(head, "nose", true);
+        show(head, "hair_sides", true);
+        show(head, "hair_long", woman || name.equals("hiraku"));
+        show(head, "bun", false);
+        show(head, "beard", name.equals("yann"));
+        show(head, "hat_brim", false);
+        show(head, "hat_crown", false);
+        show(head, "hood", false);
+        show(head, "helmet", false);
+        show(body, "vendor_apron", false);
+        show(body, "skirt", name.equals("rose") || name.equals("yann"));
+        show(body, "cape", cape);
+        show(body, "satchel", name.equals("liam") || name.equals("rose") || name.equals("milly"));
+        show(body, "collar", name.equals("liam") || name.equals("hiraku") || name.equals("luke") || name.equals("yann"));
+        show(root.getChild("right_arm"), "patrol_spear", false);
+        show(root.getChild("left_arm"), "patrol_shield", false);
+        root.getChild("right_arm").pitch = armPitch;
+        root.getChild("left_arm").pitch = armPitch * .7F;
+        if (sitting) sit(root);
+        model(c.getVertexConsumers(), m, root, Identifier.of("verden_world", "textures/gui/menu/" + name + ".png"),
+                x, y - (sitting ? .05F : 0), z, yaw);
+    }
+
+    private static void show(ModelPart parent, String child, boolean visible) {
+        parent.getChild(child).visible = visible;
+    }
+
+    private static void sit(ModelPart root) {
+        root.getChild("right_leg").pitch = -1.45F;
+        root.getChild("left_leg").pitch = -1.45F;
+    }
+
+    /** A pele do próprio jogador, junto do grupo. */
+    private void player(DrawContext c, MatrixStack m, float x, float y, float z, float yaw, float armPitch) {
+        SkinTextures look = client.getSkinProvider().getSkinTextures(client.getGameProfile());
+        boolean slim = look.model() == SkinTextures.Model.SLIM;
+        ModelPart root = client.getEntityModelLoader()
+                .getModelPart(slim ? EntityModelLayers.PLAYER_SLIM : EntityModelLayers.PLAYER);
         root.getChild("right_arm").pitch = armPitch;
         root.getChild("right_sleeve").pitch = armPitch;
-        model(c.getVertexConsumers(), m, root,
-                Identifier.of("verden_world", "textures/gui/menu/" + skin + ".png"), x, y, z, yaw);
+        if (y < 0) {
+            sit(root);
+            root.getChild("right_pants").pitch = -1.45F;
+            root.getChild("left_pants").pitch = -1.45F;
+        }
+        model(c.getVertexConsumers(), m, root, look.texture(), x, y, z, yaw);
+    }
+
+    private void item(DrawContext c, MatrixStack m, Item item, float x, float y, float z, float yaw, float size) {
+        m.push();
+        m.translate(x, y, z);
+        m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(yaw));
+        m.scale(size, size, size);
+        client.getItemRenderer().renderItem(new ItemStack(item), ModelTransformationMode.FIXED, LIGHT,
+                OverlayTexture.DEFAULT_UV, m, c.getVertexConsumers(), null, 0);
+        m.pop();
     }
 
     private void mob(DrawContext c, MatrixStack m, EntityModelLayer layer, Identifier texture,
