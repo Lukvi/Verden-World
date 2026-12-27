@@ -93,6 +93,12 @@ public final class MedievalContent {
             .<VerdenRaiderEntity>create(VerdenRaiderEntity::new, SpawnGroup.MONSTER).dimensions(1.3F, 2.8F));
     public static final EntityType<VerdenRaiderEntity> DIRE_WOLF = entity("dire_wolf", EntityType.Builder
             .<VerdenRaiderEntity>create(VerdenRaiderEntity::new, SpawnGroup.MONSTER).dimensions(0.9F, 1.1F));
+    public static final EntityType<io.github.lukvi.verdenworld.entity.SpellEffectEntity> SPELL_EFFECT =
+            Registry.register(Registries.ENTITY_TYPE, VerdenWorldMod.id("spell_effect"),
+                    EntityType.Builder.<io.github.lukvi.verdenworld.entity.SpellEffectEntity>create(
+                                    io.github.lukvi.verdenworld.entity.SpellEffectEntity::new, SpawnGroup.MISC)
+                            .dimensions(0.3F, 0.3F).maxTrackingRange(8).trackingTickInterval(1)
+                            .build("verden_world:spell_effect"));
     public static final EntityType<io.github.lukvi.verdenworld.entity.VerdenWarlockEntity> RENEGADE_WARLOCK =
             entity("renegade_warlock", EntityType.Builder.<io.github.lukvi.verdenworld.entity.VerdenWarlockEntity>create(
                     io.github.lukvi.verdenworld.entity.VerdenWarlockEntity::new, SpawnGroup.MONSTER)

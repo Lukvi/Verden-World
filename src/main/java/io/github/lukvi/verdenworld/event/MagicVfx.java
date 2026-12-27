@@ -1,5 +1,8 @@
 package io.github.lukvi.verdenworld.event;
 
+import io.github.lukvi.verdenworld.MedievalContent;
+import io.github.lukvi.verdenworld.core.SpellMesh;
+import io.github.lukvi.verdenworld.entity.SpellEffectEntity;
 import io.github.lukvi.verdenworld.particle.VerdenParticles;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -16,6 +19,8 @@ import net.minecraft.util.math.Vec3d;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.BiConsumer;
+import java.util.function.Predicate;
 import java.util.function.IntConsumer;
 
 /** Efeitos visuais das magias: círculo de conjuração, rastro, explosão, cúpula e coluna. */
@@ -110,6 +115,46 @@ public final class MagicVfx {
         world.playSound(null, at.x, at.y, at.z, voice(school), SoundCategory.PLAYERS, 0.9F, pitch);
     }
 
+    /** Coloca no mundo o modelo 3D de um feitiço. */
+    public static SpellEffectEntity construct(ServerWorld world, Vec3d at, String form, String school, float scale,
+                                              int life) {
+        SpellEffectEntity effect = new SpellEffectEntity(MedievalContent.SPELL_EFFECT, world);
+        effect.setup(form, school, scale, life);
+        effect.refreshPositionAndAngles(at.x, at.y, at.z, 0.0F, 0.0F);
+        world.spawnEntity(effect);
+        return effect;
+    }
+
+    private static void attach(ServerWorld world, Entity owner, String form, String school, float scale, int life) {
+        construct(world, owner.getPos(), form, school, scale, life).follow(owner);
+    }
+
+    /** Projétil que sai mesmo sem alvo e acerta o que encontrar no caminho. */
+    public static void launch(ServerWorld world, LivingEntity caster, Vec3d direction, String form, String school,
+                              LivingEntity homing, Predicate<LivingEntity> canHit,
+                              BiConsumer<LivingEntity, Vec3d> impact) {
+        Vec3d way = direction.normalize();
+        Vec3d from = caster.getEyePos().add(way.multiply(0.8)).add(0, -0.25, 0);
+        SpellEffectEntity effect = new SpellEffectEntity(MedievalContent.SPELL_EFFECT, world);
+        effect.setup(form, school, 0.9F, 34);
+        effect.refreshPositionAndAngles(from.x, from.y, from.z, 0.0F, 0.0F);
+        effect.launch(caster, way.multiply(0.9), homing, canHit, (struck, at) -> {
+            burst(world, at, school, 30, 0.45);
+            construct(world, at.add(0, -0.3, 0), "wave", school, 1.3F, 9);
+            sound(world, at, school, 0.8F);
+            impact.accept(struck, at);
+        });
+        effect.fly(way.multiply(0.9));
+        world.spawnEntity(effect);
+    }
+
+    /** Arco de golpe à frente de quem atacou. */
+    public static void slash(ServerWorld world, LivingEntity caster, String school) {
+        SpellEffectEntity effect = construct(world, caster.getPos().add(0, caster.getHeight() * 0.6, 0), "slash",
+                school, 2.0F, 9);
+        effect.setYaw(caster.getYaw());
+    }
+
     private static void dot(ServerWorld world, ParticleEffect particle, double x, double y, double z) {
         world.spawnParticles(particle, x, y, z, 1, 0.0, 0.0, 0.0, 0.0);
     }
@@ -119,14 +164,12 @@ public final class MagicVfx {
         if (!(caster.getWorld() instanceof ServerWorld world)) return;
         caster.swingHand(Hand.MAIN_HAND, true);
         sound(world, caster.getPos(), school, 1.1F);
+        attach(world, caster, "circle", school, 1.3F, 24);
         ParticleEffect ring = main(school);
         during(12, age -> {
             double turn = age * 0.35;
-            for (int point = 0; point < 8; point++) {
-                double angle = turn + point * Math.PI / 4;
-                dot(world, ring, caster.getX() + Math.cos(angle) * 1.1, caster.getY() + 0.12,
-                        caster.getZ() + Math.sin(angle) * 1.1);
-            }
+            dot(world, ring, caster.getX() + Math.cos(turn) * 1.1, caster.getY() + 0.12,
+                    caster.getZ() + Math.sin(turn) * 1.1);
             double climb = age / 12.0 * caster.getHeight();
             dot(world, accent(school), caster.getX() + Math.cos(turn * 2) * 0.6, caster.getY() + climb,
                     caster.getZ() + Math.sin(turn * 2) * 0.6);
@@ -135,22 +178,16 @@ public final class MagicVfx {
 
     /** Projétil visível: viaja até o alvo em espiral e só então executa o acerto. */
     public static void travel(ServerWorld world, Vec3d from, Vec3d to, String school, Runnable onHit) {
-        int ticks = Math.max(2, (int) Math.ceil(from.distanceTo(to) / 2.2));
+        int ticks = Math.max(2, (int) Math.ceil(from.distanceTo(to) / 1.4));
         Vec3d way = to.subtract(from);
-        Vec3d side = way.crossProduct(new Vec3d(0, 1, 0));
-        Vec3d across = side.lengthSquared() < 1.0E-4 ? new Vec3d(1, 0, 0) : side.normalize();
-        Vec3d up = across.crossProduct(way).normalize();
+        Vec3d step = way.multiply(1.0 / ticks);
+        construct(world, from, SpellMesh.projectile(school), school, 0.8F, ticks + 1).fly(step);
         during(ticks, age -> {
-            for (int part = 0; part < 4; part++) {
-                double progress = (age + part / 4.0) / ticks;
-                Vec3d at = from.add(way.multiply(progress));
-                double spin = progress * ticks * 1.6;
-                Vec3d swirl = across.multiply(Math.cos(spin) * 0.28).add(up.multiply(Math.sin(spin) * 0.28));
-                dot(world, main(school), at.x, at.y, at.z);
-                dot(world, accent(school), at.x + swirl.x, at.y + swirl.y, at.z + swirl.z);
-            }
+            Vec3d at = from.add(step.multiply(age));
+            dot(world, accent(school), at.x, at.y, at.z);
             if (age == ticks - 1) {
                 burst(world, to, school, 26, 0.45);
+                construct(world, to.add(0, -0.3, 0), "wave", school, 1.1F, 9);
                 sound(world, to, school, 0.8F);
                 onHit.run();
             }
@@ -165,9 +202,10 @@ public final class MagicVfx {
     /** Onda que se abre pelo chão. */
     public static void shockwave(ServerWorld world, Vec3d center, String school, double radius) {
         sound(world, center, school, 0.7F);
+        construct(world, center, "wave", school, (float) radius, 14);
         during(10, age -> {
             double reach = radius * (age + 1) / 10.0;
-            int points = (int) (reach * 7) + 8;
+            int points = (int) (reach * 2) + 4;
             for (int point = 0; point < points; point++) {
                 double angle = Math.PI * 2 * point / points;
                 dot(world, main(school), center.x + Math.cos(angle) * reach, center.y + 0.2,
@@ -180,8 +218,15 @@ public final class MagicVfx {
 
     /** Chuva de energia sobre uma área, por alguns segundos. */
     public static void rain(ServerWorld world, Vec3d center, String school, double radius, int ticks) {
+        construct(world, center, "circle", school, (float) radius, ticks + 6);
         during(ticks, age -> {
-            for (int drop = 0; drop < 10; drop++) {
+            if (age % 3 == 0) {
+                double angle = world.random.nextDouble() * Math.PI * 2;
+                double reach = Math.sqrt(world.random.nextDouble()) * radius;
+                Vec3d above = center.add(Math.cos(angle) * reach, 7.0, Math.sin(angle) * reach);
+                construct(world, above, SpellMesh.projectile(school), school, 0.7F, 10).fly(new Vec3d(0, -0.75, 0));
+            }
+            for (int drop = 0; drop < 3; drop++) {
                 double angle = world.random.nextDouble() * Math.PI * 2;
                 double reach = Math.sqrt(world.random.nextDouble()) * radius;
                 double x = center.x + Math.cos(angle) * reach;
@@ -197,9 +242,10 @@ public final class MagicVfx {
     /** Cúpula que acompanha quem está protegido. */
     public static void dome(LivingEntity owner, String school, int ticks) {
         if (!(owner.getWorld() instanceof ServerWorld world)) return;
+        attach(world, owner, "shield", school, 1.1F, ticks);
         during(ticks, age -> {
-            if (!owner.isAlive() || age % 3 != 0) return;
-            for (int point = 0; point < 9; point++) {
+            if (!owner.isAlive() || age % 12 != 0) return;
+            for (int point = 0; point < 3; point++) {
                 double angle = age * 0.12 + point * Math.PI * 2 / 9;
                 double lift = (point % 3) * 0.55;
                 double reach = 1.15 - lift * 0.18;

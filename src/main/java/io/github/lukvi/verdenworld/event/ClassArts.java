@@ -5,6 +5,7 @@ import io.github.lukvi.verdenworld.VerdenWorldMod;
 import io.github.lukvi.verdenworld.core.CharacterAttributePolicy;
 import io.github.lukvi.verdenworld.core.CharacterProgress;
 import io.github.lukvi.verdenworld.core.DiceRollPolicy;
+import io.github.lukvi.verdenworld.core.SpellMesh;
 import io.github.lukvi.verdenworld.entity.VerdenSummonEntity;
 import io.github.lukvi.verdenworld.player.PlayerProgressState;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
@@ -41,6 +42,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Consumer;
 
 /**
  * Executa no servidor as habilidades de classe ("art:tipo:escola:variante").
@@ -107,14 +109,13 @@ public final class ClassArts {
         Vec3d here = player.getPos();
         switch (kind) {
             case "bolt" -> {
-                LivingEntity target = aimed(player, 20.0);
-                if (target == null) return noTarget(player);
+                LivingEntity target = aimed(player, 24.0);
                 float damage = damage(player, description, 6.0F);
-                MagicVfx.travel(world, player.getEyePos().add(0, -0.2, 0), center(target), school, () -> {
-                    if (!hit(player, target, school, damage)) return;
-                    if (arg.equals("stun")) stun(world, target, 40);
-                    if (arg.equals("root")) root(world, target, 80);
-                    if (arg.equals("push")) shove(target, here, 1.4);
+                shoot(player, school, player.getRotationVec(1.0F), target, struck -> {
+                    if (!hit(player, struck, school, damage)) return;
+                    if (arg.equals("stun")) stun(world, struck, 40);
+                    if (arg.equals("root")) root(world, struck, 80);
+                    if (arg.equals("push")) shove(struck, player.getPos(), 1.4);
                 });
             }
             case "barrage" -> {
@@ -124,22 +125,29 @@ public final class ClassArts {
                     targets.remove(first);
                     targets.add(0, first);
                 }
-                if (targets.isEmpty()) return noTarget(player);
                 int count = parse(arg, 3);
                 float damage = damage(player, description, 4.0F);
                 MagicVfx.during(count * 4, age -> {
                     if (age % 4 != 0 || !player.isAlive()) return;
-                    LivingEntity target = targets.get((age / 4) % targets.size());
-                    if (!target.isAlive()) return;
-                    MagicVfx.travel(world, player.getEyePos(), center(target), school, () -> {
-                        target.timeUntilRegen = 0;
-                        hit(player, target, school, damage);
-                    });
+                    int shot = age / 4;
+                    LivingEntity target = targets.isEmpty() ? null : targets.get(shot % targets.size());
+                    if (target != null && !target.isAlive()) target = null;
+                    // Sem alvo, o leque se abre à frente.
+                    float spread = (shot - (count - 1) / 2.0F) * 0.12F;
+                    Vec3d way = target != null ? center(target).subtract(player.getEyePos())
+                            : player.getRotationVec(1.0F).rotateY(spread);
+                    MagicVfx.launch(world, player, way, arg.equals("8") ? "sound" : "card", school, target,
+                            other -> other instanceof Monster, (struck, at) -> {
+                                if (struck == null) return;
+                                struck.timeUntilRegen = 0;
+                                hit(player, struck, school, damage);
+                            });
                 });
             }
             case "nova" -> {
                 float damage = damage(player, description, 7.0F);
                 MagicVfx.shockwave(world, here, school, 6.0);
+                MagicVfx.construct(world, here, "spikes", school, 2.6F, 24);
                 for (LivingEntity target : hostiles(player, here, 6.0)) {
                     if (hit(player, target, school, damage)) shove(target, here, 0.8);
                 }
@@ -157,18 +165,20 @@ public final class ClassArts {
                 });
             }
             case "drain" -> {
-                LivingEntity target = aimed(player, 18.0);
-                if (target == null) return noTarget(player);
-                float before = target.getHealth();
-                if (!hit(player, target, school, damage(player, description, 6.0F))) return false;
-                player.heal(Math.max(0.0F, before - target.getHealth()));
-                MagicVfx.siphon(world, target, player, school);
+                float damage = damage(player, description, 6.0F);
+                shoot(player, school, player.getRotationVec(1.0F), aimed(player, 24.0), struck -> {
+                    float before = struck.getHealth();
+                    if (!hit(player, struck, school, damage)) return;
+                    player.heal(Math.max(0.0F, before - struck.getHealth()));
+                    MagicVfx.siphon(world, struck, player, school);
+                });
             }
             case "cleave" -> {
                 List<LivingEntity> targets = hostiles(player, here, 4.0);
                 Vec3d look = player.getRotationVec(1.0F);
                 targets.removeIf(target -> look.dotProduct(target.getPos().subtract(here).normalize()) < 0.2);
-                if (targets.isEmpty()) return noTarget(player);
+                player.swingHand(net.minecraft.util.Hand.MAIN_HAND, true);
+                MagicVfx.slash(world, player, school);
                 float damage = damage(player, description, arg.equals("heavy") ? 11.0F : 7.0F);
                 for (LivingEntity target : targets) {
                     if (!hit(player, target, school, damage)) continue;
@@ -178,11 +188,12 @@ public final class ClassArts {
             }
             case "flurry" -> {
                 LivingEntity target = aimed(player, 5.0);
-                if (target == null) return noTarget(player);
                 float damage = damage(player, description, 3.0F);
                 MagicVfx.during(20, age -> {
-                    if (age % 4 != 0 || !target.isAlive() || !player.isAlive()) return;
+                    if (age % 4 != 0 || !player.isAlive()) return;
                     player.swingHand(net.minecraft.util.Hand.MAIN_HAND, true);
+                    MagicVfx.slash(world, player, school);
+                    if (target == null || !target.isAlive()) return;
                     target.timeUntilRegen = 0;
                     hit(player, target, school, damage);
                     MagicVfx.burst(world, center(target), school, 10, 0.3);
@@ -202,18 +213,19 @@ public final class ClassArts {
                 }
             }
             case "stunburst", "blind", "curse", "root", "fear", "dance" -> {
-                double radius = kind.equals("root") && arg.equals("single") ? 0.0 : 7.0;
-                List<LivingEntity> targets;
-                if (radius == 0.0) {
-                    LivingEntity target = aimed(player, 16.0);
-                    targets = target == null ? List.of() : List.of(target);
-                } else {
-                    targets = hostiles(player, here, radius);
+                if (kind.equals("root") && arg.equals("single")) {
+                    shoot(player, school, player.getRotationVec(1.0F), aimed(player, 20.0), struck -> {
+                        MagicVfx.construct(world, struck.getPos(), "cage", school, 1.1F, 160);
+                        root(world, struck, 160);
+                    });
+                    break;
                 }
-                if (targets.isEmpty()) return noTarget(player);
-                if (radius > 0.0) MagicVfx.shockwave(world, here, school, radius);
-                for (LivingEntity target : targets) {
+                MagicVfx.shockwave(world, here, school, 7.0);
+                for (LivingEntity target : hostiles(player, here, 7.0)) {
                     MagicVfx.burst(world, center(target), school, 14, 0.4);
+                    if (kind.equals("root")) MagicVfx.construct(world, target.getPos(), "cage", school,
+                            Math.max(0.8F, target.getWidth() * 1.4F), 100);
+                    else MagicVfx.construct(world, target.getPos(), "spikes", school, 0.8F, 30);
                     switch (kind) {
                         case "stunburst" -> stun(world, target, 60);
                         case "blind" -> {
@@ -224,34 +236,33 @@ public final class ClassArts {
                             status(target, StatusEffects.POISON, 160, 1);
                             status(target, StatusEffects.WEAKNESS, 160, 0);
                         }
-                        case "root" -> root(world, target, radius == 0.0 ? 160 : 100);
+                        case "root" -> root(world, target, 100);
                         case "fear" -> flee(world, player, target, 100);
                         default -> dance(world, target, 80);
                     }
                 }
             }
-            case "charm" -> {
-                LivingEntity target = aimed(player, 16.0);
-                if (!(target instanceof MobEntity mob)) return noTarget(player);
-                List<LivingEntity> others = hostiles(player, target.getPos(), 12.0);
-                others.remove(target);
-                MagicVfx.travel(world, player.getEyePos(), center(target), school, () -> { });
+            case "charm" -> shoot(player, school, player.getRotationVec(1.0F), aimed(player, 20.0), struck -> {
+                if (!(struck instanceof MobEntity mob)) return;
+                List<LivingEntity> others = hostiles(player, struck.getPos(), 12.0);
+                others.remove(struck);
+                MagicVfx.construct(world, mob.getPos(), "circle", school, 1.0F, 200).follow(mob);
                 MagicVfx.during(200, age -> {
                     if (!mob.isAlive()) return;
                     others.removeIf(other -> !other.isAlive());
                     mob.setTarget(others.isEmpty() ? null : others.get(0));
                     if (age % 10 == 0) MagicVfx.aura(world, mob, school);
                 });
-            }
-            case "swap" -> {
-                LivingEntity target = aimed(player, 20.0);
-                if (target == null) return noTarget(player);
-                Vec3d there = target.getPos();
-                target.requestTeleport(here.x, here.y, here.z);
+            });
+            case "swap" -> shoot(player, school, player.getRotationVec(1.0F), aimed(player, 20.0), struck -> {
+                if (!player.isAlive()) return;
+                Vec3d from = player.getPos();
+                Vec3d there = struck.getPos();
+                struck.requestTeleport(from.x, from.y, from.z);
                 player.requestTeleport(there.x, there.y, there.z);
-                MagicVfx.burst(world, here.add(0, 1, 0), school, 30, 0.5);
+                MagicVfx.burst(world, from.add(0, 1, 0), school, 30, 0.5);
                 MagicVfx.burst(world, there.add(0, 1, 0), school, 30, 0.5);
-            }
+            });
             case "push" -> {
                 MagicVfx.shockwave(world, here, school, 5.0);
                 float damage = damage(player, description, 4.0F);
@@ -265,7 +276,7 @@ public final class ClassArts {
                 List<LivingEntity> allies = allies(player, 8.0);
                 float amount = arg.equals("full") ? 1000.0F : 7.0F;
                 allies.removeIf(ally -> ally.getHealth() >= ally.getMaxHealth());
-                if (allies.isEmpty()) return nothing(player, "message.verden_world.art.healthy");
+                if (allies.isEmpty()) allies = new ArrayList<>(List.of(player));
                 if (!arg.equals("group")) {
                     LivingEntity aimed = aimedAlly(player, 10.0);
                     LivingEntity chosen = aimed != null && allies.contains(aimed) ? aimed : allies.get(0);
@@ -410,7 +421,10 @@ public final class ClassArts {
             }
             case "pickpocket" -> {
                 LivingEntity target = aimed(player, 4.0);
-                if (target == null) return noTarget(player);
+                if (target == null) {
+                    MagicVfx.slash(world, player, school);
+                    return true;
+                }
                 if (!ROBBED.add(target.getUuid())) return nothing(player, "message.verden_world.art.robbed");
                 player.giveItemStack(new ItemStack(VerdenWorldMod.MONTER, 1 + player.getRandom().nextInt(3)));
                 MagicVfx.burst(world, center(target), school, 12, 0.3);
@@ -444,7 +458,10 @@ public final class ClassArts {
                     MagicVfx.burst(world, sight.getPos(), school, 16, 0.3);
                 } else {
                     LivingEntity target = aimed(player, 6.0);
-                    if (target == null) return noTarget(player);
+                    if (target == null) {
+                        MagicVfx.burst(world, sight.getPos(), school, 16, 0.3);
+                        return true;
+                    }
                     status(target, StatusEffects.WEAKNESS, 200, 2);
                     MagicVfx.burst(world, center(target), school, 20, 0.4);
                 }
@@ -456,6 +473,7 @@ public final class ClassArts {
                 Vec3d spot = aimedSpot(player, 10.0);
                 float damage = damage(player, description, 6.0F);
                 boolean[] sprung = {false};
+                MagicVfx.construct(world, spot, "circle", school, 1.4F, 600);
                 MagicVfx.during(600, age -> {
                     if (sprung[0]) return;
                     if (age % 20 == 0) MagicVfx.burst(world, spot.add(0, 0.1, 0), school, 4, 0.3);
@@ -465,6 +483,7 @@ public final class ClassArts {
                         hit(player, target, school, damage);
                         root(world, target, 100);
                         MagicVfx.shockwave(world, spot, school, 2.0);
+                        MagicVfx.construct(world, spot, "spikes", school, 1.0F, 30);
                         break;
                     }
                 });
@@ -567,6 +586,7 @@ public final class ClassArts {
 
     private static void totem(ServerPlayerEntity player, ServerWorld world, String school, String arg, float damage) {
         Vec3d spot = arg.equals("book") ? player.getPos() : aimedSpot(player, 8.0);
+        if (!arg.equals("book")) MagicVfx.construct(world, spot, "totem", school, 1.0F, 200);
         MagicVfx.during(200, age -> {
             Vec3d base = arg.equals("book") ? player.getPos().add(0.8, 1.6, 0.8) : spot;
             if (age % 4 == 0) {
@@ -692,6 +712,14 @@ public final class ClassArts {
         player.getAbilities().flying = false;
         player.sendAbilitiesUpdate();
         status(player, StatusEffects.SLOW_FALLING, 200, 0);
+    }
+
+    private static void shoot(ServerPlayerEntity player, String school, Vec3d way, LivingEntity homing,
+                              Consumer<LivingEntity> onHit) {
+        MagicVfx.launch(player.getServerWorld(), player, way, SpellMesh.projectile(school), school, homing,
+                other -> other instanceof Monster, (struck, at) -> {
+                    if (struck != null && player.isAlive()) onHit.accept(struck);
+                });
     }
 
     private static boolean hit(ServerPlayerEntity player, LivingEntity target, String school, float damage) {
