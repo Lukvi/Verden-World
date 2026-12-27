@@ -165,6 +165,10 @@ public final class CanonStructureChecks {
                 "Quadros comunitários devem alcançar pelo menos quinze localidades");
         check(noticeBoards.getOrDefault("verden_world:wooden_crate", 0) >= 15,
                 "Quadros comunitários devem receber um caixote de suprimentos");
+        int boards = noticeBoards.getOrDefault("verden_world:notice_board", 0);
+        check(noticeBoards.getOrDefault("verden_world:cartaz_imoveis", 0) == boards
+                        && noticeBoards.getOrDefault("verden_world:posto_diligencia", 0) == boards,
+                "Todo lugar com quadro precisa também do cartaz de imóveis e do posto da diligência");
         check(boardOnGround[0], "quadros comunitários devem ficar apoiados no solo");
 
         Map<String, Integer> villaes = new HashMap<>();

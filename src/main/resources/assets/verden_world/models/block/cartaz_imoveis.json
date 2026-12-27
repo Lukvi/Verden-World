@@ -1,0 +1,7 @@
+{
+  "parent": "verden_world:block/notice_board",
+  "textures": {
+    "panel": "verden_world:block/cartaz_papel",
+    "frame": "verden_world:block/cartaz_moldura"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "PPP",
+    "SMS",
+    "S S"
+  ],
+  "key": {
+    "P": {
+      "item": "minecraft:spruce_planks"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    },
+    "M": {
+      "item": "minecraft:paper"
+    }
+  },
+  "result": {
+    "id": "verden_world:cartaz_imoveis",
+    "count": 1
+  }
+}

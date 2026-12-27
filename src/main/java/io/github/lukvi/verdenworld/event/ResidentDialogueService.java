@@ -127,7 +127,7 @@ public final class ResidentDialogueService {
     }
 
     /** Os três povoados mais próximos servem de destino para entregas. */
-    private static List<QuestPolicy.Destination> destinations(Location from) {
+    static List<QuestPolicy.Destination> destinations(Location from) {
         if (from == null) return List.of();
         return VerdenWorldMod.terrain().locations.stream()
                 .filter(place -> place.isSettlement() && !place.pending && !place.id.equals(from.id))
@@ -180,17 +180,29 @@ public final class ResidentDialogueService {
 
     private static boolean takeItems(ServerPlayerEntity player, VerdenResidentEntity resident,
                                      ErrandState.Active errand) {
+        int available = available(player, errand);
+        if (available < errand.amount()) {
+            send(player, resident, List.of(Text.literal("Ainda falta. Você tem " + available + " de " + errand.amount() + ":"),
+                    item(errand.itemId()).getName()));
+            return false;
+        }
+        consume(player, errand);
+        return true;
+    }
+
+    static int available(ServerPlayerEntity player, ErrandState.Active errand) {
         Item item = item(errand.itemId());
         var inventory = player.getInventory();
         int available = 0;
         for (int slot = 0; slot < inventory.size(); slot++) {
             if (inventory.getStack(slot).isOf(item)) available += inventory.getStack(slot).getCount();
         }
-        if (available < errand.amount()) {
-            send(player, resident, List.of(Text.literal("Ainda falta. Você tem " + available + " de " + errand.amount() + ":"),
-                    item.getName()));
-            return false;
-        }
+        return available;
+    }
+
+    static void consume(ServerPlayerEntity player, ErrandState.Active errand) {
+        Item item = item(errand.itemId());
+        var inventory = player.getInventory();
         int remaining = errand.amount();
         for (int slot = 0; slot < inventory.size() && remaining > 0; slot++) {
             ItemStack stack = inventory.getStack(slot);
@@ -200,7 +212,6 @@ public final class ResidentDialogueService {
             remaining -= taken;
         }
         inventory.markDirty();
-        return true;
     }
 
     /** Uma entrega pode ser recebida por qualquer morador do destino. */
@@ -217,15 +228,23 @@ public final class ResidentDialogueService {
     }
 
     private static void finish(ServerPlayerEntity player, VerdenResidentEntity resident, ErrandState.Active errand) {
-        long day = today(player);
+        int monters = reward(player, errand, location(resident));
+        PlayerProgressState progress = PlayerProgressState.get(player.getServerWorld());
+        var previous = ResidentConversationService.recordInteraction(player, resident, progress, today(player));
+        ResidentConversationService.announceMilestone(player, resident, previous);
+        say(player, resident, "Chegou em boa hora. Aqui estão " + monters + " Mønters, e minha gratidão.");
+    }
+
+    /** Fecha o encargo e paga moeda, experiência, reputação e fama. Devolve os Mønters pagos. */
+    static int reward(ServerPlayerEntity player, ErrandState.Active errand, Location location) {
         List<String> titles = FamePolicy.unlocked(FameService.deeds(player));
-        int monters = FamePolicy.reward(errand.monters(), reputation(player, resident));
-        ErrandState.get(player.getServerWorld()).complete(player.getUuid(), errand, day);
+        PlayerProgressState progress = PlayerProgressState.get(player.getServerWorld());
+        int monters = FamePolicy.reward(errand.monters(), location == null ? 0
+                : progress.regionalReputation(player.getUuid(), location.region));
+        ErrandState.get(player.getServerWorld()).complete(player.getUuid(), errand, today(player));
         player.getInventory().offerOrDrop(new ItemStack(VerdenWorldMod.MONTER, monters));
         PlayerSkillEvents.award(player.getServerWorld(), player, PlayerProgress.Skill.SOCIAL, errand.experience());
-        PlayerProgressState progress = PlayerProgressState.get(player.getServerWorld());
         progress.earnCharacterExperience(player.getUuid(), errand.experience());
-        Location location = location(resident);
         if (location != null) progress.earnRegionalReputation(player.getUuid(), location.region,
                 QuestPolicy.FETCH.equals(errand.kind()) ? 3 : 4);
         FameState fame = FameState.get(player.getServerWorld());
@@ -233,9 +252,7 @@ public final class ResidentDialogueService {
         if (QuestPolicy.HUNT.equals(errand.kind())) fame.record(player.getUuid(), "hunts");
         if (QuestPolicy.DELIVERY.equals(errand.kind())) fame.record(player.getUuid(), "deliveries");
         FameService.announceNew(player, titles);
-        var previous = ResidentConversationService.recordInteraction(player, resident, progress, day);
-        ResidentConversationService.announceMilestone(player, resident, previous);
-        say(player, resident, "Chegou em boa hora. Aqui estão " + monters + " Mønters, e minha gratidão.");
+        return monters;
     }
 
     private static void say(ServerPlayerEntity player, VerdenResidentEntity resident, String line) {
@@ -278,7 +295,7 @@ public final class ResidentDialogueService {
         return Registries.ITEM.get(Identifier.of(id));
     }
 
-    private static long today(ServerPlayerEntity player) {
+    static long today(ServerPlayerEntity player) {
         return VerdenCalendar.atWorldTicks(PlayerProgressState.persistentWorldTime(player.getServerWorld())).dayOfWorld();
     }
 

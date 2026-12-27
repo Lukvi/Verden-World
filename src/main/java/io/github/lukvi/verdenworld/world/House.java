@@ -289,6 +289,7 @@ final class House {
         put(1, 1, 1, "another_furniture:" + color() + "_lamp[base=true,facing=up,lit=true]");
         switch (b.use()) {
             case TAVERN, INN -> {
+                put(1, 3, 0, "verden_world:notice_board"); // contratos pregados na taverna
                 for (int u = 1; u <= right - 2; u++) put(u, depth - 3, 0, "minecraft:barrel[facing=up]");
                 for (int u = 1; u <= right - 2; u++) {
                     put(u, depth - 3, 1, u % 2 == 0 ? "handcrafted:terracotta_cup[facing=" + front + ",pieces=" + (1 + u % 4) + "]"

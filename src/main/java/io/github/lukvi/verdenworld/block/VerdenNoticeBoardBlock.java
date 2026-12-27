@@ -1,6 +1,6 @@
 package io.github.lukvi.verdenworld.block;
 
-import io.github.lukvi.verdenworld.world.VerdenCommands;
+import io.github.lukvi.verdenworld.event.BoardService;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.util.math.BlockPos;
@@ -14,23 +14,36 @@ import net.minecraft.util.ActionResult;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.world.World;
 
-/** Quadro físico que encaminha o jogador ao painel central de Verden. */
-public final class VerdenNoticeBoardBlock extends Block {
+/** Quadro, cartaz ou posto da cidade: cada um abre só o que lhe diz respeito. */
+public class VerdenNoticeBoardBlock extends Block {
     private static final VoxelShape BOARD_SHAPE = VoxelShapes.union(
             VoxelShapes.cuboid(1.0D / 16.0D, 0.0D, 6.0D / 16.0D, 4.0D / 16.0D, 11.0D / 16.0D, 10.0D / 16.0D),
             VoxelShapes.cuboid(12.0D / 16.0D, 0.0D, 6.0D / 16.0D, 15.0D / 16.0D, 11.0D / 16.0D, 10.0D / 16.0D),
             VoxelShapes.cuboid(0.0D, 8.0D / 16.0D, 4.0D / 16.0D, 1.0D, 16.0D / 16.0D, 12.0D / 16.0D),
             VoxelShapes.cuboid(0.0D, 15.0D / 16.0D, 3.0D / 16.0D, 1.0D, 1.0D, 13.0D / 16.0D));
-    public VerdenNoticeBoardBlock(Settings settings) { super(settings); }
+    private static final VoxelShape POST_SHAPE = VoxelShapes.union(
+            VoxelShapes.cuboid(5.0D / 16.0D, 0.0D, 5.0D / 16.0D, 11.0D / 16.0D, 2.0D / 16.0D, 11.0D / 16.0D),
+            VoxelShapes.cuboid(7.0D / 16.0D, 0.0D, 7.0D / 16.0D, 9.0D / 16.0D, 1.0D, 9.0D / 16.0D),
+            VoxelShapes.cuboid(1.0D / 16.0D, 6.0D / 16.0D, 6.0D / 16.0D, 14.0D / 16.0D, 15.0D / 16.0D, 10.0D / 16.0D));
+    private final String kind;
+
+    public VerdenNoticeBoardBlock(Settings settings) { this(settings, BoardService.BOARD); }
+
+    public VerdenNoticeBoardBlock(Settings settings, String kind) {
+        super(settings);
+        this.kind = kind;
+    }
+
+    public String kind() { return kind; }
 
     @Override
     public VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
-        return BOARD_SHAPE;
+        return BoardService.COACH.equals(kind) ? POST_SHAPE : BOARD_SHAPE;
     }
 
     @Override
     public VoxelShape getCollisionShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
-        return BOARD_SHAPE;
+        return BoardService.COACH.equals(kind) ? POST_SHAPE : BOARD_SHAPE;
     }
 
     @Override
@@ -38,8 +51,7 @@ public final class VerdenNoticeBoardBlock extends Block {
                                  PlayerEntity player, BlockHitResult hit) {
         if (world.isClient) return ActionResult.SUCCESS;
         if (player instanceof ServerPlayerEntity serverPlayer) {
-            // O quadro é o ponto físico de acesso aos pedidos da comunidade.
-            VerdenCommands.sendPanel(serverPlayer, 4);
+            BoardService.open(serverPlayer, pos, kind);
             return ActionResult.CONSUME;
         }
         return ActionResult.PASS;
