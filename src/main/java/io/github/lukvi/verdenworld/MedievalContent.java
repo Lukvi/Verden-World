@@ -93,6 +93,12 @@ public final class MedievalContent {
             .<VerdenRaiderEntity>create(VerdenRaiderEntity::new, SpawnGroup.MONSTER).dimensions(1.3F, 2.8F));
     public static final EntityType<VerdenRaiderEntity> DIRE_WOLF = entity("dire_wolf", EntityType.Builder
             .<VerdenRaiderEntity>create(VerdenRaiderEntity::new, SpawnGroup.MONSTER).dimensions(0.9F, 1.1F));
+    public static final EntityType<io.github.lukvi.verdenworld.entity.VerdenWarlockEntity> RENEGADE_WARLOCK =
+            entity("renegade_warlock", EntityType.Builder.<io.github.lukvi.verdenworld.entity.VerdenWarlockEntity>create(
+                    io.github.lukvi.verdenworld.entity.VerdenWarlockEntity::new, SpawnGroup.MONSTER)
+                    .dimensions(0.6F, 1.95F));
+    public static final Item AURA_ESSENCE = item("aura_essence",
+            new io.github.lukvi.verdenworld.item.AuraEssenceItem(new Item.Settings().maxCount(16)));
     public static final EntityType<io.github.lukvi.verdenworld.entity.ThrowingKnifeEntity> KNIFE_ENTITY =
             entity("throwing_knife", EntityType.Builder
                     .<io.github.lukvi.verdenworld.entity.ThrowingKnifeEntity>create(
@@ -159,6 +165,7 @@ public final class MedievalContent {
         attributes(TROLL, 90.0, 0.23, 10.0, 0.8);
         attributes(BANDIT_CHIEF, 60.0, 0.28, 6.0, 0.5);
         attributes(STONE_GOLEM, 80.0, 0.20, 9.0, 1.0);
+        attributes(RENEGADE_WARLOCK, 30.0, 0.27, 2.0, 0.1);
         attributes(DIRE_WOLF, 22.0, 0.36, 4.0, 0.0);
         for (var type : java.util.List.of(MERCENARY, MERCENARY_ARCHER)) {
             FabricDefaultAttributeRegistry.register(type, net.minecraft.entity.mob.MobEntity.createMobAttributes()
@@ -187,6 +194,7 @@ public final class MedievalContent {
         egg("bandit_spawn_egg", BANDIT, 0x5A4630, 0x8C2F2F);
         egg("bandit_archer_spawn_egg", BANDIT_ARCHER, 0x3F5233, 0xC8A96A);
         egg("renegade_knight_spawn_egg", RENEGADE_KNIGHT, 0x6E747A, 0x3A1F4D);
+        egg("renegade_warlock_spawn_egg", RENEGADE_WARLOCK, 0x34224A, 0x84ECFF);
         egg("troll_spawn_egg", TROLL, 0x5E7350, 0x2E3A28);
         Registry.register(Registries.ITEM_GROUP, VerdenWorldMod.id("medieval"), FabricItemGroup.builder()
                 .displayName(Text.translatable("itemGroup.verden_world.medieval"))

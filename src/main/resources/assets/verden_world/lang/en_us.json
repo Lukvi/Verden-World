@@ -457,5 +457,9 @@
   "block.verden_world.lareira_pedra": "Stone Fireplace",
   "block.verden_world.mesa_mapas": "Map Table",
   "block.verden_world.estante_grimorios": "Grimoire Shelf",
-  "block.verden_world.canecas": "Tankards"
+  "block.verden_world.canecas": "Tankards",
+  "entity.verden_world.renegade_warlock": "Renegade Warlock",
+  "item.verden_world.renegade_warlock_spawn_egg": "Renegade Warlock Spawn Egg",
+  "item.verden_world.aura_essence": "Aura Essence",
+  "message.verden_world.aura.full": "Your Aura is already full."
 }

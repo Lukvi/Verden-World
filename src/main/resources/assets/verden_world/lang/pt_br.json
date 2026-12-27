@@ -563,5 +563,9 @@
   "block.verden_world.lareira_pedra": "Lareira de pedra",
   "block.verden_world.mesa_mapas": "Mesa de mapas",
   "block.verden_world.estante_grimorios": "Estante de grimórios",
-  "block.verden_world.canecas": "Canecas"
+  "block.verden_world.canecas": "Canecas",
+  "entity.verden_world.renegade_warlock": "Feiticeiro Renegado",
+  "item.verden_world.renegade_warlock_spawn_egg": "Ovo de Feiticeiro Renegado",
+  "item.verden_world.aura_essence": "Essência de Aura",
+  "message.verden_world.aura.full": "Sua Aura já está cheia."
 }

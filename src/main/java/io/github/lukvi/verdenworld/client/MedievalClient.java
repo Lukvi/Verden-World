@@ -29,6 +29,8 @@ final class MedievalClient {
     private static final EntityModelLayer MERCENARY = layer("mercenary");
     private static final EntityModelLayer MERCENARY_ARCHER = layer("mercenary_archer");
 
+    private static final EntityModelLayer WARLOCK = layer("renegade_warlock");
+
     private MedievalClient() { }
 
     static void register() {
@@ -72,6 +74,8 @@ final class MedievalClient {
                 context -> new Heavy<>(context, GOLEM, "summon_golemite", 0.45F));
         EntityRendererRegistry.register(MedievalContent.SUMMON_WOLF,
                 context -> new Wolf<>(context, "summon_wolf"));
+        EntityModelLayerRegistry.registerModelLayer(WARLOCK, WarlockModel::warlock);
+        register(MedievalContent.RENEGADE_WARLOCK, WARLOCK, "renegade_warlock", 1.05F);
         EntityRendererRegistry.register(MedievalContent.KNIFE_ENTITY,
                 context -> new net.minecraft.client.render.entity.FlyingItemEntityRenderer<>(context));
     }

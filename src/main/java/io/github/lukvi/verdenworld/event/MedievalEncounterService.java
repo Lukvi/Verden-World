@@ -47,6 +47,8 @@ public final class MedievalEncounterService {
                 spawn(world, MedievalContent.STONE_GOLEM, x, z);
             } else if (roll < 22) {
                 spawn(world, MedievalContent.RENEGADE_KNIGHT, x, z);
+            } else if (roll < 30) {
+                spawn(world, MedievalContent.RENEGADE_WARLOCK, x, z);
             } else if (roll < 40) {
                 for (int i = 0; i < 3; i++) spawn(world, MedievalContent.DIRE_WOLF, x + i * 2, z + (i % 2) * 2);
             } else {
