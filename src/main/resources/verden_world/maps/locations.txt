@@ -31,7 +31,7 @@ chronyth|Arena Chronyth|ilha-arena|Mar Hojre|149200|-95200|80|160|GUIA|0
 ost_sirener|Ost Sirener|ilha-cidade|Mar Hojre|167200|-159200|65|180|MAPA|0
 runes|Runes|ilha|Mar Hojre|223200|36800|0|0|MAPA|0
 belins|Belins|ilha|Mar Hojre|213200|94800|0|0|MAPA|0
-grandeza|Grandeza|vila-militar|Jord (Sul)|-34800|91600|50|160|GUIA-POS?|0
+grandeza|Grandeza|vila-militar|Jord (Sul)|-48800|111872|50|160|GUIA-POS?|0
 pilares_maariz|Pilares de pedra e corais|acidente-marítimo|Mar Hojre|211200|4800|0|0|GUIA-POS?|0
 muros_terror|Muros de Terror (fortaleza)|fortaleza|Nagdaar (Oeste)|-145600|-43200|220|150|CANON|0
 floresta_brottus|Floresta Brottus|floresta|Nagdaar (Oeste)|-120800|-67200|0|0|CANON|0

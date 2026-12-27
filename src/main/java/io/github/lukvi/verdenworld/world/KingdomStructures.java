@@ -64,7 +64,7 @@ public final class KingdomStructures {
             Location at = terrain.byId.get(id);
             if (at == null) continue;
             Canvas c = new Canvas(terrain, at, minX, minZ, maxX, maxZ, out);
-            if (c.outside(130)) continue;
+            if (c.outside("grandeza".equals(id) ? 280 : 130)) continue;
             int base = c.ground(0, 0);
             if (base == Integer.MIN_VALUE) continue;
             Style style = styleFor(at);
@@ -195,7 +195,11 @@ public final class KingdomStructures {
         c.pave(-30, -22, 30, 22, "minecraft:polished_andesite");
         for (int line = -30; line <= 30; line += 10) c.pave(line, -22, line, 22, "minecraft:stone_bricks");
         for (int line = -22; line <= 22; line += 11) c.pave(-30, line, 30, line, "minecraft:stone_bricks");
-        c.pave(-3, 22, 3, 60, "minecraft:cobblestone");
+        // "Ao norte de Jord": a estrada desce da comuna até o portão norte da capital.
+        for (int z = 22; z <= 268; z++) {
+            int x = (int) Math.round(18 * Math.max(0, z - 60) / 208.0);
+            c.pave(x - 3, z, x + 3, z, "minecraft:cobblestone");
+        }
         for (int x : new int[]{-3, 3}) for (int z : new int[]{-2, 2}) {
             c.fill(x, base, z, x, base + 7, z, "minecraft:spruce_log");
             c.set(x, base + 8, z, "minecraft:iron_block");
