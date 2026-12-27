@@ -4,6 +4,7 @@ Uma linha por tarefa em andamento. Apague a sua quando terminar.
 
 | Agente / conversa | Área (pastas, classes ou tema) | Desde |
 |---|---|---|
+| Claude (personagem) | parte 5, casas e lotes à venda: core/PropertyPolicy, player/PropertyState, event/PropertyService, world/RealEstate, aba no diário | 26/12 |
 | Claude (identidade visual) | menu inicial, logo, carregamento, interface de vida/fome/inventário e nomes do Minecraft (`assets/minecraft/`, exceto texturas de itens e HUD de magia) | 26/12 |
 | Claude (NPCs, mobs, itens e magia) | inimigo feiticeiro e essência de aura (`VerdenWarlockEntity`, `tools/arte/feiticeiro.py`) | 26/12 |
 
