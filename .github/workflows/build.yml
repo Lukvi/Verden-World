@@ -55,3 +55,12 @@ jobs:
           name: verden-world-diagnostics
           path: build/verden-diagnostics-test/*
           if-no-files-found: warn
+
+      - name: Conferir mixins remapeados
+        if: always()
+        run: |
+          J=$(ls build/libs/*.jar | grep -v sources | head -1)
+          mkdir -p /tmp/c && unzip -oq "$J" 'io/github/lukvi/verdenworld/mixin/*' -d /tmp/c
+          for c in CastPoseMixin SpellShakeMixin; do
+            echo "::notice title=Mixin $c::$(javap -v -p /tmp/c/io/github/lukvi/verdenworld/mixin/$c.class | grep -E 'method_|field_|net/minecraft|method=|setAngles|setRotation|update|Arm|getYaw|getPitch' | tr -s ' ' | sort -u | tr '\n' ';' | head -c 3500)"
+          done
