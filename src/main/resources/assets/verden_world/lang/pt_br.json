@@ -574,5 +574,16 @@
   "key.verden_world.wheel": "Roda de magias (segure)",
   "screen.verden_world.spell_wheel": "Roda de magias",
   "entity.verden_world.spell_effect": "Feitiço",
-  "screen.verden_world.grimoire.equip_hint": "Clique num espaço abaixo para equipar"
+  "screen.verden_world.grimoire.equip_hint": "Clique num espaço abaixo para equipar",
+  "item.verden_world.ember_staff": "Cajado das Brasas",
+  "item.verden_world.glacial_staff": "Cajado Glacial",
+  "item.verden_world.storm_orb": "Orbe do Vendaval",
+  "item.verden_world.shadow_catalyst": "Catalisador Sombrio",
+  "tooltip.verden_world.focus.ember_staff": "Magias de fogo +30%",
+  "tooltip.verden_world.focus.glacial_staff": "Magias de gelo +30%",
+  "tooltip.verden_world.focus.storm_orb": "Magias de raio e vento +25%",
+  "tooltip.verden_world.focus.shadow_catalyst": "Magias de sombra e sangue +25%",
+  "message.verden_world.ability.level_up": "%s subiu para o nível %s!",
+  "screen.verden_world.grimoire.level": "Nível %s (%s/%s)",
+  "screen.verden_world.grimoire.level_max": "Nível %s (máximo)"
 }

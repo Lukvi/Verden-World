@@ -54,6 +54,7 @@ public final class AbilityService {
 
     public static void register() {
         SpellCaster.register();
+        ComboService.register();
         ClassArts.register();
         MagicVfx.register();
         // O tick é global: jogadores em Nether/End também regeneram Aura.
@@ -89,7 +90,25 @@ public final class AbilityService {
         ServerPlayNetworking.send(player, new VerdenAbilityStatePayload(sheet.getString("class") + "\n"
                 + sheet.getString("subclass") + "\n"
                 + String.join(",", state.learnedAbilities(player.getUuid())) + "\n"
-                + String.join(",", state.equippedAbilities(player.getUuid()))));
+                + String.join(",", state.equippedAbilities(player.getUuid())) + "\n" + uses(player, state)));
+    }
+
+    /** "id=usos" das magias aprendidas ou equipadas, para o Grimório mostrar o nível. */
+    private static String uses(ServerPlayerEntity player, PlayerProgressState state) {
+        var ids = new java.util.LinkedHashSet<String>(state.learnedAbilities(player.getUuid()));
+        ids.addAll(state.equippedAbilities(player.getUuid()));
+        var chosen = VerdenWorldMod.rpgCanon().characterClass(state.characterSheet(player.getUuid()).getString("class"));
+        if (chosen != null) {
+            var trail = chosen.subclasses().get(state.characterSheet(player.getUuid()).getString("subclass"));
+            if (trail != null) for (var ability : trail.abilities())
+                ids.add(id(chosen.name(), trail.name(), ability.name()));
+        }
+        StringBuilder out = new StringBuilder();
+        for (String id : ids) {
+            int count = state.abilityUses(player.getUuid(), id);
+            if (count > 0) out.append(out.length() == 0 ? "" : ",").append(id).append('=').append(count);
+        }
+        return out.toString();
     }
 
     public static void sendAbilityState(ServerPlayerEntity player) {
@@ -144,7 +163,7 @@ public final class AbilityService {
         switch (payload.action()) {
             case "learn" -> learn(player, state, payload.abilityId());
             case "equip" -> equip(player, state, payload.abilityId(), payload.slot());
-            case "use" -> use(player, state, payload.slot());
+            case "use" -> use(player, state, payload.slot(), false);
             case "path" -> choosePath(player, state, payload.abilityId());
             case "clear" -> {
                 if (payload.slot() >= 0 && payload.slot() < SLOT_COUNT) state.clearSlot(player.getUuid(), payload.slot());
@@ -268,7 +287,28 @@ public final class AbilityService {
         sendAbilityState(player);
     }
 
-    private static void use(ServerPlayerEntity player, PlayerProgressState state, int slot) {
+    private static final java.util.Set<java.util.UUID> CHARGING = new java.util.HashSet<>();
+
+    /** Conjuração das magias fortes; ao terminar, todas as regras são conferidas de novo. */
+    private static void charge(ServerPlayerEntity player, PlayerProgressState state, int slot, AbilityInfo ability,
+                               int ticks) {
+        java.util.UUID id = player.getUuid();
+        CHARGING.add(id);
+        String school = io.github.lukvi.verdenworld.core.ArcaneArts.look(ability.effect())[0];
+        MagicVfx.charge(player, school, ticks);
+        player.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, ticks, 2, false, false, false));
+        MagicVfx.during(ticks, age -> {
+            if (age != ticks - 1) return;
+            CHARGING.remove(id);
+            var equipped = state.equippedAbilities(id);
+            if (player.isDisconnected() || !player.isAlive() || slot >= equipped.size()
+                    || !equipped.get(slot).equals(ability.id())) return;
+            use(player, state, slot, true);
+        });
+    }
+
+    private static void use(ServerPlayerEntity player, PlayerProgressState state, int slot, boolean charged) {
+        if (CHARGING.contains(player.getUuid())) return;
         if (!io.github.lukvi.verdenworld.core.AbilityActivationPolicy.canActivate(
                 player.isAlive(), player.isSpectator())) {
             player.sendMessage(Text.translatable("message.verden_world.ability.not_playable"), true);
@@ -313,16 +353,57 @@ public final class AbilityService {
             player.sendMessage(Text.translatable("message.verden_world.ability.daily_limit", dailyLimit), true);
             return;
         }
-        if (!execute(player, ability)) return;
-        MagicVfx.cast(player, io.github.lukvi.verdenworld.core.ArcaneArts.look(ability.effect())[0]);
+        int wait = io.github.lukvi.verdenworld.core.SpellMastery.chargeTicks(ability.auraCost());
+        if (wait > 0 && !charged) {
+            charge(player, state, slot, ability, wait);
+            return;
+        }
+        String school = io.github.lukvi.verdenworld.core.ArcaneArts.look(ability.effect())[0];
+        int level = io.github.lukvi.verdenworld.core.SpellMastery.level(
+                state.abilityUses(player.getUuid(), ability.id()));
+        float focus = Math.max(focus(player.getMainHandStack(), school), focus(player.getOffHandStack(), school));
+        CastContext.set(level, io.github.lukvi.verdenworld.core.SpellMastery.power(level) * focus,
+                focus > 1.0F ? 1.35F : 1.0F);
+        boolean done;
+        try {
+            done = execute(player, ability);
+        } finally {
+            CastContext.clear();
+        }
+        if (!done) return;
+        MagicVfx.cast(player, school, gesture(ability.effect()));
         if (dailyLimit > 0 && !state.recordDailyAbilityUse(player.getUuid(), ability.id(), currentDay, dailyLimit)) {
             player.sendMessage(Text.translatable("message.verden_world.ability.daily_limit", dailyLimit), true);
             return;
         }
         spawnCastingMotes(player, ability.effect());
         state.spendAura(player.getUuid(), auraCost, maximumAura);
-        state.setAbilityCooldown(player.getUuid(), ability.id(), now + ability.cooldownTicks());
+        state.setAbilityCooldown(player.getUuid(), ability.id(), now
+                + io.github.lukvi.verdenworld.core.SpellMastery.cooldown(ability.cooldownTicks(), level));
         player.sendMessage(Text.translatable("message.verden_world.ability.used", ability.name(), auraCost), true);
+        int raised = io.github.lukvi.verdenworld.core.SpellMastery.level(
+                state.addAbilityUse(player.getUuid(), ability.id()));
+        if (raised > level) {
+            player.sendMessage(Text.translatable("message.verden_world.ability.level_up", ability.name(), raised)
+                    .formatted(net.minecraft.util.Formatting.GOLD), false);
+            MagicVfx.construct(player.getServerWorld(), player.getPos(), "pillar", school, 1.2F, 40).follow(player);
+        }
+        sendAbilityState(player);
+    }
+
+    private static float focus(ItemStack stack, String school) {
+        return io.github.lukvi.verdenworld.core.SpellFocus.bonus(
+                net.minecraft.registry.Registries.ITEM.getId(stack.getItem()).getPath(), school);
+    }
+
+    /** Gesto dos braços conforme o tipo de magia. */
+    private static String gesture(String effect) {
+        var aim = io.github.lukvi.verdenworld.core.SpellAim.of(effect);
+        if (effect.contains(":cleave:") || effect.contains(":flurry:")) return "sweep";
+        if (effect.contains(":summon:") || effect.contains(":tempest:") || effect.contains(":revive:")
+                || effect.equals("spell:crono")) return "raise";
+        if (aim.range() == 0 && aim.radius() >= 5) return "slam";
+        return "thrust";
     }
 
     private static boolean execute(ServerPlayerEntity player, AbilityInfo ability) {

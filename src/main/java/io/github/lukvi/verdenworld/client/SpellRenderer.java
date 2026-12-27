@@ -56,7 +56,8 @@ public final class SpellRenderer extends EntityRenderer<SpellEffectEntity> {
                 && (spell.form().equals("shield") || spell.form().equals("pillar"))) opacity *= 0.18F;
         if (opacity <= 0.01F) return;
         matrices.push();
-        float lift = switch (spell.form()) {
+        String form = spell.form().startsWith("circle") ? "circle" : spell.form();
+        float lift = switch (form) {
             case "circle", "wave" -> 0.06F;
             case "shield" -> 1.0F;
             default -> 0.0F;
@@ -67,7 +68,7 @@ public final class SpellRenderer extends EntityRenderer<SpellEffectEntity> {
         float grow = spell.form().equals("wave") ? Math.min(1.0F, age / Math.max(1.0F, spell.life() - 3.0F)) : 1.0F;
         float size = spell.scale() * Math.max(0.08F, grow);
         matrices.scale(size, spell.form().equals("wave") ? 1.0F : size, size);
-        draw(matrices, consumers, spell.form(), spell.school(), age, opacity);
+        draw(matrices, consumers, form, spell.school(), age, opacity);
         matrices.pop();
     }
 

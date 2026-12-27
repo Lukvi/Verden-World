@@ -58,6 +58,7 @@ public final class PlayerProgressState extends PersistentState {
     private final Map<UUID, io.github.lukvi.verdenworld.core.CombatShieldPolicy.Shield> combatShields = new HashMap<>();
     private final Map<UUID, Map<String, io.github.lukvi.verdenworld.core.DailyAbilityUsePolicy.Usage>> dailyAbilityUses = new HashMap<>();
     private final Map<UUID, Long> abilityInvulnerabilityUntil = new HashMap<>();
+    private final Map<UUID, Map<String, Integer>> abilityUses = new HashMap<>();
     private final List<WorldEvent> worldEvents = new ArrayList<>();
     private final List<WorldNewsDelivery> worldNews = new ArrayList<>();
     private final Map<String, Integer> marketStocks = new HashMap<>();
@@ -448,6 +449,17 @@ public final class PlayerProgressState extends PersistentState {
     }
 
     /** Propriedade persistida de habilidades adquiridas pelo grimório (compra ou Mestre). */
+    public int abilityUses(UUID playerId, String abilityId) {
+        return abilityUses.getOrDefault(playerId, Map.of()).getOrDefault(abilityId, 0);
+    }
+
+    /** Devolve o total depois de somar este uso. */
+    public int addAbilityUse(UUID playerId, String abilityId) {
+        int uses = abilityUses.computeIfAbsent(playerId, id -> new HashMap<>()).merge(abilityId, 1, Integer::sum);
+        markDirty();
+        return uses;
+    }
+
     public boolean learnGrimoireAbility(UUID playerId, String abilityId) {
         return learnAbility(playerId, abilityId);
     }
@@ -908,6 +920,17 @@ public final class PlayerProgressState extends PersistentState {
             } catch (IllegalArgumentException ignored) { }
         }
 
+        NbtCompound savedUses = nbt.getCompound("ability_uses");
+        for (String player : savedUses.getKeys()) {
+            try {
+                NbtCompound entries = savedUses.getCompound(player);
+                Map<String, Integer> uses = new HashMap<>();
+                for (String ability : entries.getKeys()) uses.put(ability, entries.getInt(ability));
+                state.abilityUses.put(UUID.fromString(player), uses);
+            } catch (IllegalArgumentException ignored) {
+                // Identificador inválido no save: ignora só esta entrada.
+            }
+        }
         NbtCompound savedDailyUses = nbt.getCompound("ability_daily_uses");
         for (String playerKey : savedDailyUses.getKeys()) {
             try {
@@ -1154,6 +1177,13 @@ public final class PlayerProgressState extends PersistentState {
             savedDailyUses.put(playerId.toString(), saved);
         });
         nbt.put("ability_daily_uses", savedDailyUses);
+        NbtCompound savedUses = new NbtCompound();
+        abilityUses.forEach((playerId, uses) -> {
+            NbtCompound entries = new NbtCompound();
+            uses.forEach(entries::putInt);
+            savedUses.put(playerId.toString(), entries);
+        });
+        nbt.put("ability_uses", savedUses);
         NbtCompound savedInvulnerability = new NbtCompound();
         abilityInvulnerabilityUntil.forEach((playerId, until) -> savedInvulnerability.putLong(playerId.toString(), until));
         nbt.put("ability_invulnerability", savedInvulnerability);

@@ -192,6 +192,8 @@ public final class MedievalContent {
         summonAttributes(SUMMON_BONES, 16.0, 0.3, 4.0, 0.0);
         summonAttributes(SUMMON_ILLUSION, 20.0, 0.3, 0.0, 0.0);
         summonAttributes(SUMMON_GOLEMITE, 14.0, 0.3, 3.0, 0.2);
+        for (String focus : new String[] {"ember_staff", "glacial_staff", "storm_orb", "shadow_catalyst"})
+            item(focus, new io.github.lukvi.verdenworld.item.SpellFocusItem(focus, new Item.Settings().maxCount(1)));
         egg("mercenary_spawn_egg", MERCENARY, 0x2F4F6F, 0xC9A24A);
         egg("mercenary_archer_spawn_egg", MERCENARY_ARCHER, 0x6F5A2F, 0x2F4F6F);
         egg("bandit_chief_spawn_egg", BANDIT_CHIEF, 0x3A2A20, 0xC9A24A);

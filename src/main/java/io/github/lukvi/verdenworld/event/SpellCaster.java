@@ -94,16 +94,28 @@ final class SpellCaster {
             return fail(player, "message.verden_world.spell.too_weak");
         String school = ArcaneArts.look("spell:" + key)[0];
         ServerWorld world = player.getServerWorld();
-        MagicVfx.launch(world, player, player.getRotationVec(1.0F), SpellMesh.projectile(school), school, target,
-                other -> io.github.lukvi.verdenworld.core.AbilityEffectPolicy.canSelectCombatTarget(
-                        other instanceof Monster, other instanceof PlayerEntity, player.isTeammate(other)),
-                (struck, at) -> {
-                    if (struck == null || !player.isAlive()) return;
-                    if (key.equals("gelo")) MagicVfx.construct(world, struck.getPos(), "spikes", school, 0.9F, 40);
-                    if (key.equals("telecinese") || key.equals("hipnose"))
-                        MagicVfx.construct(world, struck.getPos(), "cage", school, 1.0F, 50);
-                    apply(player, key, struck);
-                });
+        int level = CastContext.level;
+        float power = CastContext.power;
+        float size = CastContext.size;
+        boolean fan = level >= 3 && (key.equals("pirocinese") || key.equals("gelo"));
+        for (float turn : fan ? new float[] {0.0F, -0.22F, 0.22F} : new float[] {0.0F}) {
+            MagicVfx.launch(world, player, player.getRotationVec(1.0F).rotateY(turn),
+                    SpellMesh.projectile(school), school, turn == 0.0F ? target : null,
+                    other -> io.github.lukvi.verdenworld.core.AbilityEffectPolicy.canSelectCombatTarget(
+                            other instanceof Monster, other instanceof PlayerEntity, player.isTeammate(other)),
+                    (struck, at) -> {
+                        if (struck == null || !player.isAlive()) return;
+                        if (key.equals("gelo")) MagicVfx.construct(world, struck.getPos(), "spikes", school, 0.9F, 40);
+                        if (key.equals("telecinese") || key.equals("hipnose"))
+                            MagicVfx.construct(world, struck.getPos(), "cage", school, 1.0F, 50);
+                        CastContext.set(level, power, size);
+                        try {
+                            apply(player, key, struck);
+                        } finally {
+                            CastContext.clear();
+                        }
+                    });
+        }
         return true;
     }
 
@@ -142,6 +154,7 @@ final class SpellCaster {
                 if (target == null) return noTarget(player);
                 int damage = DiceRollPolicy.roll(new DiceRollPolicy.Expression(1, 12, 0),
                         sides -> player.getRandom().nextInt(sides) + 1);
+                damage = Math.round(damage * CastContext.power);
                 if (!CombatReactionService.strike(player, target, key, damage)) return false;
                 target.setOnFireFor(4);
                 burst(world, target, ParticleTypes.FLAME, 30);
@@ -149,7 +162,7 @@ final class SpellCaster {
             }
             case "gelo" -> {
                 if (target == null) return noTarget(player);
-                if (!CombatReactionService.strike(player, target, key, 4.0F)) return false;
+                if (!CombatReactionService.strike(player, target, key, 4.0F * CastContext.power)) return false;
                 target.setFrozenTicks(300);
                 effect(target, StatusEffects.SLOWNESS, 100, 3);
                 burst(world, target, ParticleTypes.SNOWFLAKE, 30);
@@ -177,6 +190,7 @@ final class SpellCaster {
                 for (LivingEntity enemy : enemies(player, 7.0)) {
                     push(player, enemy, water ? 1.3 : 1.8);
                     CombatReactionService.pressure(player, enemy, 10.0F);
+                    ComboService.touch(player, enemy, water ? "water" : "wind");
                 }
                 if (water) {
                     player.extinguish();
@@ -211,7 +225,8 @@ final class SpellCaster {
                 for (LivingEntity enemy : enemies(player, 6.0)) {
                     effect(enemy, StatusEffects.SLOWNESS, 100, 2);
                     effect(enemy, StatusEffects.BLINDNESS, 60, 0);
-                    enemy.damage(player.getDamageSources().magic(), 3.0F);
+                    enemy.damage(player.getDamageSources().magic(), 3.0F * CastContext.power);
+                    ComboService.touch(player, enemy, "earth");
                 }
                 burst(world, player, new net.minecraft.particle.BlockStateParticleEffect(
                         ParticleTypes.BLOCK, Blocks.SAND.getDefaultState()), 150);
@@ -256,7 +271,7 @@ final class SpellCaster {
                 if (player.getHealth() <= 4.0F) return fail(player, "message.verden_world.spell.too_weak");
                 player.damage(player.getDamageSources().magic(), 2.0F);
                 for (LivingEntity enemy : enemies(player, 20.0))
-                    if (enemy.squaredDistanceTo(target) <= 9.0) enemy.damage(player.getDamageSources().magic(), 8.0F);
+                    if (enemy.squaredDistanceTo(target) <= 9.0) enemy.damage(player.getDamageSources().magic(), 8.0F * CastContext.power);
                 burst(world, target, ParticleTypes.EXPLOSION, 6);
                 sound(player, SoundEvents.ENTITY_GENERIC_EXPLODE.value(), 1.1F);
             }
@@ -293,7 +308,7 @@ final class SpellCaster {
                 if (player.getHealth() <= 6.0F) return fail(player, "message.verden_world.spell.too_weak");
                 if (target == null) return noTarget(player);
                 player.damage(player.getDamageSources().magic(), 4.0F);
-                target.damage(player.getDamageSources().magic(), 14.0F);
+                target.damage(player.getDamageSources().magic(), 14.0F * CastContext.power);
                 effect(target, StatusEffects.WITHER, 120, 2);
                 burst(world, target, ParticleTypes.SQUID_INK, 30);
                 sound(player, SoundEvents.ENTITY_WITHER_SHOOT, 0.7F);
@@ -309,7 +324,7 @@ final class SpellCaster {
                     Vec3d to = enemy.getBoundingBox().getCenter().subtract(eye).normalize();
                     if (to.dotProduct(look) <= 0.6 || !player.canSee(enemy)) continue;
                     enemy.setOnFireFor(6);
-                    CombatReactionService.strike(player, enemy, key, 8.0F);
+                    CombatReactionService.strike(player, enemy, key, 8.0F * CastContext.power);
                 }
                 sound(player, SoundEvents.ENTITY_ENDER_DRAGON_GROWL, 1.2F);
             }

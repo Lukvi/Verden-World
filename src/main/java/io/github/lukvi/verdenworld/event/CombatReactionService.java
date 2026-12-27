@@ -76,6 +76,7 @@ public final class CombatReactionService {
         target.state = magic.next();
         TARGETS.put(entity.getUuid(), target);
         react(player, entity, magic.reaction(), damage);
+        ComboService.touch(player, entity, effect);
         // A nota sonora também abala a guarda.
         if (effect.equals("sonic_note")) pressure(player, entity, 8.0F);
         return true;

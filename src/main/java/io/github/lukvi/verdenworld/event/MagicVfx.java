@@ -136,12 +136,13 @@ public final class MagicVfx {
         Vec3d way = direction.normalize();
         Vec3d from = caster.getEyePos().add(way.multiply(0.8)).add(0, -0.25, 0);
         SpellEffectEntity effect = new SpellEffectEntity(MedievalContent.SPELL_EFFECT, world);
-        effect.setup(form, school, 0.9F, 34);
+        effect.setup(form, school, 0.9F * CastContext.size, 34);
         effect.refreshPositionAndAngles(from.x, from.y, from.z, 0.0F, 0.0F);
         effect.launch(caster, way.multiply(0.9), homing, canHit, (struck, at) -> {
             burst(world, at, school, 30, 0.45);
             construct(world, at.add(0, -0.3, 0), "wave", school, 1.3F, 9);
             sound(world, at, school, 0.8F);
+            thud(world, at, school);
             impact.accept(struck, at);
         });
         effect.fly(way.multiply(0.9));
@@ -159,12 +160,47 @@ public final class MagicVfx {
         world.spawnParticles(particle, x, y, z, 1, 0.0, 0.0, 0.0, 0.0);
     }
 
+    /** Conjuração demorada: braços à frente, círculo grande e energia se juntando. */
+    public static void charge(LivingEntity caster, String school, int ticks) {
+        if (!(caster.getWorld() instanceof ServerWorld world)) return;
+        attach(world, caster, "circle:charge", school, 2.0F, ticks + 2);
+        world.playSound(null, caster.getX(), caster.getY(), caster.getZ(), SoundEvents.BLOCK_BEACON_ACTIVATE,
+                SoundCategory.PLAYERS, 0.7F, 1.6F);
+        during(ticks, age -> {
+            if (!caster.isAlive()) return;
+            double reach = 1.8 * (1.0 - (double) age / ticks) + 0.2;
+            for (int point = 0; point < 4; point++) {
+                double angle = age * 0.5 + point * Math.PI / 2;
+                dot(world, main(school), caster.getX() + Math.cos(angle) * reach,
+                        caster.getY() + 0.3 + age * 1.2 / ticks, caster.getZ() + Math.sin(angle) * reach);
+            }
+            if (age % 6 == 0) sound(world, caster.getPos(), school, 0.7F + age / (float) ticks);
+        });
+    }
+
+    /** Baque do impacto, além do som da escola. */
+    private static void thud(ServerWorld world, Vec3d at, String school) {
+        SoundEvent hit = switch (school) {
+            case "fire" -> SoundEvents.ENTITY_GENERIC_EXPLODE.value();
+            case "frost" -> SoundEvents.BLOCK_GLASS_BREAK;
+            case "storm" -> SoundEvents.ENTITY_LIGHTNING_BOLT_IMPACT;
+            case "earth" -> SoundEvents.ENTITY_IRON_GOLEM_DAMAGE;
+            case "steel" -> SoundEvents.BLOCK_ANVIL_LAND;
+            default -> SoundEvents.ENTITY_WARDEN_ATTACK_IMPACT;
+        };
+        world.playSound(null, at.x, at.y, at.z, hit, SoundCategory.PLAYERS, 0.45F, 1.3F);
+    }
+
     /** Círculo rúnico que gira sob os pés enquanto o braço se move. */
     public static void cast(LivingEntity caster, String school) {
+        cast(caster, school, "thrust");
+    }
+
+    public static void cast(LivingEntity caster, String school, String gesture) {
         if (!(caster.getWorld() instanceof ServerWorld world)) return;
         caster.swingHand(Hand.MAIN_HAND, true);
         sound(world, caster.getPos(), school, 1.1F);
-        attach(world, caster, "circle", school, 1.3F, 24);
+        attach(world, caster, "circle:" + gesture, school, 1.3F, 24);
         ParticleEffect ring = main(school);
         during(12, age -> {
             double turn = age * 0.35;
@@ -203,6 +239,7 @@ public final class MagicVfx {
     public static void shockwave(ServerWorld world, Vec3d center, String school, double radius) {
         sound(world, center, school, 0.7F);
         construct(world, center, "wave", school, (float) radius, 14);
+        if (radius >= 4.0) thud(world, center, school);
         during(10, age -> {
             double reach = radius * (age + 1) / 10.0;
             int points = (int) (reach * 2) + 4;
