@@ -1,6 +1,7 @@
 package io.github.lukvi.verdenworld.client;
 
 import io.github.lukvi.verdenworld.VerdenWorldMod;
+import io.github.lukvi.verdenworld.core.FamePolicy;
 import io.github.lukvi.verdenworld.core.FastTravelPolicy;
 import io.github.lukvi.verdenworld.core.Location;
 import io.github.lukvi.verdenworld.core.QuestPolicy;
@@ -32,7 +33,7 @@ public final class JournalScreen extends Screen {
     private int tab, scroll;
     private int left, top;
     private Location selected;
-    private ButtonWidget travel;
+    private ButtonWidget travel, titleButton;
 
     public JournalScreen(NbtCompound data) {
         super(Text.literal("Diário"));
@@ -77,11 +78,16 @@ public final class JournalScreen extends Screen {
             close();
         }).dimensions(left + W - 86, top + H - 26, 80, 20).build());
         travel.active = selected != null;
+        titleButton = addDrawableChild(ButtonWidget.builder(Text.literal("Trocar título"), b ->
+                ClientPlayNetworking.send(new VerdenJournalRequestPayload(JournalService.NEXT_TITLE)))
+                .dimensions(left + W - 96, top + H - 26, 90, 20).build());
+        titleButton.active = !data.getString("titles").isEmpty();
         updateButtons();
     }
 
     private void updateButtons() {
         travel.visible = tab == 1;
+        titleButton.visible = tab == 2;
         for (int i = 0; i < abandon.length; i++) abandon[i].visible = tab == 3 && i < errands.size();
     }
 
@@ -157,21 +163,28 @@ public final class JournalScreen extends Screen {
     }
 
     private void renderReputation(DrawContext context) {
+        String title = data.getString("title");
+        line(context, "Título: " + (title.isEmpty() ? "nenhum" : title), 36, 0xFFFFDFA2);
+        String titles = data.getString("titles");
+        Set<String> earned = titles.isEmpty() ? Set.of() : Set.of(titles.split(","));
+        int y = 50;
+        for (String name : FamePolicy.TITLES) {
+            line(context, (earned.contains(name) ? "✔ " : "· ") + name
+                            + (earned.contains(name) ? "" : " — " + FamePolicy.howToEarn(name)),
+                    y, earned.contains(name) ? 0xFFB9D99A : 0xFF9A968C);
+            y += 11;
+        }
         NbtCompound reputation = data.getCompound("reputation");
+        y += 6;
         if (reputation.isEmpty()) {
-            line(context, "Ninguém ouviu falar de você ainda.", 40, 0xFFD7D3C8);
-            line(context, "Ajude os moradores para ficar conhecido numa região.", 54, 0xFF9A968C);
+            line(context, "Ninguém ouviu falar de você ainda.", y, 0xFFD7D3C8);
             return;
         }
-        int y = 38;
-        for (String region : reputation.getKeys().stream().sorted().limit(9).toList()) {
+        for (String region : reputation.getKeys().stream().sorted()
+                .sorted(Comparator.comparingInt((String key) -> -reputation.getInt(key))).limit(4).toList()) {
             int value = reputation.getInt(region);
-            line(context, region, y, 0xFFF0EEE8);
-            context.fill(left + 180, top + y + 1, left + W - 40, top + y + 7, 0xFF101914);
-            context.fill(left + 180, top + y + 1, left + 180 + value, top + y + 7, 0xFFE3C78B);
-            context.drawTextWithShadow(textRenderer, Text.literal(String.valueOf(value)),
-                    left + W - 32, top + y, 0xFFFFDFA2);
-            y += 18;
+            line(context, region + ": " + FamePolicy.rank(value) + " (" + value + ")", y, 0xFFF0EEE8);
+            y += 11;
         }
     }
 

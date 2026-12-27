@@ -2,10 +2,12 @@ package io.github.lukvi.verdenworld.event;
 
 import io.github.lukvi.verdenworld.VerdenWorldMod;
 import io.github.lukvi.verdenworld.core.CharacterProgress;
+import io.github.lukvi.verdenworld.core.FamePolicy;
 import io.github.lukvi.verdenworld.core.Location;
 import io.github.lukvi.verdenworld.network.VerdenJournalPayload;
 import io.github.lukvi.verdenworld.network.VerdenJournalRequestPayload;
 import io.github.lukvi.verdenworld.player.ErrandState;
+import io.github.lukvi.verdenworld.player.FameState;
 import io.github.lukvi.verdenworld.player.PlayerProgressState;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.nbt.NbtCompound;
@@ -21,6 +23,7 @@ public final class JournalService {
     public static void register() {
         ServerPlayNetworking.registerGlobalReceiver(VerdenJournalRequestPayload.ID, (payload, context) -> {
             if (payload.destination().startsWith(ABANDON)) abandon(context.player(), payload.destination());
+            else if (payload.destination().equals(NEXT_TITLE)) nextTitle(context.player());
             else if (payload.destination().isEmpty()) send(context.player());
             else FastTravelService.travel(context.player(), payload.destination());
         });
@@ -28,6 +31,14 @@ public final class JournalService {
 
     /** Prefixo do pedido de desistência: o restante é o identificador de quem deu o encargo. */
     public static final String ABANDON = "desistir:";
+
+    public static final String NEXT_TITLE = "titulo:proximo";
+
+    private static void nextTitle(ServerPlayerEntity player) {
+        FameState.get(player.getServerWorld()).cycleTitle(player.getUuid(),
+                FamePolicy.unlocked(FameService.deeds(player)));
+        send(player);
+    }
 
     private static void abandon(ServerPlayerEntity player, String request) {
         try {
@@ -72,6 +83,8 @@ public final class JournalService {
             if (value > 0) reputation.putInt(location.region, value);
         }
         data.put("reputation", reputation);
+        data.putString("title", FameState.get(player.getServerWorld()).title(player.getUuid()));
+        data.putString("titles", String.join(",", FamePolicy.unlocked(FameService.deeds(player))));
         ServerPlayNetworking.send(player, new VerdenJournalPayload(data));
     }
 }

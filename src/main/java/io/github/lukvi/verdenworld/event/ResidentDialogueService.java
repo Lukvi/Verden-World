@@ -1,6 +1,7 @@
 package io.github.lukvi.verdenworld.event;
 
 import io.github.lukvi.verdenworld.VerdenWorldMod;
+import io.github.lukvi.verdenworld.core.FamePolicy;
 import io.github.lukvi.verdenworld.core.Location;
 import io.github.lukvi.verdenworld.core.PlayerProgress;
 import io.github.lukvi.verdenworld.core.QuestPolicy;
@@ -11,6 +12,7 @@ import io.github.lukvi.verdenworld.entity.VerdenResidentEntity;
 import io.github.lukvi.verdenworld.network.VerdenDialogueChoicePayload;
 import io.github.lukvi.verdenworld.network.VerdenDialoguePayload;
 import io.github.lukvi.verdenworld.player.ErrandState;
+import io.github.lukvi.verdenworld.player.FameState;
 import io.github.lukvi.verdenworld.player.PlayerProgressState;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.item.Item;
@@ -44,8 +46,20 @@ public final class ResidentDialogueService {
                 .villagerBond(player.getUuid(), resident.getUuid());
         boolean familiar = bond != null && bond.affinity() >= 3;
         ResidentProfile profile = resident.getResidentProfile();
-        send(player, resident, List.of(Text.translatable(
-                ResidentConversationService.greetingKey(profile.id(), familiar), profile.displayName())));
+        List<Text> lines = new ArrayList<>();
+        lines.add(Text.translatable(ResidentConversationService.greetingKey(profile.id(), familiar),
+                profile.displayName()));
+        String fame = FamePolicy.greeting(reputation(player, resident),
+                FameState.get(player.getServerWorld()).title(player.getUuid()),
+                ResidentProfile.NAGDAAR_PATROL.id().equals(profile.id()));
+        if (!fame.isEmpty()) lines.add(Text.literal(fame));
+        send(player, resident, lines);
+    }
+
+    private static int reputation(ServerPlayerEntity player, VerdenResidentEntity resident) {
+        Location location = location(resident);
+        return location == null ? 0 : PlayerProgressState.get(player.getServerWorld())
+                .regionalReputation(player.getUuid(), location.region);
     }
 
     private static void choose(ServerPlayerEntity player, VerdenDialogueChoicePayload payload) {
@@ -204,16 +218,24 @@ public final class ResidentDialogueService {
 
     private static void finish(ServerPlayerEntity player, VerdenResidentEntity resident, ErrandState.Active errand) {
         long day = today(player);
+        List<String> titles = FamePolicy.unlocked(FameService.deeds(player));
+        int monters = FamePolicy.reward(errand.monters(), reputation(player, resident));
         ErrandState.get(player.getServerWorld()).complete(player.getUuid(), errand, day);
-        player.getInventory().offerOrDrop(new ItemStack(VerdenWorldMod.MONTER, errand.monters()));
+        player.getInventory().offerOrDrop(new ItemStack(VerdenWorldMod.MONTER, monters));
         PlayerSkillEvents.award(player.getServerWorld(), player, PlayerProgress.Skill.SOCIAL, errand.experience());
         PlayerProgressState progress = PlayerProgressState.get(player.getServerWorld());
         progress.earnCharacterExperience(player.getUuid(), errand.experience());
         Location location = location(resident);
-        if (location != null) progress.earnRegionalReputation(player.getUuid(), location.region, 1);
+        if (location != null) progress.earnRegionalReputation(player.getUuid(), location.region,
+                QuestPolicy.FETCH.equals(errand.kind()) ? 3 : 4);
+        FameState fame = FameState.get(player.getServerWorld());
+        fame.record(player.getUuid(), "errands");
+        if (QuestPolicy.HUNT.equals(errand.kind())) fame.record(player.getUuid(), "hunts");
+        if (QuestPolicy.DELIVERY.equals(errand.kind())) fame.record(player.getUuid(), "deliveries");
+        FameService.announceNew(player, titles);
         var previous = ResidentConversationService.recordInteraction(player, resident, progress, day);
         ResidentConversationService.announceMilestone(player, resident, previous);
-        say(player, resident, "Chegou em boa hora. Aqui estão " + errand.monters() + " Mønters, e minha gratidão.");
+        say(player, resident, "Chegou em boa hora. Aqui estão " + monters + " Mønters, e minha gratidão.");
     }
 
     private static void say(ServerPlayerEntity player, VerdenResidentEntity resident, String line) {

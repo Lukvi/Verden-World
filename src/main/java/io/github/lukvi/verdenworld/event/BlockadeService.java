@@ -169,9 +169,12 @@ public final class BlockadeService {
         PlayerProgressState progress = PlayerProgressState.get(world);
         for (ServerPlayerEntity player : world.getPlayers()) {
             if (!near(player, FIGHT) || player.isSpectator()) continue;
+            var titles = io.github.lukvi.verdenworld.core.FamePolicy.unlocked(FameService.deeds(player));
             player.getInventory().offerOrDrop(new ItemStack(VerdenWorldMod.MONTER, REWARD));
             progress.earnCharacterExperience(player.getUuid(), 150);
-            if (place != null) progress.earnRegionalReputation(player.getUuid(), place.region, 3);
+            if (place != null) progress.earnRegionalReputation(player.getUuid(), place.region, 5);
+            io.github.lukvi.verdenworld.player.FameState.get(world).record(player.getUuid(), "blockades");
+            FameService.announceNew(player, titles);
             player.sendMessage(Text.literal("Os mercadores agradecem: " + REWARD + " Mønters e fama na região."), false);
         }
         announce(world, "A passagem da Interseção dos Rios está livre outra vez.", Formatting.GREEN);

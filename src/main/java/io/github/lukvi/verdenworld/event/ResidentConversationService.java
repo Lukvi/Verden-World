@@ -140,7 +140,8 @@ public final class ResidentConversationService {
         String profileKey = switch (profileId) {
             case "amalia", "tomas", "ivo", "villaes_tavern_host",
                     "local_warm", "local_brief", "local_curious", "local_cautious",
-                    "local", "nagdaar_patrol", "market_vendor", "traveler" -> profileId;
+                    "local", "nagdaar_patrol", "market_vendor", "traveler",
+                    "river_fisher", "spice_vendor" -> profileId;
             default -> "local";
         };
         return "dialogue.verden_world.resident." + profileKey + (familiar ? ".familiar" : ".first");
