@@ -238,6 +238,8 @@ final class VillageFeatures {
         woodpile(c, -88, 100);
         woodpile(c, -88, 112);
         waterfront(c);
+        // A rua principal sobe do cais até as ruas da capital.
+        c.pave(-3, -185, 3, -150, "minecraft:polished_blackstone_bricks");
         gateOn(c, "porto_jord", 0, -150, false, "Porto de|Jord", "minecraft:polished_blackstone_bricks");
         gateOn(c, "porto_jord", 0, 150, false, "Porto de|Jord", "minecraft:polished_blackstone_bricks");
     }

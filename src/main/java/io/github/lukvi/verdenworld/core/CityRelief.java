@@ -24,7 +24,8 @@ public final class CityRelief {
         switch (id) {
             case "jord": {
                 // Colina do castelo, com encosta longa sobre a cidade e leve ondulação.
-                h += 40 * ramp(Math.hypot(dx - 45, dz + 55), 112, 360);
+                // Ao sul a encosta é mais curta, para o casario do porto ficar embaixo, à beira-mar.
+                h += 40 * ramp(Math.hypot(dx - 45, dz > -55 ? (dz + 55) * 1.6 : dz + 55), 112, 360);
                 return h + 3.0 * wave(dx, dz, 150) * fade(Math.hypot(dx, dz), 120, 640);
             }
             case "nagdaar": {

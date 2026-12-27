@@ -88,7 +88,7 @@ public final class RegionalDiscoveryService {
     private static final List<Waypoint> WAYPOINTS = List.of(
             new Waypoint("jord_acampamento_dos_cartografos", "jord", 320, 0, "Acampamento dos Cartógrafos — arredores de Jord", Items.PAPER, 1, 18),
             new Waypoint("jord_marco_da_estrada_sul", "jord", -320, 0, "Marco da Estrada Sul — arredores de Jord", Items.TORCH, 3, 22),
-            new Waypoint("jord_posto_de_vigilia_das_muralhas", "jord", 0, 320, "Posto de Vigília das Muralhas — arredores de Jord", Items.IRON_INGOT, 3, 26),
+            new Waypoint("jord_posto_de_vigilia_das_muralhas", "jord", 0, -520, "Posto de Vigília das Muralhas — arredores de Jord", Items.IRON_INGOT, 3, 26),
             new Waypoint("jord_cisterna_antiga", "jord", 0, -320, "Cisterna Antiga — arredores de Jord", Items.WHEAT, 2, 30),
             new Waypoint("jord_horta_abandonada", "jord", 450, 450, "Horta Abandonada — arredores de Jord", Items.APPLE, 2, 18),
             new Waypoint("jord_pedreira_dos_artesaos", "jord", -450, 450, "Pedreira dos Artesãos — arredores de Jord", Items.HONEY_BOTTLE, 4, 22),

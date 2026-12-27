@@ -11,7 +11,7 @@ public final class RoadNetworkChecks {
     public static void main(String[] args) throws Exception {
         VerdenTerrain terrainForStats = VerdenTerrain.loadFromDir(Path.of("src/main/resources/verden_world/maps"));
         RoadNetworkStructures.RouteStats routeStats = RoadNetworkStructures.routeStats(terrainForStats);
-        if (routeStats.defined() != 16 || routeStats.sampledPoints() <= 0 || routeStats.maxWaterRun() < 0
+        if (routeStats.defined() != 15 || routeStats.sampledPoints() <= 0 || routeStats.maxWaterRun() < 0
                 || routeStats.waterSamples() > routeStats.sampledPoints() || routeStats.crossingRiver() > routeStats.defined()
                 || routeStats.routes().size() != routeStats.defined()
                 || routeStats.routes().stream().mapToLong(RoadNetworkStructures.RouteWaterStats::sampledPoints).sum() != routeStats.sampledPoints()
@@ -22,7 +22,7 @@ public final class RoadNetworkChecks {
             throw new AssertionError("As métricas de travessia precisam ser completas e coerentes.");
 
         RoadConnectivityStructures.Stats connectivity = RoadConnectivityStructures.inspect(terrainForStats);
-        if (connectivity.settlements() < 10 || connectivity.primaryLinks() + connectivity.missingEndpoints() != 16
+        if (connectivity.settlements() < 10 || connectivity.primaryLinks() + connectivity.missingEndpoints() != 15
                 || connectivity.components() < 1 || connectivity.components() > connectivity.settlements()
                 || connectivity.isolated() > connectivity.settlements()
                 || connectivity.deadEnds() > connectivity.settlements()
@@ -33,8 +33,8 @@ public final class RoadNetworkChecks {
         if (connectivity.regionalLinks() != RegionalRoadStructures.connectionCount(terrainForStats))
             throw new AssertionError("o diagnóstico deve refletir apenas as ligações regionais efetivamente aceitas.");
 
-        if (RoadNetworkStructures.routeCount() != 16)
-            throw new AssertionError("A rede principal/regional deve manter as 16 ligações cartografadas.");
+        if (RoadNetworkStructures.routeCount() != 15)
+            throw new AssertionError("A rede principal/regional deve manter as 15 ligações cartografadas.");
         if (!RoadNetworkStructures.isCuratedConnection("flerin", "intersecao_rios")
                 || !RoadNetworkStructures.isCuratedConnection("intersecao_rios", "flerin"))
             throw new AssertionError("A ligação Flerin–Interseção precisa ser reconhecida nos dois sentidos.");

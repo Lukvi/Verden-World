@@ -1,5 +1,5 @@
 # id|nome|tipo|regiao|x|z|flatten_raio|flatten_blend|status|pendente
-jord|Jord|capital|Jord (Sul)|-48800|112400|700|320|CANON|0
+jord|Jord|capital|Jord (Sul)|-48800|112940|700|320|CANON|0
 nagdaar|Nagdaar|capital|Nagdaar (Oeste)|-145600|-43200|700|320|CANON|0
 flerin|Flerin|capital|Flerin (Leste)|91200|14000|700|320|CANON|0
 veroogh|Veroogh|capital|Veroogh (Norte)|-40800|-115200|700|320|CANON|0

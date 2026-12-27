@@ -187,6 +187,11 @@ public final class CityStructures {
                     for (int dz = site.dz() - site.halfZ() - 2; dz <= site.dz() + site.halfZ() + 2; dz++)
                         if (in(dx, dz)) plan.cells[index(dx, dz)] = BLOCKED;
             }
+            // Jord encosta no mar: o Porto de Jord é o seu bairro da beira-mar, com traçado próprio.
+            if (spec.id().equals("jord"))
+                for (int dz = 0; dz <= EXT; dz++)
+                    for (int dx = -EXT; dx <= EXT; dx++)
+                        if (harbor(dx, dz)) plan.cells[index(dx, dz)] = BLOCKED;
             // Prédios nomeados de cada capital: o traçado os contorna.
             Trees.Sink taken = (x, y, z, id) -> {
                 int dx = x - at.x, dz = z - at.z;
@@ -352,6 +357,19 @@ public final class CityStructures {
             }
         }
 
+        /** Área de Jord entregue ao porto e ao cais, em coordenadas da capital. */
+        private boolean harbor(int dx, int dz) {
+            Location port = terrain.byId.get("porto_jord");
+            int px = port.x - at.x, pz = port.z - at.z;
+            return inside(VillageLayouts.ALL.get("porto_jord").spec, dx - px, dz - pz) > -3
+                    || (dz >= pz + 140 && Math.abs(dx - px) <= 172);
+        }
+
+        /** A muralha de Jord se abre para o mar. */
+        private boolean seaFront(int dx, int dz) {
+            return spec.id().equals("jord") && dz > 0 && (dz > 430 || harbor(dx, dz));
+        }
+
         private void walls() {
             if (village == null ? spec.theme() == Theme.ADOBE : !village.walled) return;
             for (int dz = -EXT; dz <= EXT; dz++)
@@ -359,6 +377,7 @@ public final class CityStructures {
                     double edge = inside(spec, dx, dz);
                     double r = Math.hypot(dx, dz);
                     if (edge >= -2 && edge < 2) {
+                        if (seaFront(dx, dz)) continue;
                         // Só há portões onde uma avenida cruza; Nagdaar tem apenas as portas sul e leste.
                         boolean gate = gateAt(dx, dz);
                         plan.cells[index(dx, dz)] = gate ? STREET : WALL;
@@ -386,6 +405,7 @@ public final class CityStructures {
         }
 
         private void tower(int cx, int cz) {
+            if (seaFront(cx, cz)) return;
             for (int x = cx - 3; x <= cx + 3; x++)
                 for (int z = cz - 3; z <= cz + 3; z++)
                     if (in(x, z) && plan.cells[index(x, z)] != STREET) plan.cells[index(x, z)] = BLOCKED;
