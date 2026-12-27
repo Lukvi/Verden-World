@@ -27,7 +27,7 @@ import java.util.UUID;
 public final class BoardService {
     /** Prefixo dos pedidos vindos dessas telas: {@code lugar:<tipo>:<posição>:<ação>:<alvo>}. */
     public static final String PREFIX = "lugar:";
-    public static final String BOARD = "quadro", ESTATE = "cartaz", COACH = "posto";
+    public static final String BOARD = "quadro", ESTATE = "cartaz", COACH = "posto", MIRROR = "espelho";
     private static final int CONTRACTS = 3;
 
     private BoardService() { }
@@ -37,6 +37,10 @@ public final class BoardService {
         NbtList rows = new NbtList();
         String prefix = PREFIX + kind + ":" + pos.asLong() + ":";
         data.putString("screen", kind);
+        if (MIRROR.equals(kind)) { // a tela de aparência é montada no próprio cliente
+            ServerPlayNetworking.send(player, new VerdenJournalPayload(data));
+            return;
+        }
         switch (kind) {
             case ESTATE -> estate(player, data, rows, prefix);
             case COACH -> coach(player, data, rows, prefix);

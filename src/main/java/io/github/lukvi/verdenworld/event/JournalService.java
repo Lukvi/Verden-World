@@ -26,6 +26,8 @@ public final class JournalService {
             else if (payload.destination().equals(NEXT_TITLE)) nextTitle(context.player());
             else if (payload.destination().startsWith(BoardService.PREFIX))
                 BoardService.handle(context.player(), payload.destination());
+            else if (payload.destination().startsWith(RoadEncounterService.PREFIX))
+                RoadEncounterService.buy(context.player(), payload.destination());
             else if (payload.destination().isEmpty()) send(context.player());
         });
     }

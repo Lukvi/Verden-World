@@ -44,7 +44,7 @@ public final class CompassService {
             if (packed != null) sendLook(player, packed);
             if (!verden) continue;
             if (packed == null && HINTED.add(player.getUuid())) player.sendMessage(Text.literal(
-                    "Aperte K para criar a aparência do seu personagem. J abre o diário e a viagem, N mostra ou esconde a bússola."), false);
+                    "Para mudar a aparência, procure um espelho numa taverna. Contratos, casas e viagens ficam nos quadros e postos das cidades."), false);
             String targets = ErrandState.get(world).active(player.getUuid()).stream()
                     .map(ErrandState.Active::destination).distinct()
                     .collect(java.util.stream.Collectors.joining(","));

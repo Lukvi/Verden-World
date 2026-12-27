@@ -21,6 +21,12 @@ public final class RoadEncounterPolicyChecks {
                 "eventos de viagem aumentam a frequência");
         require(RoadEncounterPolicy.chanceDenominator(false) == 4,
                 "encontros espontâneos permanecem menos frequentes");
+        require(RoadEncounterPolicy.pick(0, false, false) == RoadEncounterPolicy.Kind.AMBUSH, "emboscada");
+        require(RoadEncounterPolicy.pick(30, true, false) == RoadEncounterPolicy.Kind.AMBUSH, "noite é pior");
+        require(RoadEncounterPolicy.pick(30, false, false) != RoadEncounterPolicy.Kind.AMBUSH, "de dia menos");
+        for (int roll = 0; roll < 100; roll++)
+            require(RoadEncounterPolicy.pick(roll, true, true) != RoadEncounterPolicy.Kind.AMBUSH, "em paz não há");
+        require(RoadEncounterPolicy.pick(99, false, false) == RoadEncounterPolicy.Kind.TRAVELER, "viajante comum");
         System.out.println("RoadEncounterPolicyChecks: OK");
     }
 

@@ -205,6 +205,9 @@ public class VerdenWorldMod implements ModInitializer {
     public static final Block COACH_POST = new VerdenNoticeBoardBlock(Block.Settings.copy(Blocks.SPRUCE_PLANKS).strength(2.0f).nonOpaque(),
             io.github.lukvi.verdenworld.event.BoardService.COACH);
     public static final Item COACH_POST_ITEM = new BlockItem(COACH_POST, new Item.Settings());
+    public static final Block MIRROR = new VerdenNoticeBoardBlock(Block.Settings.copy(Blocks.SPRUCE_PLANKS).strength(2.0f).nonOpaque(),
+            io.github.lukvi.verdenworld.event.BoardService.MIRROR);
+    public static final Item MIRROR_ITEM = new BlockItem(MIRROR, new Item.Settings());
     /** Caixote decorativo para interiores e áreas de comércio; não possui inventário. */
     public static final Block WOODEN_CRATE = new Block(Block.Settings.copy(Blocks.BARREL).strength(2.0F));
     public static final Item WOODEN_CRATE_ITEM = new BlockItem(WOODEN_CRATE, new Item.Settings());
@@ -476,6 +479,7 @@ public static final ItemGroup VERDEN_GROUP = FabricItemGroup.builder()
                 entries.add(NOTICE_BOARD_ITEM);
                 entries.add(ESTATE_POSTER_ITEM);
                 entries.add(COACH_POST_ITEM);
+                entries.add(MIRROR_ITEM);
                 entries.add(FAIRY_LAMP_ITEM);
                 entries.add(STREET_LAMP_ITEM);
                 entries.add(VERDEN_BENCH_ITEM);
@@ -760,6 +764,8 @@ public static final ItemGroup VERDEN_GROUP = FabricItemGroup.builder()
         Registry.register(Registries.ITEM, id("cartaz_imoveis"), ESTATE_POSTER_ITEM);
         Registry.register(Registries.BLOCK, id("posto_diligencia"), COACH_POST);
         Registry.register(Registries.ITEM, id("posto_diligencia"), COACH_POST_ITEM);
+        Registry.register(Registries.BLOCK, id("espelho"), MIRROR);
+        Registry.register(Registries.ITEM, id("espelho"), MIRROR_ITEM);
         Registry.register(Registries.BLOCK, id("fairy_lamp"), FAIRY_LAMP);
         Registry.register(Registries.BLOCK, id("street_lamp"), STREET_LAMP);
         Registry.register(Registries.ITEM, id("street_lamp"), STREET_LAMP_ITEM);

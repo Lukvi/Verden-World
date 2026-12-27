@@ -25,6 +25,8 @@ public class VerdenNoticeBoardBlock extends Block {
             VoxelShapes.cuboid(5.0D / 16.0D, 0.0D, 5.0D / 16.0D, 11.0D / 16.0D, 2.0D / 16.0D, 11.0D / 16.0D),
             VoxelShapes.cuboid(7.0D / 16.0D, 0.0D, 7.0D / 16.0D, 9.0D / 16.0D, 1.0D, 9.0D / 16.0D),
             VoxelShapes.cuboid(1.0D / 16.0D, 6.0D / 16.0D, 6.0D / 16.0D, 14.0D / 16.0D, 15.0D / 16.0D, 10.0D / 16.0D));
+    private static final VoxelShape MIRROR_SHAPE = VoxelShapes.cuboid(
+            2.0D / 16.0D, 0.0D, 6.0D / 16.0D, 14.0D / 16.0D, 1.0D, 10.0D / 16.0D);
     private final String kind;
 
     public VerdenNoticeBoardBlock(Settings settings) { this(settings, BoardService.BOARD); }
@@ -36,14 +38,19 @@ public class VerdenNoticeBoardBlock extends Block {
 
     public String kind() { return kind; }
 
+    private VoxelShape shape() {
+        if (BoardService.COACH.equals(kind)) return POST_SHAPE;
+        return BoardService.MIRROR.equals(kind) ? MIRROR_SHAPE : BOARD_SHAPE;
+    }
+
     @Override
     public VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
-        return BoardService.COACH.equals(kind) ? POST_SHAPE : BOARD_SHAPE;
+        return shape();
     }
 
     @Override
     public VoxelShape getCollisionShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
-        return BoardService.COACH.equals(kind) ? POST_SHAPE : BOARD_SHAPE;
+        return shape();
     }
 
     @Override

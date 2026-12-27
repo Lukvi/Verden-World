@@ -43,11 +43,21 @@ def placa():
     return img
 
 
+def espelho():
+    img = Image.new("RGBA", (16, 16), (170, 205, 214, 255))
+    d = ImageDraw.Draw(img)
+    for i, cor in enumerate(((225, 242, 246, 255), (198, 226, 233, 255))):
+        d.line([3 + i * 3, 11, 9 + i * 3, 3], fill=cor)
+    d.rectangle([0, 0, 15, 15], outline=(132, 160, 170, 255))
+    return img
+
+
 def main():
     SAIDA.mkdir(parents=True, exist_ok=True)
     cartaz().save(SAIDA / "cartaz_papel.png")
     madeira((142, 62, 48), 3).save(SAIDA / "cartaz_moldura.png")
     placa().save(SAIDA / "posto_placa.png")
+    espelho().save(SAIDA / "espelho_vidro.png")
     madeira((96, 70, 46), 11).save(SAIDA / "posto_madeira.png")
 
 
