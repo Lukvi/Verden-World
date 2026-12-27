@@ -219,7 +219,7 @@ public final class BoardService {
                     prefix + "casa:" + property.id(), 0xFFB9D99A));
         }
         PlayerProgressState progress = PlayerProgressState.get(player.getServerWorld());
-        var discovered = progress.discoveredLocationIds(player.getUuid());
+        var discovered = java.util.Set.of(progress.discoveredLocationIds(player.getUuid()));
         var targets = ErrandState.get(player.getServerWorld()).active(player.getUuid()).stream()
                 .map(ErrandState.Active::destination).toList();
         VerdenWorldMod.terrain().locations.stream()
