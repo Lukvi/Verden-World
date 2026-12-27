@@ -147,6 +147,8 @@ public final class ResidentHomeAssignmentService {
         if (!world.getChunkManager().isChunkLoaded(head.getX() >> 4, head.getZ() >> 4)) return false;
         var state = world.getBlockState(head);
         if (!state.isIn(BlockTags.BEDS) || state.get(BedBlock.PART) != BedPart.HEAD) return false;
+        // Cama de casa comprada é do dono: o morador procura outra.
+        if (io.github.lukvi.verdenworld.player.PropertyState.get(world).at(head) != null) return false;
         // Uma residência pode abrigar vários moradores. Reserve somente a cama
         // específica (incluindo saves antigos que gravaram a metade dos pés),
         // não o edifício inteiro: assim cada familiar pode ter seu próprio leito.

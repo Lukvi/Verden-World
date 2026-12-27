@@ -24,6 +24,11 @@ public final class JournalService {
         ServerPlayNetworking.registerGlobalReceiver(VerdenJournalRequestPayload.ID, (payload, context) -> {
             if (payload.destination().startsWith(ABANDON)) abandon(context.player(), payload.destination());
             else if (payload.destination().equals(NEXT_TITLE)) nextTitle(context.player());
+            else if (payload.destination().startsWith(PropertyService.BUY)) {
+                PropertyService.buy(context.player(), payload.destination().substring(PropertyService.BUY.length()));
+                send(context.player());
+            } else if (payload.destination().startsWith(PropertyService.GO))
+                PropertyService.go(context.player(), payload.destination().substring(PropertyService.GO.length()));
             else if (payload.destination().isEmpty()) send(context.player());
             else FastTravelService.travel(context.player(), payload.destination());
         });
@@ -85,6 +90,7 @@ public final class JournalService {
         data.put("reputation", reputation);
         data.putString("title", FameState.get(player.getServerWorld()).title(player.getUuid()));
         data.putString("titles", String.join(",", FamePolicy.unlocked(FameService.deeds(player))));
+        PropertyService.describe(player, data);
         ServerPlayNetworking.send(player, new VerdenJournalPayload(data));
     }
 }

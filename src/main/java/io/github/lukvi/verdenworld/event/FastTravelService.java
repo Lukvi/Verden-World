@@ -18,6 +18,7 @@ import net.minecraft.world.World;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Supplier;
 
 /** Viagem até um lugar conhecido, de qualquer ponto, quando não há perigo por perto. */
 public final class FastTravelService {
@@ -43,6 +44,16 @@ public final class FastTravelService {
             refuse(player, "Você ainda não conhece o caminho.");
             return;
         }
+        travelTo(player, location.name, location.x, location.z, () -> arrival(world, terrain, location));
+    }
+
+    /** Cobra e leva o jogador, se não houver perigo por perto. */
+    static void travelTo(ServerPlayerEntity player, String name, int x, int z, Supplier<BlockPos> destination) {
+        ServerWorld world = player.getServerWorld();
+        if (world.getRegistryKey() != World.OVERWORLD) {
+            refuse(player, "Não há como viajar para lá a partir daqui.");
+            return;
+        }
         if (player.getRecentDamageSource() != null || !world.getEntitiesByClass(HostileEntity.class,
                 player.getBoundingBox().expand(16), HostileEntity::isAlive).isEmpty()) {
             refuse(player, "Há perigo por perto. Resolva isso antes de viajar.");
@@ -54,20 +65,20 @@ public final class FastTravelService {
             refuse(player, "Descanse um instante antes de viajar de novo.");
             return;
         }
-        double distance = Math.hypot(location.x - player.getX(), location.z - player.getZ());
+        double distance = Math.hypot(x - player.getX(), z - player.getZ());
         int price = FastTravelPolicy.price(distance, player.isCreative());
         if (price > 0 && money(player) < price) {
             refuse(player, "A viagem custa " + price + " Mønters.");
             return;
         }
-        BlockPos arrival = arrival(world, terrain, location);
+        BlockPos arrival = destination.get();
         if (price > 0) pay(player, price);
         LAST.put(player.getUuid(), now);
         player.stopRiding();
         player.fallDistance = 0;
         player.teleport(world, arrival.getX() + 0.5, arrival.getY(), arrival.getZ() + 0.5,
                 player.getYaw(), player.getPitch());
-        player.sendMessage(Text.literal("Você chegou a " + location.name
+        player.sendMessage(Text.literal("Você chegou a " + name
                 + (price > 0 ? " (" + price + " Mønters)." : ".")), true);
     }
 
@@ -94,7 +105,7 @@ public final class FastTravelService {
         return new BlockPos(location.x, world.getTopY(Heightmap.Type.MOTION_BLOCKING, location.x, location.z), location.z);
     }
 
-    private static int money(ServerPlayerEntity player) {
+    static int money(ServerPlayerEntity player) {
         var inventory = player.getInventory();
         int total = 0;
         for (int slot = 0; slot < inventory.size(); slot++) {
@@ -103,7 +114,7 @@ public final class FastTravelService {
         return total;
     }
 
-    private static void pay(ServerPlayerEntity player, int price) {
+    static void pay(ServerPlayerEntity player, int price) {
         var inventory = player.getInventory();
         for (int slot = 0; slot < inventory.size() && price > 0; slot++) {
             var stack = inventory.getStack(slot);
