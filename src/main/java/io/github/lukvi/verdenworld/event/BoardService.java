@@ -2,6 +2,7 @@ package io.github.lukvi.verdenworld.event;
 
 import io.github.lukvi.verdenworld.VerdenWorldMod;
 import io.github.lukvi.verdenworld.block.VerdenNoticeBoardBlock;
+import io.github.lukvi.verdenworld.core.CompanionPolicy;
 import io.github.lukvi.verdenworld.core.FastTravelPolicy;
 import io.github.lukvi.verdenworld.core.Location;
 import io.github.lukvi.verdenworld.core.QuestPolicy;
@@ -66,6 +67,8 @@ public final class BoardService {
         String action = parts[3], target = parts.length > 4 ? parts[4] : "";
         switch (action) {
             case "aceitar" -> accept(player, pos, target);
+            case "contratar" -> CompanionService.hire(player, target);
+            case "chamar" -> CompanionService.call(player);
             case "receber" -> turnIn(player, pos, target);
             case "comunidade" -> {
                 VerdenCommands.sendPanel(player, 4);
@@ -133,8 +136,25 @@ public final class BoardService {
             if (!news.isEmpty())
                 rows.add(row("Aviso: " + news.get(0).event().title(), "", news.get(0).event().title(), "", "", 0xFFFFDFA2));
         }
+        companions(player, rows, prefix);
         rows.add(row("Pedidos da comunidade", "", "Mantimentos e materiais que o povo está pedindo.",
                 prefix + "comunidade", "Ver", 0xFFBFD9E5));
+    }
+
+    /** Quem se oferece para viajar junto, ou o chamado para quem já acompanha. */
+    private static void companions(ServerPlayerEntity player, NbtList rows, String prefix) {
+        var mine = CompanionService.of(player);
+        if (mine != null) {
+            rows.add(row("Chamar " + mine.name(), "", "Se vocês se perderam um do outro, " + mine.name()
+                    + " vem até aqui.", prefix + "chamar", "Chamar", 0xFFE8C7A0));
+            return;
+        }
+        for (int i = 0; i < CompanionPolicy.ALL.size(); i++) {
+            var companion = CompanionPolicy.ALL.get(i);
+            rows.add(row("Companhia: " + companion.name() + ", " + companion.trade(),
+                    CompanionPolicy.HIRE_PRICE + " Mønters", companion.pitch(), prefix + "contratar:" + i,
+                    "Contratar", 0xFFE8C7A0));
+        }
     }
 
     private static boolean settledHere(ErrandState.Active errand, Location place) {

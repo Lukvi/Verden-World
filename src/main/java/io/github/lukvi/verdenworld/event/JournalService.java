@@ -28,6 +28,8 @@ public final class JournalService {
                 BoardService.handle(context.player(), payload.destination());
             else if (payload.destination().startsWith(RoadEncounterService.PREFIX))
                 RoadEncounterService.buy(context.player(), payload.destination());
+            else if (payload.destination().startsWith(CompanionService.PREFIX))
+                CompanionService.handle(context.player(), payload.destination());
             else if (payload.destination().isEmpty()) send(context.player());
         });
     }

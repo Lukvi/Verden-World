@@ -137,7 +137,8 @@ public final class RoadEncounterService {
     private static boolean hasNearbyTraveler(ServerWorld world, ServerPlayerEntity player) {
         Box area = player.getBoundingBox().expand(ENCOUNTER_RADIUS, 48.0, ENCOUNTER_RADIUS);
         return !world.getEntitiesByType(VerdenWorldMod.RESIDENT, area,
-                resident -> resident.isAlive() && ResidentProfile.TRAVELER.id().equals(resident.getProfileId())).isEmpty();
+                resident -> resident.isAlive() && ResidentProfile.TRAVELER.id().equals(resident.getProfileId())
+                        && !CompanionService.isCompanion(resident)).isEmpty();
     }
 
     private static boolean nearSettlement(VerdenTerrain terrain, ServerPlayerEntity player) {
