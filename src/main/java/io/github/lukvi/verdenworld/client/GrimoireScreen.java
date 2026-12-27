@@ -229,7 +229,7 @@ public final class GrimoireScreen extends Screen {
         for (Entry ability : entries) {
             GrimoireSpells.Spell spell = GrimoireSpells.byId(ability.id());
             view.add(new GrimoireView.Entry(ability.id(), ability.name(), ability.description(), ability.effect(),
-                    ability.aura(), ability.seconds(), owned(entry), spell == null ? 0 : spell.price(),
+                    ability.aura(), ability.seconds(), owned(ability), spell == null ? 0 : spell.price(),
                     MagicClientState.slots.indexOf(ability.id()), ruleSummary(ability.description())));
         }
         int chosen = 0;
