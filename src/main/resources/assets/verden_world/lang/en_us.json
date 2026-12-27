@@ -443,7 +443,7 @@
   "screen.verden_world.grimoire.balance": "You have %s Mønters",
   "screen.verden_world.grimoire.cost": "Aura %s · cooldown %ss",
   "screen.verden_world.grimoire.choose_first": "Choose your class in the Path tab first.",
-  "screen.verden_world.grimoire.slots": "Slots (click to clear)",
+  "screen.verden_world.grimoire.slots": "Click: equip selected · right-click: clear",
   "screen.verden_world.grimoire.weapons": "Weapons: %s",
   "screen.verden_world.grimoire.armor": "Armor: %s",
   "screen.verden_world.grimoire.page": "Page %s/%s",
@@ -461,5 +461,10 @@
   "entity.verden_world.renegade_warlock": "Renegade Warlock",
   "item.verden_world.renegade_warlock_spawn_egg": "Renegade Warlock Spawn Egg",
   "item.verden_world.aura_essence": "Aura Essence",
-  "message.verden_world.aura.full": "Your Aura is already full."
+  "message.verden_world.aura.full": "Your Aura is already full.",
+  "key.verden_world.cast": "Cast selected spell",
+  "key.verden_world.wheel": "Spell wheel (hold)",
+  "screen.verden_world.spell_wheel": "Spell wheel",
+  "entity.verden_world.spell_effect": "Spell",
+  "screen.verden_world.grimoire.equip_hint": "Click a slot below to equip"
 }

@@ -37,6 +37,8 @@ import net.minecraft.util.TypedActionResult;
 public final class VerdenWorldClient implements ClientModInitializer {
     private static final KeyBinding[] ABILITY_KEYS = new KeyBinding[4];
     private static KeyBinding dodgeKey;
+    private static KeyBinding castKey;
+    private static KeyBinding wheelKey;
     private static KeyBinding techniqueKey;
     private static volatile int currentAura = 100;
     private static volatile int maximumAura = 100;
@@ -47,6 +49,31 @@ public final class VerdenWorldClient implements ClientModInitializer {
     static int auraMaximum() { return maximumAura; }
     static String slotState(int slot) { return equippedAbilityNames[slot]; }
     static int cooldownsPacked() { return abilityCooldownsPacked; }
+    static String castKeyName() { return castKey.getBoundKeyLocalizedText().getString(); }
+    static String wheelKeyName() { return wheelKey.getBoundKeyLocalizedText().getString(); }
+    static boolean isWheelKey(int keyCode, int scanCode) { return wheelKey.matchesKey(keyCode, scanCode); }
+
+    /** Custo mostrado na HUD: o da magia equipada, sem os descontos de atributo. */
+    static int slotCost(int slot) {
+        if (slot >= MagicClientState.slots.size()) return 0;
+        String id = MagicClientState.slots.get(slot);
+        var spell = io.github.lukvi.verdenworld.core.GrimoireSpells.byId(id);
+        if (spell != null) return spell.auraCost();
+        String state = equippedAbilityNames[slot];
+        int bar = state.indexOf('|');
+        String name = state.substring(bar + 1);
+        var chosen = VerdenWorldMod.rpgCanon().characterClass(MagicClientState.characterClass);
+        if (chosen == null) return 0;
+        var trail = chosen.subclasses().get(MagicClientState.subclass);
+        if (trail == null) return 0;
+        for (var ability : trail.abilities()) {
+            if (!ability.name().equals(name)) continue;
+            return io.github.lukvi.verdenworld.core.AbilityAdaptationPolicy
+                    .resolve(chosen.name(), trail.name(), ability.name(), ability.description())
+                    .map(value -> value.auraCost()).orElse(0);
+        }
+        return 0;
+    }
 
     @Override
     public void onInitializeClient() {
@@ -102,13 +129,28 @@ public final class VerdenWorldClient implements ClientModInitializer {
         techniqueKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.verden_world.technique", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_H,
                 "category.verden_world"));
+        castKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.verden_world.cast", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_B, "category.verden_world"));
+        wheelKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.verden_world.wheel", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_LEFT_ALT, "category.verden_world"));
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (client.player == null || client.world == null) return;
+            while (castKey.wasPressed())
+                ClientPlayNetworking.send(new VerdenAbilityPayload("use", "", MagicHud.selected));
+            if (wheelKey.wasPressed() && client.currentScreen == null) {
+                for (int i = 0; i < 4; i++)
+                    if (!equippedAbilityNames[i].isEmpty()) {
+                        client.setScreen(new SpellWheelScreen());
+                        break;
+                    }
+            }
             if (techniqueKey.wasPressed()) ClientPlayNetworking.send(new VerdenCombatActionPayload("technique"));
             if (dodgeKey.wasPressed()) ClientPlayNetworking.send(new VerdenCombatActionPayload("dodge"));
             for (int i = 0; i < ABILITY_KEYS.length; i++) {
-                while (ABILITY_KEYS[i].wasPressed())
+                while (ABILITY_KEYS[i].wasPressed()) {
+                    MagicHud.selected = i;
                     ClientPlayNetworking.send(new VerdenAbilityPayload("use", "", i));
+                }
             }
         });
         EntityModelLayerRegistry.registerModelLayer(VerdenResidentModel.LAYER, VerdenResidentModel::getTexturedModelData);

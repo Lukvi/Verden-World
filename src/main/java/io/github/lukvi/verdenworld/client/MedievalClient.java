@@ -74,6 +74,7 @@ final class MedievalClient {
                 context -> new Heavy<>(context, GOLEM, "summon_golemite", 0.45F));
         EntityRendererRegistry.register(MedievalContent.SUMMON_WOLF,
                 context -> new Wolf<>(context, "summon_wolf"));
+        EntityRendererRegistry.register(MedievalContent.SPELL_EFFECT, SpellRenderer::new);
         EntityModelLayerRegistry.registerModelLayer(WARLOCK, WarlockModel::warlock);
         register(MedievalContent.RENEGADE_WARLOCK, WARLOCK, "renegade_warlock", 1.05F);
         EntityRendererRegistry.register(MedievalContent.KNIFE_ENTITY,

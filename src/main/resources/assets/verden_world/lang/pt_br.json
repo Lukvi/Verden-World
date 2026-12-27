@@ -549,7 +549,7 @@
   "screen.verden_world.grimoire.balance": "Você tem %s Mønters",
   "screen.verden_world.grimoire.cost": "Aura %s · recarga %ss",
   "screen.verden_world.grimoire.choose_first": "Escolha primeiro sua classe na aba Caminho.",
-  "screen.verden_world.grimoire.slots": "Espaços (clique para esvaziar)",
+  "screen.verden_world.grimoire.slots": "Clique: equipar a magia escolhida · botão direito: esvaziar",
   "screen.verden_world.grimoire.weapons": "Armas: %s",
   "screen.verden_world.grimoire.armor": "Armadura: %s",
   "screen.verden_world.grimoire.page": "Página %s/%s",
@@ -567,5 +567,10 @@
   "entity.verden_world.renegade_warlock": "Feiticeiro Renegado",
   "item.verden_world.renegade_warlock_spawn_egg": "Ovo de Feiticeiro Renegado",
   "item.verden_world.aura_essence": "Essência de Aura",
-  "message.verden_world.aura.full": "Sua Aura já está cheia."
+  "message.verden_world.aura.full": "Sua Aura já está cheia.",
+  "key.verden_world.cast": "Lançar a magia escolhida",
+  "key.verden_world.wheel": "Roda de magias (segure)",
+  "screen.verden_world.spell_wheel": "Roda de magias",
+  "entity.verden_world.spell_effect": "Feitiço",
+  "screen.verden_world.grimoire.equip_hint": "Clique num espaço abaixo para equipar"
 }

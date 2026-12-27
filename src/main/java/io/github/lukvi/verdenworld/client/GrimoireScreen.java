@@ -2,8 +2,9 @@ package io.github.lukvi.verdenworld.client;
 
 import io.github.lukvi.verdenworld.VerdenWorldMod;
 import io.github.lukvi.verdenworld.core.AbilityAdaptationPolicy;
-import io.github.lukvi.verdenworld.core.ArcaneArts;
+import io.github.lukvi.verdenworld.core.GrimoireView;
 import io.github.lukvi.verdenworld.core.GrimoireSpells;
+import io.github.lukvi.verdenworld.core.SpellUi;
 import io.github.lukvi.verdenworld.core.RpgCanon;
 import io.github.lukvi.verdenworld.network.VerdenAbilityPayload;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -21,9 +22,9 @@ import java.util.Locale;
 
 /** Grimório: escolher caminho, equipar habilidades de classe e comprar magias. */
 public final class GrimoireScreen extends Screen {
-    private static final int PANEL_W = 400;
+    private static final int PANEL_W = GrimoireView.WIDTH;
     private static final int PANEL_H = 232;
-    private static final int PER_PAGE = 8;
+    private static final int PER_PAGE = GrimoireView.PER_PAGE;
     /** Igual ao preço cobrado pelo servidor; a tela apenas informa. */
     private static final int CHANGE_PRICE = 20;
 
@@ -35,6 +36,10 @@ public final class GrimoireScreen extends Screen {
     private int spellIndex;
     private int page;
     private boolean awaitingState;
+    private int ticks;
+    private int hovered = -1;
+    private String dragging = "";
+    private boolean moved;
     private int left;
     private int top;
 
@@ -77,22 +82,13 @@ public final class GrimoireScreen extends Screen {
         for (int i = 0; i < tabs.length; i++) {
             int chosen = i;
             Text label = Text.translatable(tabs[i]);
-            button(left + 150 + i * 82, top + 5, 80, 18, i == tab ? Text.literal("• ").append(label) : label, () -> {
+            button(left + 102 + i * 64, top + 6, 62, 18, i == tab ? Text.literal("• ").append(label) : label, () -> {
                 tab = chosen;
                 page = 0;
                 rebuild();
             });
         }
         if (tab == 0) buildPath();
-        else if (tab == 1) buildList(classAbilities(), abilityIndex, index -> abilityIndex = index);
-        else buildList(spells(), spellIndex, index -> spellIndex = index);
-        for (int slot = 0; slot < 4; slot++) {
-            int target = slot;
-            String name = slotName(slot);
-            button(left + 8 + slot * 97, top + PANEL_H - 22, 93, 18,
-                    Text.literal(textRenderer.trimToWidth((slot + 1) + " " + (name.isEmpty() ? "—" : name), 86)),
-                    () -> ClientPlayNetworking.send(new VerdenAbilityPayload("clear", "", target)));
-        }
     }
 
     private void buildPath() {
@@ -126,41 +122,138 @@ public final class GrimoireScreen extends Screen {
                 new VerdenAbilityPayload("path", viewedClass + "|" + viewedSubclass, 0)));
     }
 
-    private void buildList(List<Entry> entries, int selected, java.util.function.IntConsumer select) {
-        int pages = Math.max(1, (entries.size() + PER_PAGE - 1) / PER_PAGE);
-        page = Math.floorMod(page, pages);
-        for (int i = page * PER_PAGE; i < Math.min(entries.size(), (page + 1) * PER_PAGE); i++) {
-            int index = i;
-            button(left + 8, top + 30 + (i % PER_PAGE) * 19, 140, 17,
-                    Text.literal(textRenderer.trimToWidth(entries.get(i).name(), 134)), () -> {
-                        select.accept(index);
-                        rebuild();
-                    });
+    private List<Entry> shown() {
+        return tab == 1 ? classAbilities() : tab == 2 ? spells() : List.of();
+    }
+
+    private int pages(List<Entry> entries) {
+        return Math.max(1, (entries.size() + PER_PAGE - 1) / PER_PAGE);
+    }
+
+    private static boolean inside(int[] box, double x, double y) {
+        return x >= box[0] && x < box[0] + box[2] && y >= box[1] && y < box[1] + box[3];
+    }
+
+    private int tileAt(double x, double y, List<Entry> entries) {
+        for (int i = 0; i < PER_PAGE && page * PER_PAGE + i < entries.size(); i++)
+            if (inside(GrimoireView.tile(left, top, i), x, y)) return page * PER_PAGE + i;
+        return -1;
+    }
+
+    private int slotAt(double x, double y) {
+        for (int slot = 0; slot < 4; slot++)
+            if (inside(GrimoireView.slotBox(left, top, slot), x, y)) return slot;
+        return -1;
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (tab != 0) {
+            List<Entry> entries = shown();
+            int tile = tileAt(mouseX, mouseY, entries);
+            if (tile >= 0) {
+                select(tile);
+                dragging = entries.get(tile).id();
+                moved = false;
+                return true;
+            }
+            int slot = slotAt(mouseX, mouseY);
+            if (slot >= 0) {
+                if (button == 1) ClientPlayNetworking.send(new VerdenAbilityPayload("clear", "", slot));
+                else {
+                    int target = slot;
+                    submitSelectedAbility("equip", target);
+                }
+                return true;
+            }
+            if (!entries.isEmpty() && inside(GrimoireView.actionButton(left, top), mouseX, mouseY)) {
+                Entry entry = entries.get(Math.min(selected(), entries.size() - 1));
+                if (!owned(entry)) submitSelectedAbility("learn", 0);
+                return true;
+            }
         }
-        if (pages > 1) {
-            button(left + 8, top + 184, 20, 16, Text.literal("‹"), () -> {
-                page--;
-                rebuild();
-            });
-            button(left + 128, top + 184, 20, 16, Text.literal("›"), () -> {
-                page++;
-                rebuild();
-            });
+        return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    @Override
+    public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY) {
+        if (!dragging.isEmpty()) {
+            moved = true;
+            return true;
         }
-        if (entries.isEmpty()) return;
-        Entry entry = entries.get(Math.min(selected, entries.size() - 1));
-        if (tab == 2 && !MagicClientState.learned.contains(entry.id())) {
-            GrimoireSpells.Spell spell = GrimoireSpells.byId(entry.id());
-            if (spell != null) button(left + 184, top + 180, 180, 20,
-                    Text.translatable("screen.verden_world.grimoire.buy", spell.price()),
-                    () -> submitSelectedAbility("learn", 0));
-            return;
+        return super.mouseDragged(mouseX, mouseY, button, deltaX, deltaY);
+    }
+
+    @Override
+    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+        if (!dragging.isEmpty()) {
+            int slot = slotAt(mouseX, mouseY);
+            if (moved && slot >= 0) ClientPlayNetworking.send(new VerdenAbilityPayload("equip", dragging, slot));
+            dragging = "";
+            return true;
         }
-        for (int slot = 0; slot < 4; slot++) {
-            int target = slot;
-            button(left + 156 + slot * 60, top + 180, 57, 20,
-                    Text.translatable("screen.verden_world.grimoire.slot", slot + 1),
-                    () -> submitSelectedAbility("equip", target));
+        return super.mouseReleased(mouseX, mouseY, button);
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double horizontal, double vertical) {
+        if (tab == 0 || vertical == 0) return false;
+        page = Math.floorMod(page - (int) Math.signum(vertical), pages(shown()));
+        return true;
+    }
+
+    @Override
+    public void tick() {
+        ticks++;
+    }
+
+    private int selected() {
+        return tab == 1 ? abilityIndex : spellIndex;
+    }
+
+    private void select(int index) {
+        if (tab == 1) abilityIndex = index;
+        else spellIndex = index;
+    }
+
+    /** Habilidades da própria classe já vêm com o caminho; magias precisam ser compradas. */
+    private boolean owned(Entry entry) {
+        return tab == 1 || MagicClientState.learned.contains(entry.id());
+    }
+
+    private void drawBook(DrawContext context, int mouseX, int mouseY, float delta) {
+        List<Entry> entries = shown();
+        page = Math.floorMod(page, pages(entries));
+        hovered = tileAt(mouseX, mouseY, entries);
+        List<GrimoireView.Entry> view = new ArrayList<>();
+        for (Entry ability : entries) {
+            GrimoireSpells.Spell spell = GrimoireSpells.byId(ability.id());
+            view.add(new GrimoireView.Entry(ability.id(), ability.name(), ability.description(), ability.effect(),
+                    ability.aura(), ability.seconds(), owned(entry), spell == null ? 0 : spell.price(),
+                    MagicClientState.slots.indexOf(ability.id()), ruleSummary(ability.description())));
+        }
+        int chosen = 0;
+        if (entries.isEmpty()) moved = false;
+        else chosen = Math.min(selected(), entries.size() - 1);
+        GuiPainter painter = new GuiPainter(context);
+        GrimoireView.draw(painter, left, top, new GrimoireView.State(view,
+                chosen, page, MagicHud.slots(), hovered,
+                new GrimoireView.Labels(tr("screen.verden_world.grimoire.choose_first"),
+                        tr("screen.verden_world.grimoire.buy", "%s"), tr("screen.verden_world.grimoire.cost", "%s", "%s"),
+                        tr("screen.verden_world.grimoire.equip_hint")), ticks + delta));
+        int slotHover = slotAt(mouseX, mouseY);
+        if (slotHover >= 0 && dragging.isEmpty()) context.drawTooltip(textRenderer, List.of(
+                Text.translatable("screen.verden_world.grimoire.slot", slotHover + 1),
+                Text.translatable("screen.verden_world.grimoire.slots")), mouseX, mouseY);
+        if (pages(entries) > 1) context.drawTextWithShadow(textRenderer,
+                Text.translatable("screen.verden_world.grimoire.page", page + 1, pages(entries)),
+                left + 10, top + 180, 0xFF9C93AE);
+        if (moved && !dragging.isEmpty()) {
+            for (Entry entry : entries)
+                if (entry.id().equals(dragging))
+                    SpellUi.medallion(painter, mouseX - 14, mouseY - 14, 28, entry.effect(), true);
+        } else if (hovered >= 0) {
+            context.drawTooltip(textRenderer, Text.literal(entries.get(hovered).name()), mouseX, mouseY);
         }
     }
 
@@ -197,11 +290,6 @@ public final class GrimoireScreen extends Screen {
         return entries;
     }
 
-    private String slotName(int slot) {
-        String state = VerdenWorldClient.slotState(slot);
-        return state.substring(state.indexOf('|') + 1);
-    }
-
     private int monters() {
         if (client == null || client.player == null) return 0;
         int count = 0;
@@ -219,22 +307,23 @@ public final class GrimoireScreen extends Screen {
 
     @Override
     public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) {
-        context.fill(0, 0, width, height, 0xC00E0B14);
-        context.fill(left - 3, top - 3, left + PANEL_W + 3, top + PANEL_H + 3, 0xFF8B7048);
-        context.fill(left - 1, top - 1, left + PANEL_W + 1, top + PANEL_H + 1, 0xFF17131F);
-        context.fill(left, top, left + PANEL_W, top + PANEL_H, 0xFF221C2E);
-        context.fill(left, top, left + PANEL_W, top + 27, 0xFF33284A);
+        context.fill(0, 0, width, height, 0xC00A0710);
+        GuiPainter painter = new GuiPainter(context);
+        SpellUi.panel(painter, left, top, PANEL_W, PANEL_H);
+        painter.fill(left + 4, top + 4, left + PANEL_W - 4, top + 26, 0xFF33284A);
+        painter.fill(left + 4, top + 26, left + PANEL_W - 4, top + 27, 0xFFB08A4C);
     }
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
         super.render(context, mouseX, mouseY, delta);
         context.drawTextWithShadow(textRenderer, Text.translatable("screen.verden_world.grimoire.title"),
-                left + 8, top + 10, 0xFFFFD88A);
+                left + 10, top + 11, 0xFFFFD88A);
+        String balance = tr("screen.verden_world.grimoire.balance", monters());
+        if (textRenderer.getWidth(balance) < 122) context.drawTextWithShadow(textRenderer, balance,
+                left + PANEL_W - 8 - textRenderer.getWidth(balance), top + 11, 0xFFE4D6FF);
         if (tab == 0) drawPath(context);
-        else drawEntry(context, tab == 1 ? classAbilities() : spells(), tab == 1 ? abilityIndex : spellIndex);
-        context.drawTextWithShadow(textRenderer, Text.translatable("screen.verden_world.grimoire.slots"),
-                left + 8, top + PANEL_H - 31, 0xFF9C93AE);
+        else drawBook(context, mouseX, mouseY, delta);
     }
 
     private void drawPath(DrawContext context) {
@@ -263,32 +352,6 @@ public final class GrimoireScreen extends Screen {
             if (y > top + 170) break;
             y = drawWrapped(context, "• " + ability.name(), x, y, 124, 1, 0xFFE5DDCC);
         }
-    }
-
-    private void drawEntry(DrawContext context, List<Entry> entries, int selected) {
-        int x = left + 156;
-        if (entries.isEmpty()) {
-            drawWrapped(context, tr("screen.verden_world.grimoire.choose_first"), x, top + 34, 236, 3, 0xFFE5DDCC);
-            return;
-        }
-        Entry ability = entries.get(Math.min(selected, entries.size() - 1));
-        Entry entry = ability;
-        String[] look = ArcaneArts.look(entry.effect());
-        context.fill(x, top + 31, x + 22, top + 53, 0xFF000000 | ArcaneArts.color(look[0]));
-        context.fill(x + 1, top + 32, x + 21, top + 52, 0xFF140F1C);
-        MagicHud.icon(context, x + 3, top + 34, look);
-        context.drawTextWithShadow(textRenderer, Text.literal(textRenderer.trimToWidth(entry.name(), 208)),
-                x + 28, top + 33, 0xFFFFD88A);
-        context.drawTextWithShadow(textRenderer,
-                Text.translatable("screen.verden_world.grimoire.cost", entry.aura(), entry.seconds()),
-                x + 28, top + 44, 0xFFB7A6E8);
-        drawWrapped(context, entry.description(), x, top + 60, 236, 8, 0xFFE5DDCC);
-        drawWrapped(context, ruleSummary(ability.description()), x, top + 146, 236, 2, 0xFFFFD98E);
-        if (tab == 2) context.drawTextWithShadow(textRenderer,
-                Text.translatable("screen.verden_world.grimoire.balance", monters()), x, top + 166, 0xFFFFE4AD);
-        if (entries.size() > PER_PAGE) context.drawCenteredTextWithShadow(textRenderer,
-                Text.translatable("screen.verden_world.grimoire.page", page + 1,
-                        (entries.size() + PER_PAGE - 1) / PER_PAGE), left + 78, top + 188, 0xFF9C93AE);
     }
 
     /** Resume apenas números e limites que já aparecem literalmente no texto do Tomo. */
@@ -339,7 +402,6 @@ public final class GrimoireScreen extends Screen {
         }
         if (tab != 0 && (keyCode == GLFW.GLFW_KEY_LEFT || keyCode == GLFW.GLFW_KEY_RIGHT)) {
             page += keyCode == GLFW.GLFW_KEY_LEFT ? -1 : 1;
-            rebuild();
             return true;
         }
         return super.keyPressed(keyCode, scanCode, modifiers);

@@ -1,7 +1,9 @@
 package io.github.lukvi.verdenworld.event;
 
 import io.github.lukvi.verdenworld.MedievalContent;
+import io.github.lukvi.verdenworld.core.ArcaneArts;
 import io.github.lukvi.verdenworld.core.DiceRollPolicy;
+import io.github.lukvi.verdenworld.core.SpellMesh;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -30,6 +32,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 /** Efeitos das magias do Grimório. Só monstros e jogadores adversários são alvo. */
@@ -71,26 +74,63 @@ final class SpellCaster {
 
     /** Devolve false quando nada aconteceu, para não cobrar Aura nem recarga. */
     static boolean cast(ServerPlayerEntity player, String key, LivingEntity target) {
-        Vec3d aim = target == null ? null : target.getPos().add(0, target.getHeight() * 0.55, 0);
+        if (PROJECTILES.contains(key)) return shoot(player, key, target);
         if (!apply(player, key, target)) return false;
-        show(player, key, aim);
+        show(player, key);
         return true;
     }
 
-    /** Projétil, onda ou cúpula na cor da escola, por cima do efeito de cada magia. */
-    private static void show(ServerPlayerEntity player, String key, Vec3d aim) {
+    private static final Set<String> PROJECTILES =
+            Set.of("pirocinese", "gelo", "telecinese", "hipnose", "aura_explosiva", "magia_negra");
+
+    /** Magias de alvo saem como projétil, com ou sem inimigo na mira. */
+    private static boolean shoot(ServerPlayerEntity player, String key, LivingEntity target) {
+        if (key.equals("magia_negra")) {
+            if (!player.getInventory().contains(stack -> stack.isOf(MedievalContent.TRIQUETRA)))
+                return fail(player, "message.verden_world.spell.need_triquetra");
+            if (player.getHealth() <= 6.0F) return fail(player, "message.verden_world.spell.too_weak");
+        }
+        if (key.equals("aura_explosiva") && player.getHealth() <= 4.0F)
+            return fail(player, "message.verden_world.spell.too_weak");
+        String school = ArcaneArts.look("spell:" + key)[0];
         ServerWorld world = player.getServerWorld();
-        String school = io.github.lukvi.verdenworld.core.ArcaneArts.look("spell:" + key)[0];
+        MagicVfx.launch(world, player, player.getRotationVec(1.0F), SpellMesh.projectile(school), school, target,
+                other -> io.github.lukvi.verdenworld.core.AbilityEffectPolicy.canSelectCombatTarget(
+                        other instanceof Monster, other instanceof PlayerEntity, player.isTeammate(other)),
+                (struck, at) -> {
+                    if (struck == null || !player.isAlive()) return;
+                    if (key.equals("gelo")) MagicVfx.construct(world, struck.getPos(), "spikes", school, 0.9F, 40);
+                    if (key.equals("telecinese") || key.equals("hipnose"))
+                        MagicVfx.construct(world, struck.getPos(), "cage", school, 1.0F, 50);
+                    apply(player, key, struck);
+                });
+        return true;
+    }
+
+    /** Onda, cúpula ou pilar na cor da escola, por cima do efeito de cada magia. */
+    private static void show(ServerPlayerEntity player, String key) {
+        ServerWorld world = player.getServerWorld();
+        String school = ArcaneArts.look("spell:" + key)[0];
         switch (key) {
-            case "pirocinese", "gelo", "telecinese", "hipnose", "aura_explosiva", "magia_negra" -> {
-                if (aim != null) MagicVfx.travel(world, player.getEyePos().add(0, -0.2, 0), aim, school, () -> { });
+            case "vento", "hidrocinese", "areia", "pragas" -> {
+                MagicVfx.shockwave(world, player.getPos(), school, 7.0);
+                MagicVfx.construct(world, player.getPos(), "pillar", school, 1.4F, 30).follow(player);
             }
-            case "vento", "hidrocinese", "areia", "pragas" -> MagicVfx.shockwave(world, player.getPos(), school, 7.0);
-            case "luz", "crono" -> MagicVfx.shockwave(world, player.getPos(), school, 9.0);
+            case "luz", "crono" -> {
+                MagicVfx.shockwave(world, player.getPos(), school, 9.0);
+                MagicVfx.construct(world, player.getPos(), "circle", school, 4.0F, 60);
+            }
             case "nevoa" -> MagicVfx.rain(world, player.getPos(), school, 6.0, 40);
             case "defesa" -> MagicVfx.dome(player, school, 200);
-            case "cura" -> MagicVfx.dome(player, school, 40);
-            case "thuum" -> MagicVfx.shockwave(world, player.getPos(), school, 4.0);
+            case "cura" -> {
+                MagicVfx.dome(player, school, 40);
+                MagicVfx.construct(world, player.getPos(), "pillar", school, 1.0F, 40).follow(player);
+            }
+            case "thuum" -> {
+                MagicVfx.shockwave(world, player.getPos(), school, 4.0);
+                for (int i = 1; i <= 4; i++) MagicVfx.travel(world, player.getEyePos(),
+                        player.getEyePos().add(player.getRotationVec(1.0F).multiply(2.5 * i)), school, () -> { });
+            }
             default -> MagicVfx.burst(world, player.getPos().add(0, 1, 0), school, 40, 0.7);
         }
     }
