@@ -97,6 +97,31 @@ public final class CityRelief {
         return h + (s - h) * (1 - smooth((r - 560) / 220));
     }
 
+    /** Altura da montanha de Muzaloth e do rochedo de Motry acima do terreno em volta. */
+    public static final int MUZALOTH_RISE = 62, MOTRY_RISE = 14;
+
+    /**
+     * Muzaloth: a montanha em que a torre está cravada. Cume largo, encostas com cristas e uma
+     * fenda plana ao sul, por onde se chega à entrada escavada na rocha.
+     */
+    public static double muzaloth(double dx, double dz, double h, double base) {
+        double r = Math.hypot(dx, dz);
+        double peak = base + MUZALOTH_RISE * (1 - smooth((r - 36) / 190));
+        if (r > 48) peak += (9 * wave(dx, dz, 70) + 5 * wave(dx - 120, dz + 80, 31)) * smooth((r - 48) / 30)
+                * (1 - smooth((r - 170) / 60));
+        double s = Math.max(h, peak);
+        double pass = (1 - smooth((Math.abs(dx) - 9) / 14)) * smooth((dz - 41) / 3);
+        return s + (base - s) * pass;
+    }
+
+    /** Motry: um bloco de rocha de paredes quase verticais, com uma enseada plana ao sul. */
+    public static double motry(double dx, double dz, double h, double base) {
+        double out = Math.max(Math.abs(dx), Math.abs(dz)) - 37 - 2.5 * wave(dx, dz, 23);
+        double s = Math.max(h, base + MOTRY_RISE * (1 - smooth(out / 7)));
+        double landing = (1 - smooth((Math.abs(dx) - 7) / 6)) * smooth((dz - 44) / 3);
+        return s + (base - s) * landing;
+    }
+
     /** Terraço da Academia, cume da Casa da Paz e mirante de Nahy, relativos ao centro. */
     public static final int ACADEMY_RISE = 12, PEAK_X = 185, PEAK_Z = -235, PEAK_RISE = 64,
             NAHY_X = -215, NAHY_Z = -215;

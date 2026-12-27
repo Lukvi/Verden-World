@@ -54,6 +54,7 @@ public final class StructurePreview {
         // A arquitetura comum substitui vias registradas, mas preserva árvores naturais.
         // Rodi é a única localidade autorizada a abrir espaço em árvores pela própria planta.
         NorthernLandmarksStructures.render(t,minX,minZ,maxX,maxZ,architecture);
+        StrongholdStructures.render(t,minX,minZ,maxX,maxZ,architecture);
         IntersectionStructures.render(t,minX,minZ,maxX,maxZ,architecture);
         CityStructures.render(t,minX,minZ,maxX,maxZ,architecture);
         FlerinStructures.render(t,minX,minZ,maxX,maxZ,architecture);

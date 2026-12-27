@@ -283,6 +283,9 @@ public class CoreChecks {
             check(marine || !c.sea, "localidade no mar: " + l.id + " (costa " + c.coastPx + ")");
             // Os Muros de Terror ficam dentro de Nagdaar, no alto da colina da cidade.
             if (l.id.equals("muros_terror")) check(c.surface > l.targetY + 20, "fortaleza de Nagdaar fora da elevação: " + c.surface);
+            // Muzaloth fica no alto de uma montanha e Motry num rochedo, escavadas por dentro.
+            else if (l.id.equals("muzaloth")) check(c.surface >= l.targetY + CityRelief.MUZALOTH_RISE - 3, "montanha de Muzaloth baixa: " + c.surface);
+            else if (l.id.equals("motry")) check(c.surface >= l.targetY + CityRelief.MOTRY_RISE - 1, "rochedo de Motry baixo: " + c.surface);
             else if (l.targetY > 0 && !(l.isCapital() && !l.id.equals("flerin"))) check(Math.abs(c.surface - l.targetY) <= 1, "platô de " + l.id + " fora do alvo: " + c.surface + " vs " + l.targetY);
         }
         // 4. capitais: Flerin é plana fora do rio; Jord, Nagdaar e Veroogh sobem em direção aos castelos, sempre secas.

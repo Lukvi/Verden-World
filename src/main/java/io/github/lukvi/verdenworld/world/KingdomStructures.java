@@ -28,8 +28,8 @@ public final class KingdomStructures {
     static final Style FROST = new Style("minecraft:deepslate_bricks", "minecraft:spruce_log", "minecraft:snow_block",
             "minecraft:spruce_planks", "minecraft:cobblestone", "minecraft:soul_lantern", "minecraft:light_blue_wool");
 
-    public static final List<String> IDS = List.of("grandeza", "motry", "templo_casthiel", "muzaloth", "torre_merlim",
-            "maariz", "ost_sirener", "chronyth", "minas_yettus", "suttbahr", "juttok", "oerr", "karamarraw");
+    public static final List<String> IDS = List.of("grandeza", "templo_casthiel", "torre_merlim",
+            "ost_sirener", "chronyth", "minas_yettus", "suttbahr", "juttok", "oerr", "karamarraw");
 
     static Style styleFor(Location at) {
         String region = at.region;
@@ -70,11 +70,8 @@ public final class KingdomStructures {
             Style style = styleFor(at);
             switch (id) {
                 case "grandeza" -> grandeza(c, base);
-                case "motry" -> motry(c, base);
                 case "templo_casthiel" -> casthiel(c, base);
-                case "muzaloth" -> mountainTower(c, base, 17, 62);
                 case "torre_merlim" -> wizardTower(c, base);
-                case "maariz" -> pirateTown(c, base);
                 case "ost_sirener" -> village(c, base, NORTH, 14);
                 case "chronyth" -> arena(c, base);
                 case "minas_yettus" -> mine(c, base);
@@ -223,23 +220,6 @@ public final class KingdomStructures {
         for (int x : new int[]{-28, 28}) for (int z : new int[]{-20, 20}) lampPost(c, x, z, NORTH);
     }
 
-    /** Fortaleza esculpida na rocha: muralhas altas, torres e celas pequenas sem janela. */
-    private static void motry(Canvas c, int base) {
-        walls(c, base, 34, 30, 16, "minecraft:deepslate_bricks");
-        c.pave(-31, -27, 31, 27, "minecraft:stone");
-        tower(c, 0, -14, base, 8, 34, "minecraft:deepslate_bricks");
-        for (int row : new int[]{6, 16}) for (int x = -28; x <= 22; x += 7) {
-            c.fill(x, base, row, x + 6, base, row + 6, "minecraft:stone_bricks");
-            c.fill(x, base + 1, row, x, base + 4, row + 6, "minecraft:deepslate_bricks");
-            c.fill(x + 6, base + 1, row, x + 6, base + 4, row + 6, "minecraft:deepslate_bricks");
-            c.fill(x, base + 1, row + 6, x + 6, base + 4, row + 6, "minecraft:deepslate_bricks");
-            for (int bar = x + 1; bar <= x + 5; bar++)
-                if (bar != x + 3) c.fill(bar, base + 1, row, bar, base + 3, row, "minecraft:iron_bars");
-            c.fill(x, base + 4, row, x + 6, base + 4, row + 6, "minecraft:cobbled_deepslate");
-            c.set(x + 1, base + 1, row + 5, "minecraft:hay_block");
-        }
-        for (int x : new int[]{-20, 20}) for (int z : new int[]{-20, 0}) lampPost(c, x, z, FROST);
-    }
 
     /** Templo com colunata e, logo atrás, o cemitério De Tous Les Anges. */
     private static void casthiel(Canvas c, int base) {
@@ -283,37 +263,6 @@ public final class KingdomStructures {
         for (int z = -46; z <= -12; z += 12) for (int x : new int[]{-4, 4}) lampPost(c, x, z, NORTH);
     }
 
-    /** Muzaloth: torre de blocos escuros, ameias, neve e janelas retangulares acesas. */
-    private static void mountainTower(Canvas c, int base, int radius, int height) {
-        String dark = "minecraft:deepslate_bricks";
-        for (int step = 0; step < 5; step++) {
-            int r = radius + 12 - step * 3;
-            for (int x = -r; x <= r; x++) for (int z = -r; z <= r; z++)
-                if (x * x + z * z <= r * r) {
-                    c.footing(x, z, x, z, base + step * 3, "minecraft:stone");
-                    c.fill(x, base + step * 3, z, x, base + step * 3 + 2, z, step % 2 == 0 ? "minecraft:stone" : "minecraft:andesite");
-                }
-        }
-        int top = base + 15;
-        // Três corpos que afinam para o alto. Janelas primeiro, porque o primeiro bloco prevalece.
-        int[] radii = {radius, radius - 4, radius - 8};
-        int[] heights = {height / 2, height / 3, height / 4};
-        int y0 = top;
-        for (int body = 0; body < radii.length; body++) {
-            int r = radii[body], h = heights[body];
-            for (int y = y0 + 4; y < y0 + h - 3; y += 7)
-                for (int i = -r + 3; i <= r - 4; i += 5)
-                    for (int side : new int[]{-r, r}) {
-                        String pane = Math.floorMod(i + y + side, 3) == 0 ? "minecraft:black_stained_glass" : "minecraft:orange_stained_glass";
-                        if (!(body == 0 && side == r && Math.abs(i) <= 2 && y < y0 + 5)) c.fill(i, y, side, i + 1, y + 2, side, pane);
-                        c.fill(side, y, i, side, y + 2, i + 1, pane);
-                    }
-            tower(c, 0, 0, y0, r, h, dark);
-            for (int x = -r; x <= r; x++) for (int z = -r; z <= r; z++)
-                if (Math.abs(x) + Math.abs(z) < r * 2 - 2) c.set(x, y0 + h + 1, z, "minecraft:snow[layers=2]");
-            y0 += h;
-        }
-    }
 
     private static void wizardTower(Canvas c, int base) {
         tower(c, 0, 0, base, 7, 46, "minecraft:stone_bricks");
@@ -327,26 +276,6 @@ public final class KingdomStructures {
         c.pave(-2, 8, 2, 40, "minecraft:cobblestone");
     }
 
-    /** Ilha dos piratas: casario de madeira, taverna grande e cais cheio de embarcações. */
-    private static void pirateTown(Canvas c, int base) {
-        Style s = new Style("minecraft:spruce_planks", "minecraft:dark_oak_log", "minecraft:dark_oak_planks",
-                "minecraft:spruce_planks", "minecraft:coarse_dirt", "minecraft:lantern", "minecraft:black_wool");
-        village(c, base, s, 10);
-        house(c, 0, -26, 12, 8, 6, s);
-        c.fill(-3, base + 7, -17, 3, base + 8, -17, "minecraft:red_wool");
-        // Cais: passarela que segue até encontrar o mar, a leste.
-        int shore = -1;
-        for (int x = 40; x <= 2000 && shore < 0; x += 4) if (c.ground(x, 0) == Integer.MIN_VALUE) shore = x;
-        if (shore > 0 && shore < 110) {
-            int deck = VerdenTerrain.SEA + 1;
-            c.fill(shore - 6, deck, -3, shore + 18, deck, 3, "minecraft:spruce_planks");
-            for (int x = shore; x <= shore + 18; x += 6) for (int z : new int[]{-3, 3}) {
-                c.fill(x, deck - 8, z, x, deck - 1, z, "minecraft:spruce_log");
-                c.set(x, deck + 1, z, "minecraft:spruce_fence");
-                c.set(x, deck + 2, z, "minecraft:lantern");
-            }
-        }
-    }
 
     private static void arena(Canvas c, int base) {
         int outer = 46;

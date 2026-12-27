@@ -179,6 +179,9 @@ public class VerdenChunkGenerator extends ChunkGenerator {
                 placeArchitectureBlock(t, chunk, pos, preArchitectureCells, naturalTreeCells, x, y, z, id, false);
             }
         });
+        // Muzaloth e Motry são escavadas na rocha: substituem o terreno.
+        StrongholdStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(),
+                (x, y, z, id) -> placeCastleBlock(chunk, pos, x, y, z, id));
         // A Interseção dos Rios ganha travessia, margens de comércio e ponto de pesca.
         IntersectionStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
             pos.set(x, y, z);

@@ -237,9 +237,16 @@ public final class VerdenTerrain {
 
         // --- relevo das capitais e das vilas
         if (t > 0) for (Location loc : locations) {
-            if (!loc.isSettlement()) continue;
+            boolean rock = loc.targetY > 0 && ("muzaloth".equals(loc.id) || "motry".equals(loc.id));
+            if (!loc.isSettlement() && !rock) continue;
             double dx = x - loc.x, dz = z - loc.z;
             if (Math.abs(dx) > 1800 || Math.abs(dz) > 1800) continue;
+            if (rock) {
+                if (Math.abs(dx) < 320 && Math.abs(dz) < 320)
+                    h = "motry".equals(loc.id) ? CityRelief.motry(dx, dz, h, loc.targetY)
+                            : CityRelief.muzaloth(dx, dz, h, loc.targetY);
+                continue;
+            }
             h = "montainezz".equals(loc.id) && loc.targetY > 0
                     ? CityRelief.montainezz(dx, dz, h, loc.targetY)
                     : CityRelief.apply(loc.id, dx, dz, h);

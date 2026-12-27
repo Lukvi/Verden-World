@@ -189,6 +189,27 @@ final class VillageLayouts {
                 .keep(-5, -5, 1).keep(5, -5, 1).keep(0, 5, 1).keep(58, 60, 3);
         ALL.get("villaes").floors = 1;
 
+        // Maariz: a cidade murada dos piratas, de ruas tortas e tavernas (o mapa a desenha murada).
+        Layout m = add(new Layout("maariz", Theme.TIMBER, 165))
+                .main(-180, -8, -90, 2, 0, 0, 80, -10, 180, 4)
+                .main(0, 0, -8, 60, 6, 120, 0, 180)
+                .main(0, 0, 10, -70, -2, -150)
+                .lane(-125, -75, -60, -62, -10, -80, 60, -66, 122, -80)
+                .lane(-118, 72, -55, 55, 0, 70, 65, 56, 118, 74)
+                .lane(-92, -112, -84, -40, -98, 30, -86, 112)
+                .lane(90, -110, 80, -40, 96, 35, 84, 110)
+                .alley(-45, -70, -52, -12).alley(42, 2, 50, 60).alley(-42, 6, -36, 58).alley(46, -64, 40, -12)
+                .alley(-130, -35, -96, -34).alley(92, 40, 132, 46)
+                .plaza(0, 0, 19, true, 6)
+                .stamp(-44, -34, 19, 15, Face.SOUTH, Use.TAVERN, "Taverna do|Corsário")
+                .stamp(24, -32, 13, 11, Face.SOUTH, Use.SHOP, "Mapas e|Bússolas")
+                .stamp(-42, 16, 15, 12, Face.NORTH, Use.INN, "Estalagem|da Maré Alta")
+                .stamp(24, 18, 13, 11, Face.NORTH, Use.TAVERN, "O Barril|Furado")
+                .stamp(46, 20, 11, 10, Face.NORTH, Use.FORGE, "Ferreiro")
+                .frontage(Use.TAVERN, Use.HOUSE, Use.SHOP, Use.HOUSE, Use.HOUSE, Use.INN, Use.HOUSE, Use.APOTHECARY)
+                .keep(28, -10, 3);
+        m.walled = true;
+
         // Porto de Jord: cais de carga, quartel austero e ruas retas de serviço.
         add(new Layout("porto_jord", Theme.DARK, 150))
                 .main(-165, 0, 165, 0).main(0, -165, 0, 165)
