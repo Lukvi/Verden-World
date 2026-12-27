@@ -124,7 +124,7 @@ public final class VerdenTerrain {
                     t = (sdf.bilinear(px, py) - 32768) / 512.0;
                 }
             }
-            double minimumLand = "cidade-montanha".equals(loc.kind) ? 0.0 : 1.0;
+            double minimumLand = "cidade-montanha".equals(loc.kind) || "porto_jord".equals(loc.id) ? 0.0 : 1.0;
             if (t < minimumLand) continue;
             loc.targetY = (int) Math.max(66, Math.round(baseHeight(px, py)));
         }
@@ -229,6 +229,8 @@ public final class VerdenTerrain {
             double dist = Math.sqrt(dx * dx + dz * dz);
             if (dist >= reach) continue;
             double w = 1 - smooth((dist - loc.flatRadius) / Math.max(1, loc.flatBlend));
+            // Jord e o porto descem em praia até o mar, sem paredão na costa.
+            if ("jord".equals(loc.id) || "porto_jord".equals(loc.id)) w *= smooth(t / 0.5);
             h = lerp(h, loc.targetY + 0.3 * nz.fbm(tx / 40.0, tz / 40.0, 2), w);
             if (w > c.flat) c.flat = w;
         }

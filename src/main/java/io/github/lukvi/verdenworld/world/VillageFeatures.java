@@ -237,8 +237,88 @@ final class VillageFeatures {
         hull(c, -112, 112, 13);
         woodpile(c, -88, 100);
         woodpile(c, -88, 112);
+        waterfront(c);
         gateOn(c, "porto_jord", 0, -150, false, "Porto de|Jord", "minecraft:polished_blackstone_bricks");
         gateOn(c, "porto_jord", 0, 150, false, "Porto de|Jord", "minecraft:polished_blackstone_bricks");
+    }
+
+    /** Primeira linha de mar ao sul do ponto {@code dx}, relativa ao centro (busca binária até 300). */
+    private static int shore(Canvas c, int dx) {
+        int land = 0, sea = 300;
+        while (sea - land > 1) {
+            int mid = (land + sea) / 2;
+            if (c.terrain.sample(c.cx + dx, c.cz + mid).sea) sea = mid;
+            else land = mid;
+        }
+        return sea;
+    }
+
+    /**
+     * Frente marítima do Porto de Jord: o cais robusto de madeira e pedra dos livros, com degraus
+     * descendo da cidade, lanternas em postes rústicos e píeres sobre o mar.
+     */
+    private static void waterfront(Canvas c) {
+        int deck = VerdenTerrain.SEA + 1;
+        for (int x = -150; x <= 150; x++) {
+            if (!c.seesColumn(x)) continue;
+            int s = shore(c, x);
+            if (s >= 300) continue;
+            for (int z = s - 9; z <= s + 2; z++) {
+                int floor = c.terrain.sample(c.cx + x, c.cz + z).surface + 1;
+                for (int y = Math.min(floor, deck - 1); y < deck; y++) c.set(x, y, z, "minecraft:stone_bricks");
+                c.set(x, deck, z, z >= s + 1 ? "minecraft:polished_blackstone_bricks" : "minecraft:stone_bricks");
+                for (int y = deck + 1; y <= Math.max(deck + 4, floor + 2); y++) c.set(x, y, z, AIR);
+            }
+            // Degraus entre o nível do casario e o cais.
+            int top = c.terrain.sample(c.cx + x, c.cz + s - 14).surface;
+            for (int i = 0; i < 4; i++) {
+                int z = s - 10 - i, y = Math.min(top, deck + 1 + i);
+                if (y <= deck) { c.set(x, deck, z, "minecraft:stone_bricks"); continue; }
+                for (int fill = deck; fill < y; fill++) c.set(x, fill, z, "minecraft:stone_bricks");
+                c.set(x, y, z, "minecraft:stone_brick_stairs[facing=north]");
+                for (int air = y + 1; air <= y + 4; air++) c.set(x, air, z, AIR);
+            }
+            if (Math.floorMod(x, 18) == 0) {
+                for (int y = deck + 1; y <= deck + 3; y++) c.set(x, y, s - 7, "minecraft:spruce_fence");
+                c.set(x, deck + 4, s - 7, "minecraft:lantern");
+            }
+        }
+        // Bacia dragada diante do cais: a praia rasa do mapa não recebe navios.
+        for (int x = -150; x <= 150; x++) {
+            if (!c.seesColumn(x)) continue;
+            int s = shore(c, x);
+            if (s >= 300) continue;
+            for (int z = s + 3; z <= s + 48; z++) {
+                int surface = c.terrain.sample(c.cx + x, c.cz + z).surface;
+                if (surface < VerdenTerrain.SEA - 3) continue;
+                c.set(x, VerdenTerrain.SEA - 3, z, "minecraft:gravel");
+                for (int y = VerdenTerrain.SEA - 2; y <= VerdenTerrain.SEA; y++) c.set(x, y, z, "minecraft:water");
+                for (int y = VerdenTerrain.SEA + 1; y <= surface + 1; y++) c.set(x, y, z, AIR);
+            }
+        }
+        // Caminhos das ruas do porto até os degraus.
+        for (int street : new int[]{-70, 0, 70})
+            for (int x = street - 2; x <= street + 2; x++) {
+                if (!c.seesColumn(x)) continue;
+                c.pave(x, 140, x, shore(c, x) - 14, "minecraft:polished_blackstone_bricks");
+            }
+        for (int x : new int[]{-105, -45, 25, 90}) {
+            int s = shore(c, x);
+            if (s >= 300) continue;
+            int end = s + 46;
+            for (int px = x - 3; px <= x + 3; px++)
+                for (int z = s + 3; z <= end; z++) {
+                    c.set(px, deck, z, "minecraft:spruce_planks");
+                    for (int y = deck + 1; y <= deck + 3; y++) c.set(px, y, z, AIR);
+                    if (Math.abs(px - x) == 3 && (z - s) % 8 == 0) {
+                        int floor = Math.min(VerdenTerrain.SEA - 2, c.terrain.sample(c.cx + px, c.cz + z).surface + 1);
+                        for (int y = floor; y < deck; y++) c.set(px, y, z, "minecraft:dark_oak_log");
+                        c.set(px, deck + 1, z, "minecraft:dark_oak_fence");
+                        if ((z - s) % 16 == 0) c.set(px, deck + 2, z, "minecraft:lantern");
+                    }
+                }
+            boat(c, x + 9, end - 14, VerdenTerrain.SEA + 1, false, 13);
+        }
     }
 
     // ------------------------------------------------------------------ peças

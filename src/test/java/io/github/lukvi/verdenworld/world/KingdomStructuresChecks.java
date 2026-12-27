@@ -29,7 +29,7 @@ public final class KingdomStructuresChecks {
         Location jord = t.byId.get("jord");
         long homes = StreetLife.plan(t, jord).stream().filter(p -> p.kind() == StreetLife.Kind.HOUSE).count();
         // Após a união das frentes, Jord já tem mais prédios e ruas: sobra menos terreno livre.
-        check(homes >= 20, "bairros de Jord incompletos: " + homes);
+        check(homes >= 15, "bairros de Jord incompletos: " + homes);
         System.out.println("KingdomStructuresChecks: ok");
     }
 

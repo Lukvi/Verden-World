@@ -33,6 +33,11 @@ final class Canvas {
         return x >= minX && x <= maxX && z >= minZ && z <= maxZ;
     }
 
+    /** Se alguma coluna com este {@code dx} cai dentro da área pedida. */
+    boolean seesColumn(int dx) {
+        return cx + dx >= minX && cx + dx <= maxX;
+    }
+
     /** Primeiro bloco livre sobre o terreno naquele ponto, ou Integer.MIN_VALUE sobre água. */
     int ground(int dx, int dz) {
         Column c = terrain.sample(cx + dx, cz + dz);

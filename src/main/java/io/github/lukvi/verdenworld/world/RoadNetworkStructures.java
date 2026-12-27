@@ -22,6 +22,7 @@ public final class RoadNetworkStructures {
             new Route("Veroogh–Geerd", "veroogh", "geerd", 5, -0.035),
             new Route("Nagdaar–Hejury", "nagdaar", "hejury", 5, 0.025),
             new Route("Nagdaar–Hyjnottir", "nagdaar", "hyjnottir", 5, -0.025),
+            new Route("Jord–Porto de Jord", "jord", "porto_jord", 7, 0.0),
             new Route("Jord–Okse", "jord", "okse", 5, 0.030),
             new Route("Flerin–Verfaeg", "flerin", "verfaeg", 5, 0.025),
             new Route("Verfaeg–Villaes", "verfaeg", "villaes", 5, -0.025),

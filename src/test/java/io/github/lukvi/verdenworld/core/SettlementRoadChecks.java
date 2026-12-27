@@ -13,7 +13,7 @@ public final class SettlementRoadChecks {
         if (Math.abs(terrain.bpp - 300.0) > 0.001)
             throw new AssertionError("a escala do mapa deve reduzir blocks_per_px de 400 para 300");
         Location jord = terrain.byId.get("jord");
-        if (jord == null || jord.x != -36600 || jord.z != 74700)
+        if (jord == null || jord.x != -36600 || jord.z != 84300)
             throw new AssertionError("as coordenadas das localidades devem ser comprimidas em 25%");
         Location villaes = terrain.byId.get("villaes");
         Map<String, String> roads = new HashMap<>();

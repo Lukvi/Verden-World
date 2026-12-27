@@ -23,7 +23,7 @@
    "region": "Jord (Sul)",
    "px_color": [
     620,
-    752
+    784
    ],
    "status": "CANON",
    "flatten": {
@@ -748,10 +748,10 @@
    "region": "Jord (Sul)",
    "px_color": [
     620,
-    776
+    786.5
    ],
    "status": "TEXTO",
-   "note": "Citado em verden.txt (\"grandes construções do Porto de Jørd\"); posição na costa ao sul da capital é inferida.",
+   "note": "Citado em verden.txt (Porto de Jørd). Junto à capital, na costa sul. O Pântano de Goldland foi retirado dali pelo autor e Jord ocupa a posição.",
    "flatten": {
     "radius": 40,
     "blend": 150
