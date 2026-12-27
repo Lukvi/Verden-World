@@ -5,6 +5,7 @@ import io.github.lukvi.verdenworld.VerdenWorldMod;
 import io.github.lukvi.verdenworld.core.CharacterAttributePolicy;
 import io.github.lukvi.verdenworld.core.CharacterProgress;
 import io.github.lukvi.verdenworld.core.DiceRollPolicy;
+import io.github.lukvi.verdenworld.core.SpellMastery;
 import io.github.lukvi.verdenworld.core.SpellMesh;
 import io.github.lukvi.verdenworld.entity.VerdenSummonEntity;
 import io.github.lukvi.verdenworld.player.PlayerProgressState;
@@ -111,7 +112,7 @@ public final class ClassArts {
             case "bolt" -> {
                 LivingEntity target = aimed(player, 24.0);
                 float damage = damage(player, description, 6.0F);
-                shoot(player, school, player.getRotationVec(1.0F), target, struck -> {
+                shootFan(player, school, target, struck -> {
                     if (!hit(player, struck, school, damage)) return;
                     if (arg.equals("stun")) stun(world, struck, 40);
                     if (arg.equals("root")) root(world, struck, 80);
@@ -146,9 +147,10 @@ public final class ClassArts {
             }
             case "nova" -> {
                 float damage = damage(player, description, 7.0F);
-                MagicVfx.shockwave(world, here, school, 6.0);
+                double reach = 6.0 * SpellMastery.reach(CastContext.level);
+                MagicVfx.shockwave(world, here, school, reach);
                 MagicVfx.construct(world, here, "spikes", school, 2.6F, 24);
-                for (LivingEntity target : hostiles(player, here, 6.0)) {
+                for (LivingEntity target : hostiles(player, here, reach)) {
                     if (hit(player, target, school, damage)) shove(target, here, 0.8);
                 }
             }
@@ -220,8 +222,9 @@ public final class ClassArts {
                     });
                     break;
                 }
-                MagicVfx.shockwave(world, here, school, 7.0);
-                for (LivingEntity target : hostiles(player, here, 7.0)) {
+                double reach = 7.0 * SpellMastery.reach(CastContext.level);
+                MagicVfx.shockwave(world, here, school, reach);
+                for (LivingEntity target : hostiles(player, here, reach)) {
                     MagicVfx.burst(world, center(target), school, 14, 0.4);
                     if (kind.equals("root")) MagicVfx.construct(world, target.getPos(), "cage", school,
                             Math.max(0.8F, target.getWidth() * 1.4F), 100);
@@ -722,6 +725,15 @@ public final class ClassArts {
                 });
     }
 
+    /** No nível máximo o projétil sai em leque de três. */
+    private static void shootFan(ServerPlayerEntity player, String school, LivingEntity homing,
+                                 Consumer<LivingEntity> onHit) {
+        shoot(player, school, player.getRotationVec(1.0F), homing, onHit);
+        if (CastContext.level < 3) return;
+        for (float turn : new float[] {-0.22F, 0.22F})
+            shoot(player, school, player.getRotationVec(1.0F).rotateY(turn), null, onHit);
+    }
+
     private static boolean hit(ServerPlayerEntity player, LivingEntity target, String school, float damage) {
         if (!target.isAlive()) return false;
         String element = switch (school) {
@@ -741,7 +753,7 @@ public final class ClassArts {
             var dice = expression.get();
             base = DiceRollPolicy.roll(dice, sides -> player.getRandom().nextInt(sides) + 1);
         }
-        return CharacterAttributePolicy.scaleMagicDamage(Math.round(base),
+        return CharacterAttributePolicy.scaleMagicDamage(Math.round(base * CastContext.power),
                 PlayerProgressState.get(player.getServerWorld()).characterProgress(player.getUuid())
                         .attribute(CharacterProgress.Attribute.INTELLIGENCE));
     }

@@ -184,7 +184,7 @@ public final class SpellUi {
                 : aura < chosen.cost() ? "Aura insuficiente" : "Pronta";
         p.text(trim(p, status, width - 38), left + 35, cardTop + 14,
                 chosen.cooldown() > 0 || aura < chosen.cost() ? 0xFFE08A7A : 0xFF9BE59A);
-        String button = "[" + castKey + "] LANÇAR";
+        String button = "[" + castKey + "] MIRAR/LANÇAR";
         p.text(button, left + 35, cardTop + 24, 0xFF000000 | shade(color, 1.1F));
 
         // Quatro espaços.

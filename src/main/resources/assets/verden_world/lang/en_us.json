@@ -468,5 +468,16 @@
   "key.verden_world.wheel": "Spell wheel (hold)",
   "screen.verden_world.spell_wheel": "Spell wheel",
   "entity.verden_world.spell_effect": "Spell",
-  "screen.verden_world.grimoire.equip_hint": "Click a slot below to equip"
+  "screen.verden_world.grimoire.equip_hint": "Click a slot below to equip",
+  "item.verden_world.ember_staff": "Ember Staff",
+  "item.verden_world.glacial_staff": "Glacial Staff",
+  "item.verden_world.storm_orb": "Gale Orb",
+  "item.verden_world.shadow_catalyst": "Shadow Catalyst",
+  "tooltip.verden_world.focus.ember_staff": "Fire spells +30%",
+  "tooltip.verden_world.focus.glacial_staff": "Frost spells +30%",
+  "tooltip.verden_world.focus.storm_orb": "Storm and wind spells +25%",
+  "tooltip.verden_world.focus.shadow_catalyst": "Shadow and blood spells +25%",
+  "message.verden_world.ability.level_up": "%s reached level %s!",
+  "screen.verden_world.grimoire.level": "Level %s (%s/%s)",
+  "screen.verden_world.grimoire.level_max": "Level %s (max)"
 }

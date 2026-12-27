@@ -135,8 +135,13 @@ public final class VerdenWorldClient implements ClientModInitializer {
                 "key.verden_world.wheel", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_LEFT_ALT, "category.verden_world"));
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (client.player == null || client.world == null) return;
-            while (castKey.wasPressed())
+            // Segurar mostra onde a magia vai agir; soltar lança.
+            while (castKey.wasPressed()) SpellAimRenderer.aiming = true;
+            if (SpellAimRenderer.aiming && client.currentScreen != null) SpellAimRenderer.aiming = false;
+            else if (SpellAimRenderer.aiming && !castKey.isPressed()) {
+                SpellAimRenderer.aiming = false;
                 ClientPlayNetworking.send(new VerdenAbilityPayload("use", "", MagicHud.selected));
+            }
             if (wheelKey.wasPressed() && client.currentScreen == null) {
                 for (int i = 0; i < 4; i++)
                     if (!equippedAbilityNames[i].isEmpty()) {
@@ -227,6 +232,7 @@ public final class VerdenWorldClient implements ClientModInitializer {
         });
         // A HUD de magia só aparece quando há habilidades equipadas.
         MagicHud.register();
+        SpellAimRenderer.register();
         ClientPlayNetworking.registerGlobalReceiver(io.github.lukvi.verdenworld.network.VerdenAbilityStatePayload.ID,
                 (payload, context) -> {
                     MagicClientState.update(payload.data());

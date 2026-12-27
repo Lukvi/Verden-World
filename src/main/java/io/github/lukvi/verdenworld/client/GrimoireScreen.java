@@ -4,6 +4,7 @@ import io.github.lukvi.verdenworld.VerdenWorldMod;
 import io.github.lukvi.verdenworld.core.AbilityAdaptationPolicy;
 import io.github.lukvi.verdenworld.core.GrimoireView;
 import io.github.lukvi.verdenworld.core.GrimoireSpells;
+import io.github.lukvi.verdenworld.core.SpellMastery;
 import io.github.lukvi.verdenworld.core.SpellUi;
 import io.github.lukvi.verdenworld.core.RpgCanon;
 import io.github.lukvi.verdenworld.network.VerdenAbilityPayload;
@@ -230,7 +231,8 @@ public final class GrimoireScreen extends Screen {
             GrimoireSpells.Spell spell = GrimoireSpells.byId(ability.id());
             view.add(new GrimoireView.Entry(ability.id(), ability.name(), ability.description(), ability.effect(),
                     ability.aura(), ability.seconds(), owned(ability), spell == null ? 0 : spell.price(),
-                    MagicClientState.slots.indexOf(ability.id()), ruleSummary(ability.description())));
+                    MagicClientState.slots.indexOf(ability.id()),
+                    mastery(ability.id(), ruleSummary(ability.description()))));
         }
         int chosen = 0;
         if (entries.isEmpty()) moved = false;
@@ -352,6 +354,14 @@ public final class GrimoireScreen extends Screen {
             if (y > top + 170) break;
             y = drawWrapped(context, "• " + ability.name(), x, y, 124, 1, 0xFFE5DDCC);
         }
+    }
+
+    private String mastery(String id, String facts) {
+        int uses = MagicClientState.uses.getOrDefault(id, 0);
+        int next = SpellMastery.next(uses);
+        String level = next == 0 ? tr("screen.verden_world.grimoire.level_max", SpellMastery.level(uses))
+                : tr("screen.verden_world.grimoire.level", SpellMastery.level(uses), uses, next);
+        return facts.isEmpty() ? level : level + " · " + facts;
     }
 
     /** Resume apenas números e limites que já aparecem literalmente no texto do Tomo. */

@@ -1,5 +1,6 @@
 package io.github.lukvi.verdenworld.entity;
 
+import io.github.lukvi.verdenworld.core.SpellFeedback;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
@@ -98,9 +99,19 @@ public final class SpellEffectEntity extends Entity {
             if (target != null) setPosition(target.getX(), target.getY(), target.getZ());
             else if (!getWorld().isClient) discard();
         }
+        if (getWorld().isClient) feedback(followed);
         if (getWorld().isClient || isRemoved()) return;
         if (motion != Vec3d.ZERO) move();
         if (++lived >= life() && !isRemoved()) finish(null, getPos());
+    }
+
+    /** Gestos de quem conjura e tremor dos impactos, só na tela. */
+    private void feedback(int followed) {
+        String form = form();
+        if (followed >= 0 && form.startsWith("circle:"))
+            SpellFeedback.pose(followed, form.substring(7), age / (float) Math.max(1, life()), getWorld().getTime());
+        if (age == 1 && form.equals("wave"))
+            SpellFeedback.shake(getX(), getY(), getZ(), Math.min(1.4F, scale() * 0.3F), System.currentTimeMillis());
     }
 
     private void move() {
