@@ -41,9 +41,54 @@ public final class CityRelief {
                 }
                 return h;
             }
+            case "geerd": {
+                // Vila de encosta: ondulação leve por dentro, morros em volta.
+                double r = Math.hypot(dx, dz);
+                return h + 2.0 * wave(dx, dz, 120) * fade(r, 30, 200)
+                        + 16.0 * Math.abs(wave(dx + 90, dz - 40, 230)) * smooth((r - 190) / 90) * (1 - smooth((r - 520) / 160));
+            }
+            case "hyjnottir":
+            case "suttbahr":
+            case "oerr":
+            case "juttok": {
+                double r = Math.hypot(dx, dz);
+                return h + 3.0 * wave(dx, dz, 110) * fade(r, 30, 320);
+            }
+            case "hejury": {
+                // Campos de cultivo levemente ondulados.
+                double r = Math.hypot(dx, dz);
+                return h + 2.0 * wave(dx, dz, 140) * fade(r, 40, 320);
+            }
+            case "verfaeg":
+            case "hjam": {
+                // Dunas em volta do povoado.
+                double r = Math.hypot(dx, dz);
+                return h + 9.0 * Math.abs(wave(dx, dz, 90)) * smooth((r - 165) / 60) * (1 - smooth((r - 520) / 140));
+            }
+            case "okse":
+                return bay(dx, -dz, h);
+            case "villaes":
+                // Enseada a sudoeste, na direção das águas mais próximas do mapa.
+                return bay((dx + dz) * -0.7071, (dz - dx) * 0.7071, h);
             default:
                 return h;
         }
+    }
+
+    /** Distância do centro onde a praia de um povoado costeiro começa. */
+    public static final int SHORE = 130;
+
+    /**
+     * Praia e enseada de Okse e Villaes: {@code d} cresce em direção à água e {@code side} corre ao
+     * longo da costa. O terreno desce do casario até o fundo raso, com contorno irregular.
+     */
+    private static double bay(double side, double d, double h) {
+        double edge = SHORE + 9 * Math.sin(side / 47.0) + 5 * Math.sin(side / 19.0);
+        double down = smooth((d - edge) / 44);
+        double along = 1 - smooth((Math.abs(side) - 110) / 90);
+        double far = 1 - smooth((d - 330) / 90);
+        double k = down * along * far;
+        return h + (57 - h) * k;
     }
 
     private static double ramp(double distance, double top, double foot) {

@@ -55,20 +55,12 @@ public final class StructurePreview {
         // Rodi é a única localidade autorizada a abrir espaço em árvores pela própria planta.
         NorthernLandmarksStructures.render(t,minX,minZ,maxX,maxZ,architecture);
         IntersectionStructures.render(t,minX,minZ,maxX,maxZ,architecture);
+        CityStructures.render(t,minX,minZ,maxX,maxZ,architecture);
         FlerinStructures.render(t,minX,minZ,maxX,maxZ,architecture);
-        OkseStructures.render(t,minX,minZ,maxX,maxZ,architecture);
-        PortoJordStructures.render(t,minX,minZ,maxX,maxZ,architecture);
         JordStructures.render(t,minX,minZ,maxX,maxZ,architecture);
-        VerfaegStructures.render(t,minX,minZ,maxX,maxZ,architecture);
         NagdaarStructures.render(t,minX,minZ,maxX,maxZ,architecture);
         MontainezzStructures.render(t,minX,minZ,maxX,maxZ,architecture);
-        GeerdStructures.render(t,minX,minZ,maxX,maxZ,architecture);
         VerooghStructures.render(t,minX,minZ,maxX,maxZ,architecture);
-        HyjnottirStructures.render(t,minX,minZ,maxX,maxZ,architecture);
-        HjamStructures.render(t,minX,minZ,maxX,maxZ,architecture);
-        HejuryStructures.render(t,minX,minZ,maxX,maxZ,architecture);
-        RodiStructures.render(t,minX,minZ,maxX,maxZ,architectureWithTrees);
-        VillaesStructures.render(t,minX,minZ,maxX,maxZ,architecture);
         NoticeBoardStructures.render(t,minX,minZ,maxX,maxZ,architecture);
 
         // Paisagismo é conservador: não remove árvores nem edifícios já implantados.

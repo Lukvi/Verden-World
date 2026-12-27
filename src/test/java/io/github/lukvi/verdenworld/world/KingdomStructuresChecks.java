@@ -12,6 +12,7 @@ public final class KingdomStructuresChecks {
     public static void main(String[] args) throws Exception {
         VerdenTerrain t = VerdenTerrain.loadFromDir(Path.of(args[0]));
         for (String id : KingdomStructures.IDS) {
+            if (VillageLayouts.ALL.containsKey(id)) continue; // conferidos em VillageChecks
             Location at = t.byId.get(id);
             check(at != null, "localidade ausente: " + id);
             int[] blocks = {0};

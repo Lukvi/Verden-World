@@ -77,6 +77,50 @@ final class House {
                 };
                 pane = "minecraft:" + (seed % 3 == 0 ? "purple" : seed % 3 == 1 ? "light_blue" : "white") + "_stained_glass_pane";
             }
+            case TIMBER -> {
+                wall = pick(seed, "minecraft:oak_planks", "minecraft:spruce_planks", "minecraft:birch_planks",
+                        "minecraft:oak_planks", "minecraft:spruce_planks");
+                frame = pick(seed >> 3, "minecraft:spruce_log[axis=y]", "minecraft:stripped_oak_log[axis=y]", "minecraft:oak_log[axis=y]");
+                floor = "minecraft:spruce_planks";
+                foundation = "minecraft:cobblestone";
+                String roof = pick(seed >> 6, "spruce", "oak", "dark_oak", "spruce");
+                roofStairs = "minecraft:" + roof + "_stairs";
+                roofBlock = "minecraft:" + roof + "_planks";
+                pane = "minecraft:glass_pane";
+            }
+            case FROST -> {
+                wall = pick(seed, "minecraft:stone_bricks", "minecraft:cobblestone", "minecraft:andesite",
+                        "minecraft:stone_bricks");
+                frame = pick(seed >> 3, "minecraft:dark_oak_log[axis=y]", "minecraft:spruce_log[axis=y]", "minecraft:polished_andesite");
+                floor = "minecraft:spruce_planks";
+                foundation = "minecraft:cobblestone";
+                String roof = pick(seed >> 6, "spruce", "dark_oak", "deepslate_tile");
+                roofStairs = "minecraft:" + roof + "_stairs";
+                // Cumeeira coberta de neve.
+                roofBlock = "minecraft:snow_block";
+                pane = "minecraft:glass_pane";
+            }
+            case CANAL -> {
+                wall = pick(seed, "minecraft:orange_terracotta", "minecraft:yellow_terracotta", "minecraft:light_blue_terracotta",
+                        "minecraft:lime_terracotta", "minecraft:red_terracotta", "minecraft:white_terracotta", "minecraft:pink_terracotta");
+                frame = pick(seed >> 3, "minecraft:stripped_dark_oak_log[axis=y]", "minecraft:stone_bricks", "minecraft:bricks");
+                floor = "minecraft:oak_planks";
+                foundation = "minecraft:stone_bricks";
+                String roof = pick(seed >> 6, "brick", "dark_oak", "spruce");
+                roofStairs = "minecraft:" + roof + "_stairs";
+                roofBlock = roof.equals("brick") ? "minecraft:bricks" : "minecraft:" + roof + "_planks";
+                pane = seed % 2 == 0 ? "minecraft:glass_pane" : "minecraft:white_stained_glass_pane";
+            }
+            case STRAW -> {
+                wall = pick(seed, "minecraft:cobbled_deepslate", "minecraft:spruce_planks", "minecraft:polished_tuff",
+                        "minecraft:dark_oak_planks");
+                frame = pick(seed >> 3, "minecraft:dark_oak_log[axis=y]", "minecraft:spruce_log[axis=y]");
+                floor = "minecraft:packed_mud";
+                foundation = "minecraft:cobbled_deepslate";
+                roofStairs = "minecraft:hay_block[axis=x]";
+                roofBlock = "minecraft:hay_block[axis=x]";
+                pane = "minecraft:spruce_fence";
+            }
             default -> {
                 wall = noble ? "minecraft:polished_blackstone_bricks"
                         : pick(seed, "minecraft:cobblestone", "minecraft:stone_bricks", "minecraft:mossy_cobblestone",
@@ -176,8 +220,7 @@ final class House {
     private int doorU() { return width / 2; }
 
     private void door() {
-        String wood = theme == CityStructures.Theme.ADOBE ? "acacia"
-                : theme == CityStructures.Theme.DARK ? "dark_oak" : "spruce";
+        String wood = wood();
         int u = doorU();
         put(u, 0, 0, "minecraft:" + wood + "_door[facing=" + into + ",half=lower]");
         put(u, 0, 1, "minecraft:" + wood + "_door[facing=" + into + ",half=upper]");
@@ -233,7 +276,7 @@ final class House {
                     put(u, v, y, gable ? (y == top + 1 && s == span / 2 ? connect(pane, facingStreet) : wall) : "minecraft:air");
             }
         }
-        if (seed % 3 == 0) { // chaminé com fumaça
+        if (seed % 3 == 0 || theme == CityStructures.Theme.FROST && seed % 3 == 1) { // chaminé com fumaça
             int u = 1, v = depth - 2, high = top + Math.min(span / 2, 3) + 1;
             for (int y = top - 1; y < high; y++) put(u, v, y, "minecraft:cobblestone");
             put(u, v, high, "minecraft:campfire[lit=true,facing=" + front + "]");
@@ -356,7 +399,12 @@ final class House {
     }
 
     private String wood() {
-        return theme == CityStructures.Theme.ADOBE ? "acacia" : theme == CityStructures.Theme.DARK ? "dark_oak" : "spruce";
+        return switch (theme) {
+            case ADOBE -> "acacia";
+            case DARK, STRAW -> "dark_oak";
+            case TIMBER -> "oak";
+            default -> "spruce";
+        };
     }
 
     private String color() {
@@ -455,6 +503,12 @@ final class House {
                 for (int u = 1; u < width - 1; u++) put(u, -1, 3, "minecraft:" + ((u & 1) == 0 ? cloth : "white") + "_wool");
             }
             return;
+        }
+        if (theme == CityStructures.Theme.CANAL && floors >= 2 && seed % 3 != 1) { // sacada florida de Rodi
+            for (int u = 1; u < width - 1; u++) {
+                put(u, -1, STOREY - 1, "minecraft:spruce_slab[type=top]");
+                put(u, -1, STOREY, (u + seed) % 3 == 0 ? "minecraft:potted_poppy" : connect("minecraft:spruce_fence", true));
+            }
         }
         if (floors >= 2 && seed % 3 == 1) { // sacada
             for (int u = 1; u < width - 1; u++) {

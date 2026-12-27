@@ -1,15 +1,11 @@
 package io.github.lukvi.verdenworld.core;
 
 import io.github.lukvi.verdenworld.world.JordStructures;
-import io.github.lukvi.verdenworld.world.HjamStructures;
-import io.github.lukvi.verdenworld.world.HyjnottirStructures;
 import io.github.lukvi.verdenworld.world.FlerinStructures;
-import io.github.lukvi.verdenworld.world.RodiStructures;
-import io.github.lukvi.verdenworld.world.VillaesStructures;
+import io.github.lukvi.verdenworld.world.CityStructures;
 import io.github.lukvi.verdenworld.world.MontainezzStructures;
 import io.github.lukvi.verdenworld.world.VerooghStructures;
 import io.github.lukvi.verdenworld.world.NagdaarStructures;
-import io.github.lukvi.verdenworld.world.PortoJordStructures;
 import io.github.lukvi.verdenworld.world.NoticeBoardStructures;
 
 import java.nio.file.Path;
@@ -121,18 +117,16 @@ public final class CanonStructureChecks {
         Location canalCity = terrain.byId.get("rodi");
         boolean[] rodiWaterInsideCanalGrid = {true};
         int[] rodiCanalWaterBlocks = {0};
-        RodiStructures.render(terrain, canalCity.x - 190, canalCity.z - 190,
+        CityStructures.render(terrain, canalCity.x - 190, canalCity.z - 190,
                 canalCity.x + 190, canalCity.z + 190,
                 (x, y, z, block) -> {
                     rodi.merge(block, 1, Integer::sum);
                     if ("minecraft:water".equals(block)) {
                         rodiCanalWaterBlocks[0]++;
-                        boolean vertical = (Math.abs(x - (canalCity.x - 58)) <= 2
-                                || Math.abs(x - (canalCity.x + 58)) <= 2)
-                                && Math.abs(z - canalCity.z) <= 150;
-                        boolean horizontal = (Math.abs(z - (canalCity.z - 58)) <= 2
-                                || Math.abs(z - (canalCity.z + 58)) <= 2)
-                                && Math.abs(x - canalCity.x) <= 150;
+                        boolean vertical = Math.abs(Math.abs(x - canalCity.x) - 41) <= 2
+                                && Math.abs(z - canalCity.z) <= 120;
+                        boolean horizontal = Math.abs(Math.abs(z - canalCity.z) - 41) <= 2
+                                && Math.abs(x - canalCity.x) <= 120;
                         rodiWaterInsideCanalGrid[0] &= vertical || horizontal;
                     }
                 });
@@ -153,7 +147,7 @@ public final class CanonStructureChecks {
 
         Map<String, Integer> portoJord = new HashMap<>();
         Location harbor = terrain.byId.get("porto_jord");
-        PortoJordStructures.render(terrain, harbor.x - 190, harbor.z - 190,
+        CityStructures.render(terrain, harbor.x - 190, harbor.z - 190,
                 harbor.x + 190, harbor.z + 190,
                 (x, y, z, block) -> portoJord.merge(block, 1, Integer::sum));
         check(portoJord.getOrDefault("verden_world:wooden_crate", 0) > 0,
@@ -175,14 +169,14 @@ public final class CanonStructureChecks {
 
         Map<String, Integer> villaes = new HashMap<>();
         Location coastalVillage = terrain.byId.get("villaes");
-        VillaesStructures.render(terrain, coastalVillage.x - 160, coastalVillage.z - 160,
+        CityStructures.render(terrain, coastalVillage.x - 160, coastalVillage.z - 160,
                 coastalVillage.x + 160, coastalVillage.z + 160,
                 (x, y, z, block) -> villaes.merge(block, 1, Integer::sum));
         check(villaes.getOrDefault("minecraft:oak_planks", 0) > 100,
                 "Villaes precisa das cabanas e estruturas costeiras");
         Map<String, Integer> hjam = new HashMap<>();
         Location desertVillage = terrain.byId.get("hjam");
-        HjamStructures.render(terrain, desertVillage.x - 155, desertVillage.z - 155,
+        CityStructures.render(terrain, desertVillage.x - 155, desertVillage.z - 155,
                 desertVillage.x + 155, desertVillage.z + 155,
                 (x, y, z, block) -> hjam.merge(block, 1, Integer::sum));
         check(hjam.getOrDefault("minecraft:sandstone", 0) > 0,
@@ -193,7 +187,7 @@ public final class CanonStructureChecks {
 
         Map<String, Integer> hyjnottir = new HashMap<>();
         Location oppressedVillage = terrain.byId.get("hyjnottir");
-        HyjnottirStructures.render(terrain, oppressedVillage.x - 145, oppressedVillage.z - 145,
+        CityStructures.render(terrain, oppressedVillage.x - 145, oppressedVillage.z - 145,
                 oppressedVillage.x + 145, oppressedVillage.z + 145,
                 (x, y, z, block) -> hyjnottir.merge(block, 1, Integer::sum));
         check(hyjnottir.getOrDefault("minecraft:cobblestone", 0) > 0,

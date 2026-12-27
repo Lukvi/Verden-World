@@ -59,6 +59,8 @@ public final class KingdomStructures {
 
     public static void render(VerdenTerrain terrain, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
         for (String id : IDS) {
+            // Estes povoados ganharam traçado próprio em VillageLayouts.
+            if (VillageLayouts.ALL.containsKey(id)) continue;
             Location at = terrain.byId.get(id);
             if (at == null) continue;
             Canvas c = new Canvas(terrain, at, minX, minZ, maxX, maxZ, out);

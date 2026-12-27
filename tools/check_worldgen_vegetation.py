@@ -17,10 +17,8 @@ assert "if (naturalTreeCells.remove(pos.asLong()))" in source, "a arquitetura pr
 
 # As localidades e marcos arquitetônicos podem ocupar árvores próprias.
 for renderer in (
-    "FlerinStructures", "OkseStructures", "PortoJordStructures", "JordStructures",
-    "VerfaegStructures", "NagdaarStructures", "MontainezzStructures", "GeerdStructures",
-    "VerooghStructures", "HyjnottirStructures", "HjamStructures", "HejuryStructures",
-    "RodiStructures", "VillaesStructures", "NoticeBoardStructures", "NorthernLandmarksStructures", "IntersectionStructures",
+    "FlerinStructures", "JordStructures",
+    "NagdaarStructures", "MontainezzStructures", "VerooghStructures", "NoticeBoardStructures", "NorthernLandmarksStructures", "IntersectionStructures",
 ):
     # Nas capitais só os prédios nomeados vêm destas classes; o resto é do CityStructures.
     method = ".landmarks(" if renderer + ".landmarks(" in source else ".render("

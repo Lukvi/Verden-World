@@ -13,7 +13,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * As quatro capitais como cidades: ruas tortas que acompanham o relevo, quarteirões de fachada
+ * As quatro capitais como cidades (e, com {@link VillageLayouts}, as vilas e portos): ruas tortas que acompanham o relevo, quarteirões de fachada
  * contínua, telhados, tavernas, estalagens, oficinas e lojas, muralhas e portões, o muro interno do
  * distrito real e as pontes de Flerin. Materiais e clima seguem os livros (adobe e mosaicos em
  * Flerin; pedra escura, telhados pontiagudos e lanternas em correntes negras em Jord; becos
@@ -28,7 +28,7 @@ public final class CityStructures {
             YARD = 6, BRIDGE = 7, ROYAL_WALL = 8, TOWER = 9, ALLEY = 10;
     private static final int EXT = 600, SIZE = 2 * EXT + 1;
 
-    enum Theme { ADOBE, DARK, RUGGED, MARBLE }
+    enum Theme { ADOBE, DARK, RUGGED, MARBLE, TIMBER, FROST, CANAL, STRAW }
 
     public enum Use { HOUSE, TAVERN, INN, FORGE, BAKERY, APOTHECARY, BOOKSHOP, SHOP, TEMPLE, BARRACKS, MANOR }
 
@@ -61,6 +61,14 @@ public final class CityStructures {
 
     private record Key(VerdenTerrain terrain, String id) { }
 
+    /** Capitais e povoados com traçado próprio. */
+    static List<Spec> specs() { return Holder.SPECS; }
+
+    private static final class Holder {
+        static final List<Spec> SPECS = java.util.stream.Stream.concat(CITIES.stream(),
+                VillageLayouts.ALL.values().stream().map(l -> l.spec)).toList();
+    }
+
     private static final Map<Key, Plan> PLANS = new ConcurrentHashMap<>();
 
     private CityStructures() { }
@@ -74,13 +82,13 @@ public final class CityStructures {
 
     /** Distância até a borda, positiva dentro da cidade. */
     private static double inside(Spec s, int dx, int dz) {
-        if (s.theme() == Theme.ADOBE) return Math.min(356 - Math.abs(dx), 296 - Math.abs(dz));
+        if (s.id().equals("flerin")) return Math.min(356 - Math.abs(dx), 296 - Math.abs(dz));
         return boundary(s, dx, dz) - Math.hypot(dx, dz);
     }
 
     /** Verdadeiro dentro dos muros de uma capital: os decoradores genéricos ficam de fora. */
     public static boolean covers(VerdenTerrain terrain, int x, int z) {
-        for (Spec s : CITIES) {
+        for (Spec s : specs()) {
             Location at = terrain.byId.get(s.id());
             if (at == null) continue;
             int dx = x - at.x, dz = z - at.z;
@@ -90,7 +98,7 @@ public final class CityStructures {
     }
 
     static Plan plan(VerdenTerrain terrain, String id) {
-        for (Spec s : CITIES)
+        for (Spec s : specs())
             if (s.id().equals(id)) return PLANS.computeIfAbsent(new Key(terrain, id), k -> new Planner(terrain, s).build());
         return null;
     }
@@ -102,6 +110,8 @@ public final class CityStructures {
     private static int index(int dx, int dz) { return (dz + EXT) * SIZE + dx + EXT; }
 
     private static boolean in(int dx, int dz) { return Math.abs(dx) <= EXT && Math.abs(dz) <= EXT; }
+
+    static byte cell(Plan plan, int dx, int dz) { return in(dx, dz) ? plan.cells[index(dx, dz)] : BLOCKED; }
 
     private static long chunk(int x, int z) { return ((long) x << 32) ^ (z & 0xffffffffL); }
 
@@ -117,15 +127,20 @@ public final class CityStructures {
         private final VerdenTerrain terrain;
         private final Spec spec;
         private final Location at;
+        /** Traçado da vila, ou nulo nas capitais. */
+        private final VillageLayouts.Layout village;
         private final Plan plan = new Plan();
         private final List<Street> streets = new ArrayList<>();
         private final Column column = new Column();
         private int taverns, avenueCount, ringCount;
+        /** Quantos estabelecimentos de cada tipo a vila já tem. */
+        private final Map<Use, Integer> trades = new HashMap<>();
 
         Planner(VerdenTerrain terrain, Spec spec) {
             this.terrain = terrain;
             this.spec = spec;
             this.at = terrain.byId.get(spec.id());
+            this.village = VillageLayouts.ALL.get(spec.id());
         }
 
         /** Primeiro bloco livre sobre o terreno (ou sobre a água), com cache. */
@@ -142,7 +157,8 @@ public final class CityStructures {
 
         Plan build() {
             block();
-            if (spec.theme() == Theme.ADOBE) flerinStreets();
+            if (village != null) villageStreets();
+            else if (spec.theme() == Theme.ADOBE) flerinStreets();
             else radialStreets();
             for (Street s : streets) paint(s);
             walls();
@@ -175,11 +191,18 @@ public final class CityStructures {
             Trees.Sink taken = (x, y, z, id) -> {
                 int dx = x - at.x, dz = z - at.z;
                 if (!in(dx, dz) || id.equals("minecraft:air") || y < Math.abs(height(dx, dz)) - 1) return;
+                // Guirlandas, vigas de portal e telhados altos das vilas não interrompem o que passa por baixo.
+                if (village != null && y >= Math.abs(height(dx, dz)) + 3) return;
                 for (int a = -1; a <= 1; a++)
                     for (int b = -1; b <= 1; b++)
                         if (in(dx + a, dz + b)) plan.cells[index(dx + a, dz + b)] = BLOCKED;
             };
             int x0 = at.x - 360, z0 = at.z - 300, x1 = at.x + 360, z1 = at.z + 300;
+            if (village != null) {
+                VillageFeatures.render(terrain, spec.id(), x0, z0, x1, z1, taken);
+                for (int[] k : village.keep) clearing(k[0], k[1], k[2]);
+                return;
+            }
             switch (spec.id()) {
                 case "flerin" -> {
                     FlerinStructures.landmarks(terrain, x0, z0, x1, z1, taken);
@@ -303,6 +326,12 @@ public final class CityStructures {
             }
         }
 
+        private void villageStreets() {
+            for (double[][] p : village.main) streets.add(new Street(path(p), 2, 0));
+            for (double[][] p : village.lanes) streets.add(new Street(path(p), 1, 1));
+            for (double[][] p : village.alleys) streets.add(new Street(path(p), 0, 2));
+        }
+
         private void paint(Street s) {
             int half = s.half();
             for (double[] p : s.points()) {
@@ -314,7 +343,7 @@ public final class CityStructures {
                         int i = index(x, z);
                         if (plan.cells[i] != FREE && plan.cells[i] != STREET && plan.cells[i] != ALLEY) continue;
                         if (height(x, z) < 0) {
-                            if (s.rank() < 2 && spec.theme() == Theme.ADOBE && half >= 2) plan.cells[i] = BRIDGE;
+                            if (s.rank() < 2 && spec.id().equals("flerin") && half >= 2) plan.cells[i] = BRIDGE;
                             continue;
                         }
                         if (half > 0) plan.cells[i] = STREET;
@@ -324,7 +353,7 @@ public final class CityStructures {
         }
 
         private void walls() {
-            if (spec.theme() == Theme.ADOBE) return;
+            if (village == null ? spec.theme() == Theme.ADOBE : !village.walled) return;
             for (int dz = -EXT; dz <= EXT; dz++)
                 for (int dx = -EXT; dx <= EXT; dx++) {
                     double edge = inside(spec, dx, dz);
@@ -333,7 +362,7 @@ public final class CityStructures {
                         // Só há portões onde uma avenida cruza; Nagdaar tem apenas as portas sul e leste.
                         boolean gate = gateAt(dx, dz);
                         plan.cells[index(dx, dz)] = gate ? STREET : WALL;
-                    } else if (r >= spec.royal() - 1 && r < spec.royal() + 1) {
+                    } else if (spec.royal() > 0 && r >= spec.royal() - 1 && r < spec.royal() + 1) {
                         int i = index(dx, dz);
                         if (plan.cells[i] != BLOCKED && !avenue(dx, dz)) plan.cells[i] = ROYAL_WALL;
                     }
@@ -346,7 +375,7 @@ public final class CityStructures {
                 tower((int) Math.round(r * Math.cos(a)), (int) Math.round(r * Math.sin(a)));
             }
             for (Street s : streets) {
-                if (s.rank() != 0) continue;
+                if (s.rank() != 0 || spec.royal() == 0) continue;
                 for (double[] p : s.points()) {
                     if (Math.abs(Math.hypot(p[0], p[1]) - spec.royal()) > 0.6) continue;
                     double a = Math.atan2(p[1], p[0]), side = (s.half() + 5) / (double) spec.royal();
@@ -373,6 +402,7 @@ public final class CityStructures {
         }
 
         private boolean gateAt(int dx, int dz) {
+            if (village != null) return avenue(dx, dz);
             double a = Math.toDegrees(Math.atan2(dz, dx));
             double[] gates = spec.theme() == Theme.RUGGED ? new double[]{117, 2} : new double[]{91, 2, -88, 181};
             for (double g : gates) {
@@ -389,6 +419,21 @@ public final class CityStructures {
 
         /** Praças de mercado com poço e bancas, sobre as avenidas. */
         private void plazas() {
+            if (village != null) {
+                for (VillageLayouts.Plaza p : village.plazas) {
+                    int r = p.radius();
+                    for (int x = -r; x <= r; x++)
+                        for (int z = -r; z <= r; z++) {
+                            if (x * x + z * z > r * r || !in(p.x() + x, p.z() + z)) continue;
+                            int i = index(p.x() + x, p.z() + z);
+                            if (plan.cells[i] != BLOCKED && height(p.x() + x, p.z() + z) > 0) plan.cells[i] = PLAZA;
+                        }
+                    if (p.well()) feature(p.x(), p.z(), 0);
+                    int[][] spots = {{-9, -6}, {7, -8}, {-8, 7}, {8, 6}, {0, -11}, {0, 11}};
+                    for (int k = 0; k < p.stalls(); k++) feature(p.x() + spots[k][0], p.z() + spots[k][1], 1);
+                }
+                return;
+            }
             int placed = 0;
             for (Street s : streets) {
                 if (s.rank() != 0 || placed >= 6) continue;
@@ -413,17 +458,43 @@ public final class CityStructures {
 
         /** Estabelecimentos em pontos certos: tavernas citadas e os destinos dos habitantes. */
         private void fixed() {
-            if (spec.theme() == Theme.ADOBE) {
-                stamp(36, -76, 15, 12, Face.EAST, Use.TAVERN, "Taverna|Cervo de|Bronze");
+            if (village != null) {
+                for (VillageLayouts.Stamp s : village.stamps) {
+                    int floors = s.use() == Use.TAVERN || s.use() == Use.INN || s.use() == Use.TEMPLE ? 2 : Math.min(2, village.floors);
+                    int before = plan.buildings.size();
+                    stamp(s.x(), s.z(), s.w(), s.d(), s.face(), s.use(), s.sign(), floors);
+                    if (plan.buildings.size() > before) approach(plan.buildings.get(before));
+                }
+                return;
+            }
+            if (spec.id().equals("flerin")) {
+                stamp(36, -76, 15, 12, Face.EAST, Use.TAVERN, "Taverna|Cervo de|Bronze", 3);
             }
         }
 
-        private void stamp(int x, int z, int w, int d, Face face, Use use, String sign) {
+        /** Caminho reservado da porta até a rua, para as casas vizinhas não a fecharem. */
+        private void approach(Building b) {
+            int width = b.x1() - b.x0() + 1, depth = b.z1() - b.z0() + 1;
+            int sx = b.face() == Face.WEST ? -1 : b.face() == Face.EAST ? 1 : 0;
+            int sz = b.face() == Face.NORTH ? -1 : b.face() == Face.SOUTH ? 1 : 0;
+            int x = sx < 0 ? b.x0() - 1 : sx > 0 ? b.x1() + 1 : b.x0() + width / 2;
+            int z = sz < 0 ? b.z0() - 1 : sz > 0 ? b.z1() + 1 : b.z0() + depth / 2;
+            for (int k = 0; k < 40 && in(x, z); k++, x += sx, z += sz) {
+                byte c = plan.cells[index(x, z)];
+                if (c != FREE && c != ALLEY) return;
+                for (int side = -1; side <= 1; side++) {
+                    int px = x + Math.abs(sz) * side, pz = z + Math.abs(sx) * side;
+                    if (in(px, pz) && plan.cells[index(px, pz)] == FREE) plan.cells[index(px, pz)] = ALLEY;
+                }
+            }
+        }
+
+        private void stamp(int x, int z, int w, int d, Face face, Use use, String sign, int floors) {
             for (int ring = 0; ring <= 40; ring++)
                 for (int ox = -ring; ox <= ring; ox++)
                     for (int oz = -ring; oz <= ring; oz++) {
                         if (Math.max(Math.abs(ox), Math.abs(oz)) != ring) continue;
-                        if (place(x + ox, z + oz, x + ox + w - 1, z + oz + d - 1, 3, face, use, sign, true)) return;
+                        if (place(x + ox, z + oz, x + ox + w - 1, z + oz + d - 1, floors, face, use, sign, true)) return;
                     }
         }
 
@@ -446,8 +517,13 @@ public final class CityStructures {
             boolean poor = spec.theme() == Theme.ADOBE ? px < -160 : spec.theme() == Theme.RUGGED && !noble;
             int width = noble ? 11 + seed % 4 : poor ? 5 + seed % 4 : 7 + seed % 5;
             int depth = noble ? 10 + (seed >> 4) % 4 : poor ? 6 + (seed >> 4) % 3 : 7 + (seed >> 4) % 4;
+            if (village != null) {
+                width = 7 + seed % 5;
+                depth = 7 + (seed >> 4) % 3;
+            }
             // Estabelecimentos das avenidas precisam de um lote mais largo que o de uma casa pobre.
-            Use wanted = s.rank() == 0 && !noble ? AVENUE[avenueCount % AVENUE.length] : null;
+            Use[] avenue = village != null ? village.frontage : AVENUE;
+            Use wanted = s.rank() == 0 && !noble ? avenue[avenueCount % avenue.length] : null;
             if (wanted != null && wanted != Use.HOUSE) {
                 width = Math.max(width, 8 + seed % 3);
                 depth = Math.max(depth, 7);
@@ -466,10 +542,16 @@ public final class CityStructures {
                     if (!free(x0, z0, x1, z1)) continue;
                     Use use = wanted == null ? use(s, seed, px, pz, noble, w)
                             : w >= 7 || wanted == Use.SHOP ? wanted : Use.HOUSE;
+                    if (village != null) {
+                        // Vila tem poucos de cada ofício, e quintais entre as casas.
+                        if (use != Use.HOUSE && trades.getOrDefault(use, 0) >= limit(use)) use = Use.HOUSE;
+                        if (use == Use.HOUSE && (seed >> 12) % 3 == 0) return;
+                    }
                     int tavernsBefore = taverns;
                     if (place(x0, z0, x1, z1, floors(seed, px, pz, noble, use), face, use, sign(use), false)) {
                         // O ciclo da avenida só anda quando o estabelecimento encontra lugar.
-                        if (wanted != null && use == wanted) avenueCount++;
+                        if (wanted != null && (use == wanted || village != null)) avenueCount++;
+                        if (use != Use.HOUSE) trades.merge(use, 1, Integer::sum);
                         return;
                     }
                     taverns = tavernsBefore;
@@ -477,22 +559,35 @@ public final class CityStructures {
             }
         }
 
+        private static int limit(Use use) {
+            return switch (use) {
+                case SHOP -> 5;
+                case FORGE -> 2;
+                default -> 1;
+            };
+        }
+
         private int floors(int seed, double px, double pz, boolean noble, Use use) {
             int roll = (seed >> 8) % 100;
+            if (village != null)
+                return use == Use.TAVERN || use == Use.INN || use == Use.TEMPLE ? 2
+                        : village.floors > 1 && roll < 45 ? 2 : 1;
             int floors = switch (spec.theme()) {
                 case DARK -> noble ? 4 : 2 + (roll < 55 ? 1 : 0) + (roll < 20 ? 1 : 0);
                 case MARBLE -> noble ? 3 : 2 + (roll < 45 ? 1 : 0);
                 case RUGGED -> noble ? 3 : 1 + (roll < 60 ? 1 : 0) + (roll < 18 ? 1 : 0);
                 case ADOBE -> px < -160 ? 2 + (roll < 45 ? 1 : 0) : 1 + (roll < 55 ? 1 : 0) + (roll < 12 ? 1 : 0);
+                default -> 2;
             };
             return use == Use.TAVERN || use == Use.INN ? Math.max(2, floors) : use == Use.TEMPLE ? 2 : floors;
         }
 
         private Use use(Street s, int seed, double px, double pz, boolean noble, int width) {
             if (noble) return seed % 17 == 0 ? Use.BARRACKS : seed % 19 == 0 ? Use.TEMPLE : Use.MANOR;
-            String district = district(px, pz);
+            String district = village != null ? "" : district(px, pz);
             boolean wide = width >= 7;
             int n = ringCount++;
+            if (village != null) return n % 23 == 11 ? Use.SHOP : Use.HOUSE;
             if (district.contains("Forjas") && n % 4 == 0) return Use.FORGE;
             if (district.contains("Mercado") && n % 3 == 0 || district.equals("Cypries") && n % 2 == 0) return Use.SHOP;
             if ((district.contains("Quart") || district.equals("Aquartelamento")) && n % 3 == 0) return Use.BARRACKS;
@@ -514,6 +609,7 @@ public final class CityStructures {
         private String sign(Use use) {
             return switch (use) {
                 case TAVERN -> "Taverna";
+                case TEMPLE -> null;
                 case INN -> spec.theme() == Theme.MARBLE && taverns++ == 0 ? "Estalagem do|Dragão|Dourado" : "Estalagem";
                 case FORGE -> "Ferraria";
                 case BAKERY -> "Padaria";
@@ -564,6 +660,7 @@ public final class CityStructures {
             for (int z = -EXT + 6; z < EXT - 12; z += 2)
                 for (int x = -EXT + 6; x < EXT - 12; x += 2) {
                     int seed = mix(x, z);
+                    if (village != null && (seed >> 14) % 9 != 0) continue;
                     int w = 5 + seed % 4, d = 5 + (seed >> 5) % 4;
                     if (!free(x - 1, z - 1, x + w, z + d)) continue;
                     Face face = null;
@@ -602,7 +699,7 @@ public final class CityStructures {
     // ------------------------------------------------------------------ desenho
 
     public static void render(VerdenTerrain terrain, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
-        for (Spec s : CITIES) {
+        for (Spec s : specs()) {
             Location at = terrain.byId.get(s.id());
             if (at == null || maxX < at.x - EXT || minX > at.x + EXT || maxZ < at.z - EXT || minZ > at.z + EXT) continue;
             Plan plan = plan(terrain, s.id());
@@ -623,6 +720,8 @@ public final class CityStructures {
             for (int cx = (minX >> 4) - 1; cx <= (maxX >> 4) + 1; cx++)
                 for (int cz = (minZ >> 4) - 1; cz <= (maxZ >> 4) + 1; cz++)
                     for (Feature f : plan.features.getOrDefault(chunk(cx, cz), List.of())) paint.feature(f);
+            if (VillageLayouts.ALL.containsKey(s.id()))
+                VillageFeatures.render(terrain, s.id(), minX, minZ, maxX, maxZ, out);
         }
     }
 
@@ -672,6 +771,10 @@ public final class CityStructures {
                         : cell == PLAZA ? "minecraft:cut_sandstone" : r < 70 ? "minecraft:smooth_sandstone" : "minecraft:sandstone";
                 case DARK -> r < 55 ? "minecraft:polished_blackstone_bricks" : r < 80 ? "minecraft:cobbled_deepslate" : "minecraft:blackstone";
                 case MARBLE -> r < 60 ? "minecraft:polished_diorite" : r < 85 ? "minecraft:stone_bricks" : "minecraft:andesite";
+                case TIMBER -> r < 50 ? "minecraft:cobblestone" : r < 75 ? "minecraft:mossy_cobblestone" : r < 90 ? "minecraft:gravel" : "minecraft:coarse_dirt";
+                case FROST -> r < 55 ? "minecraft:stone_bricks" : r < 80 ? "minecraft:cobblestone" : "minecraft:andesite";
+                case CANAL -> r < 60 ? "minecraft:stone_bricks" : r < 80 ? "minecraft:polished_andesite" : "minecraft:bricks";
+                case STRAW -> r < 45 ? "minecraft:coarse_dirt" : r < 75 ? "minecraft:packed_mud" : "minecraft:sand";
                 case RUGGED -> cell == ALLEY || r < 45 ? (r % 3 == 0 ? "minecraft:coarse_dirt" : "minecraft:mud")
                         : r < 80 ? "minecraft:cobblestone" : "minecraft:mossy_cobblestone";
             };
@@ -683,6 +786,10 @@ public final class CityStructures {
                 case DARK -> "minecraft:polished_blackstone_brick_stairs";
                 case MARBLE -> "minecraft:stone_brick_stairs";
                 case RUGGED -> "minecraft:cobblestone_stairs";
+                case TIMBER -> "minecraft:cobblestone_stairs";
+                case FROST -> "minecraft:stone_brick_stairs";
+                case CANAL -> "minecraft:stone_brick_stairs";
+                case STRAW -> "minecraft:mud_brick_stairs";
             };
         }
 
@@ -720,7 +827,7 @@ public final class CityStructures {
                 if (up != null) set(dx, g, dz, stair() + "[facing=" + up + "]");
             }
             lamp(dx, dz, g, cell);
-            if (spec.theme() == Theme.ADOBE) quay(dx, dz, g);
+            if (spec.id().equals("flerin")) quay(dx, dz, g);
         }
 
         /** Miolo dos quarteirões: terra batida e pedrisco, com alguma grama. */
@@ -733,6 +840,9 @@ public final class CityStructures {
                 case DARK -> r < 40 ? "minecraft:gravel" : r < 75 ? "minecraft:coarse_dirt" : "minecraft:cobbled_deepslate";
                 case MARBLE -> r < 45 ? "minecraft:gravel" : r < 65 ? "minecraft:andesite" : r < 80 ? "minecraft:coarse_dirt" : null;
                 case RUGGED -> r < 55 ? "minecraft:coarse_dirt" : r < 80 ? "minecraft:mud" : "minecraft:packed_mud";
+                case FROST -> r < 65 ? "minecraft:snow_block" : null;
+                case STRAW -> r < 45 ? "minecraft:sand" : r < 65 ? "minecraft:coarse_dirt" : null;
+                case TIMBER -> r < 22 ? "minecraft:coarse_dirt" : null;
                 default -> null;
             };
             if (id == null) return;
@@ -766,9 +876,20 @@ public final class CityStructures {
                     set(dx, g + 2, dz, "minecraft:lantern");
                     set(dx - side, g + 3, dz, "minecraft:purple_wall_banner[facing=" + (side < 0 ? "west" : "east") + "]");
                 }
-                case RUGGED -> {
+                case RUGGED, STRAW -> {
                     set(dx, g, dz, "minecraft:spruce_fence");
                     set(dx, g + 1, dz, "minecraft:torch");
+                }
+                case TIMBER, CANAL -> {
+                    set(dx, g, dz, "minecraft:spruce_fence");
+                    set(dx, g + 1, dz, "minecraft:spruce_fence");
+                    set(dx, g + 2, dz, "minecraft:lantern");
+                }
+                case FROST -> {
+                    set(dx, g, dz, "minecraft:stone_brick_wall");
+                    set(dx, g + 1, dz, "minecraft:spruce_fence");
+                    set(dx, g + 2, dz, "minecraft:spruce_fence");
+                    set(dx, g + 3, dz, "minecraft:lantern");
                 }
                 case ADOBE -> {
                     set(dx, g, dz, "minecraft:sandstone_wall");
@@ -787,7 +908,7 @@ public final class CityStructures {
             if (spec.theme() != Theme.MARBLE && mix(dx, dz) % 9 == 0)
                 stone = spec.theme() == Theme.DARK ? "minecraft:cracked_deepslate_bricks"
                         : royal ? "minecraft:cracked_polished_blackstone_bricks" : "minecraft:cracked_stone_bricks";
-            int top = g + (royal ? 9 : 12);
+            int top = g + (royal ? 9 : spec.radius() < 300 ? 6 : 12);
             for (int y = g - 1; y < top; y++) set(dx, y, dz, stone);
             if (mix(dx / 2, dz / 2) % 2 == 0) set(dx, top, dz, stone);
             // Nagdaar: rochas pontiagudas no alto, contra qualquer fuga.
@@ -816,10 +937,14 @@ public final class CityStructures {
                     set(x, g + 3, z, "minecraft:lantern[hanging=true]");
                 }
                 case 1 -> { // banca de feira
-                    String[] cloth = spec.theme() == Theme.DARK ? new String[]{"purple", "gray", "black"}
-                            : spec.theme() == Theme.MARBLE ? new String[]{"purple", "white", "light_blue"}
-                            : spec.theme() == Theme.RUGGED ? new String[]{"brown", "green", "gray"}
-                            : new String[]{"orange", "red", "yellow", "cyan"};
+                    String[] cloth = switch (spec.theme()) {
+                        case DARK -> new String[]{"purple", "gray", "black"};
+                        case MARBLE -> new String[]{"purple", "white", "light_blue"};
+                        case RUGGED -> new String[]{"brown", "green", "gray"};
+                        case FROST -> new String[]{"blue", "light_blue", "brown"};
+                        case TIMBER -> new String[]{"cyan", "red", "yellow", "lime"};
+                        default -> new String[]{"orange", "red", "yellow", "cyan"};
+                    };
                     String wool = "minecraft:" + cloth[seed % cloth.length] + "_wool";
                     for (int a : new int[]{-2, 2})
                         for (int b : new int[]{-1, 1})
@@ -861,7 +986,7 @@ public final class CityStructures {
         }
 
         private void yard(int x, int z, int g, int kind, int seed) {
-            if (spec.theme() == Theme.ADOBE) {
+            if (spec.theme() == Theme.ADOBE || spec.theme() == Theme.STRAW) {
                 if (kind < 4) { // palmeira
                     for (int y = g; y < g + 6; y++) set(x, y, z, "minecraft:jungle_log");
                     for (int a = -2; a <= 2; a++) {
@@ -892,6 +1017,15 @@ public final class CityStructures {
             } else if (kind == 5) {
                 set(x, g, z, "minecraft:hay_block[axis=x]");
                 set(x, g, z + 1, "minecraft:composter");
+            } else if (spec.theme() == Theme.TIMBER) {
+                // Jardins floridos.
+                String[] flowers = {"minecraft:cornflower", "minecraft:oxeye_daisy", "minecraft:allium",
+                        "minecraft:pink_tulip", "minecraft:azure_bluet", "minecraft:orange_tulip"};
+                for (int a = -1; a <= 1; a++)
+                    for (int b = -1; b <= 1; b++) {
+                        set(x + a, g - 1, z + b, "minecraft:grass_block");
+                        set(x + a, g, z + b, flowers[mix(x + a, z + b) % flowers.length]);
+                    }
             } else if (spec.theme() == Theme.RUGGED) {
                 set(x, g - 1, z, "minecraft:coarse_dirt");
                 set(x, g, z, "minecraft:dead_bush");

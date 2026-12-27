@@ -9,12 +9,10 @@ method = preview[start:end]
 ordered = (
     "RoadNetworkStructures.render", "RuralRoadsideStructures.render",
     "SettlementRoadStructures.render", "RegionalRoadStructures.render",
-    "NorthernLandmarksStructures.render", "IntersectionStructures.render",
-    "FlerinStructures.render", "OkseStructures.render", "PortoJordStructures.render",
-    "JordStructures.render", "VerfaegStructures.render", "NagdaarStructures.render",
-    "MontainezzStructures.render", "GeerdStructures.render", "VerooghStructures.render",
-    "HyjnottirStructures.render", "HjamStructures.render", "HejuryStructures.render",
-    "RodiStructures.render", "VillaesStructures.render", "NoticeBoardStructures.render",
+    "NorthernLandmarksStructures.render", "IntersectionStructures.render", "CityStructures.render",
+    "FlerinStructures.render", "JordStructures.render", "NagdaarStructures.render",
+    "MontainezzStructures.render", "VerooghStructures.render",
+    "NoticeBoardStructures.render",
     "SettlementDressing.render", "SettlementPocketParks.render", "SettlementLifeStructures.render", "RegionalLandmarkStructures.render",
 )
 positions = [method.index(name) for name in ordered]
@@ -23,10 +21,9 @@ assert "RoadNetworkStructures.render(t,minX,minZ,maxX,maxZ,roads)" in method
 assert "RuralRoadsideStructures.render(t,minX,minZ,maxX,maxZ,rural)" in method
 assert "SettlementRoadStructures.render(t,minX,minZ,maxX,maxZ,roads)" in method
 assert "FlerinStructures.render(t,minX,minZ,maxX,maxZ,architecture)" in method
-assert "RodiStructures.render(t,minX,minZ,maxX,maxZ,architectureWithTrees)" in method
+assert "CityStructures.render(t,minX,minZ,maxX,maxZ,architecture)" in method
 assert "Trees.Sink architectureWithTrees=" in preview
 assert "preArchitectureCells,false,x,y,z,b" in preview, "arquitetura comum deve preservar árvores naturais"
-assert "preArchitectureCells,true,x,y,z,b" in preview, "sink excepcional de Rodi deve permitir substituição de árvores"
 assert "SettlementDressing.render(t,minX,minZ,maxX,maxZ,conservative)" in method
 assert "SettlementPocketParks.render(t,minX,minZ,maxX,maxZ,conservative)" in method
 
@@ -47,8 +44,6 @@ parks = generator.index("SettlementPocketParks.render(")
 live = generator.index("SettlementLifeStructures.render(")
 landmarks = generator.index("RegionalLandmarkStructures.render(")
 assert road < local < regional < architecture < dressing < parks < live < landmarks
-# O gerador real só permite substituição de árvores no callback de Rodi.
-assert "RodiStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {" in generator
-assert "placeArchitectureBlock(t, chunk, pos, preArchitectureCells, naturalTreeCells, x, y, z, id, true);" in generator
-assert generator.count("placeArchitectureBlock(t, chunk, pos, preArchitectureCells, naturalTreeCells, x, y, z, id, true);") == 1
+# Cidades e vilas saem todas do mesmo planejador.
+assert "CityStructures.render(t, cp.getStartX()" in generator
 print("StructurePreviewOrderChecks: prévias reproduzem a ordem de vias, arquitetura e paisagismo do worldgen.")

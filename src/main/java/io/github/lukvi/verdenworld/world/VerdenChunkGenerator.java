@@ -193,7 +193,7 @@ public class VerdenChunkGenerator extends ChunkGenerator {
         // Castelos dos reinos: ocupam a área por inteiro, com salas, masmorras e baús.
         CastleStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(),
                 (x, y, z, id) -> placeCastleBlock(chunk, pos, x, y, z, id));
-        // As capitais: ruas, casas, estabelecimentos, muralhas e pontes.
+        // As capitais, vilas e portos: ruas, casas, estabelecimentos, muralhas e pontes.
         CityStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(),
                 (x, y, z, id) -> placeCastleBlock(chunk, pos, x, y, z, id));
         // Arquitetura canônica de Flerin: renderizada por chunk, com coordenadas determinísticas.
@@ -202,20 +202,8 @@ public class VerdenChunkGenerator extends ChunkGenerator {
             // casas e interiores substituem vias/marcos somente onde há sobreposição.
             placeArchitectureBlock(t, chunk, pos, preArchitectureCells, naturalTreeCells, x, y, z, id, false);
         });
-        // Okse: vilarejo praiano de madeira, jardins floridos e cais, conforme o Prelúdio.
-        OkseStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
-            placeArchitectureBlock(t, chunk, pos, preArchitectureCells, naturalTreeCells, x, y, z, id, false);
-        });
-        // Porto de Jord: cais de carga, quartel austero e pátio naval.
-        PortoJordStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
-            placeArchitectureBlock(t, chunk, pos, preArchitectureCells, naturalTreeCells, x, y, z, id, false);
-        });
         // Jord: capital sombria, ruas estreitas, forjas e Castelo do Crepúsculo.
         JordStructures.landmarks(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
-            placeArchitectureBlock(t, chunk, pos, preArchitectureCells, naturalTreeCells, x, y, z, id, false);
-        });
-        // Verfaeg: pequeno núcleo de pedra escura, campo arenoso e cerca de entrada.
-        VerfaegStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
             placeArchitectureBlock(t, chunk, pos, preArchitectureCells, naturalTreeCells, x, y, z, id, false);
         });
         // Nagdaar: cidade baixa de pedra escura e distrito rico de mansões.
@@ -226,32 +214,8 @@ public class VerdenChunkGenerator extends ChunkGenerator {
         MontainezzStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
             placeArchitectureBlock(t, chunk, pos, preArchitectureCells, naturalTreeCells, x, y, z, id, false);
         });
-        // Geerd: povoado frio com casas de pedra, hospedaria e estrebaria.
-        GeerdStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
-            placeArchitectureBlock(t, chunk, pos, preArchitectureCells, naturalTreeCells, x, y, z, id, false);
-        });
         // Veroogh: capital setentrional de mármore claro, portões de bronze e luzes púrpuras.
         VerooghStructures.landmarks(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
-            placeArchitectureBlock(t, chunk, pos, preArchitectureCells, naturalTreeCells, x, y, z, id, false);
-        });
-        // Hyjnottir: vila de pedra desgastada e pequeno mercado improvisado, conforme o Prelúdio.
-        HyjnottirStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
-            placeArchitectureBlock(t, chunk, pos, preArchitectureCells, naturalTreeCells, x, y, z, id, false);
-        });
-        // Hjam: casas, lojas e poço comunitário conforme a descrição do vilarejo.
-        HjamStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
-            placeArchitectureBlock(t, chunk, pos, preArchitectureCells, naturalTreeCells, x, y, z, id, false);
-        });
-        // Hejury: pequeno vilarejo rural com casas, chaminés e carroças.
-        HejuryStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
-            placeArchitectureBlock(t, chunk, pos, preArchitectureCells, naturalTreeCells, x, y, z, id, false);
-        });
-        // Rodi: canais estreitos, fachadas coloridas, pontes e pequenas gôndolas conforme o livro.
-        RodiStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
-            placeArchitectureBlock(t, chunk, pos, preArchitectureCells, naturalTreeCells, x, y, z, id, true);
-        });
-        // Villaes: pequeno povoado costeiro, cabanas de madeira, cais e taverna precária.
-        VillaesStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
             placeArchitectureBlock(t, chunk, pos, preArchitectureCells, naturalTreeCells, x, y, z, id, false);
         });
         // Povoados dos reinos, vida de rua (bancas, postes, casas) e bairros das cidades.

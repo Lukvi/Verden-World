@@ -21,6 +21,7 @@ public final class SealedHomeChecks {
 
     private record Cell(int x, int y, int z) { }
 
+    /** Só os construtores antigos; as vilas são conferidas em VillageChecks e HouseChecks. */
     public static void main(String[] args) throws Exception {
         VerdenTerrain terrain = VerdenTerrain.loadFromClasspath();
         Map<String, City> cities = new java.util.LinkedHashMap<>();
@@ -29,14 +30,6 @@ public final class SealedHomeChecks {
         cities.put("nagdaar", NagdaarStructures::render);
         cities.put("veroogh", VerooghStructures::render);
         cities.put("montainezz", MontainezzStructures::render);
-        cities.put("geerd", GeerdStructures::render);
-        cities.put("okse", OkseStructures::render);
-        cities.put("hejury", HejuryStructures::render);
-        cities.put("hjam", HjamStructures::render);
-        cities.put("hyjnottir", HyjnottirStructures::render);
-        cities.put("verfaeg", VerfaegStructures::render);
-        cities.put("rodi", RodiStructures::render);
-        cities.put("villaes", VillaesStructures::render);
         List<String> sealed = new ArrayList<>();
         for (var entry : cities.entrySet()) {
             var location = terrain.byId.get(entry.getKey());
@@ -97,7 +90,7 @@ public final class SealedHomeChecks {
     }
 
     /** Propriedade ou valor inexistente nos mods derruba a geração do mundo. */
-    private static void checkFurniture(String id) {
+    static void checkFurniture(String id) {
         if (!id.startsWith("handcrafted:") && !id.startsWith("another_furniture:")) return;
         String[] parts = id.split("[\\[\\]]");
         String name = parts[0].substring(parts[0].indexOf(':') + 1);
@@ -105,13 +98,19 @@ public final class SealedHomeChecks {
         for (String pair : parts[1].split(",")) {
             String[] kv = pair.split("=");
             boolean ok = switch (kv[0]) {
-                case "facing" -> kv[1].matches("north|south|east|west") && !name.endsWith("_table")
-                        || kv[1].matches("north|south|east|west") && name.endsWith("_side_table");
+                case "facing" -> kv[1].matches("north|south|east|west") && (!name.endsWith("_table") || name.endsWith("_side_table"))
+                        || name.endsWith("_lamp") && kv[1].equals("up");
+                case "base", "lit" -> (name.endsWith("_lamp") || name.equals("oven") && kv[0].equals("lit"))
+                        && kv[1].matches("true|false");
+                case "jars" -> name.equals("berry_jam_jar") && kv[1].matches("[1-3]");
+                case "pieces" -> name.equals("terracotta_cup") && kv[1].matches("[1-6]");
                 case "counter" -> name.endsWith("_counter") && kv[1].endsWith("_planks");
                 case "type" -> name.endsWith("_counter") && kv[1].matches("[123]")
                         || name.endsWith("_cupboard") && kv[1].matches("[12]")
                         || parts[0].startsWith("handcrafted:") && name.endsWith("_shelf") && kv[1].matches("[1-5]");
-                case "color" -> parts[0].startsWith("handcrafted:") && name.endsWith("_couch");
+                case "color" -> parts[0].startsWith("handcrafted:")
+                        && (name.endsWith("_couch") || name.endsWith("_chair") || name.endsWith("_desk")
+                        || name.endsWith("_nightstand") || name.endsWith("_side_table"));
                 case "books" -> name.equals("stackable_book") && kv[1].matches("[1-4]");
                 default -> false;
             };

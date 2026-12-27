@@ -3,18 +3,9 @@ package io.github.lukvi.verdenworld.core;
 import io.github.lukvi.verdenworld.world.CityStructures;
 
 import io.github.lukvi.verdenworld.world.FlerinStructures;
-import io.github.lukvi.verdenworld.world.GeerdStructures;
-import io.github.lukvi.verdenworld.world.HejuryStructures;
-import io.github.lukvi.verdenworld.world.HjamStructures;
-import io.github.lukvi.verdenworld.world.HyjnottirStructures;
 import io.github.lukvi.verdenworld.world.MontainezzStructures;
-import io.github.lukvi.verdenworld.world.OkseStructures;
-import io.github.lukvi.verdenworld.world.PortoJordStructures;
-import io.github.lukvi.verdenworld.world.RodiStructures;
-import io.github.lukvi.verdenworld.world.VerfaegStructures;
 import io.github.lukvi.verdenworld.world.RegionalRoadStructures;
 import io.github.lukvi.verdenworld.world.SettlementRoadStructures;
-import io.github.lukvi.verdenworld.world.VillaesStructures;
 import java.awt.image.BufferedImage;
 import javax.imageio.ImageIO;
 import java.nio.charset.StandardCharsets;
@@ -125,15 +116,15 @@ public final class StructurePreviewDiagnostics {
             case "jord" -> CityStructures.render(terrain, minX, minZ, maxX, maxZ, structureSink);
             case "nagdaar" -> CityStructures.render(terrain, minX, minZ, maxX, maxZ, structureSink);
             case "montainezz" -> MontainezzStructures.render(terrain, minX, minZ, maxX, maxZ, structureSink);
-            case "geerd" -> GeerdStructures.render(terrain, minX, minZ, maxX, maxZ, structureSink);
-            case "hyjnottir" -> HyjnottirStructures.render(terrain, minX, minZ, maxX, maxZ, structureSink);
-            case "hejury" -> HejuryStructures.render(terrain, minX, minZ, maxX, maxZ, structureSink);
-            case "okse" -> OkseStructures.render(terrain, minX, minZ, maxX, maxZ, structureSink);
-            case "verfaeg" -> VerfaegStructures.render(terrain, minX, minZ, maxX, maxZ, structureSink);
-            case "rodi" -> RodiStructures.render(terrain, minX, minZ, maxX, maxZ, structureSink);
-            case "hjam" -> HjamStructures.render(terrain, minX, minZ, maxX, maxZ, structureSink);
-            case "porto_jord" -> PortoJordStructures.render(terrain, minX, minZ, maxX, maxZ, structureSink);
-            case "villaes" -> VillaesStructures.render(terrain, minX, minZ, maxX, maxZ, structureSink);
+            case "geerd" -> CityStructures.render(terrain, minX, minZ, maxX, maxZ, structureSink);
+            case "hyjnottir" -> CityStructures.render(terrain, minX, minZ, maxX, maxZ, structureSink);
+            case "hejury" -> CityStructures.render(terrain, minX, minZ, maxX, maxZ, structureSink);
+            case "okse" -> CityStructures.render(terrain, minX, minZ, maxX, maxZ, structureSink);
+            case "verfaeg" -> CityStructures.render(terrain, minX, minZ, maxX, maxZ, structureSink);
+            case "rodi" -> CityStructures.render(terrain, minX, minZ, maxX, maxZ, structureSink);
+            case "hjam" -> CityStructures.render(terrain, minX, minZ, maxX, maxZ, structureSink);
+            case "porto_jord" -> CityStructures.render(terrain, minX, minZ, maxX, maxZ, structureSink);
+            case "villaes" -> CityStructures.render(terrain, minX, minZ, maxX, maxZ, structureSink);
             default -> { }
         }
         io.github.lukvi.verdenworld.core.SettlementDressing.render(terrain, minX, minZ, maxX, maxZ, decorationSink);

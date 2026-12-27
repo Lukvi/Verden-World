@@ -233,9 +233,9 @@ public final class VerdenTerrain {
             if (w > c.flat) c.flat = w;
         }
 
-        // --- relevo das capitais
+        // --- relevo das capitais e das vilas
         if (t > 0) for (Location loc : locations) {
-            if (!loc.isCapital()) continue;
+            if (!loc.isSettlement()) continue;
             double dx = x - loc.x, dz = z - loc.z;
             if (Math.abs(dx) > 1800 || Math.abs(dz) > 1800) continue;
             h = CityRelief.apply(loc.id, dx, dz, h);
