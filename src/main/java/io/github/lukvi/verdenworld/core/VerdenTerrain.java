@@ -240,7 +240,9 @@ public final class VerdenTerrain {
             if (!loc.isSettlement()) continue;
             double dx = x - loc.x, dz = z - loc.z;
             if (Math.abs(dx) > 1800 || Math.abs(dz) > 1800) continue;
-            h = CityRelief.apply(loc.id, dx, dz, h);
+            h = "montainezz".equals(loc.id) && loc.targetY > 0
+                    ? CityRelief.montainezz(dx, dz, h, loc.targetY)
+                    : CityRelief.apply(loc.id, dx, dz, h);
         }
 
         // --- rios

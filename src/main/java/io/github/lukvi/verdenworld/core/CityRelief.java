@@ -75,6 +75,36 @@ public final class CityRelief {
         }
     }
 
+    /**
+     * Montainezz: cidade entre as cordilheiras. O casario fica num vale alto e plano; a Academia do
+     * Norte num terraço ao norte; dois terraços laterais; a Casa da Paz num cume a nordeste; o
+     * mirante de Nahy a noroeste; picos em volta e uma passagem ao sul, para Geerd e Veroogh.
+     * {@code base} é a cota do casario e {@code h} o terreno natural.
+     */
+    public static double montainezz(double dx, double dz, double h, double base) {
+        double r = Math.hypot(dx, dz);
+        double s = base + smooth((r - 325) / 165)
+                * (50 + 30 * wave(dx, dz, 170) + 15 * wave(dx + 300, dz - 90, 70));
+        s = terrace(s, base + ACADEMY_RISE, dx, dz + 175, 85, 50);
+        s = terrace(s, base - 8, dx - 230, dz, 80, 105);
+        s = terrace(s, base + 8, dx + 230, dz, 80, 105);
+        s = Math.max(s, base + PEAK_RISE * (1 - smooth((Math.hypot(dx - PEAK_X, dz - PEAK_Z) - 24) / 95)));
+        s = Math.max(s, base + 46 * (1 - smooth((Math.hypot(dx - NAHY_X, dz - NAHY_Z) - 10) / 80)));
+        double pass = (1 - smooth((Math.abs(dx) - 24) / 45)) * smooth((dz - 130) / 40);
+        s += (base - 30 * smooth((dz - 150) / 330) - s) * pass;
+        s = Math.min(s, base + 84);
+        return h + (s - h) * (1 - smooth((r - 560) / 220));
+    }
+
+    /** Terraço da Academia, cume da Casa da Paz e mirante de Nahy, relativos ao centro. */
+    public static final int ACADEMY_RISE = 12, PEAK_X = 185, PEAK_Z = -235, PEAK_RISE = 64,
+            NAHY_X = -215, NAHY_Z = -215;
+
+    private static double terrace(double s, double level, double dx, double dz, double halfX, double halfZ) {
+        double outside = Math.hypot(Math.max(0, Math.abs(dx) - halfX), Math.max(0, Math.abs(dz) - halfZ));
+        return s + (level - s) * (1 - smooth(outside / 16));
+    }
+
     /** Distância do centro onde a praia de um povoado costeiro começa. */
     public static final int SHORE = 130;
 

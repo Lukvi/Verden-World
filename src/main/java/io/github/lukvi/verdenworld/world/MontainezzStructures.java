@@ -1,47 +1,188 @@
 package io.github.lukvi.verdenworld.world;
 
+import io.github.lukvi.verdenworld.core.CityRelief;
 import io.github.lukvi.verdenworld.core.Column;
 import io.github.lukvi.verdenworld.core.Location;
 import io.github.lukvi.verdenworld.core.Trees;
 import io.github.lukvi.verdenworld.core.VerdenTerrain;
 
 /**
- * Primeira composição de Montainezz baseada no Prelúdio e Agouro:
- * cidade fria nas montanhas, ruas de pedra, pequenos templos com tendas,
- * ipês rosas, druidas e monges, Academia, Salão da Alvorada e Casa da Paz.
- * A posição exata de cada conjunto é adaptação de gameplay.
+ * Montainezz, a partir dos dois livros: cidade dos monges e sábios entre cordilheiras nevadas, com
+ * portões, ruas de pedra, pequenos templos cercados de tendas, ipês rosas pelas montanhas, a Academia
+ * do Norte (mármore, colunas, vitrais, pátio e arquivos), o Salão da Alvorada com lamparinas de
+ * cristal, os aposentos do Grão-mestre, os sinos e a Casa da Paz no alto. A posição e as medidas de
+ * cada conjunto são adaptação de gameplay.
  */
 public final class MontainezzStructures {
-    private static final int HALF = 300;
+    private static final int HALF = 330, SOUTH = 460;
 
     private MontainezzStructures() { }
 
     public static void render(VerdenTerrain t, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
         Location city = t.byId.get("montainezz");
         if (city == null || maxX < city.x - HALF - 10 || minX > city.x + HALF + 10
-                || maxZ < city.z - HALF - 10 || minZ > city.z + HALF + 10) return;
+                || maxZ < city.z - HALF - 10 || minZ > city.z + SOUTH + 10) return;
+        int cx = city.x, cz = city.z;
 
-        streets(t, city.x, city.z, minX, minZ, maxX, maxZ, out);
-        // Três bairros residenciais compactos conectados às vias principais.
-        residentialQuarter(t, city.x - 160, city.z + 92, 11, minX, minZ, maxX, maxZ, out);
-        residentialQuarter(t, city.x + 132, city.z - 72, 29, minX, minZ, maxX, maxZ, out);
-        residentialQuarter(t, city.x + 80, city.z + 180, 47, minX, minZ, maxX, maxZ, out);
-        road(t, city.x - 105, city.z + 92, city.x - 105, city.z + 45, 3, minX, minZ, maxX, maxZ, out);
-        road(t, city.x + 132, city.z - 106, city.x - 5, city.z - 106, 3, minX, minZ, maxX, maxZ, out);
-        road(t, city.x + 80, city.z + 214, city.x - 5, city.z + 214, 3, minX, minZ, maxX, maxZ, out);
-        academy(t, city.x - 70, city.z + 42, minX, minZ, maxX, maxZ, out);
-        infirmary(t, city.x + 82, city.z + 42, minX, minZ, maxX, maxZ, out);
-        mountainTavern(t, city.x + 15, city.z + 95, minX, minZ, maxX, maxZ, out);
-        road(t, city.x + 15, city.z + 108, city.x + 15, city.z + 53, 2, minX, minZ, maxX, maxZ, out);
-        peaceHouse(t, city.x + 238, city.z - 178, minX, minZ, maxX, maxZ, out);
+        streets(t, cx, cz, minX, minZ, maxX, maxZ, out);
+        // Casario de pedra no vale, em quatro quarteirões entre as ruas.
+        residentialQuarter(t, cx - 72, cz + 80, 11, minX, minZ, maxX, maxZ, out);
+        residentialQuarter(t, cx + 72, cz + 80, 29, minX, minZ, maxX, maxZ, out);
+        residentialQuarter(t, cx - 78, cz - 48, 47, minX, minZ, maxX, maxZ, out);
+        residentialQuarter(t, cx + 82, cz - 48, 63, minX, minZ, maxX, maxZ, out);
 
-        smallTemple(t, city.x - 175, city.z - 110, minX, minZ, maxX, maxZ, out);
-        smallTemple(t, city.x + 15, city.z - 178, minX, minZ, maxX, maxZ, out);
-        smallTemple(t, city.x + 172, city.z + 130, minX, minZ, maxX, maxZ, out);
+        academy(t, cx, cz, minX, minZ, maxX, maxZ, out);
+        infirmary(t, cx + 56, cz - 160, minX, minZ, maxX, maxZ, out);
+        masterQuarters(t, cx - 66, cz - 205, minX, minZ, maxX, maxZ, out);
+        mountainTavern(t, cx + 36, cz + 148, minX, minZ, maxX, maxZ, out);
+        bellTower(t, cx - 26, cz + 18, minX, minZ, maxX, maxZ, out);
+        southGate(t, cx, cz + 182, minX, minZ, maxX, maxZ, out);
+        peaceHouse(t, cx + CityRelief.PEAK_X, cz + CityRelief.PEAK_Z, minX, minZ, maxX, maxZ, out);
+        lookout(t, cx + CityRelief.NAHY_X, cz + CityRelief.NAHY_Z, minX, minZ, maxX, maxZ, out);
 
-        tents(t, city.x - 175, city.z - 110, minX, minZ, maxX, maxZ, out);
-        tents(t, city.x + 15, city.z - 178, minX, minZ, maxX, maxZ, out);
-        tents(t, city.x + 172, city.z + 130, minX, minZ, maxX, maxZ, out);
+        for (int[] temple : TEMPLES) {
+            smallTemple(t, cx + temple[0], cz + temple[1], minX, minZ, maxX, maxZ, out);
+            tents(t, cx + temple[0], cz + temple[1], minX, minZ, maxX, maxZ, out);
+        }
+    }
+
+    private static final int[][] TEMPLES = {{-175, 160}, {175, 160}, {-150, -135}};
+
+    /** Ruas, escadaria da Academia, trilha da Casa da Paz e a estrada que sobe pela passagem sul. */
+    private static void streets(VerdenTerrain t, int cx, int cz, int minX, int minZ,
+                                int maxX, int maxZ, Trees.Sink out) {
+        road(t, cx, cz + 440, cx, cz - 93, 6, minX, minZ, maxX, maxZ, out);
+        road(t, cx - 215, cz + 14, cx + 215, cz + 14, 4, minX, minZ, maxX, maxZ, out);
+        road(t, cx - 140, cz - 93, cx + 140, cz - 93, 3, minX, minZ, maxX, maxZ, out);
+        road(t, cx - 175, cz + 143, cx + 175, cz + 143, 3, minX, minZ, maxX, maxZ, out);
+        road(t, cx - 140, cz - 93, cx - 145, cz - 120, 3, minX, minZ, maxX, maxZ, out);
+        for (int x : new int[]{-140, 140})
+            road(t, cx + x, cz - 93, cx + x, cz + 143, 3, minX, minZ, maxX, maxZ, out);
+        stairway(t, cx, cz, minX, minZ, maxX, maxZ, out);
+        spiral(t, cx + CityRelief.PEAK_X, cz + CityRelief.PEAK_Z, 93, 17, Math.PI, minX, minZ, maxX, maxZ, out);
+        spiral(t, cx + CityRelief.NAHY_X, cz + CityRelief.NAHY_Z, 72, 7, 0.6, minX, minZ, maxX, maxZ, out);
+        for (int z = cz - 84; z <= cz + 420; z += 34)
+            streetLamp(t, cx + 5, z, minX, minZ, maxX, maxZ, out);
+        for (int x = cx - 204; x <= cx + 204; x += 34)
+            if (Math.abs(x - cx) > 40) streetLamp(t, x, cz + 18, minX, minZ, maxX, maxZ, out);
+    }
+
+    /** Escadaria larga do vale ao terraço da Academia, entre muros de arrimo. */
+    private static void stairway(VerdenTerrain t, int cx, int cz, int minX, int minZ,
+                                 int maxX, int maxZ, Trees.Sink out) {
+        Column low = t.sample(cx, cz - 93), high = t.sample(cx, cz - 132);
+        int foot = low.surface, top = high.surface, run = 34;
+        for (int x = cx - 6; x <= cx + 6; x++) for (int i = 0; i <= run; i++) {
+            int z = cz - 94 - i, y = foot + (top - foot) * i / run;
+            int ahead = foot + (top - foot) * Math.min(run, i + 1) / run;
+            for (int fill = Math.min(y, t.sample(x, z).surface); fill <= y; fill++)
+                put(out, x, fill, z, "minecraft:cobblestone", minX, minZ, maxX, maxZ);
+            for (int air = y + 1; air <= y + 14; air++) put(out, x, air, z, "minecraft:air", minX, minZ, maxX, maxZ);
+            if (Math.abs(x - cx) == 6) {
+                put(out, x, y + 1, z, "minecraft:andesite_wall", minX, minZ, maxX, maxZ);
+                if (i % 8 == 0) put(out, x, y + 2, z, "minecraft:soul_lantern", minX, minZ, maxX, maxZ);
+            } else if (ahead > y)
+                put(out, x, y + 1, z, "minecraft:stone_brick_stairs[facing=north]", minX, minZ, maxX, maxZ);
+        }
+        // Muro de arrimo do terraço, com parapeito, aberto só na escadaria.
+        for (int x = cx - 85; x <= cx + 85; x++) {
+            if (Math.abs(x - cx) <= 6) continue;
+            int z = cz - 124;
+            for (int y = t.sample(x, z + 4).surface; y <= top; y++) {
+                put(out, x, y, z, "minecraft:cobblestone", minX, minZ, maxX, maxZ);
+                put(out, x, y, z + 1, "minecraft:cobblestone", minX, minZ, maxX, maxZ);
+            }
+            put(out, x, top + 1, z + 1, "minecraft:andesite_wall", minX, minZ, maxX, maxZ);
+        }
+    }
+
+    /** Trilha em caracol que sobe um cume acompanhando a encosta, com degraus de pedra. */
+    private static void spiral(VerdenTerrain t, int cx, int cz, int from, int to, double start,
+                               int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
+        if (maxX < cx - from - 4 || minX > cx + from + 4 || maxZ < cz - from - 4 || minZ > cz + from + 4) return;
+        int steps = (int) (Math.PI * (from + to)) + 1;
+        for (int i = 0; i <= steps; i++) {
+            double f = (double) i / steps, angle = start + f * Math.PI * 2, radius = from + (to - from) * f;
+            for (int side = -1; side <= 1; side++) {
+                int x = cx + (int) Math.round(Math.cos(angle) * (radius + side));
+                int z = cz + (int) Math.round(Math.sin(angle) * (radius + side));
+                if (x < minX || x > maxX || z < minZ || z > maxZ) continue;
+                int y = t.sample(x, z).surface;
+                put(out, x, y, z, "minecraft:cobblestone", minX, minZ, maxX, maxZ);
+                for (int air = 1; air <= 3; air++) put(out, x, y + air, z, "minecraft:air", minX, minZ, maxX, maxZ);
+            }
+        }
+    }
+
+    private static void southGate(VerdenTerrain t, int cx, int cz, int minX, int minZ,
+                                  int maxX, int maxZ, Trees.Sink out) {
+        int base = t.sample(cx, cz).surface + 1;
+        for (int side : new int[]{-1, 1})
+            for (int dx = 5; dx <= 9; dx++) for (int dz = -2; dz <= 2; dz++) {
+                int x = cx + side * dx, z = cz + dz;
+                for (int y = t.sample(x, z).surface; y <= base + 11; y++)
+                    put(out, x, y, z, "minecraft:polished_andesite", minX, minZ, maxX, maxZ);
+                if (dx == 5 || dx == 9 || Math.abs(dz) == 2)
+                    put(out, x, base + 12, z, "minecraft:andesite_wall", minX, minZ, maxX, maxZ);
+                if (dx == 7 && dz == 0) put(out, x, base + 12, z, "minecraft:soul_lantern", minX, minZ, maxX, maxZ);
+            }
+        for (int x = cx - 4; x <= cx + 4; x++) {
+            put(out, x, base + 7, cz, "minecraft:stone_bricks", minX, minZ, maxX, maxZ);
+            put(out, x, base + 8, cz, "minecraft:stone_brick_slab", minX, minZ, maxX, maxZ);
+            for (int y = base; y <= base + 6; y++) put(out, x, y, cz, "minecraft:air", minX, minZ, maxX, maxZ);
+        }
+        put(out, cx, base + 6, cz, "minecraft:soul_lantern[hanging=true]", minX, minZ, maxX, maxZ);
+        sign(out, cx + 4, base + 1, cz + 3, "Møntainezz", minX, minZ, maxX, maxZ);
+    }
+
+    /** Torre dos sinos do templo, ouvidos pela cidade inteira. */
+    private static void bellTower(VerdenTerrain t, int cx, int cz, int minX, int minZ,
+                                  int maxX, int maxZ, Trees.Sink out) {
+        int base = t.sample(cx, cz).surface + 1;
+        for (int dx : new int[]{-3, 3}) for (int dz : new int[]{-3, 3})
+            for (int y = 0; y <= 14; y++)
+                put(out, cx + dx, base + y, cz + dz, "minecraft:polished_andesite", minX, minZ, maxX, maxZ);
+        for (int dx = -4; dx <= 4; dx++) for (int dz = -4; dz <= 4; dz++) {
+            int edge = Math.max(Math.abs(dx), Math.abs(dz));
+            put(out, cx + dx, base + 15 + (4 - edge) / 2, cz + dz, "minecraft:spruce_slab", minX, minZ, maxX, maxZ);
+        }
+        for (int dx = -3; dx <= 3; dx++)
+            put(out, cx + dx, base + 14, cz, "minecraft:spruce_log[axis=x]", minX, minZ, maxX, maxZ);
+        put(out, cx, base + 13, cz, "minecraft:bell[attachment=ceiling]", minX, minZ, maxX, maxZ);
+    }
+
+    /** Aposentos do Grão-mestre: mármore polido, estantes do chão ao teto, incenso e lareira. */
+    private static void masterQuarters(VerdenTerrain t, int cx, int cz, int minX, int minZ,
+                                       int maxX, int maxZ, Trees.Sink out) {
+        building(t, cx, cz, 17, 15, 7, "minecraft:stone_bricks", "minecraft:chiseled_stone_bricks",
+                minX, minZ, maxX, maxZ, out);
+        int base = t.sample(cx, cz).surface + 1;
+        for (int x = cx - 7; x <= cx + 7; x++)
+            for (int y = 1; y <= 6; y++)
+                put(out, x, base + y, cz - 6, "minecraft:bookshelf", minX, minZ, maxX, maxZ);
+        put(out, cx, base + 1, cz - 6, "verden_world:lareira_pedra[facing=south]", minX, minZ, maxX, maxZ);
+        put(out, cx, base + 2, cz - 6, "minecraft:air", minX, minZ, maxX, maxZ);
+        put(out, cx + 4, base + 1, cz - 1, "minecraft:lectern[facing=south]", minX, minZ, maxX, maxZ);
+        put(out, cx - 4, base + 1, cz - 1, "verden_world:mesa_mapas", minX, minZ, maxX, maxZ);
+        put(out, cx - 4, base + 1, cz + 3, "minecraft:candle[candles=3,lit=true]", minX, minZ, maxX, maxZ);
+    }
+
+    /** Pedras no topo da montanha onde se senta para olhar o horizonte. */
+    private static void lookout(VerdenTerrain t, int cx, int cz, int minX, int minZ,
+                                int maxX, int maxZ, Trees.Sink out) {
+        for (int[] rock : new int[][]{{-4, -3, 2}, {-3, -4, 1}, {3, -4, 1}, {5, 1, 2}, {-5, 2, 1}, {1, 5, 1}}) {
+            int y = t.sample(cx + rock[0], cz + rock[1]).surface;
+            for (int i = 1; i <= rock[2]; i++)
+                put(out, cx + rock[0], y + i, cz + rock[1], "minecraft:andesite", minX, minZ, maxX, maxZ);
+        }
+        int y = t.sample(cx, cz).surface;
+        for (int dx = -1; dx <= 1; dx++)
+            put(out, cx + dx, y + 1, cz, "minecraft:spruce_stairs[facing=south]", minX, minZ, maxX, maxZ);
+    }
+
+    private static void sign(Trees.Sink out, int x, int y, int z, String text,
+                             int minX, int minZ, int maxX, int maxZ) {
+        put(out, x, y, z, "minecraft:spruce_sign[rotation=0]#" + text, minX, minZ, maxX, maxZ);
     }
 
     /** Quarteirão doméstico compacto, com variação de fachadas e interiores mobiliados. */
@@ -54,6 +195,9 @@ public final class MontainezzStructures {
             int z = cz + gz * 22 + Math.floorMod(hash >>> 11, 5) - 2;
             int w = 9 + Math.floorMod(hash >>> 17, 3) * 2;
             int d = 9 + Math.floorMod(hash >>> 23, 3) * 2;
+            int[] bent = bend(t, x, z);
+            x = bent[0];
+            z = bent[1];
             house(t, x, z, w, d, hash, minX, minZ, maxX, maxZ, out);
         }
         // Vielas estreitas entre os lotes; os caminhos não atravessam as casas.
@@ -74,8 +218,8 @@ public final class MontainezzStructures {
         Column c = t.sample(cx, cz);
         if (c.sea || c.hasWater() || c.river || c.lake || c.beach) return;
         int base = c.surface + 1, x0 = cx - w / 2, x1 = x0 + w - 1, z0 = cz - d / 2, z1 = z0 + d - 1;
-        String wall = Math.floorMod(hash, 3) == 0 ? "minecraft:stone_bricks"
-                : Math.floorMod(hash, 3) == 1 ? "minecraft:polished_andesite" : "minecraft:spruce_planks";
+        String wall = Math.floorMod(hash, 3) == 0 ? "minecraft:polished_diorite"
+                : Math.floorMod(hash, 3) == 1 ? "minecraft:polished_andesite" : "minecraft:calcite";
         String floor = Math.floorMod(hash >>> 4, 2) == 0 ? "minecraft:spruce_planks" : "minecraft:dark_oak_planks";
         for (int x = Math.max(minX, x0); x <= Math.min(maxX, x1); x++)
             for (int z = Math.max(minZ, z0); z <= Math.min(maxZ, z1); z++) {
@@ -128,28 +272,26 @@ public final class MontainezzStructures {
         SettlementInteriorStructures.furnishHome(t, cx, cz, w, d, hash, minX, minZ, maxX, maxZ, out);
     }
 
-    private static void streets(VerdenTerrain t, int cx, int cz, int minX, int minZ,
-                                int maxX, int maxZ, Trees.Sink out) {
-        road(t, cx - 250, cz + 45, cx + 220, cz + 45, 4, minX, minZ, maxX, maxZ, out);
-        road(t, cx - 5, cz - 245, cx - 5, cz + 245, 4, minX, minZ, maxX, maxZ, out);
-        road(t, cx - 175, cz - 110, cx + 15, cz - 178, 3, minX, minZ, maxX, maxZ, out);
-        road(t, cx + 15, cz - 178, cx + 172, cz + 130, 3, minX, minZ, maxX, maxZ, out);
-        road(t, cx + 82, cz + 42, cx + 238, cz - 178, 3, minX, minZ, maxX, maxZ, out);
-        // Lanternas de pedra aquecem as duas artérias sem transformar a cidade
-        // inteira em um corredor excessivamente iluminado.
-        for (int x = cx - 210; x <= cx + 210; x += 42)
-            streetLamp(t, x, cz + 53, minX, minZ, maxX, maxZ, out);
-        for (int z = cz - 210; z <= cz + 210; z += 42)
-            streetLamp(t, cx + 4, z, minX, minZ, maxX, maxZ, out);
+    /**
+     * Entorta ruas e lotes juntos, para o casario seguir o vale em vez de formar uma grade. A
+     * deformação é suave, então quem era vizinho continua vizinho.
+     */
+    private static int[] bend(VerdenTerrain t, int x, int z) {
+        Location city = t.byId.get("montainezz");
+        return new int[]{x + (int) Math.round(5 * Math.sin((z - city.z) / 29.0)),
+                z + (int) Math.round(5 * Math.sin((x - city.x) / 37.0))};
     }
 
     private static void streetLamp(VerdenTerrain t, int x, int z, int minX, int minZ,
                                    int maxX, int maxZ, Trees.Sink out) {
+        int[] bent = bend(t, x, z);
+        x = bent[0];
+        z = bent[1];
         Column c = t.sample(x, z);
         if (c.sea || c.hasWater() || c.river || c.lake) return;
         for (int dy = 1; dy <= 3; dy++)
-            put(out, x, c.surface + dy, z, "minecraft:stone_brick_wall", minX, minZ, maxX, maxZ);
-        put(out, x, c.surface + 4, z, "minecraft:lantern", minX, minZ, maxX, maxZ);
+            put(out, x, c.surface + dy, z, "minecraft:andesite_wall", minX, minZ, maxX, maxZ);
+        put(out, x, c.surface + 4, z, "minecraft:soul_lantern", minX, minZ, maxX, maxZ);
     }
 
     private static void road(VerdenTerrain t, int x1, int z1, int x2, int z2, int width,
@@ -160,90 +302,124 @@ public final class MontainezzStructures {
         for (int i = 0; i <= steps; i++) {
             int x = x1 + (x2 - x1) * i / Math.max(1, steps);
             int z = z1 + (z2 - z1) * i / Math.max(1, steps);
+            int[] bent = bend(t, x, z);
+            x = bent[0];
+            z = bent[1];
             for (int side = -width / 2; side <= width / 2; side++) {
                 int px = x + nx * side, pz = z + nz * side;
                 Column c = t.sample(px, pz);
-                if (!c.sea && !c.hasWater())
-                    put(out, px, c.surface, pz,
-                            Math.floorMod(px + pz, 9) == 0 ? "minecraft:polished_andesite" : "minecraft:stone_bricks",
-                            minX, minZ, maxX, maxZ);
+                if (c.sea || c.hasWater() || px < minX || px > maxX || pz < minZ || pz > maxZ) continue;
+                int mix = Math.floorMod(mix(px, pz), 10);
+                put(out, px, c.surface, pz, mix < 5 ? "minecraft:cobblestone" : mix < 8 ? "minecraft:andesite"
+                        : "minecraft:gravel", minX, minZ, maxX, maxZ);
+                for (int air = 1; air <= 3; air++)
+                    put(out, px, c.surface + air, pz, "minecraft:air", minX, minZ, maxX, maxZ);
             }
         }
     }
 
+    /** Academia de Discípulos do Norte: pátio com colunas, salão de vitrais, arquivos e estátuas. */
     private static void academy(VerdenTerrain t, int cx, int cz, int minX, int minZ,
                                 int maxX, int maxZ, Trees.Sink out) {
-        building(t, cx, cz, 58, 38, 11, "minecraft:stone_bricks", "minecraft:polished_andesite",
+        int hx = cx - 14, hz = cz - 196;
+        building(t, hx, hz, 58, 30, 13, "minecraft:stone_bricks", "minecraft:chiseled_stone_bricks",
                 minX, minZ, maxX, maxZ, out);
-        Column c = t.sample(cx, cz);
-        if (c.sea || c.hasWater()) return;
-        int base = c.surface + 1;
-        // Pórtico de entrada e alas altas da Academia de Discípulos do Norte.
-        for (int x : new int[]{cx - 20, cx - 7, cx + 7, cx + 20}) {
-            for (int y = 1; y <= 13; y++)
-                put(out, x, base + y, cz + 20, "minecraft:polished_andesite", minX, minZ, maxX, maxZ);
-            put(out, x, base + 14, cz + 20, "minecraft:stone_brick_slab", minX, minZ, maxX, maxZ);
+        int base = t.sample(hx, hz).surface + 1;
+        // Vitrais altos voltados para o pátio.
+        for (int dx = -24; dx <= 24; dx += 6) {
+            if (Math.abs(dx) < 6) continue;
+            for (int y = 3; y <= 9; y++) for (int w = 0; w <= 1; w++)
+                put(out, hx + dx + w, base + y, hz + 14,
+                        y % 3 == 0 ? "minecraft:purple_stained_glass" : "minecraft:light_blue_stained_glass",
+                        minX, minZ, maxX, maxZ);
         }
-        for (int x = cx - 22; x <= cx + 22; x++)
-            put(out, x, base + 14, cz + 20, "minecraft:stone_brick_slab", minX, minZ, maxX, maxZ);
-        for (int dx : new int[]{-23, 23}) {
-            for (int y = 1; y <= 16; y++)
-                put(out, cx + dx, base + y, cz - 12, "minecraft:stone_bricks", minX, minZ, maxX, maxZ);
-            put(out, cx + dx, base + 17, cz - 12, "minecraft:chiseled_stone_bricks", minX, minZ, maxX, maxZ);
+        // Arquivos do mosteiro ao fundo, do chão quase ao teto.
+        for (int dx = -26; dx <= 26; dx++)
+            for (int y = 1; y <= 7; y++)
+                if (Math.floorMod(dx, 9) != 0)
+                    put(out, hx + dx, base + y, hz - 13, "minecraft:bookshelf", minX, minZ, maxX, maxZ);
+        // Pátio pavimentado com colunata dos dois lados e braseiros de chama pálida.
+        for (int dx = -30; dx <= 30; dx++) for (int dz = 18; dz <= 68; dz++) {
+            int x = hx + dx, z = hz + dz;
+            if (x < minX || x > maxX || z < minZ || z > maxZ) continue;
+            int y = t.sample(x, z).surface;
+            put(out, x, y, z, (Math.floorMod(dx, 6) == 0 || Math.floorMod(dz, 6) == 0)
+                    ? "minecraft:polished_andesite" : "minecraft:smooth_stone", minX, minZ, maxX, maxZ);
+            for (int air = 1; air <= 10; air++) put(out, x, y + air, z, "minecraft:air", minX, minZ, maxX, maxZ);
+            boolean column = Math.abs(dx) == 28 && Math.floorMod(dz, 7) == 0;
+            if (column) {
+                for (int h = 1; h <= 8; h++)
+                    put(out, x, y + h, z, "minecraft:quartz_pillar", minX, minZ, maxX, maxZ);
+                put(out, x, y + 9, z, "minecraft:stone_brick_slab", minX, minZ, maxX, maxZ);
+            }
+            if (Math.abs(dx) >= 27) put(out, x, y + 10, z, "minecraft:stone_brick_slab", minX, minZ, maxX, maxZ);
         }
+        // Estátuas dos antigos mestres e postes de chama pálida.
+        for (int dx : new int[]{-16, 16}) for (int dz : new int[]{30, 54}) {
+            int x = hx + dx, z = hz + dz, y = t.sample(x, z).surface;
+            put(out, x, y + 1, z, "minecraft:chiseled_stone_bricks", minX, minZ, maxX, maxZ);
+            put(out, x, y + 2, z, "minecraft:diorite_wall", minX, minZ, maxX, maxZ);
+            put(out, x, y + 3, z, "minecraft:polished_diorite", minX, minZ, maxX, maxZ);
+            put(out, x + 3, y + 1, z, "minecraft:andesite_wall", minX, minZ, maxX, maxZ);
+            put(out, x + 3, y + 2, z, "minecraft:soul_lantern", minX, minZ, maxX, maxZ);
+        }
+        sign(out, hx + 4, base, hz + 17, "Academia|do Norte", minX, minZ, maxX, maxZ);
     }
 
+    /** Salão da Alvorada: a enfermaria junto à Academia, com camas às janelas e luz de cristal. */
     private static void infirmary(VerdenTerrain t, int cx, int cz, int minX, int minZ,
                                   int maxX, int maxZ, Trees.Sink out) {
-        building(t, cx, cz, 30, 22, 7, "minecraft:calcite", "minecraft:polished_diorite",
+        building(t, cx, cz, 23, 31, 8, "minecraft:stone_bricks", "minecraft:polished_andesite",
                 minX, minZ, maxX, maxZ, out);
-        Column c = t.sample(cx, cz);
-        if (c.sea || c.hasWater()) return;
-        int base = c.surface + 1;
-        // Janelas altas de vidro azulado deixam as lamparinas de cristal visíveis do exterior.
-        for (int x : new int[]{cx - 10, cx, cx + 10}) {
-            for (int y = 3; y <= 6; y++)
-                put(out, x, base + y, cz + 12, "minecraft:light_blue_stained_glass_pane", minX, minZ, maxX, maxZ);
-            put(out, x, base + 7, cz + 12, "minecraft:sea_lantern", minX, minZ, maxX, maxZ);
+        int base = t.sample(cx, cz).surface + 1;
+        for (int dz = -11; dz <= 9; dz += 5) for (int side : new int[]{-1, 1}) {
+            put(out, cx + side * 9, base + 1, cz + dz,
+                    "minecraft:white_bed[facing=" + (side < 0 ? "west" : "east") + ",part=foot]", minX, minZ, maxX, maxZ);
+            put(out, cx + side * 10, base + 1, cz + dz,
+                    "minecraft:white_bed[facing=" + (side < 0 ? "west" : "east") + ",part=head]", minX, minZ, maxX, maxZ);
+            for (int y = 2; y <= 4; y++)
+                put(out, cx + side * 11, base + y, cz + dz, "minecraft:glass_pane", minX, minZ, maxX, maxZ);
+            put(out, cx + side * 9, base + 1, cz + dz + 2, "minecraft:barrel", minX, minZ, maxX, maxZ);
         }
-        // Entrada discreta, com pequena escadaria e luz suave na fachada.
-        for (int step = 1; step <= 3; step++)
-            for (int dx = -2; dx <= 2; dx++) {
-                int sx = cx + dx, sz = cz + 12 + step;
-                Column ground = t.sample(sx, sz);
-                if (!ground.sea && !ground.hasWater())
-                    put(out, sx, ground.surface, sz, "minecraft:stone_brick_stairs[facing=south]", minX, minZ, maxX, maxZ);
-            }
-        for (int x : new int[]{cx - 8, cx + 8})
-            for (int z : new int[]{cz - 5, cz + 5})
-                put(out, x, base + 1, z, "minecraft:white_bed", minX, minZ, maxX, maxZ);
+        for (int dz = -10; dz <= 10; dz += 5)
+            put(out, cx, base + 8, cz + dz, "minecraft:sea_lantern", minX, minZ, maxX, maxZ);
+        put(out, cx - 3, base + 1, cz - 13, "minecraft:brewing_stand", minX, minZ, maxX, maxZ);
+        put(out, cx + 3, base + 1, cz - 13, "minecraft:water_cauldron[level=3]", minX, minZ, maxX, maxZ);
+        sign(out, cx + 3, base, cz + 18, "Salão da|Alvorada", minX, minZ, maxX, maxZ);
     }
 
+    /** A Casa da Paz, no cume: pavilhão redondo de colunas brancas, aberto para as nuvens. */
     private static void peaceHouse(VerdenTerrain t, int cx, int cz, int minX, int minZ,
                                    int maxX, int maxZ, Trees.Sink out) {
-        Column c = t.sample(cx, cz);
-        if (c.sea || c.hasWater()) return;
-        int base = c.surface + 1;
-        // Terraço elevado acompanha a encosta e separa a Casa da Paz do núcleo urbano.
-        for (int dx = -24; dx <= 24; dx++) for (int dz = -18; dz <= 18; dz++)
-            put(out, cx + dx, base - 1, cz + dz, "minecraft:stone_bricks", minX, minZ, maxX, maxZ);
-        building(t, cx, cz, 34, 26, 9, "minecraft:stone_bricks", "minecraft:polished_andesite",
-                minX, minZ, maxX, maxZ, out);
-        for (int dx : new int[]{-17, 17}) for (int dz : new int[]{-13, 13})
-            for (int y = 1; y <= 11; y++)
-                put(out, cx + dx, base + y, cz + dz, "minecraft:stone_brick_wall", minX, minZ, maxX, maxZ);
-        // Escadaria de pedra conduz ao terraço elevado da Casa da Paz.
-        for (int step = 1; step <= 8; step++) {
-            int half = Math.max(2, 8 - step / 2);
-            for (int dx = -half; dx <= half; dx++) {
-                int sx = cx + dx, sz = cz + 14 + step;
-                Column ground = t.sample(sx, sz);
-                if (!ground.sea && !ground.hasWater())
-                    put(out, sx, ground.surface, sz, "minecraft:stone_brick_stairs[facing=south]", minX, minZ, maxX, maxZ);
+        if (maxX < cx - 20 || minX > cx + 20 || maxZ < cz - 20 || minZ > cz + 20) return;
+        int base = t.sample(cx, cz).surface + 1;
+        for (int dx = -18; dx <= 18; dx++) for (int dz = -18; dz <= 18; dz++) {
+            double d = Math.hypot(dx, dz);
+            if (d > 17.5) continue;
+            int x = cx + dx, z = cz + dz;
+            for (int y = Math.min(base - 1, t.sample(x, z).surface); y < base - 1; y++)
+                put(out, x, y, z, "minecraft:cobblestone", minX, minZ, maxX, maxZ);
+            put(out, x, base - 1, z, "minecraft:stone_bricks", minX, minZ, maxX, maxZ);
+            for (int y = base; y <= base + 16; y++) put(out, x, y, z, "minecraft:air", minX, minZ, maxX, maxZ);
+            if (d <= 13.5) {
+                // Cúpula baixa sobre as colunas.
+                int rise = (int) Math.round(Math.sqrt(13.5 * 13.5 - d * d) * 0.5);
+                put(out, x, base + 8 + rise, z, d > 12 ? "minecraft:stone_brick_slab" : "minecraft:smooth_quartz",
+                        minX, minZ, maxX, maxZ);
             }
         }
-        for (int x = cx - 10; x <= cx + 10; x++)
-            put(out, x, base + 10, cz - 14, "minecraft:stone_brick_slab", minX, minZ, maxX, maxZ);
+        for (int i = 0; i < 12; i++) {
+            double angle = i * Math.PI / 6;
+            int x = cx + (int) Math.round(Math.cos(angle) * 12), z = cz + (int) Math.round(Math.sin(angle) * 12);
+            for (int y = 0; y <= 9; y++) put(out, x, base + y, z, "minecraft:quartz_pillar", minX, minZ, maxX, maxZ);
+        }
+        for (int i = 0; i < 8; i++) {
+            double angle = i * Math.PI / 4;
+            put(out, cx + (int) Math.round(Math.cos(angle) * 5), base, cz + (int) Math.round(Math.sin(angle) * 5),
+                    "minecraft:white_carpet", minX, minZ, maxX, maxZ);
+        }
+        put(out, cx, base, cz, "minecraft:candle[candles=4,lit=true]", minX, minZ, maxX, maxZ);
+        sign(out, cx - 15, base, cz + 2, "Casa da Paz", minX, minZ, maxX, maxZ);
     }
 
     private static void smallTemple(VerdenTerrain t, int cx, int cz, int minX, int minZ,
@@ -284,13 +460,16 @@ public final class MontainezzStructures {
         }
     }
 
-    /** Pontos de plantio dos três bosques de cerejeiras; o gerador planta ali a árvore normal do Minecraft. */
+    /** Pontos de plantio dos ipês rosas (cerejeiras do Minecraft) pelas encostas. */
     public static java.util.List<int[]> cherrySpots(int cityX, int cityZ) {
         java.util.List<int[]> spots = new java.util.ArrayList<>();
-        for (int[] grove : new int[][]{{-175, -110}, {15, -178}, {172, 130}})
+        int[][] groves = {{-175, 215}, {175, 215}, {-205, -135}, {-70, -285}, {60, -285}, {285, -135},
+                {-285, 140}, {285, 140}, {-55, 215}, {60, 215}};
+        for (int[] grove : groves)
             for (int dx = -18; dx <= 18; dx += 12)
                 for (int dz = -12; dz <= 12; dz += 12)
-                    spots.add(new int[]{cityX + grove[0] + dx, cityZ + grove[1] + dz});
+                    spots.add(new int[]{cityX + grove[0] + dx + Math.floorMod(dz * 7 + dx, 5),
+                            cityZ + grove[1] + dz + Math.floorMod(dx * 3 + dz, 7)});
         return spots;
     }
 
