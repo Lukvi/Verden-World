@@ -21,6 +21,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
+import io.github.lukvi.verdenworld.core.NpcSheet;
 import io.github.lukvi.verdenworld.compat.AnotherFurnitureSeatCompat;
 import io.github.lukvi.verdenworld.compat.HandcraftedSeatCompat;
 import io.github.lukvi.verdenworld.compat.ImmersiveFurnitureSeatCompat;
@@ -54,6 +55,7 @@ public final class VerdenResidentEntity extends VillagerEntity {
             new io.github.lukvi.verdenworld.core.WorkshopCooldownLedger();
     private long travelerDepartureTick = Long.MAX_VALUE;
     private ResidentIdentity identity;
+    private String givenName = "";
     private boolean identityEquipmentAssigned;
     private UUID introductionCrowdOwner;
     private BlockPos introductionCrowdAnchor;
@@ -111,6 +113,25 @@ public final class VerdenResidentEntity extends VillagerEntity {
 
     public ResidentProfile getResidentProfile() {
         return ResidentProfile.byId(getProfileId());
+    }
+
+    /** O nome próprio, guardado com o morador desde a primeira vez que é pedido. */
+    public String getGivenName() {
+        String profile = getProfileId();
+        // Quem já tem nome nos perfis do mod continua com ele.
+        if ("amalia".equals(profile) || "tomas".equals(profile) || "ivo".equals(profile))
+            return getResidentProfile().displayName();
+        if (givenName.isEmpty()) givenName = NpcSheet.name(getUuid(), getIdentity().race());
+        return givenName;
+    }
+
+    /** Depois da primeira conversa, a plaquinha passa a mostrar o nome além do ofício. */
+    public void introduceSelf() {
+        String job = getResidentProfile().displayName();
+        if (getCustomName() != null && getCustomName().getString().equals(job) && !getGivenName().equals(job)) {
+            setCustomName(net.minecraft.text.Text.literal(getGivenName() + ", " + job.toLowerCase(java.util.Locale.ROOT)));
+            setCustomNameVisible(true);
+        }
     }
 
     public ResidentIdentity getIdentity() {
@@ -559,6 +580,7 @@ public final class VerdenResidentEntity extends VillagerEntity {
         }
         ResidentIdentity savedIdentity = getIdentity();
         nbt.putString("verden_race", savedIdentity.race());
+        nbt.putString("verden_given_name", givenName);
         nbt.putString("verden_class", savedIdentity.characterClass());
         nbt.putString("verden_subclass", savedIdentity.subclass());
         nbt.putBoolean("verden_identity_equipment_assigned", identityEquipmentAssigned);
@@ -619,6 +641,7 @@ public final class VerdenResidentEntity extends VillagerEntity {
         } else {
             identity = ResidentIdentity.generate(getUuid());
         }
+        givenName = nbt.getString("verden_given_name");
         identityEquipmentAssigned = nbt.getBoolean("verden_identity_equipment_assigned");
         if (!identityEquipmentAssigned) applyIdentityEquipment();
     }

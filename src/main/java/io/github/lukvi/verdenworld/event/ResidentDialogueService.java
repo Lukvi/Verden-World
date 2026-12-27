@@ -1,5 +1,8 @@
 package io.github.lukvi.verdenworld.event;
 
+import io.github.lukvi.verdenworld.core.NpcSheet;
+import io.github.lukvi.verdenworld.player.GiftState;
+import net.minecraft.util.Formatting;
 import io.github.lukvi.verdenworld.VerdenWorldMod;
 import io.github.lukvi.verdenworld.core.FamePolicy;
 import io.github.lukvi.verdenworld.core.Location;
@@ -53,6 +56,8 @@ public final class ResidentDialogueService {
                 FameState.get(player.getServerWorld()).title(player.getUuid()),
                 ResidentProfile.NAGDAAR_PATROL.id().equals(profile.id()));
         if (!fame.isEmpty()) lines.add(Text.literal(fame));
+        resident.introduceSelf();
+        lines.add(sheet(player, resident));
         send(player, resident, lines);
     }
 
@@ -75,7 +80,10 @@ public final class ResidentDialogueService {
                 say(player, resident, SettlementLore.about(settlementId(resident), turn));
             }
             case "novidades" -> news(player, resident);
-            case "pessoa" -> say(player, resident, about(resident.getResidentProfile(), resident));
+            case "pessoa" -> send(player, resident, List.of(
+                    Text.literal(about(resident.getResidentProfile(), resident)),
+                    Text.literal(NpcSheet.temperament(resident.getUuid()).line), sheet(player, resident)));
+            case "presentear" -> gift(player, resident);
             case "ajuda" -> offer(player, resident);
             case "aceitar" -> accept(player, resident);
             case "entregar" -> deliver(player, resident);
@@ -86,6 +94,44 @@ public final class ResidentDialogueService {
             }
             default -> { }
         }
+    }
+
+    private static Text sheet(ServerPlayerEntity player, VerdenResidentEntity resident) {
+        var identity = resident.getIdentity();
+        var bond = PlayerProgressState.get(player.getServerWorld()).villagerBond(player.getUuid(), resident.getUuid());
+        boolean fighter = ResidentProfile.NAGDAAR_PATROL.id().equals(resident.getResidentProfile().id());
+        return Text.literal(identity.race() + " · " + identity.characterClass() + " (" + identity.subclass()
+                + ") · nível " + NpcSheet.level(resident.getUuid(), fighter) + " · "
+                + NpcSheet.temperament(resident.getUuid()).title + " · "
+                + NpcSheet.friendship(bond == null ? 0 : bond.affinity())).formatted(Formatting.GRAY);
+    }
+
+    private static void gift(ServerPlayerEntity player, VerdenResidentEntity resident) {
+        ItemStack held = player.getMainHandStack();
+        if (held.isEmpty()) {
+            say(player, resident, "Um presente? Segure-o na mão e me mostre.");
+            return;
+        }
+        GiftState gifts = GiftState.get(player.getServerWorld());
+        if (gifts.givenOn(player.getUuid(), resident.getUuid(), today(player))) {
+            say(player, resident, "Você já me agradou hoje. Guarde para outro dia.");
+            return;
+        }
+        int value = NpcSheet.giftValue(NpcSheet.temperament(resident.getUuid()),
+                Registries.ITEM.getId(held.getItem()).getPath(),
+                held.contains(net.minecraft.component.DataComponentTypes.FOOD));
+        if (value == 0) {
+            say(player, resident, "Agradeço, mas não saberia o que fazer com isso.");
+            return;
+        }
+        held.decrement(1);
+        gifts.record(player.getUuid(), resident.getUuid(), today(player));
+        PlayerProgressState state = PlayerProgressState.get(player.getServerWorld());
+        var before = state.villagerBond(player.getUuid(), resident.getUuid());
+        state.addAffinity(player.getUuid(), resident.getUuid(), resident.getGivenName(), today(player), value);
+        ResidentConversationService.announceMilestone(player, resident, before);
+        say(player, resident, value > 1 ? "Como sabia? Era exatamente disso que eu gostava!"
+                : "Obrigado, vem em boa hora.");
     }
 
     private static String about(ResidentProfile profile, VerdenResidentEntity resident) {
@@ -273,11 +319,12 @@ public final class ResidentDialogueService {
             options.add("pessoa");
             options.add("ajuda");
             if (errand != null) options.add("abandonar");
+            options.add("presentear");
             options.add("adeus");
         }
         ResidentProfile profile = resident.getResidentProfile();
         Location location = location(resident);
-        String speaker = profile.displayName() + (location == null ? "" : " · " + location.name);
+        String speaker = resident.getGivenName() + (location == null ? "" : " · " + location.name);
         ServerPlayNetworking.send(player, new VerdenDialoguePayload(resident.getId(), Text.literal(speaker),
                 lines, List.copyOf(options)));
     }

@@ -24,6 +24,7 @@ public final class ResidentDialogueScreen extends Screen {
             "entregar", "Concluir o encargo",
             "entregar_carta", "Tenho uma entrega",
             "abandonar", "Desistir do encargo",
+            "presentear", "Dar um presente",
             "adeus", "Até logo");
 
     private final VerdenDialoguePayload page;

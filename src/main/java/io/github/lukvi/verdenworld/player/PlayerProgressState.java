@@ -641,6 +641,18 @@ public final class PlayerProgressState extends PersistentState {
         return firstMeeting;
     }
 
+    /** Soma afinidade fora do limite diário de conversa, como a de um presente. */
+    public int addAffinity(UUID playerId, UUID villagerId, String name, long worldDay, int gain) {
+        knownVillagers.computeIfAbsent(playerId, ignored -> new HashSet<>()).add(villagerId);
+        Map<UUID, VillagerBond> bonds = villagerBonds.computeIfAbsent(playerId, ignored -> new HashMap<>());
+        VillagerBond previous = bonds.get(villagerId);
+        int affinity = (previous == null ? 0 : previous.affinity()) + Math.max(0, gain);
+        bonds.put(villagerId, new VillagerBond(villagerId, name, affinity,
+                previous == null ? worldDay : previous.lastInteractionDay()));
+        markDirty();
+        return affinity;
+    }
+
     public VillagerBond villagerBond(UUID playerId, UUID villagerId) {
         return villagerBonds.getOrDefault(playerId, Map.of()).get(villagerId);
     }
