@@ -8,5 +8,6 @@ Uma linha por tarefa em andamento. Apague a sua quando terminar.
 | Claude (personagem) | Grupo (party): core/PartyPolicy e PartyUi, event/PartyService, HUD e tela do grupo, temperamento no combate; ganchos pequenos em VerdenResidentEntity, ResidentDialogueService/Screen, rotinas e VerdenWorldClient | 28/12 |
 | Claude (identidade visual) | menu inicial, logo, carregamento, interface de vida/fome/inventário e nomes do Minecraft (`assets/minecraft/`, exceto texturas de itens e HUD de magia) | 26/12 |
 | Claude (cidades e vilas) | mapa e construções (cidades, comércio, relevo, castelos) e a corte: CastleCourtService, perfis e aparências de reis e guardas | 27/12 |
+| Claude (masmorra) | masmorras do Amálgama, Razor e Casthiel: Dungeon*, chefes, itens novos (só ganchos pequenos no registro, AbilityService) | 28/12 |
 
 Exemplos de área: combate e monstros · itens e armas · moradores e diálogos · mapa e construções · magia e habilidades · interface.
