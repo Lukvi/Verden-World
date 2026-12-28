@@ -84,6 +84,10 @@ public final class ResidentDialogueService {
                     Text.literal(about(resident.getResidentProfile(), resident)),
                     Text.literal(NpcSheet.temperament(resident.getUuid()).line), sheet(player, resident)));
             case "presentear" -> gift(player, resident);
+            case "convidar" -> say(player, resident, PartyService.invite(player, resident));
+            case "grupo" -> {
+                if (PartyService.member(resident) != null) PartyService.send(player, true);
+            }
             case "ajuda" -> offer(player, resident);
             case "aceitar" -> accept(player, resident);
             case "entregar" -> deliver(player, resident);
@@ -325,6 +329,8 @@ public final class ResidentDialogueService {
             options.add("ajuda");
             if (errand != null) options.add("abandonar");
             options.add("presentear");
+            if (player.getUuid().equals(PartyService.leader(resident))) options.add("grupo");
+            else if (!ResidentProfile.isCourt(resident.getProfileId())) options.add("convidar");
             options.add("adeus");
         }
         ResidentProfile profile = resident.getResidentProfile();

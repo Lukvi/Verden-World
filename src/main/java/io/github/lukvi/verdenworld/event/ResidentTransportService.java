@@ -90,7 +90,7 @@ public final class ResidentTransportService {
             Box residentArea = player.getBoundingBox().expand(40.0, 24.0, 40.0);
             List<VerdenResidentEntity> residents = world.getEntitiesByType(
                     VerdenWorldMod.RESIDENT, residentArea,
-                    resident -> resident.isAlive() && !resident.hasVehicle());
+                    resident -> resident.isAlive() && !resident.hasVehicle() && !PartyService.inParty(resident));
             for (VerdenResidentEntity resident : residents) {
                 if (active >= MAX_VEHICLES_NEAR_PLAYER) break;
                 Entry entry = ENTRY_BY_ID.get(resident.getProfileId());

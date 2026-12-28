@@ -556,6 +556,7 @@
   "screen.verden_world.grimoire.armor": "Armadura: %s",
   "screen.verden_world.grimoire.page": "Página %s/%s",
   "key.verden_world.grimoire": "Abrir o Grimório",
+  "key.verden_world.party": "Ver o seu grupo",
   "message.verden_world.art.robbed": "Não há mais nada para pegar deste alvo.",
   "block.verden_world.barril_porto": "Barril do porto",
   "block.verden_world.caixa_peixe": "Caixa de peixes",

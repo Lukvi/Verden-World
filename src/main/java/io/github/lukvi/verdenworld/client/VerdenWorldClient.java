@@ -199,6 +199,7 @@ public final class VerdenWorldClient implements ClientModInitializer {
         RaceTraitFeature.register();
         AppearanceFeature.register();
         CompassHud.register();
+        PartyClient.register();
         ClientPlayNetworking.registerGlobalReceiver(io.github.lukvi.verdenworld.network.VerdenJournalPayload.ID,
                 (payload, context) -> context.client().setScreen(switch (payload.data().getString("screen")) {
                     case "" -> new JournalScreen(payload.data());

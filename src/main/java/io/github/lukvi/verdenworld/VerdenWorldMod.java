@@ -808,6 +808,8 @@ public static final ItemGroup VERDEN_GROUP = FabricItemGroup.builder()
                 .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 48.0)
                 .add(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, 0.85));
         PayloadTypeRegistry.playS2C().register(VerdenPanelPayload.ID, VerdenPanelPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(io.github.lukvi.verdenworld.network.VerdenPartyPayload.ID,
+                io.github.lukvi.verdenworld.network.VerdenPartyPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(VerdenCharacterSheetPayload.ID, VerdenCharacterSheetPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(VerdenCharacterProgressPayload.ID, VerdenCharacterProgressPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(VerdenAuraPayload.ID, VerdenAuraPayload.CODEC);
@@ -850,6 +852,7 @@ public static final ItemGroup VERDEN_GROUP = FabricItemGroup.builder()
         io.github.lukvi.verdenworld.event.JournalService.register();
         io.github.lukvi.verdenworld.event.PropertyService.register();
         io.github.lukvi.verdenworld.event.CompanionService.register();
+        io.github.lukvi.verdenworld.event.PartyService.register();
         io.github.lukvi.verdenworld.event.IntersectionLifeService.register();
         io.github.lukvi.verdenworld.event.BlockadeService.register();
         io.github.lukvi.verdenworld.event.QuestProgressService.register();

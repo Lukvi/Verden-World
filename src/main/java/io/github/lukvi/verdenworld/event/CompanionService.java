@@ -142,7 +142,7 @@ public final class CompanionService {
     }
 
     /** Chão firme e dois blocos livres perto do jogador. */
-    private static BlockPos spotNear(ServerWorld world, BlockPos center) {
+    static BlockPos spotNear(ServerWorld world, BlockPos center) {
         for (int radius = 2; radius >= 1; radius--)
             for (int dx = -radius; dx <= radius; dx++)
                 for (int dz = -radius; dz <= radius; dz++)
@@ -257,8 +257,18 @@ public final class CompanionService {
         if (bond == null) return;
         Entity body = world.getEntity(bond.entity());
         if (body == null || player.squaredDistanceTo(body) > 64) return;
+        command(player, request.substring(PREFIX.length()));
+    }
+
+    /** As mesmas ordens, dadas pela conversa ou pela tela do grupo. */
+    static void command(ServerPlayerEntity player, String action) {
+        ServerWorld world = player.getServerWorld();
+        CompanionState state = CompanionState.get(world);
+        CompanionState.Bond bond = state.of(player.getUuid());
+        if (bond == null) return;
+        Entity body = world.getEntity(bond.entity());
         CompanionPolicy.Companion companion = of(player);
-        switch (request.substring(PREFIX.length())) {
+        switch (action) {
             case "esperar" -> {
                 state.set(player.getUuid(), new CompanionState.Bond(bond.who(), bond.entity(), true));
                 say(player, companion.stay());
@@ -274,7 +284,8 @@ public final class CompanionService {
             case "dispensar" -> {
                 say(player, companion.farewell());
                 state.set(player.getUuid(), null);
-                body.discard();
+                // Se o corpo estiver longe, a sobra some quando carregar.
+                if (body != null) body.discard();
             }
             default -> { }
         }

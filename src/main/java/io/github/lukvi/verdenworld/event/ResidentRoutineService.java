@@ -166,7 +166,7 @@ public final class ResidentRoutineService {
             Box villageArea = new Box(flerin.x - 420, world.getBottomY(), flerin.z - 360,
                     flerin.x + 420, world.getTopY(), flerin.z + 360);
             for (VerdenResidentEntity resident : world.getEntitiesByType(VerdenWorldMod.RESIDENT,
-                    villageArea, VerdenResidentEntity::isAlive)) {
+                    villageArea, candidate -> candidate.isAlive() && !PartyService.inParty(candidate))) {
                 DailyRoutine routine = switch (resident.getProfileId()) {
                     case "amalia" -> AMALIA;
                     case "tomas" -> TOMAS;
@@ -452,7 +452,7 @@ public final class ResidentRoutineService {
 
     private static boolean usesAmbientRoutine(VerdenResidentEntity resident) {
         String id = resident.getProfileId();
-        return resident.isAlive() && (id.startsWith("local_") || "local".equals(id)
+        return resident.isAlive() && !PartyService.inParty(resident) && (id.startsWith("local_") || "local".equals(id)
                 || "traveler".equals(id));
     }
 

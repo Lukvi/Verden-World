@@ -15,17 +15,19 @@ import java.util.Map;
 
 /** Caixa de diálogo na parte de baixo da tela, com o mundo visível atrás. */
 public final class ResidentDialogueScreen extends Screen {
-    private static final Map<String, String> LABELS = Map.of(
-            "lugar", "Fale sobre este lugar",
-            "novidades", "Alguma novidade?",
-            "pessoa", "E você?",
-            "ajuda", "Precisa de ajuda?",
-            "aceitar", "Eu ajudo",
-            "entregar", "Concluir o encargo",
-            "entregar_carta", "Tenho uma entrega",
-            "abandonar", "Desistir do encargo",
-            "presentear", "Dar um presente",
-            "adeus", "Até logo");
+    private static final Map<String, String> LABELS = Map.ofEntries(
+            Map.entry("lugar", "Fale sobre este lugar"),
+            Map.entry("novidades", "Alguma novidade?"),
+            Map.entry("pessoa", "E você?"),
+            Map.entry("ajuda", "Precisa de ajuda?"),
+            Map.entry("aceitar", "Eu ajudo"),
+            Map.entry("entregar", "Concluir o encargo"),
+            Map.entry("entregar_carta", "Tenho uma entrega"),
+            Map.entry("abandonar", "Desistir do encargo"),
+            Map.entry("presentear", "Dar um presente"),
+            Map.entry("adeus", "Até logo"),
+            Map.entry("convidar", "Venha comigo"),
+            Map.entry("grupo", "Sobre o grupo"));
 
     private final VerdenDialoguePayload page;
     private final List<OrderedText> wrapped = new ArrayList<>();

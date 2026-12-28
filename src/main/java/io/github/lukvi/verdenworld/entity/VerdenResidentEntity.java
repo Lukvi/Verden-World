@@ -28,6 +28,8 @@ import io.github.lukvi.verdenworld.compat.ImmersiveFurnitureSeatCompat;
 import io.github.lukvi.verdenworld.event.ResidentConversationService;
 import io.github.lukvi.verdenworld.event.ResidentAidService;
 import io.github.lukvi.verdenworld.event.NpcCombatService;
+import io.github.lukvi.verdenworld.event.PartyService;
+import io.github.lukvi.verdenworld.core.PartyPolicy;
 import io.github.lukvi.verdenworld.core.DailyRoutine;
 import io.github.lukvi.verdenworld.core.TravelerDeparturePolicy;
 import net.minecraft.nbt.NbtCompound;
@@ -474,7 +476,7 @@ public final class VerdenResidentEntity extends VillagerEntity {
             }
             return;
         }
-        if (ResidentProfile.TRAVELER.id().equals(getProfileId()) && age % 100 == 0) {
+        if (ResidentProfile.TRAVELER.id().equals(getProfileId()) && age % 100 == 0 && !PartyService.inParty(this)) {
             boolean playerNearby = getWorld().getPlayers().stream()
                     .anyMatch(player -> squaredDistanceTo(player) <= 48.0D * 48.0D);
             if (TravelerDeparturePolicy.shouldDepart(getWorld().getTime(), travelerDepartureTick,
@@ -498,22 +500,34 @@ public final class VerdenResidentEntity extends VillagerEntity {
     }
 
     /**
-     * Mundo vivo: a patrulha e quem anda armado enfrentam os monstros com as habilidades
-     * da própria classe; os demais se afastam. Quem está muito ferido recua.
+     * Mundo vivo: o temperamento e a amizade decidem quem luta, quem recua e quem foge.
+     * Membros do grupo seguem a postura escolhida e defendem o líder.
      */
     private boolean reactToDanger() {
         if (isLeashed() || hasVehicle() || isSleeping()) return false;
-        HostileEntity threat = getWorld().getEntitiesByClass(HostileEntity.class,
-                        getBoundingBox().expand(12.0D, 4.0D, 12.0D),
-                        mob -> mob.isAlive() && !(mob instanceof EndermanEntity) && canSee(mob))
-                .stream().min(java.util.Comparator.comparingDouble(this::squaredDistanceTo))
-                .orElse(null);
+        var member = PartyService.member(this);
+        // Caído: não reage até se levantar.
+        if (member != null && member.downUntil > 0) return true;
+        var leader = member == null ? null : getWorld().getPlayerByUuid(PartyService.leader(this));
+        HostileEntity threat = findThreat(leader);
         if (threat == null) return false;
-        boolean armed = ResidentProfile.NAGDAAR_PATROL.id().equals(getProfileId())
-                || ResidentProfile.TRAVELER.id().equals(getProfileId()) || !getMainHandStack().isEmpty();
-        int level = NpcSheet.level(getUuid(), armed);
+        var temperament = NpcSheet.temperament(getUuid());
+        boolean patrol = ResidentProfile.NAGDAAR_PATROL.id().equals(getProfileId());
+        boolean armed = member != null || patrol || ResidentProfile.TRAVELER.id().equals(getProfileId())
+                || !getMainHandStack().isEmpty() || defends(temperament, threat);
+        if (member != null) {
+            double near = Math.sqrt(Math.min(squaredDistanceTo(threat),
+                    leader == null ? Double.MAX_VALUE : leader.squaredDistanceTo(threat)));
+            boolean threatening = threat.getTarget() == this || leader != null
+                    && (threat.getTarget() == leader || leader.getAttacking() == threat
+                    || leader.getAttacker() == threat);
+            if (!PartyPolicy.engages(PartyService.stance(member), near, threatening)) return false;
+            // Longe demais do líder, alcançá-lo vem antes da luta.
+            if (!member.waiting && leader != null && squaredDistanceTo(leader) > 16.0D * 16.0D) return false;
+        }
+        int level = member != null ? member.level : NpcSheet.level(getUuid(), patrol);
         boolean ranged = armed && NpcCombatService.ranged(this, getIdentity(), level);
-        boolean retreating = getHealth() <= getMaxHealth() * 0.4F
+        boolean retreating = getHealth() <= getMaxHealth() * PartyPolicy.retreatHealth(temperament)
                 || threat instanceof CreeperEntity && !ranged;
         getLookControl().lookAt(threat, 30.0F, 30.0F);
         if (armed) {
@@ -525,7 +539,9 @@ public final class VerdenResidentEntity extends VillagerEntity {
         }
         if (armed && !retreating) {
             double distance = distanceTo(threat);
-            if (ranged && distance <= 12.0D && distance >= 5.0D) {
+            // Quem recebeu ordem de esperar luta sem sair do lugar.
+            if (member != null && member.waiting
+                    || ranged && distance <= 12.0D && distance >= 5.0D) {
                 getBrain().forget(MemoryModuleType.WALK_TARGET);
                 getNavigation().stop();
                 return true;
@@ -541,6 +557,33 @@ public final class VerdenResidentEntity extends VillagerEntity {
         getBrain().remember(MemoryModuleType.WALK_TARGET,
                 new WalkTarget(getPos().add(away), 0.8F, 1));
         return true;
+    }
+
+    /** O monstro que o líder enfrenta vem primeiro; senão, o mais próximo à vista. */
+    private HostileEntity findThreat(PlayerEntity leader) {
+        if (leader != null) {
+            for (var target : new net.minecraft.entity.LivingEntity[] {leader.getAttacking(), leader.getAttacker()}) {
+                if (target instanceof HostileEntity hostile && hostile.isAlive()
+                        && squaredDistanceTo(hostile) <= 16.0D * 16.0D && canSee(hostile)) return hostile;
+            }
+        }
+        return getWorld().getEntitiesByClass(HostileEntity.class,
+                        getBoundingBox().expand(12.0D, 4.0D, 12.0D),
+                        mob -> mob.isAlive() && !(mob instanceof EndermanEntity) && canSee(mob))
+                .stream().min(java.util.Comparator.comparingDouble(this::squaredDistanceTo))
+                .orElse(null);
+    }
+
+    /** Corajosos entram na briga sem arma; amigos de confiança, para defender quem está sendo atacado. */
+    private boolean defends(NpcSheet.Temperament temperament, HostileEntity threat) {
+        if (ResidentProfile.isCourt(getProfileId()) || isBaby()) return false;
+        int affinity = 0;
+        if (threat.getTarget() instanceof ServerPlayerEntity target) {
+            var bond = io.github.lukvi.verdenworld.player.PlayerProgressState.get(target.getServerWorld())
+                    .villagerBond(target.getUuid(), getUuid());
+            affinity = bond == null ? 0 : bond.affinity();
+        }
+        return PartyPolicy.fightsUnarmed(temperament, affinity);
     }
 
     /**

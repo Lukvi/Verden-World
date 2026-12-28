@@ -43,6 +43,9 @@ public final class NpcCombatService {
         private long lastSwing;
         private long poisonedUntil;
         private long seen;
+        private long engaged;
+        private String lastMove = "";
+        private long lastMoveAt;
         private int combo;
     }
 
@@ -65,6 +68,7 @@ public final class NpcCombatService {
         State state = state(npc, identity, level);
         long now = world.getTime();
         state.seen = now;
+        state.engaged = now;
         double distance = npc.distanceTo(threat);
         LivingEntity hurt = hurtAlly(world, npc);
         if (now >= state.nextAbility) {
@@ -77,6 +81,8 @@ public final class NpcCombatService {
                 state.ready.put(move.name(), now + move.cooldownTicks());
                 state.nextAbility = now + NpcCombatPolicy.GAP_TICKS;
                 state.nextBasic = now + 15;
+                state.lastMove = move.name();
+                state.lastMoveAt = now;
                 perform(world, npc, state, move, threat, hurt);
                 announce(world, npc, move);
                 return;
@@ -307,8 +313,19 @@ public final class NpcCombatService {
         return state;
     }
 
+    /** Habilidade usada nos últimos dois segundos e meio; vazio se nenhuma. */
+    static String recent(UUID npc, long now) {
+        State state = STATES.get(npc);
+        return state == null || now - state.lastMoveAt > 50 ? "" : state.lastMove;
+    }
+
+    static boolean fighting(UUID npc, long now) {
+        State state = STATES.get(npc);
+        return state != null && now - state.engaged <= 40;
+    }
+
     /** As habilidades da subclasse que o morador tem, na ordem do Tomo. */
-    private static List<NpcCombatPolicy.Move> kit(ResidentIdentity identity, int level) {
+    static List<NpcCombatPolicy.Move> kit(ResidentIdentity identity, int level) {
         var characterClass = VerdenWorldMod.rpgCanon().characterClass(identity.characterClass());
         if (characterClass == null) return List.of();
         var subclass = characterClass.subclasses().get(identity.subclass());
