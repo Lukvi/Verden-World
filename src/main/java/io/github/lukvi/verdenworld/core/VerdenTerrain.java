@@ -238,9 +238,15 @@ public final class VerdenTerrain {
         // --- relevo das capitais e das vilas
         if (t > 0) for (Location loc : locations) {
             boolean rock = loc.targetY > 0 && ("muzaloth".equals(loc.id) || "motry".equals(loc.id));
-            if (!loc.isSettlement() && !rock) continue;
+            boolean wild = "karamarraw".equals(loc.id) || "minas_yettus".equals(loc.id);
+            if (!loc.isSettlement() && !rock && !wild) continue;
             double dx = x - loc.x, dz = z - loc.z;
             if (Math.abs(dx) > 1800 || Math.abs(dz) > 1800) continue;
+            if (wild) {
+                if (Math.abs(dx) < 420 && Math.abs(dz) < 420)
+                    h = "karamarraw".equals(loc.id) ? CityRelief.karamarraw(dx, dz, h) : CityRelief.yettus(dx, dz, h);
+                continue;
+            }
             if (rock) {
                 if (Math.abs(dx) < 320 && Math.abs(dz) < 320)
                     h = "motry".equals(loc.id) ? CityRelief.motry(dx, dz, h, loc.targetY)

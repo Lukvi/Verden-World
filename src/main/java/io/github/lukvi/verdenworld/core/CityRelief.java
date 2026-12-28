@@ -140,6 +140,34 @@ public final class CityRelief {
         return s + (base - s) * pass;
     }
 
+    /**
+     * Karamarraw: "colinas imensas que dominavam a paisagem", por cima do terreno do mapa. O centro,
+     * onde ficam a clareira e a cachoeira, não muda.
+     */
+    public static double karamarraw(double dx, double dz, double h) {
+        double r = Math.hypot(dx, dz);
+        double hills = Math.max(knoll(dx + 190, dz + 90, 18, 115, 58), knoll(dx - 185, dz + 55, 14, 110, 46));
+        hills = Math.max(hills, Math.max(knoll(dx - 50, dz - 215, 22, 120, 36), knoll(dx, dz + 235, 30, 115, 52)));
+        // O Círculo de Razor, a leste, fica no terreno original.
+        double circle = smooth((Math.hypot(dx - 100, dz) - 50) / 65);
+        return h + (hills + 6 * wave(dx, dz, 75) * fade(r, 75, 340)) * circle;
+    }
+
+    /**
+     * Minas de Yettus: a serra onde a boca da mina se abre, ao norte, e rochas sedimentares de
+     * paredes íngremes espalhadas pelo deserto em volta.
+     */
+    public static double yettus(double dx, double dz, double h) {
+        double rise = knoll(dx, dz + 92, 30, 40, 27);
+        for (int[] b : YETTUS_BUTTES)
+            rise = Math.max(rise, knoll(dx - b[0], dz - b[1], b[2], 9, b[3]));
+        return h + rise;
+    }
+
+    /** {dx, dz, raio do topo, altura} de cada rochedo de Yettus. */
+    private static final int[][] YETTUS_BUTTES = {{-125, -55, 18, 24}, {138, -80, 24, 31}, {-150, 85, 13, 17},
+            {115, 110, 16, 21}, {-65, -170, 20, 28}, {90, -175, 12, 19}, {185, 30, 14, 16}, {-195, -20, 22, 26}};
+
     /** Motry: um bloco de rocha de paredes quase verticais, com uma enseada plana ao sul. */
     public static double motry(double dx, double dz, double h, double base) {
         double out = Math.max(Math.abs(dx), Math.abs(dz)) - 37 - 2.5 * wave(dx, dz, 23);

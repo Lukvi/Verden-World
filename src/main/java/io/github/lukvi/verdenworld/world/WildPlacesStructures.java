@@ -1,0 +1,223 @@
+package io.github.lukvi.verdenworld.world;
+
+import static io.github.lukvi.verdenworld.world.CastleStructures.LOOT;
+
+/**
+ * Lugares selvagens e de trabalho. Dos livros: Karamarraw é uma ilha de árvores colossais de troncos
+ * retorcidos e raízes expostas, rochas escuras como muralhas, colinas imensas, um rio que vira
+ * cachoeira e restos de marinheiros; as minas de Yettus têm cabanas rústicas e uma grande abertura no
+ * coração do deserto. Medidas, posições e o interior da mina são adaptações de gameplay.
+ */
+final class WildPlacesStructures {
+    private WildPlacesStructures() { }
+
+    private static final String AIR = "minecraft:air";
+
+    // ------------------------------------------------------------------ Karamarraw
+
+    static void karamarraw(Canvas c, int base) {
+        waterfall(c, base);
+        rockWalls(c);
+        // Restos das expedições anteriores ao pé das árvores.
+        int[][] remains = {{-24, 30}, {38, 12}, {-52, -20}, {14, 74}, {-78, 58}, {46, -30}, {60, 66}, {-40, 104},
+                {52, -58}, {-110, -12}};
+        for (int i = 0; i < remains.length; i++) remains(c, remains[i][0], remains[i][1], i);
+        for (int gx = -16; gx <= 16; gx++)
+            for (int gz = -16; gz <= 16; gz++) {
+                int roll = CityStructures.mix(gx, gz);
+                int x = gx * 17 + roll % 9 - 4, z = gz * 17 + (roll >> 4) % 9 - 4;
+                double r = Math.hypot(x, z);
+                // A clareira onde se chega e a água da cachoeira ficam abertas.
+                if (Math.hypot(x - 100, z) < 52) continue;
+                if (r > 280 || r < 46 || Math.abs(x) < 30 && z < -20 && z > -112 || !c.near(x, z, 12)) continue;
+                colossalTree(c, x, z, roll);
+            }
+    }
+
+    private static void colossalTree(Canvas c, int x, int z, int roll) {
+        int g = c.ground(x, z);
+        if (g == Integer.MIN_VALUE) return;
+        int height = 13 + (roll >> 8) % 11, leanX = (roll >> 12) % 3 - 1, leanZ = (roll >> 14) % 3 - 1;
+        String log = (roll & 1) == 0 ? "minecraft:dark_oak_log[axis=y]" : "minecraft:mangrove_log[axis=y]";
+        int tx = x, tz = z;
+        for (int y = -2; y <= height; y++) {
+            // O tronco se torce a cada poucos blocos.
+            if (y > 2 && y % 5 == 0) { tx += leanX; tz += leanZ; }
+            for (int dx = 0; dx <= 1; dx++)
+                for (int dz = 0; dz <= 1; dz++) c.set(tx + dx, g + y, tz + dz, log);
+        }
+        for (int[] d : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+            int reach = 2 + (roll >> (d[0] + d[1] + 3)) % 3;
+            for (int i = 1; i <= reach; i++) {
+                int rx = x + d[0] * (i + (d[0] > 0 ? 1 : 0)), rz = z + d[1] * (i + (d[1] > 0 ? 1 : 0));
+                int under = c.ground(rx, rz);
+                if (under != Integer.MIN_VALUE) c.set(rx, under, rz, "minecraft:mangrove_roots");
+            }
+        }
+        int wide = 5 + (roll >> 6) % 3;
+        for (int dx = -wide; dx <= wide; dx++)
+            for (int dz = -wide; dz <= wide; dz++)
+                for (int dy = -1; dy <= 3; dy++)
+                    if (dx * dx + dz * dz + dy * dy * 4 <= wide * wide)
+                        c.set(tx + dx, g + height + dy, tz + dz, "minecraft:dark_oak_leaves[persistent=true]");
+    }
+
+    /** Parede de rocha negra ao norte, com o rio despencando num poço. */
+    private static void waterfall(Canvas c, int base) {
+        int water = base - 2;
+        for (int x = -22; x <= 22; x++) {
+            int edge = Math.abs(x);
+            int top = base + 24 - edge * edge / 30 + Math.floorMod(x * 7, 3);
+            for (int z = -96; z <= -76; z++) {
+                int g = c.ground(x, z);
+                if (g == Integer.MIN_VALUE) continue;
+                boolean river = edge <= 3 && z >= -90;
+                int cap = river ? base + 20 : top - Math.max(0, -86 - z);
+                for (int y = Math.min(g, base) - 2; y <= cap; y++)
+                    c.set(x, y, z, Math.floorMod(x + y * 3 + z, 6) == 0 ? "minecraft:blackstone" : "minecraft:deepslate");
+                if (river) c.set(x, base + 21, z, "minecraft:water");
+            }
+            if (edge <= 3) for (int y = water; y <= base + 21; y++) c.set(x, y, -75, "minecraft:water");
+        }
+        for (int x = -16; x <= 16; x++)
+            for (int z = -74; z <= -44; z++) {
+                double d = Math.hypot(x, (z + 60) * 1.1);
+                if (d > 17) continue;
+                c.set(x, water - 2, z, "minecraft:gravel");
+                for (int y = water - 1; y <= water; y++) c.set(x, y, z, d <= 14.5 ? "minecraft:water" : "minecraft:blackstone");
+                int g = c.ground(x, z);
+                for (int y = water + 1; y <= Math.max(base + 3, g); y++) c.set(x, y, z, AIR);
+            }
+    }
+
+    /** Rochas imensas e escuras, erguidas como muralhas naturais em volta da clareira. */
+    private static void rockWalls(Canvas c) {
+        for (int i = 0; i < 22; i++) {
+            double a = i * Math.PI / 11;
+            // Passagens a sul, leste e oeste; ao norte está a cachoeira.
+            if (i == 5 || i == 0 || i == 11 || i >= 15 && i <= 18) continue;
+            int x = (int) Math.round(62 * Math.cos(a)), z = (int) Math.round(62 * Math.sin(a));
+            int g = c.ground(x, z);
+            if (g == Integer.MIN_VALUE || !c.near(x, z, 9)) continue;
+            int radius = 4 + i % 3, height = 7 + (i * 5) % 8;
+            for (int dx = -radius; dx <= radius; dx++)
+                for (int dz = -radius; dz <= radius; dz++) {
+                    int top = height - (dx * dx + dz * dz) * height / (radius * radius + 3) + Math.floorMod(dx * 3 + dz, 3);
+                    for (int y = -3; y <= top; y++)
+                        c.set(x + dx, g + y, z + dz, Math.floorMod(dx + y * 2 + dz * 3, 5) == 0
+                                ? "minecraft:basalt[axis=y]" : "minecraft:blackstone");
+                }
+        }
+    }
+
+    private static void remains(Canvas c, int x, int z, int i) {
+        int g = c.ground(x, z);
+        if (g == Integer.MIN_VALUE) return;
+        c.set(x, g, z, "minecraft:bone_block[axis=x]");
+        c.set(x + 1, g, z, "minecraft:bone_block[axis=x]");
+        c.set(x - 1, g, z, "minecraft:skeleton_skull[rotation=" + (i * 3) % 16 + "]");
+        c.set(x, g, z + 1, "minecraft:bone_block[axis=z]");
+        if (i % 3 == 0) c.set(x + 2, g, z + 1, "minecraft:chest[facing=south]" + LOOT + "verden_world:chests/curios");
+        else if (i % 3 == 1) c.set(x + 2, g, z, "minecraft:barrel[facing=up]");
+    }
+
+    // ------------------------------------------------------------------ Minas de Yettus
+
+    static void yettus(Canvas c, int base) {
+        galleries(c, base);
+        // O corte na encosta que leva à boca da mina, na face da serra.
+        c.fill(-6, base - 1, -53, 6, base - 1, -26, "minecraft:coarse_dirt");
+        for (int x = -6; x <= 6; x++)
+            for (int z = -53; z <= -26; z++) {
+                if (!c.sees(x, z)) continue;
+                int top = c.ground(x, z);
+                for (int y = x == 0 ? base + 1 : base; y <= top; y++) c.set(x, y, z, AIR);
+            }
+        // Moldura de madeira na grande abertura.
+        for (int x : new int[]{-6, 6}) c.fill(x, base, -54, x, base + 8, -54, "minecraft:stripped_dark_oak_log[axis=y]");
+        c.fill(-7, base + 9, -54, 7, base + 9, -54, "minecraft:stripped_dark_oak_log[axis=x]");
+        for (int x : new int[]{-5, 5}) c.set(x, base + 8, -54, "minecraft:lantern[hanging=true]");
+        for (int z = -112; z <= 24; z++) c.set(0, base, z, "minecraft:rail[shape=north_south]");
+        // Montes de rocha extraída e carros de minério junto à boca.
+        for (int[] p : new int[][]{{-18, -30}, {17, -34}, {-24, -12}, {26, -16}}) heap(c, p[0], p[1], p[0] > 0);
+        // Cabanas dos mineiros, poço e vigias de Flerin.
+        for (int[] p : new int[][]{{-34, 12}, {-34, 30}, {-34, 48}, {34, 12}, {34, 30}, {34, 48}, {-54, 22}, {54, 40}})
+            KingdomStructures.house(c, p[0], p[1], 5, 4, 3, KingdomStructures.EAST);
+        for (int x : new int[]{-58, 58})
+            for (int z : new int[]{-42, 66}) {
+                int g = c.ground(x, z);
+                if (g != Integer.MIN_VALUE) KingdomStructures.tower(c, x, z, g, 3, 11, "minecraft:smooth_sandstone");
+            }
+        int g = c.ground(0, 34);
+        if (g != Integer.MIN_VALUE) {
+            for (int x = -2; x <= 2; x++)
+                for (int z = 32; z <= 36; z++)
+                    if (Math.abs(x) == 2 || z == 32 || z == 36) c.set(x + 9, g, z, "minecraft:cut_sandstone");
+                    else c.set(x + 9, g - 1, z, "minecraft:water");
+        }
+    }
+
+    /** Túnel principal, duas galerias laterais e o salão do veio, escavados dentro da serra. */
+    private static void galleries(Canvas c, int base) {
+        room(c, base, -3, -112, 3, -52, 6);
+        room(c, base, -30, -76, -4, -72, 4);
+        room(c, base, 4, -96, 30, -92, 4);
+        room(c, base, -10, -126, 10, -110, 7);
+        for (int z = -58; z >= -106; z -= 8) {
+            for (int x : new int[]{-3, 3}) c.fill(x, base, z, x, base + 4, z, "minecraft:spruce_log[axis=y]");
+            c.fill(-2, base + 5, z, 2, base + 5, z, "minecraft:spruce_log[axis=x]");
+            c.set(0, base + 4, z, "minecraft:lantern[hanging=true]");
+        }
+        for (int x : new int[]{-28, -16}) c.set(x, base + 3, -74, "minecraft:lantern[hanging=true]");
+        for (int x : new int[]{16, 28}) c.set(x, base + 3, -94, "minecraft:lantern[hanging=true]");
+        for (int x : new int[]{-8, 8}) for (int z : new int[]{-124, -112}) c.set(x, base, z, "minecraft:lantern");
+        c.set(-29, base, -74, "minecraft:chest[facing=east]" + LOOT + "verden_world:chests/cellar");
+        c.set(29, base, -94, "minecraft:barrel[facing=up]");
+        c.set(9, base, -125, "minecraft:chest[facing=south]" + LOOT + "verden_world:chests/treasury");
+        // Os veios nas paredes.
+        String[] ores = {"minecraft:iron_ore", "minecraft:gold_ore", "minecraft:coal_ore", "minecraft:copper_ore",
+                "minecraft:amethyst_block"};
+        for (int x = -31; x <= 31; x++)
+            for (int z = -127; z <= -58; z++)
+                for (int y = base; y <= base + 7; y++) {
+                    int roll = CityStructures.mix(x * 31 + y, z);
+                    if (roll % 4 == 0 && !hollow(x, y - base, z) && (hollow(x + 1, y - base, z) || hollow(x - 1, y - base, z)
+                            || hollow(x, y - base, z + 1) || hollow(x, y - base, z - 1)))
+                        c.set(x, y, z, ores[(roll >> 3) % ores.length]);
+                }
+    }
+
+    private static boolean hollow(int x, int y, int z) {
+        return in(x, y, z, -3, -112, 3, -52, 6) || in(x, y, z, -30, -76, -4, -72, 4)
+                || in(x, y, z, 4, -96, 30, -92, 4) || in(x, y, z, -10, -126, 10, -110, 7);
+    }
+
+    private static boolean in(int x, int y, int z, int x0, int z0, int x1, int z1, int height) {
+        return x >= x0 && x <= x1 && z >= z0 && z <= z1 && y >= 0 && y < height;
+    }
+
+    /** Piso e vão livre. */
+    private static void room(Canvas c, int base, int x0, int z0, int x1, int z1, int height) {
+        c.fill(x0, base - 1, z0, x1, base - 1, z1, "minecraft:coarse_dirt");
+        // O trilho e os esteios entram antes do vão: na geração, o primeiro bloco colocado prevalece.
+        for (int x = x0; x <= x1; x++)
+            for (int z = z0; z <= z1; z++)
+                for (int y = base; y < base + height; y++) {
+                    boolean rail = x == 0 && y == base && z <= 24 && z >= -112;
+                    boolean post = x0 == -3 && (x == -3 || x == 3) && y <= base + 4 && z >= -106 && z <= -58 && (z + 58) % 8 == 0;
+                    boolean beam = x0 == -3 && y == base + 5 && z >= -106 && z <= -58 && (z + 58) % 8 == 0;
+                    boolean light = y == base + 4 && x == 0 && z >= -106 && z <= -58 && (z + 58) % 8 == 0;
+                    if (!rail && !post && !beam && !light) c.set(x, y, z, AIR);
+                }
+    }
+
+    private static void heap(Canvas c, int x, int z, boolean ore) {
+        int g = c.ground(x, z);
+        if (g == Integer.MIN_VALUE) return;
+        for (int dx = -3; dx <= 3; dx++)
+            for (int dz = -3; dz <= 3; dz++)
+                for (int y = 0; y <= 3 - (Math.abs(dx) + Math.abs(dz)) / 2; y++)
+                    c.set(x + dx, g + y, z + dz, ore && CityStructures.mix(x + dx + y, z + dz) % 4 == 0
+                            ? "minecraft:raw_iron_block" : "minecraft:gravel");
+    }
+}

@@ -27,6 +27,12 @@ final class Canvas {
         return maxX < cx - reach || minX > cx + reach || maxZ < cz - reach || minZ > cz + reach;
     }
 
+    /** Se um quadrado de raio {@code r} em volta do ponto toca a área pedida. */
+    boolean near(int dx, int dz, int r) {
+        int x = cx + dx, z = cz + dz;
+        return x + r >= minX && x - r <= maxX && z + r >= minZ && z - r <= maxZ;
+    }
+
     /** Se a coluna cai dentro da área pedida (evita calcular terreno à toa). */
     boolean sees(int dx, int dz) {
         int x = cx + dx, z = cz + dz;

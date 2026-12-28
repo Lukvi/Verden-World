@@ -64,7 +64,11 @@ public final class KingdomStructures {
             Location at = terrain.byId.get(id);
             if (at == null) continue;
             Canvas c = new Canvas(terrain, at, minX, minZ, maxX, maxZ, out);
-            if (c.outside("grandeza".equals(id) ? 280 : 130)) continue;
+            if (c.outside(switch (id) {
+                case "grandeza", "karamarraw" -> 300;
+                case "minas_yettus" -> 200;
+                default -> 130;
+            })) continue;
             int base = c.ground(0, 0);
             if (base == Integer.MIN_VALUE) continue;
             Style style = styleFor(at);
@@ -74,8 +78,8 @@ public final class KingdomStructures {
                 case "torre_merlim" -> wizardTower(c, base);
                 case "ost_sirener" -> village(c, base, NORTH, 14);
                 case "chronyth" -> arena(c, base);
-                case "minas_yettus" -> mine(c, base);
-                case "karamarraw" -> ruins(c, base);
+                case "minas_yettus" -> WildPlacesStructures.yettus(c, base);
+                case "karamarraw" -> WildPlacesStructures.karamarraw(c, base);
                 default -> village(c, base, style, 12);
             }
         }
@@ -291,58 +295,5 @@ public final class KingdomStructures {
             if (d > outer - 2) c.fill(x, top + 1, z, x, top + (Math.floorMod(x + z, 6) < 3 ? 7 : 4), z, "minecraft:stone_bricks");
         }
         for (int[] p : new int[][]{{0, -23}, {0, 23}, {-23, 0}, {23, 0}}) lampPost(c, p[0], p[1], NORTH);
-    }
-
-    private static void mine(Canvas c, int base) {
-        for (int x = -12; x <= 12; x++) for (int z = -22; z <= -6; z++) {
-            int rise = Math.max(0, 11 - Math.abs(x) / 2 - Math.abs(z + 14) / 2);
-            boolean adit = Math.abs(x) <= 2;
-            c.footing(x, z, x, z, base, "minecraft:terracotta");
-            for (int y = 0; y <= rise; y++)
-                if (!adit || y > 4) c.set(x, base + y, z, (x + y) % 5 == 0 ? "minecraft:andesite" : "minecraft:terracotta");
-        }
-        for (int z = -20; z <= -5; z += 5) {
-            for (int x : new int[]{-3, 3}) c.fill(x, base, z, x, base + 4, z, "minecraft:spruce_log");
-            c.fill(-3, base + 5, z, 3, base + 5, z, "minecraft:spruce_log");
-            c.set(-2, base, z, "minecraft:lantern");
-        }
-        for (int z = -18; z <= 18; z++) c.set(0, base, z, "minecraft:rail");
-        for (int[] p : new int[][]{{-8, 2}, {-10, 4}, {9, 8}, {11, 3}}) {
-            int g = c.ground(p[0], p[1]);
-            if (g != Integer.MIN_VALUE) c.fill(p[0], g, p[1], p[0] + 1, g + 1, p[1] + 1, "minecraft:barrel");
-        }
-        house(c, -22, 14, 6, 4, 4, EAST);
-        house(c, 22, 14, 6, 4, 4, EAST);
-    }
-
-    /** Karamarraw: ruínas entre rochas e árvores retorcidas; nada habitado. */
-    private static void ruins(Canvas c, int base) {
-        // Morros de rocha.
-        for (int[] hill : new int[][]{{-28, -20, 16}, {30, 12, 20}, {-8, 34, 12}}) {
-            int r = hill[2];
-            for (int x = -r; x <= r; x++) for (int z = -r; z <= r; z++) {
-                int rise = (int) (r * 0.9 - Math.hypot(x, z) * 0.9) + Math.floorMod(x * 5 + z * 3, 3) - 1;
-                int g = c.ground(hill[0] + x, hill[1] + z);
-                if (rise >= 0 && g != Integer.MIN_VALUE)
-                    c.fill(hill[0] + x, g, hill[1] + z, hill[0] + x, g + rise, hill[1] + z,
-                            Math.floorMod(x + z * 7, 5) == 0 ? "minecraft:blackstone" : "minecraft:stone");
-            }
-        }
-        for (int i = 0; i < 160; i++) {
-            int x = Math.floorMod(i * 47, 121) - 60, z = Math.floorMod(i * 61, 113) - 56;
-            int g = c.ground(x, z);
-            if (g == Integer.MIN_VALUE) continue;
-            if (i % 3 == 0) { // árvore seca retorcida
-                c.fill(x, g, z, x, g + 3, z, "minecraft:dark_oak_log");
-                c.fill(x + 1, g + 3, z, x + 1, g + 5, z, "minecraft:dark_oak_log");
-                c.set(x + 2, g + 5, z, "minecraft:dark_oak_log");
-                c.set(x - 1, g + 3, z, "minecraft:dark_oak_log");
-            } else if (i % 3 == 1) { // rocha
-                c.fill(x - 1, g, z - 1, x + 1, g + 1, z + 1, "minecraft:blackstone");
-                c.set(x, g + 2, z, "minecraft:blackstone");
-            } else if (i % 9 == 2) { // pilar quebrado
-                c.fill(x, g, z, x, g + 1 + i % 5, z, "minecraft:mossy_stone_bricks");
-            }
-        }
     }
 }
