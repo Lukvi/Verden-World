@@ -1,0 +1,115 @@
+package io.github.lukvi.verdenworld.client;
+
+import io.github.lukvi.verdenworld.VerdenWorldMod;
+import io.github.lukvi.verdenworld.entity.VerdenMentorEntity;
+import io.github.lukvi.verdenworld.event.MentorService;
+import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
+import net.minecraft.client.model.Dilation;
+import net.minecraft.client.model.ModelData;
+import net.minecraft.client.model.ModelPart;
+import net.minecraft.client.model.ModelPartBuilder;
+import net.minecraft.client.model.ModelPartData;
+import net.minecraft.client.model.ModelTransform;
+import net.minecraft.client.model.TexturedModelData;
+import net.minecraft.client.render.entity.BipedEntityRenderer;
+import net.minecraft.client.render.entity.EntityRendererFactory;
+import net.minecraft.client.render.entity.MobEntityRenderer;
+import net.minecraft.client.render.entity.model.BipedEntityModel;
+import net.minecraft.client.render.entity.model.EntityModelLayer;
+import net.minecraft.client.render.entity.model.SinglePartEntityModel;
+import net.minecraft.util.Identifier;
+import net.minecraft.util.math.MathHelper;
+
+/** Desenho dos mestres. Peles em tools/arte/mestres.py. */
+final class MentorClient {
+    private static final EntityModelLayer YONJII = new EntityModelLayer(VerdenWorldMod.id("yonjii"), "main");
+    private static final EntityModelLayer MARKER = new EntityModelLayer(VerdenWorldMod.id("marcador"), "main");
+
+    private MentorClient() { }
+
+    static void register() {
+        EntityModelLayerRegistry.registerModelLayer(YONJII, MentorClient::pandaren);
+        EntityModelLayerRegistry.registerModelLayer(MARKER, MentorClient::marker);
+        EntityRendererRegistry.register(MentorService.YONJII, Yonjii::new);
+        EntityRendererRegistry.register(MentorService.MARKER, Marker::new);
+    }
+
+    private static ModelPartData box(ModelPartData parent, String name, int u, int v,
+                                     float x, float y, float z, float w, float h, float d, ModelTransform at) {
+        return parent.addChild(name, ModelPartBuilder.create().uv(u, v).cuboid(x, y, z, w, h, d), at);
+    }
+
+    private static TexturedModelData pandaren() {
+        ModelData data = new ModelData();
+        ModelPartData root = data.getRoot();
+        ModelPartData body = box(root, "body", 0, 0, -7, 0, -4.5F, 14, 13, 9, ModelTransform.pivot(0, 4, 0));
+        box(body, "tail", 46, 0, -2, 9, 4.5F, 4, 3, 3, ModelTransform.NONE);
+        ModelPartData head = box(body, "head", 0, 22, -5.5F, -9, -5, 11, 9, 9, ModelTransform.NONE);
+        box(head, "muzzle", 40, 22, -2.5F, -4, -7, 5, 3, 2, ModelTransform.NONE);
+        box(head, "right_ear", 54, 22, -6.5F, -11, -1, 4, 4, 2, ModelTransform.NONE);
+        box(head, "left_ear", 54, 22, 2.5F, -11, -1, 4, 4, 2, ModelTransform.NONE);
+        ModelPartData right = box(body, "right_arm", 0, 42, -4, -1, -2.5F, 4, 12, 5, ModelTransform.pivot(-7, 2, 0));
+        box(body, "left_arm", 0, 42, 0, -1, -2.5F, 4, 12, 5, ModelTransform.pivot(7, 2, 0));
+        box(right, "staff", 72, 0, -3, -8, -4, 2, 22, 2, ModelTransform.NONE);
+        box(right, "staff_knot", 84, 0, -3.5F, -10, -4.5F, 3, 3, 3, ModelTransform.NONE);
+        box(root, "right_leg", 18, 42, -2.5F, 0, -2.5F, 5, 7, 5, ModelTransform.pivot(-3.5F, 17, 0));
+        box(root, "left_leg", 18, 42, -2.5F, 0, -2.5F, 5, 7, 5, ModelTransform.pivot(3.5F, 17, 0));
+        return TexturedModelData.of(data, 128, 64);
+    }
+
+    /** Corpo humano comum, com o capuz na camada do chapéu e a barra do manto. */
+    private static TexturedModelData marker() {
+        ModelData data = BipedEntityModel.getModelData(Dilation.NONE, 0.0F);
+        box(data.getRoot().getChild("body"), "robe", 0, 32, -4.5F, 10, -2.5F, 9, 11, 5, ModelTransform.NONE);
+        return TexturedModelData.of(data, 64, 64);
+    }
+
+    private static final class YonjiiModel extends SinglePartEntityModel<VerdenMentorEntity> {
+        private final ModelPart root, body, head;
+
+        YonjiiModel(ModelPart root) {
+            this.root = root;
+            body = root.getChild("body");
+            head = body.getChild("head");
+        }
+
+        @Override
+        public ModelPart getPart() {
+            return root;
+        }
+
+        @Override
+        public void setAngles(VerdenMentorEntity entity, float limbAngle, float limbDistance, float progress,
+                              float headYaw, float headPitch) {
+            float breath = MathHelper.sin(progress * 0.07F);
+            head.yaw = headYaw * MathHelper.RADIANS_PER_DEGREE;
+            head.pitch = headPitch * MathHelper.RADIANS_PER_DEGREE;
+            body.pivotY = 4.0F + breath * 0.25F;
+            body.getChild("left_arm").roll = -0.12F - breath * 0.04F;
+            body.getChild("right_arm").roll = 0.1F;
+        }
+    }
+
+    private static final class Yonjii extends MobEntityRenderer<VerdenMentorEntity, YonjiiModel> {
+        Yonjii(EntityRendererFactory.Context context) {
+            super(context, new YonjiiModel(context.getPart(YONJII)), 0.7F);
+        }
+
+        @Override
+        public Identifier getTexture(VerdenMentorEntity entity) {
+            return VerdenWorldMod.id("textures/entity/v2/yonjii.png");
+        }
+    }
+
+    private static final class Marker extends BipedEntityRenderer<VerdenMentorEntity, BipedEntityModel<VerdenMentorEntity>> {
+        Marker(EntityRendererFactory.Context context) {
+            super(context, new BipedEntityModel<>(context.getPart(MARKER)), 0.5F);
+        }
+
+        @Override
+        public Identifier getTexture(VerdenMentorEntity entity) {
+            return VerdenWorldMod.id("textures/entity/v2/marcador.png");
+        }
+    }
+}
