@@ -3,6 +3,8 @@ package io.github.lukvi.verdenworld.event;
 import io.github.lukvi.verdenworld.VerdenWorldMod;
 import io.github.lukvi.verdenworld.core.Location;
 import io.github.lukvi.verdenworld.entity.CaravanCamelEntity;
+import io.github.lukvi.verdenworld.entity.CaravanCampEntity;
+import io.github.lukvi.verdenworld.entity.CaravanMerchantEntity;
 import io.github.lukvi.verdenworld.world.VerdenChunkGenerator;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
@@ -26,12 +28,20 @@ import net.minecraft.world.World;
 
 import java.util.List;
 
-/** A caravana parada na entrada de Flerin: dois camelos carregados. */
+/** A caravana de Flerin: mercador, dois camelos carregados e o acampamento. */
 public final class FlerinCaravan {
     public static final EntityType<CaravanCamelEntity> CAMEL = Registry.register(Registries.ENTITY_TYPE,
             Identifier.of("verden_world", "caravan_camel"),
             EntityType.Builder.<CaravanCamelEntity>create(CaravanCamelEntity::new, SpawnGroup.MISC)
                     .dimensions(1.5F, 2.3F).build("caravan_camel"));
+    public static final EntityType<CaravanMerchantEntity> MERCHANT = Registry.register(Registries.ENTITY_TYPE,
+            Identifier.of("verden_world", "caravan_merchant"),
+            EntityType.Builder.<CaravanMerchantEntity>create(CaravanMerchantEntity::new, SpawnGroup.MISC)
+                    .dimensions(0.6F, 1.95F).build("caravan_merchant"));
+    public static final EntityType<CaravanCampEntity> CAMP = Registry.register(Registries.ENTITY_TYPE,
+            Identifier.of("verden_world", "caravan_camp"),
+            EntityType.Builder.<CaravanCampEntity>create(CaravanCampEntity::new, SpawnGroup.MISC)
+                    .dimensions(2.4F, 2.4F).build("caravan_camp"));
     private static final String OWN = "verden_caravan";
     private static int readyChecks;
 
@@ -47,7 +57,22 @@ public final class FlerinCaravan {
                 RegistryKey.of(RegistryKeys.ITEM_GROUP, Identifier.of("verden_world", "verden")))) {
             ItemGroupEvents.modifyEntriesEvent(group).register(entries -> entries.add(egg));
         }
+        FabricDefaultAttributeRegistry.register(MERCHANT, MobEntity.createMobAttributes()
+                .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.22)
+                .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 48.0));
+        FabricDefaultAttributeRegistry.register(CAMP, MobEntity.createMobAttributes());
+        egg("caravan_merchant_spawn_egg", MERCHANT, 0x96683C, 0xDED0B0);
+        egg("caravan_camp_spawn_egg", CAMP, 0x2E7670, 0xDED0B0);
         ServerTickEvents.END_WORLD_TICK.register(FlerinCaravan::tick);
+    }
+
+    private static void egg(String path, EntityType<? extends MobEntity> type, int primary, int secondary) {
+        Item egg = Registry.register(Registries.ITEM, Identifier.of("verden_world", path),
+                new SpawnEggItem(type, primary, secondary, new Item.Settings()));
+        for (var group : List.of(ItemGroups.SPAWN_EGGS,
+                RegistryKey.of(RegistryKeys.ITEM_GROUP, Identifier.of("verden_world", "verden")))) {
+            ItemGroupEvents.modifyEntriesEvent(group).register(entries -> entries.add(egg));
+        }
     }
 
     private static void tick(ServerWorld world) {
@@ -67,19 +92,30 @@ public final class FlerinCaravan {
         int present = world.getEntitiesByType(CAMEL,
                 new Box(x - 40, world.getBottomY(), z - 40, x + 40, world.getTopY(), z + 40),
                 camel -> camel.getCommandTags().contains(OWN)).size();
-        for (int i = present; i < 2; i++) spawn(world, x + i * 4, z);
+        for (int i = present; i < 2; i++) spawn(world, CAMEL, x + i * 4, z);
+        ensure(world, CAMP, x - 5, z + 4);
+        ensure(world, MERCHANT, x - 2, z);
     }
 
-    private static void spawn(ServerWorld world, int x, int z) {
+    private static <T extends MobEntity> void ensure(ServerWorld world, EntityType<T> type, int x, int z) {
+        boolean present = !world.getEntitiesByType(type,
+                new Box(x - 48, world.getBottomY(), z - 48, x + 48, world.getTopY(), z + 48),
+                entity -> entity.getCommandTags().contains(OWN)).isEmpty();
+        if (!present) spawn(world, type, x, z);
+    }
+
+    private static <T extends MobEntity> void spawn(ServerWorld world, EntityType<T> type, int x, int z) {
         BlockPos.Mutable pos = new BlockPos.Mutable(x, VerdenWorldMod.terrain().sample(x, z).surface, z);
         for (int up = 0; up < 24; up++, pos.move(0, 1, 0)) {
             if (world.getBlockState(pos.down()).isAir() || !world.isAir(pos)
                     || !world.isAir(pos.up()) || !world.isAir(pos.up(2))) continue;
-            CaravanCamelEntity camel = CAMEL.create(world);
-            if (camel == null) return;
-            camel.refreshPositionAndAngles(x + 0.5, pos.getY(), z + 0.5, world.random.nextFloat() * 360, 0);
-            camel.addCommandTag(OWN);
-            world.spawnEntity(camel);
+            T entity = type.create(world);
+            if (entity == null) return;
+            entity.refreshPositionAndAngles(x + 0.5, pos.getY(), z + 0.5, 180.0F, 0);
+            entity.setBodyYaw(180.0F);
+            entity.addCommandTag(OWN);
+            if (type == CAMP) entity.setAiDisabled(true);
+            world.spawnEntity(entity);
             return;
         }
     }
