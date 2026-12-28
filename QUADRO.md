@@ -4,7 +4,6 @@ Uma linha por tarefa em andamento. Apague a sua quando terminar.
 
 | Agente / conversa | Área (pastas, classes ou tema) | Desde |
 |---|---|---|
-| Claude (personagem) | Combate dos NPCs: core/NpcCombatPolicy, event/NpcCombatService, ComboService (aceitar NPC), entity/VerdenResidentEntity e VerdenMercenaryEntity | 27/12 |
 | Claude (identidade visual) | menu inicial, logo, carregamento, interface de vida/fome/inventário e nomes do Minecraft (`assets/minecraft/`, exceto texturas de itens e HUD de magia) | 26/12 |
 | Claude (cidades e vilas) | mapa e construções (cidades, comércio, relevo, castelos) e a corte: CastleCourtService, perfis e aparências de reis e guardas | 27/12 |
 | Claude (masmorra) | masmorra nova: DungeonPlan, DungeonService, chefe Guardião Selado, item Lâmina do Selo (só ganchos pequenos no gerador, CombatReactionService, AbilityService; NÃO mexe em ComboService) | 27/12 |
