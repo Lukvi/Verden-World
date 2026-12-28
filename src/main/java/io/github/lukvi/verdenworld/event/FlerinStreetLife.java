@@ -24,7 +24,7 @@ public final class FlerinStreetLife {
     public static final EntityType<SnakeCharmerEntity> SNAKE_CHARMER = Registry.register(Registries.ENTITY_TYPE,
             Identifier.of("verden_world", "snake_charmer"),
             EntityType.Builder.<SnakeCharmerEntity>create(SnakeCharmerEntity::new, SpawnGroup.MISC)
-                    .dimensions(0.9F, 1.5F).build("snake_charmer"));
+                    .dimensions(1.8F, 2.4F).build("snake_charmer"));
     private static int readyChecks;
 
     private FlerinStreetLife() { }

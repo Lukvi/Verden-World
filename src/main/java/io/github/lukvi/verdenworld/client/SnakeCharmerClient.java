@@ -40,11 +40,14 @@ public final class SnakeCharmerClient {
                               float time, float headYaw, float headPitch) {
             root.getChild("head").roll = (float) Math.sin(time * 0.08F) * 0.08F;
             float sway = 0;
-            for (int i = 0; i < 9; i++) {
+            for (int i = 0; i < 10; i++) {
                 sway = (float) Math.sin(time * 0.12F + i * 0.55F) * i * 0.22F;
+                sway += (float) Math.sin(i * 0.7F) * 1.8F;
                 root.getChild("seg" + i).pivotX = sway;
             }
             root.getChild("snake_head").pivotX = sway;
+            root.getChild("tongue").pivotX = sway;
+            root.getChild("tongue").visible = (int) time % 30 < 8;
         }
     }
 
