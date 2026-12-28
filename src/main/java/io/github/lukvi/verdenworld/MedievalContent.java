@@ -103,6 +103,13 @@ public final class MedievalContent {
             entity("renegade_warlock", EntityType.Builder.<io.github.lukvi.verdenworld.entity.VerdenWarlockEntity>create(
                     io.github.lukvi.verdenworld.entity.VerdenWarlockEntity::new, SpawnGroup.MONSTER)
                     .dimensions(0.6F, 1.95F));
+    public static final EntityType<io.github.lukvi.verdenworld.entity.VerdenGuardianEntity> SEALED_GUARDIAN =
+            entity("sealed_guardian", EntityType.Builder.<io.github.lukvi.verdenworld.entity.VerdenGuardianEntity>create(
+                    io.github.lukvi.verdenworld.entity.VerdenGuardianEntity::new, SpawnGroup.MONSTER)
+                    .dimensions(1.6F, 3.4F));
+    public static final Item SEAL_BLADE = item("seal_blade", new io.github.lukvi.verdenworld.item.SealBladeItem(
+            ToolMaterials.DIAMOND, new Item.Settings().fireproof()
+            .attributeModifiers(SwordItem.createAttributeModifiers(ToolMaterials.DIAMOND, 4, -2.4F))));
     public static final Item AURA_ESSENCE = item("aura_essence",
             new io.github.lukvi.verdenworld.item.AuraEssenceItem(new Item.Settings().maxCount(16)));
     public static final EntityType<io.github.lukvi.verdenworld.entity.ThrowingKnifeEntity> KNIFE_ENTITY =
@@ -173,6 +180,7 @@ public final class MedievalContent {
         attributes(STONE_GOLEM, 80.0, 0.20, 9.0, 1.0);
         attributes(RENEGADE_WARLOCK, 30.0, 0.27, 2.0, 0.1);
         attributes(DIRE_WOLF, 22.0, 0.36, 4.0, 0.0);
+        attributes(SEALED_GUARDIAN, 240.0, 0.24, 9.0, 1.0);
         for (var type : java.util.List.of(MERCENARY, MERCENARY_ARCHER)) {
             FabricDefaultAttributeRegistry.register(type, net.minecraft.entity.mob.MobEntity.createMobAttributes()
                     .add(EntityAttributes.GENERIC_MAX_HEALTH, 30.0)
@@ -210,6 +218,7 @@ public final class MedievalContent {
                 .entries((context, entries) -> ITEMS.forEach(entries::add))
                 .build());
         MedievalEncounterService.register();
+        io.github.lukvi.verdenworld.event.DungeonService.register();
         io.github.lukvi.verdenworld.event.MercenaryService.register();
     }
 

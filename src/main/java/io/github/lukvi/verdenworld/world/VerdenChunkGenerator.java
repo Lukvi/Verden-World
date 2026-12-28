@@ -257,6 +257,9 @@ public class VerdenChunkGenerator extends ChunkGenerator {
         // Marcos regionais preenchem florestas, pântanos, ilhas, cavernas, montanhas e povoados menores.
         RegionalLandmarkStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(),
                 (x, y, z, id) -> placeArchitectureBlock(t, chunk, pos, preArchitectureCells, naturalTreeCells, x, y, z, id, false));
+        // A Ruína do Selo escava o terreno depois de tudo, para nada crescer por cima.
+        DungeonStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(),
+                (x, y, z, id) -> placeCastleBlock(chunk, pos, x, y, z, id));
         // Última etapa: a decoração e as estradas já foram aplicadas; nenhuma planta fica suspensa sobre pisos.
         // Remove plantas cujo solo foi substituído por ruas/edifícios e repara suportes ausentes.
         sanitizeGroundVegetation(t, chunk, cp, pos);

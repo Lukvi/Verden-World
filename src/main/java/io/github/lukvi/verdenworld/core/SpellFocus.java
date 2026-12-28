@@ -7,6 +7,7 @@ public final class SpellFocus {
     public static float bonus(String itemPath, String school) {
         return switch (itemPath) {
             case "rune_staff" -> 1.10F;
+            case "seal_blade" -> 1.15F;
             case "ember_staff" -> school.equals("fire") ? 1.30F : 1.0F;
             case "glacial_staff" -> school.equals("frost") ? 1.30F : 1.0F;
             case "storm_orb" -> school.equals("storm") || school.equals("wind") ? 1.25F : 1.0F;

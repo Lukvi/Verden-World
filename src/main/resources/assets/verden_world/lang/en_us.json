@@ -499,5 +499,17 @@
   "dialogue.verden_world.resident.guard_veroogh.first": "Welcome to the White Palace. The halls are watched.",
   "dialogue.verden_world.resident.guard_veroogh.familiar": "Welcome to the White Palace. The halls are watched.",
   "dialogue.verden_world.resident.guard_nagdaar.first": "Keep walking and ask no questions.",
-  "dialogue.verden_world.resident.guard_nagdaar.familiar": "Keep walking and ask no questions."
+  "dialogue.verden_world.resident.guard_nagdaar.familiar": "Keep walking and ask no questions.",
+  "item.verden_world.seal_blade": "Seal Blade",
+  "tooltip.verden_world.seal_blade": "Cycles fire, frost and storm · spells +15%",
+  "entity.verden_world.sealed_guardian": "Sealed Guardian",
+  "bossbar.verden_world.guardian.1": "Sealed Guardian · shield weak to FIRE",
+  "bossbar.verden_world.guardian.2": "Sealed Guardian · shield weak to ICE",
+  "bossbar.verden_world.guardian.3": "Sealed Guardian · shield weak to STORM",
+  "bossbar.verden_world.guardian.broken": "Sealed Guardian · SHIELD BROKEN!",
+  "message.verden_world.guardian.phase.2": "The Guardian changes its seal: now it fears ice.",
+  "message.verden_world.guardian.phase.3": "The Guardian rages: use storm and the pillars!",
+  "message.verden_world.guardian.defeated": "The Guardian has fallen. Something appeared on the altar.",
+  "message.verden_world.dungeon.seals": "Seals lit: %s/%s · fire, frost and storm (spells or the chest offerings)",
+  "message.verden_world.dungeon.opened": "The three seals shine and the door opens."
 }
