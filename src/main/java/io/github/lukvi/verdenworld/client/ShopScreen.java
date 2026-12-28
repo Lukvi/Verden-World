@@ -1,0 +1,88 @@
+package io.github.lukvi.verdenworld.client;
+
+import io.github.lukvi.verdenworld.core.PartyUi;
+import io.github.lukvi.verdenworld.core.ShopUi;
+import io.github.lukvi.verdenworld.network.VerdenJournalRequestPayload;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.sound.PositionedSoundInstance;
+import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtElement;
+import net.minecraft.registry.Registries;
+import net.minecraft.sound.SoundEvents;
+import net.minecraft.text.Text;
+import net.minecraft.util.Identifier;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+/** O balcão: o que a casa vende e o que compra. */
+public final class ShopScreen extends Screen {
+    private final List<ShopUi.Offer> offers = new ArrayList<>();
+    private final List<ItemStack> icons = new ArrayList<>();
+    private final UUID keeper;
+    private final String sign, name, message;
+    private final int money;
+    private int scroll;
+
+    public ShopScreen(NbtCompound data) {
+        super(Text.literal("Comércio"));
+        keeper = data.getUuid("keeper");
+        sign = data.getString("title");
+        name = data.getString("name");
+        message = data.getString("message");
+        money = data.getInt("money");
+        for (NbtElement element : data.getList("goods", NbtElement.COMPOUND_TYPE)) {
+            NbtCompound e = (NbtCompound) element;
+            ItemStack icon = new ItemStack(Registries.ITEM.get(Identifier.of(e.getString("id"))));
+            icons.add(icon);
+            offers.add(new ShopUi.Offer(icon.getName().getString(), e.getInt("count"), e.getInt("price"),
+                    e.getInt("buyback"), e.getInt("owned")));
+        }
+    }
+
+    /** Uma compra reabre a tela com os valores novos, na mesma altura da lista. */
+    ShopScreen keeping(Screen previous) {
+        if (previous instanceof ShopScreen shop && shop.keeper.equals(keeper)) scroll = shop.scroll;
+        return this;
+    }
+
+    private int left() { return (width - PartyUi.SCREEN_W) / 2; }
+
+    private int top() { return (height - PartyUi.SCREEN_H) / 2; }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (button == 0) {
+            for (var spot : ShopUi.buttons(left(), top(), offers.size(), scroll)) {
+                if (!spot.contains(mouseX, mouseY)) continue;
+                client.getSoundManager().play(PositionedSoundInstance.master(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+                String[] id = spot.id().split(":");
+                ClientPlayNetworking.send(new VerdenJournalRequestPayload("loja:" + id[0] + ":" + keeper + ":" + id[1]));
+                return true;
+            }
+        }
+        return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double horizontal, double vertical) {
+        scroll = Math.max(0, Math.min(Math.max(0, offers.size() - ShopUi.ROWS), scroll - (int) Math.signum(vertical)));
+        return true;
+    }
+
+    @Override
+    public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) {
+        context.fill(0, 0, width, height, 0x77000000);
+        ShopUi.screen(new GuiPainter(context), left(), top(), sign, name, money, message, offers, scroll,
+                mouseX, mouseY);
+        for (int row = 0; row < ShopUi.ROWS && scroll + row < icons.size(); row++)
+            context.drawItem(icons.get(scroll + row), left() + ShopUi.ICON_X, top() + ShopUi.ICON_Y + row * ShopUi.ROW_H);
+    }
+
+    @Override
+    public boolean shouldPause() { return false; }
+}

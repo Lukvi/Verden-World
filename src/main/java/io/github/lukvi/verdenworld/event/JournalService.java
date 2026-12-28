@@ -34,6 +34,8 @@ public final class JournalService {
                 RelationshipService.handle(context.player(), payload.destination());
             else if (payload.destination().startsWith(PlayerSocialService.PREFIX))
                 PlayerSocialService.handle(context.player(), payload.destination());
+            else if (payload.destination().startsWith(ShopTradeService.PREFIX))
+                ShopTradeService.handle(context.player(), payload.destination());
             else if (payload.destination().startsWith(PartyService.PREFIX))
                 PartyService.handle(context.player(), payload.destination());
             else if (payload.destination().isEmpty()) send(context.player());

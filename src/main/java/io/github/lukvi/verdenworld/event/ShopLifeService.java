@@ -5,7 +5,7 @@ import io.github.lukvi.verdenworld.core.DailyRoutine;
 import io.github.lukvi.verdenworld.core.Location;
 import io.github.lukvi.verdenworld.core.PopulationPolicy;
 import io.github.lukvi.verdenworld.core.ShopPolicy;
-import io.github.lukvi.verdenworld.core.TavernServicePolicy;
+import io.github.lukvi.verdenworld.core.ShopCatalog;
 import io.github.lukvi.verdenworld.entity.ResidentProfile;
 import io.github.lukvi.verdenworld.entity.VerdenResidentEntity;
 import io.github.lukvi.verdenworld.world.ShopSpots;
@@ -23,7 +23,6 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
-import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -44,7 +43,6 @@ public final class ShopLifeService {
     public static final String KEEPER = "verden_loja";
     public static final String CUSTOMER = "verden_cliente";
     public static final String CHILD = "verden_crianca";
-    private static final String TAVERN_KEEPER = "verden_taverneiro";
     private static final int REACH = 48;
 
     private static final class Line {
@@ -68,13 +66,10 @@ public final class ShopLifeService {
         // Precisa ser registrado antes do mercado, que abre o painel para qualquer vendedor.
         UseEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
             if (!(entity instanceof VerdenResidentEntity resident)
-                    || !resident.getCommandTags().contains(TAVERN_KEEPER)) return ActionResult.PASS;
+                    || resident.getCommandTags().stream().noneMatch(tag -> tag.startsWith(KEEPER + ":"))) return ActionResult.PASS;
             if (world.isClient || !(player instanceof ServerPlayerEntity server) || hand != Hand.MAIN_HAND)
                 return ActionResult.SUCCESS;
-            if (player.isSneaking()) TavernService.serve(server, resident);
-            else server.sendMessage(Text.literal(resident.getName().getString() + ": Puxe um banco! Agache e "
-                    + "clique em mim para um ensopado de viagem (" + TavernServicePolicy.TRAVEL_STEW_PRICE
-                    + " Monters).").formatted(Formatting.GOLD), false);
+            ShopTradeService.open(server, resident, "");
             return ActionResult.SUCCESS;
         });
         ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) ->
@@ -135,6 +130,12 @@ public final class ShopLifeService {
         VerdenResidentEntity keeper = open && !keepers.isEmpty() ? keepers.get(0) : null;
         // Cidades geradas antes das lojas novas não têm balcão: ali não nasce ninguém.
         if (open && keeper == null && standable(world, counter)) keeper = hire(world, town, shop, counter, tag);
+
+        if (keeper != null && keeper.getCommandTags().stream().noneMatch(t -> t.startsWith(ShopTradeService.TRADE))) {
+            keeper.addCommandTag(ShopTradeService.TRADE + ShopCatalog.trade(use, shop.trade(), shop.sign()));
+            keeper.addCommandTag(ShopTradeService.SIGN + (shop.sign().isEmpty()
+                    ? use.equals("BAKERY") ? "Padaria" : "Loja" : shop.sign().replace('|', ' ')));
+        }
 
         Line line = LINES.computeIfAbsent(counter, key -> new Line());
         // Quem sumiu, entrou num grupo ou cansou de esperar sai da fila.
@@ -225,7 +226,6 @@ public final class ShopLifeService {
         keeper.assignIdentity(town.id);
         keeper.addCommandTag(tag);
         String use = shop.use().name();
-        if (use.equals("TAVERN") || use.equals("INN")) keeper.addCommandTag(TAVERN_KEEPER);
         keeper.setCustomName(Text.literal(ShopPolicy.keeper(use, Long.hashCode(counter.asLong()))));
         keeper.setCustomNameVisible(true);
         keeper.setAiDisabled(true);
