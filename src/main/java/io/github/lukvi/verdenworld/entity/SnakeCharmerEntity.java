@@ -1,6 +1,10 @@
 package io.github.lukvi.verdenworld.entity;
 
 import net.minecraft.entity.EntityType;
+import net.minecraft.world.ServerWorldAccess;
+import net.minecraft.world.LocalDifficulty;
+import net.minecraft.entity.SpawnReason;
+import net.minecraft.entity.EntityData;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.mob.PathAwareEntity;
 import net.minecraft.particle.ParticleTypes;
@@ -19,6 +23,14 @@ public final class SnakeCharmerEntity extends PathAwareEntity {
         super(type, world);
     }
 
+    /** Marca os criados com ovo, para a praça não os tratar como cópias do seu encantador. */
+    @Override
+    public EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason reason,
+                                 EntityData data) {
+        addCommandTag("verden_egg");
+        return super.initialize(world, difficulty, reason, data);
+    }
+
     @Override
     public void tick() {
         super.tick();
@@ -33,7 +45,7 @@ public final class SnakeCharmerEntity extends PathAwareEntity {
 
     @Override
     public boolean isInvulnerableTo(DamageSource source) {
-        return !source.isIn(DamageTypeTags.BYPASSES_INVULNERABILITY);
+        return !source.isSourceCreativePlayer() && !source.isIn(DamageTypeTags.BYPASSES_INVULNERABILITY);
     }
 
     @Override

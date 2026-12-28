@@ -45,6 +45,11 @@ public final class DoveClient {
             // No chão, cada uma cisca no seu ritmo.
             boolean peck = !flying && (time + dove.getId() * 17) % 60 < 14;
             root.getChild("head").pitch = peck ? 0.9F + (float) Math.sin(time * 1.1F) * 0.3F : 0;
+            root.getChild("tail").pitch = 0.25F + (float) Math.sin(time * (flying ? 0.6F : 0.25F) + dove.getId()) * 0.18F;
+            // Pulinhos no chão e o corpo subindo e descendo a cada batida de asa.
+            boolean hop = !flying && (time + dove.getId() * 29) % 90 > 78;
+            root.pivotY = flying ? (float) Math.sin(time * 1.3F) * 0.6F
+                    : hop ? -Math.abs((float) Math.sin(time * 0.8F)) * 1.6F : 0;
             root.getChild("leg_r").visible = !flying;
             root.getChild("leg_l").visible = !flying;
         }

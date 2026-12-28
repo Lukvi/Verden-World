@@ -12,6 +12,12 @@ import net.minecraft.entity.SpawnGroup;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
+import net.minecraft.registry.RegistryKeys;
+import net.minecraft.registry.RegistryKey;
+import net.minecraft.item.SpawnEggItem;
+import net.minecraft.item.ItemGroups;
+import net.minecraft.item.Item;
+import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
@@ -40,6 +46,20 @@ public final class FlerinStreetLife {
         ServerTickEvents.END_WORLD_TICK.register(FlerinStreetLife::tick);
         FabricDefaultAttributeRegistry.register(DOVE, MobEntity.createMobAttributes());
         ServerTickEvents.END_WORLD_TICK.register(FlerinStreetLife::doves);
+        Item charmerEgg = egg("snake_charmer_spawn_egg", SNAKE_CHARMER, 0x2E7670, 0xCE9234);
+        Item doveEgg = egg("flerin_dove_spawn_egg", DOVE, 0xECE6DA, 0xA4A0A2);
+        for (var group : List.of(ItemGroups.SPAWN_EGGS,
+                RegistryKey.of(RegistryKeys.ITEM_GROUP, Identifier.of("verden_world", "verden")))) {
+            ItemGroupEvents.modifyEntriesEvent(group).register(entries -> {
+                entries.add(charmerEgg);
+                entries.add(doveEgg);
+            });
+        }
+    }
+
+    private static Item egg(String path, EntityType<? extends MobEntity> type, int primary, int secondary) {
+        return Registry.register(Registries.ITEM, Identifier.of("verden_world", path),
+                new SpawnEggItem(type, primary, secondary, new Item.Settings()));
     }
 
     private static void doves(ServerWorld world) {
@@ -49,7 +69,7 @@ public final class FlerinStreetLife {
         if (flerin == null) return;
         int x = flerin.x - 8;
         int z = flerin.z + 8;
-        List<? extends FlerinDoveEntity> flock = world.getEntitiesByType(DOVE, dove -> true);
+        List<? extends FlerinDoveEntity> flock = world.getEntitiesByType(DOVE, FlerinDoveEntity::isFlock);
         if (world.getPlayers().stream().noneMatch(p -> Math.abs(p.getX() - x) < 64 && Math.abs(p.getZ() - z) < 64)) {
             flock.forEach(FlerinDoveEntity::discard);
             return;
@@ -88,7 +108,7 @@ public final class FlerinStreetLife {
         // Espera as entidades salvas carregarem antes de criar outra.
         if (++readyChecks < 3) return;
         List<SnakeCharmerEntity> found = world.getEntitiesByType(SNAKE_CHARMER,
-                new Box(x - 24, world.getBottomY(), z - 24, x + 24, world.getTopY(), z + 24), entity -> true);
+                new Box(x - 24, world.getBottomY(), z - 24, x + 24, world.getTopY(), z + 24), entity -> !entity.getCommandTags().contains("verden_egg"));
         if (!found.isEmpty()) {
             found.stream().skip(1).forEach(SnakeCharmerEntity::discard);
             return;

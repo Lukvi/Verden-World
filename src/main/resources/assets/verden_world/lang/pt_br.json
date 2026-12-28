@@ -1,4 +1,6 @@
 {
+  "item.verden_world.snake_charmer_spawn_egg": "Snake charmer spawn egg",
+  "item.verden_world.flerin_dove_spawn_egg": "Dove spawn egg",
   "entity.verden_world.flerin_dove": "Dove",
   "entity.verden_world.snake_charmer": "Snake charmer",
   "message.verden_world.ability.blink_blocked": "Não há lugar seguro para o teleporte nessa direção.",

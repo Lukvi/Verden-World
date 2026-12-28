@@ -6,6 +6,7 @@ import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.entity.mob.PathAwareEntity;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.registry.tag.DamageTypeTags;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
@@ -20,6 +21,8 @@ public final class FlerinDoveEntity extends PathAwareEntity {
     private double homeY;
     private double homeZ;
     private int flight;
+    private boolean hasHome;
+    private boolean flock;
 
     public FlerinDoveEntity(EntityType<? extends FlerinDoveEntity> type, World world) {
         super(type, world);
@@ -31,7 +34,33 @@ public final class FlerinDoveEntity extends PathAwareEntity {
         homeX = x;
         homeY = y;
         homeZ = z;
+        hasHome = true;
+        flock = true;
         refreshPositionAndAngles(x, y, z, random.nextFloat() * 360, 0);
+    }
+
+    /** Verdadeiro para o bando que o mod cria na praça; falso para as criadas com ovo ou comando. */
+    public boolean isFlock() {
+        return flock;
+    }
+
+    @Override
+    public void writeCustomDataToNbt(NbtCompound nbt) {
+        super.writeCustomDataToNbt(nbt);
+        if (!hasHome) return;
+        nbt.putDouble("HomeX", homeX);
+        nbt.putDouble("HomeY", homeY);
+        nbt.putDouble("HomeZ", homeZ);
+    }
+
+    @Override
+    public void readCustomDataFromNbt(NbtCompound nbt) {
+        super.readCustomDataFromNbt(nbt);
+        if (!nbt.contains("HomeX")) return;
+        homeX = nbt.getDouble("HomeX");
+        homeY = nbt.getDouble("HomeY");
+        homeZ = nbt.getDouble("HomeZ");
+        hasHome = true;
     }
 
     public boolean isFlying() {
@@ -48,6 +77,12 @@ public final class FlerinDoveEntity extends PathAwareEntity {
     public void tick() {
         super.tick();
         if (getWorld().isClient) return;
+        if (!hasHome) {
+            homeX = getX();
+            homeY = getY();
+            homeZ = getZ();
+            hasHome = true;
+        }
         if (flight == 0) {
             if (age % 5 != 0 || getWorld().getClosestPlayer(this, 6.0) == null) return;
             flight = 1;
@@ -76,7 +111,7 @@ public final class FlerinDoveEntity extends PathAwareEntity {
 
     @Override
     public boolean isInvulnerableTo(DamageSource source) {
-        return !source.isIn(DamageTypeTags.BYPASSES_INVULNERABILITY);
+        return !source.isSourceCreativePlayer() && !source.isIn(DamageTypeTags.BYPASSES_INVULNERABILITY);
     }
 
     @Override
@@ -84,9 +119,9 @@ public final class FlerinDoveEntity extends PathAwareEntity {
         return false;
     }
 
-    /** Não é salva no mundo: o bando reaparece quando um jogador volta à praça. */
+    /** O bando não é salvo: reaparece quando um jogador volta à praça. */
     @Override
     public boolean shouldSave() {
-        return false;
+        return !flock;
     }
 }
