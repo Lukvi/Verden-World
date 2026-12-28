@@ -7,6 +7,7 @@ Uma linha por tarefa em andamento. Apague a sua quando terminar.
 | Claude (vida em Flerin) | vida em Flerin: areia, encantador, pássaros, lanternas ao entardecer, caravanas e detalhes em movimento: classes novas e ganchos pequenos no registro; NÃO mexe em construções, grupo ou diálogos | 28/12 |
 | Claude (personagem) | taverna com dados/pedidos/boatos espalhados e memória e fofoca dos moradores: event/Shop*, TavernNightService, GossipService, core/GossipPolicy; ganchos em diálogo e registro. NÃO mexe em construções | 28/12 |
 | Claude (identidade visual) | menu inicial, logo, carregamento, interface de vida/fome/inventário e nomes do Minecraft (`assets/minecraft/`, exceto texturas de itens e HUD de magia) | 26/12 |
+| Claude (cidades e vilas) | mapa e construções: Karamarraw e Minas de Yettus (relevo e estruturas em world/ e core/CityRelief) | 28/12 |
 
 Exemplos de área: combate e monstros · itens e armas · moradores e diálogos · mapa e construções · magia e habilidades · interface.
 
