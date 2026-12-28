@@ -90,17 +90,6 @@ public class VerdenMercenaryEntity extends PathAwareEntity implements RangedAtta
                 mob -> !(mob instanceof CreeperEntity) && !(mob instanceof EndermanEntity)));
     }
 
-    /** Mercenários contratáveis também têm classe e usam as habilidades dela; invocações não. */
-    @Override
-    protected void mobTick() {
-        super.mobTick();
-        if (getClass() != VerdenMercenaryEntity.class || age % 5 != 0) return;
-        LivingEntity target = getTarget();
-        if (target == null || !target.isAlive() || !canSee(target)) return;
-        io.github.lukvi.verdenworld.event.NpcCombatService.act(this, ResidentIdentity.generate(getUuid()),
-                io.github.lukvi.verdenworld.core.NpcSheet.level(getUuid(), true), target, false, false);
-    }
-
     /** Nunca ataca jogadores, nem por engano. */
     @Override
     public boolean canTarget(LivingEntity target) {
@@ -169,6 +158,7 @@ public class VerdenMercenaryEntity extends PathAwareEntity implements RangedAtta
     @Override
     protected void mobTick() {
         super.mobTick();
+        useClassAbilities();
         if (employer != null) {
             if (getWorld().getTime() >= contractEnd) {
                 PlayerEntity player = getWorld().getPlayerByUuid(employer);
@@ -181,6 +171,15 @@ public class VerdenMercenaryEntity extends PathAwareEntity implements RangedAtta
         } else if (++idleTicks > CONTRACT_TICKS && getWorld().getClosestPlayer(this, 32.0D) == null) {
             discard(); // segue viagem se ninguém o contratar
         }
+    }
+
+    /** Mercenários contratáveis também têm classe e usam as habilidades dela; invocações não. */
+    private void useClassAbilities() {
+        if (getClass() != VerdenMercenaryEntity.class || age % 5 != 0) return;
+        LivingEntity target = getTarget();
+        if (target == null || !target.isAlive() || !canSee(target)) return;
+        io.github.lukvi.verdenworld.event.NpcCombatService.act(this, ResidentIdentity.generate(getUuid()),
+                io.github.lukvi.verdenworld.core.NpcSheet.level(getUuid(), true), target, false, false);
     }
 
     @Override
