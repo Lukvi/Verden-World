@@ -93,6 +93,8 @@ public final class VerdenResidentModel extends EntityModel<VerdenResidentEntity>
         return TexturedModelData.of(data, 128, 128);
     }
 
+    ModelPart head() { return head; }
+
     @Override
     public void setAngles(VerdenResidentEntity entity, float limbAngle, float limbDistance,
                           float animationProgress, float headYaw, float headPitch) {
@@ -112,6 +114,11 @@ public final class VerdenResidentModel extends EntityModel<VerdenResidentEntity>
         vendorApron.visible = !hidden.contains("vendor_apron");
         patrolShield.visible &= !hidden.contains("patrol_shield");
         patrolSpear.visible &= !hidden.contains("patrol_spear");
+        ResidentPeople people = ResidentPeople.of(entity);
+        // Pandarinos têm pelagem no lugar de nariz, cabelo e barba; anões sempre têm barba.
+        if (people == ResidentPeople.PANDAREN)
+            for (String name : new String[] {"nose", "hair_long", "hair_sides", "bun", "beard"}) extras.get(name).visible = false;
+        if (people == ResidentPeople.DWARF) extras.get("beard").visible = true;
         // Crianças: cabeça maior em relação ao corpo, e sem barba.
         float headSize = entity.isBaby() ? 1.3F : 1.0F;
         head.xScale = headSize;

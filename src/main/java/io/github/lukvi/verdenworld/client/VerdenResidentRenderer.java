@@ -12,10 +12,13 @@ import net.minecraft.util.Identifier;
 public final class VerdenResidentRenderer extends MobEntityRenderer<VerdenResidentEntity, VerdenResidentModel> {
     public VerdenResidentRenderer(EntityRendererFactory.Context context) {
         super(context, new VerdenResidentModel(context.getPart(VerdenResidentModel.LAYER)), 0.5F);
+        addFeature(new ResidentPeopleFeature(this, context.getPart(ResidentPeopleFeature.LAYER)));
     }
 
     @Override
     protected void scale(VerdenResidentEntity entity, MatrixStack matrices, float amount) {
+        ResidentPeople people = ResidentPeople.of(entity);
+        matrices.scale(people.width, people.height, people.width);
         if (entity.isBaby()) matrices.scale(0.55F, 0.55F, 0.55F);
     }
 
