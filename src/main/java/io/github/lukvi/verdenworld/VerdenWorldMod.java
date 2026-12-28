@@ -896,6 +896,7 @@ public static final ItemGroup VERDEN_GROUP = FabricItemGroup.builder()
         MedievalContent.register();
         FaunaContent.register();
         RegionalMarketTradeService.register();
+        io.github.lukvi.verdenworld.event.ShopLifeService.register();
         MarketVendorService.register();
         RegionalEconomyService.register();
         LifeSkills.register();

@@ -5,12 +5,18 @@ import io.github.lukvi.verdenworld.entity.VerdenResidentEntity;
 import io.github.lukvi.verdenworld.VerdenWorldMod;
 import net.minecraft.client.render.entity.EntityRendererFactory;
 import net.minecraft.client.render.entity.MobEntityRenderer;
+import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.Identifier;
 
 /** Renderer dos habitantes com geometria cúbica própria e textura do perfil. */
 public final class VerdenResidentRenderer extends MobEntityRenderer<VerdenResidentEntity, VerdenResidentModel> {
     public VerdenResidentRenderer(EntityRendererFactory.Context context) {
         super(context, new VerdenResidentModel(context.getPart(VerdenResidentModel.LAYER)), 0.5F);
+    }
+
+    @Override
+    protected void scale(VerdenResidentEntity entity, MatrixStack matrices, float amount) {
+        if (entity.isBaby()) matrices.scale(0.55F, 0.55F, 0.55F);
     }
 
     @Override

@@ -506,7 +506,7 @@ public final class VerdenResidentEntity extends VillagerEntity {
      * Membros do grupo seguem a postura escolhida e defendem o líder.
      */
     private boolean reactToDanger() {
-        if (isLeashed() || hasVehicle() || isSleeping()) return false;
+        if (isLeashed() || hasVehicle() || isSleeping() || isBaby()) return false;
         var member = PartyService.member(this);
         // Caído: não reage até se levantar.
         if (member != null && member.downUntil > 0) return true;
@@ -601,6 +601,13 @@ public final class VerdenResidentEntity extends VillagerEntity {
     @Override
     public ActionResult interactMob(PlayerEntity player, Hand hand) {
         if (introductionCrowdOwner != null) return ActionResult.PASS;
+        // Criança só conversa fiado: sem presentes, grupo, laços ou romance.
+        if (isBaby()) {
+            if (!getWorld().isClient && hand == Hand.MAIN_HAND)
+                player.sendMessage(net.minecraft.text.Text.literal("Criança: "
+                        + io.github.lukvi.verdenworld.core.ShopPolicy.childLine(random.nextInt(1000))), false);
+            return ActionResult.SUCCESS;
+        }
         if (!getWorld().isClient && player instanceof ServerPlayerEntity serverPlayer) {
             if (io.github.lukvi.verdenworld.event.TavernService.tryServeTravelStew(serverPlayer, this))
                 return ActionResult.SUCCESS;

@@ -61,7 +61,7 @@ public final class RelationshipService {
     /** Com pontos, sobe a amizade; sem, faz passar os dias de espera do morador mais próximo. */
     private static int cheat(ServerPlayerEntity player, int points) {
         VerdenResidentEntity resident = player.getServerWorld().getEntitiesByClass(VerdenResidentEntity.class,
-                        player.getBoundingBox().expand(6.0), VerdenResidentEntity::isAlive).stream()
+                        player.getBoundingBox().expand(6.0), r -> r.isAlive() && !r.isBaby()).stream()
                 .min(java.util.Comparator.comparingDouble(player::squaredDistanceTo)).orElse(null);
         if (resident == null) {
             player.sendMessage(Text.literal("Chegue perto de um morador."), false);

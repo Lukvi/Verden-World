@@ -112,6 +112,12 @@ public final class VerdenResidentModel extends EntityModel<VerdenResidentEntity>
         vendorApron.visible = !hidden.contains("vendor_apron");
         patrolShield.visible &= !hidden.contains("patrol_shield");
         patrolSpear.visible &= !hidden.contains("patrol_spear");
+        // Crianças: cabeça maior em relação ao corpo, e sem barba.
+        float headSize = entity.isBaby() ? 1.3F : 1.0F;
+        head.xScale = headSize;
+        head.yScale = headSize;
+        head.zScale = headSize;
+        if (entity.isBaby()) extras.forEach((name, part) -> part.visible &= !name.contains("beard"));
         head.pitch = headPitch * 0.017453292F;
         head.roll = MathHelper.sin(animationProgress * 0.035F) * 0.018F;
         body.yaw = MathHelper.sin(animationProgress * 0.025F) * 0.012F;

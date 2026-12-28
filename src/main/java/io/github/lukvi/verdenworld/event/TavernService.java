@@ -23,11 +23,17 @@ public final class TavernService {
         if (!TavernServicePolicy.isTavernHost(resident.getProfileId())) return false;
 
         if (!TavernServicePolicy.shouldHandleOrder(resident.getProfileId(), player.isSneaking())) return false;
+        serve(player, resident);
+        return true;
+    }
+
+    /** O pedido em si, para qualquer taverneiro. */
+    static void serve(ServerPlayerEntity player, VerdenResidentEntity resident) {
         int available = countMonters(player);
         if (!TavernServicePolicy.canAffordMeal(available, player.getAbilities().creativeMode)) {
             player.sendMessage(Text.translatable("message.verden_world.tavern.meal_unaffordable",
                     TavernServicePolicy.TRAVEL_STEW_PRICE).formatted(Formatting.GOLD), false);
-            return true;
+            return;
         }
 
         if (!player.getAbilities().creativeMode
@@ -35,7 +41,7 @@ public final class TavernService {
             // Revalida antes de entregar: uma falha de remoção nunca concede refeição gratuita.
             player.sendMessage(Text.translatable("message.verden_world.tavern.payment_failed")
                     .formatted(Formatting.RED), false);
-            return true;
+            return;
         }
 
         player.getInventory().offerOrDrop(new ItemStack(VerdenWorldMod.TRAVEL_STEW));
@@ -45,7 +51,6 @@ public final class TavernService {
                 SoundCategory.NEUTRAL, 0.45F, 1.1F);
         player.sendMessage(Text.translatable("message.verden_world.tavern.meal_served")
                 .formatted(Formatting.GREEN), false);
-        return true;
     }
 
     private static int countMonters(ServerPlayerEntity player) {
