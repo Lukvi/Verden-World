@@ -72,6 +72,8 @@ public final class CombatReactionService {
         float weakness = CombatPolicy.elementOf(effect) != CombatPolicy.Element.NONE
                 && CombatPolicy.elementOf(effect) == foe(entity).weakness()
                 ? CombatPolicy.WEAKNESS_MULTIPLIER : 1.0F;
+        if (entity instanceof io.github.lukvi.verdenworld.entity.VerdenGuardianEntity guardian)
+            guardian.elementHit(io.github.lukvi.verdenworld.core.SpellCombos.element(effect));
         if (!entity.damage(player.getDamageSources().magic(), damage * magic.multiplier() * weakness)) return false;
         target.state = magic.next();
         TARGETS.put(entity.getUuid(), target);

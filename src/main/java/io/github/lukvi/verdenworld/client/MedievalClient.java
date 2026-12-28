@@ -51,6 +51,8 @@ final class MedievalClient {
         register(MedievalContent.MERCENARY, MERCENARY, "mercenary", 1.0F);
         register(MedievalContent.MERCENARY_ARCHER, MERCENARY_ARCHER, "mercenary_archer", 1.0F);
         register(MedievalContent.BANDIT_CHIEF, CHIEF, "bandit_chief", 1.12F);
+        EntityRendererRegistry.register(MedievalContent.SEALED_GUARDIAN,
+                context -> new Heavy<>(context, GOLEM, "sealed_guardian", 1.7F));
         EntityRendererRegistry.register(MedievalContent.STONE_GOLEM,
                 context -> new Heavy<>(context, GOLEM, "stone_golem", 1.35F));
         EntityRendererRegistry.register(MedievalContent.DIRE_WOLF,

@@ -372,6 +372,7 @@ public final class AbilityService {
         }
         if (!done) return;
         MagicVfx.cast(player, school, gesture(ability.effect()));
+        DungeonService.onCast(player, school);
         if (dailyLimit > 0 && !state.recordDailyAbilityUse(player.getUuid(), ability.id(), currentDay, dailyLimit)) {
             player.sendMessage(Text.translatable("message.verden_world.ability.daily_limit", dailyLimit), true);
             return;

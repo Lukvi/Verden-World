@@ -605,5 +605,17 @@
   "dialogue.verden_world.resident.guard_veroogh.first": "Bem-vindo ao Palácio Branco. Os corredores são vigiados.",
   "dialogue.verden_world.resident.guard_veroogh.familiar": "Bem-vindo ao Palácio Branco. Os corredores são vigiados.",
   "dialogue.verden_world.resident.guard_nagdaar.first": "Siga o seu caminho e não faça perguntas.",
-  "dialogue.verden_world.resident.guard_nagdaar.familiar": "Siga o seu caminho e não faça perguntas."
+  "dialogue.verden_world.resident.guard_nagdaar.familiar": "Siga o seu caminho e não faça perguntas.",
+  "item.verden_world.seal_blade": "Lâmina do Selo",
+  "tooltip.verden_world.seal_blade": "Alterna fogo, gelo e tempestade · magias +15%",
+  "entity.verden_world.sealed_guardian": "Guardião Selado",
+  "bossbar.verden_world.guardian.1": "Guardião Selado · escudo fraco a FOGO",
+  "bossbar.verden_world.guardian.2": "Guardião Selado · escudo fraco a GELO",
+  "bossbar.verden_world.guardian.3": "Guardião Selado · escudo fraco a TEMPESTADE",
+  "bossbar.verden_world.guardian.broken": "Guardião Selado · ESCUDO QUEBRADO!",
+  "message.verden_world.guardian.phase.2": "O Guardião troca o selo: agora ele teme o gelo.",
+  "message.verden_world.guardian.phase.3": "O Guardião se enfurece: use a tempestade e os pilares!",
+  "message.verden_world.guardian.defeated": "O Guardião caiu. Algo surgiu sobre o altar.",
+  "message.verden_world.dungeon.seals": "Selos acesos: %s/%s · fogo, gelo e tempestade (magia ou oferendas do baú)",
+  "message.verden_world.dungeon.opened": "Os três selos brilham e a porta se abre."
 }
