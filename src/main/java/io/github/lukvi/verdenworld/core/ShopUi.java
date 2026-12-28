@@ -14,30 +14,23 @@ public final class ShopUi {
     public record Action(String id, String label) { }
 
     /**
-     * @param view    balcao, trabalho, boatos ou dados
+     * @param view    balcao, trabalho ou dados
+     * @param tabs    abas que esta pessoa oferece; vazio quando ela só faz uma coisa
      * @param text    parágrafos das abas que não são o balcão
      * @param dice    os dois dados do jogador e os dois da casa; null antes da primeira jogada
      */
-    public record Counter(String title, String keeper, int money, String message, boolean tavern, String view,
+    public record Counter(String title, String keeper, int money, String message, List<String> tabs, String view,
                           List<Offer> offers, List<String> text, List<Action> actions, int[] dice) { }
 
     private ShopUi() { }
 
-    private static List<Action> tabs(boolean tavern) {
-        List<Action> tabs = new ArrayList<>(List.of(new Action("ver:balcao", "Balcão"),
-                new Action("ver:trabalho", "Trabalho")));
-        if (tavern) {
-            tabs.add(new Action("ver:dados", "Dados"));
-            tabs.add(new Action("ver:boatos", "Boatos"));
-        }
-        return tabs;
-    }
-
     public static List<PartyUi.Button> buttons(int x, int y, Counter counter, int scroll) {
         List<PartyUi.Button> buttons = new ArrayList<>();
-        List<Action> tabs = tabs(counter.tavern());
-        for (int i = 0; i < tabs.size(); i++)
-            buttons.add(new PartyUi.Button(tabs.get(i).id(), tabs.get(i).label(), x + 10 + i * 62, y + 37, 58, 15));
+        for (int i = 0; i < counter.tabs().size(); i++) {
+            String tab = counter.tabs().get(i);
+            buttons.add(new PartyUi.Button("ver:" + tab, tab.equals("balcao") ? "Balcão" : "Trabalho",
+                    x + 10 + i * 62, y + 37, 58, 15));
+        }
         if (counter.view().equals("balcao")) {
             for (int row = 0; row < ROWS && scroll + row < counter.offers().size(); row++) {
                 int top = y + LIST_Y + row * ROW_H;

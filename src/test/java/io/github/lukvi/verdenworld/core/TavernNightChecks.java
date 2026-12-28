@@ -26,8 +26,8 @@ public final class TavernNightChecks {
                             "desconto: " + good);
         }
 
-        for (String view : new String[] {"balcao", "trabalho", "boatos", "dados"}) {
-            var counter = new ShopUi.Counter("Taverna", "Ana", 50, "", true, view, List.of(), List.of("texto"),
+        for (String view : new String[] {"balcao", "trabalho", "dados"}) {
+            var counter = new ShopUi.Counter("Taverna", "Ana", 50, "", List.of("balcao", "trabalho"), view, List.of(), List.of("texto"),
                     List.of(new ShopUi.Action("aceitar", "Aceitar")), new int[] {1, 2, 3, 4});
             for (var button : ShopUi.buttons(0, 0, counter, 0))
                 check(button.x() >= 0 && button.x() + button.w() <= PartyUi.SCREEN_W

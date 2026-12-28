@@ -40,12 +40,31 @@ public final class ShopTradeService {
     static final String SHOP = "verden_loja:";
     static final String TOWN = "verden_cidade:";
     static final String TAVERN = "verden_casa_de_bebida";
+    /** Gente da taverna que não é o taverneiro: quem joga dados e quem pede ajuda. */
+    static final String ROLE = "verden_papel:";
+    static final String HOUSE = "verden_casa:";
     private static final String WON = "verden_dados:";
 
     private ShopTradeService() { }
 
     static void open(ServerPlayerEntity player, VerdenResidentEntity keeper, String message) {
-        open(player, keeper, "balcao", message, null);
+        String role = tag(keeper, ROLE, "");
+        String view = role.equals("dados") ? "dados" : role.equals("pedido") ? "trabalho" : "balcao";
+        open(player, keeper, view, message, null);
+    }
+
+    /** Quem atende no balcão: é a única pessoa que compra e vende. */
+    private static boolean counterKeeper(VerdenResidentEntity keeper) {
+        return !tag(keeper, SHOP, "").isEmpty();
+    }
+
+    /** Na loja o trabalho se pede no balcão; na taverna, só aparece lá o que já é para entregar ali. */
+    private static List<String> tabs(ServerPlayerEntity player, VerdenResidentEntity keeper) {
+        if (!counterKeeper(keeper)) return List.of();
+        if (!keeper.getCommandTags().contains(TAVERN)) return List.of("balcao", "trabalho");
+        ShopJobState.Worker worker = ShopJobState.get(player.getServerWorld()).of(player.getUuid());
+        return worker.job != null && worker.job.delivery() && worker.job.destination() == shop(keeper)
+                ? List.of("balcao", "trabalho") : List.of();
     }
 
     private static long day(ServerPlayerEntity player) {
@@ -54,7 +73,7 @@ public final class ShopTradeService {
 
     private static long shop(VerdenResidentEntity keeper) {
         try {
-            return Long.parseLong(tag(keeper, SHOP, "0"));
+            return Long.parseLong(tag(keeper, SHOP, tag(keeper, HOUSE, "0")));
         } catch (NumberFormatException invalid) {
             return 0;
         }
@@ -79,7 +98,6 @@ public final class ShopTradeService {
         List<String[]> actions = new ArrayList<>();
         switch (view) {
             case "trabalho" -> work(player, keeper, worker, text, actions);
-            case "boatos" -> text.add(rumor(player, keeper));
             case "dados" -> {
                 text.add("Dois dados para cada um. Maior soma leva; empate é da casa. Quanto vai apostar?");
                 for (int stake : DicePolicy.STAKES)
@@ -89,6 +107,8 @@ public final class ShopTradeService {
         }
         if (message.isEmpty() && view.equals("balcao") && JobPolicy.discountPercent(done) > 0)
             message = "Freguês da casa: " + JobPolicy.discountPercent(done) + "% de desconto.";
+        else if (message.isEmpty() && view.equals("balcao") && keeper.getCommandTags().contains(TAVERN))
+            message = "Dados e pedidos? Procure nas mesas.";
         NbtCompound data = new NbtCompound();
         data.putString("screen", "comercio");
         data.putUuid("keeper", keeper.getUuid());
@@ -96,7 +116,9 @@ public final class ShopTradeService {
         data.putString("name", keeper.getName().getString());
         data.putString("message", message);
         data.putString("view", view);
-        data.putBoolean("tavern", keeper.getCommandTags().contains(TAVERN));
+        NbtList tabList = new NbtList();
+        tabs(player, keeper).forEach(tab -> tabList.add(NbtString.of(tab)));
+        data.put("tabs", tabList);
         data.putInt("money", count(player, VerdenWorldMod.MONTER));
         data.put("goods", goods);
         NbtList paragraphs = new NbtList();
@@ -164,15 +186,15 @@ public final class ShopTradeService {
         text.add("Trabalhos feitos para esta casa: " + done + ". Com 3 você ganha 10% de desconto; com 8, 20%.");
     }
 
-    private static String rumor(ServerPlayerEntity player, VerdenResidentEntity keeper) {
-        BlockPos here = keeper.getBlockPos();
+    /** O boato que corre em {@code town} hoje; {@code seed} muda de boca em boca. */
+    static String rumor(ServerPlayerEntity player, BlockPos here, String town, int seed) {
         List<Location> places = VerdenWorldMod.terrain().locations.stream()
-                .filter(place -> !place.pending && !place.id.equals(tag(keeper, TOWN, ""))
+                .filter(place -> !place.pending && !place.id.equals(town)
                         && Math.hypot(place.x - here.getX(), place.z - here.getZ()) < 4000).toList();
         if (places.isEmpty()) return "Hoje ninguém contou nada que preste.";
-        int seed = Long.hashCode(shop(keeper) * 31 + day(player));
-        Location place = places.get(Math.floorMod(seed, places.size()));
-        return RumorPolicy.rumor(place.name, place.x - here.getX(), place.z - here.getZ(), seed);
+        int mix = seed * 31 + (int) day(player);
+        Location place = places.get(Math.floorMod(mix, places.size()));
+        return RumorPolicy.rumor(place.name, place.x - here.getX(), place.z - here.getZ(), mix);
     }
 
     static void handle(ServerPlayerEntity player, String request) {
@@ -182,31 +204,34 @@ public final class ShopTradeService {
             if (!(player.getServerWorld().getEntity(UUID.fromString(parts[1])) instanceof VerdenResidentEntity keeper)
                     || !keeper.isAlive() || tag(keeper, TRADE, "").isEmpty()
                     || keeper.squaredDistanceTo(player) > 8 * 8) return;
-            boolean tavern = keeper.getCommandTags().contains(TAVERN);
+            boolean dice = tag(keeper, ROLE, "").equals("dados");
             switch (parts[0]) {
                 case "ver" -> {
-                    String view = parts[2].equals("trabalho") || tavern && (parts[2].equals("dados")
-                            || parts[2].equals("boatos")) ? parts[2] : "balcao";
-                    open(player, keeper, view, "", null);
+                    if (tabs(player, keeper).contains(parts[2])) open(player, keeper, parts[2], "", null);
                 }
                 case "comprar", "vender" -> {
                     List<ShopCatalog.Good> goods = goods(keeper);
                     int index = Integer.parseInt(parts[2]);
-                    if (index < 0 || index >= goods.size()) return;
+                    if (!counterKeeper(keeper) || index < 0 || index >= goods.size()) return;
                     keeper.swingHand(Hand.MAIN_HAND);
                     open(player, keeper, "balcao", parts[0].equals("comprar") ? buy(player, keeper, goods.get(index))
                             : sell(player, goods.get(index)), null);
                 }
-                case "aceitar" -> open(player, keeper, "trabalho", accept(player, keeper), null);
-                case "entregar" -> open(player, keeper, "trabalho", deliver(player, keeper), null);
+                case "aceitar" -> {
+                    if (!dice) open(player, keeper, "trabalho", accept(player, keeper), null);
+                }
+                case "entregar" -> {
+                    if (!dice) open(player, keeper, "trabalho", deliver(player, keeper), null);
+                }
                 case "desistir" -> {
+                    if (dice) return;
                     ShopJobState state = ShopJobState.get(player.getServerWorld());
                     state.of(player.getUuid()).job = null;
                     state.markDirty();
                     open(player, keeper, "trabalho", "Tudo bem, fica para outra vez.", null);
                 }
                 case "apostar" -> {
-                    if (tavern) bet(player, keeper, Integer.parseInt(parts[2]));
+                    if (dice) bet(player, keeper, Integer.parseInt(parts[2]));
                 }
                 default -> { }
             }

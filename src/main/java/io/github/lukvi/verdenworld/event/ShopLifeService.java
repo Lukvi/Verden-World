@@ -56,6 +56,9 @@ public final class ShopLifeService {
     /** Quem acabou de comprar não volta tão cedo. */
     private static final Map<UUID, Long> SERVED = new HashMap<>();
 
+    /** Boatos já contados: jogador, freguês e dia. */
+    private static final Set<String> HEARD = new HashSet<>();
+
     private ShopLifeService() { }
 
     public static void register() {
@@ -63,6 +66,7 @@ public final class ShopLifeService {
             TavernNightService.clear();
             LINES.clear();
             SERVED.clear();
+            HEARD.clear();
         });
         ServerTickEvents.END_WORLD_TICK.register(ShopLifeService::tick);
         // Precisa ser registrado antes do mercado, que abre o painel para qualquer vendedor.
@@ -72,6 +76,21 @@ public final class ShopLifeService {
             if (world.isClient || !(player instanceof ServerPlayerEntity server) || hand != Hand.MAIN_HAND)
                 return ActionResult.SUCCESS;
             ShopTradeService.open(server, resident, "");
+            return ActionResult.SUCCESS;
+        });
+        // Quem joga dados e quem pede ajuda; e o boato de quem está bebendo, na primeira conversa do dia.
+        UseEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
+            if (!(entity instanceof VerdenResidentEntity resident) || hand != Hand.MAIN_HAND) return ActionResult.PASS;
+            if (resident.getCommandTags().stream().anyMatch(tag -> tag.startsWith(ShopTradeService.ROLE))) {
+                if (player instanceof ServerPlayerEntity server) ShopTradeService.open(server, resident, "");
+                return ActionResult.SUCCESS;
+            }
+            if (!(player instanceof ServerPlayerEntity server) || !player.getMainHandStack().isEmpty()
+                    || player.isSneaking() || !TavernNightService.seated(resident.getUuid())) return ActionResult.PASS;
+            long day = server.getServerWorld().getServer().getOverworld().getTimeOfDay() / 24000L;
+            if (!HEARD.add(server.getUuid() + ":" + resident.getUuid() + ":" + day)) return ActionResult.PASS;
+            server.sendMessage(Text.literal(resident.getGivenName() + ": "
+                    + ShopTradeService.rumor(server, resident.getBlockPos(), "", resident.getUuid().hashCode())), false);
             return ActionResult.SUCCESS;
         });
         ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) ->

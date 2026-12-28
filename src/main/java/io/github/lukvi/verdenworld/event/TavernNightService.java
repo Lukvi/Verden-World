@@ -1,7 +1,9 @@
 package io.github.lukvi.verdenworld.event;
 
 import io.github.lukvi.verdenworld.VerdenWorldMod;
+import io.github.lukvi.verdenworld.core.DailyRoutine;
 import io.github.lukvi.verdenworld.core.Location;
+import io.github.lukvi.verdenworld.core.ShopCatalog;
 import io.github.lukvi.verdenworld.core.ShopPolicy;
 import io.github.lukvi.verdenworld.entity.ResidentProfile;
 import io.github.lukvi.verdenworld.entity.TavernSeatEntity;
@@ -36,6 +38,7 @@ final class TavernNightService {
     private static final class Table {
         final Map<UUID, BlockPos> patrons = new HashMap<>();
         final Map<UUID, Long> since = new HashMap<>();
+        /** Banquetas do salão; as duas primeiras ficam para quem joga dados e quem pede ajuda. */
         List<BlockPos> stools;
     }
 
@@ -75,11 +78,13 @@ final class TavernNightService {
             table.since.remove(id);
             return true;
         });
-        if (!night) return;
         if (table.stools == null && now % 40 == 0) table.stools = stools(world, counter);
         if (table.stools == null) return;
+        regular(world, town, shop, counter, table.stools, 0, "dados", "joga dados", now);
+        regular(world, town, shop, counter, table.stools, 1, "pedido", "precisa de ajuda", now);
+        if (!night) return;
 
-        int wanted = Math.min(table.stools.size(), 3 + Math.floorMod(counter.hashCode(), 4));
+        int wanted = Math.min(table.stools.size() - 2, 3 + Math.floorMod(counter.hashCode(), 4));
         if (table.patrons.size() < wanted && now % 60 == 0) invite(world, counter, table, now);
 
         table.patrons.forEach((id, stool) -> {
@@ -93,12 +98,57 @@ final class TavernNightService {
                 ShopLifeService.walk(patron, stool.getX(), stool.getY(), stool.getZ(), 0.6);
                 return;
             }
-            TavernSeatEntity seat = VerdenWorldMod.TAVERN_SEAT.create(world);
-            if (seat == null) return;
-            seat.refreshPositionAndAngles(stool.getX() + 0.5, stool.getY() + 0.75, stool.getZ() + 0.5,
-                    patron.getYaw(), 0.0F);
-            if (world.spawnEntity(seat) && !patron.startRiding(seat, true)) seat.discard();
+            sit(world, patron, stool);
         });
+    }
+
+    private static void sit(ServerWorld world, VerdenResidentEntity resident, BlockPos stool) {
+        TavernSeatEntity seat = VerdenWorldMod.TAVERN_SEAT.create(world);
+        if (seat == null) return;
+        seat.refreshPositionAndAngles(stool.getX() + 0.5, stool.getY() + 0.75, stool.getZ() + 0.5,
+                resident.getYaw(), 0.0F);
+        if (world.spawnEntity(seat) && !resident.startRiding(seat, true)) seat.discard();
+    }
+
+    /** Quem está sempre na mesma banqueta enquanto a casa está aberta. */
+    private static void regular(ServerWorld world, Location town, ShopSpots.Shop shop, BlockPos counter,
+                                List<BlockPos> stools, int index, String role, String does, long now) {
+        String tag = ShopTradeService.ROLE + role;
+        String house = ShopTradeService.HOUSE + counter.asLong();
+        var people = world.getEntitiesByType(VerdenWorldMod.RESIDENT, new Box(counter).expand(12.0, 3.0, 12.0),
+                r -> r.isAlive() && r.getCommandTags().contains(tag) && r.getCommandTags().contains(house));
+        boolean open = ShopPolicy.open(shop.use().name(), DailyRoutine.minuteOfDay(world.getTimeOfDay()))
+                && index < stools.size();
+        for (int i = open ? 1 : 0; i < people.size(); i++) people.get(i).discard();
+        if (!open) return;
+        BlockPos stool = stools.get(index);
+        if (!people.isEmpty()) {
+            if (!(people.get(0).getVehicle() instanceof TavernSeatEntity)) sit(world, people.get(0), stool);
+            return;
+        }
+        if (now % 100 != 0) return;
+        VerdenResidentEntity person = VerdenWorldMod.RESIDENT.create(world);
+        if (person == null) return;
+        int seed = counter.hashCode() * 7 + index * 13;
+        person.assignProfile(ResidentProfile.ambientLocal(town.id, Math.floorMod(seed, 1000)));
+        person.assignIdentity(town.id);
+        person.addCommandTag(tag);
+        person.addCommandTag(house);
+        person.addCommandTag(ShopTradeService.TOWN + town.id);
+        person.addCommandTag(ShopTradeService.TRADE + ShopCatalog.trade(shop.use().name(), shop.trade(), shop.sign()));
+        person.addCommandTag(ShopTradeService.SIGN + shop.sign().replace('|', ' '));
+        person.equipStack(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+        String name = ShopPolicy.keeper("SHOP", seed);
+        person.setCustomName(Text.literal(name.substring(0, name.indexOf(',')) + " · " + does));
+        person.setCustomNameVisible(true);
+        person.setAiDisabled(true);
+        person.refreshPositionAndAngles(stool.getX() + 0.5, stool.getY() + 0.75, stool.getZ() + 0.5,
+                shop.yaw(), 0.0F);
+        if (!world.spawnEntity(person)) {
+            person.discard();
+            return;
+        }
+        sit(world, person, stool);
     }
 
     private static void stand(ServerWorld world, UUID id) {
@@ -111,12 +161,16 @@ final class TavernNightService {
     private static List<BlockPos> stools(ServerWorld world, BlockPos counter) {
         List<BlockPos> stools = new ArrayList<>();
         for (BlockPos pos : BlockPos.iterate(counter.add(-9, 0, -9), counter.add(9, 0, 9)))
-            if (world.getBlockState(pos).isOf(VerdenWorldMod.TAVERN_STOOL)) stools.add(pos.toImmutable());
+            // Só as do salão: as mesas da calçada ficam fora, sem teto.
+            if (world.getBlockState(pos).isOf(VerdenWorldMod.TAVERN_STOOL) && !world.isSkyVisible(pos.up()))
+                stools.add(pos.toImmutable());
         return stools;
     }
 
     private static void invite(ServerWorld world, BlockPos counter, Table table, long now) {
         List<BlockPos> empty = new ArrayList<>(table.stools);
+        if (empty.size() <= 2) return;
+        empty.subList(0, 2).clear();
         empty.removeAll(table.patrons.values());
         empty.removeIf(stool -> !world.getOtherEntities(null, new Box(stool).expand(0.0, 0.5, 0.0),
                 entity -> entity instanceof TavernSeatEntity && entity.hasPassengers()).isEmpty());

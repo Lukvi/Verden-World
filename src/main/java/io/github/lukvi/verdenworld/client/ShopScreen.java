@@ -43,8 +43,10 @@ public final class ShopScreen extends Screen {
         for (NbtElement element : data.getList("actions", NbtElement.COMPOUND_TYPE))
             actions.add(new ShopUi.Action(((NbtCompound) element).getString("id"),
                     ((NbtCompound) element).getString("label")));
+        List<String> tabs = new ArrayList<>();
+        for (NbtElement tab : data.getList("tabs", NbtElement.STRING_TYPE)) tabs.add(tab.asString());
         counter = new ShopUi.Counter(data.getString("title"), data.getString("name"), data.getInt("money"),
-                data.getString("message"), data.getBoolean("tavern"), data.getString("view"), offers, lines, actions,
+                data.getString("message"), tabs, data.getString("view"), offers, lines, actions,
                 data.contains("dice") ? data.getIntArray("dice") : null);
     }
 
