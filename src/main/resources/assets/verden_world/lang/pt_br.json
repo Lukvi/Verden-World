@@ -667,5 +667,11 @@
   "message.verden_world.dungeon.seals.ruina_do_selo": "Selos acesos: %s/%s · fogo, gelo e tempestade",
   "message.verden_world.dungeon.seals.caverna_do_amalgama": "Selos acesos: %s/%s · fogo, fogo e tempestade",
   "message.verden_world.dungeon.seals.circulo_de_razor": "Selos acesos: %s/%s · luz, luz e fogo",
-  "message.verden_world.dungeon.seals.templo_do_selo": "Selos acesos: %s/%s · luz, gelo, tempestade e fogo"
+  "message.verden_world.dungeon.seals.templo_do_selo": "Selos acesos: %s/%s · luz, gelo, tempestade e fogo",
+  "item.verden_world.sapo_verde_spawn_egg": "Ovo de sapo verde",
+  "item.verden_world.sapo_do_brejo_spawn_egg": "Ovo de sapo do brejo",
+  "item.verden_world.perereca_azul_spawn_egg": "Ovo de perereca azul",
+  "item.verden_world.peixe_dourado_spawn_egg": "Ovo de peixe dourado",
+  "item.verden_world.truta_prateada_spawn_egg": "Ovo de truta prateada",
+  "item.verden_world.peixe_rubro_spawn_egg": "Ovo de peixe rubro"
 }

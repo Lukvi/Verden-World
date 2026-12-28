@@ -32,7 +32,9 @@ public final class LifeContent {
     /** Cores de cada ovo: casca e manchas, na ordem das variantes. */
     private static final int[][] EGG_COLORS = {
             {0x7E5C40, 0xE27A34}, {0x3464B2, 0x96BEE8}, {0xF0C434, 0x564222}, {0xEEF0F2, 0x282A34},
-            {0xFAA422, 0x341C16}, {0x48A8F2, 0x141E4C}, {0xF686BC, 0x6E225C}};
+            {0xFAA422, 0x341C16}, {0x48A8F2, 0x141E4C}, {0xF686BC, 0x6E225C},
+            {0x5C9E3E, 0xDED68C}, {0x806642, 0xCEB88E}, {0x2E8AC4, 0xEE963C},
+            {0xE89426, 0xD65022}, {0x5C8096, 0xE88696}, {0xB02C34, 0xFAD678}};
     private static final Map<WildLife.Variant, SpawnEggItem> EGGS = new EnumMap<>(WildLife.Variant.class);
 
     private LifeContent() { }

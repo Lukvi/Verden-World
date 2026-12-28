@@ -44,8 +44,12 @@ public final class WildLifeService {
             if (Math.abs(spot.getY() - player.getBlockY()) > 16) continue;
             BlockState ground = world.getBlockState(spot.down());
             WildLife.Kind kind;
+            boolean night = WildLife.active(WildLife.Kind.FROG, world.getTimeOfDay(), world.isRaining());
             if (world.getFluidState(spot.down()).isIn(FluidTags.WATER)) {
-                kind = WildLife.Kind.GULL;
+                boolean deep = world.getFluidState(spot.down(2)).isIn(FluidTags.WATER);
+                kind = deep && (random.nextInt(3) != 0 || night) ? WildLife.Kind.FISH : WildLife.Kind.GULL;
+            } else if (night && nearWater(world, spot)) {
+                kind = WildLife.Kind.FROG;
             } else if (ground.isOf(Blocks.GRASS_BLOCK) || world.getBlockState(spot).isIn(BlockTags.FLOWERS)) {
                 kind = random.nextBoolean() ? WildLife.Kind.BUTTERFLY : WildLife.Kind.SONGBIRD;
             } else {
@@ -61,20 +65,35 @@ public final class WildLifeService {
             for (int i = 0; i < flock; i++) {
                 VerdenCritterEntity critter = LifeContent.CRITTER.create(world);
                 if (critter == null) break;
-                double height = kind == WildLife.Kind.GULL ? 10 : kind == WildLife.Kind.SONGBIRD ? 4 : 1;
+                double height = switch (kind) {
+                    case GULL -> 10;
+                    case SONGBIRD -> 4;
+                    case BUTTERFLY -> 1;
+                    case FROG -> 0.1;
+                    case FISH -> -1.6; // dentro da água
+                };
                 critter.refreshPositionAndAngles(x + random.nextDouble() * 2, spot.getY() + height,
                         z + random.nextDouble() * 2, random.nextFloat() * 360F, 0F);
                 if (!world.isSpaceEmpty(critter)) continue;
-                critter.setUp(variant, spot);
+                critter.setUp(variant, kind == WildLife.Kind.FISH ? spot.down(2) : spot);
                 world.spawnEntity(critter);
             }
         }
+    }
+
+    private static boolean nearWater(ServerWorld world, BlockPos spot) {
+        for (BlockPos pos : BlockPos.iterate(spot.add(-4, -2, -4), spot.add(4, 0, 4))) {
+            if (world.getFluidState(pos).isIn(FluidTags.WATER)) return true;
+        }
+        return false;
     }
 
     private static WildLife.Variant choose(WildLife.Kind kind, int x, int z, Random random) {
         return switch (kind) {
             case GULL -> WildLife.Variant.GAIVOTA;
             case SONGBIRD -> WildLife.Variant.byIndex(random.nextInt(3));
+            case FROG -> WildLife.Variant.byIndex(WildLife.Variant.SAPO_VERDE.ordinal() + random.nextInt(3));
+            case FISH -> WildLife.Variant.byIndex(WildLife.Variant.PEIXE_DOURADO.ordinal() + random.nextInt(3));
             case BUTTERFLY -> {
                 // Perto de Montainezz, a borboleta cor de ipê.
                 Location montainezz = VerdenWorldMod.terrain().byId.get("montainezz");

@@ -189,4 +189,202 @@ final class LifeGeometry {
                 ModelTransform.of(0.4F, 19.5F, 0.0F, 0.0F, 0.0F, -0.6F));
         return TexturedModelData.of(data, 64, 64);
     }
+
+    public static TexturedModelData sapo_verde() {
+        ModelData data = new ModelData();
+        ModelPartData root = data.getRoot();
+        root.addChild("body", ModelPartBuilder.create().uv(0, 0)
+                .cuboid(-3.0F, -3.0F, -3.0F, 6.0F, 4.0F, 6.0F),
+                ModelTransform.of(0.0F, 22.0F, 0.0F, -0.18F, 0.0F, 0.0F));
+        root.addChild("throat", ModelPartBuilder.create().uv(52, 0)
+                .cuboid(-2.0F, 0.0F, -3.4F, 4.0F, 2.0F, 2.0F),
+                ModelTransform.pivot(0.0F, 21.6F, 0.0F));
+        root.addChild("eye_r", ModelPartBuilder.create().uv(0, 10)
+                .cuboid(-1.0F, -2.0F, -1.0F, 2.0F, 2.0F, 2.0F),
+                ModelTransform.pivot(-1.9F, 19.4F, -2.0F));
+        root.addChild("thigh_r", ModelPartBuilder.create().uv(24, 0)
+                .cuboid(-1.2F, -1.5F, -1.5F, 2.4F, 2.6F, 4.0F),
+                ModelTransform.of(-3.5F, 22.4F, 1.6F, 0.0F, -0.25F, 0.0F));
+        root.addChild("foot_r", ModelPartBuilder.create().uv(8, 10)
+                .cuboid(-1.5F, -0.5F, -1.5F, 3.0F, 1.0F, 2.6F),
+                ModelTransform.of(-3.3F, 23.5F, 2.6F, 0.0F, 0.45F, 0.0F));
+        root.addChild("hand_r", ModelPartBuilder.create().uv(20, 10)
+                .cuboid(-1.0F, -0.5F, -1.5F, 2.0F, 1.0F, 2.6F),
+                ModelTransform.of(-3.3F, 23.5F, -3.6F, 0.0F, 0.45F, 0.0F));
+        root.addChild("eye_l", ModelPartBuilder.create().uv(30, 10)
+                .cuboid(-1.0F, -2.0F, -1.0F, 2.0F, 2.0F, 2.0F),
+                ModelTransform.pivot(1.9F, 19.4F, -2.0F));
+        root.addChild("thigh_l", ModelPartBuilder.create().uv(38, 0)
+                .cuboid(-1.2F, -1.5F, -1.5F, 2.4F, 2.6F, 4.0F),
+                ModelTransform.of(3.5F, 22.4F, 1.6F, 0.0F, 0.25F, 0.0F));
+        root.addChild("foot_l", ModelPartBuilder.create().uv(38, 10)
+                .cuboid(-1.5F, -0.5F, -1.5F, 3.0F, 1.0F, 2.6F),
+                ModelTransform.of(3.3F, 23.5F, 2.6F, 0.0F, -0.45F, 0.0F));
+        root.addChild("hand_l", ModelPartBuilder.create().uv(50, 10)
+                .cuboid(-1.0F, -0.5F, -1.5F, 2.0F, 1.0F, 2.6F),
+                ModelTransform.of(3.3F, 23.5F, -3.6F, 0.0F, -0.45F, 0.0F));
+        return TexturedModelData.of(data, 64, 64);
+    }
+
+    public static TexturedModelData sapo_do_brejo() {
+        ModelData data = new ModelData();
+        ModelPartData root = data.getRoot();
+        root.addChild("body", ModelPartBuilder.create().uv(0, 0)
+                .cuboid(-3.0F, -3.0F, -3.0F, 6.0F, 4.0F, 6.0F),
+                ModelTransform.of(0.0F, 22.0F, 0.0F, -0.18F, 0.0F, 0.0F));
+        root.addChild("throat", ModelPartBuilder.create().uv(52, 0)
+                .cuboid(-2.0F, 0.0F, -3.4F, 4.0F, 2.0F, 2.0F),
+                ModelTransform.pivot(0.0F, 21.6F, 0.0F));
+        root.addChild("eye_r", ModelPartBuilder.create().uv(0, 10)
+                .cuboid(-1.0F, -2.0F, -1.0F, 2.0F, 2.0F, 2.0F),
+                ModelTransform.pivot(-1.9F, 19.4F, -2.0F));
+        root.addChild("thigh_r", ModelPartBuilder.create().uv(24, 0)
+                .cuboid(-1.2F, -1.5F, -1.5F, 2.4F, 2.6F, 4.0F),
+                ModelTransform.of(-3.5F, 22.4F, 1.6F, 0.0F, -0.25F, 0.0F));
+        root.addChild("foot_r", ModelPartBuilder.create().uv(8, 10)
+                .cuboid(-1.5F, -0.5F, -1.5F, 3.0F, 1.0F, 2.6F),
+                ModelTransform.of(-3.3F, 23.5F, 2.6F, 0.0F, 0.45F, 0.0F));
+        root.addChild("hand_r", ModelPartBuilder.create().uv(20, 10)
+                .cuboid(-1.0F, -0.5F, -1.5F, 2.0F, 1.0F, 2.6F),
+                ModelTransform.of(-3.3F, 23.5F, -3.6F, 0.0F, 0.45F, 0.0F));
+        root.addChild("eye_l", ModelPartBuilder.create().uv(30, 10)
+                .cuboid(-1.0F, -2.0F, -1.0F, 2.0F, 2.0F, 2.0F),
+                ModelTransform.pivot(1.9F, 19.4F, -2.0F));
+        root.addChild("thigh_l", ModelPartBuilder.create().uv(38, 0)
+                .cuboid(-1.2F, -1.5F, -1.5F, 2.4F, 2.6F, 4.0F),
+                ModelTransform.of(3.5F, 22.4F, 1.6F, 0.0F, 0.25F, 0.0F));
+        root.addChild("foot_l", ModelPartBuilder.create().uv(38, 10)
+                .cuboid(-1.5F, -0.5F, -1.5F, 3.0F, 1.0F, 2.6F),
+                ModelTransform.of(3.3F, 23.5F, 2.6F, 0.0F, -0.45F, 0.0F));
+        root.addChild("hand_l", ModelPartBuilder.create().uv(50, 10)
+                .cuboid(-1.0F, -0.5F, -1.5F, 2.0F, 1.0F, 2.6F),
+                ModelTransform.of(3.3F, 23.5F, -3.6F, 0.0F, -0.45F, 0.0F));
+        return TexturedModelData.of(data, 64, 64);
+    }
+
+    public static TexturedModelData perereca_azul() {
+        ModelData data = new ModelData();
+        ModelPartData root = data.getRoot();
+        root.addChild("body", ModelPartBuilder.create().uv(0, 0)
+                .cuboid(-3.0F, -3.0F, -3.0F, 6.0F, 4.0F, 6.0F),
+                ModelTransform.of(0.0F, 22.0F, 0.0F, -0.18F, 0.0F, 0.0F));
+        root.addChild("throat", ModelPartBuilder.create().uv(52, 0)
+                .cuboid(-2.0F, 0.0F, -3.4F, 4.0F, 2.0F, 2.0F),
+                ModelTransform.pivot(0.0F, 21.6F, 0.0F));
+        root.addChild("eye_r", ModelPartBuilder.create().uv(0, 10)
+                .cuboid(-1.0F, -2.0F, -1.0F, 2.0F, 2.0F, 2.0F),
+                ModelTransform.pivot(-1.9F, 19.4F, -2.0F));
+        root.addChild("thigh_r", ModelPartBuilder.create().uv(24, 0)
+                .cuboid(-1.2F, -1.5F, -1.5F, 2.4F, 2.6F, 4.0F),
+                ModelTransform.of(-3.5F, 22.4F, 1.6F, 0.0F, -0.25F, 0.0F));
+        root.addChild("foot_r", ModelPartBuilder.create().uv(8, 10)
+                .cuboid(-1.5F, -0.5F, -1.5F, 3.0F, 1.0F, 2.6F),
+                ModelTransform.of(-3.3F, 23.5F, 2.6F, 0.0F, 0.45F, 0.0F));
+        root.addChild("hand_r", ModelPartBuilder.create().uv(20, 10)
+                .cuboid(-1.0F, -0.5F, -1.5F, 2.0F, 1.0F, 2.6F),
+                ModelTransform.of(-3.3F, 23.5F, -3.6F, 0.0F, 0.45F, 0.0F));
+        root.addChild("eye_l", ModelPartBuilder.create().uv(30, 10)
+                .cuboid(-1.0F, -2.0F, -1.0F, 2.0F, 2.0F, 2.0F),
+                ModelTransform.pivot(1.9F, 19.4F, -2.0F));
+        root.addChild("thigh_l", ModelPartBuilder.create().uv(38, 0)
+                .cuboid(-1.2F, -1.5F, -1.5F, 2.4F, 2.6F, 4.0F),
+                ModelTransform.of(3.5F, 22.4F, 1.6F, 0.0F, 0.25F, 0.0F));
+        root.addChild("foot_l", ModelPartBuilder.create().uv(38, 10)
+                .cuboid(-1.5F, -0.5F, -1.5F, 3.0F, 1.0F, 2.6F),
+                ModelTransform.of(3.3F, 23.5F, 2.6F, 0.0F, -0.45F, 0.0F));
+        root.addChild("hand_l", ModelPartBuilder.create().uv(50, 10)
+                .cuboid(-1.0F, -0.5F, -1.5F, 2.0F, 1.0F, 2.6F),
+                ModelTransform.of(3.3F, 23.5F, -3.6F, 0.0F, -0.45F, 0.0F));
+        return TexturedModelData.of(data, 64, 64);
+    }
+
+    public static TexturedModelData peixe_dourado() {
+        ModelData data = new ModelData();
+        ModelPartData root = data.getRoot();
+        root.addChild("body", ModelPartBuilder.create().uv(0, 0)
+                .cuboid(-1.5F, -2.5F, -4.0F, 3.0F, 5.0F, 8.0F),
+                ModelTransform.pivot(0.0F, 20.0F, 0.0F));
+        root.addChild("head", ModelPartBuilder.create().uv(22, 0)
+                .cuboid(-1.0F, -2.0F, -2.0F, 2.0F, 4.0F, 2.0F),
+                ModelTransform.pivot(0.0F, 20.0F, -4.0F));
+        root.addChild("tail_base", ModelPartBuilder.create().uv(0, 13)
+                .cuboid(-0.75F, -1.5F, 0.0F, 1.5F, 3.0F, 2.0F),
+                ModelTransform.pivot(0.0F, 20.0F, 4.0F));
+        root.addChild("tail", ModelPartBuilder.create().uv(30, 0)
+                .cuboid(-0.25F, -2.0F, 0.0F, 0.5F, 2.0F, 3.4F),
+                ModelTransform.of(0.0F, 20.0F, 5.6F, 0.55F, 0.0F, 0.0F));
+        root.addChild("tail_low", ModelPartBuilder.create().uv(40, 0)
+                .cuboid(-0.25F, 0.0F, 0.0F, 0.5F, 2.0F, 3.4F),
+                ModelTransform.of(0.0F, 20.0F, 5.6F, -0.55F, 0.0F, 0.0F));
+        root.addChild("dorsal", ModelPartBuilder.create().uv(50, 0)
+                .cuboid(-0.25F, -2.0F, -2.0F, 0.5F, 2.0F, 4.0F),
+                ModelTransform.of(0.0F, 17.6F, 0.0F, -0.12F, 0.0F, 0.0F));
+        root.addChild("fin_r", ModelPartBuilder.create().uv(8, 13)
+                .cuboid(-0.25F, 0.0F, 0.0F, 0.5F, 2.0F, 2.6F),
+                ModelTransform.of(-1.7F, 21.0F, -2.0F, 0.5F, 0.0F, 0.7F));
+        root.addChild("fin_l", ModelPartBuilder.create().uv(16, 13)
+                .cuboid(-0.25F, 0.0F, 0.0F, 0.5F, 2.0F, 2.6F),
+                ModelTransform.of(1.7F, 21.0F, -2.0F, 0.5F, 0.0F, -0.7F));
+        return TexturedModelData.of(data, 64, 64);
+    }
+
+    public static TexturedModelData truta_prateada() {
+        ModelData data = new ModelData();
+        ModelPartData root = data.getRoot();
+        root.addChild("body", ModelPartBuilder.create().uv(0, 0)
+                .cuboid(-1.5F, -2.5F, -4.0F, 3.0F, 5.0F, 8.0F),
+                ModelTransform.pivot(0.0F, 20.0F, 0.0F));
+        root.addChild("head", ModelPartBuilder.create().uv(22, 0)
+                .cuboid(-1.0F, -2.0F, -2.0F, 2.0F, 4.0F, 2.0F),
+                ModelTransform.pivot(0.0F, 20.0F, -4.0F));
+        root.addChild("tail_base", ModelPartBuilder.create().uv(0, 13)
+                .cuboid(-0.75F, -1.5F, 0.0F, 1.5F, 3.0F, 2.0F),
+                ModelTransform.pivot(0.0F, 20.0F, 4.0F));
+        root.addChild("tail", ModelPartBuilder.create().uv(30, 0)
+                .cuboid(-0.25F, -2.0F, 0.0F, 0.5F, 2.0F, 3.4F),
+                ModelTransform.of(0.0F, 20.0F, 5.6F, 0.55F, 0.0F, 0.0F));
+        root.addChild("tail_low", ModelPartBuilder.create().uv(40, 0)
+                .cuboid(-0.25F, 0.0F, 0.0F, 0.5F, 2.0F, 3.4F),
+                ModelTransform.of(0.0F, 20.0F, 5.6F, -0.55F, 0.0F, 0.0F));
+        root.addChild("dorsal", ModelPartBuilder.create().uv(50, 0)
+                .cuboid(-0.25F, -2.0F, -2.0F, 0.5F, 2.0F, 4.0F),
+                ModelTransform.of(0.0F, 17.6F, 0.0F, -0.12F, 0.0F, 0.0F));
+        root.addChild("fin_r", ModelPartBuilder.create().uv(8, 13)
+                .cuboid(-0.25F, 0.0F, 0.0F, 0.5F, 2.0F, 2.6F),
+                ModelTransform.of(-1.7F, 21.0F, -2.0F, 0.5F, 0.0F, 0.7F));
+        root.addChild("fin_l", ModelPartBuilder.create().uv(16, 13)
+                .cuboid(-0.25F, 0.0F, 0.0F, 0.5F, 2.0F, 2.6F),
+                ModelTransform.of(1.7F, 21.0F, -2.0F, 0.5F, 0.0F, -0.7F));
+        return TexturedModelData.of(data, 64, 64);
+    }
+
+    public static TexturedModelData peixe_rubro() {
+        ModelData data = new ModelData();
+        ModelPartData root = data.getRoot();
+        root.addChild("body", ModelPartBuilder.create().uv(0, 0)
+                .cuboid(-1.5F, -2.5F, -4.0F, 3.0F, 5.0F, 8.0F),
+                ModelTransform.pivot(0.0F, 20.0F, 0.0F));
+        root.addChild("head", ModelPartBuilder.create().uv(22, 0)
+                .cuboid(-1.0F, -2.0F, -2.0F, 2.0F, 4.0F, 2.0F),
+                ModelTransform.pivot(0.0F, 20.0F, -4.0F));
+        root.addChild("tail_base", ModelPartBuilder.create().uv(0, 13)
+                .cuboid(-0.75F, -1.5F, 0.0F, 1.5F, 3.0F, 2.0F),
+                ModelTransform.pivot(0.0F, 20.0F, 4.0F));
+        root.addChild("tail", ModelPartBuilder.create().uv(30, 0)
+                .cuboid(-0.25F, -2.0F, 0.0F, 0.5F, 2.0F, 3.4F),
+                ModelTransform.of(0.0F, 20.0F, 5.6F, 0.55F, 0.0F, 0.0F));
+        root.addChild("tail_low", ModelPartBuilder.create().uv(40, 0)
+                .cuboid(-0.25F, 0.0F, 0.0F, 0.5F, 2.0F, 3.4F),
+                ModelTransform.of(0.0F, 20.0F, 5.6F, -0.55F, 0.0F, 0.0F));
+        root.addChild("dorsal", ModelPartBuilder.create().uv(50, 0)
+                .cuboid(-0.25F, -2.0F, -2.0F, 0.5F, 2.0F, 4.0F),
+                ModelTransform.of(0.0F, 17.6F, 0.0F, -0.12F, 0.0F, 0.0F));
+        root.addChild("fin_r", ModelPartBuilder.create().uv(8, 13)
+                .cuboid(-0.25F, 0.0F, 0.0F, 0.5F, 2.0F, 2.6F),
+                ModelTransform.of(-1.7F, 21.0F, -2.0F, 0.5F, 0.0F, 0.7F));
+        root.addChild("fin_l", ModelPartBuilder.create().uv(16, 13)
+                .cuboid(-0.25F, 0.0F, 0.0F, 0.5F, 2.0F, 2.6F),
+                ModelTransform.of(1.7F, 21.0F, -2.0F, 0.5F, 0.0F, -0.7F));
+        return TexturedModelData.of(data, 64, 64);
+    }
 }

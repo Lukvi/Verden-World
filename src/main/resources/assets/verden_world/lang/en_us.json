@@ -561,5 +561,11 @@
   "message.verden_world.dungeon.seals.ruina_do_selo": "Seals lit: %s/%s · fire, frost and storm",
   "message.verden_world.dungeon.seals.caverna_do_amalgama": "Seals lit: %s/%s · fire, fire and storm",
   "message.verden_world.dungeon.seals.circulo_de_razor": "Seals lit: %s/%s · light, light and fire",
-  "message.verden_world.dungeon.seals.templo_do_selo": "Seals lit: %s/%s · light, frost, storm and fire"
+  "message.verden_world.dungeon.seals.templo_do_selo": "Seals lit: %s/%s · light, frost, storm and fire",
+  "item.verden_world.sapo_verde_spawn_egg": "Green Frog Spawn Egg",
+  "item.verden_world.sapo_do_brejo_spawn_egg": "Marsh Toad Spawn Egg",
+  "item.verden_world.perereca_azul_spawn_egg": "Blue Tree Frog Spawn Egg",
+  "item.verden_world.peixe_dourado_spawn_egg": "Golden Fish Spawn Egg",
+  "item.verden_world.truta_prateada_spawn_egg": "Silver Trout Spawn Egg",
+  "item.verden_world.peixe_rubro_spawn_egg": "Crimson Fish Spawn Egg"
 }

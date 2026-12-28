@@ -66,7 +66,8 @@ VIDA = {
 def gerar():
     os.makedirs(f'{TEX}/vida', exist_ok=True)
     metodos = []
-    for nome, partes in VIDA.items():
+    from agua import AGUA
+    for nome, partes in {**VIDA, **AGUA}.items():
         pack(partes, 64, 64)
         paint_texture(nome, partes, 64, 64).save(f'{TEX}/vida/{nome}.png')
         metodos.append(java_method(nome, partes, 64, 64))

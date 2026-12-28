@@ -15,11 +15,10 @@ public final class VerdenCritterRenderer extends MobEntityRenderer<VerdenCritter
     private final Map<WildLife.Variant, VerdenCritterModel> models = new EnumMap<>(WildLife.Variant.class);
 
     public VerdenCritterRenderer(EntityRendererFactory.Context context) {
-        super(context, new VerdenCritterModel(context.getPart(VerdenCritterModel.layer(WildLife.Variant.SABIA)),
-                WildLife.Kind.SONGBIRD), 0.15F);
+        super(context, new VerdenCritterModel(context.getPart(VerdenCritterModel.layer(WildLife.Variant.SABIA))),
+                0.15F);
         for (WildLife.Variant variant : WildLife.Variant.values()) {
-            models.put(variant, new VerdenCritterModel(
-                    context.getPart(VerdenCritterModel.layer(variant)), variant.kind));
+            models.put(variant, new VerdenCritterModel(context.getPart(VerdenCritterModel.layer(variant))));
         }
     }
 
@@ -34,6 +33,8 @@ public final class VerdenCritterRenderer extends MobEntityRenderer<VerdenCritter
             case SONGBIRD -> 0.7F;
             case GULL -> 1.0F;
             case BUTTERFLY -> 0.55F;
+            case FROG -> 0.75F;
+            case FISH -> 0.8F;
         };
         matrices.scale(size, size, size);
     }
