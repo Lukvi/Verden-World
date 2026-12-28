@@ -70,7 +70,18 @@ public final class CaravanCamelEntity extends PathAwareEntity {
         if (getWorld().isClient) return;
         if (home == null) home = getBlockPos();
         if (!hasPositionTarget()) setPositionTarget(home, 10);
-        boolean rest = (age + getId() * 137) % CYCLE < REST;
+        CaravanMerchantEntity leader = getWorld().getEntitiesByClass(CaravanMerchantEntity.class,
+                getBoundingBox().expand(32), merchant -> true).stream().findFirst().orElse(null);
+        boolean rest;
+        if (leader == null) {
+            rest = (age + getId() * 137) % CYCLE < REST;
+        } else {
+            // Com o mercador por perto, segue atrás dele e só deita quando a caravana para.
+            boolean far = squaredDistanceTo(leader) > 16 + getId() % 3 * 6;
+            rest = !leader.isTravelling() && !far;
+            setPositionTarget(leader.getBlockPos(), 10);
+            if (far && age % 20 == 0) getNavigation().startMovingTo(leader, 0.95);
+        }
         if (rest != isResting()) dataTracker.set(RESTING, rest);
     }
 

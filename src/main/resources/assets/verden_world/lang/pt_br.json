@@ -1,4 +1,8 @@
 {
+  "entity.verden_world.caravan_merchant": "Caravan merchant",
+  "item.verden_world.caravan_merchant_spawn_egg": "Caravan merchant spawn egg",
+  "entity.verden_world.caravan_camp": "Caravan camp",
+  "item.verden_world.caravan_camp_spawn_egg": "Caravan camp spawn egg",
   "entity.verden_world.caravan_camel": "Caravan camel",
   "item.verden_world.caravan_camel_spawn_egg": "Caravan camel spawn egg",
   "item.verden_world.snake_charmer_spawn_egg": "Snake charmer spawn egg",
