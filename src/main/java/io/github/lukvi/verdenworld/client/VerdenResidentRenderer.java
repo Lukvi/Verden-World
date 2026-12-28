@@ -12,6 +12,7 @@ import net.minecraft.util.Identifier;
 public final class VerdenResidentRenderer extends MobEntityRenderer<VerdenResidentEntity, VerdenResidentModel> {
     public VerdenResidentRenderer(EntityRendererFactory.Context context) {
         super(context, new VerdenResidentModel(context.getPart(VerdenResidentModel.LAYER)), 0.5F);
+        addFeature(new RegionClothingFeature(this, context.getPart(RegionClothingFeature.LAYER)));
         addFeature(new ResidentPeopleFeature(this, context.getPart(ResidentPeopleFeature.LAYER)));
     }
 
