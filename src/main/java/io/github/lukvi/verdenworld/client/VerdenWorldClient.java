@@ -193,6 +193,10 @@ public final class VerdenWorldClient implements ClientModInitializer {
         MedievalClient.register();
         ItemTooltips.register();
         CapitalFlyoverTrigger.register();
+        // O jogo só colore um ovo por tipo de entidade; os demais são coloridos aqui.
+        net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry.ITEM.register(
+                (stack, tint) -> 0xFF000000 | ((net.minecraft.item.SpawnEggItem) stack.getItem()).getColor(tint),
+                io.github.lukvi.verdenworld.LifeContent.eggs());
         for (var variant : io.github.lukvi.verdenworld.core.WildLife.Variant.values()) {
             var model = VerdenCritterModel.data(variant);
             net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry.registerModelLayer(

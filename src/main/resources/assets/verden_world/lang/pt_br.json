@@ -625,5 +625,13 @@
   "message.verden_world.guardian.phase.3": "O Guardião se enfurece: use a tempestade e os pilares!",
   "message.verden_world.guardian.defeated": "O Guardião caiu. Algo surgiu sobre o altar.",
   "message.verden_world.dungeon.seals": "Selos acesos: %s/%s · fogo, gelo e tempestade (magia ou oferendas do baú)",
-  "message.verden_world.dungeon.opened": "Os três selos brilham e a porta se abre."
+  "message.verden_world.dungeon.opened": "Os três selos brilham e a porta se abre.",
+  "item.verden_world.sabia_spawn_egg": "Ovo de sabiá",
+  "item.verden_world.azulao_spawn_egg": "Ovo de azulão",
+  "item.verden_world.canario_spawn_egg": "Ovo de canário",
+  "item.verden_world.gaivota_spawn_egg": "Ovo de gaivota",
+  "item.verden_world.borboleta_dourada_spawn_egg": "Ovo de borboleta dourada",
+  "item.verden_world.borboleta_azul_spawn_egg": "Ovo de borboleta azul",
+  "item.verden_world.borboleta_ipe_spawn_egg": "Ovo de borboleta de ipê",
+  "entity.verden_world.bichinho": "Bichinho"
 }

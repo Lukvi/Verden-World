@@ -519,5 +519,13 @@
   "message.verden_world.guardian.phase.3": "The Guardian rages: use storm and the pillars!",
   "message.verden_world.guardian.defeated": "The Guardian has fallen. Something appeared on the altar.",
   "message.verden_world.dungeon.seals": "Seals lit: %s/%s · fire, frost and storm (spells or the chest offerings)",
-  "message.verden_world.dungeon.opened": "The three seals shine and the door opens."
+  "message.verden_world.dungeon.opened": "The three seals shine and the door opens.",
+  "item.verden_world.sabia_spawn_egg": "Thrush Spawn Egg",
+  "item.verden_world.azulao_spawn_egg": "Bluebird Spawn Egg",
+  "item.verden_world.canario_spawn_egg": "Canary Spawn Egg",
+  "item.verden_world.gaivota_spawn_egg": "Gull Spawn Egg",
+  "item.verden_world.borboleta_dourada_spawn_egg": "Golden Butterfly Spawn Egg",
+  "item.verden_world.borboleta_azul_spawn_egg": "Blue Butterfly Spawn Egg",
+  "item.verden_world.borboleta_ipe_spawn_egg": "Ipe Butterfly Spawn Egg",
+  "entity.verden_world.bichinho": "Critter"
 }

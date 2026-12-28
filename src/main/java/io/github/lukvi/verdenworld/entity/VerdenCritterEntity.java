@@ -1,5 +1,6 @@
 package io.github.lukvi.verdenworld.entity;
 
+import io.github.lukvi.verdenworld.LifeContent;
 import io.github.lukvi.verdenworld.core.WildLife;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
@@ -9,6 +10,7 @@ import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.entity.mob.AmbientEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
@@ -29,6 +31,8 @@ public final class VerdenCritterEntity extends AmbientEntity {
     private Vec3d goal;
     private int perchTicks;
     private int goalTicks;
+    /** Criado por ovo ou comando: fica no mundo e é salvo. */
+    private boolean kept;
 
     public VerdenCritterEntity(EntityType<? extends VerdenCritterEntity> type, World world) {
         super(type, world);
@@ -57,7 +61,7 @@ public final class VerdenCritterEntity extends AmbientEntity {
     @Override protected void mobTick() {
         super.mobTick();
         if (home == null) home = getBlockPos();
-        if (age % 40 == 0 && getWorld().getClosestPlayer(this, 72) == null) {
+        if (!kept && age % 40 == 0 && getWorld().getClosestPlayer(this, 72) == null) {
             discard();
             return;
         }
@@ -135,7 +139,13 @@ public final class VerdenCritterEntity extends AmbientEntity {
 
     @Override public float getSoundPitch() { return 1.7F + random.nextFloat() * 0.3F; }
 
-    @Override public boolean shouldSave() { return false; }
+    @Override public boolean shouldSave() { return kept; }
+
+    @Override public boolean cannotDespawn() { return kept || super.cannotDespawn(); }
+
+    @Override public ItemStack getPickBlockStack() {
+        return new ItemStack(LifeContent.egg(variant()));
+    }
 
     @Override public boolean isPushable() { return false; }
 
@@ -145,9 +155,18 @@ public final class VerdenCritterEntity extends AmbientEntity {
 
     @Override public boolean handleFallDamage(float distance, float multiplier, DamageSource source) { return false; }
 
+    @Override public void writeCustomDataToNbt(NbtCompound nbt) {
+        super.writeCustomDataToNbt(nbt);
+        nbt.putInt("variante", dataTracker.get(VARIANT));
+        nbt.putBoolean("fixo", kept);
+        if (home != null) nbt.putLong("casa", home.asLong());
+    }
+
+    /** Também usado pelos ovos e por /summon verden_world:bichinho ~ ~2 ~ {variante:3,fixo:1b}. */
     @Override public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
-        // /summon verden_world:bichinho ~ ~2 ~ {variante:3}
         if (nbt.contains("variante")) dataTracker.set(VARIANT, nbt.getInt("variante"));
+        kept = nbt.getBoolean("fixo");
+        if (nbt.contains("casa")) home = BlockPos.fromLong(nbt.getLong("casa"));
     }
 }
