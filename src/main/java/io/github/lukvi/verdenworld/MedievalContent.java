@@ -246,6 +246,7 @@ public final class MedievalContent {
                 .build());
         MedievalEncounterService.register();
         io.github.lukvi.verdenworld.event.DungeonService.register();
+        io.github.lukvi.verdenworld.event.MentorService.register();
         io.github.lukvi.verdenworld.event.MercenaryService.register();
     }
 
