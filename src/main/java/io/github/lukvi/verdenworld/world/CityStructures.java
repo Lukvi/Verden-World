@@ -997,6 +997,21 @@ public final class CityStructures {
                 default -> "minecraft:stone_bricks";
             };
             for (int y = g + open; y < top; y++) set(dx, y, dz, stone);
+            gateBanner(dx, dz, g);
+        }
+
+        /** Estandartes com a fênix dourada na face externa dos portões de Jord. */
+        private void gateBanner(int dx, int dz, int g) {
+            if (!spec.id().equals("jord")) return;
+            double edge = inside(spec, dx, dz);
+            if (edge >= -0.9) return;
+            boolean alongX = Math.abs(dx) > Math.abs(dz);
+            if (Math.floorMod(alongX ? dz : dx, 4) != 0) return;
+            int sx = alongX ? Integer.signum(dx) : 0, sz = alongX ? 0 : Integer.signum(dz);
+            // Só pendura onde há verga atrás: a passagem do portão.
+            if (cell(dx - sx, dz - sz) != STREET || !gatePassage(dx - sx, dz - sz)) return;
+            String facing = alongX ? (sx > 0 ? "east" : "west") : (sz > 0 ? "south" : "north");
+            set(dx, g + 9, dz, "verden_world:estandarte_jord[facing=" + facing + "]");
         }
 
         private void wall(int dx, int dz, int g, boolean royal) {
