@@ -81,6 +81,7 @@ public final class VerdenWorldClient implements ClientModInitializer {
         DoveClient.register();
         CamelClient.register();
         CaravanClient.register();
+        GuardClient.register();
         VerdenTitleScreen.register();
         ParticleFactoryRegistry factories = ParticleFactoryRegistry.getInstance();
         factories.register(VerdenParticles.FIRE_SPARK, sprites -> (type, world, x, y, z, vx, vy, vz) ->

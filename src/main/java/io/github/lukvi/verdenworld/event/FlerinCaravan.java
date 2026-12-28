@@ -4,6 +4,7 @@ import io.github.lukvi.verdenworld.VerdenWorldMod;
 import io.github.lukvi.verdenworld.core.Location;
 import io.github.lukvi.verdenworld.entity.CaravanCamelEntity;
 import io.github.lukvi.verdenworld.entity.CaravanCampEntity;
+import io.github.lukvi.verdenworld.entity.CaravanGuardEntity;
 import io.github.lukvi.verdenworld.entity.CaravanMerchantEntity;
 import io.github.lukvi.verdenworld.world.VerdenChunkGenerator;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -42,6 +43,14 @@ public final class FlerinCaravan {
             Identifier.of("verden_world", "caravan_camp"),
             EntityType.Builder.<CaravanCampEntity>create(CaravanCampEntity::new, SpawnGroup.MISC)
                     .dimensions(2.4F, 2.4F).build("caravan_camp"));
+    public static final EntityType<CaravanGuardEntity> SWORD_GUARD = Registry.register(Registries.ENTITY_TYPE,
+            Identifier.of("verden_world", "guard_sword"),
+            EntityType.Builder.<CaravanGuardEntity>create(CaravanGuardEntity::new, SpawnGroup.MISC)
+                    .dimensions(0.6F, 1.95F).build("guard_sword"));
+    public static final EntityType<CaravanGuardEntity> SPEAR_GUARD = Registry.register(Registries.ENTITY_TYPE,
+            Identifier.of("verden_world", "guard_spear"),
+            EntityType.Builder.<CaravanGuardEntity>create(CaravanGuardEntity::new, SpawnGroup.MISC)
+                    .dimensions(0.6F, 1.95F).build("guard_spear"));
     private static final String OWN = "verden_caravan";
     private static int readyChecks;
 
@@ -63,6 +72,15 @@ public final class FlerinCaravan {
         FabricDefaultAttributeRegistry.register(CAMP, MobEntity.createMobAttributes());
         egg("caravan_merchant_spawn_egg", MERCHANT, 0x96683C, 0xDED0B0);
         egg("caravan_camp_spawn_egg", CAMP, 0x2E7670, 0xDED0B0);
+        for (var guard : List.of(SWORD_GUARD, SPEAR_GUARD)) {
+            FabricDefaultAttributeRegistry.register(guard, MobEntity.createMobAttributes()
+                    .add(EntityAttributes.GENERIC_MAX_HEALTH, 40.0)
+                    .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.25)
+                    .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 6.0)
+                    .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 32.0));
+        }
+        egg("guard_sword_spawn_egg", SWORD_GUARD, 0x684226, 0xB0B6C0);
+        egg("guard_spear_spawn_egg", SPEAR_GUARD, 0x2E7670, 0xB0B6C0);
         ServerTickEvents.END_WORLD_TICK.register(FlerinCaravan::tick);
     }
 
@@ -95,6 +113,8 @@ public final class FlerinCaravan {
         for (int i = present; i < 2; i++) spawn(world, CAMEL, x + i * 4, z);
         ensure(world, CAMP, x - 5, z + 4);
         ensure(world, MERCHANT, x - 2, z);
+        ensure(world, SWORD_GUARD, x, z + 3);
+        ensure(world, SPEAR_GUARD, x + 3, z - 3);
     }
 
     private static <T extends MobEntity> void ensure(ServerWorld world, EntityType<T> type, int x, int z) {
