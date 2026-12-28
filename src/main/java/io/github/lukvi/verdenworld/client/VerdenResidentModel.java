@@ -132,6 +132,14 @@ public final class VerdenResidentModel extends EntityModel<VerdenResidentEntity>
         leftLeg.pitch = MathHelper.cos(limbAngle * 0.6662F + (float) Math.PI)
                 * 1.4F * walk;
 
+        // Sentado numa banqueta ou montado: pernas para a frente.
+        rightLeg.yaw = entity.hasVehicle() ? 0.25F : 0.0F;
+        leftLeg.yaw = entity.hasVehicle() ? -0.25F : 0.0F;
+        if (entity.hasVehicle()) {
+            rightLeg.pitch = -1.42F;
+            leftLeg.pitch = -1.42F;
+        }
+
         extras.get("cape").pitch = 0.08F + walk * 0.55F;
 
         // O gesto de atendimento é discreto e exclusivo do perfil de comerciante.

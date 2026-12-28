@@ -7,6 +7,7 @@ import io.github.lukvi.verdenworld.core.PopulationPolicy;
 import io.github.lukvi.verdenworld.core.ShopPolicy;
 import io.github.lukvi.verdenworld.core.ShopCatalog;
 import io.github.lukvi.verdenworld.entity.ResidentProfile;
+import io.github.lukvi.verdenworld.entity.TavernSeatEntity;
 import io.github.lukvi.verdenworld.entity.VerdenResidentEntity;
 import io.github.lukvi.verdenworld.world.ShopSpots;
 import io.github.lukvi.verdenworld.world.VerdenChunkGenerator;
@@ -59,6 +60,7 @@ public final class ShopLifeService {
 
     public static void register() {
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+            TavernNightService.clear();
             LINES.clear();
             SERVED.clear();
         });
@@ -106,14 +108,15 @@ public final class ShopLifeService {
                 if (world.getEntity(id) != null) release(world.getEntity(id));
             return true;
         });
+        TavernNightService.forget(world, seen);
         if (now % 1200 == 0) SERVED.values().removeIf(until -> until < now);
     }
 
-    private static void release(net.minecraft.entity.Entity entity) {
+    static void release(net.minecraft.entity.Entity entity) {
         entity.getCommandTags().removeIf(tag -> tag.startsWith(CUSTOMER));
     }
 
-    private static boolean standable(ServerWorld world, BlockPos feet) {
+    static boolean standable(ServerWorld world, BlockPos feet) {
         return world.getBlockState(feet).getCollisionShape(world, feet).isEmpty()
                 && world.getBlockState(feet.up()).getCollisionShape(world, feet.up()).isEmpty()
                 && !world.getBlockState(feet.down()).getCollisionShape(world, feet.down()).isEmpty();
@@ -131,11 +134,14 @@ public final class ShopLifeService {
         // Cidades geradas antes das lojas novas não têm balcão: ali não nasce ninguém.
         if (open && keeper == null && standable(world, counter)) keeper = hire(world, town, shop, counter, tag);
 
-        if (keeper != null && keeper.getCommandTags().stream().noneMatch(t -> t.startsWith(ShopTradeService.TRADE))) {
+        if (keeper != null && keeper.getCommandTags().stream().noneMatch(t -> t.startsWith(ShopTradeService.TOWN))) {
+            keeper.addCommandTag(ShopTradeService.TOWN + town.id);
             keeper.addCommandTag(ShopTradeService.TRADE + ShopCatalog.trade(use, shop.trade(), shop.sign()));
             keeper.addCommandTag(ShopTradeService.SIGN + (shop.sign().isEmpty()
                     ? use.equals("BAKERY") ? "Padaria" : "Loja" : shop.sign().replace('|', ' ')));
+            if (use.equals("TAVERN") || use.equals("INN")) keeper.addCommandTag(ShopTradeService.TAVERN);
         }
+        if (use.equals("TAVERN") || use.equals("INN")) TavernNightService.run(world, town, shop, counter, minute, now);
 
         Line line = LINES.computeIfAbsent(counter, key -> new Line());
         // Quem sumiu, entrou num grupo ou cansou de esperar sai da fila.
@@ -187,7 +193,7 @@ public final class ShopLifeService {
         }
     }
 
-    private static void walk(VerdenResidentEntity resident, int x, int y, int z, double speed) {
+    static void walk(VerdenResidentEntity resident, int x, int y, int z, double speed) {
         resident.getBrain().forget(MemoryModuleType.WALK_TARGET);
         resident.getNavigation().startMovingTo(x + 0.5, y, z + 0.5, speed);
     }
@@ -205,7 +211,7 @@ public final class ShopLifeService {
                 });
     }
 
-    private static boolean free(VerdenResidentEntity resident, long now) {
+    static boolean free(VerdenResidentEntity resident, long now) {
         String profile = resident.getProfileId();
         if (!resident.isAlive() || resident.isBaby() || resident.isSleeping() || resident.isAiDisabled()
                 || !(profile.startsWith("local") || profile.equals("traveler"))
@@ -213,8 +219,12 @@ public final class ShopLifeService {
                 || RelationshipService.isPartner(resident) || SERVED.getOrDefault(resident.getUuid(), 0L) > now)
             return false;
         // Uma etiqueta que sobrou de antes de reiniciar o servidor não prende ninguém.
-        boolean queued = LINES.values().stream().anyMatch(line -> line.queue.contains(resident.getUuid()));
-        if (!queued) release(resident);
+        boolean queued = LINES.values().stream().anyMatch(line -> line.queue.contains(resident.getUuid()))
+                || TavernNightService.seated(resident.getUuid());
+        if (!queued) {
+            release(resident);
+            if (resident.getVehicle() instanceof TavernSeatEntity) resident.stopRiding();
+        }
         return !queued;
     }
 

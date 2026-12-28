@@ -24,17 +24,12 @@ public final class ShopScreen extends Screen {
     private final List<ShopUi.Offer> offers = new ArrayList<>();
     private final List<ItemStack> icons = new ArrayList<>();
     private final UUID keeper;
-    private final String sign, name, message;
-    private final int money;
+    private final ShopUi.Counter counter;
     private int scroll;
 
     public ShopScreen(NbtCompound data) {
         super(Text.literal("Comércio"));
         keeper = data.getUuid("keeper");
-        sign = data.getString("title");
-        name = data.getString("name");
-        message = data.getString("message");
-        money = data.getInt("money");
         for (NbtElement element : data.getList("goods", NbtElement.COMPOUND_TYPE)) {
             NbtCompound e = (NbtCompound) element;
             ItemStack icon = new ItemStack(Registries.ITEM.get(Identifier.of(e.getString("id"))));
@@ -42,6 +37,15 @@ public final class ShopScreen extends Screen {
             offers.add(new ShopUi.Offer(icon.getName().getString(), e.getInt("count"), e.getInt("price"),
                     e.getInt("buyback"), e.getInt("owned")));
         }
+        List<String> lines = new ArrayList<>();
+        for (NbtElement line : data.getList("text", NbtElement.STRING_TYPE)) lines.add(line.asString());
+        List<ShopUi.Action> actions = new ArrayList<>();
+        for (NbtElement element : data.getList("actions", NbtElement.COMPOUND_TYPE))
+            actions.add(new ShopUi.Action(((NbtCompound) element).getString("id"),
+                    ((NbtCompound) element).getString("label")));
+        counter = new ShopUi.Counter(data.getString("title"), data.getString("name"), data.getInt("money"),
+                data.getString("message"), data.getBoolean("tavern"), data.getString("view"), offers, lines, actions,
+                data.contains("dice") ? data.getIntArray("dice") : null);
     }
 
     /** Uma compra reabre a tela com os valores novos, na mesma altura da lista. */
@@ -57,9 +61,10 @@ public final class ShopScreen extends Screen {
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (button == 0) {
-            for (var spot : ShopUi.buttons(left(), top(), offers.size(), scroll)) {
+            for (var spot : ShopUi.buttons(left(), top(), counter, scroll)) {
                 if (!spot.contains(mouseX, mouseY)) continue;
                 client.getSoundManager().play(PositionedSoundInstance.master(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+                // "ver:aba", "comprar:3", "apostar:5"...
                 String[] id = spot.id().split(":");
                 ClientPlayNetworking.send(new VerdenJournalRequestPayload("loja:" + id[0] + ":" + keeper + ":" + id[1]));
                 return true;
@@ -77,8 +82,8 @@ public final class ShopScreen extends Screen {
     @Override
     public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) {
         context.fill(0, 0, width, height, 0x77000000);
-        ShopUi.screen(new GuiPainter(context), left(), top(), sign, name, money, message, offers, scroll,
-                mouseX, mouseY);
+        ShopUi.screen(new GuiPainter(context), left(), top(), counter, scroll, mouseX, mouseY);
+        if (!counter.view().equals("balcao")) return;
         for (int row = 0; row < ShopUi.ROWS && scroll + row < icons.size(); row++)
             context.drawItem(icons.get(scroll + row), left() + ShopUi.ICON_X, top() + ShopUi.ICON_Y + row * ShopUi.ROW_H);
     }

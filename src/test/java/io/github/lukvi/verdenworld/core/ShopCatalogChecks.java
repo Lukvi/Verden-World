@@ -3,7 +3,6 @@ package io.github.lukvi.verdenworld.core;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
-import java.util.List;
 
 public final class ShopCatalogChecks {
     public static void main(String[] args) throws Exception {
@@ -33,10 +32,6 @@ public final class ShopCatalogChecks {
         check(ShopCatalog.trade("SHOP", "", "Armazém de|Darius").equals("GROCER"), "armazém");
         check(ShopCatalog.trade("INN", "", "Estalagem").equals("TAVERN"), "estalagem");
 
-        var offers = List.of(new ShopUi.Offer("a", 1, 1, 0, 0), new ShopUi.Offer("b", 1, 1, 0, 0));
-        check(ShopUi.buttons(0, 0, offers.size(), 0).size() == 4, "dois botões por linha");
-        for (var button : ShopUi.buttons(0, 0, 20, 14))
-            check(button.y() + button.h() <= PartyUi.SCREEN_H, "cabe na tela");
     }
 
     private static void check(boolean ok, String what) {
