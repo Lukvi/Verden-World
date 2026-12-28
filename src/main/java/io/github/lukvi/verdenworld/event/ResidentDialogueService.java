@@ -97,6 +97,8 @@ public final class ResidentDialogueService {
     }
 
     private static Text sheet(ServerPlayerEntity player, VerdenResidentEntity resident) {
+        if (ResidentProfile.isCourt(resident.getProfileId()))
+            return Text.literal(resident.getResidentProfile().occupation()).formatted(Formatting.GRAY);
         var identity = resident.getIdentity();
         var bond = PlayerProgressState.get(player.getServerWorld()).villagerBond(player.getUuid(), resident.getUuid());
         boolean fighter = ResidentProfile.NAGDAAR_PATROL.id().equals(resident.getResidentProfile().id());
@@ -135,6 +137,8 @@ public final class ResidentDialogueService {
     }
 
     private static String about(ResidentProfile profile, VerdenResidentEntity resident) {
+        if (ResidentProfile.isCourt(profile.id()))
+            return "Sirvo como " + profile.occupation().toLowerCase(java.util.Locale.ROOT) + ". É o que precisa saber.";
         String race = resident.getIdentity().race();
         if ("Sem ocupação definida".equals(profile.occupation())) {
             return "Eu? " + race + ", vivo por aqui e faço o que aparece. "
@@ -158,7 +162,8 @@ public final class ResidentDialogueService {
     }
 
     private static void offer(ServerPlayerEntity player, VerdenResidentEntity resident) {
-        String refusal = refusal(player, resident);
+        String refusal = ResidentProfile.isCourt(resident.getProfileId())
+                ? "A corte tem quem cuide dos seus assuntos. Procure trabalho na cidade." : refusal(player, resident);
         if (refusal != null) {
             say(player, resident, refusal);
             return;

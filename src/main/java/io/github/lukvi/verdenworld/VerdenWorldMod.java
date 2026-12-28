@@ -873,6 +873,7 @@ public static final ItemGroup VERDEN_GROUP = FabricItemGroup.builder()
         io.github.lukvi.verdenworld.event.CombatReactionService.register();
         ResidentRoutineService.register();
         ResidentPopulationService.register();
+        io.github.lukvi.verdenworld.event.CastleCourtService.register();
         WildlifePopulationService.register();
         RoadEncounterService.register();
         LycanthropeEncounterService.register();

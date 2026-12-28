@@ -23,7 +23,8 @@ public final class CastleStructuresChecks {
             CastleStructures.render(t, cx - site.halfX(), cz - site.halfZ(), cx + site.halfX(), cz + site.halfZ(),
                     (x, y, z, id) -> blocks.put(pack(x - cx, y - base, z - cz), id));
             check(CastleStructures.reserved(t, cx, cz), "área não reservada: " + site.name());
-            walk(site, blocks, CastleStructures.chambers(t, site));
+            Set<Long> seen = walk(site, blocks, CastleStructures.chambers(t, site));
+            court(site, blocks, seen, CastleStructures.posts(t, site), cx, base, cz);
         }
         System.out.println("CastleStructuresChecks: ok");
     }
@@ -39,7 +40,7 @@ public final class CastleStructuresChecks {
                 || id.contains("candle") || id.contains("banner");
     }
 
-    private static void walk(CastleStructures.Site site, Map<Long, String> blocks,
+    private static Set<Long> walk(CastleStructures.Site site, Map<Long, String> blocks,
                              java.util.List<CastleStructures.Chamber> chambers) {
         ArrayDeque<int[]> queue = new ArrayDeque<>();
         Set<Long> seen = new java.util.HashSet<>();
@@ -91,6 +92,27 @@ public final class CastleStructuresChecks {
         check(chests >= 5, "poucos baús em " + site.name() + ": " + chests);
         check(reached == chests, "baús inalcançáveis em " + site.name() + ":" + missing);
         System.out.println("  " + site.name() + ": " + seen.size() + " posições, " + chests + " baús alcançáveis");
+        return seen;
+    }
+
+    /** Todo membro da corte fica de pé, num lugar a que o jogador consegue chegar. */
+    private static void court(CastleStructures.Site site, Map<Long, String> blocks, Set<Long> seen,
+                              java.util.List<CastleStructures.Post> posts, int cx, int base, int cz) {
+        StringBuilder bad = new StringBuilder();
+        Set<String> spots = new java.util.HashSet<>();
+        for (CastleStructures.Post p : posts) {
+            int x = p.x() - cx, y = p.y() - base, z = p.z() - cz;
+            boolean near = false;
+            for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++)
+                near |= seen.contains(pack(x + dx, y, z + dz)) || seen.contains(pack(x + dx, y - 1, z + dz));
+            if (!stands(blocks, x, y, z) || !near || !spots.add(x + "," + y + "," + z))
+                bad.append("\n    ").append(p.profile()).append(' ').append(x).append(',').append(y).append(',').append(z)
+                        .append(near ? "" : " (longe do caminho)").append(" pés=").append(blocks.get(pack(x, y, z)))
+                        .append(" chão=").append(blocks.get(pack(x, y - 1, z)));
+        }
+        check(posts.size() >= 8, "corte pequena em " + site.name());
+        check(bad.isEmpty(), "postos ruins em " + site.name() + ":" + bad);
+        System.out.println("  " + site.name() + ": " + posts.size() + " postos da corte");
     }
 
     private static boolean stands(Map<Long, String> blocks, int x, int y, int z) {

@@ -130,6 +130,45 @@ public record ResidentProfile(
             "Você de novo! Encontrou alguma rota interessante desde a última vez?"
     );
 
+    /*
+     * A corte dos quatro reinos. Os governantes e o Cavaleiro Esmeralda são dos livros; os
+     * guardas, o arauto e todas as falas abaixo são conteúdo de gameplay.
+     */
+    private static final java.util.Map<String, ResidentProfile> COURT = new java.util.LinkedHashMap<>();
+    static {
+        court("rainha_lena", "Rainha Lena", "Rainha de Flerin",
+                "Bem-vindo à sala do trono. Flerin ouve quem chega com respeito.");
+        court("rei_konge", "Rei Konge", "Rei de Jord",
+                "Você está diante do rei de Jord. Seja breve.");
+        court("rainha_harley", "Rainha Harley", "Rainha de Veroogh",
+                "Uma visita? Espero que tenha algo que valha o meu tempo.");
+        court("rei_kizaki", "Rei Kizaki", "Rei de Nagdaar",
+                "Poucos entram aqui por vontade própria. Meça as palavras.");
+        court("cavaleiro_esmeralda", "Cavaleiro Esmeralda", "Cavaleiro de Nagdaar",
+                "Nem mais um passo na direção do trono.");
+        court("arauto", "Arauto", "Arauto da corte",
+                "Audiências são anunciadas no salão. Aguarde com compostura.");
+        court("guard_flerin", "Cavaleiro de Flerin", "Guarda de Flerin",
+                "Paz em Flerin. Circule à vontade, mas não toque no que é da coroa.");
+        court("guard_jord", "Guarda Real de Jord", "Guarda de Jord",
+                "Alto. A Guarda Real está de olho. Comporte-se e pode seguir.");
+        court("guard_veroogh", "Guarda do Palácio", "Guarda de Veroogh",
+                "Bem-vindo ao Palácio Branco. Os corredores são vigiados.");
+        court("guard_nagdaar", "Guarda de Nagdaar", "Guarda de Nagdaar",
+                "Siga o seu caminho e não faça perguntas.");
+    }
+
+    private static void court(String id, String name, String role, String greeting) {
+        COURT.put(id, new ResidentProfile(id, name,
+                VerdenWorldMod.id("textures/entity/residents/" + id + "_procedural"),
+                role, "Formal", "a corte e os deveres do reino", "Fala pouco e com formalidade.",
+                greeting, greeting));
+    }
+
+    public static boolean isCourt(String id) {
+        return COURT.containsKey(id);
+    }
+
     private static final ResidentProfile[] STARTING_RESIDENTS = {AMALIA, TOMAS, IVO};
     private static final ResidentProfile[] AMBIENT_LOCALS = {
             LOCAL_WARM, LOCAL_BRIEF, LOCAL_CURIOUS, LOCAL_CAUTIOUS
@@ -151,6 +190,7 @@ public record ResidentProfile(
 
     public static ResidentProfile byId(String id) {
         if (id == null) return LOCAL;
+        if (COURT.containsKey(id)) return COURT.get(id);
         if (MARKET_VENDOR.id().equals(id)) return MARKET_VENDOR;
         if (TRAVELER.id().equals(id)) return TRAVELER;
         if (RIVER_FISHER.id().equals(id)) return RIVER_FISHER;

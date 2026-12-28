@@ -35,6 +35,9 @@ public final class CastleStructures {
 
     private record Voxel(int x, int y, int z, String id) { }
 
+    /** Lugar fixo de um membro da corte: o perfil, o bloco onde ficam os pés e para onde olha. */
+    public record Post(String profile, int x, int y, int z, float yaw) { }
+
     private record Key(VerdenTerrain terrain, String location) { }
 
     private static final Map<Key, Map<Long, List<Voxel>>> CACHE = new ConcurrentHashMap<>();
@@ -104,6 +107,17 @@ public final class CastleStructures {
     private static final class Plan {
         final Map<Long, String> blocks = new HashMap<>();
         final List<Chamber> chambers = new ArrayList<>();
+        final List<Post> posts = new ArrayList<>();
+
+        void post(String profile, int x, int y, int z, float yaw) {
+            posts.add(new Post(profile, x, y, z, yaw));
+        }
+
+        /** Dois guardas, um de cada lado do eixo, olhando para o mesmo lado. */
+        void guards(String profile, int x, int y, int z, float yaw) {
+            post(profile, -x, y, z, yaw);
+            post(profile, x, y, z, yaw);
+        }
 
         void set(int x, int y, int z, String id) {
             blocks.put(((long) (x + 2048) << 40) | ((long) (y + 2048) << 20) | (z + 2048), id);
@@ -564,6 +578,26 @@ public final class CastleStructures {
         return plan.chambers;
     }
 
+    private static final Map<Key, List<Post>> POSTS = new ConcurrentHashMap<>();
+
+    /** Os postos da corte de um castelo, já em coordenadas do mundo. */
+    public static List<Post> posts(VerdenTerrain terrain, Site site) {
+        Location at = terrain.byId.get(site.location());
+        if (at == null) return List.of();
+        return POSTS.computeIfAbsent(new Key(terrain, site.location()), key -> {
+            int cx = at.x + site.dx(), cz = at.z + site.dz(), base = terrain.sample(cx, cz).surface + 1;
+            Plan plan = new Plan();
+            switch (site.kingdom()) {
+                case "flerin" -> zigurate(plan);
+                case "jord" -> jord(plan);
+                case "veroogh" -> veroogh(plan);
+                default -> nagdaar(plan);
+            }
+            return plan.posts.stream()
+                    .map(p -> new Post(p.profile(), cx + p.x(), base + p.y(), cz + p.z(), p.yaw())).toList();
+        });
+    }
+
     /**
      * Cômodo murado de interior (x0..x1, z0..z1), com portas nos lados indicados (N, S, L, O)
      * e a mobília do tipo. O piso é o do andar.
@@ -816,6 +850,14 @@ public final class CastleStructures {
         for (int x = -87; x <= 87; x++) for (int z : new int[]{-74, 74}) if (Math.abs(x) > (z > 0 ? 9 : 3)) p.box(x, 0, z, x, 3, z, look.wall());
         for (int z = -74; z <= 74; z++) for (int x : new int[]{-87, 87}) p.box(x, 0, z, x, 3, z, look.wall());
         p.box(-4, -1, 45, 4, -1, 76, "minecraft:polished_andesite");
+
+        // Corte: a rainha diante do trono, o arauto e a guarda nas portas e corredores.
+        p.post("rainha_harley", 0, storey + 3, -51, 0);
+        p.post("arauto", 6, storey, -41, 90);
+        p.guards("guard_veroogh", 7, storey, -44, 0);
+        p.guards("guard_veroogh", 6, storey, 2, 0);
+        p.guards("guard_veroogh", 3, 0, 49, 0);
+        for (int f : new int[]{0, 1, 5}) p.guards("guard_veroogh", 47, f * storey, 0, 0);
     }
 
     /** Quartos dos dois lados do corredor das alas. */
@@ -972,6 +1014,14 @@ public final class CastleStructures {
         for (int z = 37; z <= 40; z++) for (int x : new int[]{-8, 8}) p.set(x, f2, z, "minecraft:polished_blackstone_brick_wall");
         passage(p, -1, 34, 1, 37, f2, look);
         p.chambers.add(new Chamber("Sacada do rei", -7, f2, 38, 7, 40));
+
+        // Corte de Jord: o rei no alto dos três degraus e a guarda de armadura escura.
+        p.post("rei_konge", 0, hill + 3, -32, 0);
+        p.post("arauto", -6, hill, -18, -90);
+        p.guards("guard_jord", 8, hill, -26, 0);
+        p.guards("guard_jord", 2, hill, -1, 0);
+        p.guards("guard_jord", 5, hill, 40, 0);
+        p.guards("guard_jord", 3, f2, 33, 0);
 
         // Portão de ferro e a grande porta.
         p.box(-4, hill, 35, 4, hill + 6, 37, "minecraft:air");
@@ -1240,6 +1290,13 @@ public final class CastleStructures {
         p.chambers.add(new Chamber("Sala do trono", -10, top, -10, 10, 8));
         p.chambers.add(new Chamber("Vestíbulo do trono", -10, top, 13, 16, 18));
         p.chambers.add(new Chamber("Parapeito", -18, top, 21, 18, 26));
+
+        // Corte de Flerin: a rainha Lena no pedestal, o arauto e os cavaleiros com lanças.
+        p.post("rainha_lena", 0, top + 2, -16, 0);
+        p.post("arauto", 5, top, 8, 180);
+        p.guards("guard_flerin", 7, top, -11, 0);
+        p.guards("guard_flerin", 5, top, 14, 0);
+        p.guards("guard_flerin", 3, 0, 53, 0);
         // Cúpula baixa sobre a sala do trono.
         pitched(p, -20, -20, 20, 20, top + 8, 4, look.roof());
     }
@@ -1258,6 +1315,8 @@ public final class CastleStructures {
                 "minecraft:spruce", "minecraft:soul_lantern", "armory_nagdaar");
         int storey = 9, floors = 5;
         curtain(p, 66, 58, 0, 16, look);
+        p.guards("guard_nagdaar", 3, 0, 61, 0);
+        p.guards("guard_nagdaar", 5, 0, 36, 0);
         curtain(p, 50, 44, 0, 10, look);
         block(p, -32, -32, 32, 32, 0, storey, floors, 11, look);
         dungeon(p, 32, 32, 0, look);
@@ -1337,5 +1396,11 @@ public final class CastleStructures {
         p.set(-20, y + 1, 9, "minecraft:white_carpet");
         chest(p, -28, y, 9, "east", "treasury");
         p.chambers.add(new Chamber("Salão do trono", -10, y, -18, 10, 24));
+
+        // Corte de Nagdaar: Kizaki no trono de osso, o Cavaleiro Esmeralda ao lado e a guarda.
+        p.post("rei_kizaki", 0, y + 3, -27, 0);
+        p.post("cavaleiro_esmeralda", 5, y, -18, 45);
+        p.guards("guard_nagdaar", 10, y, -20, 0);
+        p.guards("guard_nagdaar", 10, y, 20, 0);
     }
 }

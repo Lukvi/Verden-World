@@ -358,11 +358,12 @@ def resident_parts():
         Part('cape', (-4.5, 0, 2.2), (9, 14, 0.7), 'cape', 'body'),
         Part('satchel', (-1.2, 7, -2), (3.6, 4, 1.8), 'leather', 'body', pivot=(-2.6, 2.6, -1.2)),
         Part('collar', (-4.4, -0.4, -2.5), (8.8, 1.8, 5), 'collar', 'body'),
+        Part('crown', (-4.4, -10.6, -4.4), (8.8, 2.4, 8.8), 'crown', 'head'),
     ]
     pack(extra, 128, 128, start=64)
     return base + extra
 
-OPTIONAL = ['hair_long', 'hair_sides', 'bun', 'beard', 'hat_brim', 'hat_crown', 'hood', 'helmet', 'skirt', 'cape', 'satchel', 'collar']
+OPTIONAL = ['hair_long', 'hair_sides', 'bun', 'beard', 'hat_brim', 'hat_crown', 'hood', 'helmet', 'skirt', 'cape', 'satchel', 'collar', 'crown']
 
 def look(skin, hair, eyes, torso, sleeve, legs, extras, **k):
     return dict(skin=skin, hair=hair, eyes=eyes, torso=torso, sleeve=sleeve, legs=legs, extras=extras, **k)
@@ -380,6 +381,17 @@ LOOKS = {
     'local_3': look((224, 178, 144), (182, 128, 56), (80, 130, 160), (64, 108, 132), (206, 200, 180), (54, 66, 80), ['hair_sides', 'hat_brim', 'hat_crown'], hat=(122, 84, 52)),
     'local_4': look((182, 128, 92), (112, 108, 104), (60, 80, 60), (134, 60, 48), (210, 190, 156), (96, 50, 40), ['hair_sides', 'bun', 'skirt', 'collar'], female=True, apron=(214, 204, 184)),
     'local_5': look((198, 146, 108), (138, 76, 36), (100, 130, 60), (98, 116, 56), (184, 168, 120), (80, 62, 40), ['hair_sides', 'beard', 'cape'], cape=(120, 86, 52)),
+    # Corte e guardas. Cores e traços vêm dos livros quando descritos; o restante é adaptação.
+    'guard_flerin': look((150, 102, 70), (40, 28, 22), (90, 62, 36), (196, 148, 66), (150, 112, 60), (112, 84, 52), ['helmet', 'cape'], patrol=True, cape=(214, 164, 60), helmet=(204, 164, 86), shield=(184, 120, 44)),
+    'guard_jord': look((196, 150, 118), (30, 24, 24), (90, 60, 50), (46, 44, 52), (58, 56, 66), (36, 34, 42), ['helmet', 'cape'], patrol=True, cape=(96, 30, 38), helmet=(70, 70, 82), shield=(112, 28, 36)),
+    'guard_veroogh': look((214, 170, 138), (120, 84, 48), (80, 120, 160), (222, 220, 214), (168, 170, 182), (112, 92, 140), ['helmet', 'cape'], patrol=True, cape=(112, 70, 150), helmet=(212, 214, 224), shield=(108, 66, 150)),
+    'guard_nagdaar': look((176, 140, 120), (20, 20, 20), (110, 40, 30), (42, 48, 46), (60, 66, 62), (30, 32, 34), ['helmet', 'cape', 'beard'], patrol=True, cape=(40, 72, 46), helmet=(52, 58, 62), shield=(34, 62, 40)),
+    'rainha_lena': look((176, 122, 84), (226, 224, 220), (96, 66, 40), (232, 208, 150), (240, 232, 208), (214, 176, 90), ['hair_sides', 'skirt', 'cape', 'collar', 'crown'], cape=(214, 154, 50), female=True),
+    'rei_konge': look((232, 212, 204), (214, 216, 224), (190, 24, 30), (30, 28, 34), (38, 34, 42), (28, 26, 32), ['hair_sides', 'hair_long', 'cape', 'collar', 'crown'], cape=(24, 22, 28)),
+    'rainha_harley': look((238, 204, 184), (232, 128, 168), (110, 170, 200), (176, 24, 44), (196, 40, 56), (150, 18, 38), ['hair_sides', 'hair_long', 'skirt', 'collar', 'crown'], female=True),
+    'rei_kizaki': look((206, 198, 190), (36, 30, 30), (240, 130, 20), (34, 34, 40), (44, 42, 48), (28, 28, 32), ['hair_sides', 'hair_long', 'beard', 'cape', 'crown'], cape=(30, 40, 34)),
+    'cavaleiro_esmeralda': look((190, 160, 140), (26, 22, 20), (16, 16, 18), (28, 128, 86), (36, 108, 80), (22, 70, 56), ['helmet', 'cape'], patrol=True, cape=(16, 60, 46), helmet=(44, 164, 112), shield=(20, 100, 74)),
+    'arauto': look((190, 136, 98), (60, 42, 30), (80, 100, 70), (120, 50, 60), (214, 196, 150), (60, 52, 64), ['hair_sides', 'hat_brim', 'hat_crown', 'collar', 'satchel'], hat=(130, 40, 52)),
 }
 
 def dress(name, L):
@@ -412,15 +424,20 @@ def dress(name, L):
     def spear(face, x, y, W, H, c):
         if y < 7: return (206, 212, 222) if x % 2 == 0 else (160, 168, 180)
         if y in (7, 8, 9): return (150, 40, 36)
+    def crown_paint(face, x, y, W, H, c):
+        if face in ('top', 'bottom'): return (0, 0, 0, 0)
+        if y < H // 2 and x % 3 == 2: return (0, 0, 0, 0)
+        if y >= H - 2 and x % 4 == 1: return (170, 40, 60)
     mats = {
         'skin': (('skin', skin), head), 'nose': (('skin', mul(skin, .93)), None),
         'torso': (('cloth', L['torso']), torso), 'sleeve': (('cloth', L['sleeve']), sleeve),
         'leg': (('cloth', L['legs']), leg), 'apron': (('cloth', L.get('apron', (200, 190, 160))), apron),
         'cap': (('cloth', L.get('cap', (120, 80, 56))), None), 'spear': (('wood', (120, 84, 50)), spear),
-        'shield': (('wood', (70, 92, 62)), shield), 'hair': (('hair', hair), None), 'beard': (('hair', mul(hair, .95)), None),
+        'shield': (('wood', L.get('shield', (70, 92, 62))), shield), 'hair': (('hair', hair), None), 'beard': (('hair', mul(hair, .95)), None),
         'hat': (('wood' if name == 'tomas' else 'leather', L.get('hat', (150, 110, 60))), band((140, 52, 40), .55, .9)),
         'hood': (('cloth', L.get('hood', (90, 80, 70))), hood_paint), 'helmet': (('metal', L.get('helmet', (130, 134, 140))), band((188, 150, 70), .7, 1.0)),
         'skirt': (('cloth', L['legs']), band(mul(L['legs'], 1.35), .82, .92)), 'cape': (('cloth', L.get('cape', (90, 70, 60))), None),
+        'crown': (('metal', (226, 184, 72)), crown_paint),
         'leather': (('leather', (118, 80, 46)), belt((72, 48, 30), at=.2)), 'collar': (('cloth', mul(L['sleeve'], 1.08)), None),
     }
     for p in parts:

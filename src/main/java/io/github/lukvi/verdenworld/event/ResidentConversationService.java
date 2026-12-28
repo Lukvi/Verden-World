@@ -88,10 +88,13 @@ public final class ResidentConversationService {
         String greetingKey = greetingKey(profile.id(), affinity >= 3);
         player.sendMessage(Text.translatable(greetingKey, profile.displayName()), false);
         announceMilestone(player, resident, previousBond);
-        var identity = resident.getIdentity();
-        player.sendMessage(Text.translatable("message.verden_world.resident.identity",
-                identity.race(), identity.characterClass(), identity.subclass())
-                .formatted(net.minecraft.util.Formatting.GRAY), false);
+        // Personagens da corte não recebem raça nem classe sorteadas.
+        if (!ResidentProfile.isCourt(profile.id())) {
+            var identity = resident.getIdentity();
+            player.sendMessage(Text.translatable("message.verden_world.resident.identity",
+                    identity.race(), identity.characterClass(), identity.subclass())
+                    .formatted(net.minecraft.util.Formatting.GRAY), false);
+        }
         String observation = localObservation(player.getServerWorld().isThundering(),
                 player.getServerWorld().isRaining(),
                 player.getServerWorld().getTimeOfDay());
@@ -142,7 +145,7 @@ public final class ResidentConversationService {
                     "local_warm", "local_brief", "local_curious", "local_cautious",
                     "local", "nagdaar_patrol", "market_vendor", "traveler",
                     "river_fisher", "spice_vendor" -> profileId;
-            default -> "local";
+            default -> ResidentProfile.isCourt(profileId) ? profileId : "local";
         };
         return "dialogue.verden_world.resident." + profileKey + (familiar ? ".familiar" : ".first");
     }
