@@ -22,10 +22,10 @@ public final class PartyPolicyChecks {
         var member = new PartyUi.Member("a", "Bram", "Humano", "Mago", "Elemental", 7, "Gentil", "Amigo", 10, 34,
                 "Seguindo", "Defender", "bolt", "fire", List.of("Chama"), "", false, false);
         var buttons = PartyUi.buttons(0, 0, List.of(member), 0);
-        check(buttons.size() == 6, "aba, um membro e quatro ações");
+        check(buttons.size() == 8, "três abas, um membro e quatro ações");
         for (var button : buttons) check(button.x() >= 0 && button.y() >= 0
                 && button.x() + button.w() <= PartyUi.SCREEN_W && button.y() + button.h() <= PartyUi.SCREEN_H, "cabe");
-        check(PartyUi.buttons(0, 0, List.of(), 0).size() == 1, "grupo vazio só tem a aba");
+        check(PartyUi.buttons(0, 0, List.of(), 0).size() == 3, "grupo vazio só tem as abas");
     }
 
     private static void check(boolean ok, String what) {

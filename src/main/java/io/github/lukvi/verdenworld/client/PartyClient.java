@@ -22,6 +22,8 @@ import java.util.List;
 /** O grupo no cliente: painel no canto, tecla e dados para a tela. */
 final class PartyClient {
     private static List<PartyUi.Member> members = List.of();
+    /** Jogadores do grupo: aparecem só no painel. */
+    private static List<PartyUi.Member> players = List.of();
 
     private PartyClient() { }
 
@@ -37,22 +39,28 @@ final class PartyClient {
             }
         });
         ClientPlayNetworking.registerGlobalReceiver(VerdenPartyPayload.ID, (payload, context) -> {
-            members = read(payload.data());
+            members = read(payload.data(), "members");
+            players = read(payload.data(), "players");
             if (payload.data().getBoolean("open") && !(context.client().currentScreen instanceof PartyScreen))
                 context.client().setScreen(new PartyScreen());
         });
-        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> members = List.of());
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
+            members = List.of();
+            players = List.of();
+        });
         HudRenderCallback.EVENT.register((context, tickCounter) -> {
             MinecraftClient client = MinecraftClient.getInstance();
-            if (members.isEmpty() || client.player == null || client.options.hudHidden || client.currentScreen != null
+            if (members.isEmpty() && players.isEmpty() || client.player == null || client.options.hudHidden || client.currentScreen != null
                     || client.getDebugHud().shouldShowDebugHud()) return;
-            PartyUi.hud(new GuiPainter(context), 6, 40, members);
+            List<PartyUi.Member> all = new ArrayList<>(players);
+            all.addAll(members);
+            PartyUi.hud(new GuiPainter(context), 6, 40, all);
         });
     }
 
-    private static List<PartyUi.Member> read(NbtCompound data) {
+    private static List<PartyUi.Member> read(NbtCompound data, String key) {
         List<PartyUi.Member> result = new ArrayList<>();
-        for (NbtElement element : data.getList("members", NbtElement.COMPOUND_TYPE)) {
+        for (NbtElement element : data.getList(key, NbtElement.COMPOUND_TYPE)) {
             NbtCompound e = (NbtCompound) element;
             List<String> abilities = new ArrayList<>();
             NbtList list = e.getList("abilities", NbtElement.STRING_TYPE);

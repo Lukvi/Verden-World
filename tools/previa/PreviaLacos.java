@@ -1,5 +1,8 @@
+import io.github.lukvi.verdenworld.core.BondPolicy;
 import io.github.lukvi.verdenworld.core.BondUi;
 import io.github.lukvi.verdenworld.core.PartyUi;
+import io.github.lukvi.verdenworld.core.PlayersUi;
+import io.github.lukvi.verdenworld.core.SocialPolicy;
 
 import java.awt.Color;
 import java.io.File;
@@ -32,5 +35,15 @@ public final class PreviaLacos {
                 new BondUi.Tie("Nhia", "Colega", 6, "NONE", "Ranzinza", "Vendedora", "Pedir conselho",
                         "Fazer uma piada", "", "Converse e dê presentes para virarem amigos.")), 0, 0, 0, 0);
         screen.save(out + "/lacos.png");
+        var players = new PreviaMagia.Canvas(PartyUi.SCREEN_W + 20, PartyUi.SCREEN_H + 20, new Color(0x223422));
+        var actions = SocialPolicy.actions(new SocialPolicy.Pair(true, BondPolicy.Status.DATING, true, false, false,
+                false));
+        PlayersUi.screen(players, 10, 10, List.of(
+                new PlayersUi.Other("1", "Marina_BR", "Fada · Curandeiro", "Namorando", "DATING", true, false,
+                        "convidou você para o grupo", actions),
+                new PlayersUi.Other("2", "Kael", "Troll · Guerreiro", "Amigos", "NONE", true, true, "", actions),
+                new PlayersUi.Other("3", "DudaCraft", "Ainda sem ficha", "Conhecidos", "NONE", false,
+                        false, "", actions)), 0, 0, 0, 0);
+        players.save(out + "/jogadores.png");
     }
 }

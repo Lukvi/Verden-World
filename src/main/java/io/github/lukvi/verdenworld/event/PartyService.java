@@ -307,6 +307,7 @@ public final class PartyService {
         if (hired != null) members.add(hired);
         NbtCompound data = new NbtCompound();
         data.put("members", members);
+        data.put("players", PlayerSocialService.hud(player));
         if (!open && data.equals(SENT.get(player.getUuid()))) return;
         SENT.put(player.getUuid(), data.copy());
         data.putBoolean("open", open);

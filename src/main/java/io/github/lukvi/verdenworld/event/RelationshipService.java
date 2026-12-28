@@ -9,7 +9,10 @@ import io.github.lukvi.verdenworld.entity.VerdenResidentEntity;
 import io.github.lukvi.verdenworld.network.VerdenJournalPayload;
 import io.github.lukvi.verdenworld.player.PlayerProgressState;
 import io.github.lukvi.verdenworld.player.RelationshipState;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.minecraft.server.command.CommandManager;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
@@ -42,7 +45,45 @@ public final class RelationshipService {
 
     private RelationshipService() { }
 
+    /** {@code /verden laco amizade N} e {@code /verden laco dias}: para testar sem esperar. */
+    private static void commands() {
+        CommandRegistrationCallback.EVENT.register((dispatcher, access, environment) ->
+                dispatcher.register(CommandManager.literal("verden").then(CommandManager.literal("laco")
+                        .requires(source -> source.hasPermissionLevel(2))
+                        .then(CommandManager.literal("amizade").then(CommandManager
+                                .argument("pontos", IntegerArgumentType.integer(1, BondPolicy.FULL_AFFINITY))
+                                .executes(context -> cheat(context.getSource().getPlayerOrThrow(),
+                                        IntegerArgumentType.getInteger(context, "pontos")))))
+                        .then(CommandManager.literal("dias")
+                                .executes(context -> cheat(context.getSource().getPlayerOrThrow(), 0))))));
+    }
+
+    /** Com pontos, sobe a amizade; sem, faz passar os dias de espera do morador mais próximo. */
+    private static int cheat(ServerPlayerEntity player, int points) {
+        VerdenResidentEntity resident = player.getServerWorld().getEntitiesByClass(VerdenResidentEntity.class,
+                        player.getBoundingBox().expand(6.0), VerdenResidentEntity::isAlive).stream()
+                .min(java.util.Comparator.comparingDouble(player::squaredDistanceTo)).orElse(null);
+        if (resident == null) {
+            player.sendMessage(Text.literal("Chegue perto de um morador."), false);
+            return 0;
+        }
+        RelationshipState.Tie tie = tie(player, resident);
+        if (points > 0) {
+            gain(player, resident, points);
+            tie.flirts = Math.max(tie.flirts, BondPolicy.DATE_FLIRTS);
+        } else {
+            tie.since -= BondPolicy.ENGAGE_DAYS;
+            tie.chatDay = -1;
+            tie.treatDay = -1;
+        }
+        dirty(player);
+        player.sendMessage(Text.literal(resident.getGivenName() + ": amizade "
+                + affinity(player, resident.getUuid()) + ". " + next(player, resident)), false);
+        return 1;
+    }
+
     public static void register() {
+        commands();
         // Quem divide a vida com um jogador não morre numa escaramuça qualquer.
         ServerLivingEntityEvents.ALLOW_DEATH.register((entity, source, amount) -> {
             if (!(entity instanceof VerdenResidentEntity resident) || !isPartner(resident)
@@ -206,7 +247,7 @@ public final class RelationshipService {
     static String date(ServerPlayerEntity player, VerdenResidentEntity resident) {
         if (!romanceable(resident)) return "Melhor continuarmos como estamos.";
         RelationshipState state = RelationshipState.get(player.getServerWorld());
-        if (state.partner(player.getUuid()) != null) return "Você já tem alguém. Não me peça isso.";
+        if (state.partner(player.getUuid()) != null || PlayerSocialService.hasPartner(player)) return "Você já tem alguém. Não me peça isso.";
         if (partnerTag(resident) != null) return "Meu coração já tem dono.";
         RelationshipState.Tie tie = tie(player, resident);
         if (!BondPolicy.canDate(affinity(player, resident.getUuid()), status(tie), tie.flirts))

@@ -42,7 +42,9 @@ public final class TiesScreen extends Screen {
                 client.getSoundManager().play(PositionedSoundInstance.master(SoundEvents.UI_BUTTON_CLICK, 1.0F));
                 if (spot.id().equals("aba_grupo"))
                     ClientPlayNetworking.send(new VerdenJournalRequestPayload("grupo:abrir"));
-                else selected = Integer.parseInt(spot.id().substring(4));
+                else if (spot.id().equals("aba_jogadores"))
+                    ClientPlayNetworking.send(new VerdenJournalRequestPayload("social:abrir"));
+                else if (spot.id().startsWith("sel:")) selected = Integer.parseInt(spot.id().substring(4));
                 return true;
             }
         }

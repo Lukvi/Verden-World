@@ -107,7 +107,7 @@ public final class BondUi {
     /** Lista de laços à esquerda (botões "sel:N") e abas no topo. */
     public static List<PartyUi.Button> tieButtons(int x, int y, int count, int scroll) {
         List<PartyUi.Button> buttons = new ArrayList<>();
-        buttons.add(new PartyUi.Button("aba_grupo", "Grupo", x + PartyUi.SCREEN_W - 124, y + 6, 56, 16));
+        buttons.addAll(PartyUi.tabs(x, y));
         for (int row = 0; row < ROWS && scroll + row < count; row++)
             buttons.add(new PartyUi.Button("sel:" + (scroll + row), "", x + 8, y + 30 + row * 36, 108, 33));
         return buttons;
@@ -118,11 +118,11 @@ public final class BondUi {
         SpellUi.panel(p, x, y, PartyUi.SCREEN_W, PartyUi.SCREEN_H);
         p.fill(x + 4, y + 4, x + PartyUi.SCREEN_W - 4, y + 24, 0xFF33284A);
         p.fill(x + 4, y + 24, x + PartyUi.SCREEN_W - 4, y + 25, 0xFFB08A4C);
-        p.text("SEUS LAÇOS", x + 12, y + 10, GOLD);
+        p.text("LAÇOS", x + 12, y + 10, GOLD);
         for (PartyUi.Button button : tieButtons(x, y, ties.size(), scroll)) {
             boolean hover = button.contains(mouseX, mouseY);
-            if (button.id().equals("aba_grupo")) {
-                button(p, button, hover);
+            if (button.id().startsWith("aba_")) {
+                PartyUi.tab(p, button, button.id().equals("aba_lacos"), hover);
                 continue;
             }
             int index = Integer.parseInt(button.id().substring(4));
@@ -136,9 +136,6 @@ public final class BondUi {
                     chosen ? GOLD : TEXT);
             hearts(p, button.x() + 6, button.y() + 20, tie.affinity(), romance);
         }
-        SpellUi.chamfer(p, x + PartyUi.SCREEN_W - 64, y + 6, 56, 16, 3, GOLD);
-        p.text("Laços", x + PartyUi.SCREEN_W - 36 - p.width("Laços") / 2, y + 10, 0xFF241D33);
-
         int left = x + 126, width = PartyUi.SCREEN_W - 134;
         SpellUi.chamfer(p, left - 4, y + 29, width + 8, PartyUi.SCREEN_H - 33, 4, 0xFF15101F);
         if (selected < 0 || selected >= ties.size()) {
