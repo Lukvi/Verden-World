@@ -537,7 +537,9 @@ public final class ResidentRoutineService {
 
         for (VerdenResidentEntity guard : world.getEntitiesByType(VerdenWorldMod.RESIDENT, area,
                 candidate -> candidate.isAlive()
-                        && "nagdaar_patrol".equals(candidate.getProfileId()))) {
+                        && "nagdaar_patrol".equals(candidate.getProfileId())
+                        && !PartyService.inParty(candidate)
+                        && !candidate.getCommandTags().contains(RelationshipService.MOVED_TAG))) {
             // A patrulha interrompe o percurso quando identifica uma ameaça
             // próxima. O aviso é local e temporariamente limitado por mundo.
             LivingEntity threat = world.getEntitiesByClass(LivingEntity.class,

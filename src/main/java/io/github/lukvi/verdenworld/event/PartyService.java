@@ -278,8 +278,11 @@ public final class PartyService {
                     health(body, 20);
                     body.setHealth(Math.min(body.getHealth(), 20.0F));
                     // Passa a viver onde foi deixado.
-                    body.setAmbientAnchor(body.getBlockPos());
-                    body.clearHomeAnchor();
+                    // Quem mora com o jogador volta para essa casa.
+                    if (!body.getCommandTags().contains(RelationshipService.MOVED_TAG)) {
+                        body.setAmbientAnchor(body.getBlockPos());
+                        body.clearHomeAnchor();
+                    }
                 }
                 player.sendMessage(Text.literal(member.name + " se despediu do grupo.").formatted(Formatting.GRAY), false);
             }
