@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "verden_world:estrada_pavimento"
+    }
+  ],
+  "result": {
+    "id": "verden_world:estrada_sulco",
+    "count": 1
+  }
+}

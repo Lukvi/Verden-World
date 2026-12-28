@@ -40,6 +40,11 @@ public final class RoadNetworkStructures {
         return false;
     }
 
+    /** Primeira estrada com pavimento próprio; as demais entram uma de cada vez. */
+    public static boolean isPaved(String from, String to) {
+        return "flerin".equals(from) && "intersecao_rios".equals(to);
+    }
+
     public record Connection(String from, String to) { }
     /** Ligações principais cartografadas, expostas para auditoria topológica. */
     public static List<Connection> connections() {
@@ -166,8 +171,12 @@ public final class RoadNetworkStructures {
                 // A travessia é mais estreita que a estrada: tabuleiro de cinco blocos,
                 // sem transformar o leito inteiro numa plataforma de pedra.
                 int halfWidth = bridge ? 2 : route.width / 2;
-                for (int side = -halfWidth; side <= halfWidth; side++) {
-                    int x = (int)Math.round(px + nx * side), z = (int)Math.round(pz + nz * side);
+                // Trecho pavimentado: passo de meio bloco para não deixar frestas nas diagonais.
+                boolean paved = isPaved(route.from, route.to);
+                double sideStep = paved && !bridge ? 0.5 : 1.0;
+                for (double offset = -halfWidth; offset <= halfWidth; offset += sideStep) {
+                    int side = (int)Math.round(offset);
+                    int x = (int)Math.round(px + nx * offset), z = (int)Math.round(pz + nz * offset);
                     if (x < minX || x > maxX || z < minZ || z > maxZ) continue;
                     Column c = t.sample(x, z);
                     if (c.sea || c.lake) continue;
@@ -184,6 +193,8 @@ public final class RoadNetworkStructures {
                         int edge = Math.abs(side);
                         material = edge == route.width / 2 ? "minecraft:coarse_dirt"
                                 : (route.width >= 7 && edge <= 1 ? "minecraft:gravel" : "minecraft:dirt_path");
+                        if (paved) material = edge == route.width / 2 ? "minecraft:cobblestone"
+                                : edge == 1 ? "verden_world:estrada_sulco" : "verden_world:estrada_pavimento";
                     }
                     if (y <= VerdenTerrain.MIN_Y || y >= VerdenTerrain.MAX_Y) continue;
                     for (int clear = 1; clear <= 5; clear++)

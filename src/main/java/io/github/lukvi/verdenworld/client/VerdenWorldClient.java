@@ -135,7 +135,7 @@ public final class VerdenWorldClient implements ClientModInitializer {
                 new VerdenMagicParticle(world, x, y, z, vx, vy, vz, sprites, 0xB89CFF, 0.12F, 18));
         // A folhagem possui pixels transparentes; cutout evita um bloco opaco ao redor das folhas.
         BlockRenderLayerMap.INSTANCE.putBlock(VerdenWorldMod.VERDEN_PLANTER, RenderLayer.getCutout());
-        EntityModelLayerRegistry.registerModelLayer(CargoCartModel.LAYER, CargoCartModel::getTexturedModelData);
+        CargoCartRenderer.registerLayer();
         EntityRendererRegistry.register(VerdenWorldMod.CARGO_CART_ENTITY, CargoCartRenderer::new);
         EntityRendererRegistry.register(VerdenWorldMod.PASSENGER_CARRIAGE_ENTITY, PassengerCarriageRenderer::new);
         EntityRendererRegistry.register(VerdenWorldMod.SAILING_BOAT_ENTITY, SailingBoatRenderer::new);

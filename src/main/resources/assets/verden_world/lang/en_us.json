@@ -1,4 +1,6 @@
 {
+  "block.verden_world.estrada_pavimento": "Road paving",
+  "block.verden_world.estrada_sulco": "Rutted road paving",
   "entity.verden_world.jord_bell": "Dusk bell",
   "item.verden_world.jord_bell_spawn_egg": "Dusk bell spawn egg",
   "entity.verden_world.jord_musician": "Street musician",

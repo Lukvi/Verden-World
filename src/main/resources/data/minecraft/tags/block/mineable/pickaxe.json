@@ -1,6 +1,8 @@
 {
   "replace": false,
   "values": [
+    "verden_world:estrada_pavimento",
+    "verden_world:estrada_sulco",
     "verden_world:fairy_lamp",
     "verden_world:street_lamp",
     "verden_world:verden_planter",
