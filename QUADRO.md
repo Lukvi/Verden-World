@@ -5,6 +5,7 @@ Uma linha por tarefa em andamento. Apague a sua quando terminar.
 | Agente / conversa | Área (pastas, classes ou tema) | Desde |
 |---|---|---|
 | Claude (vida em Flerin) | vida em Flerin: areia, encantador, pássaros, lanternas ao entardecer, caravanas e detalhes em movimento: classes novas e ganchos pequenos no registro; NÃO mexe em construções, grupo ou diálogos | 28/12 |
+| Claude (personagem) | Relacionamentos: core/BondPolicy e BondUi, event/RelationshipService, telas de conversa e de laços, item aliança; ganchos pequenos em ResidentDialogueService, PartyService/PartyScreen, VerdenResidentEntity e atribuição de casas | 28/12 |
 | Claude (identidade visual) | menu inicial, logo, carregamento, interface de vida/fome/inventário e nomes do Minecraft (`assets/minecraft/`, exceto texturas de itens e HUD de magia) | 26/12 |
 | Claude (cidades e vilas) | mapa e construções (cidades, comércio, relevo, castelos) e a corte: CastleCourtService, perfis e aparências de reis e guardas | 27/12 |
 | Claude (masmorra) | masmorras do Amálgama, Razor e Casthiel: Dungeon*, chefes, itens novos (só ganchos pequenos no registro, AbilityService) | 28/12 |
