@@ -92,8 +92,8 @@ public final class FlerinStructures {
                 Column c = t.sample(x, north);
                 if (c.sea || c.hasWater()) continue;
                 int base = c.surface + 1;
-                put(out, x, base + 1, north, "minecraft:dark_oak_fence_gate[facing=north,in_wall=false,open=false,powered=false]", minX, minZ, maxX, maxZ);
-                put(out, x, base + 2, north, "minecraft:iron_bars", minX, minZ, maxX, maxZ);
+                for (int y = 1; y <= 14; y++)
+                    put(out, x, base + y, north, y <= 8 ? "verden_world:portao_flerin[open=false]" : "minecraft:cut_sandstone", minX, minZ, maxX, maxZ);
                 put(out, x, base + 15, north, "minecraft:chiseled_sandstone", minX, minZ, maxX, maxZ);
             }
         }
@@ -105,8 +105,8 @@ public final class FlerinStructures {
                 Column c = t.sample(west, z);
                 if (c.sea || c.hasWater()) continue;
                 int base = c.surface + 1;
-                put(out, west, base + 1, z, "minecraft:dark_oak_fence_gate[facing=east,in_wall=false,open=false,powered=false]", minX, minZ, maxX, maxZ);
-                put(out, west, base + 2, z, "minecraft:iron_bars", minX, minZ, maxX, maxZ);
+                for (int y = 1; y <= 14; y++)
+                    put(out, west, base + y, z, y <= 8 ? "verden_world:portao_flerin[open=false]" : "minecraft:cut_sandstone", minX, minZ, maxX, maxZ);
                 put(out, west, base + 15, z, "minecraft:chiseled_sandstone", minX, minZ, maxX, maxZ);
             }
         }

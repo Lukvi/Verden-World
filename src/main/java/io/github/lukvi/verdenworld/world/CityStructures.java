@@ -896,6 +896,7 @@ public final class CityStructures {
                         : ground(dx, dz + 1) == g + 1 ? "south" : ground(dx, dz - 1) == g + 1 ? "north" : null;
                 if (up != null) set(dx, g, dz, stair() + "[facing=" + up + "]");
             }
+            if (cell == STREET && gatePassage(dx, dz)) { gate(dx, dz, g); return; }
             lamp(dx, dz, g, cell);
             if (spec.id().equals("flerin")) quay(dx, dz, g);
         }
@@ -967,6 +968,34 @@ public final class CityStructures {
                     set(dx, g + 2, dz, "minecraft:lantern");
                 }
             }
+        }
+
+        private boolean gatePassage(int dx, int dz) {
+            if (village == null ? spec.theme() == Theme.ADOBE : !village.walled) return false;
+            double edge = inside(spec, dx, dz);
+            return edge >= -2 && edge < 2;
+        }
+
+        /** Folha do portão no meio da muralha, com verga de pedra fechando o alto da passagem. */
+        private void gate(int dx, int dz, int g) {
+            int top = g + (spec.radius() < 300 ? 6 : 12);
+            int open = spec.radius() < 300 ? 5 : 8;
+            double edge = inside(spec, dx, dz);
+            if (edge >= -0.75 && edge < 0.75) {
+                String kingdom = switch (spec.theme()) {
+                    case DARK -> "jord";
+                    case MARBLE -> "veroogh";
+                    case ADOBE -> "flerin";
+                    default -> "nagdaar";
+                };
+                for (int y = g; y < g + open; y++) set(dx, y, dz, "verden_world:portao_" + kingdom + "[open=false]");
+            }
+            String stone = switch (spec.theme()) {
+                case DARK -> "minecraft:deepslate_bricks";
+                case MARBLE -> "minecraft:quartz_bricks";
+                default -> "minecraft:stone_bricks";
+            };
+            for (int y = g + open; y < top; y++) set(dx, y, dz, stone);
         }
 
         private void wall(int dx, int dz, int g, boolean royal) {

@@ -467,8 +467,8 @@ public final class NagdaarStructures {
         int base=c.surface+1;
         for(int dx=-9;dx<=9;dx++) for(int dz=-7;dz<=7;dz++) {
             if(Math.abs(dx)<=5&&Math.abs(dz)<=2) {
-                if(Math.abs(dz)==2) for(int y=1;y<=10;y++)
-                    put(out,cx+dx,base+y,cz+dz,"minecraft:iron_bars",minX,minZ,maxX,maxZ);
+                if(dz==2) for(int y=1;y<=12;y++)
+                    put(out,cx+dx,base+y,cz+dz,y<=9?"verden_world:portao_nagdaar[open=false]":"minecraft:stone_bricks",minX,minZ,maxX,maxZ);
                 continue;
             }
             if(Math.abs(dx)>=7||Math.abs(dz)>=6)

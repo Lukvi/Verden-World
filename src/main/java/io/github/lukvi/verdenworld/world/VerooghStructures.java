@@ -138,12 +138,12 @@ public final class VerooghStructures {
             put(out, cx + dx, base + 11, z, "minecraft:waxed_cut_copper", minX, minZ, maxX, maxZ);
             if (Math.abs(dx) >= 6) put(out, cx + dx, base + 10, z, "minecraft:chiseled_quartz_block", minX, minZ, maxX, maxZ);
         }
-        // Portões de bronze: painéis metálicos ladeados por colunas claras.
-        for (int dx = -5; dx <= 5; dx++) for (int y = 1; y <= 6; y++)
-            put(out, cx + dx, base + y, z,
-                    Math.abs(dx) >= 4 || y == 1 || y == 6
-                            ? "minecraft:waxed_cut_copper" : "minecraft:waxed_copper_block",
-                    minX, minZ, maxX, maxZ);
+        // Portões de bronze que sobem, ocupando todo o vão entre as colunas.
+        for (int dx = -8; dx <= 8; dx++) {
+            for (int y = 1; y <= 9; y++)
+                put(out, cx + dx, base + y, z, "verden_world:portao_veroogh[open=false]", minX, minZ, maxX, maxZ);
+            put(out, cx + dx, base + 10, z, "minecraft:chiseled_quartz_block", minX, minZ, maxX, maxZ);
+        }
     }
 
     /** Pequenas praças de bairro quebram a repetição dos quarteirões residenciais. */

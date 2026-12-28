@@ -710,5 +710,9 @@
   "message.verden_world.mentor.mark.vigor": "Marca do Vigor: +2 corações",
   "message.verden_world.mentor.mark.passo": "Marca do Passo: mais velocidade",
   "message.verden_world.mentor.mark.guarda": "Marca da Guarda: +4 de armadura",
-  "message.verden_world.mentor.mark.forca": "Marca da Força: +2 de dano"
+  "message.verden_world.mentor.mark.forca": "Marca da Força: +2 de dano",
+  "block.verden_world.portao_jord": "Portão de Jord",
+  "block.verden_world.portao_nagdaar": "Portão de Nagdaar",
+  "block.verden_world.portao_veroogh": "Portão de Veroogh",
+  "block.verden_world.portao_flerin": "Portão de Flerin"
 }

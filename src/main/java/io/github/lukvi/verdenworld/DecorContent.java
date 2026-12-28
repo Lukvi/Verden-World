@@ -2,6 +2,7 @@ package io.github.lukvi.verdenworld;
 
 import io.github.lukvi.verdenworld.block.FlameDecorBlock;
 import io.github.lukvi.verdenworld.block.HearthBlock;
+import io.github.lukvi.verdenworld.block.KingdomGateBlock;
 import io.github.lukvi.verdenworld.block.SeatDecorBlock;
 import io.github.lukvi.verdenworld.block.WallBannerBlock;
 import java.util.ArrayList;
@@ -32,6 +33,9 @@ public final class DecorContent {
     private DecorContent() { }
 
     public static void register() {
+        for (String kingdom : new String[] {"jord", "nagdaar", "veroogh", "flerin"})
+            add("portao_" + kingdom, new KingdomGateBlock(
+                    Block.Settings.copy(Blocks.IRON_BLOCK).strength(-1.0F, 3600000.0F).nonOpaque()));
         Block marble = add("marmore_montainezz", new Block(Block.Settings.copy(Blocks.CALCITE).strength(1.5F)));
         Block bricks = add("marmore_tijolos", new Block(Block.Settings.copy(marble)));
         add("marmore_lavrado", new Block(Block.Settings.copy(marble)));
