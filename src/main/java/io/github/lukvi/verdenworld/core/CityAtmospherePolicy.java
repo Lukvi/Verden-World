@@ -6,13 +6,14 @@ package io.github.lukvi.verdenworld.core;
  */
 public final class CityAtmospherePolicy {
     public enum Mood { NONE, JORD_FOG, MONTAINEZZ_PETALS, VEROOGH_LIGHTS, RIVER_FIREFLIES,
-                       NAGDAAR_HAZE, SWAMP_MIST, DESERT_SAND, NORTH_SNOW }
+                       NAGDAAR_HAZE, SWAMP_MIST, DESERT_SAND, NORTH_SNOW, FLERIN_BREEZE }
 
     private CityAtmospherePolicy() { }
 
     public static Mood moodFor(String locationId) {
         if (locationId == null) return Mood.NONE;
         return switch (locationId) {
+            case "flerin" -> Mood.FLERIN_BREEZE;
             case "jord" -> Mood.JORD_FOG;
             case "montainezz" -> Mood.MONTAINEZZ_PETALS;
             case "veroogh" -> Mood.VEROOGH_LIGHTS;
@@ -53,6 +54,8 @@ public final class CityAtmospherePolicy {
             case NAGDAAR_HAZE -> hour >= 5 && hour < 10 ? 18 : 5;
             case SWAMP_MIST -> 14;
             case DESERT_SAND -> 16;
+            // Areia leve ao vento, mais rara que no deserto.
+            case FLERIN_BREEZE -> 6;
             case NORTH_SNOW -> 0;
             case NONE -> 0;
         };

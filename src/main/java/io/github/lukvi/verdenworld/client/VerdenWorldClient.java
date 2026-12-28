@@ -77,6 +77,7 @@ public final class VerdenWorldClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        SnakeCharmerClient.register();
         VerdenTitleScreen.register();
         ParticleFactoryRegistry factories = ParticleFactoryRegistry.getInstance();
         factories.register(VerdenParticles.FIRE_SPARK, sprites -> (type, world, x, y, z, vx, vy, vz) ->

@@ -859,6 +859,7 @@ public static final ItemGroup VERDEN_GROUP = FabricItemGroup.builder()
         ExplorationService.register();
         DecorContent.register();
         io.github.lukvi.verdenworld.event.CityAtmosphereService.register();
+        io.github.lukvi.verdenworld.event.FlerinStreetLife.register();
         CharacterSheetService.register();
         CharacterProgressService.register();
         CharacterHealthService.register();

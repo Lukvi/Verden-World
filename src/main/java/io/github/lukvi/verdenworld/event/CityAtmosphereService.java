@@ -87,7 +87,7 @@ public final class CityAtmosphereService {
                 case JORD_FOG -> random.nextDouble() * 2.5;
                 case MONTAINEZZ_PETALS -> 3 + random.nextDouble() * 5;
                 case SWAMP_MIST, NAGDAAR_HAZE -> random.nextDouble() * 2;
-                case DESERT_SAND -> random.nextDouble() * 1.8;
+                case DESERT_SAND, FLERIN_BREEZE -> random.nextDouble() * 1.8;
                 default -> 1 + random.nextDouble() * 4;
             };
             // Só a céu aberto, para nada aparecer dentro das casas.
@@ -98,10 +98,10 @@ public final class CityAtmosphereService {
                 // Pétalas dos ipês rosas (partícula de cerejeira como substituta).
                 case MONTAINEZZ_PETALS -> ParticleTypes.CHERRY_LEAVES;
                 case SWAMP_MIST, NAGDAAR_HAZE -> i % 3 == 0 ? GREY_MIST : ParticleTypes.CLOUD;
-                case DESERT_SAND -> SAND;
+                case DESERT_SAND, FLERIN_BREEZE -> SAND;
                 default -> PURPLE_LIGHT;
             };
-            if (mood == CityAtmospherePolicy.Mood.DESERT_SAND) {
+            if (mood == CityAtmospherePolicy.Mood.DESERT_SAND || mood == CityAtmospherePolicy.Mood.FLERIN_BREEZE) {
                 // Contagem zero: os três valores viram a direção do vento.
                 world.spawnParticles(player, effect, false, x, y, z, 0, 1.0, 0.05, 0.35, 1.6);
             } else {
