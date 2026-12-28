@@ -43,34 +43,57 @@ public final class CityRelief {
                 return h;
             }
             case "geerd": {
-                // Vila de encosta: ondulação leve por dentro, morros em volta.
+                // Vila de encosta: a parte norte sobe a montanha, com morros em volta.
                 double r = Math.hypot(dx, dz);
-                return h + 2.0 * wave(dx, dz, 120) * fade(r, 30, 200)
+                return h + 14 * uphill(-dz, 30, 140, r, 360) + 3.0 * wave(dx, dz, 120) * fade(r, 30, 200)
                         + 16.0 * Math.abs(wave(dx + 90, dz - 40, 230)) * smooth((r - 190) / 90) * (1 - smooth((r - 520) / 160));
             }
-            case "hyjnottir":
-            case "suttbahr":
-            case "oerr":
+            case "hyjnottir": {
+                // Chão pedregoso de trilhas desgastadas, com um afloramento a nordeste.
+                double r = Math.hypot(dx, dz);
+                return h + 4.5 * wave(dx, dz, 85) * fade(r, 30, 320) + knoll(dx - 90, dz + 85, 25, 70, 9);
+            }
+            case "suttbahr": {
+                // Encosta cultivada que sobe para oeste.
+                double r = Math.hypot(dx, dz);
+                return h + 13 * uphill(-dx, 35, 140, r, 330) + 2.5 * wave(dx, dz, 110) * fade(r, 30, 320);
+            }
+            case "oerr": {
+                // Colinas de mata.
+                double r = Math.hypot(dx, dz);
+                return h + 9 * Math.abs(wave(dx, dz, 140)) * fade(r, 30, 360);
+            }
             case "juttok": {
                 double r = Math.hypot(dx, dz);
-                return h + 3.0 * wave(dx, dz, 110) * fade(r, 30, 320);
+                return h + 11 * uphill(-dz, 40, 130, r, 320) + 3.0 * wave(dx, dz, 110) * fade(r, 30, 320);
+            }
+            case "ost_sirener": {
+                double r = Math.hypot(dx, dz);
+                return h + knoll(dx, dz + 125, 20, 80, 11) + 3.0 * wave(dx, dz, 100) * fade(r, 30, 300);
             }
             case "hejury": {
-                // Campos de cultivo levemente ondulados.
+                // Campos ondulados e a colina da torre de vigia.
                 double r = Math.hypot(dx, dz);
-                return h + 2.0 * wave(dx, dz, 140) * fade(r, 40, 320);
+                return h + 4.0 * wave(dx, dz, 140) * fade(r, 40, 320) + knoll(dx - 112, dz + 32, 14, 62, 12);
             }
             case "verfaeg":
             case "hjam": {
-                // Dunas em volta do povoado.
+                // Ruas sobre areia ondulada e dunas em volta do povoado.
                 double r = Math.hypot(dx, dz);
-                return h + 9.0 * Math.abs(wave(dx, dz, 90)) * smooth((r - 165) / 60) * (1 - smooth((r - 520) / 140));
+                return h + 4.5 * Math.abs(wave(dx + 40, dz, 80)) * fade(r, 35, 150)
+                        + 11.0 * Math.abs(wave(dx, dz, 90)) * smooth((r - 165) / 60) * (1 - smooth((r - 520) / 140));
+            }
+            case "maariz": {
+                // Cidade pirata que sobe do casario para o alto ao norte.
+                return h + 13 * uphill(-dz, 30, 130, Math.hypot(dx, dz), 330);
             }
             case "okse":
-                return bay(dx, -dz, h);
+                // Ao sul, as colinas floridas; ao norte, a praia e a enseada.
+                return bay(dx, -dz, h + 14 * uphill(dz, 30, 150, Math.hypot(dx, dz), 380));
             case "villaes":
-                // Enseada a sudoeste, na direção das águas mais próximas do mapa.
-                return bay((dx + dz) * -0.7071, (dz - dx) * 0.7071, h);
+                // Enseada a sudoeste, na direção das águas mais próximas do mapa; o interior sobe.
+                return bay((dx + dz) * -0.7071, (dz - dx) * 0.7071,
+                        h + 9 * uphill((dx - dz) * 0.7071, 30, 110, Math.hypot(dx, dz), 320));
             default:
                 return h;
         }
@@ -151,6 +174,16 @@ public final class CityRelief {
         double far = 1 - smooth((d - 330) / 90);
         double k = down * along * far;
         return h + (57 - h) * k;
+    }
+
+    /** Sobe {@code rise} fração de 0 a 1 ao longo de {@code along}, e volta a zero longe do povoado. */
+    private static double uphill(double along, double from, double length, double r, double far) {
+        return smooth((along - from) / length) * (1 - smooth((r - far) / 170));
+    }
+
+    /** Colina redonda: topo de raio {@code top} e encosta de largura {@code slope}. */
+    private static double knoll(double dx, double dz, double top, double slope, double rise) {
+        return rise * (1 - smooth((Math.hypot(dx, dz) - top) / slope));
     }
 
     private static double ramp(double distance, double top, double foot) {

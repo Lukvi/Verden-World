@@ -35,19 +35,33 @@ final class VillageFeatures {
                 nets(c, 30, 56);
                 nets(c, -48, 58);
                 woodpile(c, 46, -22);
+                ancientTree(c, 0, -142);
             }
             case "oerr" -> {
                 woodpile(c, 40, -24);
                 woodpile(c, -46, 26);
                 pines(c, 100, 135, 40);
+                // Serraria a céu aberto na beira da mata.
+                shed(c, -126, -46, 17, 11, "minecraft:spruce_log", "minecraft:spruce_planks", false);
+                for (int z = -30; z <= -6; z += 8) woodpile(c, -120, z);
             }
             case "suttbahr" -> {
                 field(c, 20, 56, 56, 78, "minecraft:wheat[age=7]");
                 pen(c, -56, 56, -28, 76);
+                // Lavouras na encosta.
+                for (int x = -152; x <= -112; x += 20) {
+                    field(c, x, -60, x + 15, -12, "minecraft:wheat[age=7]");
+                    field(c, x, 12, x + 15, 60, "minecraft:potatoes[age=7]");
+                }
             }
             case "ost_sirener" -> {
                 nets(c, 30, 56);
                 woodpile(c, -46, 26);
+                lighthouse(c, 0, -125);
+            }
+            case "maariz" -> {
+                flagTower(c, -150, -125, "minecraft:spruce_planks", "black", 17);
+                flagTower(c, 148, -122, "minecraft:spruce_planks", "red", 13);
             }
             default -> { }
         }
@@ -92,6 +106,9 @@ final class VillageFeatures {
         woodpile(c, 38, -38);
         // A Floresta Brottus e as montanhas cercam a vila de pinheiros.
         pines(c, 178, 215, 130);
+        // Os círculos de pedra onde monges e xamãs se recolhem, no alto da encosta.
+        stoneCircle(c, 92, -150);
+        stoneCircle(c, -128, -138);
     }
 
     private static void hyjnottir(Canvas c) {
@@ -109,6 +126,10 @@ final class VillageFeatures {
         woodpile(c, 96, 34);
         cart(c, 68, 34);
         for (int[] p : new int[][]{{-80, -20}, {-78, 26}, {80, -26}, {30, 92}, {-22, -92}, {24, -86}}) deadBush(c, p[0], p[1]);
+        // Vigília de Nagdaar: torres junto às entradas e rochas no afloramento.
+        flagTower(c, -172, -16, "minecraft:cobblestone", "black", 14);
+        flagTower(c, 172, 18, "minecraft:cobblestone", "black", 14);
+        for (int[] p : new int[][]{{96, -96}, {112, -118}, {74, -112}}) rock(c, p[0], p[1]);
     }
 
     private static void hejury(Canvas c) {
@@ -120,6 +141,8 @@ final class VillageFeatures {
         for (int x = 90; x <= 114; x += 8)
             for (int z = 18; z <= 42; z += 8) tree(c, x, z, "minecraft:oak_log", "minecraft:flowering_azalea_leaves[persistent=true]", 3);
         watchtower(c, 112, -32);
+        windmill(c, -126, -38);
+        windmill(c, -138, 46);
         shed(c, -96, 16, 13, 11, "minecraft:oak_log", "minecraft:spruce_planks", true);
         cart(c, -58, 14);
         cart(c, 52, -14);
@@ -150,6 +173,12 @@ final class VillageFeatures {
         archOn(c, "okse", 0, -40, true);
         // Pátio das carroças na entrada sul.
         for (int[] p : new int[][]{{24, 160}, {38, 160}, {24, 174}, {38, 174}}) cart(c, p[0], p[1]);
+        // Palmeiras ao longo da costa e flores exóticas nas colinas.
+        for (int x = -172; x <= 172; x += 19) if (Math.abs(x) > 8) palm(c, x, -(shore - 14) + Math.floorMod(x, 7));
+        flowers(c, -170, 185, -20, 250);
+        flowers(c, 50, 185, 170, 250);
+        flowers(c, -225, 40, -195, 150);
+        flowers(c, 195, 40, 225, 150);
     }
 
     private static void verfaeg(Canvas c) {
@@ -170,6 +199,13 @@ final class VillageFeatures {
         // Camelos e cavalos das caravanas amarrados junto ao saloon.
         pen(c, 36, -34, 52, -14);
         sign(c, 12, -16, "Saloon", "west");
+        // Para além da cerca, a mata retorcida de cores incomuns.
+        String[] leaves = {"minecraft:cherry_leaves[persistent=true]", "minecraft:warped_wart_block",
+                "minecraft:amethyst_block"};
+        for (int i = 0; i < 42; i++) {
+            int x = -120 + CityStructures.mix(i, 3) % 241, z = 138 + CityStructures.mix(i, 7) % 60;
+            if (Math.abs(x) > 12) twisted(c, x, z, leaves[i % leaves.length], 3 + i % 3);
+        }
     }
 
     private static void hjam(Canvas c) {
@@ -180,6 +216,7 @@ final class VillageFeatures {
         for (int[] p : new int[][]{{150, 24}, {134, 40}, {160, 48}}) cargo(c, p[0], p[1]);
         brazier(c, 146, 52);
         pen(c, 136, -48, 160, -24);
+        oasis(c, -158, 46, 11);
     }
 
     private static void rodi(Canvas c) {
@@ -224,6 +261,8 @@ final class VillageFeatures {
         nets(c, -70, 92);
         nets(c, -94, 68);
         cart(c, 34, 44);
+        lighthouse(c, -4, 150);
+        for (int[] p : new int[][]{{-118, 40}, {-104, 56}, {-60, 112}, {-44, 126}, {-132, 24}}) palm(c, p[0], p[1]);
     }
 
     private static void portoJord(Canvas c) {
@@ -324,6 +363,150 @@ final class VillageFeatures {
     }
 
     // ------------------------------------------------------------------ peças
+
+    /** Nenhum vizinho mais baixo: a água de um sulco não escorre pela encosta. */
+    private static boolean level(Canvas c, int x, int z, int g) {
+        for (int[] d : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+            int n = c.terrain.sample(c.cx + x + d[0], c.cz + z + d[1]).surface + 1;
+            if (n < g) return false;
+        }
+        return true;
+    }
+
+    /** Cota do chão em (x, z) mesmo fora da janela, para peças que cruzam chunks. */
+    private static int base(Canvas c, int x, int z) {
+        return c.terrain.sample(c.cx + x, c.cz + z).surface + 1;
+    }
+
+    private static void palm(Canvas c, int x, int z) {
+        int g = base(c, x, z);
+        if (g <= VerdenTerrain.SEA + 1) return;
+        int top = g + 6 + CityStructures.mix(x, z) % 3;
+        for (int y = g; y <= top; y++) c.set(x, y, z, "minecraft:jungle_log[axis=y]");
+        String leaf = "minecraft:jungle_leaves[persistent=true]";
+        c.set(x, top + 1, z, leaf);
+        for (int[] d : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+            for (int i = 1; i <= 3; i++) c.set(x + d[0] * i, top + (i < 3 ? 1 : 0), z + d[1] * i, leaf);
+        }
+    }
+
+    private static void flowers(Canvas c, int x0, int z0, int x1, int z1) {
+        String[] kinds = {"allium", "blue_orchid", "pink_tulip", "orange_tulip", "cornflower", "poppy", "azure_bluet"};
+        for (int x = x0; x <= x1; x++)
+            for (int z = z0; z <= z1; z++) {
+                int roll = CityStructures.mix(x, z);
+                if (roll % 3 != 0 || !c.sees(x, z)) continue;
+                int g = c.ground(x, z);
+                if (g == Integer.MIN_VALUE || g <= VerdenTerrain.SEA + 1) continue;
+                c.set(x, g - 1, z, "minecraft:grass_block");
+                // Canteiros da mesma cor, em manchas.
+                c.set(x, g, z, "minecraft:" + kinds[CityStructures.mix(x >> 3, z >> 3) % kinds.length]);
+            }
+    }
+
+    private static void twisted(Canvas c, int x, int z, String leaves, int height) {
+        int g = base(c, x, z), lean = CityStructures.mix(x, z) % 2 == 0 ? 1 : -1;
+        for (int y = 0; y <= height; y++) c.set(x + (y > height / 2 ? lean : 0), g + y, z, "minecraft:dark_oak_log[axis=y]");
+        for (int dx = -2; dx <= 2; dx++)
+            for (int dz = -2; dz <= 2; dz++)
+                for (int dy = 0; dy <= 2; dy++)
+                    if (Math.abs(dx) + Math.abs(dz) + dy <= 3) c.set(x + lean + dx, g + height + dy, z + dz, leaves);
+    }
+
+    private static void ancientTree(Canvas c, int x, int z) {
+        int g = base(c, x, z);
+        for (int dx = -1; dx <= 1; dx++)
+            for (int dz = -1; dz <= 1; dz++)
+                for (int y = g - 3; y <= g + 11; y++) c.set(x + dx, y, z + dz, "minecraft:oak_log[axis=y]");
+        for (int dx = -9; dx <= 9; dx++)
+            for (int dz = -9; dz <= 9; dz++)
+                for (int dy = -3; dy <= 6; dy++)
+                    if (dx * dx + dz * dz + dy * dy * 3 <= 90) c.set(x + dx, g + 12 + dy, z + dz, "minecraft:oak_leaves[persistent=true]");
+    }
+
+    private static void stoneCircle(Canvas c, int x, int z) {
+        for (int i = 0; i < 8; i++) {
+            int px = x + (int) Math.round(8 * Math.cos(i * Math.PI / 4)), pz = z + (int) Math.round(8 * Math.sin(i * Math.PI / 4));
+            int g = base(c, px, pz);
+            for (int y = g - 1; y <= g + 3 + i % 2; y++) c.set(px, y, pz, "minecraft:mossy_cobblestone");
+        }
+        brazier(c, x, z);
+    }
+
+    /** Torre quadrada com topo aberto e bandeira: vista de longe. */
+    private static void flagTower(Canvas c, int x, int z, String wall, String color, int height) {
+        int g = base(c, x, z);
+        for (int dx = -2; dx <= 2; dx++)
+            for (int dz = -2; dz <= 2; dz++) {
+                boolean edge = Math.abs(dx) == 2 || Math.abs(dz) == 2;
+                for (int y = g - 4; y <= g + height; y++)
+                    c.set(x + dx, y, z + dz, edge || y == g - 4 || y == g + height ? wall : AIR);
+                if (edge && (dx + dz) % 2 == 0) c.set(x + dx, g + height + 1, z + dz, wall);
+            }
+        for (int y = g; y <= g + 1; y++) c.set(x, y, z + 2, AIR);
+        for (int y = g; y <= g + height; y++) c.set(x, y, z - 1, "minecraft:ladder[facing=south]");
+        for (int y = g + height + 1; y <= g + height + 7; y++) c.set(x, y, z, "minecraft:spruce_fence");
+        for (int dx = 1; dx <= 4; dx++)
+            for (int y = g + height + 5; y <= g + height + 7; y++) c.set(x + dx, y, z, "minecraft:" + color + "_wool");
+    }
+
+    private static void windmill(Canvas c, int x, int z) {
+        int g = base(c, x, z), top = g + 13;
+        for (int dx = -4; dx <= 4; dx++)
+            for (int dz = -4; dz <= 4; dz++) {
+                double d = Math.hypot(dx, dz);
+                if (d > 4.3) continue;
+                for (int y = g - 3; y <= top; y++)
+                    c.set(x + dx, y, z + dz, d > 3.0 ? (y < g + 4 ? "minecraft:cobblestone" : "minecraft:oak_planks")
+                            : y < g ? "minecraft:cobblestone" : AIR);
+                c.set(x + dx, top + 1, z + dz, "minecraft:spruce_planks");
+                if (d <= 2.5) c.set(x + dx, top + 2, z + dz, "minecraft:spruce_planks");
+            }
+        for (int y = g; y <= g + 2; y++) c.set(x + 4, y, z + 1, AIR);
+        // Pás em cruz na face leste.
+        int hub = top - 1;
+        for (int i = -9; i <= 9; i++) {
+            c.set(x + 5, hub + i, z + i, "minecraft:spruce_log[axis=x]");
+            c.set(x + 5, hub + i, z - i, "minecraft:spruce_log[axis=x]");
+            if (Math.abs(i) < 3) continue;
+            c.set(x + 5, hub + i, z + i + (i > 0 ? -1 : 1), "minecraft:white_wool");
+            c.set(x + 5, hub - i, z + i + (i > 0 ? -1 : 1), "minecraft:white_wool");
+        }
+    }
+
+    private static void lighthouse(Canvas c, int x, int z) {
+        int g = base(c, x, z), top = g + 18;
+        for (int dx = -3; dx <= 3; dx++)
+            for (int dz = -3; dz <= 3; dz++) {
+                double d = Math.hypot(dx, dz);
+                if (d > 3.3) continue;
+                for (int y = g - 3; y <= top; y++)
+                    c.set(x + dx, y, z + dz, d > 2.0 ? ((y - g) / 4 % 2 == 0 ? "minecraft:stone_bricks" : "minecraft:smooth_sandstone")
+                            : y < g ? "minecraft:stone_bricks" : AIR);
+                c.set(x + dx, top + 1, z + dz, "minecraft:spruce_planks");
+                if (d > 2.0) c.set(x + dx, top + 2, z + dz, "minecraft:spruce_fence");
+                if (d <= 2.0) c.set(x + dx, top + 5, z + dz, "minecraft:dark_oak_planks");
+            }
+        for (int y = g; y <= g + 1; y++) c.set(x, y, z - 3, AIR);
+        for (int y = g; y <= top; y++) c.set(x, y, z + 2, "minecraft:ladder[facing=north]");
+        for (int dx : new int[]{-2, 2})
+            for (int y = top + 2; y <= top + 4; y++) c.set(x + dx, y, z, "minecraft:spruce_fence");
+        for (int y = top + 2; y <= top + 3; y++) c.set(x, y, z, "minecraft:sea_lantern");
+    }
+
+    private static void oasis(Canvas c, int x, int z, int radius) {
+        int water = base(c, x, z) - 2;
+        for (int dx = -radius - 2; dx <= radius + 2; dx++)
+            for (int dz = -radius - 2; dz <= radius + 2; dz++) {
+                double d = Math.hypot(dx, dz);
+                if (d > radius + 2) continue;
+                c.set(x + dx, water - 1, z + dz, "minecraft:sandstone");
+                c.set(x + dx, water, z + dz, d <= radius ? "minecraft:water" : "minecraft:sandstone");
+                for (int y = water + 1; y <= Math.max(water + 4, base(c, x + dx, z + dz)); y++) c.set(x + dx, y, z + dz, AIR);
+            }
+        for (int i = 0; i < 6; i++)
+            palm(c, x + (int) Math.round((radius + 4) * Math.cos(i * 1.05)), z + (int) Math.round((radius + 4) * Math.sin(i * 1.05)));
+    }
 
     private static void canal(Canvas c, int x, int z, int off, int g, int water) {
         if (!c.sees(x, z)) return;
@@ -526,7 +709,7 @@ final class VillageFeatures {
                 if (x == x0 || x == x1 || z == z0 || z == z1) {
                     c.set(x, g - 1, z, "minecraft:coarse_dirt");
                     if (x != (x0 + x1) / 2) c.set(x, g, z, "minecraft:oak_fence");
-                } else if ((x - x0) % 5 == 0) c.set(x, g - 1, z, "minecraft:water");
+                } else if ((x - x0) % 5 == 0 && level(c, x, z, g)) c.set(x, g - 1, z, "minecraft:water");
                 else {
                     c.set(x, g - 1, z, "minecraft:farmland[moisture=7]");
                     c.set(x, g, z, crop);
@@ -559,7 +742,10 @@ final class VillageFeatures {
             for (int z = z0; z <= z1; z++) {
                 c.set(x, g - 1, z, "minecraft:coarse_dirt");
                 boolean corner = (x == x0 || x == x1 || (x - x0) % 6 == 0) && (z == z0 || z == z1);
-                if (corner) for (int y = g; y < g + 4; y++) c.set(x, y, z, post + "[axis=y]");
+                if (corner) {
+                    int low = c.ground(x, z);
+                    for (int y = low == Integer.MIN_VALUE ? g : Math.min(g, low); y < g + 4; y++) c.set(x, y, z, post + "[axis=y]");
+                }
                 c.set(x, g + 4, z, roof);
                 if (x > x0 + 1 && x < x1 - 1 && z > z0 + 1 && z < z1 - 1) c.set(x, g + 5, z, roof);
             }
