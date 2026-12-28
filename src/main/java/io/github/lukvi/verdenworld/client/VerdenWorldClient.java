@@ -99,6 +99,10 @@ public final class VerdenWorldClient implements ClientModInitializer {
                 new VerdenWindParticle(world, x, y, z, sprites, VerdenWindParticle.Style.SEED));
         factories.register(VerdenParticles.MIST, sprites -> (type, world, x, y, z, vx, vy, vz) ->
                 new VerdenWindParticle(world, x, y, z, sprites, VerdenWindParticle.Style.MIST));
+        factories.register(VerdenParticles.AURORA, sprites -> (type, world, x, y, z, vx, vy, vz) ->
+                new VerdenSkyParticle(world, x, y, z, vx, vy, vz, sprites, true));
+        factories.register(VerdenParticles.SHOOTING_STAR, sprites -> (type, world, x, y, z, vx, vy, vz) ->
+                new VerdenSkyParticle(world, x, y, z, vx, vy, vz, sprites, false));
         factories.register(VerdenParticles.FIREFLY, sprites -> (type, world, x, y, z, vx, vy, vz) ->
                 new VerdenFireflyParticle(world, x, y, z, sprites));
         factories.register(VerdenParticles.HEALING_MOTE, sprites -> (type, world, x, y, z, vx, vy, vz) ->
@@ -212,6 +216,7 @@ public final class VerdenWorldClient implements ClientModInitializer {
         ItemTooltips.register();
         CapitalFlyoverTrigger.register();
         VerdenWindEffects.register();
+        VerdenNightSky.register();
         // O jogo só colore um ovo por tipo de entidade; os demais são coloridos aqui.
         net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry.ITEM.register(
                 (stack, tint) -> 0xFF000000 | ((net.minecraft.item.SpawnEggItem) stack.getItem()).getColor(tint),
