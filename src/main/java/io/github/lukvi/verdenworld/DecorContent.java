@@ -69,6 +69,7 @@ public final class DecorContent {
         add("vaso_ipe", new FlameDecorBlock(
                 Block.Settings.copy(Blocks.FLOWER_POT), ParticleTypes.CHERRY_LEAVES,
                 Block.createCuboidShape(3.5, 0, 3.5, 12.5, 16, 12.5), new double[][] {}));
+        add("ipe_folhas", new net.minecraft.block.CherryLeavesBlock(Block.Settings.copy(Blocks.CHERRY_LEAVES)));
         add("estandarte_jord", new WallBannerBlock(
                 Block.Settings.copy(Blocks.BLACK_WOOL).noCollision().nonOpaque()));
         add("estandarte_flerin", new WallBannerBlock(

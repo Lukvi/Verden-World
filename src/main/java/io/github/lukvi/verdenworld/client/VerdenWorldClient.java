@@ -215,7 +215,7 @@ public final class VerdenWorldClient implements ClientModInitializer {
                     VerdenCritterModel.layer(variant), model::get);
         }
         EntityRendererRegistry.register(io.github.lukvi.verdenworld.LifeContent.CRITTER, VerdenCritterRenderer::new);
-        for (String name : new String[] {"estandarte_jord", "estandarte_flerin", "vaso_ipe", "tapecaria_flerin", "rede_pesca"}) {
+        for (String name : new String[] {"estandarte_jord", "estandarte_flerin", "vaso_ipe", "ipe_folhas", "tapecaria_flerin", "rede_pesca"}) {
             BlockRenderLayerMap.INSTANCE.putBlock(
                     net.minecraft.registry.Registries.BLOCK.get(VerdenWorldMod.id(name)), RenderLayer.getCutout());
         }

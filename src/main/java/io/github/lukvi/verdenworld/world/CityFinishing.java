@@ -14,7 +14,6 @@ import net.minecraft.world.Heightmap;
 import net.minecraft.world.StructureWorldAccess;
 import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.gen.chunk.ChunkGenerator;
-import net.minecraft.world.gen.feature.TreeConfiguredFeatures;
 
 import java.util.Set;
 
@@ -70,9 +69,6 @@ final class CityFinishing {
 
     private static void cherries(StructureWorldAccess world, VerdenTerrain terrain, ChunkGenerator generator,
                                  ChunkPos cp, Location city) {
-        var cherry = world.getRegistryManager().get(RegistryKeys.CONFIGURED_FEATURE)
-                .get(TreeConfiguredFeatures.CHERRY);
-        if (cherry == null) return;
         BlockPos.Mutable pos = new BlockPos.Mutable();
         for (int[] spot : MontainezzStructures.cherrySpots(city.x, city.z)) {
                 int x = spot[0], z = spot[1];
@@ -84,8 +80,48 @@ final class CityFinishing {
                         && !ground.isOf(Blocks.SNOW_BLOCK) && !ground.isOf(Blocks.STONE)) continue;
                 world.setBlockState(pos, Blocks.GRASS_BLOCK.getDefaultState(), 2);
                 world.setBlockState(pos.set(x, surface + 1, z), Blocks.AIR.getDefaultState(), 2);
-                cherry.generate(world, generator, Random.create(x * 341873128712L + z), pos.toImmutable());
+                ipe(world, x, surface + 1, z, Random.create(x * 341873128712L + z));
             }
+    }
+
+    /** Ipê-rosa: tronco alto e levemente torto, copa larga em cachos e pétalas no chão. */
+    private static void ipe(StructureWorldAccess world, int x, int y, int z, Random random) {
+        int height = 6 + random.nextInt(3);
+        int leanX = random.nextInt(3) - 1, leanZ = random.nextInt(3) - 1;
+        BlockState wood = Blocks.JUNGLE_WOOD.getDefaultState();
+        BlockState leaves = net.minecraft.registry.Registries.BLOCK.get(VerdenWorldMod.id("ipe_folhas"))
+                .getDefaultState().with(net.minecraft.block.LeavesBlock.PERSISTENT, true);
+        int tx = x, tz = z;
+        for (int i = 0; i < height; i++) {
+            if (i == height / 2) { tx += leanX; tz += leanZ; grow(world, tx, y + i - 1, tz, wood); }
+            grow(world, tx, y + i, tz, wood);
+        }
+        int top = y + height;
+        // Um cacho central e quatro nas pontas dos galhos.
+        int[][] clusters = {{0, 1, 0, 3}, {3, -1, 0, 2}, {-3, 0, 1, 2}, {0, 0, 3, 2}, {1, -1, -3, 2}};
+        for (int[] c : clusters) {
+            for (int step = 1; step <= 2; step++)
+                grow(world, tx + c[0] * step / 3, top - 2 + (step == 2 ? c[1] : 0), tz + c[2] * step / 3, wood);
+            int r = c[3];
+            for (int dx = -r; dx <= r; dx++) for (int dy = -1; dy <= r - 1; dy++) for (int dz = -r; dz <= r; dz++) {
+                double d = dx * dx + dz * dz + dy * dy * 2.2;
+                if (d <= r * r + 0.5 && (d < r * r - 1 || random.nextInt(3) > 0))
+                    grow(world, tx + c[0] + dx, top + c[1] + dy, tz + c[2] + dz, leaves);
+            }
+        }
+        BlockPos.Mutable pos = new BlockPos.Mutable();
+        for (int i = 0; i < 24; i++) {
+            pos.set(x + random.nextInt(9) - 4, y, z + random.nextInt(9) - 4);
+            BlockState petals = Blocks.PINK_PETALS.getDefaultState();
+            if (world.getBlockState(pos).isAir() && petals.canPlaceAt(world, pos)) world.setBlockState(pos, petals, 2);
+        }
+    }
+
+    private static void grow(StructureWorldAccess world, int x, int y, int z, BlockState state) {
+        BlockPos pos = new BlockPos(x, y, z);
+        BlockState old = world.getBlockState(pos);
+        if (old.isReplaceable() || old.isOf(state.getBlock())
+                || old.getBlock() instanceof net.minecraft.block.LeavesBlock) world.setBlockState(pos, state, 2);
     }
 
     /** Um poste por quadrícula de 12 blocos, na beira de um piso a céu aberto. */
