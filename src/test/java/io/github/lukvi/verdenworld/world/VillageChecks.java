@@ -33,6 +33,20 @@ public final class VillageChecks {
                 int extra = block.indexOf('#');
                 SealedHomeChecks.checkFurniture(extra < 0 ? block : block.substring(0, extra));
             }
+            // Quem atende e quem espera na fila cabem de pé, sobre chão.
+            var shops = ShopSpots.of(t, id);
+            check(!shops.isEmpty(), id + " sem loja ou taverna com balcão");
+            for (var shop : shops) {
+                if (Math.abs(shop.attendant().x() - at.x) > 190 || Math.abs(shop.attendant().z() - at.z) > 190) continue;
+                var spots = new java.util.ArrayList<>(shop.queue().subList(0, shop.queue().size() - 2));
+                spots.add(shop.attendant());
+                for (var p : spots)
+                    for (int y = p.y(); y <= p.y() + 1; y++) {
+                        String block = whole.getOrDefault(p.x() + "," + y + "," + p.z(), "minecraft:air");
+                        check(block.equals("minecraft:air") || block.contains("_door"),
+                                id + " " + shop.sign() + ": lugar ocupado por " + block);
+                    }
+            }
             // Pontos de quadros, moradores e bancas continuam desimpedidos.
             for (int[] k : layout.keep) {
                 int x = at.x + k[0], z = at.z + k[1];

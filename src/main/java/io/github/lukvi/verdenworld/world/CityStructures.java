@@ -525,6 +525,24 @@ public final class CityStructures {
         }
 
         private void stamp(int x, int z, int w, int d, Face face, Use use, String sign, int floors) {
+            // Primeiro tenta o estabelecimento ampliado, sem sair de perto do lugar marcado.
+            if (use == Use.SHOP || use == Use.TAVERN || use == Use.INN || use == Use.BAKERY) {
+                int wide = Math.max(w, 13), deep = Math.max(d, 11);
+                for (int ring = 0; ring <= 5; ring++)
+                    for (int ox = -ring; ox <= ring; ox++)
+                        for (int oz = -ring; oz <= ring; oz++) {
+                            if (Math.max(Math.abs(ox), Math.abs(oz)) != ring) continue;
+                            int x0 = x - (wide - w) / 2 + ox, z0 = z - (deep - d) / 2 + oz;
+                            // A frente continua onde estava: o prédio cresce para os fundos.
+                            if (face == Face.NORTH) z0 = z + oz;
+                            else if (face == Face.SOUTH) z0 = z + d - deep + oz;
+                            else if (face == Face.WEST) x0 = x + ox;
+                            else x0 = x + w - wide + ox;
+                            boolean sideways = face == Face.WEST || face == Face.EAST;
+                            int sx = sideways ? deep : wide, sz = sideways ? wide : deep;
+                            if (place(x0, z0, x0 + sx - 1, z0 + sz - 1, floors, face, use, sign, true)) return;
+                        }
+            }
             for (int ring = 0; ring <= 40; ring++)
                 for (int ox = -ring; ox <= ring; ox++)
                     for (int oz = -ring; oz <= ring; oz++) {
@@ -565,16 +583,24 @@ public final class CityStructures {
                 width = Math.max(width, 8 + seed % 3);
                 depth = Math.max(depth, 7);
             }
+            // Lojas, padarias e tavernas pedem salão, balcão e estoque: lote bem maior que o de uma casa.
+            int big = wanted == Use.TAVERN || wanted == Use.INN ? 13 : wanted == Use.SHOP || wanted == Use.BAKERY ? 11 : 0;
+            if (big > 0) {
+                width = big + seed % 4;
+                depth = big - 1 + (seed >> 4) % 3;
+            }
+            int deepest = depth;
             for (int back = s.half() + 1; back <= s.half() + 3; back++) {
+                for (int d = deepest; d >= Math.min(deepest, 9); d -= 2)
                 for (int w = width; w >= 5; w -= 2) {
                     int fx = (int) Math.round(px + nx * back), fz = (int) Math.round(pz + nz * back);
                     int x0, z0, x1, z1;
                     if (alongZ) {
                         z0 = fz - w / 2; z1 = z0 + w - 1;
-                        x0 = nx > 0 ? fx : fx - depth + 1; x1 = x0 + depth - 1;
+                        x0 = nx > 0 ? fx : fx - d + 1; x1 = x0 + d - 1;
                     } else {
                         x0 = fx - w / 2; x1 = x0 + w - 1;
-                        z0 = nz > 0 ? fz : fz - depth + 1; z1 = z0 + depth - 1;
+                        z0 = nz > 0 ? fz : fz - d + 1; z1 = z0 + d - 1;
                     }
                     if (!free(x0, z0, x1, z1)) continue;
                     Use use = wanted == null ? use(s, seed, px, pz, noble, w)

@@ -201,12 +201,26 @@ final class House {
                         String id = wall;
                         if (edgeU && edgeV) id = frame;
                         else if (level == 3 && theme != CityStructures.Theme.ADOBE) id = frame;
+                        else if (shopWindow(u, v, y)) id = connect(pane, true);
                         else if (window(u, v, level, y / STOREY, edgeV)) id = connect(pane, edgeV);
                         put(u, v, y, id);
                     } else if (level == 3 && y < floors * STOREY - 1) put(u, v, y, floor);
                     else put(u, v, y, "minecraft:air");
                 }
             }
+    }
+
+    /** Estabelecimento com espaço para balcão, salão e estoque. */
+    static boolean hasCounter(CityStructures.Use use, int width, int depth) {
+        return width >= 9 && depth >= 9 && (use == CityStructures.Use.TAVERN || use == CityStructures.Use.INN
+                || use == CityStructures.Use.SHOP || use == CityStructures.Use.BAKERY);
+    }
+
+    /** Vitrine: a fachada do térreo envidraçada, menos junto à porta (placa e lanterna pedem parede). */
+    private boolean shopWindow(int u, int v, int y) {
+        return v == 0 && y >= (b.use() == CityStructures.Use.SHOP || b.use() == CityStructures.Use.BAKERY ? 0 : 1)
+                && y <= 2 && u > 0 && u < width - 1 && Math.abs(u - doorU()) > 1
+                && hasCounter(b.use(), width, depth);
     }
 
     private boolean window(int u, int v, int level, int storey, boolean alongFront) {
@@ -287,6 +301,10 @@ final class House {
         int back = depth - 2, right = width - 2;
         put(1, 1, 0, hc("drawer[facing=" + plusU + "]"));
         put(1, 1, 1, "another_furniture:" + color() + "_lamp[base=true,facing=up,lit=true]");
+        if (hasCounter(b.use(), width, depth)) {
+            business(back, right);
+            return;
+        }
         switch (b.use()) {
             case TAVERN, INN -> {
                 put(1, 3, 0, "verden_world:notice_board"); // contratos pregados na taverna
@@ -417,6 +435,70 @@ final class House {
         for (int v = 2, i = 1; v < depth - 4; v++, i++) put(1, v, 0, goods[i % goods.length]);
         put(1, depth - 3, 1, display(kind));
         put(2, depth - 3, 1, display(kind));
+    }
+
+    /**
+     * Planta de um estabelecimento: estoque na parede do fundo, corredor de quem atende, balcão com
+     * passagem à direita, salão dos fregueses e o caminho da porta ao balcão livre para a fila.
+     */
+    private void business(int back, int right) {
+        boolean drink = b.use() == CityStructures.Use.TAVERN || b.use() == CityStructures.Use.INN;
+        int counter = depth - 4, mid = doorU();
+        String top = hc("counter[facing=" + front + ",counter=" + wood() + "_planks,type=1]");
+        Trades.Kind kind = trade();
+        String[] stock = drink ? new String[]{"minecraft:barrel[facing=" + front + "]", "minecraft:barrel[facing=up]"}
+                : b.use() == CityStructures.Use.BAKERY
+                ? new String[]{"minecraft:smoker[facing=" + front + "]", "minecraft:hay_block[axis=y]", "minecraft:furnace[facing=" + front + "]", "minecraft:barrel[facing=up]"}
+                : kind == null ? new String[]{"verden_world:wooden_crate", "minecraft:barrel[facing=up]"} : goods(kind);
+        put(1, back, 0, loot(drink || b.use() == CityStructures.Use.BAKERY ? "cellar"
+                : theme == CityStructures.Theme.MARBLE ? "curios" : home()));
+        // O canto da direita fica livre para a escada.
+        for (int u = 2; u <= width - 4; u++) {
+            put(u, back, 0, stock[(u - 2) % stock.length]);
+            if (u % 3 != 0) put(u, back, 1, drink ? "minecraft:barrel[facing=" + front + "]" : u % 2 == 0 ? "verden_world:wooden_crate" : "minecraft:barrel[facing=up]");
+            put(u, back, 2, af("shelf[facing=" + front + "]"));
+        }
+        for (int u = 1; u <= width - 4; u++) {
+            put(u, counter, 0, top);
+            if (u != mid && u % 2 == 1)
+                put(u, counter, 1, drink ? "handcrafted:terracotta_cup[facing=" + front + ",pieces=" + (1 + u % 4) + "]"
+                        : b.use() == CityStructures.Use.BAKERY ? "minecraft:cake" : kind == null ? "minecraft:flower_pot" : display(kind));
+        }
+        for (int u = 3; u < width - 2; u += 5) put(u, depth / 2, 2, "minecraft:lantern[hanging=true]");
+        for (int u = 3; u < width - 2; u += 5) put(u, depth / 2, 3, floors > 1 ? floor : "minecraft:chain[axis=y]");
+        if (drink) {
+            put(right, counter - 1, 0, "minecraft:campfire[lit=true,facing=" + minusU + "]");
+            put(1, counter - 1, 0, "verden_world:notice_board");
+            for (int v = 2; v <= counter - 3; v += 2)
+                for (int u : new int[]{2, mid - 3, mid + 3, width - 3}) {
+                    if (u < 2 || u > width - 3 || Math.abs(u - mid) < 3) continue;
+                    put(u, v, 0, "verden_world:tavern_table");
+                    put(u - 1, v, 0, "verden_world:tavern_stool");
+                    put(u + 1, v, 0, "verden_world:tavern_stool");
+                }
+            // Banquetas junto ao balcão, fora do caminho da fila.
+            for (int u = 2; u <= width - 5; u += 2) if (Math.abs(u - mid) > 1) put(u, counter - 1, 0, "verden_world:tavern_stool");
+            return;
+        }
+        String[] wares = b.use() == CityStructures.Use.BAKERY
+                ? new String[]{"minecraft:barrel[facing=up]", "minecraft:hay_block[axis=y]", "minecraft:composter[level=7]"} : stock;
+        // Expositores nas duas paredes, a mostra atrás da vitrine e ilhas no meio do salão.
+        for (int v = 2; v <= counter - 2; v++)
+            for (int u : new int[]{1, right}) {
+                put(u, v, 0, wares[(v + u) % wares.length]);
+                if (v % 2 == 0) put(u, v, 1, kind == null ? "minecraft:flower_pot" : display(kind));
+                put(u, v, 2, af("shelf[facing=" + (u == 1 ? plusU : minusU) + "]"));
+            }
+        for (int u = 2; u <= width - 3; u++)
+            if (Math.abs(u - mid) > 1) {
+                put(u, 1, 0, "minecraft:barrel[facing=up]");
+                put(u, 1, 1, kind == null ? "minecraft:flower_pot" : display(kind));
+            }
+        for (int v = 3; v <= counter - 3; v++)
+            for (int u : new int[]{mid - 3, mid + 3}) {
+                if (u < 3 || u > width - 4) continue;
+                put(u, v, 0, wares[v % wares.length]);
+            }
     }
 
     private String[] goods(Trades.Kind kind) {
