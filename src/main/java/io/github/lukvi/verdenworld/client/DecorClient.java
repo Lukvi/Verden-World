@@ -26,6 +26,7 @@ public final class DecorClient {
         EntityModelLayerRegistry.registerModelLayer(LINE, DecorGeometry::line);
         EntityRendererRegistry.register(FlerinDecor.LANTERN_POST, context -> new Renderer(context, POST, true));
         EntityRendererRegistry.register(FlerinDecor.CLOTH_LINE, context -> new Renderer(context, LINE, false));
+        StallClient.register();
     }
 
     private static boolean night(FlerinDecorEntity entity) {
