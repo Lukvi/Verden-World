@@ -97,6 +97,10 @@ public final class VerdenResidentModel extends EntityModel<VerdenResidentEntity>
 
     ModelPart body() { return body; }
 
+    ModelPart arm(boolean right) { return right ? rightArm : leftArm; }
+
+    ModelPart leg(boolean right) { return right ? rightLeg : leftLeg; }
+
     @Override
     public void setAngles(VerdenResidentEntity entity, float limbAngle, float limbDistance,
                           float animationProgress, float headYaw, float headPitch) {

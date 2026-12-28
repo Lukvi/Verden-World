@@ -54,7 +54,29 @@ public final class RegionClothingFeature extends FeatureRenderer<VerdenResidentE
                 .cuboid(-8.6F, -1.0F, -2.5F, 5.0F, 3.0F, 5.0F), ModelTransform.NONE);
         pauldrons.addChild("left", ModelPartBuilder.create().uv(0, 32)
                 .cuboid(3.6F, -1.0F, -2.5F, 5.0F, 3.0F, 5.0F), ModelTransform.NONE);
-        return TexturedModelData.of(data, 64, 64);
+        root.addChild("boot", ModelPartBuilder.create().uv(64, 0)
+                .cuboid(-2.0F, 7.0F, -2.0F, 4.0F, 5.0F, 4.0F, new Dilation(0.4F)), ModelTransform.NONE);
+        root.addChild("bracer", ModelPartBuilder.create().uv(80, 0)
+                .cuboid(-2.0F, 5.0F, -2.0F, 4.0F, 4.0F, 4.0F, new Dilation(0.35F)), ModelTransform.NONE);
+        root.addChild("left_bracer", ModelPartBuilder.create().uv(80, 0)
+                .cuboid(-2.0F, 5.0F, -2.0F, 4.0F, 4.0F, 4.0F, new Dilation(0.35F)), ModelTransform.NONE);
+        root.addChild("belt", ModelPartBuilder.create().uv(96, 0)
+                .cuboid(-4.0F, 9.0F, -2.0F, 8.0F, 2.0F, 4.0F, new Dilation(0.55F)), ModelTransform.NONE);
+        root.addChild("pouch", ModelPartBuilder.create().uv(64, 12)
+                .cuboid(1.2F, 10.0F, -3.9F, 3.0F, 3.0F, 1.5F), ModelTransform.NONE);
+        root.addChild("tails", ModelPartBuilder.create().uv(80, 12)
+                .cuboid(-4.0F, 11.0F, -2.0F, 8.0F, 6.0F, 4.0F, new Dilation(0.6F)), ModelTransform.NONE);
+        root.addChild("pack", ModelPartBuilder.create().uv(104, 12)
+                .cuboid(-3.0F, 1.5F, 2.4F, 6.0F, 7.0F, 3.0F), ModelTransform.NONE);
+        root.addChild("scarf", ModelPartBuilder.create().uv(64, 24)
+                .cuboid(-4.5F, -0.6F, -2.8F, 9.0F, 2.0F, 5.5F), ModelTransform.NONE);
+        root.addChild("fur_hat", ModelPartBuilder.create().uv(64, 32)
+                .cuboid(-4.5F, -10.5F, -4.5F, 9.0F, 4.0F, 9.0F), ModelTransform.NONE);
+        root.addChild("brim", ModelPartBuilder.create().uv(64, 48)
+                .cuboid(-6.0F, -8.2F, -6.0F, 12.0F, 1.0F, 12.0F), ModelTransform.NONE);
+        root.addChild("crown", ModelPartBuilder.create().uv(64, 64)
+                .cuboid(-4.0F, -11.0F, -4.0F, 8.0F, 3.0F, 8.0F), ModelTransform.NONE);
+        return TexturedModelData.of(data, 128, 128);
     }
 
     /** Capital mais próxima, ou null longe de todas. */
@@ -95,21 +117,56 @@ public final class RegionClothingFeature extends FeatureRenderer<VerdenResidentE
         VertexConsumer vertices = vertexConsumers.getBuffer(RenderLayer.getEntityCutoutNoCull(
                 VerdenWorldMod.id("textures/entity/traje_" + region + ".png")));
 
+        // Cada morador combina as peças de um jeito, sempre o mesmo para ele.
+        long mix = entity.getUuid().getLeastSignificantBits() * 0x9E3779B97F4A7C15L;
+        int choice = (int) (mix >>> 40);
+        boolean cape = (region.equals("veroogh") || region.equals("jord")) && (choice & 1) == 0;
+        VerdenResidentModel model = getContextModel();
+
         matrices.push();
-        getContextModel().body().rotate(matrices);
+        model.body().rotate(matrices);
         draw("tunic", matrices, vertices, light);
+        draw("belt", matrices, vertices, light);
+        if ((choice & 2) != 0) draw("pouch", matrices, vertices, light);
+        if ((choice & 4) != 0) draw("tails", matrices, vertices, light);
         if (region.equals("veroogh")) draw("collar", matrices, vertices, light);
-        if (region.equals("veroogh") || region.equals("jord")) draw("cape", matrices, vertices, light);
+        else if ((choice & 8) != 0) draw("scarf", matrices, vertices, light);
+        if (cape) draw("cape", matrices, vertices, light);
+        else if (look.equals("traveler") || (choice & 48) == 48) draw("pack", matrices, vertices, light);
         if (region.equals("nagdaar")) draw("pauldrons", matrices, vertices, light);
         matrices.pop();
 
+        limb(model.leg(true), "boot", matrices, vertices, light);
+        limb(model.leg(false), "boot", matrices, vertices, light);
+        if ((choice & 64) != 0) {
+            limb(model.arm(true), "bracer", matrices, vertices, light);
+            limb(model.arm(false), "left_bracer", matrices, vertices, light);
+        }
+
+        // Só cobre a cabeça de quem não usa outro chapéu, capuz, chifres ou orelhas de urso.
         ResidentPeople people = ResidentPeople.of(entity);
-        if (region.equals("flerin") && people != ResidentPeople.TAUREN && people != ResidentPeople.PANDAREN) {
+        boolean bareHead = !look.equals("local_3") && !look.equals("traveler") && !look.equals("market_vendor")
+                && people != ResidentPeople.TAUREN && people != ResidentPeople.PANDAREN;
+        if (bareHead && (choice & 128) != 0) {
             matrices.push();
-            getContextModel().head().rotate(matrices);
-            draw("turban", matrices, vertices, light);
+            model.head().rotate(matrices);
+            switch (region) {
+                case "flerin" -> draw("turban", matrices, vertices, light);
+                case "jord" -> {
+                    draw("brim", matrices, vertices, light);
+                    draw("crown", matrices, vertices, light);
+                }
+                default -> draw("fur_hat", matrices, vertices, light);
+            }
             matrices.pop();
         }
+    }
+
+    private void limb(ModelPart limb, String part, MatrixStack matrices, VertexConsumer vertices, int light) {
+        matrices.push();
+        limb.rotate(matrices);
+        draw(part, matrices, vertices, light);
+        matrices.pop();
     }
 
     private void draw(String part, MatrixStack matrices, VertexConsumer vertices, int light) {
