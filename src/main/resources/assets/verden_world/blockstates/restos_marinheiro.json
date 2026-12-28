@@ -1,0 +1,22 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "verden_world:block/restos_marinheiro",
+    "y": 0
+   },
+   {
+    "model": "verden_world:block/restos_marinheiro",
+    "y": 90
+   },
+   {
+    "model": "verden_world:block/restos_marinheiro",
+    "y": 180
+   },
+   {
+    "model": "verden_world:block/restos_marinheiro",
+    "y": 270
+   }
+  ]
+ }
+}

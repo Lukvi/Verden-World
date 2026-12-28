@@ -65,7 +65,8 @@ public final class KingdomStructures {
             if (at == null) continue;
             Canvas c = new Canvas(terrain, at, minX, minZ, maxX, maxZ, out);
             if (c.outside(switch (id) {
-                case "grandeza", "karamarraw" -> 300;
+                case "grandeza" -> 300;
+                case "karamarraw" -> 480;
                 case "minas_yettus" -> 200;
                 default -> 130;
             })) continue;

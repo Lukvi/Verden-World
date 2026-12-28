@@ -1,0 +1,22 @@
+{
+ "variants": {
+  "": [
+   {
+    "model": "verden_world:block/restos_soldado",
+    "y": 0
+   },
+   {
+    "model": "verden_world:block/restos_soldado",
+    "y": 90
+   },
+   {
+    "model": "verden_world:block/restos_soldado",
+    "y": 180
+   },
+   {
+    "model": "verden_world:block/restos_soldado",
+    "y": 270
+   }
+  ]
+ }
+}

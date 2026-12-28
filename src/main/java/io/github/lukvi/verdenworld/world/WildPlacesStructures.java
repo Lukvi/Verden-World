@@ -1,5 +1,7 @@
 package io.github.lukvi.verdenworld.world;
 
+import io.github.lukvi.verdenworld.core.Karamarraw;
+
 import static io.github.lukvi.verdenworld.world.CastleStructures.LOOT;
 
 /**
@@ -15,23 +17,94 @@ final class WildPlacesStructures {
 
     // ------------------------------------------------------------------ Karamarraw
 
+    private static final String SAILOR = "verden_world:restos_marinheiro", SOLDIER = "verden_world:restos_soldado",
+            OLD = "verden_world:ossada_antiga";
+
     static void karamarraw(Canvas c, int base) {
-        waterfall(c, base);
+        fallenTrunk(c);
         rockWalls(c);
-        // Restos das expedições anteriores ao pé das árvores.
-        int[][] remains = {{-24, 30}, {38, 12}, {-52, -20}, {14, 74}, {-78, 58}, {46, -30}, {60, 66}, {-40, 104},
-                {52, -58}, {-110, -12}};
-        for (int i = 0; i < remains.length; i++) remains(c, remains[i][0], remains[i][1], i);
-        for (int gx = -16; gx <= 16; gx++)
-            for (int gz = -16; gz <= 16; gz++) {
+        shoreRocks(c);
+        landing(c);
+        // Os enviados para cá: ossos, roupas e utensílios, sobretudo ao pé das árvores.
+        int[][] camps = {{-24, 30}, {38, 12}, {-84, -20}, {14, 74}, {-96, 58}, {46, -30}, {60, 66}, {-86, 104},
+                {52, -58}, {-110, -12}, {16, -130}, {-170, 140}, {120, 190}, {-200, -30}};
+        for (int i = 0; i < camps.length; i++) remains(c, camps[i][0], camps[i][1], i);
+        for (int gx = -22; gx <= 22; gx++)
+            for (int gz = -22; gz <= 22; gz++) {
                 int roll = CityStructures.mix(gx, gz);
                 int x = gx * 17 + roll % 9 - 4, z = gz * 17 + (roll >> 4) % 9 - 4;
                 double r = Math.hypot(x, z);
-                // A clareira onde se chega e a água da cachoeira ficam abertas.
-                if (Math.hypot(x - 100, z) < 52) continue;
-                if (r > 280 || r < 46 || Math.abs(x) < 30 && z < -20 && z > -112 || !c.near(x, z, 12)) continue;
+                // O Círculo de Razor, a clareira, o rio e a praia ficam abertos.
+                if (Math.hypot(x - 100, z) < 52 || r < 46 || r > Karamarraw.coast(x, z) - 62
+                        || z <= Karamarraw.SOURCE_Z + 10 && Math.abs(x - Karamarraw.riverX(z)) < 17 || !c.near(x, z, 14)) continue;
+                // Antes da árvore: na geração, o primeiro bloco colocado prevalece.
+                if (roll % 5 == 0) {
+                    bones(c, x - 2, z + 1, roll);
+                    bones(c, x + 3, z - 2, roll >> 3);
+                    bones(c, x + 1, z + 3, roll >> 6);
+                }
                 colossalTree(c, x, z, roll);
             }
+    }
+
+    private static void bones(Canvas c, int x, int z, int roll) {
+        int g = c.ground(x, z);
+        if (g == Integer.MIN_VALUE) return;
+        int kind = Math.floorMod(roll >> 2, 8);
+        c.set(x, g, z, kind < 3 ? SAILOR : kind < 5 ? SOLDIER : OLD);
+    }
+
+    /** Tronco caído que atravessa o rio: a passagem para a outra metade da ilha. */
+    private static void fallenTrunk(Canvas c) {
+        int middle = (int) Math.round(Karamarraw.riverX(6));
+        for (int x = middle - 11; x <= middle + 11; x++)
+            for (int z = 5; z <= 7; z++)
+                c.set(x, Karamarraw.RIVER_LEVEL + 2, z, "minecraft:dark_oak_log[axis=x]");
+    }
+
+    /** Rochas escuras fechando a praia como muralhas, com brechas para chegar à mata. */
+    private static void shoreRocks(Canvas c) {
+        for (int i = 0; i < 150; i++) {
+            if (i % 9 < 2) continue;
+            double a = i * Math.PI / 75;
+            double dx = Math.cos(a), dz = Math.sin(a), r = Karamarraw.coast(dx, dz) - 52 - (i * 7) % 5;
+            int x = (int) Math.round(dx * r), z = (int) Math.round(dz * r);
+            if (Karamarraw.cliff(dx, dz) > 0.05 || !c.near(x, z, 9)) continue;
+            rock(c, x, z, 4 + i % 4, 6 + (i * 5) % 11);
+        }
+    }
+
+    /** Na praia sul, o bote destroçado e o acampamento de quem não voltou. */
+    private static void landing(Canvas c) {
+        int z = (int) Karamarraw.coast(0, 1) - 24;
+        int g = c.ground(20, z);
+        if (g != Integer.MIN_VALUE) {
+            for (int i = -6; i <= 6; i++) {
+                int half = 2 - Math.abs(i) / 3;
+                if (i == 1 || i == 2) continue;
+                for (int s = -half; s <= half; s++) c.set(20 + i, g - 1, z + s, "minecraft:spruce_planks");
+                c.set(20 + i, g, z - half - 1, "minecraft:spruce_stairs[facing=south]");
+                if (i % 3 != 0) c.set(20 + i, g, z + half + 1, "minecraft:spruce_stairs[facing=north]");
+            }
+            for (int i = 0; i < 7; i++) c.set(12 + i, g, z + 6, "minecraft:spruce_log[axis=x]");
+            c.set(22, g, z, "minecraft:barrel[facing=up]");
+            c.set(18, g, z, SAILOR);
+        }
+        int camp = c.ground(-10, z);
+        if (camp != Integer.MIN_VALUE) {
+            c.set(-10, camp, z, "minecraft:campfire[lit=false]");
+            for (int dz = -2; dz <= 2; dz++) {
+                for (int side : new int[]{-2, 2}) c.set(-18 + side, camp, z + dz, "minecraft:brown_wool");
+                for (int side : new int[]{-1, 1}) c.set(-18 + side, camp + 1, z + dz, "minecraft:brown_wool");
+                c.set(-18, camp + 2, z + dz, "minecraft:brown_wool");
+            }
+            c.set(-18, camp, z, "minecraft:chest[facing=east]" + LOOT + "verden_world:chests/curios");
+        }
+        int[][] beach = {{-6, 2}, {-13, -4}, {-4, -3}, {30, 3}, {9, -6}, {44, -2}, {-32, 4}};
+        for (int i = 0; i < beach.length; i++) {
+            int x = beach[i][0], at = z + beach[i][1], y = c.ground(x, at);
+            if (y != Integer.MIN_VALUE) c.set(x, y, at, i % 2 == 0 ? SAILOR : SOLDIER);
+        }
     }
 
     private static void colossalTree(Canvas c, int x, int z, int roll) {
@@ -62,61 +135,38 @@ final class WildPlacesStructures {
                         c.set(tx + dx, g + height + dy, tz + dz, "minecraft:dark_oak_leaves[persistent=true]");
     }
 
-    /** Parede de rocha negra ao norte, com o rio despencando num poço. */
-    private static void waterfall(Canvas c, int base) {
-        int water = base - 2;
-        for (int x = -22; x <= 22; x++) {
-            int edge = Math.abs(x);
-            int top = base + 24 - edge * edge / 30 + Math.floorMod(x * 7, 3);
-            for (int z = -96; z <= -76; z++) {
-                int g = c.ground(x, z);
-                if (g == Integer.MIN_VALUE) continue;
-                boolean river = edge <= 3 && z >= -90;
-                int cap = river ? base + 20 : top - Math.max(0, -86 - z);
-                for (int y = Math.min(g, base) - 2; y <= cap; y++)
-                    c.set(x, y, z, Math.floorMod(x + y * 3 + z, 6) == 0 ? "minecraft:blackstone" : "minecraft:deepslate");
-                if (river) c.set(x, base + 21, z, "minecraft:water");
-            }
-            if (edge <= 3) for (int y = water; y <= base + 21; y++) c.set(x, y, -75, "minecraft:water");
-        }
-        for (int x = -16; x <= 16; x++)
-            for (int z = -74; z <= -44; z++) {
-                double d = Math.hypot(x, (z + 60) * 1.1);
-                if (d > 17) continue;
-                c.set(x, water - 2, z, "minecraft:gravel");
-                for (int y = water - 1; y <= water; y++) c.set(x, y, z, d <= 14.5 ? "minecraft:water" : "minecraft:blackstone");
-                int g = c.ground(x, z);
-                for (int y = water + 1; y <= Math.max(base + 3, g); y++) c.set(x, y, z, AIR);
-            }
-    }
-
     /** Rochas imensas e escuras, erguidas como muralhas naturais em volta da clareira. */
     private static void rockWalls(Canvas c) {
         for (int i = 0; i < 22; i++) {
             double a = i * Math.PI / 11;
-            // Passagens a sul, leste e oeste; ao norte está a cachoeira.
+            // Passagens a norte, sul, leste e oeste.
             if (i == 5 || i == 0 || i == 11 || i >= 15 && i <= 18) continue;
-            int x = (int) Math.round(62 * Math.cos(a)), z = (int) Math.round(62 * Math.sin(a));
-            int g = c.ground(x, z);
-            if (g == Integer.MIN_VALUE || !c.near(x, z, 9)) continue;
-            int radius = 4 + i % 3, height = 7 + (i * 5) % 8;
-            for (int dx = -radius; dx <= radius; dx++)
-                for (int dz = -radius; dz <= radius; dz++) {
-                    int top = height - (dx * dx + dz * dz) * height / (radius * radius + 3) + Math.floorMod(dx * 3 + dz, 3);
-                    for (int y = -3; y <= top; y++)
-                        c.set(x + dx, g + y, z + dz, Math.floorMod(dx + y * 2 + dz * 3, 5) == 0
-                                ? "minecraft:basalt[axis=y]" : "minecraft:blackstone");
-                }
+            int x = (int) Math.round(54 * Math.cos(a)), z = (int) Math.round(54 * Math.sin(a));
+            if (Math.abs(x - Karamarraw.riverX(z)) < 15 || !c.near(x, z, 9)) continue;
+            rock(c, x, z, 4 + i % 3, 7 + (i * 5) % 8);
         }
     }
 
+    private static void rock(Canvas c, int x, int z, int radius, int height) {
+        int g = c.ground(x, z);
+        if (g == Integer.MIN_VALUE) return;
+        for (int dx = -radius; dx <= radius; dx++)
+            for (int dz = -radius; dz <= radius; dz++) {
+                int top = height - (dx * dx + dz * dz) * height / (radius * radius + 3) + Math.floorMod(dx * 3 + dz, 3);
+                for (int y = -3; y <= top; y++)
+                    c.set(x + dx, g + y, z + dz, Math.floorMod(dx + y * 2 + dz * 3, 5) == 0
+                            ? "minecraft:basalt[axis=y]" : "minecraft:blackstone");
+            }
+    }
+
+    /** Onde alguém caiu: os restos, ossos soltos e o que trazia. */
     private static void remains(Canvas c, int x, int z, int i) {
         int g = c.ground(x, z);
         if (g == Integer.MIN_VALUE) return;
-        c.set(x, g, z, "minecraft:bone_block[axis=x]");
-        c.set(x + 1, g, z, "minecraft:bone_block[axis=x]");
-        c.set(x - 1, g, z, "minecraft:skeleton_skull[rotation=" + (i * 3) % 16 + "]");
-        c.set(x, g, z + 1, "minecraft:bone_block[axis=z]");
+        c.set(x, g, z, i % 2 == 0 ? SAILOR : SOLDIER);
+        c.set(x + 1, g, z, OLD);
+        c.set(x - 1, g, z + 1, i % 3 == 0 ? SOLDIER : SAILOR);
+        c.set(x, g, z - 1, "minecraft:skeleton_skull[rotation=" + (i * 3) % 16 + "]");
         if (i % 3 == 0) c.set(x + 2, g, z + 1, "minecraft:chest[facing=south]" + LOOT + "verden_world:chests/curios");
         else if (i % 3 == 1) c.set(x + 2, g, z, "minecraft:barrel[facing=up]");
     }

@@ -213,6 +213,15 @@ public class VerdenWorldMod implements ModInitializer {
     /** Caixote decorativo para interiores e áreas de comércio; não possui inventário. */
     public static final Block WOODEN_CRATE = new Block(Block.Settings.copy(Blocks.BARREL).strength(2.0F));
     public static final Item WOODEN_CRATE_ITEM = new BlockItem(WOODEN_CRATE, new Item.Settings());
+    public static final Block REMAINS_SAILOR = new io.github.lukvi.verdenworld.block.RemainsBlock(
+            Block.Settings.copy(Blocks.BONE_BLOCK).strength(0.6F).noCollision().nonOpaque());
+    public static final Item REMAINS_SAILOR_ITEM = new BlockItem(REMAINS_SAILOR, new Item.Settings());
+    public static final Block REMAINS_SOLDIER = new io.github.lukvi.verdenworld.block.RemainsBlock(
+            Block.Settings.copy(Blocks.BONE_BLOCK).strength(0.6F).noCollision().nonOpaque());
+    public static final Item REMAINS_SOLDIER_ITEM = new BlockItem(REMAINS_SOLDIER, new Item.Settings());
+    public static final Block REMAINS_OLD = new io.github.lukvi.verdenworld.block.RemainsBlock(
+            Block.Settings.copy(Blocks.BONE_BLOCK).strength(0.6F).noCollision().nonOpaque());
+    public static final Item REMAINS_OLD_ITEM = new BlockItem(REMAINS_OLD, new Item.Settings());
     /** Módulo de mesa com geometria e textura próprias para o interior da taverna. */
     public static final Block TAVERN_TABLE = new TavernTableBlock(Block.Settings.copy(Blocks.OAK_PLANKS).strength(1.5F).nonOpaque());
     public static final Item TAVERN_TABLE_ITEM = new BlockItem(TAVERN_TABLE, new Item.Settings());
@@ -489,6 +498,9 @@ public static final ItemGroup VERDEN_GROUP = FabricItemGroup.builder()
                 entries.add(VERDEN_PLANTER_ITEM);
                 entries.add(AMBER_CRYSTAL_ITEM);
                 entries.add(WOODEN_CRATE_ITEM);
+                entries.add(REMAINS_SAILOR_ITEM);
+                entries.add(REMAINS_SOLDIER_ITEM);
+                entries.add(REMAINS_OLD_ITEM);
                 entries.add(TAVERN_TABLE_ITEM);
                 entries.add(TAVERN_STOOL_ITEM);
                 entries.add(PAGE_LIGHT_RAY);
@@ -783,6 +795,12 @@ public static final ItemGroup VERDEN_GROUP = FabricItemGroup.builder()
         Registry.register(Registries.ITEM, id("notice_board"), NOTICE_BOARD_ITEM);
         Registry.register(Registries.BLOCK, id("wooden_crate"), WOODEN_CRATE);
         Registry.register(Registries.ITEM, id("wooden_crate"), WOODEN_CRATE_ITEM);
+        Registry.register(Registries.BLOCK, id("restos_marinheiro"), REMAINS_SAILOR);
+        Registry.register(Registries.ITEM, id("restos_marinheiro"), REMAINS_SAILOR_ITEM);
+        Registry.register(Registries.BLOCK, id("restos_soldado"), REMAINS_SOLDIER);
+        Registry.register(Registries.ITEM, id("restos_soldado"), REMAINS_SOLDIER_ITEM);
+        Registry.register(Registries.BLOCK, id("ossada_antiga"), REMAINS_OLD);
+        Registry.register(Registries.ITEM, id("ossada_antiga"), REMAINS_OLD_ITEM);
         Registry.register(Registries.BLOCK, id("tavern_table"), TAVERN_TABLE);
         Registry.register(Registries.ITEM, id("tavern_table"), TAVERN_TABLE_ITEM);
         Registry.register(Registries.BLOCK, id("tavern_stool"), TAVERN_STOOL);
