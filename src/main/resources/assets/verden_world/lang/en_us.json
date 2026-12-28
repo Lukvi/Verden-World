@@ -1,4 +1,8 @@
 {
+  "entity.verden_world.lantern_post": "Lantern post",
+  "item.verden_world.lantern_post_spawn_egg": "Lantern post spawn egg",
+  "entity.verden_world.cloth_line": "Cloth line",
+  "item.verden_world.cloth_line_spawn_egg": "Cloth line spawn egg",
   "entity.verden_world.guard_sword": "Caravan swordsman",
   "item.verden_world.guard_sword_spawn_egg": "Caravan swordsman spawn egg",
   "entity.verden_world.guard_spear": "Caravan spearwoman",
