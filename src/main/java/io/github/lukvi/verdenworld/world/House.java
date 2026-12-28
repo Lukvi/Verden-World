@@ -348,6 +348,10 @@ final class House {
                 put(right, 2, 0, loot("library"));
             }
             case SHOP -> {
+                if (trade() != null) {
+                    stock(trade(), back, right);
+                    return;
+                }
                 for (int u = 1; u <= right - 2; u++) put(u, depth - 3, 0, u % 2 == 0 ? "verden_world:wooden_crate" : "minecraft:barrel[facing=up]");
                 put(1, back, 0, loot(theme == CityStructures.Theme.MARBLE ? "curios" : home()));
                 put(2, back, 0, "minecraft:bookshelf");
@@ -398,6 +402,98 @@ final class House {
                 }
             }
         }
+    }
+
+    private Trades.Kind trade() { return Trades.of(b.sign()); }
+
+    /** Balcão no fundo, mercadoria nas prateleiras e as ferramentas do ofício. */
+    private void stock(Trades.Kind kind, int back, int right) {
+        for (int u = 1; u <= right - 2; u++)
+            put(u, depth - 3, 0, hc("counter[facing=" + front + ",counter=" + wood() + "_planks,type=1]"));
+        for (int u = 1; u <= right - 2; u++) put(u, back, 2, af("shelf[facing=" + front + "]"));
+        put(1, back, 0, loot(theme == CityStructures.Theme.MARBLE ? "curios" : home()));
+        String[] goods = goods(kind);
+        for (int u = 2, i = 0; u <= right - 1; u++, i++) put(u, back, 0, goods[i % goods.length]);
+        for (int v = 2, i = 1; v < depth - 4; v++, i++) put(1, v, 0, goods[i % goods.length]);
+        put(1, depth - 3, 1, display(kind));
+        put(2, depth - 3, 1, display(kind));
+    }
+
+    private String[] goods(Trades.Kind kind) {
+        return switch (kind) {
+            case GREENGROCER -> new String[]{"minecraft:melon", "minecraft:pumpkin", "minecraft:composter[level=7]", "minecraft:hay_block[axis=y]"};
+            case BUTCHER -> new String[]{"minecraft:smoker[facing=" + front + "]", "minecraft:barrel[facing=up]", "minecraft:cauldron"};
+            case FISH -> new String[]{"minecraft:water_cauldron[level=3]", "minecraft:barrel[facing=up]"};
+            case TAILOR -> new String[]{"minecraft:loom[facing=" + front + "]", "minecraft:white_wool", "minecraft:" + color() + "_wool"};
+            case JEWELER -> new String[]{"minecraft:glass", "minecraft:amethyst_block", "minecraft:grindstone[face=floor,facing=" + front + "]"};
+            case CARPENTER -> new String[]{"minecraft:crafting_table", "minecraft:stripped_" + wood() + "_log[axis=x]", "minecraft:stonecutter[facing=" + front + "]"};
+            case POTTER -> new String[]{"minecraft:decorated_pot", "minecraft:furnace[facing=" + front + "]", "handcrafted:terracotta_wide_pot"};
+            case WEAVER -> new String[]{"minecraft:loom[facing=" + front + "]", "minecraft:red_wool", "minecraft:yellow_wool", "minecraft:blue_wool"};
+            case ARMS -> new String[]{"minecraft:grindstone[face=floor,facing=" + front + "]", "minecraft:anvil[facing=" + plusU + "]", "minecraft:smithing_table"};
+            case MAPS -> new String[]{"minecraft:cartography_table", "minecraft:bookshelf", "minecraft:lectern[facing=" + front + "]"};
+            case ARCANE -> new String[]{"minecraft:brewing_stand", "minecraft:amethyst_block", "minecraft:bookshelf"};
+            case FLOWERS -> new String[]{"minecraft:potted_allium", "minecraft:potted_poppy", "minecraft:potted_blue_orchid", "minecraft:potted_cornflower"};
+            case LEATHER -> new String[]{"minecraft:cauldron", "minecraft:barrel[facing=up]", "minecraft:fletching_table"};
+            case CANDLES -> new String[]{"minecraft:lantern", "minecraft:soul_lantern", "minecraft:candle[candles=4,lit=true]"};
+            case SPICES -> new String[]{"minecraft:composter[level=7]", "minecraft:decorated_pot", "minecraft:barrel[facing=up]"};
+            default -> new String[]{"verden_world:wooden_crate", "minecraft:barrel[facing=up]", "minecraft:composter[level=4]"};
+        };
+    }
+
+    /** O que fica sobre o balcão. */
+    private String display(Trades.Kind kind) {
+        return switch (kind) {
+            case JEWELER, ARCANE -> "minecraft:amethyst_cluster[facing=up]";
+            case FLOWERS -> "minecraft:potted_dandelion";
+            case CANDLES -> "minecraft:candle[candles=3,lit=true]";
+            case POTTER -> "minecraft:flower_pot";
+            case MAPS, TAILOR, WEAVER -> "handcrafted:stackable_book[facing=" + front + ",books=1]";
+            default -> "handcrafted:terracotta_cup[facing=" + front + ",pieces=2]";
+        };
+    }
+
+    /** Lugar na calçada, diante da fachada, só onde a rua continua livre ao lado. */
+    private boolean sidewalk(int u) {
+        if (u < 0 || u >= width || Math.abs(u - doorU()) <= 1) return false;
+        if (paint.plan == null) return false; // prédio avulso, sem cidade em volta
+        byte beyond = paint.cell(x(u, -2), z(u, -2)), here = paint.cell(x(u, -1), z(u, -1));
+        boolean wide = beyond == CityStructures.STREET || beyond == CityStructures.PLAZA;
+        return wide && (here == CityStructures.STREET || here == CityStructures.PLAZA)
+                && paint.ground(x(u, -1), z(u, -1)) == base;
+    }
+
+    /** Toldo listrado, mesas de rua nas casas de bebida e mercadoria na porta das lojas. */
+    private void storefront() {
+        Trades.Kind kind = trade();
+        boolean drink = b.use() == CityStructures.Use.TAVERN;
+        boolean shop = b.use() == CityStructures.Use.SHOP || b.use() == CityStructures.Use.BAKERY;
+        if (!drink && !shop) return;
+        String cloth = switch (kind == null ? Trades.Kind.GROCER : kind) {
+            case TAVERN, WINE -> "red";
+            case BAR -> "black";
+            case TEA, GREENGROCER -> "green";
+            case BUTCHER -> "brown";
+            case FISH, MAPS -> "blue";
+            case JEWELER, ARCANE -> "purple";
+            case FLOWERS -> "pink";
+            case SPICES, CANDLES -> "yellow";
+            default -> pick(seed >> 4, "orange", "cyan", "red", "light_blue");
+        };
+        for (int u = 1; u < width - 1; u++)
+            put(u, -1, 3, "minecraft:" + ((u & 1) == 0 ? cloth : "white") + "_wool");
+        if (drink) {
+            for (int u : new int[]{1, width - 3}) {
+                if (!sidewalk(u) || !sidewalk(u + 1)) continue;
+                put(u, -1, 0, "verden_world:tavern_table");
+                put(u + 1, -1, 0, "verden_world:tavern_stool");
+            }
+            if (sidewalk(0)) put(0, -1, 0, "minecraft:barrel[facing=up]");
+            return;
+        }
+        String[] goods = kind == null ? new String[]{"minecraft:barrel[facing=up]", "verden_world:wooden_crate"} : goods(kind);
+        int i = 0;
+        for (int u : new int[]{1, 2, width - 3, width - 2})
+            if (sidewalk(u)) put(u, -1, 0, goods[i++ % goods.length]);
     }
 
     private String wood() {
@@ -499,20 +595,23 @@ final class House {
             put(doorU() + 1, -1, 2, "minecraft:lantern");
             put(doorU() + 1, -1, 1, "minecraft:spruce_trapdoor[facing=" + front + ",half=top,open=false]");
         }
+        storefront();
+        boolean awning = b.sign() != null && (b.use() == CityStructures.Use.TAVERN
+                || b.use() == CityStructures.Use.SHOP || b.use() == CityStructures.Use.BAKERY);
         if (theme == CityStructures.Theme.ADOBE) {
-            if (b.sign() != null || seed % 3 == 0) {
+            if (!awning && (b.sign() != null || seed % 3 == 0)) {
                 String cloth = pick(seed >> 4, "orange", "red", "yellow", "cyan", "white", "blue");
                 for (int u = 1; u < width - 1; u++) put(u, -1, 3, "minecraft:" + ((u & 1) == 0 ? cloth : "white") + "_wool");
             }
             return;
         }
-        if (theme == CityStructures.Theme.CANAL && floors >= 2 && seed % 3 != 1) { // sacada florida de Rodi
+        if (!awning && theme == CityStructures.Theme.CANAL && floors >= 2 && seed % 3 != 1) { // sacada florida de Rodi
             for (int u = 1; u < width - 1; u++) {
                 put(u, -1, STOREY - 1, "minecraft:spruce_slab[type=top]");
                 put(u, -1, STOREY, (u + seed) % 3 == 0 ? "minecraft:potted_poppy" : connect("minecraft:spruce_fence", true));
             }
         }
-        if (floors >= 2 && seed % 3 == 1) { // sacada
+        if (!awning && floors >= 2 && seed % 3 == 1) { // sacada
             for (int u = 1; u < width - 1; u++) {
                 put(u, -1, STOREY - 1, "minecraft:spruce_slab[type=top]");
                 put(u, -1, STOREY, connect(theme == CityStructures.Theme.MARBLE ? "minecraft:iron_bars" : "minecraft:spruce_fence", true));

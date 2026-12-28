@@ -45,6 +45,10 @@ public final class CityStructures {
             new Spec("nagdaar", Theme.RUGGED, 500, 165),
             new Spec("veroogh", Theme.MARBLE, 535, 180));
 
+    /** O quarteirão do mercado: lojas variadas, comida, bebida, ofícios e onde dormir. */
+    private static final Use[] MARKET = {Use.SHOP, Use.TAVERN, Use.SHOP, Use.BAKERY, Use.SHOP, Use.SHOP, Use.TAVERN,
+            Use.SHOP, Use.APOTHECARY, Use.SHOP, Use.FORGE, Use.SHOP, Use.INN, Use.SHOP, Use.BOOKSHOP};
+
     record Building(int x0, int z0, int x1, int z1, int base, int floors, Face face, Use use, int seed, String sign) { }
 
     private record Street(List<double[]> points, int half, int rank) { }
@@ -133,6 +137,9 @@ public final class CityStructures {
         private final List<Street> streets = new ArrayList<>();
         private final Column column = new Column();
         private int taverns, avenueCount, ringCount;
+        private int shopSigns, drinkSigns, marketCount;
+        /** Centros das praças de mercado: em volta delas só há comércio. */
+        private final List<int[]> markets = new ArrayList<>();
         /** Quantos estabelecimentos de cada tipo a vila já tem. */
         private final Map<Use, Integer> trades = new HashMap<>();
 
@@ -454,6 +461,7 @@ public final class CityStructures {
                             int i = index(p.x() + x, p.z() + z);
                             if (plan.cells[i] != BLOCKED && height(p.x() + x, p.z() + z) > 0) plan.cells[i] = PLAZA;
                         }
+                    if (p.stalls() > 0 || p.well()) markets.add(new int[]{p.x(), p.z(), r + 22});
                     if (p.well()) feature(p.x(), p.z(), 0);
                     int[][] spots = {{-9, -6}, {7, -8}, {-8, 7}, {8, 6}, {0, -11}, {0, 11}};
                     for (int k = 0; k < p.stalls(); k++) feature(p.x() + spots[k][0], p.z() + spots[k][1], 1);
@@ -476,6 +484,7 @@ public final class CityStructures {
                         int i = index(cx + x, cz + z);
                         if (plan.cells[i] != BLOCKED && height(cx + x, cz + z) > 0) plan.cells[i] = PLAZA;
                     }
+                markets.add(new int[]{cx, cz, 52});
                 feature(cx, cz, 0);
                 for (int[] o : new int[][]{{-9, -6}, {7, -8}, {-8, 7}, {8, 6}, {0, -11}}) feature(cx + o[0], cz + o[1], 1);
                 placed++;
@@ -549,7 +558,9 @@ public final class CityStructures {
             }
             // Estabelecimentos das avenidas precisam de um lote mais largo que o de uma casa pobre.
             Use[] avenue = village != null ? village.frontage : AVENUE;
-            Use wanted = s.rank() == 0 && !noble ? avenue[avenueCount % avenue.length] : null;
+            boolean market = !noble && market(px, pz);
+            Use wanted = market ? MARKET[marketCount % MARKET.length]
+                    : s.rank() == 0 && !noble ? avenue[avenueCount % avenue.length] : null;
             if (wanted != null && wanted != Use.HOUSE) {
                 width = Math.max(width, 8 + seed % 3);
                 depth = Math.max(depth, 7);
@@ -568,7 +579,7 @@ public final class CityStructures {
                     if (!free(x0, z0, x1, z1)) continue;
                     Use use = wanted == null ? use(s, seed, px, pz, noble, w)
                             : w >= 7 || wanted == Use.SHOP ? wanted : Use.HOUSE;
-                    if (village != null) {
+                    if (village != null && !market) {
                         // Vila tem poucos de cada ofício, e quintais entre as casas.
                         if (use != Use.HOUSE && trades.getOrDefault(use, 0) >= limit(use)) use = Use.HOUSE;
                         if (use == Use.HOUSE && (seed >> 12) % 3 == 0) return;
@@ -576,13 +587,20 @@ public final class CityStructures {
                     int tavernsBefore = taverns;
                     if (place(x0, z0, x1, z1, floors(seed, px, pz, noble, use), face, use, sign(use), false)) {
                         // O ciclo da avenida só anda quando o estabelecimento encontra lugar.
-                        if (wanted != null && (use == wanted || village != null)) avenueCount++;
+                        if (market) marketCount++;
+                        else if (wanted != null && (use == wanted || village != null)) avenueCount++;
                         if (use != Use.HOUSE) trades.merge(use, 1, Integer::sum);
                         return;
                     }
                     taverns = tavernsBefore;
                 }
             }
+        }
+
+        private boolean market(double px, double pz) {
+            for (int[] m : markets)
+                if (Math.hypot(px - m[0], pz - m[1]) <= m[2]) return true;
+            return false;
         }
 
         private static int limit(Use use) {
@@ -634,14 +652,14 @@ public final class CityStructures {
 
         private String sign(Use use) {
             return switch (use) {
-                case TAVERN -> "Taverna";
+                case TAVERN -> Trades.drink(spec.theme(), drinkSigns++).sign();
                 case TEMPLE -> null;
                 case INN -> spec.theme() == Theme.MARBLE && taverns++ == 0 ? "Estalagem do|Dragão|Dourado" : "Estalagem";
                 case FORGE -> "Ferraria";
                 case BAKERY -> "Padaria";
                 case APOTHECARY -> "Boticário";
                 case BOOKSHOP -> "Livraria";
-                case SHOP -> "Mercadorias";
+                case SHOP -> Trades.shop(spec.theme(), shopSigns++).sign();
                 default -> null;
             };
         }
@@ -788,7 +806,7 @@ public final class CityStructures {
             return column.sea || column.hasWater() ? -Math.max(column.water, column.surface) - 1 : column.surface + 1;
         }
 
-        private byte cell(int dx, int dz) { return in(dx, dz) ? plan.cells[index(dx, dz)] : BLOCKED; }
+        byte cell(int dx, int dz) { return in(dx, dz) ? plan.cells[index(dx, dz)] : BLOCKED; }
 
         private String paving(int dx, int dz, byte cell) {
             int r = mix(dx, dz) % 100;
