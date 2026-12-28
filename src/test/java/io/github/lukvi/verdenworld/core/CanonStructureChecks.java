@@ -25,7 +25,7 @@ public final class CanonStructureChecks {
                 (x, y, z, block) -> veroogh.merge(block, 1, Integer::sum));
         check(veroogh.getOrDefault("minecraft:quartz_bricks", 0) > 1000,
                 "Veroogh precisa de edifícios de pedra clara");
-        check(veroogh.getOrDefault("minecraft:waxed_copper_block", 0) > 20,
+        check(veroogh.getOrDefault("verden_world:portao_veroogh[open=false]", 0) > 20,
                 "Veroogh precisa de portões de bronze");
         check(veroogh.getOrDefault("minecraft:purple_banner", 0) > 0,
                 "Veroogh precisa das luzes/estandartes púrpura");

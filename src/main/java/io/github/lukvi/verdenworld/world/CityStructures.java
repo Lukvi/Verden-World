@@ -971,6 +971,7 @@ public final class CityStructures {
         }
 
         private boolean gatePassage(int dx, int dz) {
+            var village = VillageLayouts.ALL.get(spec.id());
             if (village == null ? spec.theme() == Theme.ADOBE : !village.walled) return false;
             double edge = inside(spec, dx, dz);
             return edge >= -2 && edge < 2;
