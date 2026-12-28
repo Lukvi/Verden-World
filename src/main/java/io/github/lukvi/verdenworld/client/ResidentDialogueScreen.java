@@ -1,37 +1,56 @@
 package io.github.lukvi.verdenworld.client;
 
+import io.github.lukvi.verdenworld.core.BondUi;
 import io.github.lukvi.verdenworld.network.VerdenDialogueChoicePayload;
 import io.github.lukvi.verdenworld.network.VerdenDialoguePayload;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.text.OrderedText;
+import net.minecraft.client.gui.screen.ingame.InventoryScreen;
+import net.minecraft.client.sound.PositionedSoundInstance;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-/** Caixa de diálogo na parte de baixo da tela, com o mundo visível atrás. */
+/** Caixa de conversa na parte de baixo da tela: retrato, laço, fala e respostas. */
 public final class ResidentDialogueScreen extends Screen {
     private static final Map<String, String> LABELS = Map.ofEntries(
-            Map.entry("lugar", "Fale sobre este lugar"),
+            Map.entry("lugar", "Sobre este lugar"),
             Map.entry("novidades", "Alguma novidade?"),
             Map.entry("pessoa", "E você?"),
             Map.entry("ajuda", "Precisa de ajuda?"),
             Map.entry("aceitar", "Eu ajudo"),
-            Map.entry("entregar", "Concluir o encargo"),
+            Map.entry("entregar", "Concluir encargo"),
             Map.entry("entregar_carta", "Tenho uma entrega"),
             Map.entry("abandonar", "Desistir do encargo"),
             Map.entry("presentear", "Dar um presente"),
-            Map.entry("adeus", "Até logo"),
             Map.entry("convidar", "Venha comigo"),
-            Map.entry("grupo", "Sobre o grupo"));
+            Map.entry("grupo", "Sobre o grupo"),
+            Map.entry("conversar", "Conversar"),
+            Map.entry("vinculo", "♥ Nós dois"),
+            Map.entry("historia", "Contar uma história"),
+            Map.entry("piada", "Fazer uma piada"),
+            Map.entry("elogio", "Elogiar"),
+            Map.entry("vida", "Perguntar da vida"),
+            Map.entry("conselho", "Pedir conselho"),
+            Map.entry("flerte", "Flertar"),
+            Map.entry("namorar", "Quer namorar?"),
+            Map.entry("noivar", "Casa comigo?"),
+            Map.entry("casar", "Celebrar casamento"),
+            Map.entry("morar", "Morar aqui"),
+            Map.entry("terminar", "Terminar"),
+            Map.entry("terminar_sim", "Sim, terminar"),
+            Map.entry("voltar", "Voltar"),
+            Map.entry("adeus", "Até logo"));
 
     private final VerdenDialoguePayload page;
-    private final List<OrderedText> wrapped = new ArrayList<>();
-    private int left, top, panelWidth;
+    private BondUi.Layout layout;
 
     public ResidentDialogueScreen(VerdenDialoguePayload page) {
         super(page.speaker());
@@ -40,23 +59,25 @@ public final class ResidentDialogueScreen extends Screen {
 
     @Override
     protected void init() {
-        panelWidth = Math.min(380, width - 16);
-        left = (width - panelWidth) / 2;
-        wrapped.clear();
-        for (Text line : page.lines()) wrapped.addAll(textRenderer.wrapLines(line, panelWidth - 24));
-        int rows = (page.options().size() + 1) / 2;
-        int panelHeight = 34 + wrapped.size() * 11 + rows * 22;
-        top = Math.max(4, height - panelHeight - 36);
-        int buttonWidth = (panelWidth - 30) / 2;
-        int buttonsTop = top + 28 + wrapped.size() * 11;
-        for (int i = 0; i < page.options().size(); i++) {
-            String option = page.options().get(i);
-            addDrawableChild(ButtonWidget.builder(Text.literal(LABELS.getOrDefault(option, option)),
-                            button -> choose(option))
-                    .dimensions(left + 12 + (i % 2) * (buttonWidth + 6), buttonsTop + (i / 2) * 22,
-                            buttonWidth, 20)
-                    .build());
+        List<String> lines = new ArrayList<>();
+        for (Text line : page.lines()) lines.add(line.getString());
+        List<String[]> options = new ArrayList<>();
+        for (String option : page.options())
+            options.add(new String[] {option, LABELS.getOrDefault(option, option)});
+        layout = BondUi.dialogue(new GuiPainter(null), width, height, lines, options);
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (button == 0) {
+            for (var spot : layout.buttons()) {
+                if (!spot.contains(mouseX, mouseY)) continue;
+                client.getSoundManager().play(PositionedSoundInstance.master(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+                choose(spot.id());
+                return true;
+            }
         }
+        return super.mouseClicked(mouseX, mouseY, button);
     }
 
     private void choose(String option) {
@@ -67,12 +88,18 @@ public final class ResidentDialogueScreen extends Screen {
     /** Substitui o desfoque padrão: só o painel escurece. */
     @Override
     public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) {
-        int bottom = top + 34 + wrapped.size() * 11 + (page.options().size() + 1) / 2 * 22;
-        context.fill(left, top, left + panelWidth, bottom, 0xE0151720);
-        context.fill(left, top, left + panelWidth, top + 2, 0xFFE3C78B);
-        context.drawTextWithShadow(textRenderer, page.speaker(), left + 12, top + 9, 0xFFFFDFA2);
-        for (int i = 0; i < wrapped.size(); i++) {
-            context.drawTextWithShadow(textRenderer, wrapped.get(i), left + 12, top + 24 + i * 11, 0xFFF0EEE8);
+        NbtCompound card = page.card();
+        BondUi.dialogue(new GuiPainter(context), layout, new BondUi.Card(card.getString("name"),
+                card.getString("role"), card.getString("stage"), card.getInt("affinity"), card.getString("status"),
+                card.getString("temperament"), card.getInt("chats")), mouseX, mouseY);
+        var world = MinecraftClient.getInstance().world;
+        if (world != null && world.getEntityById(page.entityId()) instanceof LivingEntity speaker) {
+            boolean named = speaker.isCustomNameVisible();
+            speaker.setCustomNameVisible(false);
+            int x = layout.portraitX(), y = layout.portraitY();
+            InventoryScreen.drawEntity(context, x + 2, y + 2, x + BondUi.PORTRAIT_W - 2, y + BondUi.PORTRAIT_H - 2,
+                    32, 0.0625F, mouseX, mouseY, speaker);
+            speaker.setCustomNameVisible(named);
         }
     }
 

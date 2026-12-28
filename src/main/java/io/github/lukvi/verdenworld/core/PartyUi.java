@@ -62,6 +62,7 @@ public final class PartyUi {
     /** Botões da tela, já na posição; a lista de membros também são botões ("sel:N"). */
     public static List<Button> buttons(int x, int y, List<Member> members, int selected) {
         List<Button> buttons = new ArrayList<>();
+        buttons.add(new Button("aba_lacos", "Laços", x + SCREEN_W - 64, y + 6, 56, 16));
         for (int i = 0; i < members.size(); i++)
             buttons.add(new Button("sel:" + i, "", x + 8, y + 32 + i * 43, LIST_W, 39));
         if (selected < 0 || selected >= members.size()) return buttons;
@@ -85,9 +86,12 @@ public final class PartyUi {
         p.text("SEU GRUPO", x + 12, y + 10, GOLD);
         long friends = members.stream().filter(member -> !member.hired()).count();
         String count = friends + "/" + PartyPolicy.MAX_MEMBERS + " amigos";
-        p.text(count, x + SCREEN_W - 12 - p.width(count), y + 10, DIM);
+        p.text(count, x + SCREEN_W - 132 - p.width(count), y + 10, DIM);
+        SpellUi.chamfer(p, x + SCREEN_W - 124, y + 6, 56, 16, 3, GOLD);
+        p.text("Grupo", x + SCREEN_W - 96 - p.width("Grupo") / 2, y + 10, 0xFF241D33);
 
         List<Button> buttons = buttons(x, y, members, selected);
+        drawButton(p, buttons.get(0), buttons.get(0).contains(mouseX, mouseY), false);
         for (int i = 0; i < 4; i++) {
             int top = y + 32 + i * 43;
             if (i >= members.size()) {
@@ -96,7 +100,7 @@ public final class PartyUi {
             }
             Member member = members.get(i);
             boolean chosen = i == selected;
-            boolean hover = buttons.get(i).contains(mouseX, mouseY);
+            boolean hover = buttons.get(i + 1).contains(mouseX, mouseY);
             SpellUi.chamfer(p, x + 8, top, LIST_W, 39, 4, chosen ? 0xFFB08A4C : hover ? 0xFF6B5A82 : 0xFF0B0810);
             SpellUi.chamfer(p, x + 9, top + 1, LIST_W - 2, 37, 3, chosen ? 0xFF3A2E52 : 0xFF241D33);
             SpellUi.medallion(p, x + 12, top + 6, 24, member.effect(), !member.down());
@@ -150,16 +154,19 @@ public final class PartyUi {
         }
 
         for (Button button : buttons) {
-            if (button.id().startsWith("sel:")) continue;
-            boolean hover = button.contains(mouseX, mouseY);
-            boolean leave = button.id().equals("dispensar");
-            SpellUi.chamfer(p, button.x(), button.y(), button.w(), button.h(), 3,
-                    hover ? 0xFFFFD88A : leave ? 0xFF7A3B44 : 0xFF7C6238);
-            SpellUi.chamfer(p, button.x() + 1, button.y() + 1, button.w() - 2, button.h() - 2, 2,
-                    hover ? 0xFF4A3A68 : 0xFF2A2140);
-            String label = SpellUi.trim(p, button.label(), button.w() - 4);
-            p.text(label, button.x() + (button.w() - p.width(label)) / 2, button.y() + 5, hover ? GOLD : TEXT);
+            if (button.id().startsWith("sel:") || button.id().startsWith("aba_")) continue;
+            drawButton(p, button, button.contains(mouseX, mouseY), button.id().equals("dispensar"));
         }
+    }
+
+    private static void drawButton(SpellUi.Painter p, Button button, boolean hover, boolean leave) {
+        SpellUi.chamfer(p, button.x(), button.y(), button.w(), button.h(), 3,
+                hover ? 0xFFFFD88A : leave ? 0xFF7A3B44 : 0xFF7C6238);
+        SpellUi.chamfer(p, button.x() + 1, button.y() + 1, button.w() - 2, button.h() - 2, 2,
+                hover ? 0xFF4A3A68 : 0xFF2A2140);
+        String label = SpellUi.trim(p, button.label(), button.w() - 4);
+        p.text(label, button.x() + (button.w() - p.width(label)) / 2, button.y() + (button.h() - 7) / 2,
+                hover ? GOLD : TEXT);
     }
 
     private static void vacancy(SpellUi.Painter p, int x, int y) {

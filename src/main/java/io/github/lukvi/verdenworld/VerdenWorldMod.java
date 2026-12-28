@@ -144,6 +144,8 @@ public class VerdenWorldMod implements ModInitializer {
     public static final Item CARGO_CART = new CargoCartItem(new Item.Settings().maxCount(1));
     /** Moeda física canônica de Verden; jogadores não recebem saldo inicial. */
     public static final Item MONTER = new Item(new Item.Settings());
+    /** Para pedir alguém em casamento. */
+    public static final Item ALIANCA = new Item(new Item.Settings().maxCount(1));
     /** Refeição simples de gameplay; não representa uma receita canônica dos livros. */
     public static final Item TRAVEL_STEW = new io.github.lukvi.verdenworld.item.VerdenStewItem(
             new Item.Settings().food(new net.minecraft.component.type.FoodComponent.Builder()
@@ -462,6 +464,7 @@ public static final ItemGroup VERDEN_GROUP = FabricItemGroup.builder()
                 entries.add(CALENDAR);
                 entries.add(CARGO_CART);
                 entries.add(MONTER);
+                entries.add(ALIANCA);
                 entries.add(TRAVEL_STEW);
                 entries.add(LYCANTHROPY_ANTIDOTE);
                 entries.add(LUMINA);
@@ -635,6 +638,7 @@ public static final ItemGroup VERDEN_GROUP = FabricItemGroup.builder()
         VerdenIntroductionSounds.register();
         Registry.register(Registries.CHUNK_GENERATOR, id("continent"), VerdenChunkGenerator.CODEC);
         Registry.register(Registries.BIOME_SOURCE, id("continent"), VerdenBiomeSource.CODEC);
+        Registry.register(Registries.ITEM, id("alianca"), ALIANCA);
         Registry.register(Registries.ITEM, id("calendar"), CALENDAR);
         Registry.register(Registries.ITEM, id("world_map"), WORLD_MAP);
         Registry.register(Registries.ITEM, id("travel_compass"), TRAVEL_COMPASS);
@@ -853,6 +857,7 @@ public static final ItemGroup VERDEN_GROUP = FabricItemGroup.builder()
         io.github.lukvi.verdenworld.event.PropertyService.register();
         io.github.lukvi.verdenworld.event.CompanionService.register();
         io.github.lukvi.verdenworld.event.PartyService.register();
+        io.github.lukvi.verdenworld.event.RelationshipService.register();
         io.github.lukvi.verdenworld.event.IntersectionLifeService.register();
         io.github.lukvi.verdenworld.event.BlockadeService.register();
         io.github.lukvi.verdenworld.event.QuestProgressService.register();

@@ -50,14 +50,15 @@ public final class ResidentDialogueService {
         boolean familiar = bond != null && bond.affinity() >= 3;
         ResidentProfile profile = resident.getResidentProfile();
         List<Text> lines = new ArrayList<>();
-        lines.add(Text.translatable(ResidentConversationService.greetingKey(profile.id(), familiar),
-                profile.displayName()));
+        String close = RelationshipService.greeting(player, resident);
+        lines.add(close != null ? Text.literal(close)
+                : Text.translatable(ResidentConversationService.greetingKey(profile.id(), familiar),
+                        profile.displayName()));
         String fame = FamePolicy.greeting(reputation(player, resident),
                 FameState.get(player.getServerWorld()).title(player.getUuid()),
                 ResidentProfile.NAGDAAR_PATROL.id().equals(profile.id()));
         if (!fame.isEmpty()) lines.add(Text.literal(fame));
         resident.introduceSelf();
-        lines.add(sheet(player, resident));
         send(player, resident, lines);
     }
 
@@ -84,6 +85,19 @@ public final class ResidentDialogueService {
                     Text.literal(about(resident.getResidentProfile(), resident)),
                     Text.literal(NpcSheet.temperament(resident.getUuid()).line), sheet(player, resident)));
             case "presentear" -> gift(player, resident);
+            case "conversar" -> topics(player, resident, "Sobre o que quer falar?");
+            case "historia", "piada", "elogio", "vida", "conselho", "flerte" -> topics(player, resident,
+                    RelationshipService.talk(player, resident,
+                            io.github.lukvi.verdenworld.core.BondPolicy.Topic.byId(payload.option())));
+            case "vinculo" -> bond(player, resident, RelationshipService.next(player, resident));
+            case "namorar" -> bond(player, resident, RelationshipService.date(player, resident));
+            case "noivar" -> bond(player, resident, RelationshipService.engage(player, resident));
+            case "casar" -> bond(player, resident, RelationshipService.wed(player, resident));
+            case "morar" -> bond(player, resident, RelationshipService.moveIn(player, resident));
+            case "terminar" -> send(player, resident, List.of(Text.literal("É isso mesmo que você quer?")),
+                    "terminar_sim", "voltar");
+            case "terminar_sim" -> bond(player, resident, RelationshipService.breakUp(player, resident));
+            case "voltar" -> send(player, resident, List.of(Text.literal("Diga.")));
             case "convidar" -> say(player, resident, PartyService.invite(player, resident));
             case "grupo" -> {
                 if (PartyService.member(resident) != null) PartyService.send(player, true);
@@ -98,6 +112,18 @@ public final class ResidentDialogueService {
             }
             default -> { }
         }
+    }
+
+    private static void topics(ServerPlayerEntity player, VerdenResidentEntity resident, String line) {
+        if (!RelationshipService.canChat(resident)) return;
+        send(player, resident, List.of(Text.literal(line)),
+                "historia", "piada", "elogio", "vida", "conselho", "flerte", "voltar");
+    }
+
+    private static void bond(ServerPlayerEntity player, VerdenResidentEntity resident, String line) {
+        List<String> options = new ArrayList<>(RelationshipService.options(player, resident));
+        options.add("voltar");
+        send(player, resident, List.of(Text.literal(line)), options.toArray(String[]::new));
     }
 
     private static Text sheet(ServerPlayerEntity player, VerdenResidentEntity resident) {
@@ -132,6 +158,7 @@ public final class ResidentDialogueService {
         }
         held.decrement(1);
         gifts.record(player.getUuid(), resident.getUuid(), today(player));
+        if (value > 1) RelationshipService.likedGift(player, resident);
         PlayerProgressState state = PlayerProgressState.get(player.getServerWorld());
         var before = state.villagerBond(player.getUuid(), resident.getUuid());
         state.addAffinity(player.getUuid(), resident.getUuid(), resident.getGivenName(), today(player), value);
@@ -323,6 +350,9 @@ public final class ResidentDialogueService {
                     .from(player.getUuid(), resident.getUuid());
             if (errand != null && !QuestPolicy.DELIVERY.equals(errand.kind())) options.add("entregar");
             if (pendingDelivery(player, resident) != null) options.add("entregar_carta");
+            if (RelationshipService.canChat(resident)) options.add("conversar");
+            if (RelationshipService.romanceable(resident) && PartyService.affinity(player, resident.getUuid())
+                    >= io.github.lukvi.verdenworld.core.BondPolicy.FRIEND_AFFINITY) options.add("vinculo");
             options.add("lugar");
             options.add("novidades");
             options.add("pessoa");
@@ -337,7 +367,8 @@ public final class ResidentDialogueService {
         Location location = location(resident);
         String speaker = resident.getGivenName() + (location == null ? "" : " · " + location.name);
         ServerPlayNetworking.send(player, new VerdenDialoguePayload(resident.getId(), Text.literal(speaker),
-                lines, List.copyOf(options)));
+                lines, List.copyOf(options),
+                RelationshipService.card(player, resident)));
     }
 
     private static Text terms(QuestPolicy.Quest quest) {

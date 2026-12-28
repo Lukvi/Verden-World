@@ -28,7 +28,9 @@ public final class PartyScreen extends Screen {
             for (var spot : PartyUi.buttons(left(), top(), members, selected)) {
                 if (!spot.contains(mouseX, mouseY)) continue;
                 client.getSoundManager().play(PositionedSoundInstance.master(SoundEvents.UI_BUTTON_CLICK, 1.0F));
-                if (spot.id().startsWith("sel:")) selected = Integer.parseInt(spot.id().substring(4));
+                if (spot.id().equals("aba_lacos"))
+                    ClientPlayNetworking.send(new VerdenJournalRequestPayload("laco:abrir"));
+                else if (spot.id().startsWith("sel:")) selected = Integer.parseInt(spot.id().substring(4));
                 else ClientPlayNetworking.send(new VerdenJournalRequestPayload(
                         "grupo:" + spot.id() + ":" + members.get(selected).id()));
                 return true;

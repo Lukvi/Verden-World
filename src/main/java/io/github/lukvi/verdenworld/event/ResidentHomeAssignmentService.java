@@ -40,7 +40,8 @@ public final class ResidentHomeAssignmentService {
     public static boolean ensureHome(ServerWorld world, VerdenResidentEntity resident, Location locality) {
         if (resident == null || !resident.isAlive() || locality == null
                 || "traveler".equals(resident.getProfileId())
-                || resident.getProfileId().endsWith("_patrol")) return false;
+                || resident.getProfileId().endsWith("_patrol")
+                || resident.getCommandTags().contains(RelationshipService.MOVED_TAG)) return false;
 
         BlockPos current = resident.getHomeAnchor();
         long now = world.getTime();

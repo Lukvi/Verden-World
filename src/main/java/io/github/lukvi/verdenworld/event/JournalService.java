@@ -30,6 +30,8 @@ public final class JournalService {
                 RoadEncounterService.buy(context.player(), payload.destination());
             else if (payload.destination().startsWith(CompanionService.PREFIX))
                 CompanionService.handle(context.player(), payload.destination());
+            else if (payload.destination().startsWith(RelationshipService.PREFIX))
+                RelationshipService.handle(context.player(), payload.destination());
             else if (payload.destination().startsWith(PartyService.PREFIX))
                 PartyService.handle(context.player(), payload.destination());
             else if (payload.destination().isEmpty()) send(context.player());

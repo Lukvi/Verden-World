@@ -93,11 +93,12 @@ public final class PartyService {
     /** Motivo para o morador não poder ser convidado, em fala dele; null se aceitaria. */
     private static String refusal(ServerPlayerEntity player, VerdenResidentEntity resident) {
         String profile = resident.getProfileId();
-        if (ResidentProfile.isCourt(profile) || profile.equals("amalia") || profile.equals("tomas")
+        boolean partner = RelationshipService.isPartnerOf(player, resident);
+        if (!partner && (ResidentProfile.isCourt(profile) || profile.equals("amalia") || profile.equals("tomas")
                 || profile.equals("ivo") || profile.equals("villaes_tavern_host")
-                || profile.equals(ResidentProfile.MARKET_VENDOR.id()))
+                || profile.equals(ResidentProfile.MARKET_VENDOR.id())))
             return "Tenho minhas obrigações por aqui. Não posso ir.";
-        if (ResidentProfile.NAGDAAR_PATROL.id().equals(profile)) return "Estou em serviço. Não posso deixar o posto.";
+        if (!partner && ResidentProfile.NAGDAAR_PATROL.id().equals(profile)) return "Estou em serviço. Não posso deixar o posto.";
         if (CompanionService.isCompanion(resident) || inParty(resident)) return "Já estou acompanhando alguém.";
         PartyState state = PartyState.get(player.getServerWorld());
         if (state.of(player.getUuid()).size() >= PartyPolicy.MAX_MEMBERS) return "Seu grupo já está cheio.";

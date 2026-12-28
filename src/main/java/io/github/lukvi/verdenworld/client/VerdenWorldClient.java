@@ -205,6 +205,7 @@ public final class VerdenWorldClient implements ClientModInitializer {
                 (payload, context) -> context.client().setScreen(switch (payload.data().getString("screen")) {
                     case "" -> new JournalScreen(payload.data());
                     case "espelho" -> new AppearanceScreen();
+                    case "lacos" -> new TiesScreen(payload.data());
                     default -> new BoardScreen(payload.data());
                 }));
         KeyBinding journalKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(

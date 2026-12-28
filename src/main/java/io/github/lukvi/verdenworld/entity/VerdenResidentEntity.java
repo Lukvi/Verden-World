@@ -29,6 +29,7 @@ import io.github.lukvi.verdenworld.event.ResidentConversationService;
 import io.github.lukvi.verdenworld.event.ResidentAidService;
 import io.github.lukvi.verdenworld.event.NpcCombatService;
 import io.github.lukvi.verdenworld.event.PartyService;
+import io.github.lukvi.verdenworld.event.RelationshipService;
 import io.github.lukvi.verdenworld.core.PartyPolicy;
 import io.github.lukvi.verdenworld.core.DailyRoutine;
 import io.github.lukvi.verdenworld.core.TravelerDeparturePolicy;
@@ -476,7 +477,8 @@ public final class VerdenResidentEntity extends VillagerEntity {
             }
             return;
         }
-        if (ResidentProfile.TRAVELER.id().equals(getProfileId()) && age % 100 == 0 && !PartyService.inParty(this)) {
+        if (ResidentProfile.TRAVELER.id().equals(getProfileId()) && age % 100 == 0 && !PartyService.inParty(this)
+                && !RelationshipService.isPartner(this)) {
             boolean playerNearby = getWorld().getPlayers().stream()
                     .anyMatch(player -> squaredDistanceTo(player) <= 48.0D * 48.0D);
             if (TravelerDeparturePolicy.shouldDepart(getWorld().getTime(), travelerDepartureTick,
