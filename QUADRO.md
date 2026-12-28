@@ -5,6 +5,7 @@ Uma linha por tarefa em andamento. Apague a sua quando terminar.
 | Agente / conversa | Área (pastas, classes ou tema) | Desde |
 |---|---|---|
 | Claude (vida em Flerin) | vida em Flerin: areia, encantador, pássaros, lanternas ao entardecer, caravanas e detalhes em movimento: classes novas e ganchos pequenos no registro; NÃO mexe em construções, grupo ou diálogos | 28/12 |
+| Claude (personagem) | noites de taverna (bardo, mesas, dados, boatos) e trabalhos no comércio: core/Shop*, Job*, Dice*, event/ShopLifeService e ShopTradeService, tela da loja; depois memória/fofoca, famílias e crime. NÃO mexe em construções | 28/12 |
 | Claude (identidade visual) | menu inicial, logo, carregamento, interface de vida/fome/inventário e nomes do Minecraft (`assets/minecraft/`, exceto texturas de itens e HUD de magia) | 26/12 |
 | Claude (masmorra) | mestres dos livros: Yonjii no Templo Yak (treino Yong Chi Ang) e o Marcador: classes Mentor*, ganchos pequenos no registro | 28/12 |
 
