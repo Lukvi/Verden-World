@@ -4,6 +4,7 @@ Uma linha por tarefa em andamento. Apague a sua quando terminar.
 
 | Agente / conversa | Área (pastas, classes ou tema) | Desde |
 |---|---|---|
+| Claude (vida em Veroogh) | pavões, estandartes, fogueira dos soldados e vapor do frio em Veroogh: classes, modelos e texturas novos; ganchos pequenos no registro; NÃO mexe em construções | 28/12 |
 | Claude (vida em Flerin) | vida em Flerin: areia, encantador, pássaros, lanternas ao entardecer, caravanas e detalhes em movimento: classes novas e ganchos pequenos no registro; NÃO mexe em construções, grupo ou diálogos | 28/12 |
 | Claude (personagem) | taverna com dados/pedidos/boatos espalhados e memória e fofoca dos moradores: event/Shop*, TavernNightService, GossipService, core/GossipPolicy; ganchos em diálogo e registro. NÃO mexe em construções | 28/12 |
 | Claude (identidade visual) | menu inicial, logo, carregamento, interface de vida/fome/inventário e nomes do Minecraft (`assets/minecraft/`, exceto texturas de itens e HUD de magia) | 26/12 |
