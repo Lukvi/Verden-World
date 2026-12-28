@@ -362,6 +362,7 @@ public final class AbilityService {
         int level = io.github.lukvi.verdenworld.core.SpellMastery.level(
                 state.abilityUses(player.getUuid(), ability.id()));
         float focus = Math.max(focus(player.getMainHandStack(), school), focus(player.getOffHandStack(), school));
+        focus = Math.max(focus, focus(player.getEquippedStack(net.minecraft.entity.EquipmentSlot.HEAD), school));
         CastContext.set(level, io.github.lukvi.verdenworld.core.SpellMastery.power(level) * focus,
                 focus > 1.0F ? 1.35F : 1.0F);
         boolean done;

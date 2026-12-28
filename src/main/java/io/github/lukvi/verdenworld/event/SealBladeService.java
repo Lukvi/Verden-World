@@ -1,6 +1,6 @@
 package io.github.lukvi.verdenworld.event;
 
-import io.github.lukvi.verdenworld.entity.VerdenGuardianEntity;
+import io.github.lukvi.verdenworld.entity.VerdenBossEntity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
@@ -27,7 +27,7 @@ public final class SealBladeService {
         READY.put(player.getUuid(), now + 20);
         int turn = NEXT.merge(player.getUuid(), 1, Integer::sum) - 1;
         String school = SCHOOLS[Math.floorMod(turn, SCHOOLS.length)];
-        if (target instanceof VerdenGuardianEntity guardian)
+        if (target instanceof VerdenBossEntity guardian)
             guardian.elementHit(io.github.lukvi.verdenworld.core.SpellCombos.element(school));
         switch (school) {
             case "fire" -> target.setOnFireFor(3);

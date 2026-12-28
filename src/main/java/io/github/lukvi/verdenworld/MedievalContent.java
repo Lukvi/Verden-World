@@ -107,6 +107,27 @@ public final class MedievalContent {
             entity("sealed_guardian", EntityType.Builder.<io.github.lukvi.verdenworld.entity.VerdenGuardianEntity>create(
                     io.github.lukvi.verdenworld.entity.VerdenGuardianEntity::new, SpawnGroup.MONSTER)
                     .dimensions(1.6F, 3.4F));
+    public static final EntityType<io.github.lukvi.verdenworld.entity.VerdenAmalgamEntity> AMALGAM =
+            entity("amalgam", EntityType.Builder.<io.github.lukvi.verdenworld.entity.VerdenAmalgamEntity>create(
+                    io.github.lukvi.verdenworld.entity.VerdenAmalgamEntity::new, SpawnGroup.MONSTER)
+                    .dimensions(2.4F, 5.2F));
+    public static final EntityType<io.github.lukvi.verdenworld.entity.VerdenTentacleEntity> TENTACLE =
+            entity("tentacle", EntityType.Builder.<io.github.lukvi.verdenworld.entity.VerdenTentacleEntity>create(
+                    io.github.lukvi.verdenworld.entity.VerdenTentacleEntity::new, SpawnGroup.MONSTER)
+                    .dimensions(0.8F, 2.4F));
+    public static final EntityType<io.github.lukvi.verdenworld.entity.VerdenRazorEntity> RAZOR =
+            entity("razor", EntityType.Builder.<io.github.lukvi.verdenworld.entity.VerdenRazorEntity>create(
+                    io.github.lukvi.verdenworld.entity.VerdenRazorEntity::new, SpawnGroup.MONSTER)
+                    .dimensions(0.7F, 2.1F));
+    public static final EntityType<io.github.lukvi.verdenworld.entity.VerdenSentinelEntity> SEAL_SENTINEL =
+            entity("seal_sentinel", EntityType.Builder.<io.github.lukvi.verdenworld.entity.VerdenSentinelEntity>create(
+                    io.github.lukvi.verdenworld.entity.VerdenSentinelEntity::new, SpawnGroup.MONSTER)
+                    .dimensions(1.6F, 3.4F));
+    public static final Item AMALGAM_CLAW = item("amalgam_claw", new io.github.lukvi.verdenworld.item.AmalgamClawItem(
+            ToolMaterials.DIAMOND, new Item.Settings().fireproof()
+            .attributeModifiers(SwordItem.createAttributeModifiers(ToolMaterials.DIAMOND, 5, -2.6F))));
+    public static final Item RAZOR_HAT = item("razor_hat", new io.github.lukvi.verdenworld.item.RazorHatItem(
+            new Item.Settings().maxCount(1).fireproof()));
     public static final Item SEAL_BLADE = item("seal_blade", new io.github.lukvi.verdenworld.item.SealBladeItem(
             ToolMaterials.DIAMOND, new Item.Settings().fireproof()
             .attributeModifiers(SwordItem.createAttributeModifiers(ToolMaterials.DIAMOND, 4, -2.4F))));
@@ -181,6 +202,12 @@ public final class MedievalContent {
         attributes(RENEGADE_WARLOCK, 30.0, 0.27, 2.0, 0.1);
         attributes(DIRE_WOLF, 22.0, 0.36, 4.0, 0.0);
         attributes(SEALED_GUARDIAN, 240.0, 0.24, 9.0, 1.0);
+        attributes(AMALGAM, 400.0, 0.24, 12.0, 1.0);
+        attributes(TENTACLE, 18.0, 0.0, 5.0, 1.0);
+        attributes(RAZOR, 220.0, 0.32, 8.0, 0.7);
+        attributes(SEAL_SENTINEL, 260.0, 0.24, 9.0, 1.0);
+        item("casthiel_seal", new io.github.lukvi.verdenworld.item.SpellFocusItem("casthiel_seal",
+                new Item.Settings().maxCount(1)));
         for (var type : java.util.List.of(MERCENARY, MERCENARY_ARCHER)) {
             FabricDefaultAttributeRegistry.register(type, net.minecraft.entity.mob.MobEntity.createMobAttributes()
                     .add(EntityAttributes.GENERIC_MAX_HEALTH, 30.0)

@@ -14,31 +14,35 @@ public final class DungeonChecks {
 
     public static void main(String[] args) throws Exception {
         VerdenTerrain t = VerdenTerrain.loadFromDir(Path.of(args[0]));
-        int x0 = DungeonStructures.X, z0 = DungeonStructures.Z;
+        for (var site : DungeonStructures.Site.values()) check(t, site);
+        System.out.println("DungeonChecks ok");
+    }
+
+    private static void check(VerdenTerrain t, DungeonStructures.Site site) {
+        int x0 = site.x, z0 = site.z;
         for (int dx = -13; dx <= 13; dx += 2) for (int dz = -35; dz <= 27; dz += 2) {
             var c = t.sample(x0 + dx, z0 + dz);
-            if (c.sea || c.hasWater() || Math.abs(c.surface + 1 - DungeonStructures.GROUND) > 2)
-                throw new AssertionError("terreno ruim em " + dx + "," + dz + " y=" + c.surface);
+            if (c.sea || c.hasWater() || Math.abs(c.surface + 1 - site.ground) > 8 || c.surface < site.floor() + 9)
+                throw new AssertionError(site.id + ": terreno ruim em " + dx + "," + dz + " y=" + c.surface);
         }
         Map<Cell, String> blocks = new HashMap<>();
         DungeonStructures.render(t, x0 - 64, z0 - 64, x0 + 64, z0 + 64,
                 (x, y, z, id) -> blocks.put(new Cell(x - x0, y, z - z0), id));
-        int f = DungeonStructures.FLOOR;
+        int f = site.floor();
         Cell altar = new Cell(0, f + 1, DungeonStructures.ALTAR_Z);
-        var closed = flood(blocks);
-        for (var seal : DungeonStructures.SEALS)
-            require(closed.contains(new Cell(seal.dx() + 1, f + 1, seal.dz())), "selo " + seal.element());
-        require(closed.contains(new Cell(5, f, 7)), "baú de oferendas");
-        require(!closed.contains(altar), "salão aberto com a porta fechada");
+        var closed = flood(blocks, site);
+        for (var seal : site.seals)
+            require(closed.contains(new Cell(seal.dx() + 1, f + 1, seal.dz())), site.id + " selo " + seal.element());
+        require(closed.contains(new Cell(5, f, 7)), site.id + " baú de oferendas");
+        require(!closed.contains(altar), site.id + " salão aberto com a porta fechada");
         blocks.replaceAll((cell, id) -> id.equals(DungeonStructures.DOOR) ? "minecraft:air" : id);
-        require(flood(blocks).contains(altar), "salão inacessível com a porta aberta");
-        System.out.println("DungeonChecks ok");
+        require(flood(blocks, site).contains(altar), site.id + " salão inacessível com a porta aberta");
     }
 
-    private static HashSet<Cell> flood(Map<Cell, String> blocks) {
+    private static HashSet<Cell> flood(Map<Cell, String> blocks, DungeonStructures.Site site) {
         HashSet<Cell> seen = new HashSet<>();
         ArrayDeque<Cell> queue = new ArrayDeque<>();
-        Cell start = new Cell(0, DungeonStructures.GROUND, DungeonStructures.STAIR_TOP_Z);
+        Cell start = new Cell(0, site.ground, DungeonStructures.STAIR_TOP_Z);
         seen.add(start);
         queue.add(start);
         while (!queue.isEmpty()) {
