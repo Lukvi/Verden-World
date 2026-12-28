@@ -86,6 +86,14 @@ public final class VerdenWorldClient implements ClientModInitializer {
                 new VerdenMagicParticle(world, x, y, z, vx, vy, vz, sprites, 0xFF8738, 0.13F, 18));
         factories.register(VerdenParticles.LIGHT_SHARD, sprites -> (type, world, x, y, z, vx, vy, vz) ->
                 new VerdenMagicParticle(world, x, y, z, vx, vy, vz, sprites, 0xDCC6FF, 0.105F, 14));
+        factories.register(VerdenParticles.GREEN_LEAF, sprites -> (type, world, x, y, z, vx, vy, vz) ->
+                new VerdenWindParticle(world, x, y, z, sprites, VerdenWindParticle.Style.LEAF));
+        factories.register(VerdenParticles.GOLDEN_LEAF, sprites -> (type, world, x, y, z, vx, vy, vz) ->
+                new VerdenWindParticle(world, x, y, z, sprites, VerdenWindParticle.Style.LEAF));
+        factories.register(VerdenParticles.SEED, sprites -> (type, world, x, y, z, vx, vy, vz) ->
+                new VerdenWindParticle(world, x, y, z, sprites, VerdenWindParticle.Style.SEED));
+        factories.register(VerdenParticles.MIST, sprites -> (type, world, x, y, z, vx, vy, vz) ->
+                new VerdenWindParticle(world, x, y, z, sprites, VerdenWindParticle.Style.MIST));
         factories.register(VerdenParticles.FIREFLY, sprites -> (type, world, x, y, z, vx, vy, vz) ->
                 new VerdenFireflyParticle(world, x, y, z, sprites));
         factories.register(VerdenParticles.HEALING_MOTE, sprites -> (type, world, x, y, z, vx, vy, vz) ->
@@ -193,6 +201,7 @@ public final class VerdenWorldClient implements ClientModInitializer {
         MedievalClient.register();
         ItemTooltips.register();
         CapitalFlyoverTrigger.register();
+        VerdenWindEffects.register();
         // O jogo só colore um ovo por tipo de entidade; os demais são coloridos aqui.
         net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry.ITEM.register(
                 (stack, tint) -> 0xFF000000 | ((net.minecraft.item.SpawnEggItem) stack.getItem()).getColor(tint),

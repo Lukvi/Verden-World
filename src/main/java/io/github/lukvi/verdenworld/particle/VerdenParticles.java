@@ -24,6 +24,11 @@ public final class VerdenParticles {
     public static final SimpleParticleType STEEL_GLINT = FabricParticleTypes.simple();
     public static final SimpleParticleType RUNE = FabricParticleTypes.simple();
 
+    public static final SimpleParticleType GREEN_LEAF = FabricParticleTypes.simple();
+    public static final SimpleParticleType GOLDEN_LEAF = FabricParticleTypes.simple();
+    public static final SimpleParticleType SEED = FabricParticleTypes.simple();
+    public static final SimpleParticleType MIST = FabricParticleTypes.simple();
+
     private VerdenParticles() { }
 
     public static void register() {
@@ -31,6 +36,10 @@ public final class VerdenParticles {
         Registry.register(Registries.PARTICLE_TYPE, Identifier.of("verden_world", "light_shard"), LIGHT_SHARD);
         Registry.register(Registries.PARTICLE_TYPE, Identifier.of("verden_world", "healing_mote"), HEALING_MOTE);
         Registry.register(Registries.PARTICLE_TYPE, Identifier.of("verden_world", "firefly"), FIREFLY);
+        Registry.register(Registries.PARTICLE_TYPE, Identifier.of("verden_world", "folha_verde"), GREEN_LEAF);
+        Registry.register(Registries.PARTICLE_TYPE, Identifier.of("verden_world", "folha_dourada"), GOLDEN_LEAF);
+        Registry.register(Registries.PARTICLE_TYPE, Identifier.of("verden_world", "semente"), SEED);
+        Registry.register(Registries.PARTICLE_TYPE, Identifier.of("verden_world", "nevoa"), MIST);
         Registry.register(Registries.PARTICLE_TYPE, Identifier.of("verden_world", "frost_shard"), FROST_SHARD);
         Registry.register(Registries.PARTICLE_TYPE, Identifier.of("verden_world", "storm_spark"), STORM_SPARK);
         Registry.register(Registries.PARTICLE_TYPE, Identifier.of("verden_world", "shadow_wisp"), SHADOW_WISP);
