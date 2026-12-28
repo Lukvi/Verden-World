@@ -7,6 +7,6 @@ Uma linha por tarefa em andamento. Apague a sua quando terminar.
 | Claude (personagem) | Combate dos NPCs: core/NpcCombatPolicy, event/NpcCombatService, ComboService (aceitar NPC), entity/VerdenResidentEntity e VerdenMercenaryEntity | 27/12 |
 | Claude (identidade visual) | menu inicial, logo, carregamento, interface de vida/fome/inventário e nomes do Minecraft (`assets/minecraft/`, exceto texturas de itens e HUD de magia) | 26/12 |
 | Claude (cidades e vilas) | mapa e construções: Montainezz (MontainezzStructures, relevo, traçado em VillageLayouts, Templo Yak, testes) | 27/12 |
-| Claude (masmorra) | masmorra nova: DungeonPlan, DungeonService, chefe Guardião Selado, item Lâmina do Selo (só ganchos pequenos no gerador, ComboService, AbilityService) | 27/12 |
+| Claude (masmorra) | masmorra nova: DungeonPlan, DungeonService, chefe Guardião Selado, item Lâmina do Selo (só ganchos pequenos no gerador, CombatReactionService, AbilityService; NÃO mexe em ComboService) | 27/12 |
 
 Exemplos de área: combate e monstros · itens e armas · moradores e diálogos · mapa e construções · magia e habilidades · interface.
