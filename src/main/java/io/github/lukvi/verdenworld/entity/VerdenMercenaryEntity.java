@@ -90,6 +90,17 @@ public class VerdenMercenaryEntity extends PathAwareEntity implements RangedAtta
                 mob -> !(mob instanceof CreeperEntity) && !(mob instanceof EndermanEntity)));
     }
 
+    /** Mercenários contratáveis também têm classe e usam as habilidades dela; invocações não. */
+    @Override
+    protected void mobTick() {
+        super.mobTick();
+        if (getClass() != VerdenMercenaryEntity.class || age % 5 != 0) return;
+        LivingEntity target = getTarget();
+        if (target == null || !target.isAlive() || !canSee(target)) return;
+        io.github.lukvi.verdenworld.event.NpcCombatService.act(this, ResidentIdentity.generate(getUuid()),
+                io.github.lukvi.verdenworld.core.NpcSheet.level(getUuid(), true), target, false, false);
+    }
+
     /** Nunca ataca jogadores, nem por engano. */
     @Override
     public boolean canTarget(LivingEntity target) {

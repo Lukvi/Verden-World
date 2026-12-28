@@ -25,9 +25,16 @@ final class ComboService {
 
     static void register() {
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> MARKS.clear());
+        NpcCombatService.register();
     }
 
-    static void touch(ServerPlayerEntity player, LivingEntity target, String effect) {
+    /** Elemento que ainda marca o alvo; vazio se não houver. */
+    static String mark(LivingEntity target) {
+        Mark mark = MARKS.get(target.getUuid());
+        return mark == null || mark.until() < target.getWorld().getTime() ? "" : mark.element();
+    }
+
+    static void touch(LivingEntity player, LivingEntity target, String effect) {
         String element = SpellCombos.element(effect);
         if (element.isEmpty() || !(target.getWorld() instanceof ServerWorld world)) return;
         long now = world.getTime();
@@ -40,7 +47,11 @@ final class ComboService {
             return;
         }
         MARKS.remove(target.getUuid());
-        player.sendMessage(Text.literal("Combinação: " + reaction.label()).formatted(Formatting.GOLD), true);
+        var label = Text.literal("Combinação: " + reaction.label()).formatted(Formatting.GOLD);
+        for (ServerPlayerEntity watcher : world.getPlayers()) {
+            if (watcher == player || !(player instanceof ServerPlayerEntity)
+                    && watcher.squaredDistanceTo(target) <= 16.0 * 16.0) watcher.sendMessage(label, true);
+        }
         var at = target.getPos();
         switch (reaction) {
             case SHATTER -> {
@@ -82,13 +93,14 @@ final class ComboService {
         }
     }
 
-    private static java.util.List<LivingEntity> around(ServerPlayerEntity player, LivingEntity center, double radius) {
-        return player.getServerWorld().getEntitiesByClass(LivingEntity.class, center.getBoundingBox().expand(radius),
+    private static java.util.List<LivingEntity> around(LivingEntity player, LivingEntity center, double radius) {
+        return center.getWorld().getEntitiesByClass(LivingEntity.class, center.getBoundingBox().expand(radius),
                 entity -> entity.isAlive() && entity != player && (entity == center || entity instanceof Monster));
     }
 
-    private static void harm(ServerPlayerEntity player, LivingEntity target, float damage) {
+    private static void harm(LivingEntity player, LivingEntity target, float damage) {
         target.timeUntilRegen = 0;
-        target.damage(player.getDamageSources().magic(), damage);
+        target.damage(player instanceof ServerPlayerEntity ? player.getDamageSources().magic()
+                : player.getDamageSources().indirectMagic(player, player), damage);
     }
 }

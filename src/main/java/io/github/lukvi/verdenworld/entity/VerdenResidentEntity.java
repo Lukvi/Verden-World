@@ -27,6 +27,7 @@ import io.github.lukvi.verdenworld.compat.HandcraftedSeatCompat;
 import io.github.lukvi.verdenworld.compat.ImmersiveFurnitureSeatCompat;
 import io.github.lukvi.verdenworld.event.ResidentConversationService;
 import io.github.lukvi.verdenworld.event.ResidentAidService;
+import io.github.lukvi.verdenworld.event.NpcCombatService;
 import io.github.lukvi.verdenworld.core.DailyRoutine;
 import io.github.lukvi.verdenworld.core.TravelerDeparturePolicy;
 import net.minecraft.nbt.NbtCompound;
@@ -146,8 +147,8 @@ public final class VerdenResidentEntity extends VillagerEntity {
 
     /**
      * Adaptação visual baseada no campo de armas da subclasse do Tomo.
-     * Não concede dano ou habilidades de combate: só dá aos figurantes um
-     * equipamento coerente e visível, sem transformar todo morador em guarda.
+     * Quem sai armado também luta (veja reactToDanger); a maioria continua
+     * desarmada, sem transformar todo morador em guarda.
      */
     private void applyIdentityEquipment() {
         if (identity == null) return;
@@ -497,8 +498,8 @@ public final class VerdenResidentEntity extends VillagerEntity {
     }
 
     /**
-     * Mundo vivo: a patrulha enfrenta quem ataca e os demais se afastam.
-     * A patrulha recua quando ferida, para a vila não perder moradores à toa.
+     * Mundo vivo: a patrulha e quem anda armado enfrentam os monstros com as habilidades
+     * da própria classe; os demais se afastam. Quem está muito ferido recua.
      */
     private boolean reactToDanger() {
         if (isLeashed() || hasVehicle() || isSleeping()) return false;
@@ -508,22 +509,37 @@ public final class VerdenResidentEntity extends VillagerEntity {
                 .stream().min(java.util.Comparator.comparingDouble(this::squaredDistanceTo))
                 .orElse(null);
         if (threat == null) return false;
-        boolean fights = ResidentProfile.NAGDAAR_PATROL.id().equals(getProfileId())
-                && getHealth() > getMaxHealth() * 0.4F && !(threat instanceof CreeperEntity);
+        boolean armed = ResidentProfile.NAGDAAR_PATROL.id().equals(getProfileId())
+                || ResidentProfile.TRAVELER.id().equals(getProfileId()) || !getMainHandStack().isEmpty();
+        int level = NpcSheet.level(getUuid(), armed);
+        boolean ranged = armed && NpcCombatService.ranged(this, getIdentity(), level);
+        boolean retreating = getHealth() <= getMaxHealth() * 0.4F
+                || threat instanceof CreeperEntity && !ranged;
         getLookControl().lookAt(threat, 30.0F, 30.0F);
-        if (fights) {
-            if (squaredDistanceTo(threat) > 6.0D) {
-                getBrain().remember(MemoryModuleType.WALK_TARGET, new WalkTarget(threat, 0.7F, 1));
-            } else if (age % 20 == 0) {
-                swingHand(Hand.MAIN_HAND);
-                threat.damage(getDamageSources().mobAttack(this), 5.0F);
-            }
-        } else {
-            Vec3d away = getPos().subtract(threat.getPos()).multiply(1.0D, 0.0D, 1.0D)
-                    .normalize().multiply(10.0D);
-            getBrain().remember(MemoryModuleType.WALK_TARGET,
-                    new WalkTarget(getPos().add(away), 0.8F, 1));
+        if (armed) {
+            // Sem isto o pânico de aldeão desfaz a postura de luta.
+            getBrain().forget(MemoryModuleType.HURT_BY);
+            getBrain().forget(MemoryModuleType.HURT_BY_ENTITY);
+            getBrain().forget(MemoryModuleType.NEAREST_HOSTILE);
+            NpcCombatService.act(this, getIdentity(), level, threat, retreating, true);
         }
+        if (armed && !retreating) {
+            double distance = distanceTo(threat);
+            if (ranged && distance <= 12.0D && distance >= 5.0D) {
+                getBrain().forget(MemoryModuleType.WALK_TARGET);
+                getNavigation().stop();
+                return true;
+            }
+            if (!ranged || distance > 12.0D) {
+                if (distance > 2.5D) getBrain().remember(MemoryModuleType.WALK_TARGET,
+                        new WalkTarget(threat, 0.7F, 1));
+                return true;
+            }
+        }
+        Vec3d away = getPos().subtract(threat.getPos()).multiply(1.0D, 0.0D, 1.0D)
+                .normalize().multiply(10.0D);
+        getBrain().remember(MemoryModuleType.WALK_TARGET,
+                new WalkTarget(getPos().add(away), 0.8F, 1));
         return true;
     }
 
