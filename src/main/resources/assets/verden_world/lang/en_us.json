@@ -1,4 +1,8 @@
 {
+  "entity.verden_world.guard_sword": "Caravan swordsman",
+  "item.verden_world.guard_sword_spawn_egg": "Caravan swordsman spawn egg",
+  "entity.verden_world.guard_spear": "Caravan spearwoman",
+  "item.verden_world.guard_spear_spawn_egg": "Caravan spearwoman spawn egg",
   "entity.verden_world.caravan_merchant": "Caravan merchant",
   "item.verden_world.caravan_merchant_spawn_egg": "Caravan merchant spawn egg",
   "entity.verden_world.caravan_camp": "Caravan camp",
