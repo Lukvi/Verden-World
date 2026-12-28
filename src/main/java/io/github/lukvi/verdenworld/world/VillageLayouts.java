@@ -210,6 +210,32 @@ final class VillageLayouts {
                 .keep(28, -10, 3);
         m.walled = true;
 
+        // Montainezz: cidade dos monges e sábios; ruas de pedra tortas no vale, casas de neve no telhado.
+        add(new Layout("montainezz", Theme.FROST, 215))
+                .main(0, 196, -6, 110, 4, 50, 0, 0, -6, -45, 0, -90)
+                .main(-220, 14, -130, 8, -60, 18, 0, 12, 70, 20, 140, 10, 220, 14)
+                .main(-140, -84, -70, -76, 0, -84, 70, -74, 140, -84)
+                .lane(-175, 112, -105, 98, -45, 112, 0, 104, 55, 116, 115, 100, 172, 112)
+                .lane(-150, 62, -90, 52, -40, 66, 0, 58, 60, 68, 120, 54, 165, 66)
+                .lane(-145, -40, -95, -32, -50, -46, 0, -36, 50, -48, 100, -34, 145, -42)
+                .lane(-118, -80, -108, -20, -122, 50, -108, 120, -116, 165)
+                .lane(112, -78, 122, -15, 106, 55, 120, 120, 110, 165)
+                .lane(-58, -80, -68, -20, -52, 45, -66, 105, -56, 175)
+                .lane(62, -76, 52, -18, 68, 48, 54, 110, 62, 175)
+                .alley(-160, -20, -112, -12).alley(114, -62, 165, -52).alley(-52, 138, -10, 130).alley(10, 146, 56, 138)
+                .alley(-92, 56, -90, 100).alley(86, 10, 90, 62).alley(-30, -78, -26, -40).alley(30, -40, 34, 10)
+                .plaza(-9, 14, 25, true, 4)
+                .stamp(14, 122, 17, 13, Face.WEST, Use.INN, "Pousada|da Neve")
+                .stamp(-44, 30, 13, 11, Face.NORTH, Use.TAVERN, "Casa de Chá")
+                .stamp(30, -12, 13, 11, Face.WEST, Use.TAVERN, "Taverna do|Peregrino")
+                .stamp(-46, -26, 11, 10, Face.EAST, Use.BOOKSHOP, "Pergaminhos")
+                .stamp(10, -66, 11, 10, Face.WEST, Use.APOTHECARY, "Ervas e|Flor de Lúnia")
+                .stamp(-34, 76, 11, 9, Face.EAST, Use.SHOP, "Mantos|e Lãs")
+                .stamp(12, 76, 9, 9, Face.WEST, Use.BAKERY, "Padaria")
+                .stamp(-90, -2, 11, 9, Face.SOUTH, Use.FORGE, "Ferraria")
+                .frontage(Use.HOUSE, Use.SHOP, Use.HOUSE, Use.HOUSE, Use.SHOP, Use.HOUSE)
+                .keep(20, 15, 3);
+
         // Porto de Jord: cais de carga, quartel austero e ruas retas de serviço.
         add(new Layout("porto_jord", Theme.DARK, 150))
                 .main(-165, 0, 165, 0).main(0, -165, 0, 165)

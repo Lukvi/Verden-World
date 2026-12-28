@@ -93,6 +93,9 @@ public final class CityRelief {
         s = Math.max(s, base + 46 * (1 - smooth((Math.hypot(dx - NAHY_X, dz - NAHY_Z) - 10) / 80)));
         double pass = (1 - smooth((Math.abs(dx) - 24) / 45)) * smooth((dz - 130) / 40);
         s += (base - 30 * smooth((dz - 150) / 330) - s) * pass;
+        // Templo Yak: patamar talhado na encosta oeste, com a montanha continuando atrás dele.
+        s = Math.max(s, base + 72 * (1 - smooth((Math.hypot(dx - YAK_X + 75, dz - YAK_Z) - 22) / 70)));
+        s = terrace(s, base + YAK_RISE, dx - YAK_X, dz - YAK_Z, 38, 34);
         s = Math.min(s, base + 84);
         return h + (s - h) * (1 - smooth((r - 560) / 220));
     }
@@ -121,6 +124,9 @@ public final class CityRelief {
         double landing = (1 - smooth((Math.abs(dx) - 7) / 6)) * smooth((dz - 44) / 3);
         return s + (base - s) * landing;
     }
+
+    /** Centro e altura do patamar do Templo Yak. */
+    public static final int YAK_X = -375, YAK_Z = -30, YAK_RISE = 34;
 
     /** Terraço da Academia, cume da Casa da Paz e mirante de Nahy, relativos ao centro. */
     public static final int ACADEMY_RISE = 12, PEAK_X = 185, PEAK_Z = -235, PEAK_RISE = 64,

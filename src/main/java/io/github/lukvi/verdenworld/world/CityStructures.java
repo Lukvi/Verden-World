@@ -203,6 +203,12 @@ public final class CityStructures {
                         if (in(dx + a, dz + b)) plan.cells[index(dx + a, dz + b)] = BLOCKED;
             };
             int x0 = at.x - 360, z0 = at.z - 300, x1 = at.x + 360, z1 = at.z + 300;
+            // Montainezz: a Academia no terraço, os templos, os sinos e o portão sul ficam livres.
+            if (spec.id().equals("montainezz"))
+                for (int[] area : MontainezzStructures.RESERVED)
+                    for (int x = area[0]; x <= area[2]; x++)
+                        for (int z = area[1]; z <= area[3]; z++)
+                            if (in(x, z)) plan.cells[index(x, z)] = BLOCKED;
             if (village != null) {
                 VillageFeatures.render(terrain, spec.id(), x0, z0, x1, z1, taken);
                 for (int[] k : village.keep) clearing(k[0], k[1], k[2]);
