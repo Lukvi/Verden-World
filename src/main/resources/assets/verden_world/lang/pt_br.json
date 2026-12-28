@@ -1,4 +1,5 @@
 {
+  "entity.verden_world.flerin_dove": "Dove",
   "entity.verden_world.snake_charmer": "Snake charmer",
   "message.verden_world.ability.blink_blocked": "Não há lugar seguro para o teleporte nessa direção.",
   "message.verden_world.spell.only_night": "Essa magia só responde à noite.",
