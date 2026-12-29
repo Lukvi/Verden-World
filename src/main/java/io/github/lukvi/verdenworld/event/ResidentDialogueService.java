@@ -5,6 +5,7 @@ import io.github.lukvi.verdenworld.player.GiftState;
 import net.minecraft.util.Formatting;
 import io.github.lukvi.verdenworld.VerdenWorldMod;
 import io.github.lukvi.verdenworld.core.FamePolicy;
+import io.github.lukvi.verdenworld.core.GossipPolicy;
 import io.github.lukvi.verdenworld.core.Location;
 import io.github.lukvi.verdenworld.core.PlayerProgress;
 import io.github.lukvi.verdenworld.core.QuestPolicy;
@@ -58,6 +59,8 @@ public final class ResidentDialogueService {
                 FameState.get(player.getServerWorld()).title(player.getUuid()),
                 ResidentProfile.NAGDAAR_PATROL.id().equals(profile.id()));
         if (!fame.isEmpty()) lines.add(Text.literal(fame));
+        String gossip = GossipService.greeting(player, resident);
+        if (!gossip.isEmpty()) lines.add(Text.literal(gossip).formatted(Formatting.ITALIC));
         resident.introduceSelf();
         send(player, resident, lines);
     }
@@ -159,6 +162,8 @@ public final class ResidentDialogueService {
         held.decrement(1);
         gifts.record(player.getUuid(), resident.getUuid(), today(player));
         if (value > 1) RelationshipService.likedGift(player, resident);
+        GossipService.remember(player, resident, GossipPolicy.Deed.GIFT);
+        if (value > 1) GossipService.record(player, resident.getBlockPos(), GossipPolicy.Deed.GIFT);
         PlayerProgressState state = PlayerProgressState.get(player.getServerWorld());
         var before = state.villagerBond(player.getUuid(), resident.getUuid());
         state.addAffinity(player.getUuid(), resident.getUuid(), resident.getGivenName(), today(player), value);
@@ -311,6 +316,10 @@ public final class ResidentDialogueService {
 
     private static void finish(ServerPlayerEntity player, VerdenResidentEntity resident, ErrandState.Active errand) {
         int monters = reward(player, errand, location(resident));
+        GossipPolicy.Deed deed = QuestPolicy.HUNT.equals(errand.kind()) ? GossipPolicy.Deed.HUNT
+                : QuestPolicy.DELIVERY.equals(errand.kind()) ? GossipPolicy.Deed.DELIVERY : GossipPolicy.Deed.ERRAND;
+        GossipService.remember(player, resident, deed);
+        GossipService.record(player, resident.getBlockPos(), deed);
         PlayerProgressState progress = PlayerProgressState.get(player.getServerWorld());
         var previous = ResidentConversationService.recordInteraction(player, resident, progress, today(player));
         ResidentConversationService.announceMilestone(player, resident, previous);

@@ -1,6 +1,7 @@
 package io.github.lukvi.verdenworld.event;
 
 import io.github.lukvi.verdenworld.VerdenWorldMod;
+import io.github.lukvi.verdenworld.core.GossipPolicy;
 import io.github.lukvi.verdenworld.core.TavernLifePolicy;
 import io.github.lukvi.verdenworld.core.TavernTalk;
 import io.github.lukvi.verdenworld.entity.ResidentProfile;
@@ -97,6 +98,13 @@ final class TavernLifeService {
         return BRAWLS.containsKey(counter);
     }
 
+    /** Quem, se apanhar, é caso de briga de taverna ou de ladrão, não de agressão na rua. */
+    static boolean brawlTarget(VerdenResidentEntity resident) {
+        return resident.getCommandTags().contains(THIEF) || fighting(resident.getUuid())
+                || KEEPERS.keySet().stream().anyMatch(counter ->
+                        TavernNightService.patrons(counter).contains(resident.getUuid()));
+    }
+
     static boolean fighting(UUID resident) {
         return BRAWLS.values().stream().anyMatch(brawl -> brawl.hits.containsKey(resident));
     }
@@ -123,6 +131,7 @@ final class TavernLifeService {
         if (counter != null) RAIDED.put(counter, night(player.getServerWorld()));
         int fine = Math.min(TavernLifePolicy.RAID_FINE, ShopTradeService.count(player, VerdenWorldMod.MONTER));
         ShopTradeService.remove(player, VerdenWorldMod.MONTER, fine);
+        GossipService.record(player, dealer.getBlockPos(), GossipPolicy.Deed.RAID);
         sound(player.getServerWorld(), dealer.getBlockPos(), SoundEvents.BLOCK_BELL_USE, 1.0F, 1.2F);
         player.sendMessage(Text.literal("A guarda deu uma batida! Para não passar a noite preso, você deixa "
                 + fine + " Monters na mão do sargento.").formatted(Formatting.RED), false);
@@ -207,6 +216,13 @@ final class TavernLifeService {
             talk.pair = new UUID[] {first.getUuid(), second.getUuid()};
             talk.kind = TavernTalk.kind(world.getRandom().nextInt(1000));
             talk.lines = TavernTalk.scene(talk.kind, world.getRandom().nextInt(1000));
+            // Com alguém conhecido no salão, metade das conversas é sobre essa pessoa.
+            GossipService.Topic topic = GossipService.topic(world, counter, world.getPlayers().stream()
+                    .filter(p -> p.getBlockPos().isWithinDistance(counter, 14)).map(Entity::getUuid).toList());
+            if (topic != null && world.getRandom().nextBoolean()) {
+                talk.kind = TavernTalk.Kind.CHAT;
+                talk.lines = GossipPolicy.talk(topic.rumor().deed(), topic.rumor().name(), topic.where());
+            }
             talk.next = 0;
         }
         if (!(world.getEntity(talk.pair[talk.next % 2]) instanceof VerdenResidentEntity speaker)
@@ -399,6 +415,7 @@ final class TavernLifeService {
             ServerPlayerEntity player = world.getServer().getPlayerManager().getPlayer(id);
             if (player == null || player.getAbilities().creativeMode) continue;
             if (id.equals(brawl.instigator)) {
+                GossipService.record(player, counter, GossipPolicy.Deed.BRAWL);
                 int fine = Math.min(TavernLifePolicy.FINE, ShopTradeService.count(player, VerdenWorldMod.MONTER));
                 ShopTradeService.remove(player, VerdenWorldMod.MONTER, fine);
                 player.sendMessage(Text.literal("Taverneiro: Foi você que começou. São " + TavernLifePolicy.FINE
@@ -407,6 +424,7 @@ final class TavernLifeService {
                         .formatted(Formatting.RED), false);
             } else if (brawl.knocked.getOrDefault(id, 0) >= TavernLifePolicy.TIP_KNOCKOUTS) {
                 ShopTradeService.give(player, VerdenWorldMod.MONTER, TavernLifePolicy.TIP);
+                GossipService.record(player, counter, GossipPolicy.Deed.BRAWL_HELPED);
                 player.sendMessage(Text.literal("Taverneiro: Você segurou os valentões. Tome "
                         + TavernLifePolicy.TIP + " Monters.").formatted(Formatting.GOLD), false);
             }
@@ -475,6 +493,7 @@ final class TavernLifeService {
                 return;
             }
             ShopTradeService.remove(victim, VerdenWorldMod.MONTER, thief.money);
+            GossipService.record(victim, counter, GossipPolicy.Deed.ROBBED);
             thief.until = now + TavernLifePolicy.THIEF_PATIENCE_TICKS;
             victim.playSoundToPlayer(SoundEvents.ITEM_ARMOR_EQUIP_LEATHER.value(), SoundCategory.PLAYERS, 1.0F, 1.4F);
             victim.sendMessage(Text.literal("Sua bolsa ficou " + thief.money + " Monters mais leve! Alguém está "
@@ -495,6 +514,7 @@ final class TavernLifeService {
             if (!thief.entity.equals(person.getUuid())) continue;
             if (!thief.victim.equals(player.getUuid()) || thief.money <= 0) return;
             ShopTradeService.give(player, VerdenWorldMod.MONTER, thief.money);
+            GossipService.record(player, person.getBlockPos(), GossipPolicy.Deed.CAUGHT_THIEF);
             player.sendMessage(Text.literal("Batedor de carteira: Calma, calma! Toma, estava só guardando para você.")
                     .formatted(Formatting.GOLD), false);
             sound(player.getServerWorld(), person.getBlockPos(), SoundEvents.ENTITY_VILLAGER_NO, 1.0F, 1.1F);

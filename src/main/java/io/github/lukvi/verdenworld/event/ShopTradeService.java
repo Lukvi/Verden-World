@@ -4,6 +4,7 @@ import io.github.lukvi.verdenworld.VerdenWorldMod;
 import io.github.lukvi.verdenworld.clothing.TailorGoods;
 import io.github.lukvi.verdenworld.core.DailyRoutine;
 import io.github.lukvi.verdenworld.core.DicePolicy;
+import io.github.lukvi.verdenworld.core.GossipPolicy;
 import io.github.lukvi.verdenworld.core.JobPolicy;
 import io.github.lukvi.verdenworld.core.Location;
 import io.github.lukvi.verdenworld.core.RumorPolicy;
@@ -376,6 +377,7 @@ public final class ShopTradeService {
         worker.job = null;
         state.markDirty();
         sound(player);
+        GossipService.record(player, keeper.getBlockPos(), GossipPolicy.Deed.JOB);
         return "Muito obrigado! Aqui estão seus " + job.reward() + " Monters.";
     }
 
@@ -392,6 +394,8 @@ public final class ShopTradeService {
         if (win) {
             give(player, VerdenWorldMod.MONTER, stake);
             setCounter(player, WON, won + stake);
+            if (won + stake >= DicePolicy.DAILY_WINNINGS / 2)
+                GossipService.record(player, keeper.getBlockPos(), GossipPolicy.Deed.DICE);
         } else {
             remove(player, VerdenWorldMod.MONTER, stake);
         }
