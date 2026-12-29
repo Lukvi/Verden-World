@@ -10,6 +10,7 @@ import io.github.lukvi.verdenworld.core.CargoSlotPlanner;
 import io.github.lukvi.verdenworld.core.RegionalProduction;
 import io.github.lukvi.verdenworld.entity.ResidentPopulationCatalog;
 import io.github.lukvi.verdenworld.entity.ResidentPopulationCatalog.Entry;
+import io.github.lukvi.verdenworld.entity.SailingVesselEntity;
 import io.github.lukvi.verdenworld.entity.VerdenCargoCartEntity;
 import io.github.lukvi.verdenworld.entity.VerdenMerchantShipEntity;
 import io.github.lukvi.verdenworld.entity.VerdenPassengerCarriageEntity;
@@ -728,13 +729,14 @@ public final class ResidentTransportService {
             double distance = Math.sqrt(dx * dx + dz * dz);
             if (distance < 2.5) {
                 setJourneyStatus(boat, "at_local_stop");
-                boat.setVelocity(0.0, boat.getVelocity().y, 0.0);
+                if (boat instanceof SailingVesselEntity vessel) vessel.setCourse(null);
                 servicePassengerStop(world, boat, true, step);
                 continue;
             }
             setJourneyStatus(boat, "departed");
-            boat.setVelocity(dx / distance * 0.055, boat.getVelocity().y, dz / distance * 0.055);
-            boat.setYaw((float) Math.toDegrees(Math.atan2(-dx, dz)));
+            if (boat instanceof SailingVesselEntity vessel)
+                vessel.setCourse(new net.minecraft.util.math.Vec3d(
+                        target.getX() + 0.5, target.getY(), target.getZ() + 0.5));
         }
     }
 

@@ -98,11 +98,11 @@ def pedra(nome, sulco):
     destino = f'{ROOT}/src/main/resources/assets/verden_world/textures/block/{nome}.png'
     img.save(destino)
 
-def classe(nome, metodo, partes, altura):
+def classe(nome, metodo, partes, altura, largura=256):
     with open(f'{ROOT}/src/main/java/io/github/lukvi/verdenworld/client/{nome}.java', 'w') as f:
         f.write('package io.github.lukvi.verdenworld.client;\n\nimport net.minecraft.client.model.*;\n\n'
                 '/** Gerado por tools/arte/carroca.py. Não edite à mão. */\n'
-                f'final class {nome} {{\n{java_method(metodo, partes, 256, altura)}}}\n')
+                f'final class {nome} {{\n{java_method(metodo, partes, largura, altura)}}}\n')
 
 if __name__ == '__main__':
     os.makedirs(PREVIEW, exist_ok=True)
