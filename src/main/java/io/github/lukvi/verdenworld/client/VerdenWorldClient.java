@@ -103,6 +103,12 @@ public final class VerdenWorldClient implements ClientModInitializer {
                 new VerdenSkyParticle(world, x, y, z, vx, vy, vz, sprites, true));
         factories.register(VerdenParticles.SHOOTING_STAR, sprites -> (type, world, x, y, z, vx, vy, vz) ->
                 new VerdenSkyParticle(world, x, y, z, vx, vy, vz, sprites, false));
+        factories.register(VerdenParticles.GLINT, sprites -> (type, world, x, y, z, vx, vy, vz) ->
+                new VerdenWaterParticle(world, x, y, z, sprites, VerdenWaterParticle.Style.GLINT));
+        factories.register(VerdenParticles.FOAM, sprites -> (type, world, x, y, z, vx, vy, vz) ->
+                new VerdenWaterParticle(world, x, y, z, sprites, VerdenWaterParticle.Style.FOAM));
+        factories.register(VerdenParticles.FLOATING_LEAF, sprites -> (type, world, x, y, z, vx, vy, vz) ->
+                new VerdenWaterParticle(world, x, y, z, sprites, VerdenWaterParticle.Style.LEAF));
         factories.register(VerdenParticles.FIREFLY, sprites -> (type, world, x, y, z, vx, vy, vz) ->
                 new VerdenFireflyParticle(world, x, y, z, sprites));
         factories.register(VerdenParticles.HEALING_MOTE, sprites -> (type, world, x, y, z, vx, vy, vz) ->
@@ -216,6 +222,7 @@ public final class VerdenWorldClient implements ClientModInitializer {
         ItemTooltips.register();
         CapitalFlyoverTrigger.register();
         VerdenWindEffects.register();
+        VerdenWaterEffects.register();
         VerdenNightSky.register();
         // O jogo só colore um ovo por tipo de entidade; os demais são coloridos aqui.
         net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry.ITEM.register(
