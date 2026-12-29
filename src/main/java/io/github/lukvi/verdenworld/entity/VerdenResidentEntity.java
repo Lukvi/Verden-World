@@ -537,7 +537,7 @@ public final class VerdenResidentEntity extends VillagerEntity {
         var temperament = NpcSheet.temperament(getUuid());
         boolean patrol = ResidentProfile.NAGDAAR_PATROL.id().equals(getProfileId());
         boolean armed = member != null || patrol || ResidentProfile.TRAVELER.id().equals(getProfileId())
-                || !getMainHandStack().isEmpty() || defends(temperament, threat);
+                || !getMainHandStack().isEmpty() || onDuty() || defends(temperament, threat);
         if (member != null) {
             double near = Math.sqrt(Math.min(squaredDistanceTo(threat),
                     leader == null ? Double.MAX_VALUE : leader.squaredDistanceTo(threat)));
@@ -583,6 +583,13 @@ public final class VerdenResidentEntity extends VillagerEntity {
     }
 
     /** O monstro que o líder enfrenta vem primeiro; senão, o mais próximo à vista. */
+    /** Guardas e soldados lutam por ofício, com ou sem arma na mão. */
+    private boolean onDuty() {
+        if (isBaby() || getCustomName() == null) return false;
+        String job = getCustomName().getString().toLowerCase(java.util.Locale.ROOT);
+        return job.contains("guarda") || job.contains("soldado");
+    }
+
     private HostileEntity findThreat(PlayerEntity leader) {
         if (leader != null) {
             for (var target : new net.minecraft.entity.LivingEntity[] {leader.getAttacking(), leader.getAttacker()}) {

@@ -66,7 +66,7 @@ public class VerdenMarieEntity extends VerdenBossEntity {
 
     @Override
     protected int cooldown() {
-        return phase == 1 ? 70 : 50;
+        return phase == 1 ? 50 : 32;
     }
 
     @Override
@@ -112,11 +112,13 @@ public class VerdenMarieEntity extends VerdenBossEntity {
 
     @Override
     protected void attack(ServerWorld world, LivingEntity target, double squaredDistance) {
-        int move = random.nextInt(phase == 1 ? 3 : 4);
-        if (move == 0) beam(world, target);
+        int move = random.nextInt(phase == 1 ? 5 : 6);
+        if (move == 4) mistStep(world, target);
+        else if (move == 5) crimsonRing(world, target);
+        else if (move == 0) beam(world, target);
         else if (move == 1 && squaredDistance < 36.0D) push(world, target);
         else if (move == 3) bind(world, target);
-        else spikes(world, target, "blood", 6.0F);
+        else spikes(world, target, "blood", 10.0F);
     }
 
     private void beam(ServerWorld world, LivingEntity target) {
@@ -124,7 +126,46 @@ public class VerdenMarieEntity extends VerdenBossEntity {
         MagicVfx.during(14, tick -> {
             if (tick != 13 || !isAlive() || !target.isAlive() || !canSee(target)) return;
             MagicVfx.travel(world, getEyePos(), target.getPos().add(0.0D, target.getHeight() * 0.5D, 0.0D), "blood",
-                    () -> target.damage(getDamageSources().indirectMagic(this, this), 7.0F));
+                    () -> target.damage(getDamageSources().indirectMagic(this, this), 11.0F));
+        });
+    }
+
+    /** Desfaz-se em névoa, reaparece às costas do alvo e corta. */
+    private void mistStep(ServerWorld world, LivingEntity target) {
+        MagicVfx.burst(world, getPos().add(0, 1, 0), "blood", 50, 0.7D);
+        addStatusEffect(new StatusEffectInstance(StatusEffects.INVISIBILITY, 24, 0, false, false));
+        MagicVfx.during(18, tick -> {
+            if (tick != 17 || !isAlive() || !target.isAlive()) return;
+            net.minecraft.util.math.Vec3d behind = target.getPos()
+                    .subtract(net.minecraft.util.math.Vec3d.fromPolar(0.0F, target.getYaw()).multiply(1.8D));
+            if (world.isSpaceEmpty(this, getBoundingBox().offset(behind.subtract(getPos()))))
+                requestTeleport(behind.x, behind.y, behind.z);
+            MagicVfx.burst(world, getPos().add(0, 1, 0), "blood", 40, 0.6D);
+            MagicVfx.slash(world, this, "blood");
+            if (squaredDistanceTo(target) < 12.0D) target.damage(getDamageSources().mobAttack(this), 12.0F);
+        });
+    }
+
+    /** Anel de névoa em volta do alvo, com uma única fresta para escapar. */
+    private void crimsonRing(ServerWorld world, LivingEntity target) {
+        net.minecraft.util.math.Vec3d center = target.getPos();
+        int gap = random.nextInt(8);
+        MagicVfx.cast(this, "blood");
+        for (int i = 0; i < 8; i++) {
+            if (i == gap) continue;
+            double angle = i * Math.PI / 4.0D;
+            MagicVfx.construct(world, center.add(Math.cos(angle) * 3.0D, 0.05D, Math.sin(angle) * 3.0D),
+                    "circle", "blood", 1.2F, 30);
+        }
+        MagicVfx.during(30, tick -> {
+            if (tick != 29 || !isAlive()) return;
+            MagicVfx.shockwave(world, center, "blood", 4.0D);
+            double dx = target.getX() - center.x, dz = target.getZ() - center.z;
+            double angle = Math.atan2(dz, dx) - gap * Math.PI / 4.0D;
+            boolean escaped = dx * dx + dz * dz > 25.0D
+                    || dx * dx + dz * dz > 6.0D && Math.cos(angle) > 0.85D;
+            if (!escaped && target.damage(getDamageSources().indirectMagic(this, this), 13.0F))
+                target.addStatusEffect(new StatusEffectInstance(StatusEffects.BLINDNESS, 40, 0));
         });
     }
 

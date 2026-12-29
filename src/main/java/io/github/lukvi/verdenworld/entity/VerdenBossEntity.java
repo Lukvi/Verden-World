@@ -66,7 +66,7 @@ public abstract class VerdenBossEntity extends HostileEntity {
     protected abstract String loot();
 
     protected int cooldown() {
-        return 120 - (phase - 1) * 30;
+        return 85 - (phase - 1) * 20;
     }
 
     protected float damageScale() {
@@ -208,6 +208,33 @@ public abstract class VerdenBossEntity extends HostileEntity {
                     player.damage(getDamageSources().indirectMagic(this, this), damage);
             }
         });
+    }
+
+    /** Salta sobre quem tenta lutar de longe e esmaga o chão ao cair. */
+    protected void leap(ServerWorld world, LivingEntity target, String school, float damage) {
+        Vec3d way = target.getPos().subtract(getPos()).multiply(0.11D, 0.0D, 0.11D);
+        setVelocity(way.x, 0.55D, way.z);
+        velocityModified = true;
+        playSound(SoundEvents.ENTITY_RAVAGER_ROAR, 1.5F, 0.8F);
+        MagicVfx.during(20, tick -> {
+            if (tick != 19 || !isAlive()) return;
+            MagicVfx.shockwave(world, getPos(), school, 5.0D);
+            hurtAround(world, getPos(), 4.5D + getWidth() / 2.0D, damage);
+        });
+    }
+
+    /** Arrasta até si quem estiver no alcance. */
+    protected void drag(ServerWorld world, String school, double radius) {
+        playSound(SoundEvents.ENTITY_WARDEN_TENDRIL_CLICKS, 3.0F, 0.5F);
+        for (PlayerEntity player : world.getPlayers()) {
+            if (squaredDistanceTo(player) > radius * radius || player.isCreative() || player.isSpectator()
+                    || !canSee(player)) continue;
+            Vec3d pull = getPos().subtract(player.getPos()).normalize().multiply(1.3D);
+            player.setVelocity(pull.x, 0.35D, pull.z);
+            player.velocityModified = true;
+            MagicVfx.travel(world, getPos().add(0, getHeight() * 0.6D, 0),
+                    player.getPos().add(0, 1, 0), school, () -> { });
+        }
     }
 
     protected void hurtAround(ServerWorld world, Vec3d at, double radius, float damage) {
