@@ -43,19 +43,35 @@ final class MentorClient {
     private static TexturedModelData pandaren() {
         ModelData data = new ModelData();
         ModelPartData root = data.getRoot();
-        ModelPartData body = box(root, "body", 0, 0, -7, 0, -4.5F, 14, 13, 9, ModelTransform.pivot(0, 4, 0));
-        box(body, "tail", 46, 0, -2, 9, 4.5F, 4, 3, 3, ModelTransform.NONE);
-        ModelPartData head = box(body, "head", 0, 22, -5.5F, -9, -5, 11, 9, 9, ModelTransform.NONE);
-        box(head, "muzzle", 40, 22, -2.5F, -4, -7, 5, 3, 2, ModelTransform.NONE);
-        box(head, "right_ear", 54, 22, -6.5F, -11, -1, 4, 4, 2, ModelTransform.NONE);
-        box(head, "left_ear", 54, 22, 2.5F, -11, -1, 4, 4, 2, ModelTransform.NONE);
-        ModelPartData right = box(body, "right_arm", 0, 42, -4, -1, -2.5F, 4, 12, 5, ModelTransform.pivot(-7, 2, 0));
-        box(body, "left_arm", 0, 42, 0, -1, -2.5F, 4, 12, 5, ModelTransform.pivot(7, 2, 0));
-        box(right, "staff", 72, 0, -3, -8, -4, 2, 22, 2, ModelTransform.NONE);
-        box(right, "staff_knot", 84, 0, -3.5F, -10, -4.5F, 3, 3, 3, ModelTransform.NONE);
+        ModelPartData body = box(root, "body", 0, 0, -6.5F, 0, -4, 13, 13, 8, ModelTransform.pivot(0, 4, 0));
+        box(body, "skirt", 0, 64, -7, 10, -4.5F, 14, 9, 9, ModelTransform.NONE);
+        box(body, "cloak", 48, 64, -7.5F, 0, 4, 15, 19, 1, ModelTransform.of(0, 0, 0, 0.08F, 0, 0));
+        box(body, "fur", 46, 0, -7, -1, -5, 14, 3, 10, ModelTransform.NONE);
+        box(body, "knot", 96, 0, -3, 8, -5, 6, 4, 1, ModelTransform.NONE);
+        box(body, "tassel", 112, 0, 0, 11, -5.2F, 2, 6, 1, ModelTransform.NONE);
+        ModelPartData head = box(body, "head", 0, 22, -5.5F, -10, -5, 11, 9, 9, ModelTransform.NONE);
+        box(head, "muzzle", 40, 22, -2.5F, -5, -7, 5, 3, 2, ModelTransform.NONE);
+        box(head, "right_ear", 54, 22, -6.5F, -12, -1, 4, 4, 2, ModelTransform.NONE);
+        box(head, "left_ear", 54, 22, 2.5F, -12, -1, 4, 4, 2, ModelTransform.NONE);
+        box(head, "bun", 68, 22, -1.5F, -13, -1, 3, 3, 3, ModelTransform.NONE);
+        ModelPartData ribbon = box(head, "ribbon", 82, 22, 0, -1, -0.5F, 8, 2, 1,
+                ModelTransform.of(0, -13, 0, 0, 0, -0.3F));
+        box(ribbon, "ribbon_end", 82, 26, 0, -4, -0.6F, 2, 5, 1, ModelTransform.of(7, 0, 0, 0, 0, 0.45F));
+        ModelPartData right = box(body, "right_arm", 0, 42, -4, -1, -2.5F, 4, 12, 5, ModelTransform.pivot(-6.5F, 2, 0));
+        ModelPartData left = box(body, "left_arm", 0, 42, 0, -1, -2.5F, 4, 12, 5, ModelTransform.pivot(6.5F, 2, 0));
+        box(right, "right_sleeve", 40, 42, -5, 4, -3, 5, 6, 6, ModelTransform.NONE);
+        box(left, "left_sleeve", 40, 42, 0, 4, -3, 5, 6, 6, ModelTransform.NONE);
+        // Cajado de raiz: haste comprida com a ponta em espiral.
+        ModelPartData staff = box(right, "staff", 104, 22, -3, -10, -5, 2, 29, 2, ModelTransform.NONE);
+        box(staff, "curl_top", 0, 100, -6, -17, -5, 7, 2, 2, ModelTransform.NONE);
+        box(staff, "curl_left", 24, 100, -6, -15, -5, 2, 6, 2, ModelTransform.NONE);
+        box(staff, "curl_bottom", 40, 100, -4, -11, -5, 5, 2, 2, ModelTransform.NONE);
+        box(staff, "curl_neck", 24, 100, -1, -15, -5, 2, 6, 2, ModelTransform.NONE);
+        box(staff, "curl_eye", 56, 100, -4, -14, -5, 2, 2, 2, ModelTransform.NONE);
+        box(staff, "binding", 66, 100, -3.5F, -5, -5.5F, 3, 6, 3, ModelTransform.NONE);
         box(root, "right_leg", 18, 42, -2.5F, 0, -2.5F, 5, 7, 5, ModelTransform.pivot(-3.5F, 17, 0));
         box(root, "left_leg", 18, 42, -2.5F, 0, -2.5F, 5, 7, 5, ModelTransform.pivot(3.5F, 17, 0));
-        return TexturedModelData.of(data, 128, 64);
+        return TexturedModelData.of(data, 128, 128);
     }
 
     /** Corpo humano comum, com o capuz na camada do chapéu e a barra do manto. */
