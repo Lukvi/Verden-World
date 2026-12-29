@@ -144,6 +144,11 @@ public final class VerdenResidentEntity extends VillagerEntity {
         return givenName;
     }
 
+    /** Para quem entra numa família e passa a usar o sobrenome da casa. */
+    public void setGivenName(String name) {
+        givenName = name;
+    }
+
     /** Depois da primeira conversa, a plaquinha passa a mostrar o nome além do ofício. */
     public void introduceSelf() {
         String job = getResidentProfile().displayName();

@@ -115,6 +115,19 @@ public final class GossipService {
                     && today - memory.day() < GossipPolicy.PERSONAL_DAYS)
                 return GossipPolicy.personal(memory.deed());
         }
+        // Depois, o que alguém da casa viveu com o jogador.
+        var family = io.github.lukvi.verdenworld.player.FamilyState.get(player.getServerWorld()).of(resident.getUuid());
+        if (family != null)
+            for (GossipState.Memory memory : GossipState.get(player.getServerWorld()).memories) {
+                if (!memory.player().equals(player.getUuid()) || today - memory.day() >= GossipPolicy.PERSONAL_DAYS)
+                    continue;
+                for (var kin : family.members) {
+                    if (!kin.id().equals(memory.resident())) continue;
+                    String line = io.github.lukvi.verdenworld.core.FamilyPolicy.kinMemory(memory.deed(),
+                            io.github.lukvi.verdenworld.core.FamilyPolicy.first(kin.name()));
+                    if (!line.isEmpty()) return line;
+                }
+            }
         Topic topic = topic(player.getServerWorld(), resident.getBlockPos(), List.of(player.getUuid()));
         return topic == null ? "" : GossipPolicy.greeting(topic.rumor().deed(), topic.where());
     }
