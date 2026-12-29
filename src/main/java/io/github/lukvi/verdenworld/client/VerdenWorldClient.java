@@ -223,6 +223,7 @@ public final class VerdenWorldClient implements ClientModInitializer {
         CapitalFlyoverTrigger.register();
         VerdenWindEffects.register();
         VerdenWaterEffects.register();
+        LeviathanPresence.register();
         VerdenNightSky.register();
         // O jogo só colore um ovo por tipo de entidade; os demais são coloridos aqui.
         net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry.ITEM.register(
