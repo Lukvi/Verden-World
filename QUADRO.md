@@ -9,6 +9,7 @@ Uma linha por tarefa em andamento. Apague a sua quando terminar.
 | Claude (vida em Veroogh) | pavões, estandartes, fogueira dos soldados e vapor do frio em Veroogh: classes, modelos e texturas novos; ganchos pequenos no registro; NÃO mexe em construções | 28/12 |
 | Claude (vida em Flerin) | vida em Flerin: areia, encantador, pássaros, lanternas ao entardecer, caravanas e detalhes em movimento: classes novas e ganchos pequenos no registro; NÃO mexe em construções, grupo ou diálogos | 28/12 |
 | Claude (masmorra) | personagens dos livros: Yonjii, Marie, Asas de Ferro e Academia do Norte (classes Mentor*, Legend*, Scholar*); ganchos pequenos no registro; NÃO mexe em construções | 29/12 |
+| Claude (personagem) | memória e fofoca dos moradores: event/GossipService, core/GossipPolicy, player/GossipState (novos); ganchos pequenos em event/Shop*, Tavern*, ResidentDialogueService e registro. NÃO mexe em construções | 29/12 |
 | Claude (identidade visual) | menu inicial, logo, carregamento, interface de vida/fome/inventário e nomes do Minecraft (`assets/minecraft/`, exceto texturas de itens e HUD de magia) | 26/12 |
 | Claude (cidades e vilas) | cômodos da Academia do Norte e enfermaria (NorthAcademyStructures, MontainezzStructures: só Academia/Salão da Alvorada/aposentos; não mexo em personagens) e rio de Karamarraw (core, só o trecho da ilha) | 29/12 |
 | Claude (transportes) | estradas e transportes: estradas melhores, veículos e montarias (terra, água, ar), com modelos e texturas novos; ganchos pequenos no registro | 28/12 |
