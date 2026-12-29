@@ -98,7 +98,8 @@ public final class ShopUi {
             goods(p, x, y, counter, buttons.stream().filter(b -> b.id().startsWith("comprar")
                     || b.id().startsWith("vender")).toList(), scroll, mouseX, mouseY);
             for (PartyUi.Button button : buttons)
-                if (button.id().startsWith("conjunto") || button.id().startsWith("retirar"))
+                if (button.id().startsWith("conjunto") || button.id().startsWith("retirar")
+                        || button.id().startsWith("cor@"))
                     PartyUi.button(p, button, button.contains(mouseX, mouseY), false);
         } else {
             card(p, x, y, counter);

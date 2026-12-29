@@ -168,7 +168,10 @@ public final class ShopTradeService {
                     .stream().filter(good -> item(good.item()) != null).toList();
         if (view.equals("roupas") || view.equals("atelie"))
             return TailorGoods.goods(tag(keeper, TOWN, ""), view.equals("atelie"));
-        return goods(keeper);
+        if (!tag(keeper, TRADE, "").equals("TAILOR")) return goods(keeper);
+        List<ShopCatalog.Good> counter = new java.util.ArrayList<>(goods(keeper));
+        counter.addAll(TailorGoods.TRAVEL);
+        return counter;
     }
 
     private static final String ORDER = "verden_encomenda|";
