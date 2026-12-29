@@ -3,41 +3,64 @@
 from PIL import Image
 from masmorras import SKINS, cube, faces, fill
 
-WHITE, BLACK, ROBE, GOLD = (232, 228, 218), (34, 32, 38), (72, 96, 84), (232, 190, 74)
+WHITE, BLACK, GOLD = (232, 228, 218), (34, 32, 38), (232, 190, 74)
+BROWN, LINEN, SHADE = (86, 60, 58), (206, 202, 210), (150, 144, 158)
+FUR, ROPE, BEAD = (236, 234, 230), (150, 118, 80), (206, 110, 150)
 
 
 def yonjii():
-    img = Image.new('RGBA', (128, 64), (0, 0, 0, 0))
-    cube(img, 0, 0, 14, 13, 9, ROBE)                      # túnica
-    f = faces(0, 0, 14, 13, 9)
-    x, y, w, h = f['front']
-    for i in range(5):                                    # gola cruzada sobre o peito claro
-        fill(img, x + 4 + i // 2, y + i, 6 - 2 * (i // 2), 1, WHITE)
+    img = Image.new('RGBA', (128, 128), (0, 0, 0, 0))
+    cube(img, 0, 0, 13, 13, 8, BROWN)                     # manto aberto
+    x, y, w, h = faces(0, 0, 13, 13, 8)['front']
+    fill(img, x + 3, y, 7, h, LINEN, 6)                   # veste clara por baixo
+    for i in range(8):                                    # gola cruzada
+        fill(img, x + 3 + i // 2, y + i, 1, 1, SHADE, 4)
+        fill(img, x + 9 - i // 2, y + i, 1, 1, SHADE, 4)
     for name in ('front', 'back', 'left', 'right'):
-        x, y, w, h = f[name]
-        fill(img, x, y + 9, w, 2, BLACK)                  # faixa
-        fill(img, x, y + h - 1, w, 1, GOLD)
-    cube(img, 46, 0, 4, 3, 3, WHITE)
-    cube(img, 0, 22, 11, 9, 9, WHITE, 5)
+        x, y, w, h = faces(0, 0, 13, 13, 8)[name]
+        fill(img, x, y + 8, w, 3, ROPE, 18)               # cinto de corda
+    cube(img, 0, 64, 14, 9, 9, BROWN)                     # saia
+    x, y, w, h = faces(0, 64, 14, 9, 9)['front']
+    fill(img, x + 3, y, 8, h, LINEN, 6)
+    for i in (5, 8):
+        fill(img, x + i, y + 1, 1, h - 1, SHADE, 4)       # pregas
+    cube(img, 48, 64, 15, 19, 1, BROWN, 10)               # capa
+    cube(img, 46, 0, 14, 3, 10, FUR, 22)                  # gola de pelo
+    cube(img, 96, 0, 6, 4, 1, ROPE, 26)
+    x, y, w, h = faces(96, 0, 6, 4, 1)['front']
+    fill(img, x, y + 2, 1, 2, BEAD, 6)
+    fill(img, x + w - 1, y + 2, 1, 2, BEAD, 6)
+    cube(img, 112, 0, 2, 6, 1, ROPE, 26)
+    cube(img, 0, 22, 11, 9, 9, WHITE, 8)
     x, y, w, h = faces(0, 22, 11, 9, 9)['front']
-    for ox in (1, 7):                                     # manchas dos olhos
-        fill(img, x + ox, y + 3, 3, 3, BLACK, 4)
-        fill(img, x + ox + 1, y + 4, 1, 1, (250, 250, 250), 0)
-    fill(img, x + 1, y + 2, 3, 1, (196, 194, 188), 4)     # sobrancelhas de ancião
-    fill(img, x + 7, y + 2, 3, 1, (196, 194, 188), 4)
+    for ox in (1, 7):                                     # manchas e olhos azuis
+        fill(img, x + ox, y + 2, 3, 4, BLACK, 4)
+        fill(img, x + ox + 1, y + 3, 1, 2, (96, 140, 196), 0)
+        fill(img, x + ox + 1, y + 3, 1, 1, (236, 246, 255), 0)
     cube(img, 40, 22, 5, 3, 2, WHITE, 4)
     x, y, w, h = faces(40, 22, 5, 3, 2)['front']
     fill(img, x + 1, y, 3, 1, BLACK, 0)
     fill(img, x + 1, y + 2, 3, 1, (130, 90, 90), 0)
     cube(img, 54, 22, 4, 4, 2, BLACK)
-    cube(img, 0, 42, 4, 12, 5, BLACK)
-    for name in ('front', 'back', 'left', 'right'):       # manga
+    cube(img, 68, 22, 3, 3, 3, WHITE, 10)                 # coque
+    x, y, w, h = faces(68, 22, 3, 3, 3)['front']
+    fill(img, x, y + 2, w, 1, ROPE, 8)
+    cube(img, 82, 22, 8, 2, 1, LINEN, 6)                  # fita
+    cube(img, 82, 26, 2, 5, 1, LINEN, 6)
+    cube(img, 0, 42, 4, 12, 5, BROWN)                     # braço com mão preta
+    for name in ('front', 'back', 'left', 'right'):
         x, y, w, h = faces(0, 42, 4, 12, 5)[name]
-        fill(img, x, y, w, 5, ROBE)
-        fill(img, x, y + 5, w, 1, GOLD)
+        fill(img, x, y + 9, w, 3, BLACK)
+    fill(img, *faces(0, 42, 4, 12, 5)['bottom'], BLACK)
+    cube(img, 40, 42, 5, 6, 6, BROWN)                     # manga larga
+    for name in ('front', 'back', 'left', 'right'):
+        x, y, w, h = faces(40, 42, 5, 6, 6)[name]
+        fill(img, x, y + h - 1, w, 1, SHADE, 4)
     cube(img, 18, 42, 5, 7, 5, BLACK)
-    cube(img, 72, 0, 2, 22, 2, (124, 86, 48), 16)        # bengala
-    cube(img, 84, 0, 3, 3, 3, GOLD, 14)
+    for u, v, w, h, d in ((104, 22, 2, 29, 2), (0, 100, 7, 2, 2), (24, 100, 2, 6, 2), (40, 100, 5, 2, 2),
+                          (56, 100, 2, 2, 2)):
+        cube(img, u, v, w, h, d, (124, 90, 56), 20)       # cajado
+    cube(img, 66, 100, 3, 6, 3, ROPE, 30)
     img.save(SKINS + 'yonjii.png')
 
 
