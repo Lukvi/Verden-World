@@ -11,7 +11,7 @@ A divisão abaixo segue o quadro; onde um item tocar a área de outro, combine p
 - [ ] Alguns NPCs são tão grandes que não passam pelas portas.
 - [x] Na taverna, os NPCs flutuam acima da cadeira. — Claude (personagem) (5904567b, falta o dono testar)
 - [x] Na taverna não há fluxo de conversa. — Claude (personagem) (5904567b, falta o dono testar)
-- [ ] NPCs colocados em lugares ruins: em telhados e, pior, dentro do castelo. — Claude (personagem)
+- [x] NPCs colocados em lugares ruins: em telhados e, pior, dentro do castelo. — Claude (personagem) (beaf76dc, falta o dono testar)
 - [ ] Nascem monstros demais dentro das cidades.
 
 ## Combate, chefes e habilidades — sem responsável
