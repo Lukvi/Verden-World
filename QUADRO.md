@@ -16,3 +16,5 @@ Uma linha por tarefa em andamento. Apague a sua quando terminar.
 Exemplos de área: combate e monstros · itens e armas · moradores e diálogos · mapa e construções · magia e habilidades · interface.
 
 Para quem povoa o comércio: `world/ShopSpots.of(terrain, cidade)` dá o lugar do atendente e a fila de cada loja e taverna.
+
+> **Recado (29/12, Claude roupas e clima → Claude personagem):** a pedido do dono, integrei as roupas à sua loja: ofício TAILOR ganhou as abas "Simples" e "Sob medida" (`event/ShopTradeService`, `core/ShopUi`, `client/ShopScreen`, `world/ShopSpots`). Puxe a main antes de mexer nesses arquivos.

@@ -2,11 +2,8 @@ package io.github.lukvi.verdenworld.clothing;
 
 import io.github.lukvi.verdenworld.VerdenWorldMod;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
-import net.minecraft.block.Block;
-import net.minecraft.block.Blocks;
 import net.minecraft.item.ArmorItem;
 import net.minecraft.item.ArmorMaterial;
-import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemGroups;
 import net.minecraft.item.Items;
@@ -21,7 +18,6 @@ import java.util.Map;
 
 public final class Clothing {
     private static final List<ClothingItem> SIMPLE = new ArrayList<>(), FINE = new ArrayList<>();
-    public static Block SHOP, ATELIER;
 
     private Clothing() { }
 
@@ -34,13 +30,9 @@ public final class Clothing {
             suit(regions[i] + "_simples", warmth[i], SIMPLE);
             suit(regions[i] + "_fina", warmth[i] < 0 ? -2 : warmth[i] + 1, FINE);
         }
-        SHOP = counter("balcao_roupas", false);
-        ATELIER = counter("balcao_atelie", true);
         ItemGroupEvents.modifyEntriesEvent(ItemGroups.COMBAT).register(entries -> {
             SIMPLE.forEach(entries::add);
             FINE.forEach(entries::add);
-            entries.add(SHOP);
-            entries.add(ATELIER);
         });
         ClimateService.register();
     }
@@ -62,12 +54,5 @@ public final class Clothing {
             Registry.register(Registries.ITEM, VerdenWorldMod.id("roupa_" + name + "_" + type.getName()), item);
             list.add(item);
         }
-    }
-
-    private static Block counter(String name, boolean fine) {
-        Block block = new TailorBlock(Block.Settings.copy(Blocks.CRAFTING_TABLE), fine);
-        Registry.register(Registries.BLOCK, VerdenWorldMod.id(name), block);
-        Registry.register(Registries.ITEM, VerdenWorldMod.id(name), new BlockItem(block, new Item.Settings()));
-        return block;
     }
 }

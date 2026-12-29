@@ -9,7 +9,7 @@ public final class ShopUi {
     public static final int ROWS = 6, ICON_X = 14, LIST_Y = 56, ICON_Y = 59, ROW_H = 25;
 
     /** @param owned quantos desse item o jogador carrega */
-    public record Offer(String name, int count, int price, int buyback, int owned) { }
+    public record Offer(String name, int count, int price, int buyback, int owned, String note) { }
 
     public record Action(String id, String label) { }
 
@@ -28,18 +28,25 @@ public final class ShopUi {
         List<PartyUi.Button> buttons = new ArrayList<>();
         for (int i = 0; i < counter.tabs().size(); i++) {
             String tab = counter.tabs().get(i);
-            buttons.add(new PartyUi.Button("ver:" + tab, tab.equals("balcao") ? "Balcão" : "Trabalho",
+            buttons.add(new PartyUi.Button("ver:" + tab, switch (tab) {
+                case "balcao" -> "Balcão";
+                case "roupas" -> "Simples";
+                case "atelie" -> "Sob medida";
+                default -> "Trabalho";
+            },
                     x + 10 + i * 62, y + 37, 58, 15));
         }
-        if (counter.view().equals("balcao")) {
+        boolean rack = counter.view().equals("roupas") || counter.view().equals("atelie");
+        if (counter.view().equals("balcao") || rack) {
+            String from = rack ? "@" + counter.view() : "";
             for (int row = 0; row < ROWS && scroll + row < counter.offers().size(); row++) {
                 int top = y + LIST_Y + row * ROW_H;
-                buttons.add(new PartyUi.Button("comprar:" + (scroll + row), "Comprar", x + PartyUi.SCREEN_W - 122,
+                buttons.add(new PartyUi.Button("comprar" + from + ":" + (scroll + row), "Comprar", x + PartyUi.SCREEN_W - 122,
                         top + 3, 54, 17));
-                buttons.add(new PartyUi.Button("vender:" + (scroll + row), "Vender", x + PartyUi.SCREEN_W - 64,
+                buttons.add(new PartyUi.Button("vender" + from + ":" + (scroll + row), "Vender", x + PartyUi.SCREEN_W - 64,
                         top + 3, 54, 17));
             }
-            return buttons;
+            if (!rack) return buttons;
         }
         int count = counter.actions().size();
         for (int i = 0; i < count; i++) {
@@ -83,8 +90,14 @@ public final class ShopUi {
         for (PartyUi.Button button : buttons)
             if (button.id().startsWith("ver:"))
                 PartyUi.tab(p, button, button.id().equals("ver:" + counter.view()), button.contains(mouseX, mouseY));
-        if (counter.view().equals("balcao")) goods(p, x, y, counter, buttons, scroll, mouseX, mouseY);
-        else {
+        boolean rack = counter.view().equals("roupas") || counter.view().equals("atelie");
+        if (counter.view().equals("balcao") || rack) {
+            goods(p, x, y, counter, buttons.stream().filter(b -> b.id().startsWith("comprar")
+                    || b.id().startsWith("vender")).toList(), scroll, mouseX, mouseY);
+            for (PartyUi.Button button : buttons)
+                if (button.id().startsWith("conjunto") || button.id().startsWith("retirar"))
+                    PartyUi.button(p, button, button.contains(mouseX, mouseY), false);
+        } else {
             card(p, x, y, counter);
             for (PartyUi.Button button : buttons)
                 if (!button.id().startsWith("ver:"))
@@ -125,7 +138,8 @@ public final class ShopUi {
             SpellUi.chamfer(p, x + 11, top + 1, 22, 21, 3, 0xFF100C18);
             String name = offer.count() > 1 ? offer.count() + "× " + offer.name() : offer.name();
             p.text(SpellUi.trim(p, name, 150), x + 39, top + 3, TEXT);
-            String price = offer.price() + " Monters" + (offer.owned() > 0 ? " · você tem " + offer.owned() : "");
+            String price = offer.price() + " Monters" + (offer.note().isEmpty() ? "" : " · " + offer.note())
+                    + (offer.owned() > 0 ? " · você tem " + offer.owned() : "");
             p.text(SpellUi.trim(p, price, 150), x + 39, top + 13, DIM);
         }
         for (PartyUi.Button button : buttons) {
@@ -146,7 +160,7 @@ public final class ShopUi {
         // Quanto a casa paga aparece ao passar o mouse sobre "Vender".
         for (PartyUi.Button button : buttons) {
             if (!button.id().startsWith("vender") || !button.contains(mouseX, mouseY)) continue;
-            Offer offer = offers.get(Integer.parseInt(button.id().substring(7)));
+            Offer offer = offers.get(Integer.parseInt(button.id().substring(button.id().indexOf(':') + 1)));
             String pays = offer.buyback() > 0 ? "A casa paga " + offer.buyback() : "A casa não compra";
             int w = p.width(pays) + 10, left = button.x() + button.w() - w;
             SpellUi.chamfer(p, left, button.y() - 14, w, 13, 3, 0xF80B0810);

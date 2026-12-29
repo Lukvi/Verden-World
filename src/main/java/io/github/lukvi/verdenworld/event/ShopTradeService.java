@@ -1,6 +1,7 @@
 package io.github.lukvi.verdenworld.event;
 
 import io.github.lukvi.verdenworld.VerdenWorldMod;
+import io.github.lukvi.verdenworld.clothing.TailorGoods;
 import io.github.lukvi.verdenworld.core.DailyRoutine;
 import io.github.lukvi.verdenworld.core.DicePolicy;
 import io.github.lukvi.verdenworld.core.JobPolicy;
@@ -61,6 +62,7 @@ public final class ShopTradeService {
     /** Na loja o trabalho se pede no balcão; na taverna, só aparece lá o que já é para entregar ali. */
     private static List<String> tabs(ServerPlayerEntity player, VerdenResidentEntity keeper) {
         if (!counterKeeper(keeper)) return List.of();
+        if (tag(keeper, TRADE, "").equals("TAILOR")) return List.of("balcao", "roupas", "atelie", "trabalho");
         if (!keeper.getCommandTags().contains(TAVERN)) return List.of("balcao", "trabalho");
         ShopJobState.Worker worker = ShopJobState.get(player.getServerWorld()).of(player.getUuid());
         return worker.job != null && worker.job.delivery() && worker.job.destination() == shop(keeper)
@@ -84,7 +86,7 @@ public final class ShopTradeService {
         ShopJobState.Worker worker = ShopJobState.get(player.getServerWorld()).of(player.getUuid());
         int done = worker.done.getOrDefault(shop(keeper), 0);
         NbtList goods = new NbtList();
-        for (ShopCatalog.Good good : goods(keeper)) {
+        for (ShopCatalog.Good good : goods(keeper, view)) {
             Item item = item(good.item());
             NbtCompound e = new NbtCompound();
             e.putString("id", good.item());
@@ -102,6 +104,14 @@ public final class ShopTradeService {
                 text.add("Dois dados para cada um. Maior soma leva; empate é da casa. Quanto vai apostar?");
                 for (int stake : DicePolicy.STAKES)
                     actions.add(new String[] {"apostar:" + stake, "Apostar " + stake});
+            }
+            case "roupas" -> {
+                actions.add(new String[] {"conjunto@roupas:0", "Conjunto completo -15%"});
+            }
+            case "atelie" -> {
+                actions.add(new String[] {"conjunto@atelie:0", "Conjunto -15%"});
+                actions.add(new String[] {"retirar@atelie:0", "Retirar encomendas"});
+                if (message.isEmpty()) message = "Sob medida: pague agora, retire em 5 minutos.";
             }
             default -> { }
         }
@@ -139,6 +149,64 @@ public final class ShopTradeService {
     private static List<ShopCatalog.Good> goods(VerdenResidentEntity keeper) {
         return ShopCatalog.goods(tag(keeper, TRADE, "GROCER")).stream()
                 .filter(good -> item(good.item()) != null).toList();
+    }
+
+    /** O balcão da casa ou, na alfaiataria, uma das araras de roupa. */
+    private static List<ShopCatalog.Good> goods(VerdenResidentEntity keeper, String view) {
+        if (view.equals("roupas") || view.equals("atelie"))
+            return TailorGoods.goods(tag(keeper, TOWN, ""), view.equals("atelie"));
+        return goods(keeper);
+    }
+
+    private static final String ORDER = "verden_encomenda|";
+
+    /** Peça sob medida: fica anotada no jogador, com a hora em que estará pronta. */
+    private static boolean order(ServerPlayerEntity player, String item) {
+        if (player.getCommandTags().stream().anyMatch(t -> t.startsWith(ORDER + item + "|"))) return false;
+        long ready = player.getServerWorld().getServer().getOverworld().getTime()
+                + (player.getAbilities().creativeMode ? 0 : 6000);
+        return player.addCommandTag(ORDER + item + "|" + ready);
+    }
+
+    private static String collect(ServerPlayerEntity player) {
+        long now = player.getServerWorld().getServer().getOverworld().getTime();
+        int taken = 0, waiting = 0;
+        for (String order : List.copyOf(player.getCommandTags())) {
+            if (!order.startsWith(ORDER)) continue;
+            String[] parts = order.split("\\|");
+            if (Long.parseLong(parts[2]) > now) {
+                waiting++;
+                continue;
+            }
+            Item item = item(parts[1]);
+            if (item != null) give(player, item, 1);
+            player.removeCommandTag(order);
+            taken++;
+        }
+        if (taken > 0) {
+            sound(player);
+            return "Aqui está, feito na sua medida!" + (waiting > 0 ? " Ainda costuro " + waiting + "." : "");
+        }
+        return waiting > 0 ? "Ainda estou costurando. Volte daqui a pouco." : "Você não tem encomendas.";
+    }
+
+    /** As quatro peças de uma vez, 15% mais baratas. */
+    private static String outfit(ServerPlayerEntity player, VerdenResidentEntity keeper, String view) {
+        boolean free = player.getAbilities().creativeMode, fine = view.equals("atelie");
+        int done = ShopJobState.get(player.getServerWorld()).of(player.getUuid()).done.getOrDefault(shop(keeper), 0);
+        List<ShopCatalog.Good> pieces = goods(keeper, view);
+        int price = pieces.stream().mapToInt(good -> JobPolicy.price(good, done)).sum() * 85 / 100;
+        if (fine && pieces.stream().anyMatch(good ->
+                player.getCommandTags().stream().anyMatch(t -> t.startsWith(ORDER + good.item() + "|"))))
+            return "Retire primeiro o que já encomendou.";
+        if (!free && count(player, VerdenWorldMod.MONTER) < price) return "O conjunto sai por " + price + " Monters.";
+        if (!free) remove(player, VerdenWorldMod.MONTER, price);
+        for (ShopCatalog.Good good : pieces) {
+            if (fine) order(player, good.item());
+            else give(player, item(good.item()), 1);
+        }
+        sound(player);
+        return fine ? "Medidas tiradas! O conjunto fica pronto em 5 minutos." : "Ficou ótimo em você!";
     }
 
     private static JobPolicy.Job offer(ServerPlayerEntity player, VerdenResidentEntity keeper) {
@@ -205,17 +273,30 @@ public final class ShopTradeService {
                     || !keeper.isAlive() || tag(keeper, TRADE, "").isEmpty()
                     || keeper.squaredDistanceTo(player) > 8 * 8) return;
             boolean dice = tag(keeper, ROLE, "").equals("dados");
-            switch (parts[0]) {
+            // "comprar@atelie": a ação e a arara de onde veio.
+            String[] action = parts[0].split("@", 2);
+            String view = action.length == 2 ? action[1] : "balcao";
+            if (!view.equals("balcao") && !tabs(player, keeper).contains(view)) return;
+            switch (action[0]) {
+                case "conjunto" -> {
+                    if (!view.equals("balcao")) open(player, keeper, view, outfit(player, keeper, view), null);
+                }
+                case "retirar" -> {
+                    if (view.equals("atelie")) open(player, keeper, view, collect(player), null);
+                }
                 case "ver" -> {
                     if (tabs(player, keeper).contains(parts[2])) open(player, keeper, parts[2], "", null);
                 }
                 case "comprar", "vender" -> {
-                    List<ShopCatalog.Good> goods = goods(keeper);
+                    List<ShopCatalog.Good> goods = goods(keeper, view);
                     int index = Integer.parseInt(parts[2]);
                     if (!counterKeeper(keeper) || index < 0 || index >= goods.size()) return;
                     keeper.swingHand(Hand.MAIN_HAND);
-                    open(player, keeper, "balcao", parts[0].equals("comprar") ? buy(player, keeper, goods.get(index))
-                            : sell(player, goods.get(index)), null);
+                    boolean buying = action[0].equals("comprar");
+                    ShopCatalog.Good good = goods.get(index);
+                    String reply = !buying ? sell(player, good)
+                            : view.equals("atelie") ? commission(player, keeper, good) : buy(player, keeper, good);
+                    open(player, keeper, view, reply, null);
                 }
                 case "aceitar" -> {
                     if (!dice) open(player, keeper, "trabalho", accept(player, keeper), null);
@@ -318,6 +399,18 @@ public final class ShopTradeService {
         give(player, item(good.item()), good.count());
         sound(player);
         return "Feito! Volte sempre.";
+    }
+
+    private static String commission(ServerPlayerEntity player, VerdenResidentEntity keeper,
+                                     ShopCatalog.Good good) {
+        boolean free = player.getAbilities().creativeMode;
+        int price = JobPolicy.price(good,
+                ShopJobState.get(player.getServerWorld()).of(player.getUuid()).done.getOrDefault(shop(keeper), 0));
+        if (!free && count(player, VerdenWorldMod.MONTER) < price) return "Faltam Monters.";
+        if (!order(player, good.item())) return "Essa peça já está na minha mesa.";
+        if (!free) remove(player, VerdenWorldMod.MONTER, price);
+        sound(player);
+        return "Medidas tiradas! Fica pronta em 5 minutos.";
     }
 
     private static String sell(ServerPlayerEntity player, ShopCatalog.Good good) {

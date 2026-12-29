@@ -128,34 +128,15 @@ final class ClimateService {
     private static void placeShops(ServerWorld world, ServerPlayerEntity player) {
         if (terrain == null) return;
         var shared = VerdenWorldMod.terrain();
-        var spots = ShopSpots.flerinTailor(shared);
-        if (!spots.isEmpty() && Math.hypot(player.getX() - spots.get(0).x(), player.getZ() - spots.get(0).z()) < 48)
-            TailorShops.furnishSmall(world, spots, 0);
         for (Location town : shared.locations) {
             if (town.pending || !town.isSettlement()
                     || Math.abs(player.getX() - town.x) > 700 || Math.abs(player.getZ() - town.z) > 700) continue;
             for (ShopSpots.Shop shop : ShopSpots.of(shared, town.id)) {
                 if (shop.trade().equals("TAILOR") && Math.hypot(player.getX() - shop.attendant().x(),
                         player.getZ() - shop.attendant().z()) < 48)
-                    TailorShops.furnish(world, shop, region(town));
+                    TailorShops.furnish(world, shop, TailorGoods.region(town));
             }
         }
-    }
-
-    /** Estilo das roupas: o da capital mais próxima (0 Flerin, 1 Jord, 2 Veroogh, 3 Nagdaar). */
-    private static int region(Location town) {
-        String[] capitals = {"flerin", "jord", "veroogh", "nagdaar"};
-        int best = 3;
-        double distance = Double.MAX_VALUE;
-        for (int i = 0; i < capitals.length; i++) {
-            Location at = terrain.byId.get(capitals[i]);
-            double d = at == null ? Double.MAX_VALUE : Math.hypot(town.x - at.x, town.z - at.z);
-            if (d < distance) {
-                distance = d;
-                best = i;
-            }
-        }
-        return best;
     }
 
     private static boolean nearFire(ServerWorld world, BlockPos pos) {

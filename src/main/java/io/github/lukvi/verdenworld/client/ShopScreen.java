@@ -1,5 +1,6 @@
 package io.github.lukvi.verdenworld.client;
 
+import io.github.lukvi.verdenworld.clothing.ClothingItem;
 import io.github.lukvi.verdenworld.core.PartyUi;
 import io.github.lukvi.verdenworld.core.ShopUi;
 import io.github.lukvi.verdenworld.network.VerdenJournalRequestPayload;
@@ -35,7 +36,9 @@ public final class ShopScreen extends Screen {
             ItemStack icon = new ItemStack(Registries.ITEM.get(Identifier.of(e.getString("id"))));
             icons.add(icon);
             offers.add(new ShopUi.Offer(icon.getName().getString(), e.getInt("count"), e.getInt("price"),
-                    e.getInt("buyback"), e.getInt("owned")));
+                    e.getInt("buyback"), e.getInt("owned"),
+                    icon.getItem() instanceof ClothingItem piece
+                            ? (piece.warmth > 0 ? "calor +" + piece.warmth : "frescor +" + (-piece.warmth)) : ""));
         }
         List<String> lines = new ArrayList<>();
         for (NbtElement line : data.getList("text", NbtElement.STRING_TYPE)) lines.add(line.asString());
@@ -85,7 +88,7 @@ public final class ShopScreen extends Screen {
     public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) {
         context.fill(0, 0, width, height, 0x77000000);
         ShopUi.screen(new GuiPainter(context), left(), top(), counter, scroll, mouseX, mouseY);
-        if (!counter.view().equals("balcao")) return;
+        if (counter.view().equals("trabalho") || counter.view().equals("dados")) return;
         for (int row = 0; row < ShopUi.ROWS && scroll + row < icons.size(); row++)
             context.drawItem(icons.get(scroll + row), left() + ShopUi.ICON_X, top() + ShopUi.ICON_Y + row * ShopUi.ROW_H);
     }
