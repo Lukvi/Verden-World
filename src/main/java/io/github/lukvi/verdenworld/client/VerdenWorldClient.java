@@ -112,6 +112,10 @@ public final class VerdenWorldClient implements ClientModInitializer {
                 new VerdenWaterParticle(world, x, y, z, sprites, VerdenWaterParticle.Style.LEAF));
         factories.register(VerdenParticles.RAINBOW, sprites -> (type, world, x, y, z, red, green, blue) ->
                 new VerdenRainbowParticle(world, x, y, z, sprites, (float) red, (float) green, (float) blue));
+        factories.register(VerdenParticles.MOTH, sprites -> (type, world, x, y, z, vx, vy, vz) ->
+                new VerdenNightLightParticle(world, x, y, z, sprites, true));
+        factories.register(VerdenParticles.EMBER, sprites -> (type, world, x, y, z, vx, vy, vz) ->
+                new VerdenNightLightParticle(world, x, y, z, sprites, false));
         factories.register(VerdenParticles.FIREFLY, sprites -> (type, world, x, y, z, vx, vy, vz) ->
                 new VerdenFireflyParticle(world, x, y, z, sprites));
         factories.register(VerdenParticles.HEALING_MOTE, sprites -> (type, world, x, y, z, vx, vy, vz) ->
@@ -228,6 +232,7 @@ public final class VerdenWorldClient implements ClientModInitializer {
         VerdenWindEffects.register();
         VerdenWaterEffects.register();
         VerdenRainEffects.register();
+        VerdenNightLights.register();
         LeviathanPresence.register();
         VerdenFootDust.register();
         VerdenNightSky.register();
