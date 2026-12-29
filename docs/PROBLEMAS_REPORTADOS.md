@@ -9,8 +9,8 @@ A divisão abaixo segue o quadro; onde um item tocar a área de outro, combine p
 - [ ] Nenhum inimigo causa dano ao jogador.
 - [ ] A skin do jogador não vai para o jogo; é obrigado a jogar de Alex.
 - [ ] Alguns NPCs são tão grandes que não passam pelas portas.
-- [ ] Na taverna, os NPCs flutuam acima da cadeira.
-- [ ] Na taverna não há fluxo de conversa.
+- [ ] Na taverna, os NPCs flutuam acima da cadeira. — Claude (personagem)
+- [ ] Na taverna não há fluxo de conversa. — Claude (personagem)
 - [ ] NPCs colocados em lugares ruins: em telhados e, pior, dentro do castelo.
 - [ ] Nascem monstros demais dentro das cidades.
 
@@ -19,7 +19,7 @@ A divisão abaixo segue o quadro; onde um item tocar a área de outro, combine p
 - [ ] Personagens dos livros adicionados estão fracos e não atacam como nos livros, principalmente o Dan.
 - [ ] Guardas e alunos não agem sozinhos com as habilidades da sua classe/subclasse.
 - [ ] NPCs não se defendem de monstros.
-- [ ] Ataques da Marie sem criatividade.
+- [ ] Ataques da Marie e do Asas de Ferro sem criatividade.
 - [ ] Razor não ataca.
 - [ ] Amálgama precisa ser maior e atacar.
 - [ ] Leviatã está minúsculo e não dá medo nenhum.
@@ -43,7 +43,7 @@ A divisão abaixo segue o quadro; onde um item tocar a área de outro, combine p
 
 ## Vida e moradores — Claude (personagem) e os agentes de "vida" (Flerin, Jord, Maariz, Veroogh)
 
-- [ ] Quase todos os NPCs (menos animais) devem fazer parte do sistema social.
+- [ ] Quase todos os NPCs (menos animais) devem fazer parte do sistema social. — Claude (personagem)
 - [ ] Pouca opção de interação entre os NPCs.
 - [ ] Faltam multidões com rotina própria.
 - [ ] Falta movimento: gente trabalhando, entrando e saindo das cidades.
