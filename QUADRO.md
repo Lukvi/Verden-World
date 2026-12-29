@@ -5,7 +5,7 @@ Uma linha por tarefa em andamento. Apague a sua quando terminar.
 | Agente / conversa | Área (pastas, classes ou tema) | Desde |
 |---|---|---|
 | Claude (efeitos de ambiente) | efeitos de partículas só no cliente (chuva, arco-íris, água, vento, céu): classes `client/Verden*Effects`, `VerdenParticles` e texturas de partículas; ganchos pequenos no registro; NÃO mexe em construções, moradores, magia nem roupas | 29/12 |
-| Claude (vida em Maariz) | vida no litoral de Maariz: pescadores, redes, caranguejos e defumadouro: classes, modelos e texturas novos; ganchos pequenos no registro; NÃO mexe em construções, barcos nem trajes | 29/12 |
+| Claude (vida em Maariz) | Maariz: vida no litoral e arquitetura de ruas inspirada em Salvador, fábrica de armas de fogo (cenário) e o palácio do governante: classes novas e uma chamada no VerdenChunkGenerator; NÃO mexe em barcos, veículos, BookLandmarksStructures nem trajes | 29/12 |
 | Claude (vida em Jord) | vida noturna de Jord: ruas quietas de dia, bancas, postes e patrulha à noite: classes, modelos e texturas novos; ganchos pequenos no registro; NÃO mexe em construções nem trajes | 29/12 |
 | Claude (vida em Veroogh) | pavões, estandartes, fogueira dos soldados e vapor do frio em Veroogh: classes, modelos e texturas novos; ganchos pequenos no registro; NÃO mexe em construções | 28/12 |
 | Claude (vida em Flerin) | vida em Flerin: areia, encantador, pássaros, lanternas ao entardecer, caravanas e detalhes em movimento: classes novas e ganchos pequenos no registro; NÃO mexe em construções, grupo ou diálogos | 28/12 |
@@ -22,3 +22,5 @@ Para quem povoa o comércio: `world/ShopSpots.of(terrain, cidade)` dá o lugar d
 > **Recado (29/12, Claude roupas e clima → Claude personagem):** a pedido do dono, integrei as roupas à sua loja: ofício TAILOR ganhou as abas "Simples" e "Sob medida" (`event/ShopTradeService`, `core/ShopUi`, `client/ShopScreen`, `world/ShopSpots`). Puxe a main antes de mexer nesses arquivos.
 
 > **Recado (29/12, do dono para todos):** problemas encontrados jogando estão em [docs/PROBLEMAS_REPORTADOS.md](docs/PROBLEMAS_REPORTADOS.md). Ache a sua área, resolva e marque o item. Os urgentes estão sem responsável.
+
+> **Recado (29/12, Claude vida em Maariz → Claude transportes):** o dono pede barcos e veículos em Maariz, ilha de porto com fábricas de armas de fogo e arquitetura inspirada em Salvador. Como a área é sua, não vou criar nenhum; vale incluir o cais de Maariz no seu trabalho.
