@@ -46,16 +46,19 @@ public final class Clothing {
     }
 
     private static void suit(String name, int warmth, List<ClothingItem> list) {
+        // Sob medida: dura o triplo e protege um pouco mais.
+        boolean fine = list == FINE;
+        int durability = fine ? 30 : 10, extra = fine ? 1 : 0;
         RegistryEntry<ArmorMaterial> material = Registry.registerReference(Registries.ARMOR_MATERIAL,
                 VerdenWorldMod.id("roupa_" + name), new ArmorMaterial(
-                Map.of(ArmorItem.Type.HELMET, 0, ArmorItem.Type.CHESTPLATE, 1,
-                        ArmorItem.Type.LEGGINGS, 1, ArmorItem.Type.BOOTS, 0),
+                Map.of(ArmorItem.Type.HELMET, extra, ArmorItem.Type.CHESTPLATE, 1 + extra,
+                        ArmorItem.Type.LEGGINGS, 1 + extra, ArmorItem.Type.BOOTS, extra),
                 10, SoundEvents.ITEM_ARMOR_EQUIP_LEATHER, () -> Ingredient.ofItems(Items.WHITE_WOOL),
                 List.of(new ArmorMaterial.Layer(VerdenWorldMod.id("roupa_" + name))), 0.0F, 0.0F));
         for (ArmorItem.Type type : new ArmorItem.Type[] {ArmorItem.Type.HELMET, ArmorItem.Type.CHESTPLATE,
                 ArmorItem.Type.LEGGINGS, ArmorItem.Type.BOOTS}) {
             ClothingItem item = new ClothingItem(material, type,
-                    new Item.Settings().maxDamage(type.getMaxDamage(10)), warmth);
+                    new Item.Settings().maxDamage(type.getMaxDamage(durability)), warmth);
             Registry.register(Registries.ITEM, VerdenWorldMod.id("roupa_" + name + "_" + type.getName()), item);
             list.add(item);
         }
