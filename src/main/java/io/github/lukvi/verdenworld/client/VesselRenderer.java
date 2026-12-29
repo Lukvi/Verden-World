@@ -42,7 +42,8 @@ public final class VesselRenderer<T extends SailingVesselEntity> extends EntityR
         matrices.push();
         matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180.0F - yaw));
         matrices.scale(-1.0F, -1.0F, 1.0F);
-        matrices.translate(0.0F, -1.5F, 0.0F);
+        // O casco flutua cerca de 0,65 bloco abaixo da água; sobe o modelo para o convés ficar seco.
+        matrices.translate(0.0F, -1.95F, 0.0F);
         root.render(matrices, vertices.getBuffer(RenderLayer.getEntityCutoutNoCull(texture)),
                 light, OverlayTexture.DEFAULT_UV, 0xFFFFFFFF);
         matrices.pop();

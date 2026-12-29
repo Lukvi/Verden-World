@@ -453,7 +453,7 @@ public static final EntityType<VerdenSailingBoatEntity> SAILING_BOAT_ENTITY = En
 
 public static final EntityType<VerdenMerchantShipEntity> MERCHANT_SHIP_ENTITY = EntityType.Builder
             .create(VerdenMerchantShipEntity::new, SpawnGroup.MISC)
-            .dimensions(4.6F, 2.2F).maxTrackingRange(24).trackingTickInterval(3)
+            .dimensions(4.6F, 1.0F).maxTrackingRange(24).trackingTickInterval(3)
             .build("verden_world:merchant_ship");
 
 public static final EntityType<VerdenMagicProjectileEntity> MAGIC_PROJECTILE = EntityType.Builder
