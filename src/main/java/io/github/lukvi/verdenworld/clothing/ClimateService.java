@@ -1,6 +1,16 @@
 package io.github.lukvi.verdenworld.clothing;
 
 import io.github.lukvi.verdenworld.VerdenWorldMod;
+import io.github.lukvi.verdenworld.block.HearthBlock;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.block.BlockState;
+import net.minecraft.block.Blocks;
+import net.minecraft.item.Items;
+import net.minecraft.particle.ParticleTypes;
+import net.minecraft.registry.Registries;
+import net.minecraft.registry.tag.BlockTags;
+import net.minecraft.state.property.Properties;
 import io.github.lukvi.verdenworld.core.Location;
 import io.github.lukvi.verdenworld.core.VerdenTerrain;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -12,7 +22,6 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.Heightmap;
 import net.minecraft.world.World;
 import java.io.IOException;
 import java.util.HashMap;
@@ -22,9 +31,12 @@ import java.util.UUID;
 /** Frio e calor por região e hora. Os efeitos atrapalham, mas nunca causam dano. */
 final class ClimateService {
     private static final Map<UUID, Integer> LAST = new HashMap<>();
+    private static final Map<UUID, Integer> OUTSIDE = new HashMap<>();
+    private static final Map<UUID, Long> WARM = new HashMap<>(), COOL = new HashMap<>();
     private static VerdenTerrain terrain;
 
     static void register() {
+        PayloadTypeRegistry.playS2C().register(TemperaturePayload.ID, TemperaturePayload.CODEC);
         try {
             terrain = VerdenTerrain.loadFromClasspath();
         } catch (IOException e) {
@@ -34,10 +46,20 @@ final class ClimateService {
     }
 
     private static void tick(ServerWorld world) {
-        if (world.getRegistryKey() != World.OVERWORLD || world.getTime() % 100 != 0) return;
+        if (world.getRegistryKey() != World.OVERWORLD) return;
         for (ServerPlayerEntity player : world.getPlayers()) {
-            placeShops(world, player);
-            if (!player.isCreative() && !player.isSpectator()) feel(world, player);
+            boolean exempt = player.isCreative() || player.isSpectator();
+            if (!exempt) {
+                meals(world, player);
+                signs(world, player);
+            }
+            if (world.getTime() % 100 == 0) placeShops(world, player);
+            if (world.getTime() % 20 != 0) continue;
+            if (exempt) {
+                LAST.remove(player.getUuid());
+                OUTSIDE.remove(player.getUuid());
+                ServerPlayNetworking.send(player, new TemperaturePayload(99));
+            } else feel(world, player);
         }
     }
 
@@ -69,7 +91,13 @@ final class ClimateService {
             if (stack.getItem() instanceof ClothingItem piece) clothes += piece.warmth;
             else if (!stack.isEmpty()) clothes += 1;
         }
+        long now = world.getTime();
+        if (WARM.getOrDefault(player.getUuid(), 0L) > now) clothes += 4;
+        if (COOL.getOrDefault(player.getUuid(), 0L) > now) clothes -= 4;
+        if (outside < 0 && nearFire(world, pos)) clothes += 6;
         int body = outside + clothes;
+        OUTSIDE.put(player.getUuid(), outside);
+        ServerPlayNetworking.send(player, new TemperaturePayload(outside == 0 ? 0 : body));
         int state = outside < 0 && body < -2 ? (body < -5 ? -2 : -1)
                 : outside > 0 && body > 2 ? (body > 5 ? 2 : 1) : 0;
         if (state < 0) {
@@ -80,7 +108,7 @@ final class ClimateService {
             if (state == 2) effect(player, StatusEffects.WEAKNESS);
         }
         Integer before = LAST.put(player.getUuid(), state);
-        if (state != 0 || (before != null && before != 0)) {
+        if (before == null ? state != 0 : before != state) {
             player.sendMessage(Text.literal(switch (state) {
                 case -2 -> "Você está congelando. Vista roupas quentes ou procure abrigo.";
                 case -1 -> "Você está com frio.";
@@ -96,23 +124,50 @@ final class ClimateService {
         player.addStatusEffect(new StatusEffectInstance(type, 140, 0, true, false, true));
     }
 
-    /** Monta os balcões junto aos mercados quando um jogador chega perto. Também vale em mundos antigos. */
     private static void placeShops(ServerWorld world, ServerPlayerEntity player) {
-        shop(world, player, "flerin", 235, 78);
-        shop(world, player, "veroogh", -105, 104);
-        shop(world, player, "jord", -145, 119);
-        shop(world, player, "nagdaar", 8, 40);
+        shop(world, player, "flerin", 235, 78, 0);
+        shop(world, player, "jord", -145, 119, 1);
+        shop(world, player, "veroogh", -105, 104, 2);
+        shop(world, player, "nagdaar", 8, 40, 3);
     }
 
-    private static void shop(ServerWorld world, ServerPlayerEntity player, String id, int dx, int dz) {
+    private static void shop(ServerWorld world, ServerPlayerEntity player, String id, int dx, int dz, int region) {
         Location at = terrain == null ? null : terrain.byId.get(id);
         if (at == null || Math.hypot(player.getX() - at.x - dx, player.getZ() - at.z - dz) > 64) return;
-        counter(world, at.x + dx, at.z + dz, Clothing.SHOP);
-        counter(world, at.x + dx + 3, at.z + dz, Clothing.ATELIER);
+        TailorShops.build(world, at, dx, dz, region);
     }
 
-    private static void counter(ServerWorld world, int x, int z, net.minecraft.block.Block block) {
-        BlockPos top = new BlockPos(x, world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z), z);
-        if (!world.getBlockState(top.down()).isOf(block)) world.setBlockState(top, block.getDefaultState());
+    private static boolean nearFire(ServerWorld world, BlockPos pos) {
+        for (BlockPos at : BlockPos.iterate(pos.add(-3, -1, -3), pos.add(3, 2, 3))) {
+            BlockState state = world.getBlockState(at);
+            if (state.isOf(Blocks.FIRE) || state.isOf(Blocks.LAVA) || state.getBlock() instanceof HearthBlock) return true;
+            if (state.isIn(BlockTags.CAMPFIRES) && state.get(Properties.LIT)) return true;
+        }
+        return false;
+    }
+
+    /** Sopas aquecem; bebidas e frutas refrescam. Cada efeito dura dois minutos. */
+    private static void meals(ServerWorld world, ServerPlayerEntity player) {
+        if (!player.isUsingItem() || player.getItemUseTimeLeft() > 1) return;
+        var stack = player.getActiveItem();
+        String id = Registries.ITEM.getId(stack.getItem()).getPath();
+        long until = world.getTime() + 2400;
+        if (id.contains("stew") || id.contains("soup") || id.contains("ensopado")) WARM.put(player.getUuid(), until);
+        else if (stack.isOf(Items.POTION) || stack.isOf(Items.MELON_SLICE) || stack.isOf(Items.SWEET_BERRIES))
+            COOL.put(player.getUuid(), until);
+    }
+
+    /** Geada na borda da tela, vapor da respiração e suor. */
+    private static void signs(ServerWorld world, ServerPlayerEntity player) {
+        int state = LAST.getOrDefault(player.getUuid(), 0);
+        // Abaixo de 140 a geada aparece sem causar dano.
+        if (state < 0) player.setFrozenTicks(Math.max(player.getFrozenTicks(), state == -2 ? 115 : 60));
+        if (world.getTime() % 50 != 0) return;
+        double x = player.getX() + player.getRotationVector().x * 0.4, z = player.getZ() + player.getRotationVector().z * 0.4;
+        if (OUTSIDE.getOrDefault(player.getUuid(), 0) < 0)
+            world.spawnParticles(ParticleTypes.CLOUD, x, player.getEyeY() - 0.2, z, 3, 0.05, 0.03, 0.05, 0.005);
+        if (state > 0)
+            world.spawnParticles(ParticleTypes.FALLING_WATER, player.getX(), player.getEyeY() + 0.2, player.getZ(),
+                    state * 3, 0.25, 0.1, 0.25, 0);
     }
 }
