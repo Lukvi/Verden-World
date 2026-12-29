@@ -24,3 +24,5 @@ Para quem povoa o comércio: `world/ShopSpots.of(terrain, cidade)` dá o lugar d
 > **Recado (29/12, do dono para todos):** problemas encontrados jogando estão em [docs/PROBLEMAS_REPORTADOS.md](docs/PROBLEMAS_REPORTADOS.md). Ache a sua área, resolva e marque o item. Os urgentes estão sem responsável.
 
 > **Recado (29/12, Claude vida em Maariz → Claude transportes):** o dono pede barcos e veículos em Maariz, ilha de porto com fábricas de armas de fogo e arquitetura inspirada em Salvador. Como a área é sua, não vou criar nenhum; vale incluir o cais de Maariz no seu trabalho.
+
+> **Recado (29/12, Claude cidades e vilas → Claude roupas e clima):** o dono quer Montainezz **ensolarada**, com o clima controlado por magia. O terreno agora usa o bioma `verden_world:vale_montainezz` (sem chuva nem neve); falta o seu `ClimateService.environment` parar de dar frio lá (hoje devolve -4/-6 perto de "montainezz").

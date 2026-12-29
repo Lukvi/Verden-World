@@ -100,28 +100,39 @@ public final class CityRelief {
     }
 
     /**
-     * Montainezz: cidade entre as cordilheiras. O casario fica num vale alto e plano; a Academia do
-     * Norte num terraço ao norte; dois terraços laterais; a Casa da Paz num cume a nordeste; o
-     * mirante de Nahy a noroeste; picos em volta e uma passagem ao sul, para Geerd e Veroogh.
-     * {@code base} é a cota do casario e {@code h} o terreno natural.
+     * Montainezz: vale entre cordilheiras. O casario fica no vale plano; a Academia do Norte num
+     * terraço ao norte; dois terraços laterais; a Casa da Paz num cume a nordeste; o mirante de Nahy
+     * a noroeste; em volta, cristas naturais que chegam a cento e tantos blocos acima das ruas e uma
+     * passagem sinuosa ao sul, para Geerd e Veroogh. {@code base} é a cota do casario e {@code h} o
+     * terreno natural.
      */
     public static double montainezz(double dx, double dz, double h, double base) {
         double r = Math.hypot(dx, dz);
-        double s = base + smooth((r - 325) / 165)
-                * (50 + 30 * wave(dx, dz, 170) + 15 * wave(dx + 300, dz - 90, 70));
+        // Cristas distorcidas, para as serras não formarem um anel regular.
+        double wx = dx + 90 * RANGE.fbm(dx / 300.0, dz / 300.0, 3);
+        double wz = dz + 90 * RANGE.fbm(dx / 300.0 + 31, dz / 300.0 - 17, 3);
+        double ridge = RANGE.ridged(wx / 390.0 + 5, wz / 390.0 + 9, 4);
+        double s = base + smooth((r - 325) / 230)
+                * (34 + 150 * ridge + 9 * RANGE.fbm(dx / 46.0, dz / 46.0, 3));
+        // Os cumes mais altos se arredondam antes do limite do mundo.
+        if (s > base + 115) s = base + 115 + (s - base - 115) * 0.45;
         s = terrace(s, base + ACADEMY_RISE, dx, dz + 175, 85, 50);
         s = terrace(s, base - 8, dx - 230, dz, 80, 105);
         s = terrace(s, base + 8, dx + 230, dz, 80, 105);
         s = Math.max(s, base + PEAK_RISE * (1 - smooth((Math.hypot(dx - PEAK_X, dz - PEAK_Z) - 24) / 95)));
         s = Math.max(s, base + 46 * (1 - smooth((Math.hypot(dx - NAHY_X, dz - NAHY_Z) - 10) / 80)));
-        double pass = (1 - smooth((Math.abs(dx) - 24) / 45)) * smooth((dz - 130) / 40);
-        s += (base - 30 * smooth((dz - 150) / 330) - s) * pass;
+        double bend = 55 * Math.sin((dz - 250) / 190.0) * smooth((dz - 250) / 220);
+        double pass = (1 - smooth((Math.abs(dx - bend) - 24) / (45 + 0.1 * Math.max(0, dz)))) * smooth((dz - 130) / 40);
+        double floor = base - 18 * smooth((dz - 150) / 330);
+        floor += (h - floor) * smooth((dz - 600) / 700);
+        s += (floor - s) * pass;
         // Templo Yak: patamar talhado na encosta oeste, com a montanha continuando atrás dele.
         s = Math.max(s, base + 72 * (1 - smooth((Math.hypot(dx - YAK_X + 75, dz - YAK_Z) - 22) / 70)));
         s = terrace(s, base + YAK_RISE, dx - YAK_X, dz - YAK_Z, 38, 34);
-        s = Math.min(s, base + 84);
-        return h + (s - h) * (1 - smooth((r - 560) / 220));
+        return s + (h - s) * smooth((r - 950) / 450);
     }
+
+    private static final Noise RANGE = new Noise(0x4D4F4E54L);
 
     /** Altura da montanha de Muzaloth e do rochedo de Motry acima do terreno em volta. */
     public static final int MUZALOTH_RISE = 62, MOTRY_RISE = 14;
