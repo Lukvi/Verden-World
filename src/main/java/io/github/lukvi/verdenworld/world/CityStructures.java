@@ -162,6 +162,44 @@ public final class CityStructures {
             return plan.height[i];
         }
 
+        /** As casas de Flerin são pequenas: a maior loja, a mais perto do mercado, vira a alfaiataria. */
+        private void flerinTailor() {
+            if (!spec.id().equals("flerin")) return;
+            int best = -1, area = 0;
+            double distance = Double.MAX_VALUE;
+            for (int i = 0; i < plan.buildings.size(); i++) {
+                Building b = plan.buildings.get(i);
+                if (b.use() != Use.SHOP) continue;
+                int size = (b.x1() - b.x0() + 1) * (b.z1() - b.z0() + 1);
+                double d = Math.hypot((b.x0() + b.x1()) / 2.0 - 235, (b.z0() + b.z1()) / 2.0 - 78);
+                if (size > area || size == area && d < distance) {
+                    best = i;
+                    area = size;
+                    distance = d;
+                }
+            }
+            if (best < 0) return;
+            Building b = plan.buildings.get(best);
+            plan.buildings.set(best, new Building(b.x0(), b.z0(), b.x1(), b.z1(), b.base(), b.floors(),
+                    b.face(), b.use(), b.seed(), "Sedas e|Linhos"));
+        }
+
+        /** Nagdaar sempre tem alfaiataria: uma loja com balcão recebe a placa. */
+        private void tailor() {
+            String sign = spec.id().equals("nagdaar") ? "Alfaiataria" : null;
+            if (sign == null) return;
+            for (int i = 0; i < plan.buildings.size(); i++) {
+                Building b = plan.buildings.get(i);
+                boolean alongX = b.face() == Face.NORTH || b.face() == Face.SOUTH;
+                int width = (alongX ? b.x1() - b.x0() : b.z1() - b.z0()) + 1;
+                int depth = (alongX ? b.z1() - b.z0() : b.x1() - b.x0()) + 1;
+                if (b.use() != Use.SHOP || !House.hasCounter(b.use(), width, depth)) continue;
+                plan.buildings.set(i, new Building(b.x0(), b.z0(), b.x1(), b.z1(), b.base(), b.floors(),
+                        b.face(), b.use(), b.seed(), sign));
+                return;
+            }
+        }
+
         Plan build() {
             block();
             if (village != null) villageStreets();
@@ -176,6 +214,8 @@ public final class CityStructures {
                 for (Street s : streets) if (s.rank() == rank) line(s);
             infill();
             yards();
+            tailor();
+            flerinTailor();
             for (Building b : plan.buildings)
                 for (int x = (at.x + b.x0() - 2) >> 4; x <= (at.x + b.x1() + 2) >> 4; x++)
                     for (int z = (at.z + b.z0() - 2) >> 4; z <= (at.z + b.z1() + 2) >> 4; z++)

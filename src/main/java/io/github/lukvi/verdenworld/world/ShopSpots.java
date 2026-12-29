@@ -33,6 +33,26 @@ public final class ShopSpots {
         return CACHE.computeIfAbsent(new Key(terrain, town), k -> build(terrain, town));
     }
 
+    /** Piso interno da alfaiataria de Flerin, do fundo para a porta. */
+    public static List<Point> flerinTailor(VerdenTerrain terrain) {
+        CityStructures.Plan plan = CityStructures.plan(terrain, "flerin");
+        var at = terrain.byId.get("flerin");
+        if (plan == null || at == null) return List.of();
+        for (CityStructures.Building b : plan.buildings) {
+            if (b.use() != CityStructures.Use.SHOP || !"Sedas e|Linhos".equals(b.sign())) continue;
+            boolean alongX = b.face() == CityStructures.Face.NORTH || b.face() == CityStructures.Face.SOUTH;
+            int width = (alongX ? b.x1() - b.x0() : b.z1() - b.z0()) + 1;
+            int depth = (alongX ? b.z1() - b.z0() : b.x1() - b.x0()) + 1;
+            List<Point> floor = new ArrayList<>();
+            // Do fundo para a porta, sem a coluna do meio, que fica livre para passar.
+            for (int v = depth - 2; v >= 1; v--)
+                for (int u = 1; u <= width - 2; u++)
+                    if (u != width / 2) floor.add(point(at.x, at.z, b, u, v));
+            return List.copyOf(floor);
+        }
+        return List.of();
+    }
+
     private static List<Shop> build(VerdenTerrain terrain, String town) {
         CityStructures.Plan plan = CityStructures.plan(terrain, town);
         var at = terrain.byId.get(town);

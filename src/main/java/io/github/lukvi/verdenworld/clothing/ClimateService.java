@@ -13,6 +13,7 @@ import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.state.property.Properties;
 import io.github.lukvi.verdenworld.core.Location;
 import io.github.lukvi.verdenworld.core.VerdenTerrain;
+import io.github.lukvi.verdenworld.world.ShopSpots;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.effect.StatusEffectInstance;
@@ -125,16 +126,36 @@ final class ClimateService {
     }
 
     private static void placeShops(ServerWorld world, ServerPlayerEntity player) {
-        shop(world, player, "flerin", 235, 78, 0);
-        shop(world, player, "jord", -145, 119, 1);
-        shop(world, player, "veroogh", -105, 104, 2);
-        shop(world, player, "nagdaar", 8, 40, 3);
+        if (terrain == null) return;
+        var shared = VerdenWorldMod.terrain();
+        var spots = ShopSpots.flerinTailor(shared);
+        if (!spots.isEmpty() && Math.hypot(player.getX() - spots.get(0).x(), player.getZ() - spots.get(0).z()) < 48)
+            TailorShops.furnishSmall(world, spots, 0);
+        for (Location town : shared.locations) {
+            if (town.pending || !town.isSettlement()
+                    || Math.abs(player.getX() - town.x) > 700 || Math.abs(player.getZ() - town.z) > 700) continue;
+            for (ShopSpots.Shop shop : ShopSpots.of(shared, town.id)) {
+                if (shop.trade().equals("TAILOR") && Math.hypot(player.getX() - shop.attendant().x(),
+                        player.getZ() - shop.attendant().z()) < 48)
+                    TailorShops.furnish(world, shop, region(town));
+            }
+        }
     }
 
-    private static void shop(ServerWorld world, ServerPlayerEntity player, String id, int dx, int dz, int region) {
-        Location at = terrain == null ? null : terrain.byId.get(id);
-        if (at == null || Math.hypot(player.getX() - at.x - dx, player.getZ() - at.z - dz) > 64) return;
-        TailorShops.build(world, at, dx, dz, region);
+    /** Estilo das roupas: o da capital mais próxima (0 Flerin, 1 Jord, 2 Veroogh, 3 Nagdaar). */
+    private static int region(Location town) {
+        String[] capitals = {"flerin", "jord", "veroogh", "nagdaar"};
+        int best = 3;
+        double distance = Double.MAX_VALUE;
+        for (int i = 0; i < capitals.length; i++) {
+            Location at = terrain.byId.get(capitals[i]);
+            double d = at == null ? Double.MAX_VALUE : Math.hypot(town.x - at.x, town.z - at.z);
+            if (d < distance) {
+                distance = d;
+                best = i;
+            }
+        }
+        return best;
     }
 
     private static boolean nearFire(ServerWorld world, BlockPos pos) {
