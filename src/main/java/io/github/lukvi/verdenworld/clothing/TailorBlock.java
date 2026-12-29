@@ -1,10 +1,10 @@
 package io.github.lukvi.verdenworld.clothing;
 
+import io.github.lukvi.verdenworld.VerdenWorldMod;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.hit.BlockHitResult;
@@ -16,7 +16,7 @@ import net.minecraft.village.TradedItem;
 import net.minecraft.world.World;
 import java.util.Optional;
 
-/** Balcão que abre a loja: peças simples, ou o ateliê, mais caro e que pede tecido e ouro. */
+/** Balcão que abre a loja: peças simples, ou o ateliê, bem mais caro. */
 public final class TailorBlock extends Block {
     private final boolean atelier;
 
@@ -31,12 +31,14 @@ public final class TailorBlock extends Block {
         TradeOfferList offers = new TradeOfferList();
         for (ClothingItem piece : Clothing.pieces(atelier)) {
             int price = switch (piece.getType()) {
-                case CHESTPLATE -> 8;
-                case LEGGINGS -> 6;
-                default -> 4;
+                case CHESTPLATE -> 24;
+                case LEGGINGS -> 18;
+                default -> 12;
             };
-            offers.add(new TradeOffer(new TradedItem(Items.EMERALD, atelier ? price * 4 : price),
-                    atelier ? Optional.of(new TradedItem(Items.GOLD_INGOT, 2)) : Optional.empty(),
+            if (atelier) price *= 4;
+            // Cada espaço de troca leva no máximo uma pilha de 64 Mønters.
+            offers.add(new TradeOffer(new TradedItem(VerdenWorldMod.MONTER, Math.min(64, price)),
+                    price > 64 ? Optional.of(new TradedItem(VerdenWorldMod.MONTER, price - 64)) : Optional.empty(),
                     new ItemStack(piece), 9999, 0, 0.0F));
         }
         SimpleMerchant merchant = new SimpleMerchant(player);
