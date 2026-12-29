@@ -18,7 +18,8 @@ final class TailorShops {
         BlockPos keeper = new BlockPos(shop.attendant().x(), shop.attendant().y(), shop.attendant().z());
         BlockPos first = new BlockPos(shop.queue().get(0).x(), shop.queue().get(0).y(), shop.queue().get(0).z());
         int fx = Integer.signum(first.getX() - keeper.getX()), fz = Integer.signum(first.getZ() - keeper.getZ());
-        if (!world.isChunkLoaded(keeper) || world.getBlockState(keeper.down()).isAir()) return;
+        // Só com as entidades já carregadas, senão os manequins seriam criados em dobro.
+        if (!world.shouldTickEntity(keeper) || world.getBlockState(keeper.down()).isAir()) return;
         if (!world.getEntitiesByType(net.minecraft.entity.EntityType.ARMOR_STAND, new Box(keeper).expand(6.0),
                 stand -> stand.getCommandTags().contains("verden_manequim")).isEmpty()) return;
         int placed = 0;
