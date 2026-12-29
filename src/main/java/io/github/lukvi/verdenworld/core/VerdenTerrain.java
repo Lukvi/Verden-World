@@ -331,36 +331,14 @@ public final class VerdenTerrain {
                 }
             }
         }
-        // --- a ilha de Karamarraw: mar em volta, praia, rio e a cachoeira no penhasco norte
-        boolean islandSea = false, islandSand = false;
-        Location island = byId.get("karamarraw");
-        if (island != null && t > 0) {
-            double dx = x - island.x, dz = z - island.z;
-            if (Math.abs(dx) < Karamarraw.REACH && Math.abs(dz) < Karamarraw.REACH) {
-                h = Karamarraw.shape(dx, dz, h);
-                islandSea = Karamarraw.sea(dx, dz, Math.round(h));
-                if (Karamarraw.river(dx, dz)) {
-                    c.water = Karamarraw.RIVER_LEVEL; c.river = true; islandSea = false;
-                } else if (islandSea) {
-                    c.sea = true; c.river = false; c.lake = false; c.water = Column.NO_WATER;
-                } else {
-                    double inland = Karamarraw.coast(dx, dz) - Math.hypot(dx, dz);
-                    islandSand = inland > 0 && inland < 45 && h <= SEA + 5;
-                }
-            }
-        }
         int surface = (int) Math.round(h);
         surface = Math.max(MIN_Y + 8, Math.min(MAX_Y - 6, surface));
         if (surface < SEA && c.water == Column.NO_WATER) c.water = SEA;
         if (c.water != Column.NO_WATER && c.water <= surface) c.water = Column.NO_WATER;
-        c.surface = surface; c.biomeClass = (t <= 0 || islandSea) ? OCEAN : cls;
+        c.surface = surface; c.biomeClass = (t <= 0) ? OCEAN : cls;
 
         // --- bioma vanilla e blocos de superfície
         resolve(c, (int) Math.round(tx), (int) Math.round(tz), cold, cls, t, py);
-        if (islandSand) {
-            c.beach = true; c.mcBiome = "minecraft:beach";
-            c.topBlock = "minecraft:sand"; c.fillerBlock = "minecraft:sand"; c.fillerDepth = 3;
-        }
     }
 
     private void resolve(Column c, int x, int z, double cold, int cls, double t, double py) {

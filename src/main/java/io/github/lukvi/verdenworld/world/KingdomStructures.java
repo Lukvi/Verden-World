@@ -64,9 +64,12 @@ public final class KingdomStructures {
             Location at = terrain.byId.get(id);
             if (at == null) continue;
             Canvas c = new Canvas(terrain, at, minX, minZ, maxX, maxZ, out);
+            // A enseada fica na costa, longe do centro da ilha.
+            if (id.equals("karamarraw") && c.near(0, WildPlacesStructures.COVE_Z + 60, 90))
+                WildPlacesStructures.cove(c);
             if (c.outside(switch (id) {
                 case "grandeza" -> 300;
-                case "karamarraw" -> 480;
+                case "karamarraw" -> 300;
                 case "minas_yettus" -> 200;
                 default -> 130;
             })) continue;
