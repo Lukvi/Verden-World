@@ -9,8 +9,8 @@ A divisão abaixo segue o quadro; onde um item tocar a área de outro, combine p
 - [ ] Nenhum inimigo causa dano ao jogador.
 - [ ] A skin do jogador não vai para o jogo; é obrigado a jogar de Alex.
 - [ ] Alguns NPCs são tão grandes que não passam pelas portas.
-- [ ] Na taverna, os NPCs flutuam acima da cadeira. — Claude (personagem)
-- [ ] Na taverna não há fluxo de conversa. — Claude (personagem)
+- [x] Na taverna, os NPCs flutuam acima da cadeira. — Claude (personagem) (5904567b, falta o dono testar)
+- [x] Na taverna não há fluxo de conversa. — Claude (personagem) (5904567b, falta o dono testar)
 - [ ] NPCs colocados em lugares ruins: em telhados e, pior, dentro do castelo.
 - [ ] Nascem monstros demais dentro das cidades.
 
@@ -43,7 +43,7 @@ A divisão abaixo segue o quadro; onde um item tocar a área de outro, combine p
 
 ## Vida e moradores — Claude (personagem) e os agentes de "vida" (Flerin, Jord, Maariz, Veroogh)
 
-- [ ] Quase todos os NPCs (menos animais) devem fazer parte do sistema social. — Claude (personagem)
+- [ ] Quase todos os NPCs (menos animais) devem fazer parte do sistema social. — Claude (personagem) (feito: comerciantes, taverna e moradores, agachando e clicando; faltam NPCs de outras áreas)
 - [ ] Pouca opção de interação entre os NPCs.
 - [ ] Faltam multidões com rotina própria.
 - [ ] Falta movimento: gente trabalhando, entrando e saindo das cidades.
