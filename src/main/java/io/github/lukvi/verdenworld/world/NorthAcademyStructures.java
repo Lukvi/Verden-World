@@ -26,10 +26,26 @@ final class NorthAcademyStructures {
         dawnHall(c);
     }
 
-    private static void door(Canvas c, int x, int y, int z, String facing) {
-        String id = "minecraft:spruce_door[facing=" + facing + ",hinge=left,open=false,powered=false,half=";
+    private static void leaf(Canvas c, int x, int y, int z, String facing, String hinge) {
+        String id = "minecraft:dark_oak_door[facing=" + facing + ",hinge=" + hinge + ",open=false,powered=false,half=";
         c.set(x, y, z, id + "lower]");
         c.set(x, y + 1, z, id + "upper]");
+    }
+
+    /**
+     * Porta com moldura de pedra: batentes e verga de quartzo. {@code width} 2 faz uma porta dupla,
+     * com as folhas abrindo para lados opostos. A posição dada é a da primeira folha (menor x ou z).
+     */
+    private static void doorway(Canvas c, int x, int y, int z, String facing, int width) {
+        boolean alongX = facing.equals("north") || facing.equals("south");
+        // A dobradiça "esquerda" fica no lado menor quando a porta olha para o norte ou para o leste.
+        boolean leftIsLow = facing.equals("north") || facing.equals("east");
+        for (int i = 0; i < width; i++)
+            leaf(c, alongX ? x + i : x, y, alongX ? z : z + i, facing, (i == 0) == leftIsLow ? "left" : "right");
+        for (int i : new int[]{-1, width})
+            for (int dy = 0; dy <= 1; dy++) c.set(alongX ? x + i : x, y + dy, alongX ? z : z + i, PILLAR);
+        for (int i = -1; i <= width; i++)
+            c.set(alongX ? x + i : x, y + 2, alongX ? z : z + i, "minecraft:chiseled_quartz_block");
     }
 
     private static void bed(Canvas c, int x, int y, int head, int foot) {
@@ -78,15 +94,12 @@ final class NorthAcademyStructures {
 
     private static void mainBlock(Canvas c, int b) {
         int up = b + 7;
-        // Portal sul com colunata e placa.
-        door(c, -1, b + 1, Z1, "south");
-        door(c, 0, b + 1, Z1, "south");
-        door(c, 1, b + 1, Z1, "south");
-        for (int x = -3; x <= 3; x++) for (int y = b + 1; y <= b + 4; y++)
-            if (x >= -1 && x <= 1) c.set(x, y, Z1, "minecraft:air");
+        // Portal sul: duas portas duplas com um pilar ao centro, colunata e placa.
+        doorway(c, -2, b + 1, Z1, "south", 2);
+        doorway(c, 1, b + 1, Z1, "south", 2);
         for (int x : new int[]{-9, -5, 5, 9}) c.fill(x, b, Z1 + 2, x, b + 8, Z1 + 2, PILLAR);
         c.fill(-10, b + 9, Z1 + 1, 10, b + 9, Z1 + 3, MARBLE);
-        for (int x = -2; x <= 2; x++) c.set(x, b, Z1 + 1, "minecraft:quartz_stairs[facing=north]");
+        for (int x = -3; x <= 3; x++) c.set(x, b, Z1 + 1, "minecraft:quartz_stairs[facing=north]");
         c.set(4, b + 1, Z1 + 1, "minecraft:spruce_sign[rotation=0]#Academia|do Norte");
 
         // Escada de mármore do corredor central ao pavimento dos dormitórios.
@@ -104,8 +117,8 @@ final class NorthAcademyStructures {
 
         // Térreo: corredor leste-oeste (z -199..-197) e norte-sul (x -3..3); quatro salões.
         for (int x : new int[]{-24, 20}) {
-            door(c, x, b + 1, -196, "south");
-            door(c, x, b + 1, -200, "north");
+            doorway(c, x, b + 1, -196, "south", 2);
+            doorway(c, x, b + 1, -200, "north", 2);
         }
         for (int x = X0 + 1; x < X1; x++) for (int z : new int[]{-200, -196})
             if (x < -3 || x > 3) c.fill(x, b + 1, z, x, b + 6, z, x % 6 == 0 ? PILLAR : WALL);
@@ -148,9 +161,11 @@ final class NorthAcademyStructures {
         for (int x = X0 + 1; x < X1; x++) for (int z : new int[]{-200, -196})
             if (x < -3 || x > 3) {
                 boolean north = z == -200;
-                boolean door = north ? Math.floorMod(x - X0, 10) == 5 && x < 0 || x == 19 || x == 20
-                        : Math.floorMod(x - X0, 10) == 5 && (x < 6 || x > 26) || x == 15 || x == 16;
-                if (door) door(c, x, up + 1, z, north ? "north" : "south");
+                boolean single = Math.floorMod(x - X0, 10) == 5 && (north ? x < 0 : x < 6 || x > 26);
+                String facing = north ? "north" : "south";
+                if (single) doorway(c, x, up + 1, z, facing, 1);
+                // As salas grandes da ala leste têm porta dupla.
+                if (x == (north ? 19 : 15)) doorway(c, x, up + 1, z, facing, 2);
                 c.fill(x, up + 1, z, x, up + 6, z, WALL);
             }
         for (int x = X0 + 10; x < X1; x += 10) {
@@ -188,9 +203,8 @@ final class NorthAcademyStructures {
     private static void westWing(Canvas c, int b) {
         int x0 = -58, x1 = -40, z0 = -174, z1 = -134;
         for (int z : new int[]{-164, -144}) {
-            door(c, x1, b + 1, z, "east");
-            c.fill(x1, b + 1, z, x1, b + 2, z, "minecraft:air");
-            c.set(x1 + 1, b, z, "minecraft:quartz_stairs[facing=west]");
+            doorway(c, x1, b + 1, z, "east", 2);
+            for (int i = 0; i < 2; i++) c.set(x1 + 1, b, z + i, "minecraft:quartz_stairs[facing=west]");
         }
         c.fill(x0 + 1, b + 1, -154, x1 - 1, b + 6, -154, WALL);
         // Defesa contra magias nocivas: círculo traçado no chão de pedra, onde o aprendiz é contido.
@@ -381,8 +395,7 @@ final class NorthAcademyStructures {
             c.set(x, b + 3, z0 + 1, "minecraft:spruce_trapdoor[facing=south,half=bottom,open=false]");
             if (x % 2 == 0) c.set(x, b + 6, z0 + 3, "minecraft:hanging_roots");
         }
-        door(c, 55, b + 1, z1, "south");
-        door(c, 56, b + 1, z1, "south");
+        doorway(c, 55, b + 1, z1, "south", 2);
         c.set(58, b + 2, z1 + 1, sign("south", "Salão da|Alvorada"));
         for (int z = -170; z <= -150; z += 5) c.set(56, b + 7, z, "minecraft:sea_lantern");
         floor(c, x0, z0, x1, z1, b, false);
