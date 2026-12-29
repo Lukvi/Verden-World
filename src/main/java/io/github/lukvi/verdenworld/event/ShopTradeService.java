@@ -126,6 +126,7 @@ public final class ShopTradeService {
             message = "Dados e pedidos? Procure nas mesas.";
         if (message.isEmpty() && tag(keeper, TRADE, "").equals("TAILOR") && !view.equals("trabalho"))
             message = TailorGoods.comment(player, tag(keeper, TOWN, ""));
+        if (message.isEmpty() && view.equals("balcao")) message = "Agache e clique para só conversar.";
         NbtCompound data = new NbtCompound();
         data.putString("screen", "comercio");
         data.putUuid("keeper", keeper.getUuid());

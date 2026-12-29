@@ -116,7 +116,8 @@ final class TavernNightService {
     static void sit(ServerWorld world, VerdenResidentEntity resident, BlockPos stool) {
         TavernSeatEntity seat = VerdenWorldMod.TAVERN_SEAT.create(world);
         if (seat == null) return;
-        seat.refreshPositionAndAngles(stool.getX() + 0.5, stool.getY() + 0.75, stool.getZ() + 0.5,
+        // O morador não tem o recuo de montaria do jogador: o assento fica mais baixo para não flutuar.
+        seat.refreshPositionAndAngles(stool.getX() + 0.5, stool.getY() + 0.15, stool.getZ() + 0.5,
                 resident.getYaw(), 0.0F);
         if (world.spawnEntity(seat) && !resident.startRiding(seat, true)) seat.discard();
     }

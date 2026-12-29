@@ -76,7 +76,9 @@ public final class ShopLifeService {
                     || resident.getCommandTags().stream().noneMatch(tag -> tag.startsWith(KEEPER + ":"))) return ActionResult.PASS;
             if (world.isClient || !(player instanceof ServerPlayerEntity server) || hand != Hand.MAIN_HAND)
                 return ActionResult.SUCCESS;
-            ShopTradeService.open(server, resident, "");
+            // Agachado é para conversar, não para comprar: comerciante também faz amizade.
+            if (server.isSneaking()) ResidentDialogueService.open(server, resident);
+            else ShopTradeService.open(server, resident, "");
             return ActionResult.SUCCESS;
         });
         // Brigas e batedor de carteira.
@@ -85,7 +87,10 @@ public final class ShopLifeService {
         UseEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
             if (!(entity instanceof VerdenResidentEntity resident) || hand != Hand.MAIN_HAND) return ActionResult.PASS;
             if (resident.getCommandTags().stream().anyMatch(tag -> tag.startsWith(ShopTradeService.ROLE))) {
-                if (player instanceof ServerPlayerEntity server) ShopTradeService.open(server, resident, "");
+                if (player instanceof ServerPlayerEntity server) {
+                    if (server.isSneaking()) ResidentDialogueService.open(server, resident);
+                    else ShopTradeService.open(server, resident, "");
+                }
                 return ActionResult.SUCCESS;
             }
             if (!(player instanceof ServerPlayerEntity server) || !player.getMainHandStack().isEmpty()
