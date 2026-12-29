@@ -4,7 +4,14 @@ import io.github.lukvi.verdenworld.VerdenWorldMod;
 import io.github.lukvi.verdenworld.core.Location;
 import io.github.lukvi.verdenworld.core.ShopCatalog;
 import net.minecraft.item.ArmorItem;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.DyedColorComponent;
+import net.minecraft.entity.EquipmentSlot;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
 import net.minecraft.registry.Registries;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.text.Text;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -26,6 +33,49 @@ public final class TailorGoods {
             }
         }
         return best;
+    }
+
+    private static final String[] COLORS = {"Dourado", "Carmesim", "Azul", "Verde", "Púrpura", "Branco", "Negro"};
+    private static final int[] RGB = {0xE2B446, 0xB0202E, 0x2F5FB0, 0x2F7D4A, 0x7B3FA0, 0xEDEAE0, 0x26222A};
+    private static final String COLOR = "verden_cor_";
+
+    private static int chosen(ServerPlayerEntity player) {
+        for (String tag : player.getCommandTags())
+            if (tag.startsWith(COLOR)) return Math.floorMod(Integer.parseInt(tag.substring(COLOR.length())), RGB.length);
+        return 0;
+    }
+
+    public static String colorName(ServerPlayerEntity player) { return COLORS[chosen(player)]; }
+
+    public static void nextColor(ServerPlayerEntity player) {
+        int next = (chosen(player) + 1) % RGB.length;
+        player.getCommandTags().removeIf(tag -> tag.startsWith(COLOR));
+        player.addCommandTag(COLOR + next);
+    }
+
+    /** Aplica a cor escolhida e borda o nome de quem encomendou. */
+    public static ItemStack tailored(ServerPlayerEntity player, Item item, int rgb) {
+        ItemStack stack = new ItemStack(item);
+        stack.set(DataComponentTypes.DYED_COLOR, new DyedColorComponent(rgb, false));
+        stack.set(DataComponentTypes.CUSTOM_NAME, Text.translatable(item.getTranslationKey())
+                .append(" · " + player.getName().getString()).styled(style -> style.withItalic(false)));
+        return stack;
+    }
+
+    public static int color(ServerPlayerEntity player) { return RGB[chosen(player)]; }
+
+    /** O alfaiate repara no que o freguês veste. */
+    public static String comment(ServerPlayerEntity player, String town) {
+        ItemStack chest = player.getEquippedStack(EquipmentSlot.CHEST);
+        if (!(chest.getItem() instanceof ClothingItem piece))
+            return chest.isEmpty() ? "Sem casaco? Deixe-me cuidar disso." : "Essa armadura aperta. Quer algo leve?";
+        if (chest.isDamaged() && chest.getDamage() > chest.getMaxDamage() / 2)
+            return "Esse casaco já viu dias melhores.";
+        int region = region(VerdenWorldMod.terrain().byId.get(town));
+        if (region == 2 && piece.warmth < 0) return "Tecido fino aqui no Norte? Vai congelar!";
+        if (region == 0 && piece.warmth > 0) return "Lã em Flerin? Você vai derreter.";
+        if (Clothing.pieces(true).contains(piece)) return "Que corte! Reconheço um trabalho sob medida.";
+        return "Caiu bem. Já pensou em um sob medida?";
     }
 
     public static List<ShopCatalog.Good> goods(String town, boolean fine) {

@@ -7,11 +7,14 @@ import net.minecraft.client.MinecraftClient;
 
 /** Termômetro ao lado da barra de itens e um leve véu alaranjado no calor. */
 final class TemperatureHud {
-    private static int body = 99;
+    private static int body = 99, flags;
 
     static void register() {
         ClientPlayNetworking.registerGlobalReceiver(TemperaturePayload.ID,
-                (payload, context) -> body = payload.body());
+                (payload, context) -> {
+                    body = payload.body();
+                    flags = payload.flags();
+                });
         HudRenderCallback.EVENT.register((draw, tick) -> {
             MinecraftClient client = MinecraftClient.getInstance();
             if (body == 99 || client.player == null || client.options.hudHidden) return;
@@ -27,6 +30,9 @@ final class TemperatureHud {
             for (int i = 0; i < 5; i++) draw.fill(x + i * 10, y, x + i * 10 + 10, y + 5, colors[i]);
             int mark = x + 25 + Math.max(-8, Math.min(8, body)) * 3;
             draw.fill(mark - 1, y - 3, mark + 2, y + 8, 0xFFFFFFFF);
+            String weather = (flags & 2) != 0 ? "Nevasca" : (flags & 4) != 0 ? "Tempestade de areia" : "";
+            if ((flags & 1) != 0) weather = weather.isEmpty() ? "Molhado" : weather + " · molhado";
+            draw.drawTextWithShadow(client.textRenderer, weather, x, y - 24, 0xFF9FD8FF);
             draw.drawTextWithShadow(client.textRenderer,
                     body < -5 ? "Congelando" : body < -2 ? "Frio" : body > 5 ? "Sufocante" : body > 2 ? "Calor" : "Agradável",
                     x, y - 13, 0xFFFFFFFF);

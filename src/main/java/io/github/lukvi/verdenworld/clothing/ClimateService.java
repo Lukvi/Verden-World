@@ -7,7 +7,10 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.item.Items;
+import net.minecraft.particle.DustParticleEffect;
 import net.minecraft.particle.ParticleTypes;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.state.property.Properties;
@@ -34,6 +37,9 @@ final class ClimateService {
     private static final Map<UUID, Integer> LAST = new HashMap<>();
     private static final Map<UUID, Integer> OUTSIDE = new HashMap<>();
     private static final Map<UUID, Long> WARM = new HashMap<>(), COOL = new HashMap<>();
+    private static final Map<UUID, Integer> WET = new HashMap<>();
+    private static final DustParticleEffect SAND =
+            new DustParticleEffect(new org.joml.Vector3f(0.85F, 0.68F, 0.42F), 2.2F);
     private static VerdenTerrain terrain;
 
     static void register() {
@@ -53,13 +59,14 @@ final class ClimateService {
             if (!exempt) {
                 meals(world, player);
                 signs(world, player);
+                storms(world, player);
             }
             if (world.getTime() % 100 == 0) placeShops(world, player);
             if (world.getTime() % 20 != 0) continue;
             if (exempt) {
                 LAST.remove(player.getUuid());
                 OUTSIDE.remove(player.getUuid());
-                ServerPlayNetworking.send(player, new TemperaturePayload(99));
+                ServerPlayNetworking.send(player, new TemperaturePayload(99, 0));
             } else feel(world, player);
         }
     }
@@ -83,8 +90,12 @@ final class ClimateService {
     private static void feel(ServerWorld world, ServerPlayerEntity player) {
         BlockPos pos = player.getBlockPos();
         int outside = environment(world, pos);
+        boolean open = world.isSkyVisible(pos.up());
+        int storm = open ? storm(world, outside) : 0;
+        outside += storm * 4;
         // Teto protege: sombra no calor e abrigo no frio.
-        if (!world.isSkyVisible(pos.up())) outside /= 3;
+        if (!open) outside /= 3;
+        boolean wet = wetness(world, player, pos);
         int clothes = 0;
         for (EquipmentSlot slot : new EquipmentSlot[] {EquipmentSlot.HEAD, EquipmentSlot.CHEST,
                 EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
@@ -96,10 +107,13 @@ final class ClimateService {
         if (WARM.getOrDefault(player.getUuid(), 0L) > now) clothes += 4;
         if (COOL.getOrDefault(player.getUuid(), 0L) > now) clothes -= 4;
         if (outside < 0 && nearFire(world, pos)) clothes += 6;
+        // Roupa molhada gela; no calor, refresca.
+        if (wet) clothes -= 3;
         int body = outside + clothes;
         OUTSIDE.put(player.getUuid(), outside);
-        ServerPlayNetworking.send(player, new TemperaturePayload(outside == 0 ? 0 : body));
-        int state = outside < 0 && body < -2 ? (body < -5 ? -2 : -1)
+        ServerPlayNetworking.send(player, new TemperaturePayload(outside == 0 && !wet ? 0 : body,
+                (wet ? 1 : 0) | (storm < 0 ? 2 : storm > 0 ? 4 : 0)));
+        int state = (outside < 0 || wet && outside == 0) && body < -2 ? (body < -5 ? -2 : -1)
                 : outside > 0 && body > 2 ? (body > 5 ? 2 : 1) : 0;
         if (state < 0) {
             effect(player, StatusEffects.SLOWNESS);
@@ -157,6 +171,41 @@ final class ClimateService {
         if (id.contains("stew") || id.contains("soup") || id.contains("ensopado")) WARM.put(player.getUuid(), until);
         else if (stack.isOf(Items.POTION) || stack.isOf(Items.MELON_SLICE) || stack.isOf(Items.SWEET_BERRIES))
             COOL.put(player.getUuid(), until);
+    }
+
+    /** -1 nevasca, 1 tempestade de areia, 0 tempo calmo. Cada janela dura três minutos. */
+    private static int storm(ServerWorld world, int outside) {
+        if (outside > -4 && outside < 4) return 0;
+        long window = world.getTime() / 3600;
+        if (Math.floorMod(window * 7919 + (outside < 0 ? 1 : 3), 5) != 0) return 0;
+        return outside < 0 ? -1 : 1;
+    }
+
+    /** Água e chuva molham; fogo seca depressa, o tempo seca devagar. */
+    private static boolean wetness(ServerWorld world, ServerPlayerEntity player, BlockPos pos) {
+        int left = WET.getOrDefault(player.getUuid(), 0);
+        if (player.isTouchingWater() || world.hasRain(pos.up())) left = 90;
+        else left -= nearFire(world, pos) ? 15 : 1;
+        WET.put(player.getUuid(), Math.max(0, left));
+        return left > 0;
+    }
+
+    /** Vento com neve ou nuvens de areia em volta de quem está ao relento. */
+    private static void storms(ServerWorld world, ServerPlayerEntity player) {
+        if (world.getTime() % 4 != 0 || !world.isSkyVisible(player.getBlockPos().up())) return;
+        int storm = storm(world, OUTSIDE.getOrDefault(player.getUuid(), 0));
+        if (storm == 0) return;
+        var random = world.getRandom();
+        for (int i = 0; i < 24; i++) {
+            double x = player.getX() + random.nextDouble() * 16 - 10, y = player.getY() + random.nextDouble() * 5,
+                    z = player.getZ() + random.nextDouble() * 16 - 8;
+            if (storm < 0)
+                world.spawnParticles(player, ParticleTypes.SNOWFLAKE, false, x, y, z, 0, 1.0, -0.15, 0.3, 0.55);
+            else
+                world.spawnParticles(player, SAND, false, x, y, z, 2, 0.5, 0.3, 0.5, 0.0);
+        }
+        if (world.getTime() % 60 == 0) player.playSoundToPlayer(SoundEvents.ITEM_ELYTRA_FLYING,
+                SoundCategory.WEATHER, 0.25F, storm < 0 ? 0.6F : 0.8F);
     }
 
     /** Geada na borda da tela, vapor da respiração e suor. */

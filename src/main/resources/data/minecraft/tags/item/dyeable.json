@@ -1,0 +1,21 @@
+{
+ "replace": false,
+ "values": [
+  "verden_world:roupa_flerin_fina_helmet",
+  "verden_world:roupa_flerin_fina_chestplate",
+  "verden_world:roupa_flerin_fina_leggings",
+  "verden_world:roupa_flerin_fina_boots",
+  "verden_world:roupa_jord_fina_helmet",
+  "verden_world:roupa_jord_fina_chestplate",
+  "verden_world:roupa_jord_fina_leggings",
+  "verden_world:roupa_jord_fina_boots",
+  "verden_world:roupa_veroogh_fina_helmet",
+  "verden_world:roupa_veroogh_fina_chestplate",
+  "verden_world:roupa_veroogh_fina_leggings",
+  "verden_world:roupa_veroogh_fina_boots",
+  "verden_world:roupa_nagdaar_fina_helmet",
+  "verden_world:roupa_nagdaar_fina_chestplate",
+  "verden_world:roupa_nagdaar_fina_leggings",
+  "verden_world:roupa_nagdaar_fina_boots"
+ ]
+}

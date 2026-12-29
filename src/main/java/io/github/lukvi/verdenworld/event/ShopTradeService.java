@@ -110,7 +110,8 @@ public final class ShopTradeService {
             }
             case "atelie" -> {
                 actions.add(new String[] {"conjunto@atelie:0", "Conjunto -15%"});
-                actions.add(new String[] {"retirar@atelie:0", "Retirar encomendas"});
+                actions.add(new String[] {"retirar@atelie:0", "Retirar"});
+                actions.add(new String[] {"cor@atelie:0", "Cor: " + TailorGoods.colorName(player)});
                 if (message.isEmpty()) message = "Sob medida: pague agora, retire em 5 minutos.";
             }
             default -> { }
@@ -119,6 +120,8 @@ public final class ShopTradeService {
             message = "Freguês da casa: " + JobPolicy.discountPercent(done) + "% de desconto.";
         else if (message.isEmpty() && view.equals("balcao") && keeper.getCommandTags().contains(TAVERN))
             message = "Dados e pedidos? Procure nas mesas.";
+        if (message.isEmpty() && tag(keeper, TRADE, "").equals("TAILOR") && !view.equals("trabalho"))
+            message = TailorGoods.comment(player, tag(keeper, TOWN, ""));
         NbtCompound data = new NbtCompound();
         data.putString("screen", "comercio");
         data.putUuid("keeper", keeper.getUuid());
@@ -165,7 +168,7 @@ public final class ShopTradeService {
         if (player.getCommandTags().stream().anyMatch(t -> t.startsWith(ORDER + item + "|"))) return false;
         long ready = player.getServerWorld().getServer().getOverworld().getTime()
                 + (player.getAbilities().creativeMode ? 0 : 6000);
-        return player.addCommandTag(ORDER + item + "|" + ready);
+        return player.addCommandTag(ORDER + item + "|" + ready + "|" + TailorGoods.color(player));
     }
 
     private static String collect(ServerPlayerEntity player) {
@@ -179,7 +182,8 @@ public final class ShopTradeService {
                 continue;
             }
             Item item = item(parts[1]);
-            if (item != null) give(player, item, 1);
+            if (item != null) player.getInventory().offerOrDrop(TailorGoods.tailored(player, item,
+                    parts.length > 3 ? Integer.parseInt(parts[3]) : 0xE2B446));
             player.removeCommandTag(order);
             taken++;
         }
@@ -280,6 +284,12 @@ public final class ShopTradeService {
             switch (action[0]) {
                 case "conjunto" -> {
                     if (!view.equals("balcao")) open(player, keeper, view, outfit(player, keeper, view), null);
+                }
+                case "cor" -> {
+                    if (!view.equals("atelie")) return;
+                    TailorGoods.nextColor(player);
+                    open(player, keeper, view, "Detalhes em " + TailorGoods.colorName(player).toLowerCase(java.util.Locale.ROOT)
+                            + " nas próximas encomendas.", null);
                 }
                 case "retirar" -> {
                     if (view.equals("atelie")) open(player, keeper, view, collect(player), null);
