@@ -207,7 +207,7 @@ public final class ShopTradeService {
     private static String outfit(ServerPlayerEntity player, VerdenResidentEntity keeper, String view) {
         boolean free = player.getAbilities().creativeMode, fine = view.equals("atelie");
         int done = ShopJobState.get(player.getServerWorld()).of(player.getUuid()).done.getOrDefault(shop(keeper), 0);
-        List<ShopCatalog.Good> pieces = goods(keeper, view);
+        List<ShopCatalog.Good> pieces = goods(keeper, view).subList(0, 4);
         int price = pieces.stream().mapToInt(good -> JobPolicy.price(good, done)).sum() * 85 / 100;
         if (fine && pieces.stream().anyMatch(good ->
                 player.getCommandTags().stream().anyMatch(t -> t.startsWith(ORDER + good.item() + "|"))))

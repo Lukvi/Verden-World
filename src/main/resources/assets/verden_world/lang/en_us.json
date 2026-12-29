@@ -728,5 +728,7 @@
   "message.verden_world.academy.mirela.1": "Strong wind undoes any mist.",
   "message.verden_world.academy.mirela.2": "The snow never ends here.",
   "message.verden_world.academy.ravi.1": "I saw metal wings crossing the mountains!",
-  "message.verden_world.academy.ravi.2": "The focus trial is impossible."
+  "message.verden_world.academy.ravi.2": "The focus trial is impossible.",
+  "item.verden_world.cantil": "Canteen",
+  "item.verden_world.garrafa_termica": "Warm flask"
 }

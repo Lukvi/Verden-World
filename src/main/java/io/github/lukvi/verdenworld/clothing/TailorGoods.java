@@ -86,6 +86,10 @@ public final class TailorGoods {
                     : piece.getType() == ArmorItem.Type.LEGGINGS ? 18 : 12;
             goods.add(new ShopCatalog.Good(Registries.ITEM.getId(piece).toString(), 1, fine ? price * 4 : price));
         }
+        if (!fine) {
+            goods.add(new ShopCatalog.Good("verden_world:cantil", 1, 14));
+            goods.add(new ShopCatalog.Good("verden_world:garrafa_termica", 1, 18));
+        }
         return goods;
     }
 }
