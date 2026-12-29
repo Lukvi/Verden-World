@@ -2,7 +2,7 @@
 import os, math, random
 from criaturas import *
 
-MADEIRA, ESCURA, FERRO, SACO, CORDA = (150, 104, 62), (102, 68, 40), (92, 94, 100), (188, 164, 118), (112, 84, 48)
+MADEIRA, ESCURA, FERRO, SACO, CORDA, LACA, OURO = (150, 104, 62), (102, 68, 40), (92, 94, 100), (188, 164, 118), (112, 84, 48), (66, 40, 34), (206, 166, 62)
 
 def P(name, origin, size, kind, color, pivot=(0, 0, 0), rot=(0, 0, 0), parent=None, paint=None):
     return Part(name, origin, size, (kind, color), parent, pivot, rot, None, paint)
@@ -47,6 +47,41 @@ def carroca():
                P('roll', (1, -4, 0), (5, 4, 10), 'cloth', (146, 62, 52), parent='cargo', paint=amarra)]
     return partes
 
+def roda(partes, nome, x, z, raio):
+    partes.append(P(nome, (-1.5, -2, -2), (3, 4, 4), 'metal', OURO, (x, 24 - raio, z)))
+    meio = raio * .41
+    for k in range(8):
+        partes.append(P(f'{nome}_aro{k}', (-1, -raio, -meio), (2, 2, 2 * meio), 'wood', ESCURA,
+                        rot=(k * math.pi / 4, 0, 0), parent=nome))
+    for k in range(4):
+        partes.append(P(f'{nome}_raio{k}', (-.5, 1.5 - raio, -.7), (1, 2 * raio - 3, 1.4), 'wood', MADEIRA,
+                        rot=(k * math.pi / 4, 0, 0), parent=nome))
+
+def carruagem():
+    base = (0, 12, 0)
+    partes = [P('floor', (-10, -1, -13), (20, 3, 27), 'wood', ESCURA, base, paint=tabuas),
+              P('lower_r', (-10, -8, -10), (2, 7, 22), 'wood', LACA, base),
+              P('lower_l', (8, -8, -10), (2, 7, 22), 'wood', LACA, base),
+              P('wall_f', (-8, -19, -10), (16, 18, 2), 'wood', LACA, base),
+              P('wall_b', (-8, -19, 10), (16, 18, 2), 'wood', LACA, base),
+              P('roof', (-11, -22, -12), (22, 3, 26), 'wood', ESCURA, base, paint=tabuas),
+              P('roof_top', (-8, -24, -9), (16, 2, 20), 'wood', LACA, base),
+              P('bench', (-8, -5, -15), (16, 3, 5), 'cloth', (128, 48, 44), base)]
+    # Pilares deixam as janelas abertas, para o passageiro aparecer.
+    for i, (x, z) in enumerate(((-10, -10), (8, -10), (-10, 10), (8, 10), (-10, 0), (8, 0))):
+        partes.append(P(f'pillar_{i}', (x, -19, z), (2, 11, 2), 'wood', LACA, base))
+    for lado, x in (('r', -10.3), ('l', 9.3)):
+        partes += [P(f'trim_low_{lado}', (x, -9, -10), (1, 1, 22), 'metal', OURO, base),
+                   P(f'trim_top_{lado}', (x, -19, -10), (1, 1, 22), 'metal', OURO, base),
+                   P(f'lamp_{lado}', (x - .5, -16, -12), (2, 4, 2), 'metal', OURO, base)]
+    for lado, x in (('r', -12.5), ('l', 12.5)):
+        roda(partes, f'front_{lado}', x, -9, 8)
+        roda(partes, f'rear_{lado}', x, 9, 10)
+    partes.append(P('shafts', (-9, -1, -1), (18, 2, 2), 'wood', ESCURA, (0, 13, -13)))
+    partes += [P('shaft_r', (-7, -1, -24), (2, 2, 24), 'wood', MADEIRA, parent='shafts'),
+               P('shaft_l', (5, -1, -24), (2, 2, 24), 'wood', MADEIRA, parent='shafts')]
+    return partes
+
 def pedra(nome, sulco):
     rnd = random.Random(nome)
     img = Image.new('RGBA', (16, 16))
@@ -63,15 +98,20 @@ def pedra(nome, sulco):
     destino = f'{ROOT}/src/main/resources/assets/verden_world/textures/block/{nome}.png'
     img.save(destino)
 
-if __name__ == '__main__':
-    os.makedirs(PREVIEW, exist_ok=True)
-    partes = carroca()
-    pack(partes, 256, 128)
-    img = emit('cargo_cart', partes, f'{TEX}/cargo_cart.png', 256, 128)
-    draw(quads_of(partes, img, yaw=1.0, pitch=0.3), size=(640, 480)).save(f'{PREVIEW}/carroca.png')
-    pedra('estrada_pavimento', False)
-    pedra('estrada_sulco', True)
-    with open(f'{ROOT}/src/main/java/io/github/lukvi/verdenworld/client/CartGeometry.java', 'w') as f:
+def classe(nome, metodo, partes, altura):
+    with open(f'{ROOT}/src/main/java/io/github/lukvi/verdenworld/client/{nome}.java', 'w') as f:
         f.write('package io.github.lukvi.verdenworld.client;\n\nimport net.minecraft.client.model.*;\n\n'
                 '/** Gerado por tools/arte/carroca.py. Não edite à mão. */\n'
-                f'final class CartGeometry {{\n{java_method("cart", partes, 256, 128)}}}\n')
+                f'final class {nome} {{\n{java_method(metodo, partes, 256, altura)}}}\n')
+
+if __name__ == '__main__':
+    os.makedirs(PREVIEW, exist_ok=True)
+    for nome, metodo, arquivo, previa, partes, altura in (
+            ('CartGeometry', 'cart', 'cargo_cart', 'carroca', carroca(), 128),
+            ('CarriageGeometry', 'carriage', 'passenger_carriage', 'carruagem', carruagem(), 256)):
+        pack(partes, 256, altura)
+        img = emit(arquivo, partes, f'{TEX}/{arquivo}.png', 256, altura)
+        draw(quads_of(partes, img, yaw=1.0, pitch=0.3), size=(640, 480)).save(f'{PREVIEW}/{previa}.png')
+        classe(nome, metodo, partes, altura)
+    pedra('estrada_pavimento', False)
+    pedra('estrada_sulco', True)

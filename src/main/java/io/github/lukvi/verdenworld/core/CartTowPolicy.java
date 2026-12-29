@@ -14,9 +14,13 @@ public final class CartTowPolicy {
 
     /** @param dx e dz vetor da carroça até quem puxa; null quando não há folga a recolher. */
     public static Step follow(double dx, double dz) {
+        return follow(dx, dz, HITCH_DISTANCE);
+    }
+
+    public static Step follow(double dx, double dz, double hitch) {
         double distance = Math.hypot(dx, dz);
-        if (!Double.isFinite(distance) || distance <= HITCH_DISTANCE) return null;
-        double move = Math.min(MAX_STEP, distance - HITCH_DISTANCE);
+        if (!Double.isFinite(distance) || distance <= hitch) return null;
+        double move = Math.min(MAX_STEP, distance - hitch);
         float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
         return new Step(dx / distance * move, dz / distance * move, yaw);
     }
