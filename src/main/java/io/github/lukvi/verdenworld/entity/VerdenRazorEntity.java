@@ -92,12 +92,36 @@ public class VerdenRazorEntity extends VerdenBossEntity {
 
     @Override
     protected void attack(ServerWorld world, LivingEntity target, double squaredDistance) {
-        int move = random.nextInt(awake() ? 5 : 4);
-        if (move == 0) blink(world, target);
+        int move = random.nextInt(awake() ? 7 : 4);
+        if (move == 5) hallucinate(world);
+        else if (move == 6) volley(world, target);
+        else if (move == 0) blink(world, target);
         else if (move == 1 && squaredDistance > 9.0D) orb(world, target);
         else if (move == 2) possessed(world);
-        else if (move == 4) nova(world, "shadow", 14.0F);
-        else spikes(world, target, "shadow", awake() ? 10.0F : 7.0F);
+        else if (move == 4) nova(world, "shadow", 20.0F);
+        else spikes(world, target, "shadow", awake() ? 15.0F : 9.0F);
+    }
+
+    /** A marca de Razor: a vista escurece, o chão gira e vozes chamam pelas costas. */
+    private void hallucinate(ServerWorld world) {
+        speak(world, "message.verden_world.razor.whisper." + (1 + random.nextInt(3)));
+        for (var player : world.getPlayers()) {
+            if (squaredDistanceTo(player) > 24.0D * 24.0D || player.isCreative() || player.isSpectator()) continue;
+            player.addStatusEffect(new StatusEffectInstance(StatusEffects.DARKNESS, 100, 0));
+            player.addStatusEffect(new StatusEffectInstance(StatusEffects.NAUSEA, 120, 0));
+            player.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 40, 1));
+            MagicVfx.sound(world, player.getPos(), "shadow", 0.5F);
+        }
+    }
+
+    /** Três esferas seguidas: não basta desviar da primeira. */
+    private void volley(ServerWorld world, LivingEntity target) {
+        MagicVfx.cast(this, "shadow");
+        MagicVfx.during(31, tick -> {
+            if (tick % 10 != 0 || tick == 0 || !isAlive() || !target.isAlive() || !canSee(target)) return;
+            MagicVfx.travel(world, getEyePos(), target.getPos().add(0.0D, target.getHeight() * 0.5D, 0.0D), "shadow",
+                    () -> target.damage(getDamageSources().indirectMagic(this, this), 7.0F));
+        });
     }
 
     /** Some nas sombras e surge atrás do alvo. */
@@ -117,7 +141,7 @@ public class VerdenRazorEntity extends VerdenBossEntity {
         MagicVfx.during(16, tick -> {
             if (tick != 15 || !isAlive() || !target.isAlive() || !canSee(target)) return;
             MagicVfx.travel(world, getEyePos(), target.getPos().add(0.0D, target.getHeight() * 0.5D, 0.0D), "shadow", () -> {
-                if (target.damage(getDamageSources().indirectMagic(this, this), awake() ? 11.0F : 7.0F))
+                if (target.damage(getDamageSources().indirectMagic(this, this), awake() ? 16.0F : 9.0F))
                     target.addStatusEffect(new StatusEffectInstance(StatusEffects.WITHER, 60, awake() ? 1 : 0));
             });
         });

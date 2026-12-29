@@ -825,9 +825,10 @@ public static final ItemGroup VERDEN_GROUP = FabricItemGroup.builder()
                 .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 7.0)
                 .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 28.0));
         FabricDefaultAttributeRegistry.register(LEVIATHAN, MobEntity.createMobAttributes()
-                .add(EntityAttributes.GENERIC_MAX_HEALTH, 180.0)
-                .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.24)
-                .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 12.0)
+                .add(EntityAttributes.GENERIC_MAX_HEALTH, 600.0)
+                .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.3)
+                .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 24.0)
+                .add(EntityAttributes.GENERIC_SCALE, 3.0)
                 .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 48.0)
                 .add(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, 0.85));
         PayloadTypeRegistry.playS2C().register(VerdenPanelPayload.ID, VerdenPanelPayload.CODEC);

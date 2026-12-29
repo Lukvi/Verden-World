@@ -6,24 +6,24 @@ A divisão abaixo segue o quadro; onde um item tocar a área de outro, combine p
 
 ## Urgente (quebram o jogo) — sem responsável
 
-- [ ] Nenhum inimigo causa dano ao jogador.
-- [ ] A skin do jogador não vai para o jogo; é obrigado a jogar de Alex.
-- [ ] Alguns NPCs são tão grandes que não passam pelas portas.
+- [x] Nenhum inimigo causa dano ao jogador. — Claude (combate): () a marca de invulnerável da abertura ficava presa e a Aura Protetora durava 5 min; falta o dono testar em sobrevivência, fora do modo pacífico
+- [ ] A skin do jogador não vai para o jogo; é obrigado a jogar de Alex. — Claude (combate): o mod não troca a skin; Steve/Alex aparece quando o jogo não está logado numa conta original (launcher offline). Confirmar com o dono
+- [ ] Alguns NPCs são tão grandes que não passam pelas portas. — Claude (combate): () povos grandes encolhidos; falta o dono dizer se sobrou algum
 - [x] Na taverna, os NPCs flutuam acima da cadeira. — Claude (personagem) (5904567b, falta o dono testar)
 - [x] Na taverna não há fluxo de conversa. — Claude (personagem) (5904567b, falta o dono testar)
 - [x] NPCs colocados em lugares ruins: em telhados e, pior, dentro do castelo. — Claude (personagem) (beaf76dc, falta o dono testar)
-- [ ] Nascem monstros demais dentro das cidades.
+- [x] Nascem monstros demais dentro das cidades. — Claude (combate): não nascem mais sozinhos dentro de cidades e vilas
 
 ## Combate, chefes e habilidades — sem responsável
 
-- [ ] Personagens dos livros adicionados estão fracos e não atacam como nos livros, principalmente o Dan.
-- [ ] Guardas e alunos não agem sozinhos com as habilidades da sua classe/subclasse.
-- [ ] NPCs não se defendem de monstros.
-- [ ] Ataques da Marie e do Asas de Ferro sem criatividade.
-- [ ] Razor não ataca.
-- [ ] Amálgama precisa ser maior e atacar.
-- [ ] Leviatã está minúsculo e não dá medo nenhum.
-- [ ] Os chefes precisam ter a brutalidade que têm nos livros.
+- [ ] Personagens dos livros adicionados estão fracos e não atacam como nos livros, principalmente o Dan. — Claude (combate): () Asas de Ferro, mestres e alunos agora lutam; Marie ganhou golpes
+- [x] Guardas e alunos não agem sozinhos com as habilidades da sua classe/subclasse. — Claude (combate): () alunos usam magia e guardas lutam por ofício
+- [x] NPCs não se defendem de monstros. — Claude (combate): () mestres, alunos, guardas e Asas de Ferro
+- [x] Ataques da Marie e do Asas de Ferro sem criatividade. — Claude (combate): () passo de névoa, anel carmesim; ceifa, mergulho e saraivada
+- [x] Razor não ataca. — Claude (combate): () causa era a invulnerabilidade; ganhou alucinação e saraivada
+- [x] Amálgama precisa ser maior e atacar. — Claude (combate): () 1,5x, salta, arrasta e esmaga
+- [x] Leviatã está minúsculo e não dá medo nenhum. — Claude (combate): () 3x maior, 600 de vida
+- [ ] Os chefes precisam ter a brutalidade que têm nos livros. — Claude (combate): () mais vida, dano e golpes; falta o dono testar
 
 ## Modelos e itens — sem responsável
 

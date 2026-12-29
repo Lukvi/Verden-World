@@ -39,6 +39,9 @@ import java.util.Locale;
  * Custos e efeitos aqui são valores de adaptação Minecraft, não regras originais do Tomo.
  */
 public final class AbilityService {
+    /** Os livros falam em minutos; em jogo isso deixava o personagem intocável tempo demais. */
+    private static final int MAX_INVULNERABLE_SECONDS = 30;
+
     public static final int SLOT_COUNT = 4;
     private AbilityService() { }
 
@@ -488,13 +491,13 @@ public final class AbilityService {
                 }
                 long now = PlayerProgressState.persistentWorldTime(world);
                 PlayerProgressState.get(world).applyAbilityInvulnerability(
-                        player.getUuid(), now + durationSeconds * 20L);
+                        player.getUuid(), now + Math.min(durationSeconds, MAX_INVULNERABLE_SECONDS) * 20L);
                 world.spawnParticles(VerdenParticles.LIGHT_SHARD, player.getX(), player.getBodyY(0.7),
                         player.getZ(), 28, 0.48, 0.58, 0.48, 0.04);
                 world.playSound(null, player.getBlockPos(), net.minecraft.sound.SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME,
                         net.minecraft.sound.SoundCategory.PLAYERS, 1.0F, 1.3F);
                 player.sendMessage(Text.translatable("message.verden_world.combat.invulnerability_created",
-                        durationSeconds / 60), true);
+                        Math.min(durationSeconds, MAX_INVULNERABLE_SECONDS)), true);
             }
             case "hit_shield" -> {
                 var profile = io.github.lukvi.verdenworld.core.AbilityRuleProfile.parse(ability.description());

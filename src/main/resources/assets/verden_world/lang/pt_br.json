@@ -205,7 +205,7 @@
   "message.verden_world.combat.shield_created": "Barreira criada: resiste a %s golpes.",
   "message.verden_world.combat.shield_created_timed": "Barreira criada: resiste a %s golpes por %s minutos.",
   "item.verden_world.attribute_respec_seal": "Selo de Reorientação",
-  "message.verden_world.combat.invulnerability_created": "Aura Protetora ativa por %s minutos.",
+  "message.verden_world.combat.invulnerability_created": "Aura Protetora ativa por %s segundos.",
   "message.verden_world.character.combat_experience": "+%s XP de jornada por vitória em combate.",
   "message.verden_world.character.level_up": "Sua jornada avançou para o nível %s · +1 ponto de atributo.",
   "entity.verden_world.resident": "Morador",
@@ -848,5 +848,8 @@
   "message.verden_world.academy.ravi.1": "Vi asas de metal cruzando as montanhas!",
   "message.verden_world.academy.ravi.2": "A prova de concentração é impossível.",
   "item.verden_world.cantil": "Cantil",
-  "item.verden_world.garrafa_termica": "Garrafa térmica"
+  "item.verden_world.garrafa_termica": "Garrafa térmica",
+  "message.verden_world.razor.whisper.1": "Razor sussurra: \"Você sempre esteve aqui.\"",
+  "message.verden_world.razor.whisper.2": "Razor sussurra: \"Olhe para trás.\"",
+  "message.verden_world.razor.whisper.3": "Razor sussurra: \"Eles já são meus. Falta você.\""
 }
