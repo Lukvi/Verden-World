@@ -54,6 +54,58 @@ public final class RoadNetworkStructures {
     }
 
     public static int routeCount() { return ROUTES.length; }
+
+    /**
+     * Trajeto pela malha viária, para viagens. Começa e termina fora do tecido construído,
+     * onde a estrada desenhada acaba. Null quando não há ligação por estrada.
+     */
+    public static List<io.github.lukvi.verdenworld.core.VoyagePath.Point> roadPath(
+            VerdenTerrain terrain, String from, String to) {
+        java.util.Map<String, Double> cost = new java.util.HashMap<>();
+        java.util.Map<String, Route> via = new java.util.HashMap<>();
+        java.util.Map<String, String> previous = new java.util.HashMap<>();
+        java.util.Set<String> open = new java.util.HashSet<>();
+        cost.put(from, 0.0);
+        open.add(from);
+        while (!open.isEmpty()) {
+            String current = java.util.Collections.min(open, java.util.Comparator.comparingDouble(cost::get));
+            open.remove(current);
+            for (Route route : ROUTES) {
+                String next = route.from.equals(current) ? route.to : route.to.equals(current) ? route.from : null;
+                Point a = location(terrain, route.from), b = location(terrain, route.to);
+                if (next == null || a == null || b == null) continue;
+                double total = cost.get(current) + Math.hypot(b.x - a.x, b.z - a.z);
+                if (total >= cost.getOrDefault(next, Double.MAX_VALUE)) continue;
+                cost.put(next, total);
+                via.put(next, route);
+                previous.put(next, current);
+                open.add(next);
+            }
+        }
+        if (from.equals(to) || !via.containsKey(to)) return null;
+        List<io.github.lukvi.verdenworld.core.VoyagePath.Point> result = new ArrayList<>();
+        for (String node = to; !node.equals(from); node = previous.get(node)) {
+            Route route = via.get(node);
+            Point a = location(terrain, route.from), b = location(terrain, route.to);
+            double dx = b.x - a.x, dz = b.z - a.z, length = Math.hypot(dx, dz), bend = length * route.curve;
+            Point control = new Point((a.x + b.x) * 0.5 - dz / length * bend,
+                    (a.z + b.z) * 0.5 + dx / length * bend);
+            int steps = (int) Math.ceil(length / 6.0);
+            // O laço anda do destino para a origem; a lista é invertida no fim.
+            boolean forward = node.equals(route.to);
+            for (int i = steps; i >= 0; i--) {
+                double q = (forward ? i : steps - i) / (double) steps;
+                Point p = bezier(a, control, b, q);
+                result.add(new io.github.lukvi.verdenworld.core.VoyagePath.Point(p.x, p.z));
+            }
+        }
+        java.util.Collections.reverse(result);
+        Point start = location(terrain, from), end = location(terrain, to);
+        double trimStart = settlementTrim(terrain.byId.get(from)), trimEnd = settlementTrim(terrain.byId.get(to));
+        result.removeIf(p -> Math.hypot(p.x() - start.x, p.z() - start.z) < trimStart
+                || Math.hypot(p.x() - end.x, p.z() - end.z) < trimEnd);
+        return result.size() < 2 ? null : result;
+    }
     /** Mede endpoints, água e continuidade amostral das rotas curvas, sem alterar o traçado. */
     public record RouteWaterStats(String name, boolean sea, boolean lake, boolean river,
                                   long sampledPoints, long waterSamples, int maxWaterRun,

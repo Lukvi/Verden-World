@@ -24,6 +24,7 @@ public abstract class LandVehicleEntity extends ChestBoatEntity {
             DataTracker.registerData(LandVehicleEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
 
     private double fallSpeed;
+    private boolean onVoyage;
     private float wheelAngle;
     private float previousWheelAngle;
 
@@ -51,7 +52,7 @@ public abstract class LandVehicleEntity extends ChestBoatEntity {
         }
         setPosition(start.x, start.y, start.z);
         setYaw(startYaw);
-        driveOnLand();
+        if (!onVoyage) driveOnLand();
         if (age % 20 == 0) dataTracker.set(LOADED, !isEmpty());
     }
 
@@ -92,6 +93,11 @@ public abstract class LandVehicleEntity extends ChestBoatEntity {
     @Override
     protected boolean canAddPassenger(Entity passenger) {
         return !(passenger instanceof AbstractHorseEntity) && super.canAddPassenger(passenger);
+    }
+
+    /** Em viagem guiada, quem posiciona o veículo é o VoyageService. */
+    public void setOnVoyage() {
+        onVoyage = true;
     }
 
     /** Passageiros vão de carona: quem conduz é o cavalo, não as teclas do barco. */

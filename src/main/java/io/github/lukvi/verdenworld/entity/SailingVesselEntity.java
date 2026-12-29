@@ -1,6 +1,10 @@
 package io.github.lukvi.verdenworld.entity;
 
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.data.DataTracker;
+import net.minecraft.entity.data.TrackedData;
+import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.vehicle.BoatEntity;
 import net.minecraft.entity.vehicle.ChestBoatEntity;
@@ -13,10 +17,33 @@ import net.minecraft.world.World;
  */
 public abstract class SailingVesselEntity extends ChestBoatEntity {
     private static final double CRUISE_SPEED = 0.1;
+    private static final TrackedData<Boolean> VOYAGE =
+            DataTracker.registerData(SailingVesselEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
     private Vec3d course;
 
     protected SailingVesselEntity(EntityType<? extends BoatEntity> type, World world) {
         super(type, world);
+    }
+
+    @Override
+    protected void initDataTracker(DataTracker.Builder builder) {
+        super.initDataTracker(builder);
+        builder.add(VOYAGE, false);
+    }
+
+    /** Em viagem guiada o passageiro não rema, e cabem ele e o marinheiro. */
+    public void setOnVoyage() {
+        dataTracker.set(VOYAGE, true);
+    }
+
+    @Override
+    public LivingEntity getControllingPassenger() {
+        return dataTracker.get(VOYAGE) ? null : super.getControllingPassenger();
+    }
+
+    @Override
+    protected int getMaxPassengers() {
+        return dataTracker.get(VOYAGE) ? 2 : super.getMaxPassengers();
     }
 
     /** Destino atual; null para parar. Não é salvo: o serviço de transporte o renova. */

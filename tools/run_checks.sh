@@ -2727,3 +2727,5 @@ java -cp "$OUT" io.github.lukvi.verdenworld.world.DistrictsChecks src/main/resou
 
 echo "[checks] cinco pilares"
 bash tools/run_pillar_checks.sh
+javac -nowarn -d "$OUT" -sourcepath src/main/java:src/test/java src/test/java/io/github/lukvi/verdenworld/world/VoyageRouteChecks.java
+java -cp "$OUT" io.github.lukvi.verdenworld.world.VoyageRouteChecks
