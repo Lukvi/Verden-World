@@ -216,12 +216,12 @@ public final class ResidentTransportService {
 
     private static boolean spawnWatercraft(ServerWorld world, VerdenResidentEntity captain,
                                            TransportCatalog.Kind kind, Entry entry) {
-        BlockPos water = findWaterSurface(world, captain.getBlockPos(), 28);
-        if (water == null) return false;
         BoatEntity boat = kind == TransportCatalog.Kind.SMALL_SAILBOAT
                 ? VerdenWorldMod.SAILING_BOAT_ENTITY.create(world)
                 : VerdenWorldMod.MERCHANT_SHIP_ENTITY.create(world);
         if (boat == null) return false;
+        BlockPos water = findBerth(world, boat, captain.getBlockPos(), 28);
+        if (water == null) return false;
         boat.refreshPositionAndAngles(water.getX() + 0.5, water.getY(), water.getZ() + 0.5,
                 captain.getYaw(), 0.0F);
         boat.addCommandTag(WATERCRAFT_TAG);
@@ -389,7 +389,9 @@ public final class ResidentTransportService {
         boolean watercraft = kind == TransportCatalog.Kind.SMALL_SAILBOAT
                 || kind == TransportCatalog.Kind.MERCHANT_SHIP;
         BlockPos spawn = watercraft
-                ? findWaterSurface(world, new BlockPos(destination.x, 63, destination.z), 32)
+                ? findBerth(world, (kind == TransportCatalog.Kind.SMALL_SAILBOAT
+                        ? VerdenWorldMod.SAILING_BOAT_ENTITY : VerdenWorldMod.MERCHANT_SHIP_ENTITY).create(world),
+                        new BlockPos(destination.x, 63, destination.z), 32)
                 : findSafeGround(world, destination.x, destination.z, 16);
         if (spawn == null) return false;
 
@@ -786,6 +788,42 @@ public final class ResidentTransportService {
             catch (NumberFormatException ignored) { return fallback; }
         }
         return fallback;
+    }
+
+    /**
+     * Ponto de água mais próximo onde o casco inteiro cabe. A água colada ao capitão não serve:
+     * ali o barco esbarra nele ou na margem e o veículo nunca aparecia.
+     */
+    private static BlockPos findBerth(ServerWorld world, Entity boat, BlockPos center, int radius) {
+        if (boat == null) return null;
+        int reach = (int) Math.ceil(boat.getWidth() / 2.0F);
+        BlockPos best = null;
+        double bestDistance = Double.MAX_VALUE;
+        for (int dx = -radius; dx <= radius; dx++) {
+            for (int dz = -radius; dz <= radius; dz++) {
+                int x = center.getX() + dx, z = center.getZ() + dz;
+                if (dx * dx + dz * dz > radius * radius || dx * dx + dz * dz >= bestDistance) continue;
+                if (world.getChunkManager().getWorldChunk(x >> 4, z >> 4, false) == null) continue;
+                for (int dy = 8; dy >= -8; dy--) {
+                    BlockPos pos = new BlockPos(x, center.getY() + dy, z);
+                    if (!isOpenWater(world, pos) || !isOpenWater(world, pos.add(reach, 0, reach))
+                            || !isOpenWater(world, pos.add(-reach, 0, reach))
+                            || !isOpenWater(world, pos.add(reach, 0, -reach))
+                            || !isOpenWater(world, pos.add(-reach, 0, -reach))) continue;
+                    boat.setPosition(x + 0.5, pos.getY(), z + 0.5);
+                    if (!world.isSpaceEmpty(boat)) continue;
+                    best = pos;
+                    bestDistance = dx * dx + dz * dz;
+                    break;
+                }
+            }
+        }
+        return best;
+    }
+
+    private static boolean isOpenWater(ServerWorld world, BlockPos pos) {
+        return world.getChunkManager().getWorldChunk(pos.getX() >> 4, pos.getZ() >> 4, false) != null
+                && world.getFluidState(pos).isIn(FluidTags.WATER) && world.getFluidState(pos.up()).isEmpty();
     }
 
     /** Busca água somente em chunks carregados; a embarcação não força geração de terreno. */
