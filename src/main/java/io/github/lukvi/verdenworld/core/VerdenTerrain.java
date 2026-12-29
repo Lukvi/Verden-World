@@ -21,6 +21,18 @@ import java.util.function.Function;
 public final class VerdenTerrain {
     public static final int SEA = 63, MIN_Y = -64, MAX_Y = 319;
     /** Compressão global do mapa: 25% menos distância entre regiões, mantendo estruturas em escala Minecraft. */
+    /**
+     * A enseada de Karamarraw: "uma pequena praia de areia fina e clara" na costa norte, de frente para
+     * o continente. Devolve quantos blocos a encosta espera para começar a subir ali.
+     */
+    private double cove(int x, int z) {
+        Location island = byId.get("karamarraw");
+        if (island == null || z > island.z - 6000) return 0;
+        return 38 * (1 - smooth((Math.abs(x - island.x) - 45) / 45.0));
+    }
+
+    /** Quanto o terreno pode subir por pixel do mapa terra adentro (cerca de 1 bloco a cada 2). */
+    private static final double COAST_CLIMB = 150;
     public static final double WORLD_SCALE = 0.75;
     // ids de bioma (data/biomes.csv)
     public static final int OCEAN = 0, PLAINS = 1, MEADOW = 2, FOREST_BROTTUS = 3, FOREST_MORKE = 4, FOREST_GRON = 5,
@@ -220,6 +232,9 @@ public final class VerdenTerrain {
                 ? base + d * smooth(t / 4.0) + regionalRelief * smooth(t / 3.0)
                     + 7.0 * nz.fbm(tx / 15000.0 + 3, tz / 15000.0 - 8, 3) * smooth(t / 6.0) * (1 - wr)
                 : base + d * 0.25;
+        // A linha de costa é a do mapa: mar não vira terra seca, e a serra que chega à praia desce
+        // em encosta até a água em vez de avançar sobre o mar.
+        h = t <= 0 ? Math.min(h, SEA - 1) : Math.min(h, SEA + 1 + Math.max(0, t * COAST_CLIMB - cove(x, z)));
 
         // --- platôs das localidades
         if (t > 0) for (Location loc : locations) {
@@ -284,7 +299,8 @@ public final class VerdenTerrain {
             double e = smooth(bs);
             double wl = Math.min(lerp(br.wl0, br.wl1, e), bhRef - 1.5);
             if (junction > 0) wl = lerp(wl, CONFLUENCE_LEVEL, junction);
-            int WL = (int) Math.floor(Math.max(SEA, wl));
+            // Junto à foz o rio desce ao nível do mar, sem lâmina suspensa sobre a praia.
+            int WL = (int) Math.floor(Math.max(SEA, Math.min(wl, SEA + Math.max(0, t) * COAST_CLIMB * 0.6)));
             if (bd < bw2) {
                 double q = bd / bw2;
                 h = Math.min(h, WL - 1 - Math.round(2.0 * (1 - q * q)));
@@ -293,7 +309,7 @@ public final class VerdenTerrain {
                 double u = smooth((bd - bw2) / bbank);
                 double target = WL + 0.5 + (h - (WL + 0.5)) * u;
                 h = Math.min(h, target);
-                if (u < 0.35) h = Math.max(h, WL + 1);
+                if (u < 0.35 && t > 0) h = Math.max(h, WL + 1);
             }
         }
         // --- lagos
@@ -332,16 +348,13 @@ public final class VerdenTerrain {
             }
         }
         // --- o rio que corta Karamarraw em duas e despenca no mar, ao norte
-        boolean headland = false;
         Location island = byId.get("karamarraw");
         if (island != null) {
             double dx = x - island.x, dz = z - island.z, off = IslandRiver.off(dx, dz);
-            if (off < IslandRiver.REACH && dz >= IslandRiver.MOUTH_Z && dz < IslandRiver.SOURCE_Z + IslandRiver.DIKE) {
+            if (t > 0 && off < IslandRiver.REACH && dz < IslandRiver.SOURCE_Z + IslandRiver.DIKE) {
                 h = IslandRiver.shape(off, dz, h);
                 if (IslandRiver.water(off, dz)) { c.water = IslandRiver.LEVEL; c.river = true; }
-                // A faixa que o mapa marca como mar, mas já é terra, vira parte do promontório.
-                if (t <= 0 && h >= SEA) { headland = true; c.sea = false; }
-            } else if (off <= IslandRiver.HALF && IslandRiver.falls(dz)) {
+            } else if (t <= 0 && IslandRiver.falls(off, dz, -t * 400 * WORLD_SCALE)) {
                 c.water = IslandRiver.LEVEL; c.river = true;   // a queda, colada no penhasco
             }
         }
@@ -349,7 +362,6 @@ public final class VerdenTerrain {
         surface = Math.max(MIN_Y + 8, Math.min(MAX_Y - 6, surface));
         if (surface < SEA && c.water == Column.NO_WATER) c.water = SEA;
         if (c.water != Column.NO_WATER && c.water <= surface) c.water = Column.NO_WATER;
-        if (headland) { t = 2.0; cls = JUNGLE; }
         c.surface = surface; c.biomeClass = (t <= 0) ? OCEAN : cls;
 
         // --- bioma vanilla e blocos de superfície

@@ -13,8 +13,6 @@ public final class IslandRiver {
     public static final int LEVEL = 81, HALF = 9, SOURCE_Z = 13_600;
     /** Até onde o relevo muda, de cada lado; comprimento do dique da nascente. */
     public static final int REACH = 330, DIKE = 220;
-    /** Onde o promontório do norte acaba em penhasco: ali começa o mar de verdade. */
-    public static final int MOUTH_Z = -8940;
 
     /** Distância até o meio do leito. Ele passa a oeste da clareira do centro. */
     public static double off(double dx, double dz) {
@@ -25,9 +23,9 @@ public final class IslandRiver {
         return -520 + 55 * Math.sin(dz / 700.0) + 25 * Math.sin(dz / 190.0);
     }
 
-    /** A lâmina d'água da cachoeira, logo ao norte do penhasco. */
-    static boolean falls(double dz) {
-        return dz < MOUTH_Z && dz >= MOUTH_Z - 4;
+    /** A lâmina d'água da cachoeira: no mar, a poucos blocos do penhasco da costa norte. */
+    static boolean falls(double off, double dz, double offshore) {
+        return off <= HALF && dz < 0 && offshore <= 5;
     }
 
     static boolean water(double off, double dz) {

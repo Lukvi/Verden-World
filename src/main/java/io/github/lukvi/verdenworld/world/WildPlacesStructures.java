@@ -22,7 +22,7 @@ final class WildPlacesStructures {
      * Onde se desembarca: a praia do mapa na costa norte, de frente para o continente. A linha da água
      * fica logo ao norte deste ponto, relativo ao centro da ilha.
      */
-    static final int COVE_Z = -9046;
+    static final int COVE_Z = -8545;
 
     static void karamarraw(Canvas c, int base) {
         waterfall(c, base);
