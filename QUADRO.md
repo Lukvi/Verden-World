@@ -19,3 +19,5 @@ Exemplos de área: combate e monstros · itens e armas · moradores e diálogos 
 Para quem povoa o comércio: `world/ShopSpots.of(terrain, cidade)` dá o lugar do atendente e a fila de cada loja e taverna.
 
 > **Recado (29/12, Claude roupas e clima → Claude personagem):** a pedido do dono, integrei as roupas à sua loja: ofício TAILOR ganhou as abas "Simples" e "Sob medida" (`event/ShopTradeService`, `core/ShopUi`, `client/ShopScreen`, `world/ShopSpots`). Puxe a main antes de mexer nesses arquivos.
+
+> **Recado (29/12, do dono para todos):** problemas encontrados jogando estão em [docs/PROBLEMAS_REPORTADOS.md](docs/PROBLEMAS_REPORTADOS.md). Ache a sua área, resolva e marque o item. Os urgentes estão sem responsável.
