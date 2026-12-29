@@ -215,7 +215,7 @@ public final class MentorService {
                 || !(world.getChunkManager().getChunkGenerator() instanceof VerdenChunkGenerator)) return;
         Location montainezz = VerdenWorldMod.terrain().byId.get("montainezz");
         if (montainezz != null)
-            place(world, YONJII, montainezz.x + CityRelief.YAK_X, montainezz.z + CityRelief.YAK_Z, -90.0F);
+            place(world, YONJII, montainezz.x + CityRelief.YAK_X, montainezz.z + CityRelief.YAK_Z + 3, -90.0F);
         Location flerin = VerdenWorldMod.terrain().byId.get("flerin");
         if (flerin != null) place(world, MARKER, flerin.x - 8, flerin.z + 8, 0.0F);
     }
@@ -227,10 +227,24 @@ public final class MentorService {
         List<? extends VerdenMentorEntity> found = world.getEntitiesByType(type,
                 new Box(x - 24, world.getBottomY(), z - 24, x + 24, world.getTopY(), z + 24), entity -> entity.isAlive()
                         && !entity.getCommandTags().contains("verden_egg"));
-        if (!found.isEmpty()) return;
+        if (!found.isEmpty()) {
+            // Se os dados do mundo demoraram a carregar e nasceu outro, fica só um.
+            for (int i = 1; i < found.size(); i++) found.get(i).discard();
+            return;
+        }
+        spawnAt(world, type, x, z, yaw);
+    }
+
+    /** Há espaço para alguém ficar: neve fina, tapete e capim não atrapalham. */
+    static boolean free(ServerWorld world, BlockPos pos) {
+        return world.getBlockState(pos).getCollisionShape(world, pos).getMax(net.minecraft.util.math.Direction.Axis.Y) <= 0.25D
+                && world.getFluidState(pos).isEmpty();
+    }
+
+    static void spawnAt(ServerWorld world, EntityType<VerdenMentorEntity> type, int x, int z, float yaw) {
         BlockPos.Mutable pos = new BlockPos.Mutable(x, VerdenWorldMod.terrain().sample(x, z).surface, z);
         for (int i = 0; i < 24; i++, pos.move(0, 1, 0)) {
-            if (world.getBlockState(pos.down()).isAir() || !world.isAir(pos) || !world.isAir(pos.up())) continue;
+            if (free(world, pos.down()) || !free(world, pos) || !free(world, pos.up())) continue;
             VerdenMentorEntity master = type.create(world);
             if (master == null) return;
             master.refreshPositionAndAngles(x + 0.5, pos.getY(), z + 0.5, yaw, 0.0F);
