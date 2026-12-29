@@ -4,7 +4,6 @@ Uma linha por tarefa em andamento. Apague a sua quando terminar.
 
 | Agente / conversa | Área (pastas, classes ou tema) | Desde |
 |---|---|---|
-| Claude (efeitos de ambiente) | efeitos de partículas só no cliente (chuva, arco-íris, água, vento, céu): classes `client/Verden*Effects`, `VerdenParticles` e texturas de partículas; ganchos pequenos no registro; NÃO mexe em construções, moradores, magia nem roupas | 29/12 |
 | Claude (vida em Maariz) | Maariz: vida no litoral e arquitetura de ruas inspirada em Salvador, fábrica de armas de fogo (cenário) e o palácio do governante: classes novas e uma chamada no VerdenChunkGenerator; NÃO mexe em barcos, veículos, BookLandmarksStructures nem trajes | 29/12 |
 | Claude (vida em Jord) | vida noturna de Jord: ruas quietas de dia, bancas, postes e patrulha à noite: classes, modelos e texturas novos; ganchos pequenos no registro; NÃO mexe em construções nem trajes | 29/12 |
 | Claude (vida em Veroogh) | pavões, estandartes, fogueira dos soldados e vapor do frio em Veroogh: classes, modelos e texturas novos; ganchos pequenos no registro; NÃO mexe em construções | 28/12 |
