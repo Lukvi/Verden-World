@@ -59,7 +59,7 @@ import java.util.UUID;
 
 /** Mestre Yonjii (Templo Yak) e o Marcador (praça de Flerin). */
 public final class MentorService {
-    public static final EntityType<VerdenMentorEntity> YONJII = type("yonjii", 1.0F, 1.9F);
+    public static final EntityType<VerdenMentorEntity> YONJII = type("yonjii", 0.8F, 1.9F);
     public static final EntityType<VerdenMentorEntity> MARKER = type("marcador", 0.6F, 1.95F);
 
     private record Running(YongChiPolicy.Trial trial, Vec3d start, int masterId) { }

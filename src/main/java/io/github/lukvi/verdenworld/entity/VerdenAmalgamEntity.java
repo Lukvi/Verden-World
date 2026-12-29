@@ -101,12 +101,20 @@ public class VerdenAmalgamEntity extends VerdenBossEntity {
     @Override
     protected void attack(ServerWorld world, LivingEntity target, double squaredDistance) {
         if (coreOpen()) return;
-        if (squaredDistance < 30.0D) {
-            slam(world, "shadow", 5.0D, 10.0F);
-        } else if (phase >= 2 && random.nextInt(3) == 0) {
+        int move = random.nextInt(4);
+        if (squaredDistance < 56.0D) {
+            if (phase >= 2 && move == 0) howl(world);
+            else slam(world, "shadow", 7.0D, 18.0F);
+        } else if (move == 0) {
+            leap(world, target, "shadow", 16.0F);
+        } else if (move == 1) {
+            // Puxa as vítimas para dentro do alcance e esmaga em seguida.
+            drag(world, "blood", 18.0D);
+            slam(world, "blood", 7.0D, 16.0F);
+        } else if (phase >= 2 && move == 2) {
             howl(world);
         } else {
-            spikes(world, target, "shadow", 8.0F);
+            spikes(world, target, "shadow", 13.0F);
         }
         if (random.nextInt(phase == 1 ? 2 : 3) == 0) tentacles(world, target.getBlockPos());
     }
@@ -120,13 +128,13 @@ public class VerdenAmalgamEntity extends VerdenBossEntity {
             player.takeKnockback(1.6D, getX() - player.getX(), getZ() - player.getZ());
             player.velocityModified = true;
             player.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 60, 1));
-            player.damage(getDamageSources().sonicBoom(this), 5.0F);
+            player.damage(getDamageSources().sonicBoom(this), 9.0F);
         }
     }
 
     private void tentacles(ServerWorld world, BlockPos near) {
         if (world.getEntitiesByClass(VerdenTentacleEntity.class, getBoundingBox().expand(32.0D),
-                tentacle -> tentacle.isAlive()).size() >= 4) return;
+                tentacle -> tentacle.isAlive()).size() >= 6) return;
         for (int side = -2; side <= 2; side += 4) {
             VerdenTentacleEntity tentacle = MedievalContent.TENTACLE.create(world);
             if (tentacle == null) continue;

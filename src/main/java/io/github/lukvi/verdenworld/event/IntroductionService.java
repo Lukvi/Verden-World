@@ -22,6 +22,10 @@ public final class IntroductionService {
                 if (!(player.getServerWorld().getChunkManager().getChunkGenerator() instanceof VerdenChunkGenerator)) continue;
                 IntroductionProgressState state = IntroductionProgressState.get(player.getServerWorld());
                 int sceneStage = state.get(player.getUuid()).stage();
+                // A marca de invulnerável fica gravada no jogador: se sobrou de uma abertura
+                // interrompida (ou de versão antiga), nenhum inimigo consegue feri-lo.
+                if (sceneStage >= 99 && player.isInvulnerable()
+                        && !player.isCreative() && !player.isSpectator()) player.setInvulnerable(false);
                 if (sceneStage < 99) {
                     if (!ownsCurrentScene(state, player, sceneStage)
                             && !prepareStage(player, state, sceneStage)) {
