@@ -608,8 +608,8 @@ public final class CityStructures {
             Face face = alongZ ? (nx > 0 ? Face.WEST : Face.EAST) : (nz > 0 ? Face.NORTH : Face.SOUTH);
             boolean noble = Math.hypot(px, pz) < spec.royal();
             boolean poor = spec.theme() == Theme.ADOBE ? px < -160 : spec.theme() == Theme.RUGGED && !noble;
-            int width = noble ? 11 + seed % 4 : poor ? 5 + seed % 4 : 7 + seed % 5;
-            int depth = noble ? 10 + (seed >> 4) % 4 : poor ? 6 + (seed >> 4) % 3 : 7 + (seed >> 4) % 4;
+            int width = noble ? 11 + seed % 4 : poor ? 7 + seed % 3 : 7 + seed % 5;
+            int depth = noble ? 10 + (seed >> 4) % 4 : poor ? 7 + (seed >> 4) % 2 : 7 + (seed >> 4) % 4;
             if (village != null) {
                 width = 7 + seed % 5;
                 depth = 7 + (seed >> 4) % 3;
@@ -632,7 +632,7 @@ public final class CityStructures {
             int deepest = depth;
             for (int back = s.half() + 1; back <= s.half() + 3; back++) {
                 for (int d = deepest; d >= Math.min(deepest, 9); d -= 2)
-                for (int w = width; w >= 5; w -= 2) {
+                for (int w = width; w >= 7; w -= 2) {
                     int fx = (int) Math.round(px + nx * back), fz = (int) Math.round(pz + nz * back);
                     int x0, z0, x1, z1;
                     if (alongZ) {
@@ -771,7 +771,8 @@ public final class CityStructures {
                 for (int x = -EXT + 6; x < EXT - 12; x += 2) {
                     int seed = mix(x, z);
                     if (village != null && (seed >> 14) % 9 != 0) continue;
-                    int w = 5 + seed % 4, d = 5 + (seed >> 5) % 4;
+                    // Nunca menos de 7: com 5 sobravam 3 blocos por dentro e mal se passava entre os móveis.
+                    int w = 7 + seed % 3, d = 7 + (seed >> 5) % 3;
                     if (!free(x - 1, z - 1, x + w, z + d)) continue;
                     Face face = null;
                     for (int r = 2; r <= (Math.hypot(x, z) < spec.royal() ? 16 : 6) && face == null; r++) {

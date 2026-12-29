@@ -52,7 +52,7 @@ public final class NagdaarStructures {
             if(Math.floorMod(h,11)==0) continue;
             int x=cx+gx*17+Math.floorMod(h>>>4,5)-2;
             int z=cz+gz*17+Math.floorMod(h>>>9,5)-2;
-            int w=7+Math.floorMod(h>>>13,3),d=7+Math.floorMod(h>>>18,3);
+            int w=8+Math.floorMod(h>>>13,2),d=8+Math.floorMod(h>>>18,2);
             poorHouse(t,x,z,w,d,h,minX,minZ,maxX,maxZ,out);
         }
     }
@@ -84,7 +84,7 @@ public final class NagdaarStructures {
             int rowShift=Math.floorMod(gz,2)==0?-2:2;
             int x=cx+gx*17+rowShift+Math.floorMod(h>>>4,5)-2;
             int z=cz+gz*17+Math.floorMod(h>>>9,5)-2;
-            int w=7+Math.floorMod(h>>>13,3),d=7+Math.floorMod(h>>>18,3);
+            int w=8+Math.floorMod(h>>>13,2),d=8+Math.floorMod(h>>>18,2);
             poorHouse(t,x,z,w,d,h,minX,minZ,maxX,maxZ,out);
         }
         for(int gx=-2;gx<2;gx++) for(int gz=-2;gz<2;gz++)

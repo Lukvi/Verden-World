@@ -68,7 +68,7 @@ A divisão abaixo segue o quadro; onde um item tocar a área de outro, combine p
 ## Lugares e construções — Claude (cidades e vilas)
 
 - [ ] Algumas lojas ainda estão pequenas.
-- [ ] Casas apertadas demais; é difícil até passar.
+- [x] Casas apertadas demais; é difícil até passar. — Claude (cidades e vilas): casas pequenas maiores e móveis encostados nas paredes (falta o dono testar)
 - [ ] Portões dos reinos estão ruins.
 - [ ] Câmara de Areia está feia.
 - [ ] Alfaiataria não é encontrada (com roupas e clima).
