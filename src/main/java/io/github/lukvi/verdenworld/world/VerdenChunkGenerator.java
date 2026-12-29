@@ -264,8 +264,29 @@ public class VerdenChunkGenerator extends ChunkGenerator {
         // Remove plantas cujo solo foi substituído por ruas/edifícios e repara suportes ausentes.
         sanitizeGroundVegetation(t, chunk, cp, pos);
         if (markers) placeMarkers(t, chunk, cp, new Column(), pos);
+        connectShapes(chunk, cp, pos);
         Heightmap.populateHeightmaps(chunk, java.util.EnumSet.of(Heightmap.Type.OCEAN_FLOOR_WG, Heightmap.Type.WORLD_SURFACE_WG));
         return CompletableFuture.completedFuture(chunk);
+    }
+
+    /**
+     * Vidraças, cercas e muros são escritos direto no chunk e não "enxergam" os vizinhos: sem isto
+     * aparecem como postes soltos. Marcados aqui, o jogo refaz as ligações ao carregar o chunk.
+     */
+    private static void connectShapes(Chunk chunk, ChunkPos cp, BlockPos.Mutable pos) {
+        var sections = chunk.getSectionArray();
+        for (int i = 0; i < sections.length; i++) {
+            if (!sections[i].hasAny(VerdenChunkGenerator::connects)) continue;
+            int base = chunk.getBottomY() + i * 16;
+            for (int y = 0; y < 16; y++) for (int z = 0; z < 16; z++) for (int x = 0; x < 16; x++)
+                if (connects(sections[i].getBlockState(x, y, z)))
+                    chunk.markBlockForPostProcessing(pos.set(cp.getStartX() + x, base + y, cp.getStartZ() + z));
+        }
+    }
+
+    private static boolean connects(BlockState state) {
+        return state.getBlock() instanceof net.minecraft.block.HorizontalConnectingBlock
+                || state.getBlock() instanceof net.minecraft.block.WallBlock;
     }
 
     /**
