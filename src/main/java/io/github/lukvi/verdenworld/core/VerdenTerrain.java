@@ -331,10 +331,25 @@ public final class VerdenTerrain {
                 }
             }
         }
+        // --- o rio que corta Karamarraw em duas e despenca no mar, ao norte
+        boolean headland = false;
+        Location island = byId.get("karamarraw");
+        if (island != null) {
+            double dx = x - island.x, dz = z - island.z, off = IslandRiver.off(dx, dz);
+            if (off < IslandRiver.REACH && dz >= IslandRiver.MOUTH_Z && dz < IslandRiver.SOURCE_Z + IslandRiver.DIKE) {
+                h = IslandRiver.shape(off, dz, h);
+                if (IslandRiver.water(off, dz)) { c.water = IslandRiver.LEVEL; c.river = true; }
+                // A faixa que o mapa marca como mar, mas já é terra, vira parte do promontório.
+                if (t <= 0 && h >= SEA) { headland = true; c.sea = false; }
+            } else if (off <= IslandRiver.HALF && IslandRiver.falls(dz)) {
+                c.water = IslandRiver.LEVEL; c.river = true;   // a queda, colada no penhasco
+            }
+        }
         int surface = (int) Math.round(h);
         surface = Math.max(MIN_Y + 8, Math.min(MAX_Y - 6, surface));
         if (surface < SEA && c.water == Column.NO_WATER) c.water = SEA;
         if (c.water != Column.NO_WATER && c.water <= surface) c.water = Column.NO_WATER;
+        if (headland) { t = 2.0; cls = JUNGLE; }
         c.surface = surface; c.biomeClass = (t <= 0) ? OCEAN : cls;
 
         // --- bioma vanilla e blocos de superfície
