@@ -61,6 +61,41 @@ public final class JordClient {
             root.getChild("left_arm").pitch = -0.75F + stride * 0.25F + MathHelper.sin(time * 0.07F) * 0.05F;
             root.getChild("head").yaw = yaw * MathHelper.RADIANS_PER_DEGREE;
         });
+        add(JordLife.BELL, "jord_bell", JordNightGeometry::bell, false, (root, entity, time, a, d, yaw) -> {
+            long day = entity.getWorld().getTimeOfDay() % 24000;
+            boolean ringing = day >= 12500 && day < 12680 || day >= 23500 && day < 23680;
+            root.getChild("bell").roll = ringing ? MathHelper.sin(time * 0.21F) * 0.7F : MathHelper.sin(time * 0.02F) * 0.04F;
+        });
+        add(JordLife.MUSICIAN, "jord_musician", JordNightGeometry::musician, false, (root, entity, time, a, d, yaw) -> {
+            boolean playing = JordLife.isNight(entity.getWorld());
+            // De dia ficam só o caixote e a tigela.
+            for (String part : new String[]{"head", "body", "right_arm", "left_arm", "right_leg", "left_leg", "lute"}) {
+                root.getChild(part).visible = playing;
+            }
+            root.getChild("right_arm").pitch = -0.75F + MathHelper.sin(time * 0.7F) * 0.14F;
+            root.getChild("right_arm").yaw = -0.35F;
+            root.getChild("left_arm").pitch = -1.0F;
+            root.getChild("left_arm").yaw = 0.3F;
+            root.getChild("head").roll = MathHelper.sin(time * 0.09F) * 0.14F;
+        });
+        add(JordLife.CAT, "jord_cat", JordNightGeometry::cat, false, (root, entity, time, angle, distance, yaw) -> {
+            boolean awake = JordLife.isNight(entity.getWorld()) || distance > 0.05F;
+            float stride = MathHelper.cos(angle * 1.4F) * distance;
+            for (String leg : new String[]{"leg_fr", "leg_fl", "leg_br", "leg_bl"}) root.getChild(leg).visible = awake;
+            root.getChild("leg_fr").pitch = stride;
+            root.getChild("leg_bl").pitch = stride;
+            root.getChild("leg_fl").pitch = -stride;
+            root.getChild("leg_br").pitch = -stride;
+            // Dormindo: deita a barriga no chão, baixa a cabeça, enrola a cauda e respira.
+            root.pivotY = awake ? 0 : 3.6F + MathHelper.sin(time * 0.05F) * 0.25F;
+            ModelPart head = root.getChild("head");
+            head.pivotY = awake ? 16.4F : 18.2F;
+            head.pitch = awake ? 0 : 0.35F;
+            head.yaw = awake ? yaw * MathHelper.RADIANS_PER_DEGREE : 0.5F;
+            ModelPart tail = root.getChild("tail");
+            tail.pitch = awake ? 0.5F + MathHelper.sin(time * 0.12F) * 0.3F : -0.05F;
+            tail.yaw = awake ? MathHelper.sin(time * 0.09F) * 0.3F : 1.9F;
+        });
         add(JordLife.RAT, "jord_rat", JordGeometry::rat, false, (root, entity, time, angle, distance, yaw) -> {
             float stride = MathHelper.cos(angle * 2.0F) * distance;
             root.getChild("leg_fr").pitch = stride;

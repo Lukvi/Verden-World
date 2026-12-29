@@ -1,4 +1,10 @@
 {
+  "entity.verden_world.jord_bell": "Dusk bell",
+  "item.verden_world.jord_bell_spawn_egg": "Dusk bell spawn egg",
+  "entity.verden_world.jord_musician": "Street musician",
+  "item.verden_world.jord_musician_spawn_egg": "Street musician spawn egg",
+  "entity.verden_world.jord_cat": "Jord black cat",
+  "item.verden_world.jord_cat_spawn_egg": "Jord black cat spawn egg",
   "entity.verden_world.jord_gargoyle": "Jord gargoyle",
   "item.verden_world.jord_gargoyle_spawn_egg": "Jord gargoyle spawn egg",
   "entity.verden_world.jord_lamp": "Jord lamp",

@@ -4,6 +4,7 @@ import io.github.lukvi.verdenworld.VerdenWorldMod;
 import io.github.lukvi.verdenworld.core.Location;
 import io.github.lukvi.verdenworld.entity.FlerinDecorEntity;
 import io.github.lukvi.verdenworld.entity.FlerinLizardEntity;
+import io.github.lukvi.verdenworld.entity.JordCatEntity;
 import io.github.lukvi.verdenworld.entity.JordPatrolEntity;
 import io.github.lukvi.verdenworld.world.VerdenChunkGenerator;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -41,6 +42,12 @@ public final class JordLife {
             Identifier.of("verden_world", "jord_rat"),
             EntityType.Builder.<FlerinLizardEntity>create(FlerinLizardEntity::new, SpawnGroup.MISC)
                     .dimensions(0.4F, 0.25F).build("jord_rat"));
+    public static final EntityType<FlerinDecorEntity> BELL = decor("jord_bell", 1.9F, 2.8F);
+    public static final EntityType<FlerinDecorEntity> MUSICIAN = decor("jord_musician", 0.9F, 1.8F);
+    public static final EntityType<JordCatEntity> CAT = Registry.register(Registries.ENTITY_TYPE,
+            Identifier.of("verden_world", "jord_cat"),
+            EntityType.Builder.<JordCatEntity>create(JordCatEntity::new, SpawnGroup.MISC)
+                    .dimensions(0.5F, 0.6F).build("jord_cat"));
     private static final String OWN = "verden_jord";
     private static int readyChecks;
 
@@ -59,7 +66,7 @@ public final class JordLife {
     }
 
     public static void register() {
-        for (var type : List.of(GARGOYLE, LAMP, STALL)) {
+        for (var type : List.of(GARGOYLE, LAMP, STALL, BELL, MUSICIAN)) {
             FabricDefaultAttributeRegistry.register(type, MobEntity.createMobAttributes());
         }
         FabricDefaultAttributeRegistry.register(PATROL, MobEntity.createMobAttributes()
@@ -72,6 +79,11 @@ public final class JordLife {
         egg(STALL, "jord_stall_spawn_egg", 0x22345C, 0xD6AC4C);
         egg(PATROL, "jord_patrol_spawn_egg", 0x22345C, 0xBCC4D2);
         egg(RAT, "jord_rat_spawn_egg", 0x544A46, 0xBE8A80);
+        FabricDefaultAttributeRegistry.register(CAT, MobEntity.createMobAttributes()
+                .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.25));
+        egg(BELL, "jord_bell_spawn_egg", 0x5C5E68, 0xBA863E);
+        egg(MUSICIAN, "jord_musician_spawn_egg", 0x702838, 0xB0743C);
+        egg(CAT, "jord_cat_spawn_egg", 0x221E26, 0x96E65A);
         ServerTickEvents.END_WORLD_TICK.register(JordLife::tick);
     }
 
@@ -104,6 +116,17 @@ public final class JordLife {
         ensure(world, LAMP, city.x - 4, city.z + 11);
         ensure(world, LAMP, city.x + 4, city.z + 11);
         ensure(world, STALL, city.x + 11, city.z + 3);
+        ensure(world, BELL, city.x, city.z - 12);
+        ensure(world, MUSICIAN, city.x - 11, city.z + 3);
+        if (world.getEntitiesByType(CAT, JordCatEntity::isWild).isEmpty()) {
+            BlockPos spot = ground(world, city.x - 9, city.z + 5);
+            JordCatEntity cat = spot == null ? null : CAT.create(world);
+            if (cat != null) {
+                cat.refreshPositionAndAngles(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, 140, 0);
+                cat.setWild();
+                world.spawnEntity(cat);
+            }
+        }
         int rats = world.getEntitiesByType(RAT, FlerinLizardEntity::isWild).size();
         for (int i = rats; i < 3; i++) {
             int x = city.x - 14 + world.random.nextInt(8);

@@ -1,6 +1,9 @@
 package io.github.lukvi.verdenworld.entity;
 
 import net.minecraft.entity.EntityType;
+import net.minecraft.sound.SoundEvents;
+import net.minecraft.sound.SoundCategory;
+import io.github.lukvi.verdenworld.event.JordLife;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.particle.ParticleTypes;
 import io.github.lukvi.verdenworld.event.FlerinDecor;
@@ -28,6 +31,25 @@ public final class FlerinDecorEntity extends PathAwareEntity {
         if (getType() == VerooghLife.SOLDIER || getType() == VerooghLife.SOLDIER_WOMAN) {
             // Vapor da respiração no ar frio.
             if ((age + getId() * 13) % 50 == 0) world.spawnParticles(ParticleTypes.CLOUD, getX(), getEyeY() - 0.1, getZ(), 1, 0.05, 0.02, 0.05, 0.005);
+            return;
+        }
+        if (getType() == JordLife.BELL) {
+            // Toca ao anoitecer e de novo quando o dia chega, a cada 30 ticks.
+            long time = world.getTimeOfDay() % 24000;
+            boolean ringing = time >= 12500 && time < 12680 || time >= 23500 && time < 23680;
+            if (ringing && world.getTime() % 30 == 0) world.playSound(null, getBlockPos(), SoundEvents.BLOCK_BELL_USE,
+                    SoundCategory.BLOCKS, 2.0F, 0.8F);
+            return;
+        }
+        if (getType() == JordLife.MUSICIAN) {
+            if (age % 9 != 0 || !JordLife.isNight(world) || world.getClosestPlayer(this, 16.0) == null) return;
+            // Melodia original do mod, em tom menor; -99 é pausa.
+            int[] tune = {0, 3, 7, 10, 7, 3, -99, 2, 5, 8, 12, 8, 5, -99, 0, 7, -99, -99};
+            int note = tune[(age / 9) % tune.length];
+            if (note == -99) return;
+            world.playSound(null, getBlockPos(), SoundEvents.BLOCK_NOTE_BLOCK_GUITAR.value(), SoundCategory.RECORDS,
+                    0.7F, (float) Math.pow(2.0, (note - 5) / 12.0));
+            if (age % 27 == 0) world.spawnParticles(ParticleTypes.NOTE, getX(), getY() + 1.9, getZ(), 1, 0.2, 0.1, 0.2, 0.0);
             return;
         }
         if (getType() != FlerinDecor.FOOD_STALL || age % 8 != 0) return;
