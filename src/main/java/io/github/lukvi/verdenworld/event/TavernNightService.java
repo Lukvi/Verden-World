@@ -54,6 +54,12 @@ final class TavernNightService {
         return TABLES.values().stream().anyMatch(table -> table.patrons.containsKey(resident));
     }
 
+    /** Fregueses desta casa, sentados ou a caminho da banqueta. */
+    static Set<UUID> patrons(BlockPos counter) {
+        Table table = TABLES.get(counter);
+        return table == null ? Set.of() : table.patrons.keySet();
+    }
+
     static void forget(ServerWorld world, Set<BlockPos> seen) {
         TABLES.entrySet().removeIf(entry -> {
             if (seen.contains(entry.getKey())) return false;
@@ -80,12 +86,17 @@ final class TavernNightService {
         });
         if (table.stools == null && now % 40 == 0) table.stools = stools(world, counter);
         if (table.stools == null) return;
-        regular(world, town, shop, counter, table.stools, 0, "dados", "joga dados", now);
-        regular(world, town, shop, counter, table.stools, 1, "pedido", "precisa de ajuda", now);
-        if (!night) return;
+        regular(world, town, shop, counter, table.stools, 0, "dados", "joga dados", true, now);
+        regular(world, town, shop, counter, table.stools, 1, "pedido", "precisa de ajuda", true, now);
+        // O encapuzado fica com a banqueta do canto, nas noites em que aparece.
+        boolean dealer = table.stools.size() > 3 && TavernLifeService.dealerHere(world, counter);
+        regular(world, town, shop, counter, table.stools, table.stools.size() - 1, "contrabando", "sussurra",
+                dealer, now);
+        // Em dia de briga ninguém senta.
+        if (!night || TavernLifeService.brawling(counter)) return;
 
-        int wanted = Math.min(table.stools.size() - 2, 3 + Math.floorMod(counter.hashCode(), 4));
-        if (table.patrons.size() < wanted && now % 60 == 0) invite(world, counter, table, now);
+        int wanted = Math.min(table.stools.size() - (dealer ? 3 : 2), 3 + Math.floorMod(counter.hashCode(), 4));
+        if (table.patrons.size() < wanted && now % 60 == 0) invite(world, counter, table, dealer, now);
 
         table.patrons.forEach((id, stool) -> {
             if (!(world.getEntity(id) instanceof VerdenResidentEntity patron)) return;
@@ -102,7 +113,7 @@ final class TavernNightService {
         });
     }
 
-    private static void sit(ServerWorld world, VerdenResidentEntity resident, BlockPos stool) {
+    static void sit(ServerWorld world, VerdenResidentEntity resident, BlockPos stool) {
         TavernSeatEntity seat = VerdenWorldMod.TAVERN_SEAT.create(world);
         if (seat == null) return;
         seat.refreshPositionAndAngles(stool.getX() + 0.5, stool.getY() + 0.75, stool.getZ() + 0.5,
@@ -112,12 +123,13 @@ final class TavernNightService {
 
     /** Quem está sempre na mesma banqueta enquanto a casa está aberta. */
     private static void regular(ServerWorld world, Location town, ShopSpots.Shop shop, BlockPos counter,
-                                List<BlockPos> stools, int index, String role, String does, long now) {
+                                List<BlockPos> stools, int index, String role, String does, boolean present,
+                                long now) {
         String tag = ShopTradeService.ROLE + role;
         String house = ShopTradeService.HOUSE + counter.asLong();
         var people = world.getEntitiesByType(VerdenWorldMod.RESIDENT, new Box(counter).expand(12.0, 3.0, 12.0),
                 r -> r.isAlive() && r.getCommandTags().contains(tag) && r.getCommandTags().contains(house));
-        boolean open = ShopPolicy.open(shop.use().name(), DailyRoutine.minuteOfDay(world.getTimeOfDay()))
+        boolean open = present && ShopPolicy.open(shop.use().name(), DailyRoutine.minuteOfDay(world.getTimeOfDay()))
                 && index < stools.size();
         for (int i = open ? 1 : 0; i < people.size(); i++) people.get(i).discard();
         if (!open) return;
@@ -137,9 +149,11 @@ final class TavernNightService {
         person.addCommandTag(ShopTradeService.TOWN + town.id);
         person.addCommandTag(ShopTradeService.TRADE + ShopCatalog.trade(shop.use().name(), shop.trade(), shop.sign()));
         person.addCommandTag(ShopTradeService.SIGN + shop.sign().replace('|', ' '));
+        if (role.equals("contrabando")) person.setInvulnerable(true);
         person.equipStack(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
         String name = ShopPolicy.keeper("SHOP", seed);
-        person.setCustomName(Text.literal(name.substring(0, name.indexOf(',')) + " · " + does));
+        person.setCustomName(Text.literal((role.equals("contrabando") ? "Encapuzado"
+                : name.substring(0, name.indexOf(','))) + " · " + does));
         person.setCustomNameVisible(true);
         person.setAiDisabled(true);
         person.refreshPositionAndAngles(stool.getX() + 0.5, stool.getY() + 0.75, stool.getZ() + 0.5,
@@ -167,9 +181,10 @@ final class TavernNightService {
         return stools;
     }
 
-    private static void invite(ServerWorld world, BlockPos counter, Table table, long now) {
+    private static void invite(ServerWorld world, BlockPos counter, Table table, boolean dealer, long now) {
         List<BlockPos> empty = new ArrayList<>(table.stools);
         if (empty.size() <= 2) return;
+        if (dealer) empty.remove(empty.size() - 1);
         empty.subList(0, 2).clear();
         empty.removeAll(table.patrons.values());
         empty.removeIf(stool -> !world.getOtherEntities(null, new Box(stool).expand(0.0, 0.5, 0.0),

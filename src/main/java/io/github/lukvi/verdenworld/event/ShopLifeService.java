@@ -64,6 +64,7 @@ public final class ShopLifeService {
     public static void register() {
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
             TavernNightService.clear();
+            TavernLifeService.clear();
             LINES.clear();
             SERVED.clear();
             HEARD.clear();
@@ -78,6 +79,8 @@ public final class ShopLifeService {
             ShopTradeService.open(server, resident, "");
             return ActionResult.SUCCESS;
         });
+        // Brigas e batedor de carteira.
+        TavernLifeService.register();
         // Quem joga dados e quem pede ajuda; e o boato de quem está bebendo, na primeira conversa do dia.
         UseEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
             if (!(entity instanceof VerdenResidentEntity resident) || hand != Hand.MAIN_HAND) return ActionResult.PASS;
@@ -128,6 +131,7 @@ public final class ShopLifeService {
             return true;
         });
         TavernNightService.forget(world, seen);
+        TavernLifeService.forget(seen);
         if (now % 1200 == 0) SERVED.values().removeIf(until -> until < now);
     }
 
@@ -160,7 +164,10 @@ public final class ShopLifeService {
                     ? use.equals("BAKERY") ? "Padaria" : "Loja" : shop.sign().replace('|', ' ')));
             if (use.equals("TAVERN") || use.equals("INN")) keeper.addCommandTag(ShopTradeService.TAVERN);
         }
-        if (use.equals("TAVERN") || use.equals("INN")) TavernNightService.run(world, town, shop, counter, minute, now);
+        if (use.equals("TAVERN") || use.equals("INN")) {
+            TavernNightService.run(world, town, shop, counter, minute, now);
+            TavernLifeService.run(world, shop, counter, keeper, minute, now);
+        }
 
         Line line = LINES.computeIfAbsent(counter, key -> new Line());
         // Quem sumiu, entrou num grupo ou cansou de esperar sai da fila.
@@ -173,6 +180,14 @@ public final class ShopLifeService {
             SERVED.put(id, now + ShopPolicy.RETURN_TICKS);
             return true;
         });
+        if (TavernLifeService.brawling(counter)) {
+            // A fila se desfaz: quem quiser que entre na briga.
+            for (UUID id : line.queue)
+                if (world.getEntity(id) != null) release(world.getEntity(id));
+            line.queue.clear();
+            line.joined.clear();
+            return;
+        }
         if (keeper == null || shop.queue().isEmpty()) return;
 
         int wanted = Math.min(shop.queue().size(),
@@ -239,7 +254,7 @@ public final class ShopLifeService {
             return false;
         // Uma etiqueta que sobrou de antes de reiniciar o servidor não prende ninguém.
         boolean queued = LINES.values().stream().anyMatch(line -> line.queue.contains(resident.getUuid()))
-                || TavernNightService.seated(resident.getUuid());
+                || TavernNightService.seated(resident.getUuid()) || TavernLifeService.fighting(resident.getUuid());
         if (!queued) {
             release(resident);
             if (resident.getVehicle() instanceof TavernSeatEntity) resident.stopRiding();

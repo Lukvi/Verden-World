@@ -6,6 +6,8 @@ import java.util.List;
 /** Tela de compra e venda de uma loja ou taverna. Java puro; o ícone de cada item é do cliente. */
 public final class ShopUi {
     private static final int GOLD = 0xFFFFD88A, TEXT = 0xFFF0EEE8, DIM = 0xFFA79FB4;
+    /** A tela do contrabandista ganha um cabeçalho cor de vinho. */
+    public static final String SHADY_TITLE = "Por baixo da mesa";
     public static final int ROWS = 6, ICON_X = 14, LIST_Y = 56, ICON_Y = 59, ROW_H = 25;
 
     /** @param owned quantos desse item o jogador carrega */
@@ -76,8 +78,9 @@ public final class ShopUi {
     public static void screen(SpellUi.Painter p, int x, int y, Counter counter, int scroll, double mouseX,
                               double mouseY) {
         SpellUi.panel(p, x, y, PartyUi.SCREEN_W, PartyUi.SCREEN_H);
-        p.fill(x + 4, y + 4, x + PartyUi.SCREEN_W - 4, y + 34, 0xFF33284A);
-        p.fill(x + 4, y + 34, x + PartyUi.SCREEN_W - 4, y + 35, 0xFFB08A4C);
+        boolean shady = counter.title().equals(SHADY_TITLE);
+        p.fill(x + 4, y + 4, x + PartyUi.SCREEN_W - 4, y + 34, shady ? 0xFF43202C : 0xFF33284A);
+        p.fill(x + 4, y + 34, x + PartyUi.SCREEN_W - 4, y + 35, shady ? 0xFF8E3A45 : 0xFFB08A4C);
         String purse = counter.money() + " Monters";
         int purseX = x + PartyUi.SCREEN_W - 12 - p.width(purse);
         p.text(purse, purseX, y + 9, GOLD);

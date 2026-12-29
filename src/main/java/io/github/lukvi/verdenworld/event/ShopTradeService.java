@@ -9,6 +9,8 @@ import io.github.lukvi.verdenworld.core.Location;
 import io.github.lukvi.verdenworld.core.RumorPolicy;
 import io.github.lukvi.verdenworld.core.ShopCatalog;
 import io.github.lukvi.verdenworld.core.ShopPolicy;
+import io.github.lukvi.verdenworld.core.ShopUi;
+import io.github.lukvi.verdenworld.core.TavernLifePolicy;
 import io.github.lukvi.verdenworld.entity.VerdenResidentEntity;
 import io.github.lukvi.verdenworld.network.VerdenJournalPayload;
 import io.github.lukvi.verdenworld.player.ShopJobState;
@@ -86,13 +88,14 @@ public final class ShopTradeService {
         ShopJobState.Worker worker = ShopJobState.get(player.getServerWorld()).of(player.getUuid());
         int done = worker.done.getOrDefault(shop(keeper), 0);
         NbtList goods = new NbtList();
+        boolean shady = role(keeper, "contrabando");
         for (ShopCatalog.Good good : goods(keeper, view)) {
             Item item = item(good.item());
             NbtCompound e = new NbtCompound();
             e.putString("id", good.item());
             e.putInt("count", good.count());
-            e.putInt("price", JobPolicy.price(good, done));
-            e.putInt("buyback", good.buyback());
+            e.putInt("price", shady ? good.price() : JobPolicy.price(good, done));
+            e.putInt("buyback", shady ? 0 : good.buyback());
             e.putInt("owned", count(player, item));
             goods.add(e);
         }
@@ -125,9 +128,10 @@ public final class ShopTradeService {
         NbtCompound data = new NbtCompound();
         data.putString("screen", "comercio");
         data.putUuid("keeper", keeper.getUuid());
-        data.putString("title", tag(keeper, SIGN, "Loja"));
+        data.putString("title", shady ? ShopUi.SHADY_TITLE : tag(keeper, SIGN, "Loja"));
+        if (shady && message.isEmpty()) data.putString("message", "Fale baixo. Nada disso esteve aqui.");
         data.putString("name", keeper.getName().getString());
-        data.putString("message", message);
+        if (!data.contains("message")) data.putString("message", message);
         data.putString("view", view);
         NbtList tabList = new NbtList();
         tabs(player, keeper).forEach(tab -> tabList.add(NbtString.of(tab)));
@@ -156,6 +160,10 @@ public final class ShopTradeService {
 
     /** O balcão da casa ou, na alfaiataria, uma das araras de roupa. */
     private static List<ShopCatalog.Good> goods(VerdenResidentEntity keeper, String view) {
+        if (role(keeper, "contrabando"))
+            return TavernLifePolicy.contraband(shop(keeper),
+                    TavernLifePolicy.night(keeper.getServer().getOverworld().getTimeOfDay()))
+                    .stream().filter(good -> item(good.item()) != null).toList();
         if (view.equals("roupas") || view.equals("atelie"))
             return TailorGoods.goods(tag(keeper, TOWN, ""), view.equals("atelie"));
         return goods(keeper);
@@ -300,13 +308,15 @@ public final class ShopTradeService {
                 case "comprar", "vender" -> {
                     List<ShopCatalog.Good> goods = goods(keeper, view);
                     int index = Integer.parseInt(parts[2]);
-                    if (!counterKeeper(keeper) || index < 0 || index >= goods.size()) return;
+                    boolean buying = action[0].equals("comprar"), shady = role(keeper, "contrabando") && buying;
+                    if (!(counterKeeper(keeper) || shady) || index < 0 || index >= goods.size()) return;
                     keeper.swingHand(Hand.MAIN_HAND);
-                    boolean buying = action[0].equals("comprar");
                     ShopCatalog.Good good = goods.get(index);
                     String reply = !buying ? sell(player, good)
                             : view.equals("atelie") ? commission(player, keeper, good) : buy(player, keeper, good);
-                    open(player, keeper, view, reply, null);
+                    boolean raid = shady && reply.startsWith("Feito") && TavernLifeService.raid(player, keeper);
+                    open(player, keeper, view, raid ? "Batida! Some daqui!" : reply, null);
+                    if (raid) keeper.discard();
                 }
                 case "aceitar" -> {
                     if (!dice) open(player, keeper, "trabalho", accept(player, keeper), null);
@@ -402,7 +412,7 @@ public final class ShopTradeService {
 
     private static String buy(ServerPlayerEntity player, VerdenResidentEntity keeper, ShopCatalog.Good good) {
         boolean free = player.getAbilities().creativeMode;
-        int price = JobPolicy.price(good,
+        int price = role(keeper, "contrabando") ? good.price() : JobPolicy.price(good,
                 ShopJobState.get(player.getServerWorld()).of(player.getUuid()).done.getOrDefault(shop(keeper), 0));
         if (!free && count(player, VerdenWorldMod.MONTER) < price) return "Faltam Monters.";
         if (!free) remove(player, VerdenWorldMod.MONTER, price);
@@ -440,6 +450,10 @@ public final class ShopTradeService {
         player.playSoundToPlayer(SoundEvents.ENTITY_VILLAGER_TRADE, SoundCategory.NEUTRAL, 0.5F, 1.1F);
     }
 
+    private static boolean role(VerdenResidentEntity keeper, String role) {
+        return tag(keeper, ROLE, "").equals(role);
+    }
+
     private static String tag(VerdenResidentEntity keeper, String prefix, String fallback) {
         return tag(keeper.getCommandTags(), prefix, fallback);
     }
@@ -458,7 +472,7 @@ public final class ShopTradeService {
         return stack.isOf(item) && !stack.isDamaged() && !stack.hasEnchantments();
     }
 
-    private static int count(ServerPlayerEntity player, Item item) {
+    static int count(ServerPlayerEntity player, Item item) {
         int count = 0;
         for (int slot = 0; slot < player.getInventory().size(); slot++) {
             ItemStack stack = player.getInventory().getStack(slot);
@@ -467,7 +481,7 @@ public final class ShopTradeService {
         return count;
     }
 
-    private static void remove(ServerPlayerEntity player, Item item, int amount) {
+    static void remove(ServerPlayerEntity player, Item item, int amount) {
         for (int slot = 0; slot < player.getInventory().size() && amount > 0; slot++) {
             ItemStack stack = player.getInventory().getStack(slot);
             if (!plain(stack, item)) continue;
@@ -478,7 +492,7 @@ public final class ShopTradeService {
         player.getInventory().markDirty();
     }
 
-    private static void give(ServerPlayerEntity player, Item item, int amount) {
+    static void give(ServerPlayerEntity player, Item item, int amount) {
         while (amount > 0) {
             ItemStack stack = new ItemStack(item);
             stack.setCount(Math.min(amount, stack.getMaxCount()));

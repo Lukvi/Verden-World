@@ -49,6 +49,10 @@ public final class VerdenResidentEntity extends VillagerEntity {
             VerdenResidentEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
     private static final TrackedData<Integer> INTRODUCTION_CROWD_SLOT = DataTracker.registerData(
             VerdenResidentEntity.class, TrackedDataHandlerRegistry.INTEGER);
+    /** A fala do balão sobre a cabeça; vazia quando ninguém está falando. */
+    private static final TrackedData<String> SPEECH = DataTracker.registerData(
+            VerdenResidentEntity.class, TrackedDataHandlerRegistry.STRING);
+    private int speechTicks;
     private String routineDestination = "";
     private BlockPos homeAnchor;
     /** Onde o figurante apareceu: a rotina de quem não tem casa acontece por perto. */
@@ -79,6 +83,17 @@ public final class VerdenResidentEntity extends VillagerEntity {
         builder.add(PROFILE_ID, ResidentProfile.AMALIA.id());
         builder.add(INTRODUCTION_CROWD, false);
         builder.add(INTRODUCTION_CROWD_SLOT, -1);
+        builder.add(SPEECH, "");
+    }
+
+    /** Mostra um balão de fala por {@code ticks}. */
+    public void say(String text, int ticks) {
+        dataTracker.set(SPEECH, text);
+        speechTicks = ticks;
+    }
+
+    public String getSpeech() {
+        return dataTracker.get(SPEECH);
     }
 
     /** Marca um figurante temporário da abertura, sem lhe atribuir profissão ou equipamento de combate. */
@@ -430,6 +445,7 @@ public final class VerdenResidentEntity extends VillagerEntity {
     public void tick() {
         super.tick();
         if (getWorld().isClient || !isAlive()) return;
+        if (speechTicks > 0 && --speechTicks == 0) dataTracker.set(SPEECH, "");
         if (introductionCrowdOwner != null) {
             // Figurantes da abertura passeiam apenas em um pequeno retângulo da calçada
             // que lhes foi reservado. Não recebem rotinas, casas ou profissões do mundo.
