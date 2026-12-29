@@ -1,6 +1,7 @@
 package io.github.lukvi.verdenworld.entity;
 
 import net.minecraft.entity.EntityType;
+import io.github.lukvi.verdenworld.event.MaarizLife;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.sound.SoundCategory;
 import io.github.lukvi.verdenworld.event.JordLife;
@@ -50,6 +51,10 @@ public final class FlerinDecorEntity extends PathAwareEntity {
             world.playSound(null, getBlockPos(), SoundEvents.BLOCK_NOTE_BLOCK_GUITAR.value(), SoundCategory.RECORDS,
                     0.7F, (float) Math.pow(2.0, (note - 5) / 12.0));
             if (age % 27 == 0) world.spawnParticles(ParticleTypes.NOTE, getX(), getY() + 1.9, getZ(), 1, 0.2, 0.1, 0.2, 0.0);
+            return;
+        }
+        if (getType() == MaarizLife.SMOKEHOUSE) {
+            if (age % 10 == 0) world.spawnParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, getX(), getY() + 2.1, getZ(), 0, 0.0, 1.0, 0.0, 0.03);
             return;
         }
         if (getType() != FlerinDecor.FOOD_STALL || age % 8 != 0) return;
