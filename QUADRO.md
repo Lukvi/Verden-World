@@ -14,6 +14,7 @@ Uma linha por tarefa em andamento. Apague a sua quando terminar.
 | Claude (transportes) | estradas e transportes: estradas melhores, veículos e montarias (terra, água, ar), com modelos e texturas novos; ganchos pequenos no registro | 28/12 |
 | Claude (roupas e clima) | roupas vestíveis, frio e calor e lojas de roupas: pacote clothing/, trajes dos moradores; ganchos pequenos no registro | 28/12 |
 | Claude (combate) | problemas reportados: urgentes (dano ao jogador, skin, NPCs grandes, monstros nas cidades) e "combate, chefes e habilidades": entity/, chefes, Marie, Dan, Razor, Amálgama, Leviatã; NÃO mexe em construções, comércio, taverna, famílias nem roupas | 29/12 |
+| Claude (cidades e vilas) | itens "Lugares e construções" e Karamarraw (lugar) de PROBLEMAS_REPORTADOS: casas apertadas, lojas pequenas, portões, iluminação, poças, Montainezz e Academia (construção/terreno); NÃO mexe em entity/, moradores, comércio nem no que é de Maariz | 29/12 |
 
 Exemplos de área: combate e monstros · itens e armas · moradores e diálogos · mapa e construções · magia e habilidades · interface.
 
