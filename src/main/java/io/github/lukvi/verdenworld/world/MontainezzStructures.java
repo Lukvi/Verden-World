@@ -10,7 +10,7 @@ import io.github.lukvi.verdenworld.core.VerdenTerrain;
  * Montainezz, a partir dos dois livros: cidade dos monges e sábios entre cordilheiras nevadas, com
  * portões, ruas de pedra, o Templo Yak, pequenos templos cercados de tendas, ipês rosas pelas montanhas, a Academia
  * do Norte (mármore, colunas, vitrais, pátio e arquivos), o Salão da Alvorada com lamparinas de
- * cristal, os aposentos do Grão-mestre, os sinos e a Casa da Paz no alto. A posição e as medidas de
+ * cristal, os aposentos do Grão-mestre (dentro da Academia), os sinos e a Casa da Paz no alto. A posição e as medidas de
  * cada conjunto são adaptação de gameplay.
  */
 public final class MontainezzStructures {
@@ -30,8 +30,6 @@ public final class MontainezzStructures {
         NorthAcademyStructures.render(canvas);
         YakTempleStructures.render(canvas);
 
-        infirmary(t, cx + 56, cz - 160, minX, minZ, maxX, maxZ, out);
-        masterQuarters(t, cx - 66, cz - 205, minX, minZ, maxX, maxZ, out);
         bellTower(t, cx - 26, cz + 18, minX, minZ, maxX, maxZ, out);
         southGate(t, cx, cz + 182, minX, minZ, maxX, maxZ, out);
         peaceHouse(t, cx + CityRelief.PEAK_X, cz + CityRelief.PEAK_Z, minX, minZ, maxX, maxZ, out);
@@ -150,22 +148,6 @@ public final class MontainezzStructures {
         put(out, cx, base + 13, cz, "minecraft:bell[attachment=ceiling]", minX, minZ, maxX, maxZ);
     }
 
-    /** Aposentos do Grão-mestre: mármore polido, estantes do chão ao teto, incenso e lareira. */
-    private static void masterQuarters(VerdenTerrain t, int cx, int cz, int minX, int minZ,
-                                       int maxX, int maxZ, Trees.Sink out) {
-        building(t, cx, cz, 17, 15, 7, "minecraft:stone_bricks", "minecraft:chiseled_stone_bricks",
-                minX, minZ, maxX, maxZ, out);
-        int base = t.sample(cx, cz).surface + 1;
-        for (int x = cx - 7; x <= cx + 7; x++)
-            for (int y = 1; y <= 6; y++)
-                put(out, x, base + y, cz - 6, "minecraft:bookshelf", minX, minZ, maxX, maxZ);
-        put(out, cx, base + 1, cz - 6, "verden_world:lareira_pedra[facing=south]", minX, minZ, maxX, maxZ);
-        put(out, cx, base + 2, cz - 6, "minecraft:air", minX, minZ, maxX, maxZ);
-        put(out, cx + 4, base + 1, cz - 1, "minecraft:lectern[facing=south]", minX, minZ, maxX, maxZ);
-        put(out, cx - 4, base + 1, cz - 1, "verden_world:mesa_mapas", minX, minZ, maxX, maxZ);
-        put(out, cx - 4, base + 1, cz + 3, "minecraft:candle[candles=3,lit=true]", minX, minZ, maxX, maxZ);
-    }
-
     /** Pedras no topo da montanha onde se senta para olhar o horizonte. */
     private static void lookout(VerdenTerrain t, int cx, int cz, int minX, int minZ,
                                 int maxX, int maxZ, Trees.Sink out) {
@@ -232,28 +214,6 @@ public final class MontainezzStructures {
         }
     }
 
-
-    /** Salão da Alvorada: a enfermaria junto à Academia, com camas às janelas e luz de cristal. */
-    private static void infirmary(VerdenTerrain t, int cx, int cz, int minX, int minZ,
-                                  int maxX, int maxZ, Trees.Sink out) {
-        building(t, cx, cz, 23, 31, 8, "minecraft:stone_bricks", "minecraft:polished_andesite",
-                minX, minZ, maxX, maxZ, out);
-        int base = t.sample(cx, cz).surface + 1;
-        for (int dz = -11; dz <= 9; dz += 5) for (int side : new int[]{-1, 1}) {
-            put(out, cx + side * 9, base + 1, cz + dz,
-                    "minecraft:white_bed[facing=" + (side < 0 ? "west" : "east") + ",part=foot]", minX, minZ, maxX, maxZ);
-            put(out, cx + side * 10, base + 1, cz + dz,
-                    "minecraft:white_bed[facing=" + (side < 0 ? "west" : "east") + ",part=head]", minX, minZ, maxX, maxZ);
-            for (int y = 2; y <= 4; y++)
-                put(out, cx + side * 11, base + y, cz + dz, "minecraft:glass_pane", minX, minZ, maxX, maxZ);
-            put(out, cx + side * 9, base + 1, cz + dz + 2, "minecraft:barrel", minX, minZ, maxX, maxZ);
-        }
-        for (int dz = -10; dz <= 10; dz += 5)
-            put(out, cx, base + 8, cz + dz, "minecraft:sea_lantern", minX, minZ, maxX, maxZ);
-        put(out, cx - 3, base + 1, cz - 13, "minecraft:brewing_stand", minX, minZ, maxX, maxZ);
-        put(out, cx + 3, base + 1, cz - 13, "minecraft:water_cauldron[level=3]", minX, minZ, maxX, maxZ);
-        sign(out, cx + 3, base, cz + 18, "Salão da|Alvorada", minX, minZ, maxX, maxZ);
-    }
 
     /** A Casa da Paz, no cume: pavilhão redondo de colunas brancas, aberto para as nuvens. */
     private static void peaceHouse(VerdenTerrain t, int cx, int cz, int minX, int minZ,

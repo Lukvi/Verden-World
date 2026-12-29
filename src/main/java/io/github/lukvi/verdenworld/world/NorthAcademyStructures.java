@@ -23,6 +23,7 @@ final class NorthAcademyStructures {
         mainBlock(c, b);
         westWing(c, b);
         courtyard(c, b);
+        dawnHall(c);
     }
 
     private static void door(Canvas c, int x, int y, int z, String facing) {
@@ -111,17 +112,16 @@ final class NorthAcademyStructures {
         for (int z = Z0 + 1; z < Z1; z++) for (int x : new int[]{-4, 4})
             if (z < -200 || z > -196) c.fill(x, b + 1, z, x, b + 6, z, z % 6 == 0 ? PILLAR : WALL);
 
-        // Arquivos (noroeste): estantes do chão quase ao teto, em fileiras.
+        // Arquivos (noroeste): estantes do chão quase ao teto, em fileiras, e mesas de leitura.
+        for (int x = -36; x <= -11; x += 5) {
+            c.set(x, b + 1, -215, "handcrafted:spruce_desk[facing=south]");
+            c.set(x, b + 2, -215, "handcrafted:stackable_book[facing=south,books=" + (1 + Math.floorMod(x, 3)) + "]");
+            c.set(x + 1, b + 1, -215, "handcrafted:spruce_chair[facing=west]");
+        }
         for (int x = -40; x <= -8; x += 5) c.fill(x, b + 1, -214, x, b + 5, -204, "minecraft:bookshelf");
         c.set(-7, b + 1, -203, "minecraft:lectern[facing=west]");
         c.set(-42, b + 1, -203, "minecraft:chest[facing=east]" + CastleStructures.LOOT + "verden_world:chests/library");
-        // Sala de aula (nordeste): carteiras voltadas para o mestre.
-        for (int x = 9; x <= 27; x += 6) for (int z = -212; z <= -204; z += 4) {
-            c.set(x, b + 1, z, "minecraft:spruce_slab[type=top]");
-            c.set(x + 1, b + 1, z, "minecraft:spruce_stairs[facing=east]");
-        }
-        c.set(32, b + 1, -208, "minecraft:lectern[facing=west]");
-        c.fill(34, b + 2, -212, 34, b + 4, -204, "minecraft:blue_wool");
+        historyClass(c, b);
         // Refeitório (sudoeste).
         for (int z : new int[]{-191, -185}) {
             c.fill(-36, b + 1, z, -12, b + 1, z, "minecraft:spruce_slab[type=top]");
@@ -141,30 +141,38 @@ final class NorthAcademyStructures {
             c.set(33, b + 3, z, "minecraft:polished_diorite");
         }
 
+        meditationRoom(c, up);
+        grandMasterOffice(c, up);
+
         // Pavimento de cima: quartos dos discípulos dos dois lados do corredor.
         for (int x = X0 + 1; x < X1; x++) for (int z : new int[]{-200, -196})
             if (x < -3 || x > 3) {
-                int in = Math.floorMod(x - X0, 10);
-                if (in == 5) door(c, x, up + 1, z, z == -200 ? "north" : "south");
+                boolean north = z == -200;
+                boolean door = north ? Math.floorMod(x - X0, 10) == 5 && x < 0 || x == 19 || x == 20
+                        : Math.floorMod(x - X0, 10) == 5 && (x < 6 || x > 26) || x == 15 || x == 16;
+                if (door) door(c, x, up + 1, z, north ? "north" : "south");
                 c.fill(x, up + 1, z, x, up + 6, z, WALL);
             }
         for (int x = X0 + 10; x < X1; x += 10) {
             if (x >= -4 && x <= 4) continue;
-            c.fill(x, up + 1, Z0 + 1, x, up + 6, -201, WALL);
-            c.fill(x, up + 1, -195, x, up + 6, Z1 - 1, WALL);
+            // As duas salas grandes da ala leste não têm divisórias no meio.
+            if (x < 0) c.fill(x, up + 1, Z0 + 1, x, up + 6, -201, WALL);
+            if (x != 16) c.fill(x, up + 1, -195, x, up + 6, Z1 - 1, WALL);
         }
         for (int z = Z0 + 1; z < Z1; z++) for (int x : new int[]{-4, 4})
             if (z < -200 || z > -196) c.fill(x, up + 1, z, x, up + 6, z, WALL);
         for (int x = X0 + 2; x + 6 < X1; x += 10) {
             if (x >= -11 && x <= 3) continue;
             for (int[] room : new int[][]{{-216, -215}, {-182, -183}}) {
+                boolean north = room[0] < -200;
+                if (north ? x > 0 : x > 3 && x < 26) continue;
                 bed(c, x, up + 1, room[0], room[1]);
                 c.set(x + 2, up + 1, room[0],
-                        "minecraft:chest[facing=" + (room[0] < -200 ? "south" : "north") + "]"
+                        "minecraft:chest[facing=" + (north ? "south" : "north") + "]"
                                 + CastleStructures.LOOT + "verden_world:chests/bedroom");
                 c.set(x + 5, up + 1, room[0], "minecraft:bookshelf");
                 c.set(x + 5, up + 2, room[0], "minecraft:candle[candles=2,lit=true]");
-                c.set(x + 3, up + 6, (room[0] + (room[0] < -200 ? -200 : -196)) / 2, "minecraft:lantern[hanging=true]");
+                c.set(x + 3, up + 6, (room[0] + (north ? -200 : -196)) / 2, "minecraft:lantern[hanging=true]");
             }
         }
 
@@ -172,6 +180,8 @@ final class NorthAcademyStructures {
         floor(c, X0 + 1, Z0 + 1, X1 - 1, Z1 - 1, up, true);
         facade(c, X0, Z0, X1, Z1, b, up + 6);
         roof(c, X0, Z0, X1, Z1, up + 7);
+        // Forro sob o telhado: é nele que as lanternas se penduram.
+        floor(c, X0 + 1, Z0 + 1, X1 - 1, Z1 - 1, up + 7, false);
     }
 
     /** Ala oeste: duas salas de prática voltadas para o pátio. */
@@ -183,6 +193,15 @@ final class NorthAcademyStructures {
             c.set(x1 + 1, b, z, "minecraft:quartz_stairs[facing=west]");
         }
         c.fill(x0 + 1, b + 1, -154, x1 - 1, b + 6, -154, WALL);
+        // Defesa contra magias nocivas: círculo traçado no chão de pedra, onde o aprendiz é contido.
+        for (int x = -56; x <= -42; x++) for (int z = -171; z <= -157; z++) {
+            double d = Math.hypot(x + 49, z + 164);
+            if (d > 4.5 && d < 5.6) c.set(x, b, z, "minecraft:calcite");
+            else if (x % 2 == 0 && z % 2 == 0 && d < 1) c.set(x, b, z, SYMBOL);
+            else c.set(x, b, z, "minecraft:smooth_stone");
+        }
+        for (int[] mark : new int[][]{{-49, -170}, {-49, -158}, {-55, -164}, {-43, -161}})
+            c.set(mark[0], b + 1, mark[1], "minecraft:white_candle[candles=3,lit=true]");
         // Sala das forças: pesos de pedra e alvos; sala das ervas: caldeirões e vasos.
         for (int x = -54; x <= -46; x += 4) {
             c.set(x, b + 1, -168, "minecraft:cobblestone_wall");
@@ -227,6 +246,150 @@ final class NorthAcademyStructures {
         c.fill(x, b, z, x, b + 10, z, "minecraft:spruce_fence");
         c.fill(x + 1, b + 7, z, x + 2, b + 10, z, "minecraft:blue_wool");
         c.fill(x + 3, b + 7, z, x + 3, b + 10, z, "minecraft:yellow_wool");
+    }
+
+    private static String sign(String facing, String text) {
+        return "minecraft:spruce_wall_sign[facing=" + facing + "]" + CityStructures.SIGN + text;
+    }
+
+    /** Aula de história: estrado do mestre, quadro de ardósia, carteiras com livros e um mapa. */
+    private static void historyClass(Canvas c, int b) {
+        for (int z = -214; z <= -203; z++) {
+            if (z >= -212 && z <= -205)
+                for (int y = b + 2; y <= b + 4; y++) c.set(34, y, z, "minecraft:polished_blackstone");
+        }
+        c.set(32, b + 2, -209, "minecraft:lectern[facing=west]");
+        c.set(32, b + 2, -207, "handcrafted:stackable_book[facing=west,books=3]");
+        c.fill(31, b + 1, -212, 33, b + 1, -205, "minecraft:spruce_slab[type=bottom]");
+        for (int x = 10; x <= 26; x += 4) for (int z = -214; z <= -203; z += 3) {
+            if (x >= 18 && x <= 21 && z > -206) continue;
+            c.set(x, b + 1, z, "handcrafted:spruce_desk[facing=west]");
+            if (Math.floorMod(x + z, 2) == 0) c.set(x, b + 2, z, "handcrafted:stackable_book[facing=west,books=1]");
+            c.set(x - 1, b + 1, z, "handcrafted:spruce_chair[facing=east]");
+        }
+        c.set(33, b + 1, -216, "verden_world:mesa_mapas");
+        c.fill(6, b + 1, -217, 29, b + 2, -217, "minecraft:bookshelf");
+        c.set(18, b + 3, -199, sign("south", "Sala de aula|História"));
+    }
+
+    /** Sala de meditação: almofadas em fileiras voltadas para as janelas, velas e incenso. */
+    private static void meditationRoom(Canvas c, int up) {
+        for (int x = 9; x <= 31; x += 4) for (int z = -213; z <= -205; z += 4) {
+            c.set(x, up + 1, z, "minecraft:" + (Math.floorMod(x + z, 8) == 0 ? "light_blue" : "blue") + "_carpet");
+            c.set(x + 2, up + 1, z, "minecraft:candle[candles=" + (1 + Math.floorMod(x, 3)) + ",lit=true]");
+        }
+        for (int x : new int[]{7, 33}) {
+            c.set(x, up + 1, -203, "minecraft:potted_allium");
+            c.set(x, up + 1, -215, "minecraft:potted_fern");
+        }
+        for (int x = 11; x <= 29; x += 9) c.set(x, up + 6, -209, "minecraft:soul_lantern[hanging=true]");
+        c.set(18, up + 3, -199, sign("south", "Sala de|meditação"));
+    }
+
+    /**
+     * Aposentos do Grão-mestre, como em "Grande Caçada": simples e aconchegantes, estantes do chão ao
+     * teto, incenso de lavanda e alecrim, a mesa de tampo escuro que nasce de um tronco cujas raízes
+     * se espalham pelo mármore, a poltrona gasta, a lareira apagada com o retrato de Velyran e a
+     * janela sobre o pátio.
+     */
+    private static void grandMasterOffice(Canvas c, int up) {
+        int floor = up, y = up + 1;
+        // Mesa que brota do chão: o tronco no meio, o tampo escuro em volta.
+        for (int z = -190; z <= -186; z++)
+            c.set(16, y, z, z == -188 ? "minecraft:dark_oak_wood" : "minecraft:dark_oak_slab[type=top]");
+        c.set(16, y + 1, -189, "minecraft:candle[candles=2,lit=true]");
+        c.set(16, y + 1, -187, "handcrafted:stackable_book[facing=west,books=2]");
+        // Raízes pelo piso.
+        int[][] roots = {{-1, -1}, {1, -1}, {-1, 1}, {1, 1}};
+        for (int i = 0; i < 4; i++) {
+            int x = 16, z = -188;
+            for (int step = 0; step < 6 - i % 2; step++) {
+                if ((step + i) % 2 == 0) x += roots[i][0];
+                else z += roots[i][1];
+                c.set(x, floor, z, "minecraft:stripped_dark_oak_wood");
+            }
+        }
+        c.set(16, floor, -188, "minecraft:dark_oak_wood");
+        // A poltrona gasta, voltada para o retrato, e duas cadeiras para as visitas.
+        c.set(14, y, -188, "another_furniture:brown_sofa[facing=east]");
+        for (int z : new int[]{-190, -186}) c.set(18, y, z, "handcrafted:spruce_chair[facing=west]");
+        // Lareira apagada na parede leste e o retrato acima.
+        for (int z = -191; z <= -185; z++) {
+            boolean mouth = z >= -189 && z <= -187;
+            c.set(25, y, z, mouth ? "minecraft:campfire[lit=false,facing=west]" : "minecraft:stone_bricks");
+            c.set(25, y + 1, z, mouth ? "minecraft:air" : "minecraft:stone_bricks");
+            c.set(25, y + 2, z, "minecraft:polished_andesite");
+            if (mouth) for (int h = y + 3; h <= y + 4; h++)
+                c.set(25, h, z, z == -188 ? "minecraft:stripped_spruce_wood" : "minecraft:dark_oak_planks");
+        }
+        c.set(25, y + 5, -188, "minecraft:dark_oak_slab[type=bottom]");
+        c.set(24, y + 2, -188, sign("west", "Retrato do|Grão-mestre|Velyran"));
+        // Estantes do chão ao teto, com grimórios e pergaminhos.
+        for (int h = y; h <= up + 6; h++) {
+            for (int x = 7; x <= 25; x++) if (x < 14 || x > 17)
+                c.set(x, h, -195, h == y + 1 && x % 4 == 0 ? "minecraft:chiseled_bookshelf[facing=south]"
+                        : "minecraft:bookshelf");
+            for (int z = -194; z <= -182; z++) c.set(7, h, z, "minecraft:bookshelf");
+        }
+        c.set(9, y, -193, "verden_world:estante_grimorios");
+        c.set(23, y, -193, "minecraft:lectern[facing=south]");
+        // Incenso no suporte de bronze e os vasos de lavanda e alecrim junto à janela.
+        c.set(21, y, -184, "minecraft:cut_copper_slab[type=bottom]");
+        c.set(21, y + 1, -184, "minecraft:candle[candles=1,lit=true]");
+        c.set(12, y, -181, "minecraft:potted_allium");
+        c.set(20, y, -181, "minecraft:potted_fern");
+        for (int x = 11; x <= 21; x++) for (int z = -192; z <= -184; z++)
+            if (x == 11 || x == 21 || z == -192 || z == -184) c.set(x, y, z, "minecraft:brown_carpet");
+        for (int x : new int[]{11, 21}) c.set(x, up + 6, -188, "minecraft:lantern[hanging=true]");
+        c.set(14, up + 3, -197, sign("north", "Aposentos do|Grão-mestre"));
+    }
+
+    /**
+     * Salão da Alvorada, a enfermaria: fileiras de leitos separados por cortinas finas, leitos junto
+     * às janelas, lamparinas de cristal, frascos, bacias de cerâmica, panos e ervas secas.
+     */
+    private static void dawnHall(Canvas c) {
+        int x0 = 45, x1 = 67, z0 = -176, z1 = -146;
+        if (!c.near(56, -161, 20)) return;
+        int b = c.ground(56, -161);
+        if (b == Integer.MIN_VALUE) return;
+        for (int z = -171; z <= -151; z += 5) for (int side : new int[]{-1, 1}) {
+            int head = side < 0 ? x0 + 1 : x1 - 1, foot = head - side;
+            String facing = side < 0 ? "west" : "east";
+            c.set(foot, b + 1, z, "minecraft:white_bed[facing=" + facing + ",part=foot]");
+            c.set(head, b + 1, z, "minecraft:white_bed[facing=" + facing + ",part=head]");
+            // Mesinha com a lamparina de cristal à cabeceira.
+            c.set(head, b + 1, z - 1, "minecraft:barrel[facing=up]");
+            c.set(head, b + 2, z - 1, "minecraft:end_rod[facing=up]");
+            // Cortina fina entre um leito e outro, presa à parede e sem esconder o leito por inteiro.
+            for (int i = 0; i < 3; i++) for (int h = 1; h <= 2; h++)
+                c.set(head - side * i, b + h, z + 2, "minecraft:white_stained_glass_pane[east=true,west=true]");
+        }
+        // Corredor do meio: bancadas com bacias de cerâmica, panos manchados e um banco para quem vela.
+        for (int z : new int[]{-168, -158}) {
+            c.set(56, b + 1, z, "minecraft:water_cauldron[level=3]");
+            c.set(56, b + 1, z + 1, "handcrafted:terracotta_wide_pot");
+            c.set(56, b + 1, z + 2, "minecraft:spruce_slab[type=top]");
+            c.set(56, b + 2, z + 2, "minecraft:red_carpet");
+            c.set(56, b + 1, z + 3, "minecraft:white_wool");
+        }
+        for (int z = -172; z <= -171; z++) c.set(50, b + 1, z, "minecraft:spruce_stairs[facing=east]");
+        // Estantes com frascos ao fundo, fogareiro e ervas secando.
+        for (int x = 48; x <= 64; x++) {
+            c.set(x, b + 1, z0 + 1, x % 4 == 0 ? "minecraft:brewing_stand" : "minecraft:barrel[facing=up]");
+            if (x % 4 != 0) c.set(x, b + 2, z0 + 1, "handcrafted:berry_jam_jar[facing=south,jars=" + (1 + x % 3) + "]");
+            c.set(x, b + 3, z0 + 1, "minecraft:spruce_trapdoor[facing=south,half=bottom,open=false]");
+            if (x % 2 == 0) c.set(x, b + 6, z0 + 3, "minecraft:hanging_roots");
+        }
+        door(c, 55, b + 1, z1, "south");
+        door(c, 56, b + 1, z1, "south");
+        c.set(58, b + 2, z1 + 1, sign("south", "Salão da|Alvorada"));
+        for (int z = -170; z <= -150; z += 5) c.set(56, b + 7, z, "minecraft:sea_lantern");
+        floor(c, x0, z0, x1, z1, b, false);
+        floor(c, x0 + 1, z0 + 1, x1 - 1, z1 - 1, b + 7, false);
+        facade(c, x0, z0, x1, z1, b, b + 6);
+        roof(c, x0, z0, x1, z1, b + 7);
+        for (int y = b + 1; y <= b + 6; y++) c.fill(x0 + 1, y, z0 + 1, x1 - 1, y, z1 - 1, "minecraft:air");
     }
 
     /** Muro e portão da Academia no alto da escadaria. */
