@@ -210,8 +210,8 @@ final class VillageLayouts {
                 .keep(28, -10, 3);
         m.walled = true;
 
-        // Montainezz: cidade dos monges e sábios; ruas de pedra tortas no vale, casas de neve no telhado.
-        add(new Layout("montainezz", Theme.FROST, 215))
+        // Montainezz: cidade dos monges e sábios, à maneira da Grécia antiga, no vale ensolarado.
+        add(new Layout("montainezz", Theme.HELLENIC, 215))
                 .main(0, 196, -6, 110, 4, 50, 0, 0, -6, -45, 0, -90)
                 .main(-220, 14, -130, 8, -60, 18, 0, 12, 70, 20, 140, 10, 220, 14)
                 .main(-140, -84, -70, -76, 0, -84, 70, -74, 140, -84)

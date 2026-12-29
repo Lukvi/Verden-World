@@ -72,13 +72,12 @@ final class NorthAcademyStructures {
         }
     }
 
-    /** Telhado em degraus com neve acumulada. */
+    /** Telhado em degraus de telha de barro. */
     private static void roof(Canvas c, int x0, int z0, int x1, int z1, int y) {
         for (int x = x0 - 1; x <= x1 + 1; x++) for (int z = z0 - 1; z <= z1 + 1; z++) {
             if (!c.sees(x, z)) continue;
             int rise = Math.min(5, Math.min(Math.min(x - x0 + 1, x1 + 1 - x), Math.min(z - z0 + 1, z1 + 1 - z)) / 2);
-            c.set(x, y + rise, z, rise == 0 ? "minecraft:smooth_quartz_slab" : "minecraft:deepslate_tiles");
-            if (rise > 0 && Math.floorMod(x * 7 + z * 13, 3) == 0) c.set(x, y + rise + 1, z, "minecraft:snow[layers=2]");
+            c.set(x, y + rise, z, rise == 0 ? "minecraft:smooth_quartz_slab" : "minecraft:bricks");
         }
     }
 

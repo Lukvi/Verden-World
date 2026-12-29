@@ -249,20 +249,45 @@ public final class MontainezzStructures {
         sign(out, cx - 15, base, cz + 2, "Casa da Paz", minX, minZ, maxX, maxZ);
     }
 
+    /** Templo grego: três degraus, colunata em volta, cela ao centro, frontões e telha de barro. */
     private static void smallTemple(VerdenTerrain t, int cx, int cz, int minX, int minZ,
                                     int maxX, int maxZ, Trees.Sink out) {
-        building(t, cx, cz, 19, 15, 6, "minecraft:stone_bricks", "minecraft:chiseled_stone_bricks",
-                minX, minZ, maxX, maxZ, out);
         Column c = t.sample(cx, cz);
         if (c.sea || c.hasWater()) return;
         int base = c.surface + 1;
-        for (int x : new int[]{cx - 7, cx - 2, cx + 3, cx + 8})
-            for (int y = 1; y <= 7; y++)
-                put(out, x, base + y, cz + 8, "minecraft:polished_andesite", minX, minZ, maxX, maxZ);
-        for (int x = cx - 9; x <= cx + 9; x++)
-            put(out, x, base + 8, cz + 8, "minecraft:stone_brick_slab", minX, minZ, maxX, maxZ);
-        for (int dx : new int[]{-5, 5})
-            put(out, cx + dx, base + 7, cz - 8, "minecraft:lantern", minX, minZ, maxX, maxZ);
+        // Estilóbata em degraus.
+        for (int step = 0; step < 3; step++)
+            for (int dx = -11 + step; dx <= 11 - step; dx++) for (int dz = -9 + step; dz <= 9 - step; dz++)
+                put(out, cx + dx, base + step, cz + dz, "minecraft:smooth_quartz", minX, minZ, maxX, maxZ);
+        int floor = base + 2;
+        for (int dx = -9; dx <= 9; dx++) for (int dz = -7; dz <= 7; dz++)
+            for (int y = floor + 1; y <= floor + 7; y++) {
+                boolean rim = Math.abs(dx) == 9 || Math.abs(dz) == 7;
+                boolean column = rim && (Math.abs(dz) == 7 ? Math.floorMod(dx, 3) == 0 : Math.floorMod(dz + 1, 4) == 0);
+                // A cela fechada no meio, aberta para o sul.
+                boolean cella = !rim && (Math.abs(dx) == 5 && Math.abs(dz) <= 3 || dz == -3 && Math.abs(dx) <= 5);
+                String id = column ? (y == floor + 7 ? "minecraft:chiseled_quartz_block" : "minecraft:quartz_pillar[axis=y]")
+                        : cella ? (y == floor + 7 ? "minecraft:quartz_bricks" : "minecraft:calcite") : "minecraft:air";
+                put(out, cx + dx, y, cz + dz, id, minX, minZ, maxX, maxZ);
+            }
+        // Entablamento, telhado de duas águas e os dois frontões.
+        for (int dx = -10; dx <= 10; dx++) for (int dz = -8; dz <= 8; dz++)
+            put(out, cx + dx, floor + 8, cz + dz, "minecraft:quartz_bricks", minX, minZ, maxX, maxZ);
+        for (int rise = 0; rise <= 5; rise++) {
+            int half = 10 - rise * 2;
+            for (int dz = -8; dz <= 8; dz++)
+                for (int dx = -half; dx <= half; dx++) {
+                    boolean slope = Math.abs(dx) >= half - 1;
+                    if (slope) put(out, cx + dx, floor + 9 + rise, cz + dz, "minecraft:bricks", minX, minZ, maxX, maxZ);
+                    else if (Math.abs(dz) == 8) put(out, cx + dx, floor + 9 + rise, cz + dz,
+                            dx == 0 && rise == 1 ? "minecraft:gold_block" : "minecraft:smooth_quartz", minX, minZ, maxX, maxZ);
+                }
+        }
+        // Altar com a chama e luz dentro da cela.
+        put(out, cx, floor + 1, cz - 1, "minecraft:chiseled_quartz_block", minX, minZ, maxX, maxZ);
+        put(out, cx, floor + 2, cz - 1, "minecraft:candle[candles=4,lit=true]", minX, minZ, maxX, maxZ);
+        for (int dx : new int[]{-6, 6}) for (int dz : new int[]{-4, 4})
+            put(out, cx + dx, floor + 7, cz + dz, "minecraft:lantern[hanging=true]", minX, minZ, maxX, maxZ);
     }
 
     private static void tents(VerdenTerrain t, int cx, int cz, int minX, int minZ,

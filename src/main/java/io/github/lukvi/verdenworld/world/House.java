@@ -100,6 +100,18 @@ final class House {
                 roofBlock = "minecraft:snow_block";
                 pane = "minecraft:glass_pane";
             }
+            case HELLENIC -> {
+                // Grécia antiga: paredes caiadas, cunhais em coluna e telha de barro.
+                wall = pick(seed, "minecraft:calcite", "minecraft:smooth_quartz", "minecraft:white_terracotta",
+                        "minecraft:calcite", "minecraft:smooth_sandstone", "minecraft:calcite");
+                frame = "minecraft:quartz_pillar[axis=y]";
+                floor = "minecraft:polished_diorite";
+                foundation = "minecraft:stone_bricks";
+                String roof = pick(seed >> 6, "brick", "granite", "brick");
+                roofStairs = "minecraft:" + roof + "_stairs";
+                roofBlock = roof.equals("brick") ? "minecraft:bricks" : "minecraft:granite";
+                pane = "minecraft:glass_pane";
+            }
             case CANAL -> {
                 wall = pick(seed, "minecraft:orange_terracotta", "minecraft:yellow_terracotta", "minecraft:light_blue_terracotta",
                         "minecraft:lime_terracotta", "minecraft:red_terracotta", "minecraft:white_terracotta", "minecraft:pink_terracotta");
@@ -224,7 +236,7 @@ final class House {
     }
 
     private boolean window(int u, int v, int level, int storey, boolean alongFront) {
-        boolean tall = noble || theme == CityStructures.Theme.MARBLE;
+        boolean tall = noble || theme == CityStructures.Theme.MARBLE || theme == CityStructures.Theme.HELLENIC;
         if (level != 1 && !(tall && level == 2)) return false;
         if (theme == CityStructures.Theme.RUGGED && !noble && storey == 0 && level != 1) return false;
         int at = alongFront ? u : v, length = alongFront ? width : depth;
@@ -581,6 +593,7 @@ final class House {
     private String wood() {
         return switch (theme) {
             case ADOBE -> "acacia";
+            case HELLENIC -> "birch";
             case DARK, STRAW -> "dark_oak";
             case TIMBER -> "oak";
             default -> "spruce";
@@ -592,6 +605,7 @@ final class House {
             case ADOBE -> pick(seed >> 5, "orange", "yellow", "red");
             case DARK -> pick(seed >> 5, "purple", "black", "red");
             case MARBLE -> pick(seed >> 5, "purple", "white", "light_blue");
+            case HELLENIC -> pick(seed >> 5, "blue", "white", "light_blue");
             default -> pick(seed >> 5, "green", "brown", "red");
         };
     }
@@ -685,6 +699,11 @@ final class House {
                 String cloth = pick(seed >> 4, "orange", "red", "yellow", "cyan", "white", "blue");
                 for (int u = 1; u < width - 1; u++) put(u, -1, 3, "minecraft:" + ((u & 1) == 0 ? cloth : "white") + "_wool");
             }
+            return;
+        }
+        if (theme == CityStructures.Theme.HELLENIC) {
+            // Cornija de mármore sobre o térreo, no lugar das sacadas de madeira.
+            if (!awning) for (int u = 0; u < width; u++) put(u, -1, STOREY - 1, "minecraft:smooth_quartz_slab[type=top]");
             return;
         }
         if (!awning && theme == CityStructures.Theme.CANAL && floors >= 2 && seed % 3 != 1) { // sacada florida de Rodi
