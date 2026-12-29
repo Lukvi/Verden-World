@@ -126,6 +126,10 @@ public final class MedievalContent {
     public static final Item AMALGAM_CLAW = item("amalgam_claw", new io.github.lukvi.verdenworld.item.AmalgamClawItem(
             ToolMaterials.DIAMOND, new Item.Settings().fireproof()
             .attributeModifiers(SwordItem.createAttributeModifiers(ToolMaterials.DIAMOND, 5, -2.6F))));
+    public static final Item MARIE_PRESILHA = item("marie_presilha", new io.github.lukvi.verdenworld.item.HeadFocusItem(
+            "tooltip.verden_world.marie_presilha", new Item.Settings().maxCount(1)));
+    public static final Item ASAS_DE_FERRO = item("asas_de_ferro", new io.github.lukvi.verdenworld.item.IronWingsItem(
+            new Item.Settings().maxDamage(net.minecraft.item.ArmorItem.Type.CHESTPLATE.getMaxDamage(33))));
     public static final Item RAZOR_HAT = item("razor_hat", new io.github.lukvi.verdenworld.item.RazorHatItem(
             new Item.Settings().maxCount(1).fireproof()));
     public static final Item SEAL_BLADE = item("seal_blade", new io.github.lukvi.verdenworld.item.SealBladeItem(
@@ -247,6 +251,8 @@ public final class MedievalContent {
         MedievalEncounterService.register();
         io.github.lukvi.verdenworld.event.DungeonService.register();
         io.github.lukvi.verdenworld.event.MentorService.register();
+        io.github.lukvi.verdenworld.event.LegendService.register();
+        io.github.lukvi.verdenworld.event.AcademyService.register();
         io.github.lukvi.verdenworld.event.MercenaryService.register();
     }
 
