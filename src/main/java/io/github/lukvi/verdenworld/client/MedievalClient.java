@@ -53,6 +53,7 @@ final class MedievalClient {
         register(MedievalContent.BANDIT_CHIEF, CHIEF, "bandit_chief", 1.12F);
         DungeonClient.register();
         MentorClient.register();
+        LegendClient.register();
         EntityRendererRegistry.register(MedievalContent.SEAL_SENTINEL,
                 context -> new Heavy<>(context, GOLEM, "seal_sentinel", 1.7F));
         EntityRendererRegistry.register(MedievalContent.SEALED_GUARDIAN,

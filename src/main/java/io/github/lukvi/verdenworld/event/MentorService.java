@@ -96,7 +96,7 @@ public final class MentorService {
                         }))));
     }
 
-    private static void egg(String path, EntityType<? extends MobEntity> type, int primary, int secondary) {
+    static void egg(String path, EntityType<? extends MobEntity> type, int primary, int secondary) {
         Item egg = Registry.register(Registries.ITEM, VerdenWorldMod.id(path),
                 new SpawnEggItem(type, primary, secondary, new Item.Settings()));
         for (var group : List.of(ItemGroups.SPAWN_EGGS,
@@ -109,6 +109,10 @@ public final class MentorService {
     }
 
     public static void talk(ServerPlayerEntity player, VerdenMentorEntity master) {
+        if (master.getType() == LegendService.DAN) {
+            LegendService.talk(player);
+            return;
+        }
         MentorState state = MentorState.get(player.server);
         if (master.getType() == YONJII) {
             if (state.knowsStrike(player.getUuid())) {
@@ -217,7 +221,7 @@ public final class MentorService {
     }
 
     /** Põe o mestre no seu lugar quando alguém chega perto e ele não está lá. */
-    private static void place(ServerWorld world, EntityType<VerdenMentorEntity> type, int x, int z, float yaw) {
+    static void place(ServerWorld world, EntityType<VerdenMentorEntity> type, int x, int z, float yaw) {
         if (world.getPlayers().stream().noneMatch(p -> Math.abs(p.getX() - x) < 48 && Math.abs(p.getZ() - z) < 48)
                 || !world.shouldTickEntity(new BlockPos(x, 64, z))) return;
         List<? extends VerdenMentorEntity> found = world.getEntitiesByType(type,

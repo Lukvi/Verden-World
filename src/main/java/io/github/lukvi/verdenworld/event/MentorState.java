@@ -41,6 +41,24 @@ final class MentorState extends PersistentState {
         markDirty();
     }
 
+    boolean hasWings(UUID player) {
+        return data.getBoolean("asas_" + player);
+    }
+
+    void giveWings(UUID player) {
+        data.putBoolean("asas_" + player, true);
+        markDirty();
+    }
+
+    long lessonDay(UUID player) {
+        return data.getLong("aula_" + player);
+    }
+
+    void setLessonDay(UUID player, long day) {
+        data.putLong("aula_" + player, day);
+        markDirty();
+    }
+
     String mark(UUID player) {
         return data.getString("mark_" + player);
     }

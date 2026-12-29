@@ -9,6 +9,7 @@ public final class SpellFocus {
             case "rune_staff" -> 1.10F;
             case "seal_blade" -> 1.15F;
             case "razor_hat" -> school.equals("shadow") ? 1.30F : 1.0F;
+            case "marie_presilha" -> school.equals("blood") ? 1.30F : 1.0F;
             case "casthiel_seal" -> school.equals("light") ? 1.30F : 1.0F;
             case "ember_staff" -> school.equals("fire") ? 1.30F : 1.0F;
             case "glacial_staff" -> school.equals("frost") ? 1.30F : 1.0F;
