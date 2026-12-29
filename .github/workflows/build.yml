@@ -16,4 +16,4 @@ jobs:
           echo "eula=true" > run/eula.txt
           printf 'level-type=verden_world\\:verden\nmax-tick-time=-1\nonline-mode=false\ndifficulty=normal\n' > run/server.properties
           timeout 1200 gradle runServer --no-daemon > build/server.log 2>&1 || true
-          grep -nE 'SMOKE|/ERROR\]|/WARN\].*(verden|loot|recipe|tag|model)|Exception|error:|What went wrong|Caused by|symbol:|location:|^\s+at io\.github' build/server.log | head -400 | cut -c1-500
+          head -150 build/server.log | cut -c1-600; echo ----; grep -nE 'SMOKE|/ERROR\]|Exception|Caused by|^\s+at io\.github' build/server.log | head -300 | cut -c1-500; ls ~/.gradle/caches/modules-2/files-2.1/net.fabricmc/ ~/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin
