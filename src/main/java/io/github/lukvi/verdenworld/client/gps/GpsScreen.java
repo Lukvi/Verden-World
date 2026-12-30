@@ -237,6 +237,7 @@ public final class GpsScreen extends Screen {
         context.fillGradient(0, 0, width, height, 0xFF1C2629, 0xFF0E1316);
         int w = mapWidth() - EDGE, h = mapHeight() - EDGE;
         GpsTiles.draw(context, EDGE, EDGE, w, h, viewX, viewZ, zoom);
+        if (GpsConfig.get().explored) GpsExplored.draw(context, EDGE, EDGE, w, h, viewX, viewZ, zoom);
         context.enableScissor(EDGE, EDGE, EDGE + w, EDGE + h);
         // Sombra suave nas bordas, para o mapa parecer encaixado na moldura.
         context.fillGradient(EDGE, EDGE, EDGE + w, EDGE + 18, 0x88000000, 0);

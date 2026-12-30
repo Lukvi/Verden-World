@@ -36,12 +36,13 @@ final class GpsOptionsScreen extends Screen {
         option(() -> "Animais no radar: " + yes(c.animals), () -> c.animals = !c.animals);
         option(() -> "Jogadores no radar: " + yes(c.players), () -> c.players = !c.players);
         option(() -> "Veículos no radar: " + yes(c.vehicles), () -> c.vehicles = !c.vehicles);
-        addDrawableChild(GpsUi.button(width / 2 - 60, top() + 6 * 22 + 6, 120, "Voltar", b -> close()));
+        option(() -> "Histórico no mapa: " + yes(c.explored), () -> c.explored = !c.explored);
+        addDrawableChild(GpsUi.button(width / 2 - 60, top() + 7 * 22 + 6, 120, "Voltar", b -> close()));
     }
 
     private static String yes(boolean on) { return on ? "Sim" : "Não"; }
 
-    private int top() { return Math.max(34, height / 2 - 78); }
+    private int top() { return Math.max(34, height / 2 - 90); }
 
     private void option(Supplier<String> label, Runnable change) {
         int x = width / 2 + (slot % 2 == 0 ? -154 : 4), y = top() + slot / 2 * 22;
@@ -57,7 +58,7 @@ final class GpsOptionsScreen extends Screen {
     @Override
     public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) {
         context.fill(0, 0, width, height, 0xB0101416);
-        GpsUi.panel(context, width / 2 - 164, top() - 26, 328, 6 * 22 + 58);
+        GpsUi.panel(context, width / 2 - 164, top() - 26, 328, 7 * 22 + 58);
         context.drawCenteredTextWithShadow(textRenderer, "OPÇÕES DO MAPA", width / 2, top() - 16, GpsUi.GOLD_LIGHT);
     }
 

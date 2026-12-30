@@ -38,7 +38,7 @@ final class GpsConfig {
     }
 
     int mode, corner, size = 1, zoom = 1;
-    boolean round = true, rotate = true, trail = true, speedZoom = true;
+    boolean round = true, rotate = true, trail = true, speedZoom = true, explored = true;
     boolean people = true, hostiles = true, animals = true, players = true, vehicles = true;
     Map<String, List<Mark>> marks = new HashMap<>();
 
@@ -72,7 +72,7 @@ final class GpsConfig {
         }
     }
 
-    private static String worldKey() {
+    static String worldKey() {
         MinecraftClient client = MinecraftClient.getInstance();
         if (client.isInSingleplayer() && client.getServer() != null)
             return "solo:" + client.getServer().getSaveProperties().getLevelName();

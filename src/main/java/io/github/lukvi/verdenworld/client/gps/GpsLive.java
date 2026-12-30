@@ -75,6 +75,10 @@ final class GpsLive {
                 else surface(now, x, z, slot);
             } else if (TAGS[slot] == tag(cx, cz)) {
                 continue;
+            } else if (!indoors && GpsExplored.peek(x, z) != 0) {
+                // Já esteve aqui: usa o que ficou guardado, com as construções.
+                COLORS[slot] = GpsExplored.peek(x, z);
+                HEIGHTS[slot] = 0;
             } else if (now.getRegistryKey() == World.OVERWORLD && !indoors && generated++ < GENERATED) {
                 // Longe demais para o jogo ter carregado: usa o terreno do gerador.
                 VerdenWorldMod.terrain().sample(x, z, COLUMN);
@@ -90,16 +94,25 @@ final class GpsLive {
     private static long tag(int cx, int cz) { return (long) cx << 32 ^ cz & 0xFFFFFFFFL ^ 0x5A00000000000000L; }
 
     private static void surface(ClientWorld now, int x, int z, int slot) {
-        int y = now.getTopY(Heightmap.Type.WORLD_SURFACE, x, z) - 1;
+        COLORS[slot] = topColor(now, x, z);
+        HEIGHTS[slot] = (short) topHeight(now, x, z);
+    }
+
+    static int topHeight(ClientWorld now, int x, int z) {
+        return now.getTopY(Heightmap.Type.WORLD_SURFACE, x, z) - 1;
+    }
+
+    /** A cor do bloco mais alto visível na coluna. */
+    static int topColor(ClientWorld now, int x, int z) {
+        int y = topHeight(now, x, z);
         MapColor color = MapColor.CLEAR;
         BlockState state = null;
         for (int i = 0; i < 6 && color == MapColor.CLEAR; i++) {
             state = now.getBlockState(POS.set(x, y - i, z));
             color = state.getMapColor(now, POS);
         }
-        COLORS[slot] = color == MapColor.CLEAR ? VOID
+        return color == MapColor.CLEAR ? VOID
                 : !state.getFluidState().isEmpty() && color == MapColor.WATER_BLUE ? 0xFF3F74B0 : 0xFF000000 | color.color;
-        HEIGHTS[slot] = (short) y;
     }
 
     private static void storey(ClientWorld now, int x, int z, int slot) {
@@ -120,7 +133,7 @@ final class GpsLive {
         COLORS[slot] = VOID;
     }
 
-    private static int shade(int argb, double f) {
+    static int shade(int argb, double f) {
         return 0xFF000000 | Math.min(255, (int) ((argb >> 16 & 255) * f)) << 16
                 | Math.min(255, (int) ((argb >> 8 & 255) * f)) << 8 | Math.min(255, (int) ((argb & 255) * f));
     }

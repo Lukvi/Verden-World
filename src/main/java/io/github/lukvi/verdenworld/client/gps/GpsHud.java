@@ -2,6 +2,7 @@ package io.github.lukvi.verdenworld.client.gps;
 
 import io.github.lukvi.verdenworld.VerdenWorldMod;
 import io.github.lukvi.verdenworld.core.Location;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
@@ -59,6 +60,7 @@ public final class GpsHud {
             while (mark.wasPressed()) if (verden) quickMark(client);
             if (client.player == null || client.world == null) return;
             death(client);
+            GpsExplored.tick(client);
             if (config.mode != 2) {
                 double wanted = GpsConfig.ZOOMS[config.zoom];
                 Vec3d speed = client.player.getRootVehicle().getVelocity();
@@ -75,11 +77,13 @@ public final class GpsHud {
             GpsState.tick(client);
             if (config.trail && client.world.getTime() % 8 == 0 && !client.isPaused()) trail(client);
         });
-        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(() -> {
+            GpsExplored.close();
             GpsState.forget();
             GpsLive.forget();
             chatLift = 0;
-        });
+        }));
+        ClientLifecycleEvents.CLIENT_STOPPING.register(client -> GpsExplored.close());
         HudRenderCallback.EVENT.register((context, tickCounter) -> render(context, tickCounter.getTickDelta(false)));
     }
 
