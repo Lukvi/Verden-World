@@ -11,6 +11,13 @@ public final class VoyageRouteChecks {
                 new VoyagePath.Point(10, 10)));
         check(corner.length() == 20 && corner.at(15).x() == 5 && corner.at(15).z() == 10, "distância no trajeto");
         check(corner.at(-5).z() == 0 && corner.at(99).x() == 10, "limites do trajeto");
+        for (float heading : new float[]{0, 90, 180, -90}) {
+            VoyageCameraPath.Pose end = VoyageCameraPath.pose(VoyageCameraPath.DURATION_TICKS, heading);
+            double ahead = -Math.sin(Math.toRadians(heading)) * end.x() + Math.cos(Math.toRadians(heading)) * end.z();
+            check(ahead < 0 && end.y() > 0 && end.pitch() > 0, "a cena termina atrás e acima do veículo");
+            double lx = -Math.sin(Math.toRadians(end.yaw())), lz = Math.cos(Math.toRadians(end.yaw()));
+            check(lx * -end.x() + lz * -end.z() > 0, "a câmera olha para o veículo");
+        }
         VerdenTerrain terrain = VerdenTerrain.loadFromDir(java.nio.file.Path.of("src/main/resources/verden_world/maps"));
         check(RoadNetworkStructures.roadPath(terrain, "flerin", "intersecao_rios") != null, "estrada de Flerin");
         check(RoadNetworkStructures.roadPath(terrain, "flerin", "veroogh") != null, "estrada com conexão");

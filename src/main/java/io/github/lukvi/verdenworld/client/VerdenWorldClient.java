@@ -230,6 +230,7 @@ public final class VerdenWorldClient implements ClientModInitializer {
         MedievalClient.register();
         ItemTooltips.register();
         CapitalFlyoverTrigger.register();
+        VoyageSceneScreen.register();
         VerdenWindEffects.register();
         VerdenWaterEffects.register();
         VerdenRainEffects.register();

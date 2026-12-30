@@ -9,6 +9,7 @@ import io.github.lukvi.verdenworld.entity.ResidentPopulationCatalog;
 import io.github.lukvi.verdenworld.entity.ResidentProfile;
 import io.github.lukvi.verdenworld.entity.SailingVesselEntity;
 import io.github.lukvi.verdenworld.entity.VerdenResidentEntity;
+import io.github.lukvi.verdenworld.network.VerdenVoyagePayload;
 import io.github.lukvi.verdenworld.world.RoadNetworkStructures;
 import io.github.lukvi.verdenworld.world.VerdenChunkGenerator;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
@@ -17,6 +18,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.passive.HorseEntity;
@@ -62,6 +64,7 @@ public final class VoyageService {
         String destination;
         double distance;
         int boarding;
+        boolean departed;
         Entity vehicle, horse, driver;
     }
 
@@ -274,7 +277,12 @@ public final class VoyageService {
                 continue;
             }
             if (voyage.boarding > 0) {
-                if (--voyage.boarding == 0 && !board(voyage)) end(id, "Não foi possível embarcar.");
+                if (--voyage.boarding > 0) continue;
+                if (!board(voyage)) end(id, "Não foi possível embarcar.");
+                else if (!voyage.departed) {
+                    voyage.departed = true;
+                    scene(voyage, false);
+                }
                 continue;
             }
             if (voyage.rider.getVehicle() != voyage.vehicle) {
@@ -290,7 +298,10 @@ public final class VoyageService {
             voyage.distance = next;
             move(voyage, voyage.vehicle, pose);
             if (voyage.horse != null) move(voyage, voyage.horse, voyage.path.at(next + HITCH));
-            if (next >= voyage.path.length()) end(id, "Você chegou: " + voyage.destination + ".");
+            if (next >= voyage.path.length()) {
+                scene(voyage, true);
+                end(id, "Você chegou: " + voyage.destination + ".");
+            }
         }
     }
 
@@ -299,6 +310,14 @@ public final class VoyageService {
         for (Entity other : new ArrayList<>(voyage.vehicle.getPassengerList()))
             if (other != voyage.rider && other != voyage.driver) other.stopRiding();
         return voyage.rider.getVehicle() == voyage.vehicle || voyage.rider.startRiding(voyage.vehicle, true);
+    }
+
+    private static void scene(Voyage voyage, boolean arrival) {
+        if (voyage.rider instanceof ServerPlayerEntity player
+                && ServerPlayNetworking.canSend(player, VerdenVoyagePayload.ID)) {
+            ServerPlayNetworking.send(player, new VerdenVoyagePayload(voyage.destination, arrival,
+                    voyage.path.at(voyage.distance).yaw()));
+        }
     }
 
     private static void move(Voyage voyage, Entity entity, VoyagePath.Pose pose) {
