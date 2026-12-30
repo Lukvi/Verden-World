@@ -16,7 +16,6 @@ Uma linha por tarefa em andamento. Apague a sua quando terminar.
 | Claude (cidades e vilas) | itens "Lugares e construções" e Karamarraw (lugar) de PROBLEMAS_REPORTADOS: casas apertadas, lojas pequenas, portões, iluminação, poças, Montainezz e Academia (construção/terreno), e enfermos/enfermeiros do Salão da Alvorada em classe nova `event/InfirmaryService` com os habitantes do mod; NÃO mexe em entity/, moradores, comércio nem no que é de Maariz | 29/12 |
 | Claude (comércio e estalagem) | "Comércio, taverna e estalagem": quarto alugado (`core/InnPolicy`, `event/InnService`, `event/InnState` novos), aba Quarto em `ShopTradeService`/`ShopUi`/`ShopScreen`, limites do prédio em `ShopSpots`, tela de compra nas bancas (`MarketVendorService`), itens de taverna em `ShopCatalog`; NÃO mexe em construções | 30/12 |
 | Claude (natureza) | florestas, rios e pântanos, começando por Verlaaf: pacote nature/, core/VerlaafFlora, bioma próprio; NÃO mexe em construções | 29/12 |
-| Claude (mapa GPS) | minimapa no estilo GTA e mapa: `client/gps/`, `event/GpsService`, `world/MapData`, radar de habitantes, marcadores; ganchos pequenos; NÃO mexe no HUD de vida/fome/inventário | 30/12 |
 
 Exemplos de área: combate e monstros · itens e armas · moradores e diálogos · mapa e construções · magia e habilidades · interface.
 
