@@ -77,7 +77,7 @@ A divisão abaixo segue o quadro; onde um item tocar a área de outro, combine p
 - [x] Montainezz: mais montanhosa, sobre cordilheiras naturais, montanhas maiores; inspirada na Grécia antiga. — Claude (cidades e vilas): vale entre cordilheiras, casario e templos gregos (falta o dono testar)
 - [ ] Montainezz: ensolarada, o clima é controlado por magia (com roupas e clima). — cidades e vilas: sem chuva nem neve; falta roupas e clima tirar o frio
 - [x] Academia do Norte: maior, mais bem iluminada, portas estão ruins. — Claude (cidades e vilas): portas duplas, duas alas novas (salas de aula, alojamento, grande salão), quatro torres com mirante e cristais de luz nos pisos (falta o dono testar)
-- [x] Enfermaria: ter enfermos e enfermeiros mágicos. — Claude (cidades e vilas): sete leitos ocupados e dois enfermeiros que fazem a ronda (falta o dono testar)
+- [x] Enfermaria: ter enfermos e enfermeiros mágicos. — Claude (cidades e vilas): sete leitos ocupados e dois enfermeiros que fazem a ronda, todos habitantes do mod, com conversa (falta o dono testar)
 
 ## Karamarraw — Claude (cidades e vilas) no lugar; evento sem responsável
 
