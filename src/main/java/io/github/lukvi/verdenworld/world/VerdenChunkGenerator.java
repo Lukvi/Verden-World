@@ -542,6 +542,10 @@ public class VerdenChunkGenerator extends ChunkGenerator {
     @Override
     public Pool<SpawnSettings.SpawnEntry> getEntitySpawnList(RegistryEntry<Biome> biome, StructureAccessor accessor,
                                                             SpawnGroup group, BlockPos pos) {
+        // Nada vive em Karamarraw.
+        if (io.github.lukvi.verdenworld.core.KaramarrawPolicy.onIsland(
+                VerdenWorldMod.terrain().byId.get("karamarraw"), pos.getX(), pos.getZ()))
+            return Pool.empty();
         if (group == SpawnGroup.MONSTER
                 && SafeTownPolicy.inTown(VerdenWorldMod.terrain().locations, pos.getX(), pos.getZ()))
             return Pool.empty();
