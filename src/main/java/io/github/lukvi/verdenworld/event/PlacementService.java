@@ -36,7 +36,8 @@ public final class PlacementService {
         for (VerdenResidentEntity resident : near) {
             if (resident.isAiDisabled() || resident.hasVehicle() || resident.isSleeping()
                     || resident.isIntroductionCrowd() || PartyService.inParty(resident)
-                    || resident.getCommandTags().contains(RelationshipService.MOVED_TAG)) continue;
+                    || resident.getCommandTags().contains(RelationshipService.MOVED_TAG)
+                    || resident.getCommandTags().contains(PrisonService.INMATE)) continue;
             if (CastleStructures.reserved(VerdenWorldMod.terrain(), resident.getBlockX(), resident.getBlockZ()))
                 leaveCastle(world, resident);
             else if (resident.isOnGround() && PlacementPolicy.onRoof(resident.getBlockY(),

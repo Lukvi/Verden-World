@@ -44,6 +44,17 @@ public final class CrimeState extends PersistentState {
         put(player, saved);
     }
 
+    /** Foragido: procurado com o máximo de estrelas na cidade onde foi reconhecido. */
+    public void hunted(UUID player, String town) {
+        NbtCompound saved = entry(player);
+        NbtList crimes = new NbtList();
+        crimes.add(NbtString.of(CrimePolicy.Crime.ESCAPE.label));
+        saved.putString("town", town);
+        saved.putInt("points", CrimePolicy.Crime.ESCAPE.points);
+        saved.put("crimes", crimes);
+        put(player, saved);
+    }
+
     public void points(UUID player, int points) {
         if (points <= 0) {
             clear(player);

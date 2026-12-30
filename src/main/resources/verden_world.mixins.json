@@ -12,6 +12,7 @@
   },
   "client": [
     "CastPoseMixin",
-    "SpellShakeMixin"
+    "SpellShakeMixin",
+    "CutsceneCameraMixin"
   ]
 }

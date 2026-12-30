@@ -7,7 +7,8 @@ public final class CrimePolicy {
         TRESPASS(2, "Invasão de castelo"),
         THEFT(3, "Roubo"),
         ASSAULT(4, "Agressão"),
-        RESIST(8, "Agressão à guarda");
+        RESIST(8, "Agressão à guarda"),
+        ESCAPE(22, "Fuga da prisão");
 
         public final int points;
         public final String label;

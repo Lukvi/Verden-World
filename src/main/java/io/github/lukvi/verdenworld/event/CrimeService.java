@@ -2,6 +2,7 @@ package io.github.lukvi.verdenworld.event;
 
 import io.github.lukvi.verdenworld.VerdenWorldMod;
 import io.github.lukvi.verdenworld.core.CrimePolicy;
+import io.github.lukvi.verdenworld.core.CutscenePath;
 import io.github.lukvi.verdenworld.core.Location;
 import io.github.lukvi.verdenworld.entity.ResidentProfile;
 import io.github.lukvi.verdenworld.entity.VerdenResidentEntity;
@@ -23,8 +24,6 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.boss.BossBar;
 import net.minecraft.entity.boss.ServerBossBar;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.inventory.LootableInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
@@ -107,7 +106,9 @@ public final class CrimeService {
         UseEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
             if (!(player instanceof ServerPlayerEntity server) || hand != Hand.MAIN_HAND || !server.isSneaking()
                     || !(entity instanceof VerdenResidentEntity guard) || !guard.getProfileId().startsWith("guard_")
-                    || guard.getCommandTags().contains(PURSUER)) return ActionResult.PASS;
+                    || guard.getCommandTags().contains(PURSUER)
+                    || guard.getCommandTags().contains(PrisonService.WARDER) || PrisonService.jailed(server))
+                return ActionResult.PASS;
             sellPass(server, guard);
             return ActionResult.SUCCESS;
         });
@@ -119,7 +120,8 @@ public final class CrimeService {
         ServerWorld world = player.getServerWorld();
         return player.isCreative() || player.isSpectator() || world.getServer().getOverworld() != world
                 || !(world.getChunkManager().getChunkGenerator() instanceof VerdenChunkGenerator)
-                || IntroductionProgressState.get(world).get(player.getUuid()).stage() < 99;
+                || IntroductionProgressState.get(world).get(player.getUuid()).stage() < 99
+                || PrisonService.jailed(player) || CutsceneDirector.busy(player.getUuid());
     }
 
     private static void attack(ServerPlayerEntity player, VerdenResidentEntity victim) {
@@ -249,6 +251,13 @@ public final class CrimeService {
                 continue;
             }
             trespass(world, player, now);
+            if (PrisonService.fugitive(player)) {
+                // Quem fugiu é reconhecido em qualquer cidade.
+                String here = crimeTown(player.getBlockPos());
+                CrimeState.Record known = CrimeState.get(world).record(player.getUuid());
+                if (here != null && (known.points() == 0 || !here.equals(known.town())))
+                    CrimeState.get(world).hunted(player.getUuid(), here);
+            }
             CrimeState.Record record = CrimeState.get(world).record(player.getUuid());
             Location town = record.points() > 0 ? location(record.town()) : null;
             if (town == null) {
@@ -293,6 +302,12 @@ public final class CrimeService {
     private static void sellPass(ServerPlayerEntity player, VerdenResidentEntity guard) {
         ServerWorld world = player.getServerWorld();
         CastleStructures.Site castle = castleAt(guard.getBlockPos());
+        if (PrisonService.hasStored(player) && !PrisonService.fugitive(player)
+                && CrimeState.get(world).record(player.getUuid()).points() == 0) {
+            PrisonService.restore(player);
+            guard.say("Isto estava no depósito. É seu.", 60);
+            return;
+        }
         if (castle == null) return;
         if (CrimeState.get(world).record(player.getUuid()).points() > 0) {
             guard.say("Passe para um procurado? Nem pensar.", 60);
@@ -332,7 +347,7 @@ public final class CrimeService {
         boolean seen = !player.isInvisible() && !world.getEntitiesByType(VerdenWorldMod.RESIDENT,
                 player.getBoundingBox().expand(32.0, 8.0, 32.0),
                 r -> r.isAlive() && isGuard(r) && r.canSee(player)).isEmpty();
-        chase.unseen = seen ? 0 : chase.unseen + STEP;
+        chase.unseen = seen || PrisonService.fugitive(player) ? 0 : chase.unseen + STEP;
         int points = record.points();
         if (chase.unseen >= CrimePolicy.FIRST_FORGET) {
             chase.unseen = CrimePolicy.FIRST_FORGET - CrimePolicy.NEXT_FORGET;
@@ -376,7 +391,7 @@ public final class CrimeService {
             chase.nextHit = now + HIT_GAP;
             chase.hits++;
             if (player.getHealth() <= 8.0F || chase.hits >= MAX_HITS) {
-                jail(player, record, town, chase);
+                jail(player, record);
             } else {
                 closest.swingHand(Hand.MAIN_HAND);
                 player.damage(world.getDamageSources().mobAttack(closest), 3.0F);
@@ -436,6 +451,12 @@ public final class CrimeService {
 
     private static void arrest(ServerPlayerEntity player, CrimeState.Record record, Location town,
                                VerdenResidentEntity guard, Chase chase, long now) {
+        if (PrisonService.fugitive(player)) {
+            // Foragido não tem multa nem conversa.
+            pardon(player);
+            PrisonService.toMotry(player);
+            return;
+        }
         chase.answerBy = now + ANSWER_TICKS;
         guard.say("Você está preso!", 80);
         NbtList crimes = new NbtList();
@@ -466,10 +487,12 @@ public final class CrimeService {
                 }
                 ShopTradeService.remove(player, VerdenWorldMod.MONTER, fine);
                 pardon(player);
-                scene(player, "MULTA PAGA", List.of("Você entrega " + fine + " Monters ao capitão.",
-                        "“Desta vez passa. Ande na linha.”"));
+                CutsceneDirector.play(player, List.of(new CutsceneDirector.Act("MULTA PAGA",
+                        List.of("Você entrega " + fine + " Monters ao capitão.", "“Desta vez passa. Ande na linha.”"),
+                        new CutscenePath.Shot(true, 0, 0, 0, 30, 80, 4.5F, 3.5F, 1.4F, 2.0F, 1.1F, 100),
+                        () -> { })), () -> { });
             }
-            case "preso" -> jail(player, record, town, chase);
+            case "preso" -> jail(player, record);
             case "resistir" -> {
                 chase.answerBy = 0;
                 chase.resisting = true;
@@ -485,29 +508,21 @@ public final class CrimeService {
         if (chase != null) dismiss(player.getServerWorld(), chase);
     }
 
-    private static void jail(ServerPlayerEntity player, CrimeState.Record record, Location town, Chase chase) {
-        ServerWorld world = player.getServerWorld();
+    /** Parte do dinheiro é confiscada; o resto vai para o depósito junto com os pertences. */
+    private static void jail(ServerPlayerEntity player, CrimeState.Record record) {
+        if (PrisonService.fugitive(player)) {
+            pardon(player);
+            PrisonService.toMotry(player);
+            return;
+        }
         int taken = CrimePolicy.confiscated(record.points(), ShopTradeService.count(player, VerdenWorldMod.MONTER));
         if (taken > 0) ShopTradeService.remove(player, VerdenWorldMod.MONTER, taken);
         pardon(player);
-        // A noite só passa para todos quando não há mais ninguém no mundo.
-        boolean alone = world.getServer().getPlayerManager().getPlayerList().size() == 1;
-        if (alone) world.setTimeOfDay((world.getTimeOfDay() / 24000L + 1) * 24000L + 1000L);
-        BlockPos out = release(world, town);
-        player.stopRiding();
-        player.teleport(world, out.getX() + 0.5, out.getY(), out.getZ() + 0.5, player.getYaw(), 0.0F);
-        player.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 200, 4, false, false));
-        List<String> lines = new ArrayList<>();
-        lines.add("A porta de ferro se fecha atrás de você.");
-        lines.add(alone ? "Uma noite inteira na pedra fria de " + town.name + "."
-                : "Horas na pedra fria de " + town.name + ".");
-        lines.add(taken > 0 ? "A guarda fica com " + taken + " Monters." : "Seus bolsos vazios não interessam a ninguém.");
-        lines.add("Você está livre. Por enquanto.");
-        scene(player, "PRESO", lines);
+        PrisonService.imprison(player, record.points());
     }
 
     /** O portão por onde o preso sai: do lado de fora do castelo da própria cidade, ou na praça. */
-    private static BlockPos release(ServerWorld world, Location town) {
+    static BlockPos release(ServerWorld world, Location town) {
         int x = town.x, z = town.z;
         for (CastleStructures.Site site : CastleStructures.SITES) {
             if (!site.location().equals(town.id)) continue;
@@ -522,15 +537,5 @@ public final class CrimeService {
                     if (feet != null) return feet;
                 }
         return new BlockPos(x, world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z), z);
-    }
-
-    private static void scene(ServerPlayerEntity player, String title, List<String> lines) {
-        NbtList list = new NbtList();
-        lines.forEach(line -> list.add(NbtString.of(line)));
-        NbtCompound data = new NbtCompound();
-        data.putString("screen", "cena");
-        data.putString("title", title);
-        data.put("lines", list);
-        ServerPlayNetworking.send(player, new VerdenJournalPayload(data));
     }
 }
