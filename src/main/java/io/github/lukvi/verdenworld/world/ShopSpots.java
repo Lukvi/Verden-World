@@ -24,6 +24,27 @@ public final class ShopSpots {
      */
     public record Shop(CityStructures.Use use, String trade, String sign, Point attendant, float yaw, List<Point> queue) { }
 
+    /** Os andares de cima de uma estalagem ou taverna e o ponto da rua diante dela. */
+    public record Rooms(int minX, int minY, int minZ, int maxX, int maxY, int maxZ, Point door) { }
+
+    /** Quartos da casa cujo balcão é {@code counter}; null quando ela não tem andar de cima para hóspedes. */
+    public static Rooms rooms(VerdenTerrain terrain, String town, int x, int y, int z) {
+        CityStructures.Plan plan = CityStructures.plan(terrain, town);
+        var at = terrain.byId.get(town);
+        if (plan == null || at == null) return null;
+        for (CityStructures.Building b : plan.buildings) {
+            int minX = at.x + b.x0(), minZ = at.z + b.z0(), maxX = at.x + b.x1(), maxZ = at.z + b.z1();
+            if (x < minX || x > maxX || z < minZ || z > maxZ || y != b.base()) continue;
+            if (b.floors() < 2 || maxX - minX < 8 || maxZ - minZ < 8
+                    || b.use() != CityStructures.Use.TAVERN && b.use() != CityStructures.Use.INN) return null;
+            for (Shop shop : of(terrain, town))
+                if (shop.attendant().x() == x && shop.attendant().z() == z && !shop.queue().isEmpty())
+                    return new Rooms(minX, b.base() + 3, minZ, maxX, b.base() + b.floors() * 4, maxZ,
+                            shop.queue().get(shop.queue().size() - 1));
+        }
+        return null;
+    }
+
     private record Key(VerdenTerrain terrain, String town) { }
 
     private static final Map<Key, List<Shop>> CACHE = new ConcurrentHashMap<>();

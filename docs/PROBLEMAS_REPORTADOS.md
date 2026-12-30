@@ -35,11 +35,11 @@ A divisão abaixo segue o quadro; onde um item tocar a área de outro, combine p
 
 ## Comércio, taverna e estalagem — sem responsável (prédios: cidades e vilas)
 
-- [ ] Algumas lojas ainda não têm a interface comercial. (Ver recado no quadro: `ShopTradeService`/`ShopScreen`.)
-- [ ] O vendedor de comida deveria abrir uma tela de compra.
-- [ ] As tavernas têm pouca variedade de itens.
+- [ ] Algumas lojas ainda não têm a interface comercial. (Ver recado no quadro: `ShopTradeService`/`ShopScreen`.) — Claude (comércio): as bancas das praças agora abrem a tela de compra (falta o dono dizer se sobrou alguma loja sem)
+- [ ] O vendedor de comida deveria abrir uma tela de compra. — Claude (comércio): clique abre a banca; agachado, o mercado regional (falta testar)
+- [ ] As tavernas têm pouca variedade de itens. — Claude (comércio): mais sete pratos (falta testar)
 - [ ] Faltam comerciantes.
-- [ ] Faltam estalagens, com quarto pago por dia: vencido o prazo o jogador é expulso; o quarto também guarda itens.
+- [ ] Faltam estalagens, com quarto pago por dia: vencido o prazo o jogador é expulso; o quarto também guarda itens. — Claude (comércio): aba Quarto no balcão das tavernas e estalagens com andar de cima: diária de 8 Monters, baú por jogador e expulsão no fim do prazo (falta testar)
 
 ## Vida e moradores — Claude (personagem) e os agentes de "vida" (Flerin, Jord, Maariz, Veroogh)
 
