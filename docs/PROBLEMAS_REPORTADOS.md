@@ -81,5 +81,5 @@ A divisão abaixo segue o quadro; onde um item tocar a área de outro, combine p
 
 ## Karamarraw — Claude (cidades e vilas) no lugar; evento sem responsável
 
-- [ ] A ilha parece tranquila. Faltam as alucinações de Razor e o clima de horror.
-- [ ] Não pode haver nenhum ser vivo lá. Quando o jogador pisa, um NPC é dominado e tira a própria vida, e o jogador alucina e passa por um evento.
+- [ ] A ilha parece tranquila. Faltam as alucinações de Razor e o clima de horror. — Claude (horror de Karamarraw): cena no primeiro desembarque e sussurros depois (falta o dono testar)
+- [ ] Não pode haver nenhum ser vivo lá. Quando o jogador pisa, um NPC é dominado e tira a própria vida, e o jogador alucina e passa por um evento. — Claude (horror de Karamarraw): animais não nascem nem ficam na ilha; um enviado é dominado e some na névoa (sem mostrar morte), depois vêm as alucinações (falta o dono testar). Exceção: o confronto de Razor na masmorra continua lá
