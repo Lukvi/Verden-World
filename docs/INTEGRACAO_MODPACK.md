@@ -1,3 +1,5 @@
+> **Atualização:** o Country Roads foi retirado do perfil a pedido do dono; o que este documento diz sobre usá-lo não vale mais. Veja `modpack/README.md`.
+
 # Integração do pacote de mods — auditoria do lote de 24/12/2026
 
 Este documento registra o conteúdo do arquivo `modspacs.zip` recebido em 24/12/2026 e define como o Verden-World deve organizá-lo. A auditoria foi feita pelos nomes dos arquivos e pelos manifestos `fabric.mod.json`; ela **não equivale a teste de inicialização, compatibilidade visual ou teste dentro do Minecraft**.

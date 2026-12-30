@@ -25,7 +25,7 @@ public final class CompanionModService {
             "naturalist", "moanimals"
     );
     private static final List<String> WORLDGEN_STRUCTURES = List.of(
-            "t_and_t", "mvs", "roadweaver", "countryroads", "structory",
+            "t_and_t", "mvs", "roadweaver", "structory",
             "mostructures", "betterdungeons", "mr_dungeons_andtaverns"
     );
     private static final List<String> TERRAIN_AND_CLIMATE = List.of(
@@ -127,34 +127,16 @@ public final class CompanionModService {
                     + "58 localidades de Verden precisam de validação em mundos descartáveis."
             );
         }
-        boolean roadWeaver = isLoaded("roadweaver");
-        boolean countryRoads = isLoaded("countryroads");
-        if (roadWeaver || countryRoads) {
-            VerdenWorldMod.LOG.info(
-                    "As localidades canônicas de Verden são compostas diretamente pelo gerador "
-                    + "autoral, não registradas como StructureStart. Seletores de estruturas dos "
-                    + "mods de estrada não as conectam automaticamente; a malha interurbana do "
-                    + "Verden continua sendo a referência para as cidades canônicas."
+        if (isLoaded("countryroads")) {
+            VerdenWorldMod.LOG.warn(
+                    "Country Roads não faz parte do perfil do Verden: gera estradas aleatórias que "
+                    + "atravessam construções do mapa. Remova o JAR antes de criar um mundo."
             );
         }
-        if (roadWeaver && countryRoads) {
+        if (isLoaded("roadweaver")) {
             VerdenWorldMod.LOG.warn(
-                    "RoadWeaver e Country Roads estão instalados juntos. No perfil recomendado, "
-                    + "Country Roads cuida apenas das ligações entre vilas externas; a previsão "
-                    + "automática do RoadWeaver fica desativada por config/roadweaver/roadweaver.json. "
-                    + "Confira também config/countryroads.json antes de criar um mundo novo."
-            );
-        } else if (roadWeaver) {
-            VerdenWorldMod.LOG.warn(
-                    "RoadWeaver está ativo sem Country Roads. A previsão automática pode criar "
-                    + "uma segunda malha fora das cidades canônicas; use uma seleção explícita de "
-                    + "estruturas e valide em mundo descartável."
-            );
-        } else if (countryRoads) {
-            VerdenWorldMod.LOG.info(
-                    "Country Roads selecionado para estradas entre vilas externas. As ruas e "
-                    + "ligações das localidades canônicas permanecem sob controle do Verden; "
-                    + "configurações de worldgen do Country Roads são copiadas ao criar cada mundo."
+                    "RoadWeaver detectado. Use config/roadweaver/roadweaver.json, que desliga a previsão "
+                    + "automática; a malha entre cidades é a do próprio Verden."
             );
         }
         if (isLoaded("archers") || isLoaded("armory_rpgs") || isLoaded("arsenal")

@@ -1,3 +1,5 @@
+> **Atualização:** o Country Roads foi retirado do perfil a pedido do dono; o que este documento diz sobre usá-lo não vale mais. Veja `modpack/README.md`.
+
 ## 14. Estradas orgânicas — Country Roads 1.0.0-beta.22 (JAR inspecionado)
 
 - Arquivo recebido e inspecionado: `countryroads-1.0.0-beta.22-1.21.1-fabric.jar`. Manifesto: mod ID `countryroads`, versão `1.0.0-beta.22+1.21.1-fabric`, Fabric, Minecraft `>=1.21 <=1.21.1`, Java 21 e Fabric API. Não declara dependências adicionais obrigatórias.

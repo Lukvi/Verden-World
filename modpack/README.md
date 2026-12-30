@@ -36,33 +36,11 @@ Para testar:
 
 Este é o primeiro conteúdo de integração por datapack. Ainda não representa uma integração completa de profissões, NPCs ou economia com Farmer's Delight.
 
-## Perfil coordenado de estradas — Country Roads + RoadWeaver
+## Estradas
 
-O Verden mantém a malha principal entre suas localidades canônicas. Elas são construídas diretamente pelo `VerdenChunkGenerator`, não são registros `StructureStart`; por isso, os seletores e tags dos geradores externos não conseguem conectá-las automaticamente.
-
-Para evitar três redes concorrentes, o perfil recomendado distribui as funções assim:
-
-- **Verden-World:** ruas internas, vias regionais e ligações entre as cidades e localidades canônicas.
-- **Country Roads 1.0.0-beta.22:** estradas secundárias entre vilas externas reconhecidas pelo mod, com pontes e caminhos de terreno. A compatibilidade oficial inclui Towns and Towers. As ruas internas das vilas ficam preservadas.
-- **RoadWeaver 2.3.2:** permanece instalado, mas sua previsão automática de estruturas fica desativada no perfil recomendado. Assim não disputa as mesmas ligações com Country Roads nem com a malha do Verden.
-
-Copie os arquivos de `config/` deste diretório para a pasta `config/` da instância **antes de criar um mundo**:
-
-- `config/countryroads.json`: mantém pontes e sinalização, reduz o alcance das ligações externas, desliga campos e acampamentos aleatórios e limita os adereços de beira de estrada. A configuração de worldgen é copiada pelo Country Roads para cada mundo na primeira inicialização; alterações posteriores não redesenham rotas já planejadas.
-- `config/roadweaver/roadweaver.json`: desliga a previsão automática de estruturas.
-- Não abra nem reative a seleção de estruturas sem revisar os destinos: a tela do RoadWeaver repõe `#minecraft:village` quando a seleção fica vazia. Se a previsão for habilitada manualmente, escolha uma whitelist explícita antes.
-
-Isso não desinstala nem altera os JARs. O jogador ainda pode usar o RoadWeaver manualmente após alterar suas configurações, mas deve fazer isso apenas em perfil de teste. As configurações fornecidas são um ponto de partida de compatibilidade, não prova de geração visual correta.
-
-### Validação obrigatória
-
-1. Copie as configurações para a instância e crie um mundo descartável com o gerador Verden.
-2. Confira se as cidades canônicas mantêm ruas, praças e acessos internos.
-3. Confira se Country Roads conecta apenas as vilas externas previstas, sem atravessar bairros, rios naturais ou estruturas protegidas.
-4. Confirme que RoadWeaver não cria uma segunda rede automática.
-5. Compare florestas, campos, encostas, pontes e regiões próximas a Flerin, Jord, Veroogh e demais localidades.
-6. Só depois de inspeção visual e teste de exploração considerar o perfil pronto para um save importante.
-
+- **Country Roads foi retirado do perfil** (pedido do dono): gera estradas aleatórias que quebram construções do mapa. Quem já o tem deve remover o JAR e apagar `config/countryroads.json`; estradas em chunks já gerados continuam no mundo.
+- A malha entre cidades é a do próprio Verden.
+- **RoadWeaver 2.3.2:** `config/roadweaver/roadweaver.json` desliga a previsão automática de estruturas. A tela de seleção do RoadWeaver repõe `#minecraft:village` quando a lista fica vazia, então não a reative sem escolher os destinos.
 
 ## Biblioteca de modelos externos
 
