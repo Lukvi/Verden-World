@@ -53,7 +53,7 @@ public final class WaterRouter {
     /** Passeio de ida e volta até o ponto mais distante alcançável em cerca de {@code reach} blocos. */
     public static List<VoyagePath.Point> tour(Water water, VoyagePath.Point from, int reach) {
         List<VoyagePath.Point> out = search(water, from, null, reach / (double) CELL);
-        if (out == null || out.size() < 4) return null;
+        if (out == null || out.size() < 16) return null;
         List<VoyagePath.Point> result = new ArrayList<>(out);
         for (int i = out.size() - 2; i >= 0; i--) result.add(out.get(i));
         return result;
