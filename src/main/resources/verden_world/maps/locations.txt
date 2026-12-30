@@ -19,7 +19,7 @@ cambehy|Cambehy|reservas|Koold|55200|-179200|200|200|CANON|0
 torre_merlim|Torre de Merlim|torre|Koold|-20800|-143200|120|200|CANON|0
 muzaloth|Muzaloth|fortaleza-torre|Koold|7200|-153200|250|250|TEXTO|0
 minas_yettus|Minas de Yettus|minas|Yettus/Flerin|55200|54800|160|100|TEXTO|0
-maariz|Maariz|ilha-porto (piratas)|Maariz|217200|-33200|160|100|CANON|0
+maariz|Sancarib|ilha-porto (piratas)|Maariz|193330|-14864|160|100|CANON|0
 karamarraw|Karamarraw|ilha amaldiçoada|Karamarraw|-20800|168800|0|0|CANON|0
 templo_casthiel|Templo Casthiel|templo-ilha|Mar Venstre|-246800|20800|150|150|CANON|0
 xasof|Xasof|ilha (duendes)|Mar Venstre|-252800|-53200|0|0|CANON|0
@@ -57,3 +57,8 @@ caverna_frajorn|Caverna Frajorn|caverna|Mar Venstre|-236800|-159200|0|0|MAPA|0
 andens_spids|Andens Spids|cordilheira|Koold|-104800|-193200|0|0|MAPA|0
 porto_jord|Porto de Jord|vila-porto|Jord (Sul)|-48800|113400|340|200|TEXTO|0
 ilha_frajorn|Ilha da Caverna Frajorn (nome pendente)|ilha|Mar Venstre|-249600|-163600|0|0|MAPA|1
+tortuga|Tortuga|vila-porto|Maariz|184912|-41582|150|90|CANON|0
+barba_douro|Barba D'Ouro|vila|Maariz|216754|-44510|150|90|CANON|0
+manari|Manari|vila|Maariz|239446|-30822|150|90|CANON|0
+bahabas|Bahabas|vila|Maariz|219316|-27894|150|90|CANON|0
+sodom|Sodom|vila|Maariz|223854|-4543|150|90|CANON|0
