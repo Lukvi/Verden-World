@@ -284,7 +284,7 @@ public final class SmokeTest {
                 } catch (ReflectiveOperationException e) { throw new RuntimeException(e); }
             });
             for (EntityType<?> type : List.of(VerdenWorldMod.id("amalgam"), VerdenWorldMod.id("razor"),
-                    VerdenWorldMod.id("marie_chilgster")).stream().map(Registries.ENTITY_TYPE::get).toList()) {
+                    VerdenWorldMod.id("marie")).stream().map(Registries.ENTITY_TYPE::get).toList()) {
                 step("golpes " + Registries.ENTITY_TYPE.getId(type).getPath(), () -> {
                     var boss = (io.github.lukvi.verdenworld.entity.VerdenBossEntity) type.create(world);
                     boss.refreshPositionAndAngles(8.5, 251, 8.5, 0, 0);
@@ -297,10 +297,10 @@ public final class SmokeTest {
                     for (Class<?> c = boss.getClass(); c != null; c = c.getSuperclass()) {
                         boolean found = false;
                         for (var method : c.getDeclaredMethods()) {
-                            if (!method.getName().equals("attack") || method.getParameterCount() != 4) continue;
+                            if (!method.getName().equals("attack") || method.getParameterCount() != 3) continue;
                             try {
                                 method.setAccessible(true);
-                                for (int i = 0; i < 60; i++) method.invoke(boss, world, victim, 1 + i % 3, i % 2 == 0 ? 4.0D : 400.0D);
+                                for (int i = 0; i < 90; i++) { boss.setHealth(boss.getMaxHealth() * new float[] {0.9F, 0.45F, 0.2F}[i % 3]); method.invoke(boss, world, victim, i % 2 == 0 ? 4.0D : 400.0D); }
                                 found = true;
                             } catch (ReflectiveOperationException e) { throw new RuntimeException(e); }
                         }
@@ -332,7 +332,29 @@ public final class SmokeTest {
                 } catch (ReflectiveOperationException e) { throw new RuntimeException(e); }
             });
         }
-        if (now == 1700) {
+        if (now == 1660) {
+            var city = VerdenWorldMod.terrain().byId.get("montainezz");
+            force(world, city.x, city.z - 154, 3);
+            force(world, city.x - 375, city.z - 27, 1);
+        }
+        if (now == 1800) {
+            step("povoar academia", () -> {
+                var city = VerdenWorldMod.terrain().byId.get("montainezz");
+                AcademyService.populate(world, city);
+                var there = world.getEntitiesByType(AcademyService.SCHOLAR,
+                        new net.minecraft.util.math.Box(city.x - 64, -64, city.z - 218, city.x + 64, 320, city.z - 90), e -> true);
+                log("academia=" + there.size() + " de " + AcademyService.PEOPLE.size()
+                        + (there.isEmpty() ? "" : " y=" + there.get(0).getY()));
+            });
+            step("nascer yonjii", () -> {
+                var city = VerdenWorldMod.terrain().byId.get("montainezz");
+                MentorService.spawnAt(world, MentorService.YONJII, city.x - 375, city.z - 27, 0);
+                for (var found : world.getEntitiesByType(MentorService.YONJII,
+                        new net.minecraft.util.math.Box(city.x - 385, -64, city.z - 37, city.x - 365, 320, city.z - 17), e -> true))
+                    log("yonjii em " + found.getBlockPos().toShortString());
+            });
+        }
+        if (now == 1810) {
             log("fim");
             server.stop(false);
         }
