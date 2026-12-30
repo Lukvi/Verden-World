@@ -77,6 +77,9 @@ public final class Trees {
             boolean grass = "minecraft:grass_block".equals(c.topBlock);
             boolean mangroveMud = c.biomeClass == VerdenTerrain.MANGROVE && "minecraft:mud".equals(c.topBlock);
             boolean alpineStone = c.biomeClass == VerdenTerrain.MOUNTAIN && "minecraft:stone".equals(c.topBlock);
+            if (c.biomeClass == VerdenTerrain.FOREST_VERLAAF) {
+                if (VerlaafFlora.clearing(t, x, z, new Column())) continue;
+            }
             if (c.sea || c.river || c.lake || c.beach || c.hasWater() || c.flat > 0.02
                     || !(grass || mangroveMud || alpineStone || sand)) continue;
             Kind kind = sand ? Kind.PALM : kind(c.biomeClass, h);

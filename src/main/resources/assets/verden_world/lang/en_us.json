@@ -760,5 +760,14 @@
   "key.verden_world.gps": "GPS map",
   "key.verden_world.minimap": "Toggle minimap",
   "key.verden_world.minimap_zoom": "Minimap range",
-  "key.verden_world.quick_mark": "Mark the spot you are looking at"
+  "key.verden_world.quick_mark": "Mark the spot you are looking at",
+  "block.verden_world.folhas_lilas": "Lilac leaves",
+  "block.verden_world.monolito_runico": "Rune monolith",
+  "block.verden_world.altar_druida": "Druid altar",
+  "block.verden_world.cristal_verlaaf": "Verlaaf crystal",
+  "block.verden_world.orbe_verlaaf": "Verlaaf orb",
+  "block.verden_world.cipo_verlaaf": "Verlaaf vine",
+  "block.verden_world.junco_verlaaf": "Verlaaf reed",
+  "block.verden_world.chao_musgoso": "Mossy floor",
+  "block.verden_world.runa_chao": "Floor rune"
 }
