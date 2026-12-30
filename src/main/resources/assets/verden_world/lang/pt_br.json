@@ -863,5 +863,8 @@
   "message.verden_world.infirmary.patient.2": "A febre baixou um pouco, eu acho.",
   "message.verden_world.infirmary.patient.3": "Quanto tempo faz que estou aqui?",
   "itemGroup.verden_world.tudo": "Verden — Tudo",
-  "item.verden_world.habitante_spawn_egg": "Ovo de habitante comum"
+  "item.verden_world.habitante_spawn_egg": "Ovo de habitante comum",
+  "key.verden_world.place_item": "Colocar/recolher item no chão",
+  "message.verden_world.place_item.hold": "Segure um item do mod para colocar no chão",
+  "message.verden_world.place_item.top": "Só dá para colocar em cima de um bloco livre"
 }

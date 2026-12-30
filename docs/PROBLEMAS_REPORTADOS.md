@@ -29,7 +29,7 @@ A divisão abaixo segue o quadro; onde um item tocar a área de outro, combine p
 
 - [ ] Asas de Ferro (revisar).
 - [x] Modelo do licantropo está feio. — Claude (combate): modelo e pele novos (tools/arte/licantropo.py)
-- [ ] Muitos itens do mod não podem ser colocados no chão; os que podem viram modelos vanilla.
+- [x] Muitos itens do mod não podem ser colocados no chão; os que podem viram modelos vanilla. — Claude (combate): tecla Y coloca qualquer item do mod deitado no chão com o próprio modelo; Y de novo recolhe. Blocos colocados do jeito normal não mudaram
 - [x] A maioria dos itens e blocos do mod não está no inventário criativo, e o que está lá está desorganizado. — Claude (combate): aba "Verden — Tudo" com tudo em ordem de categoria
 - [x] Ter um ovo de "habitante comum". — Claude (combate): Ovo de habitante comum
 
