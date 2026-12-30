@@ -5,7 +5,7 @@ Uma linha por tarefa em andamento. Apague a sua quando terminar.
 | Agente / conversa | Área (pastas, classes ou tema) | Desde |
 |---|---|---|
 | Claude (efeitos de ambiente) | partículas só no cliente (mariposas na luz e faíscas de fogueira): `client/VerdenNightLights`, `VerdenParticles` e texturas; ganchos pequenos; NÃO mexe em construções, combate, roupas nem vida das cidades | 29/12 |
-| Claude (vida em Maariz) | Maariz: vida no litoral e arquitetura de ruas inspirada em Salvador, fábrica de armas de fogo (cenário) e o palácio do governante: classes novas e uma chamada no VerdenChunkGenerator; NÃO mexe em barcos, veículos, BookLandmarksStructures nem trajes | 29/12 |
+| Claude (vida em Maariz) | toda a ilha de Maariz: formato e divisões do mapa do dono (rasters só na caixa da ilha, locations.txt), povoados das regiões, fábrica de armas em Tortuga, casas e vida local; NÃO mexe em barcos, veículos, estradas nem outras terras | 29/12 |
 | Claude (vida em Jord) | vida noturna de Jord: ruas quietas de dia, bancas, postes e patrulha à noite: classes, modelos e texturas novos; ganchos pequenos no registro; NÃO mexe em construções nem trajes | 29/12 |
 | Claude (vida em Veroogh) | pavões, estandartes, fogueira dos soldados e vapor do frio em Veroogh: classes, modelos e texturas novos; ganchos pequenos no registro; NÃO mexe em construções | 28/12 |
 | Claude (vida em Flerin) | vida em Flerin: areia, encantador, pássaros, lanternas ao entardecer, caravanas e detalhes em movimento: classes novas e ganchos pequenos no registro; NÃO mexe em construções, grupo ou diálogos | 28/12 |
