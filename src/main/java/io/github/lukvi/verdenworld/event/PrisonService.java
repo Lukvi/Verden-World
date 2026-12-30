@@ -73,7 +73,7 @@ public final class PrisonService {
 
     private static final class Live {
         final ServerBossBar bar = new ServerBossBar(Text.empty(), BossBar.Color.YELLOW, BossBar.Style.PROGRESS);
-        int alert, curfew, strikes, step;
+        int alert, curfew, strikes, inspection;
         long lastHit;
     }
 
@@ -412,6 +412,8 @@ public final class PrisonService {
         sheet.putInt("cell", status == MOTRY ? taken : PLAYER_CELLS[Math.min(taken, PLAYER_CELLS.length - 1)]);
         sheet.putBoolean("fugitive", false);
         sheet.putBoolean("pick", false);
+        sheet.putBoolean("hidden", false);
+        sheet.putInt("solitary", 0);
         sheet.putInt("tries", 0);
         sheet.putBoolean("return", true);
         save(player, sheet);
@@ -692,6 +694,12 @@ public final class PrisonService {
                 toCell(player);
                 return;
             }
+            if (sheet.getInt("solitary") > 0) {
+                solitary(world, dungeon, player, cell, inCell, live, left);
+                return;
+            }
+            inspect(world, dungeon, player, live);
+            if (sheet(player).getInt("solitary") > 0) return;
             // O portão só fecha com o preso dentro; quem está fora tem um tempo para voltar.
             gate(world, dungeon, cell, !phase.open && inCell);
             if (!phase.open && !inCell) {
@@ -708,6 +716,56 @@ public final class PrisonService {
         live.bar.setColor(BossBar.Color.YELLOW);
         live.bar.setName(Text.literal("Pena " + PrisonPolicy.clock(left) + "  ·  " + order));
         live.bar.setPercent(Math.max(0.0F, Math.min(1.0F, (float) left / Math.max(1, sheet.getInt("total")))));
+        live.bar.addPlayer(player);
+    }
+
+    /** Uma revista por dia, sem hora marcada: a colher precisa estar escondida no feno. */
+    private static void inspect(ServerWorld world, Dungeon dungeon, ServerPlayerEntity player, Live live) {
+        NbtCompound sheet = sheet(player);
+        if (live.inspection == 0) {
+            if (sheet.getLong("inspected") == day(world) + 1 || world.getRandom().nextInt(300) != 0) return;
+            sheet.putLong("inspected", day(world) + 1);
+            save(player, sheet);
+            live.inspection = PrisonPolicy.INSPECTION_TICKS;
+            player.sendMessage(Text.literal("§cRevista de cela! §7Esconda o que não devia ter (clique no feno)."),
+                    false);
+            tagged(world, dungeon.at(0, 0, 0), WARDER).forEach(w -> w.say("Revista! Todos quietos!", 80));
+            sound(player, SoundEvents.BLOCK_BELL_USE, 0.8F);
+            return;
+        }
+        live.inspection -= STEP;
+        if (live.inspection > 0) {
+            player.sendMessage(Text.literal("§cOs guardas chegam em " + live.inspection / 20 + " s"), true);
+        } else if (sheet.getBoolean("pick") && !sheet.getBoolean("hidden")) {
+            sheet.putBoolean("pick", false);
+            sheet.putInt("tries", 0);
+            sheet.putInt("solitary", PrisonPolicy.SOLITARY_TICKS);
+            save(player, sheet);
+            punish(player, "Acharam a colher. Solitária, e a pena aumentou.");
+            sound(player, SoundEvents.BLOCK_IRON_DOOR_CLOSE, 0.5F);
+        } else {
+            player.sendMessage(Text.literal("§aOs guardas reviram a cela e não acham nada."), false);
+        }
+    }
+
+    /** Trancado no escuro, sem rotina, até o castigo passar. */
+    private static void solitary(ServerWorld world, Dungeon dungeon, ServerPlayerEntity player, int cell,
+                                 boolean inCell, Live live, int left) {
+        NbtCompound sheet = sheet(player);
+        int rest = sheet.getInt("solitary") - STEP;
+        sheet.putInt("solitary", Math.max(0, rest));
+        save(player, sheet);
+        if (!inCell) {
+            toCell(player);
+            return;
+        }
+        gate(world, dungeon, cell, true);
+        player.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(
+                net.minecraft.entity.effect.StatusEffects.DARKNESS, 60, 0, false, false));
+        live.bar.setColor(BossBar.Color.PURPLE);
+        live.bar.setName(Text.literal("Solitária " + PrisonPolicy.clock(rest) + "  ·  pena "
+                + PrisonPolicy.clock(left)));
+        live.bar.setPercent(Math.max(0.0F, Math.min(1.0F, (float) rest / PrisonPolicy.SOLITARY_TICKS)));
         live.bar.addPlayer(player);
     }
 
@@ -740,6 +798,7 @@ public final class PrisonService {
         sheet.putInt("status", ESCAPING);
         save(player, sheet);
         live(player).alert = 0;
+        live(player).inspection = 0;
         player.sendMessage(Text.literal("§c" + message + " §7Agache e evite o olhar dos guardas."), false);
     }
 
@@ -831,7 +890,17 @@ public final class PrisonService {
             return ActionResult.SUCCESS;
         }
         if (state.isOf(Blocks.HAY_BLOCK) && dungeon.inCell(player.getPos(), cell)) {
-            if (main) sleep(player, phase);
+            if (main) {
+                Live live = live(player);
+                if (sheet.getBoolean("pick") && (live.inspection > 0 || phase != PrisonPolicy.Phase.RECOLHER
+                        || sheet.getBoolean("hidden"))) {
+                    boolean hide = !sheet.getBoolean("hidden");
+                    sheet.putBoolean("hidden", hide);
+                    save(player, sheet);
+                    player.sendMessage(Text.literal(hide ? "Você enfia a colher no fundo do feno."
+                            : "Você pega a colher de volta."), true);
+                } else sleep(player, phase);
+            }
             return ActionResult.SUCCESS;
         }
         if (isGate(dungeon, cell, pos) && state.isOf(Blocks.IRON_BARS)) {
@@ -888,7 +957,7 @@ public final class PrisonService {
     private static void pickLock(ServerPlayerEntity player, Dungeon dungeon, int cell, PrisonPolicy.Phase phase) {
         NbtCompound sheet = sheet(player);
         Live live = live(player);
-        if (!sheet.getBoolean("pick")) {
+        if (!sheet.getBoolean("pick") || sheet.getBoolean("hidden")) {
             player.sendMessage(Text.literal("Sem ferramenta, a fechadura nem se mexe."), true);
             return;
         }
@@ -928,6 +997,7 @@ public final class PrisonService {
             } else {
                 ShopTradeService.remove(player, Items.BREAD, PrisonPolicy.PICK_PRICE);
                 sheet.putBoolean("pick", true);
+                sheet.putBoolean("hidden", false);
                 sheet.putInt("tries", 0);
                 save(player, sheet);
                 resident.say("Toma. Se pegarem você, nunca me viu.", 90);

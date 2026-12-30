@@ -10,9 +10,10 @@ public final class CrimeUi {
 
     private CrimeUi() { }
 
-    public static List<PartyUi.Button> buttons(int x, int y) {
+    public static List<PartyUi.Button> buttons(int x, int y, int points) {
         int w = 94, top = y + PartyUi.SCREEN_H - 30, left = x + (PartyUi.SCREEN_W - 3 * w - 12) / 2;
-        return List.of(new PartyUi.Button("pagar", "Pagar a multa", left, top, w, 20),
+        return List.of(new PartyUi.Button("pagar",
+                        CrimePolicy.needsBail(points) ? "Pagar fiança" : "Pagar a multa", left, top, w, 20),
                 new PartyUi.Button("preso", "Ir preso", left + w + 6, top, w, 20),
                 new PartyUi.Button("resistir", "Resistir", left + 2 * (w + 6), top, w, 20));
     }
@@ -37,15 +38,16 @@ public final class CrimeUi {
 
         int box = y + PartyUi.SCREEN_H - 86;
         SpellUi.chamfer(p, x + 10, box, PartyUi.SCREEN_W - 20, 48, 4, 0xFF2A2140);
-        int fine = CrimePolicy.fine(arrest.points());
-        p.text("Multa: " + fine + " Monters", x + 18, box + 7, arrest.money() >= fine ? GOLD : RED);
+        int payment = CrimePolicy.payment(arrest.points());
+        p.text((CrimePolicy.needsBail(arrest.points()) ? "Fiança: " : "Multa: ") + payment + " Monters", x + 18,
+                box + 7, arrest.money() >= payment ? GOLD : RED);
         String purse = "Você tem " + arrest.money();
         p.text(purse, x + PartyUi.SCREEN_W - 18 - p.width(purse), box + 7, DIM);
         p.text("Cela: uma noite e " + CrimePolicy.confiscated(arrest.points(), arrest.money())
                 + " Monters confiscados.", x + 18, box + 20, TEXT);
         p.text("Resistindo, a guarda bate até prender.", x + 18, box + 33, DIM);
 
-        for (PartyUi.Button button : buttons(x, y))
+        for (PartyUi.Button button : buttons(x, y, arrest.points()))
             PartyUi.button(p, button, button.contains(mouseX, mouseY), button.id().equals("resistir"));
     }
 }

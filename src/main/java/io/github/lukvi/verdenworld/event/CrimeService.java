@@ -89,7 +89,8 @@ public final class CrimeService {
         AttackEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
             if (player instanceof ServerPlayerEntity server && !exempt(server)
                     && entity instanceof VerdenResidentEntity resident && !resident.isIntroductionCrowd()
-                    && !PartyService.inParty(resident) && !TavernLifeService.brawlTarget(resident))
+                    && !PartyService.inParty(resident) && !TavernLifeService.brawlTarget(resident)
+                    && !resident.getCommandTags().contains(BountyService.HUNTER))
                 attack(server, resident);
             return ActionResult.PASS;
         });
@@ -158,6 +159,7 @@ public final class CrimeService {
 
     private static void commit(ServerPlayerEntity player, String town, CrimePolicy.Crime crime) {
         CrimeState.get(player.getServerWorld()).commit(player.getUuid(), town, crime);
+        CrimeState.get(player.getServerWorld()).name(player.getUuid(), player.getGameProfile().getName());
         chase(player).unseen = 0;
         int points = CrimeState.get(player.getServerWorld()).record(player.getUuid()).points();
         player.sendMessage(Text.literal("§c" + crime.label + " §7· §e" + CrimePolicy.starsText(points)), true);
@@ -256,7 +258,10 @@ public final class CrimeService {
                 String here = crimeTown(player.getBlockPos());
                 CrimeState.Record known = CrimeState.get(world).record(player.getUuid());
                 if (here != null && (known.points() == 0 || !here.equals(known.town())))
+                    {
                     CrimeState.get(world).hunted(player.getUuid(), here);
+                    CrimeState.get(world).name(player.getUuid(), player.getGameProfile().getName());
+                }
             }
             CrimeState.Record record = CrimeState.get(world).record(player.getUuid());
             Location town = record.points() > 0 ? location(record.town()) : null;
@@ -479,7 +484,8 @@ public final class CrimeService {
         if (record.points() == 0 || town == null) return;
         switch (request.substring(PREFIX.length())) {
             case "pagar" -> {
-                int fine = CrimePolicy.fine(record.points());
+                boolean bail = CrimePolicy.needsBail(record.points());
+                int fine = CrimePolicy.payment(record.points());
                 if (ShopTradeService.count(player, VerdenWorldMod.MONTER) < fine) {
                     player.sendMessage(Text.literal("§cVocê não tem " + fine + " Monters."), true);
                     chase.answerBy = 0;
@@ -487,8 +493,9 @@ public final class CrimeService {
                 }
                 ShopTradeService.remove(player, VerdenWorldMod.MONTER, fine);
                 pardon(player);
-                CutsceneDirector.play(player, List.of(new CutsceneDirector.Act("MULTA PAGA",
-                        List.of("Você entrega " + fine + " Monters ao capitão.", "“Desta vez passa. Ande na linha.”"),
+                CutsceneDirector.play(player, List.of(new CutsceneDirector.Act(bail ? "FIANÇA PAGA" : "MULTA PAGA",
+                        List.of("Você entrega " + fine + " Monters ao capitão.", bail
+                                ? "“Livre sob fiança. Não abuse da sorte.”" : "“Desta vez passa. Ande na linha.”"),
                         new CutscenePath.Shot(true, 0, 0, 0, 30, 80, 4.5F, 3.5F, 1.4F, 2.0F, 1.1F, 100),
                         () -> { })), () -> { });
             }
@@ -509,7 +516,7 @@ public final class CrimeService {
     }
 
     /** Parte do dinheiro é confiscada; o resto vai para o depósito junto com os pertences. */
-    private static void jail(ServerPlayerEntity player, CrimeState.Record record) {
+    static void jail(ServerPlayerEntity player, CrimeState.Record record) {
         if (PrisonService.fugitive(player)) {
             pardon(player);
             PrisonService.toMotry(player);

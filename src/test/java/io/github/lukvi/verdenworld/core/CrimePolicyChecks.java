@@ -23,6 +23,10 @@ public final class CrimePolicyChecks {
                 "mais estrelas, mais guardas");
         check(CrimePolicy.starsText(4).equals("★★☆☆☆"), "estrelas escritas");
         check(CrimePolicy.trusted(2, 2, 1, 0) && !CrimePolicy.trusted(1, 1, 1, 0), "nome feito abre portas");
+        check(!CrimePolicy.needsBail(4) && CrimePolicy.payment(4) == 32, "crime leve sai na multa");
+        check(CrimePolicy.needsBail(8) && CrimePolicy.payment(8) == 96, "crime grave exige fiança, mais cara");
+        check(CrimePolicy.hunted(14, false) && !CrimePolicy.hunted(8, false) && CrimePolicy.hunted(1, true),
+                "caçadores vão atrás de foragido e cabeça cara");
         System.out.println("Crime: regras conferidas.");
     }
 

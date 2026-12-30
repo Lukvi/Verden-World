@@ -33,7 +33,7 @@ final class CrimeScreen extends Screen {
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (button == 0) {
-            for (var spot : CrimeUi.buttons(left(), top())) {
+            for (var spot : CrimeUi.buttons(left(), top(), arrest.points())) {
                 if (!spot.contains(mouseX, mouseY)) continue;
                 client.getSoundManager().play(PositionedSoundInstance.master(SoundEvents.UI_BUTTON_CLICK, 1.0F));
                 ClientPlayNetworking.send(new VerdenJournalRequestPayload("crime:" + spot.id()));

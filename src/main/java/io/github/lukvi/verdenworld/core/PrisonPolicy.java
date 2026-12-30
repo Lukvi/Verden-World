@@ -25,6 +25,8 @@ public final class PrisonPolicy {
     public static final int PER_STAR = 4800, MOTRY_BASE = 9600, CURFEW_TICKS = 400;
     public static final int STRIKES_PER_LOAD = 5, LOADS_PER_DAY = 12, LOAD_CREDIT = 250, SLEEP_CREDIT = 2400;
     public static final int PICK_PRICE = 3, PICK_TRIES = 8, BROKE_RULE = 2400;
+    /** Tempo para esconder a colher depois do grito de revista, e quanto dura a solitária. */
+    public static final int INSPECTION_TICKS = 200, SOLITARY_TICKS = 2400;
     /** Dias de jogo até a guarda desistir de um foragido. */
     public static final int FUGITIVE_DAYS = 3;
     /** Quanto o alerta precisa encher para o fugitivo ser pego. */

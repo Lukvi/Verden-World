@@ -33,6 +33,27 @@ public final class CrimeState extends PersistentState {
         return new Record(saved.getString("town"), saved.getInt("points"), crimes);
     }
 
+    /** Um nome na ficha, para o cartaz. */
+    public void name(UUID player, String name) {
+        NbtCompound saved = entry(player);
+        saved.putString("name", name);
+        put(player, saved);
+    }
+
+    /** Quem tem cartaz de procurado numa cidade. */
+    public record Wanted(String name, int points) { }
+
+    public List<Wanted> wantedIn(String town) {
+        List<Wanted> wanted = new ArrayList<>();
+        for (String key : players.getKeys()) {
+            NbtCompound saved = players.getCompound(key);
+            if (saved.getInt("points") > 0 && town.equals(saved.getString("town")))
+                wanted.add(new Wanted(saved.getString("name"), saved.getInt("points")));
+        }
+        wanted.sort((a, b) -> b.points() - a.points());
+        return wanted;
+    }
+
     public void commit(UUID player, String town, CrimePolicy.Crime crime) {
         NbtCompound saved = entry(player);
         NbtList crimes = saved.getList("crimes", NbtElement.STRING_TYPE);

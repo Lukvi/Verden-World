@@ -137,6 +137,13 @@ public final class BoardService {
                 rows.add(row("Aviso: " + news.get(0).event().title(), "", news.get(0).event().title(), "", "", 0xFFFFDFA2));
         }
         companions(player, rows, prefix);
+        if (place != null)
+            for (var wanted : io.github.lukvi.verdenworld.player.CrimeState.get(player.getServerWorld())
+                    .wantedIn(place.id))
+                rows.add(row("PROCURADO: " + wanted.name(),
+                        io.github.lukvi.verdenworld.core.CrimePolicy.fine(wanted.points()) + " Mønters",
+                        io.github.lukvi.verdenworld.core.CrimePolicy.starsText(wanted.points())
+                                + " Recompensa pela captura.", "", "", 0xFFFF8A8A));
         rows.add(row("Pedidos da comunidade", "", "Mantimentos e materiais que o povo está pedindo.",
                 prefix + "comunidade", "Ver", 0xFFBFD9E5));
     }

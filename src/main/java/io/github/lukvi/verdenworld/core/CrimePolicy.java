@@ -49,6 +49,21 @@ public final class CrimePolicy {
         return Math.max(0, points) * 8;
     }
 
+    /** Até duas estrelas resolve-se com multa; daí para cima, só com fiança. */
+    public static boolean needsBail(int points) {
+        return stars(points) >= 3;
+    }
+
+    /** O que se paga na hora para não ser preso: a multa, ou a fiança, que sai pela metade a mais. */
+    public static int payment(int points) {
+        return needsBail(points) ? fine(points) * 3 / 2 : fine(points);
+    }
+
+    /** Caçadores de recompensa só se interessam por cabeça cara. */
+    public static boolean hunted(int points, boolean fugitive) {
+        return fugitive || stars(points) >= 4;
+    }
+
     /** Na cela fica metade da multa, sem nunca passar do que o jogador carrega. */
     public static int confiscated(int points, int money) {
         return Math.max(0, Math.min(money, fine(points) / 2));

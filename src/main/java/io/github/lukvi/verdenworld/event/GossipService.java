@@ -40,7 +40,8 @@ public final class GossipService {
             if (player instanceof ServerPlayerEntity server && !server.isSpectator()
                     && entity instanceof VerdenResidentEntity resident && !resident.isInvulnerable()
                     && !resident.isIntroductionCrowd() && !PartyService.inParty(resident)
-                    && !TavernLifeService.brawlTarget(resident)) {
+                    && !TavernLifeService.brawlTarget(resident)
+                    && !resident.getCommandTags().contains(BountyService.HUNTER)) {
                 remember(server, resident, GossipPolicy.Deed.ATTACK);
                 record(server, resident.getBlockPos(), GossipPolicy.Deed.ATTACK);
                 server.getServerWorld().spawnParticles(ParticleTypes.ANGRY_VILLAGER, resident.getX(),
