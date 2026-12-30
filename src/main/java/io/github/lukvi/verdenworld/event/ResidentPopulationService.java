@@ -212,6 +212,8 @@ public final class ResidentPopulationService {
             int x = player.getBlockX() + offset[0];
             int z = player.getBlockZ() + offset[1];
             if (Math.abs(x - location.x) > extent || Math.abs(z - location.z) > extent) continue;
+            // O castelo é da corte e dos guardas: o povo nasce do lado de fora.
+            if (io.github.lukvi.verdenworld.world.CastleStructures.reserved(VerdenWorldMod.terrain(), x, z)) continue;
 
             BlockPos feet = findSafeStandPosition(world, x, z);
             if (feet == null) continue;

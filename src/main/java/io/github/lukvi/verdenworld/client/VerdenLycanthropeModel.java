@@ -1,11 +1,7 @@
 package io.github.lukvi.verdenworld.client;
 
 import io.github.lukvi.verdenworld.entity.VerdenLycanthropeEntity;
-import net.minecraft.client.model.ModelData;
 import net.minecraft.client.model.ModelPart;
-import net.minecraft.client.model.ModelPartBuilder;
-import net.minecraft.client.model.ModelPartData;
-import net.minecraft.client.model.ModelTransform;
 import net.minecraft.client.model.TexturedModelData;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.entity.model.EntityModel;
@@ -17,7 +13,7 @@ import net.minecraft.util.math.MathHelper;
 /**
  * Interpretação visual de gameplay do licantropo descrito nos livros:
  * corpo humanoide grande e musculoso, olhos negros, presas e garras.
- * A geometria é cúbica e independente do modelo de lobo vanilla.
+ * A geometria cúbica (ModelPartBuilder) vem de tools/arte/licantropo.py, independente do lobo vanilla.
  */
 public final class VerdenLycanthropeModel extends EntityModel<VerdenLycanthropeEntity> {
     public static final EntityModelLayer LAYER =
@@ -44,55 +40,7 @@ public final class VerdenLycanthropeModel extends EntityModel<VerdenLycanthropeE
     }
 
     public static TexturedModelData getTexturedModelData() {
-        ModelData data = new ModelData();
-        ModelPartData root = data.getRoot();
-
-        root.addChild("body", ModelPartBuilder.create().uv(40, 24)
-                        .cuboid(-6.0F, 0.0F, -3.0F, 12.0F, 14.0F, 6.0F),
-                ModelTransform.pivot(0.0F, 0.0F, 0.0F));
-
-        ModelPartData head = root.addChild("head", ModelPartBuilder.create().uv(0, 0)
-                        .cuboid(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F),
-                ModelTransform.pivot(0.0F, 0.0F, 0.0F));
-        ModelPartData muzzle = head.addChild("muzzle", ModelPartBuilder.create().uv(40, 0)
-                        .cuboid(-2.0F, -1.0F, -3.0F, 4.0F, 3.0F, 4.0F),
-                ModelTransform.pivot(0.0F, 1.0F, -3.0F));
-        muzzle.addChild("left_fang", ModelPartBuilder.create().uv(120, 8)
-                        .cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 2.0F, 1.0F),
-                ModelTransform.pivot(-1.0F, 1.0F, -2.0F));
-        muzzle.addChild("right_fang", ModelPartBuilder.create().uv(120, 8)
-                        .cuboid(-0.5F, 0.0F, -0.5F, 1.0F, 2.0F, 1.0F),
-                ModelTransform.pivot(1.0F, 1.0F, -2.0F));
-        head.addChild("left_ear", ModelPartBuilder.create().uv(64, 0)
-                        .cuboid(-1.0F, -4.0F, -1.0F, 2.0F, 4.0F, 2.0F),
-                ModelTransform.pivot(-3.0F, -7.0F, -1.0F));
-        head.addChild("right_ear", ModelPartBuilder.create().uv(64, 0)
-                        .cuboid(-1.0F, -4.0F, -1.0F, 2.0F, 4.0F, 2.0F),
-                ModelTransform.pivot(3.0F, -7.0F, -1.0F));
-
-        ModelPartData rightArm = root.addChild("right_arm", ModelPartBuilder.create().uv(80, 0)
-                        .cuboid(-2.0F, -2.0F, -2.0F, 4.0F, 12.0F, 4.0F),
-                ModelTransform.pivot(-7.0F, 2.0F, 0.0F));
-        ModelPartData leftArm = root.addChild("left_arm", ModelPartBuilder.create().uv(100, 0)
-                        .cuboid(-2.0F, -2.0F, -2.0F, 4.0F, 12.0F, 4.0F),
-                ModelTransform.pivot(7.0F, 2.0F, 0.0F));
-        ModelPartBuilder claws = ModelPartBuilder.create().uv(120, 0)
-                .cuboid(-1.5F, 0.0F, -0.5F, 1.0F, 3.0F, 1.0F)
-                .cuboid(-0.5F, 0.5F, -0.5F, 1.0F, 3.0F, 1.0F)
-                .cuboid(0.5F, 0.0F, -0.5F, 1.0F, 3.0F, 1.0F);
-        rightArm.addChild("claws", claws, ModelTransform.pivot(0.0F, 8.0F, -1.5F));
-        leftArm.addChild("claws", claws, ModelTransform.pivot(0.0F, 8.0F, -1.5F));
-
-        root.addChild("right_leg", ModelPartBuilder.create().uv(80, 24)
-                        .cuboid(-2.5F, 0.0F, -2.5F, 5.0F, 14.0F, 5.0F),
-                ModelTransform.pivot(-3.0F, 14.0F, 0.0F));
-        root.addChild("left_leg", ModelPartBuilder.create().uv(104, 24)
-                        .cuboid(-2.5F, 0.0F, -2.5F, 5.0F, 14.0F, 5.0F),
-                ModelTransform.pivot(3.0F, 14.0F, 0.0F));
-        root.addChild("tail", ModelPartBuilder.create().uv(0, 48)
-                        .cuboid(-1.5F, -1.5F, 0.0F, 3.0F, 3.0F, 8.0F),
-                ModelTransform.pivot(0.0F, 10.0F, 3.0F));
-        return TexturedModelData.of(data, 128, 128);
+        return LycanthropeGeometry.data();
     }
 
     @Override
@@ -105,15 +53,15 @@ public final class VerdenLycanthropeModel extends EntityModel<VerdenLycanthropeE
         float stride = Math.min(1.0F, limbDistance) * 1.25F;
         rightArm.pitch = MathHelper.cos(limbAngle * 0.6662F + (float) Math.PI) * stride - 0.04F;
         leftArm.pitch = MathHelper.cos(limbAngle * 0.6662F) * stride - 0.04F;
-        rightLeg.pitch = MathHelper.cos(limbAngle * 0.6662F) * 1.1F * stride;
-        leftLeg.pitch = MathHelper.cos(limbAngle * 0.6662F + (float) Math.PI) * 1.1F * stride;
+        rightLeg.pitch = -0.5F + MathHelper.cos(limbAngle * 0.6662F) * 1.1F * stride;
+        leftLeg.pitch = -0.5F + MathHelper.cos(limbAngle * 0.6662F + (float) Math.PI) * 1.1F * stride;
 
         if (entity.getTarget() != null) {
-            rightArm.pitch = -0.72F;
-            leftArm.pitch = -0.72F;
+            rightArm.pitch = -0.9F + MathHelper.sin(animationProgress * 0.5F) * 0.35F;
+            leftArm.pitch = -0.9F - MathHelper.sin(animationProgress * 0.5F) * 0.35F;
         }
         tail.yaw = MathHelper.sin(animationProgress * 0.08F) * 0.14F;
-        tail.pitch = 0.18F + MathHelper.sin(animationProgress * 0.12F) * 0.04F;
+        tail.pitch = -0.35F + MathHelper.sin(animationProgress * 0.12F) * 0.04F;
     }
 
     @Override

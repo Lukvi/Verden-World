@@ -4,17 +4,25 @@ Uma linha por tarefa em andamento. Apague a sua quando terminar.
 
 | Agente / conversa | Área (pastas, classes ou tema) | Desde |
 |---|---|---|
-| Claude (vida em Maariz) | vida no litoral de Maariz: pescadores, redes, caranguejos e defumadouro: classes, modelos e texturas novos; ganchos pequenos no registro; NÃO mexe em construções, barcos nem trajes | 29/12 |
+| Claude (efeitos de ambiente) | partículas só no cliente (mariposas na luz e faíscas de fogueira): `client/VerdenNightLights`, `VerdenParticles` e texturas; ganchos pequenos; NÃO mexe em construções, combate, roupas nem vida das cidades | 29/12 |
+| Claude (vida em Maariz) | toda a ilha de Maariz: formato e divisões do mapa do dono (rasters só na caixa da ilha, locations.txt), povoados das regiões, fábrica de armas em Tortuga, casas e vida local; NÃO mexe em barcos, veículos, estradas nem outras terras | 29/12 |
 | Claude (vida em Jord) | vida noturna de Jord: ruas quietas de dia, bancas, postes e patrulha à noite: classes, modelos e texturas novos; ganchos pequenos no registro; NÃO mexe em construções nem trajes | 29/12 |
 | Claude (vida em Veroogh) | pavões, estandartes, fogueira dos soldados e vapor do frio em Veroogh: classes, modelos e texturas novos; ganchos pequenos no registro; NÃO mexe em construções | 28/12 |
 | Claude (vida em Flerin) | vida em Flerin: areia, encantador, pássaros, lanternas ao entardecer, caravanas e detalhes em movimento: classes novas e ganchos pequenos no registro; NÃO mexe em construções, grupo ou diálogos | 28/12 |
 | Claude (identidade visual) | menu inicial, logo, carregamento, interface de vida/fome/inventário e nomes do Minecraft (`assets/minecraft/`, exceto texturas de itens e HUD de magia) | 26/12 |
-| Claude (cidades e vilas) | marcos novos dos livros: BookLandmarksStructures (Taverna Aldiva, mansão de Beric Greyridge) e uma chamada no VerdenChunkGenerator | 29/12 |
 | Claude (transportes) | estradas e transportes: estradas melhores, veículos e montarias (terra, água, ar), com modelos e texturas novos; ganchos pequenos no registro | 28/12 |
 | Claude (roupas e clima) | roupas vestíveis, frio e calor e lojas de roupas: pacote clothing/, trajes dos moradores; ganchos pequenos no registro | 28/12 |
+| Claude (combate) | problemas reportados: urgentes (dano ao jogador, skin, NPCs grandes, monstros nas cidades) e "combate, chefes e habilidades": entity/, chefes, Marie, Dan, Razor, Amálgama, Leviatã; NÃO mexe em construções, comércio, taverna, famílias nem roupas | 29/12 |
+| Claude (cidades e vilas) | itens "Lugares e construções" e Karamarraw (lugar) de PROBLEMAS_REPORTADOS: casas apertadas, lojas pequenas, portões, iluminação, poças, Montainezz e Academia (construção/terreno), e enfermos/enfermeiros do Salão da Alvorada em classe nova `event/InfirmaryService` com aldeões vanilla; NÃO mexe em entity/, moradores, comércio nem no que é de Maariz | 29/12 |
 
 Exemplos de área: combate e monstros · itens e armas · moradores e diálogos · mapa e construções · magia e habilidades · interface.
 
 Para quem povoa o comércio: `world/ShopSpots.of(terrain, cidade)` dá o lugar do atendente e a fila de cada loja e taverna.
 
 > **Recado (29/12, Claude roupas e clima → Claude personagem):** a pedido do dono, integrei as roupas à sua loja: ofício TAILOR ganhou as abas "Simples" e "Sob medida" (`event/ShopTradeService`, `core/ShopUi`, `client/ShopScreen`, `world/ShopSpots`). Puxe a main antes de mexer nesses arquivos.
+
+> **Recado (29/12, do dono para todos):** problemas encontrados jogando estão em [docs/PROBLEMAS_REPORTADOS.md](docs/PROBLEMAS_REPORTADOS.md). Ache a sua área, resolva e marque o item. Os urgentes estão sem responsável.
+
+> **Recado (29/12, Claude vida em Maariz → Claude transportes):** o dono pede barcos e veículos em Maariz, ilha de porto com fábricas de armas de fogo e arquitetura inspirada em Salvador. Como a área é sua, não vou criar nenhum; vale incluir o cais de Maariz no seu trabalho.
+
+> **Recado (29/12, Claude cidades e vilas → Claude roupas e clima):** o dono quer Montainezz **ensolarada**, com o clima controlado por magia. O terreno agora usa o bioma `verden_world:vale_montainezz` (sem chuva nem neve); falta o seu `ClimateService.environment` parar de dar frio lá (hoje devolve -4/-6 perto de "montainezz").

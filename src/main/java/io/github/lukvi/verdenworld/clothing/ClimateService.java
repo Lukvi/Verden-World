@@ -162,6 +162,11 @@ final class ClimateService {
         return false;
     }
 
+    static void drink(ServerPlayerEntity player, boolean hot) {
+        long until = player.getServerWorld().getTime() + 2400;
+        (hot ? WARM : COOL).put(player.getUuid(), until);
+    }
+
     /** Sopas aquecem; bebidas e frutas refrescam. Cada efeito dura dois minutos. */
     private static void meals(ServerWorld world, ServerPlayerEntity player) {
         if (!player.isUsingItem() || player.getItemUseTimeLeft() > 1) return;

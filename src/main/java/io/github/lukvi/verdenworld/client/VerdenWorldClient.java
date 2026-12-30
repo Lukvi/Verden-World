@@ -85,6 +85,7 @@ public final class VerdenWorldClient implements ClientModInitializer {
         DecorClient.register();
         VerooghClient.register();
         JordClient.register();
+        MaarizClient.register();
         VerdenTitleScreen.register();
         ParticleFactoryRegistry factories = ParticleFactoryRegistry.getInstance();
         factories.register(VerdenParticles.FIRE_SPARK, sprites -> (type, world, x, y, z, vx, vy, vz) ->
@@ -109,6 +110,12 @@ public final class VerdenWorldClient implements ClientModInitializer {
                 new VerdenWaterParticle(world, x, y, z, sprites, VerdenWaterParticle.Style.FOAM));
         factories.register(VerdenParticles.FLOATING_LEAF, sprites -> (type, world, x, y, z, vx, vy, vz) ->
                 new VerdenWaterParticle(world, x, y, z, sprites, VerdenWaterParticle.Style.LEAF));
+        factories.register(VerdenParticles.RAINBOW, sprites -> (type, world, x, y, z, red, green, blue) ->
+                new VerdenRainbowParticle(world, x, y, z, sprites, (float) red, (float) green, (float) blue));
+        factories.register(VerdenParticles.MOTH, sprites -> (type, world, x, y, z, vx, vy, vz) ->
+                new VerdenNightLightParticle(world, x, y, z, sprites, true));
+        factories.register(VerdenParticles.EMBER, sprites -> (type, world, x, y, z, vx, vy, vz) ->
+                new VerdenNightLightParticle(world, x, y, z, sprites, false));
         factories.register(VerdenParticles.FIREFLY, sprites -> (type, world, x, y, z, vx, vy, vz) ->
                 new VerdenFireflyParticle(world, x, y, z, sprites));
         factories.register(VerdenParticles.HEALING_MOTE, sprites -> (type, world, x, y, z, vx, vy, vz) ->
@@ -135,11 +142,13 @@ public final class VerdenWorldClient implements ClientModInitializer {
                 new VerdenMagicParticle(world, x, y, z, vx, vy, vz, sprites, 0xB89CFF, 0.12F, 18));
         // A folhagem possui pixels transparentes; cutout evita um bloco opaco ao redor das folhas.
         BlockRenderLayerMap.INSTANCE.putBlock(VerdenWorldMod.VERDEN_PLANTER, RenderLayer.getCutout());
-        EntityModelLayerRegistry.registerModelLayer(CargoCartModel.LAYER, CargoCartModel::getTexturedModelData);
+        CargoCartRenderer.registerLayer();
+        PassengerCarriageRenderer.registerLayer();
+        VesselRenderer.registerLayers();
         EntityRendererRegistry.register(VerdenWorldMod.CARGO_CART_ENTITY, CargoCartRenderer::new);
         EntityRendererRegistry.register(VerdenWorldMod.PASSENGER_CARRIAGE_ENTITY, PassengerCarriageRenderer::new);
-        EntityRendererRegistry.register(VerdenWorldMod.SAILING_BOAT_ENTITY, SailingBoatRenderer::new);
-        EntityRendererRegistry.register(VerdenWorldMod.MERCHANT_SHIP_ENTITY, MerchantShipRenderer::new);
+        EntityRendererRegistry.register(VerdenWorldMod.SAILING_BOAT_ENTITY, context -> new VesselRenderer<>(context, VesselRenderer.SAILING_BOAT, 1.0F));
+        EntityRendererRegistry.register(VerdenWorldMod.MERCHANT_SHIP_ENTITY, context -> new VesselRenderer<>(context, VesselRenderer.MERCHANT_SHIP, 2.2F));
         EntityRendererRegistry.register(VerdenWorldMod.MAGIC_PROJECTILE, net.minecraft.client.render.entity.FlyingItemEntityRenderer::new);
         EntityRendererRegistry.register(VerdenWorldMod.TAVERN_SEAT, TavernSeatRenderer::new);
         EntityRendererRegistry.register(VerdenWorldMod.LYS_CINEMATIC, LysCinematicRenderer::new);
@@ -223,6 +232,8 @@ public final class VerdenWorldClient implements ClientModInitializer {
         CapitalFlyoverTrigger.register();
         VerdenWindEffects.register();
         VerdenWaterEffects.register();
+        VerdenRainEffects.register();
+        VerdenNightLights.register();
         LeviathanPresence.register();
         VerdenFootDust.register();
         VerdenNightSky.register();
@@ -252,6 +263,8 @@ public final class VerdenWorldClient implements ClientModInitializer {
                     case "espelho" -> new AppearanceScreen();
                     case "lacos" -> new TiesScreen(payload.data());
                     case "jogadores" -> new PlayersScreen(payload.data());
+                    case "crime" -> new CrimeScreen(payload.data());
+                    case "cena" -> new CutsceneScreen(payload.data());
                     case "comercio" -> new ShopScreen(payload.data()).keeping(context.client().currentScreen);
                     default -> new BoardScreen(payload.data());
                 }));

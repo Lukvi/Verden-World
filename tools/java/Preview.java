@@ -17,7 +17,7 @@ public class Preview {
         p("beach", 0xe8d9a0); p("snowy_beach", 0xe6eef2); p("plains", 0x7dbb5a); p("meadow", 0x86d46a); p("forest", 0x3f8f3a);
         p("dark_forest", 0x3b2a4a); p("old_growth_birch_forest", 0x5fb878); p("taiga", 0x4c8a63); p("birch_forest", 0x9ccf6b);
         p("swamp", 0x4d6b4a); p("mangrove_swamp", 0x3b5a3a); p("desert", 0xe6c76d); p("badlands", 0xc0603a);
-        p("snowy_plains", 0xf2f6f8); p("snowy_taiga", 0xc9d9d2); p("snowy_slopes", 0xe9eff2); p("stony_peaks", 0x8d8a85);
+        PAL.put("verden_world:vale_montainezz", 0x8db45a); p("snowy_plains", 0xf2f6f8); p("snowy_taiga", 0xc9d9d2); p("snowy_slopes", 0xe9eff2); p("stony_peaks", 0x8d8a85);
         p("frozen_peaks", 0xdfe7ee); p("jagged_peaks", 0xf7fbff); p("jungle", 0x1f7a2b); p("sparse_jungle", 0x3fa044); p("ice_spikes", 0xcfe9ff);
     }
     static int color(Column c) {

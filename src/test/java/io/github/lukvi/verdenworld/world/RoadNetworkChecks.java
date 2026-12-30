@@ -67,6 +67,19 @@ public final class RoadNetworkChecks {
         }
         if (bestPlacements < 400)
             throw new AssertionError("A rota Flerin–Verfaeg não emitiu 400 colocações em nenhum dos nove trechos terrestres amostrados: " + bestPlacements);
+        Location crossing = terrain.byId.get("intersecao_rios");
+        double px = crossing.x - from.x, pz = crossing.z - from.z, bendP = Math.hypot(px, pz) * -0.040;
+        double kx = (from.x + crossing.x) * 0.5 - pz / Math.hypot(px, pz) * bendP;
+        double kz = (from.z + crossing.z) * 0.5 + px / Math.hypot(px, pz) * bendP;
+        java.util.Map<String, Integer> paved = new java.util.HashMap<>();
+        int mx = (int)Math.round(0.25 * from.x + 0.5 * kx + 0.25 * crossing.x);
+        int mz = (int)Math.round(0.25 * from.z + 0.5 * kz + 0.25 * crossing.z);
+        RoadNetworkStructures.render(terrain, mx - 128, mz - 128, mx + 127, mz + 127,
+                (x, y, z, block) -> paved.merge(block, 1, Integer::sum));
+        if (paved.getOrDefault("verden_world:estrada_pavimento", 0) < 100
+                || paved.getOrDefault("verden_world:estrada_sulco", 0) < 50)
+            throw new AssertionError("A estrada Flerin–Interseção precisa sair pavimentada: " + paved);
+        System.out.println("Estrada pavimentada (amostra): " + paved);
         System.out.println("RoadNetworkChecks: 15 rotas, 8 propriedades rurais previstas e "
                 + bestPlacements + " colocações verificadas no trecho Flerin–Verfaeg.");
     }

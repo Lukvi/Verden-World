@@ -453,7 +453,7 @@ public static final EntityType<VerdenSailingBoatEntity> SAILING_BOAT_ENTITY = En
 
 public static final EntityType<VerdenMerchantShipEntity> MERCHANT_SHIP_ENTITY = EntityType.Builder
             .create(VerdenMerchantShipEntity::new, SpawnGroup.MISC)
-            .dimensions(4.6F, 2.2F).maxTrackingRange(24).trackingTickInterval(3)
+            .dimensions(4.6F, 1.0F).maxTrackingRange(24).trackingTickInterval(3)
             .build("verden_world:merchant_ship");
 
 public static final EntityType<VerdenMagicProjectileEntity> MAGIC_PROJECTILE = EntityType.Builder
@@ -606,7 +606,7 @@ public static final ItemGroup VERDEN_GROUP = FabricItemGroup.builder()
             }).build();
     public static final EntityType<VerdenCargoCartEntity> CARGO_CART_ENTITY = EntityType.Builder
             .create(VerdenCargoCartEntity::new, SpawnGroup.MISC)
-            .dimensions(1.8F, 0.8F).maxTrackingRange(10).trackingTickInterval(3)
+            .dimensions(1.8F, 1.0F).maxTrackingRange(10).trackingTickInterval(3)
             .build("verden_world:cargo_cart");
     /** Assento temporário para banquetas próprias; não é uma entidade visível do mundo. */
     public static final EntityType<TavernSeatEntity> TAVERN_SEAT = EntityType.Builder
@@ -760,6 +760,7 @@ public static final ItemGroup VERDEN_GROUP = FabricItemGroup.builder()
         Registry.register(Registries.ITEM, id("konge_sealed_letter"), KONGE_SEALED_LETTER);
         Registry.register(Registries.ITEM_GROUP, id("verden"), VERDEN_GROUP);
         Registry.register(Registries.ITEM, id("cargo_cart"), CARGO_CART);
+        TransportContent.register();
         Registry.register(Registries.ENTITY_TYPE, id("tavern_seat"), TAVERN_SEAT);
         Registry.register(Registries.ITEM, id("monter"), MONTER);
         Registry.register(Registries.ITEM, id("travel_stew"), TRAVEL_STEW);
@@ -825,9 +826,10 @@ public static final ItemGroup VERDEN_GROUP = FabricItemGroup.builder()
                 .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 7.0)
                 .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 28.0));
         FabricDefaultAttributeRegistry.register(LEVIATHAN, MobEntity.createMobAttributes()
-                .add(EntityAttributes.GENERIC_MAX_HEALTH, 180.0)
-                .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.24)
-                .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 12.0)
+                .add(EntityAttributes.GENERIC_MAX_HEALTH, 600.0)
+                .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.3)
+                .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 24.0)
+                .add(EntityAttributes.GENERIC_SCALE, 3.0)
                 .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 48.0)
                 .add(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, 0.85));
         PayloadTypeRegistry.playS2C().register(VerdenPanelPayload.ID, VerdenPanelPayload.CODEC);
@@ -891,6 +893,7 @@ public static final ItemGroup VERDEN_GROUP = FabricItemGroup.builder()
         io.github.lukvi.verdenworld.event.FlerinDecor.register();
         io.github.lukvi.verdenworld.event.VerooghLife.register();
         io.github.lukvi.verdenworld.event.JordLife.register();
+        io.github.lukvi.verdenworld.event.MaarizLife.register();
         CharacterSheetService.register();
         CharacterProgressService.register();
         CharacterHealthService.register();
@@ -903,6 +906,7 @@ public static final ItemGroup VERDEN_GROUP = FabricItemGroup.builder()
         EnemyCombatService.register();
         PlayerCombatSkillEvents.register();
         ResidentTransportService.register();
+        io.github.lukvi.verdenworld.event.VoyageService.register();
         CombatDefenseService.register();
         io.github.lukvi.verdenworld.event.DistrictService.register();
         io.github.lukvi.verdenworld.event.CombatReactionService.register();
@@ -921,6 +925,9 @@ public static final ItemGroup VERDEN_GROUP = FabricItemGroup.builder()
         RegionalMarketTradeService.register();
         io.github.lukvi.verdenworld.event.ShopLifeService.register();
         io.github.lukvi.verdenworld.event.GossipService.register();
+        io.github.lukvi.verdenworld.event.FamilyService.register();
+        io.github.lukvi.verdenworld.event.PlacementService.register();
+        io.github.lukvi.verdenworld.event.CrimeService.register();
         MarketVendorService.register();
         RegionalEconomyService.register();
         LifeSkills.register();

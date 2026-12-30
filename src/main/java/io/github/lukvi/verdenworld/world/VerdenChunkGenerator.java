@@ -5,6 +5,12 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.github.lukvi.verdenworld.VerdenWorldMod;
 import io.github.lukvi.verdenworld.core.Column;
 import io.github.lukvi.verdenworld.core.Location;
+import io.github.lukvi.verdenworld.core.SafeTownPolicy;
+import net.minecraft.entity.SpawnGroup;
+import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.util.collection.Pool;
+import net.minecraft.world.biome.Biome;
+import net.minecraft.world.biome.SpawnSettings;
 import io.github.lukvi.verdenworld.core.Trees;
 import io.github.lukvi.verdenworld.core.VerdenTerrain;
 import io.github.lukvi.verdenworld.core.SurfaceDetails;
@@ -257,6 +263,11 @@ public class VerdenChunkGenerator extends ChunkGenerator {
         // Marcos regionais preenchem florestas, pântanos, ilhas, cavernas, montanhas e povoados menores.
         RegionalLandmarkStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(),
                 (x, y, z, id) -> placeArchitectureBlock(t, chunk, pos, preArchitectureCells, naturalTreeCells, x, y, z, id, false));
+        // Lugares dos livros fora das localidades: aqui o último bloco escrito vale.
+        BookLandmarksStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(),
+                (x, y, z, id) -> placeCastleBlock(chunk, pos, x, y, z, id));
+        MaarizStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(),
+                (x, y, z, id) -> placeCastleBlock(chunk, pos, x, y, z, id));
         // A Ruína do Selo escava o terreno depois de tudo, para nada crescer por cima.
         DungeonStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(),
                 (x, y, z, id) -> placeCastleBlock(chunk, pos, x, y, z, id));
@@ -524,6 +535,16 @@ public class VerdenChunkGenerator extends ChunkGenerator {
     @Override public void carve(ChunkRegion chunkRegion, long seed, NoiseConfig noiseConfig, BiomeAccess biomeAccess, StructureAccessor structureAccessor, Chunk chunk, GenerationStep.Carver carverStep) { }
     @Override public void buildSurface(ChunkRegion region, StructureAccessor structures, NoiseConfig noiseConfig, Chunk chunk) { }
     @Override public void populateEntities(ChunkRegion region) { }
+
+    /** Cidades e vilas são seguras: monstros só nascem sozinhos fora delas. */
+    @Override
+    public Pool<SpawnSettings.SpawnEntry> getEntitySpawnList(RegistryEntry<Biome> biome, StructureAccessor accessor,
+                                                            SpawnGroup group, BlockPos pos) {
+        if (group == SpawnGroup.MONSTER
+                && SafeTownPolicy.inTown(VerdenWorldMod.terrain().locations, pos.getX(), pos.getZ()))
+            return Pool.empty();
+        return super.getEntitySpawnList(biome, accessor, group, pos);
+    }
     @Override public int getWorldHeight() { return 384; }
     @Override public int getSeaLevel() { return VerdenTerrain.SEA; }
     @Override public int getMinimumY() { return VerdenTerrain.MIN_Y; }

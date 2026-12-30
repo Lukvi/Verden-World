@@ -31,7 +31,7 @@ public final class LycanthropyPlayerFeature extends
         matrices.push();
         getContextModel().getHead().rotate(matrices);
         VertexConsumer vertices = vertexConsumers.getBuffer(RenderLayer.getEntityCutoutNoCull(
-                VerdenWorldMod.id("textures/entity/lycanthrope.png")));
+                VerdenWorldMod.id("textures/entity/lycanthrope_player.png")));
         head.render(matrices, vertices, light, OverlayTexture.DEFAULT_UV);
         matrices.pop();
     }

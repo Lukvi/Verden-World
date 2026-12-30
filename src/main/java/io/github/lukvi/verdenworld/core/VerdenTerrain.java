@@ -39,6 +39,9 @@ public final class VerdenTerrain {
             FOREST_KARTOFFEL = 6, FOREST_VERLAAF = 7, SWAMP = 8, MANGROVE = 9, DESERT = 10, BADLANDS = 11,
             SNOW_PLAINS = 12, SNOW_TAIGA = 13, MOUNTAIN = 14, JUNGLE = 15, SPARSE_JUNGLE = 16, TAIGA = 17, ICE_SPIKES = 18;
 
+    public static final String MONTAINEZZ_BIOME = "verden_world:vale_montainezz";
+    private static final int MONTAINEZZ_FLOOR = 165;
+
     private static final String BEDROCK = "minecraft:bedrock", DEEPSLATE = "minecraft:deepslate", STONE = "minecraft:stone";
 
     public final double bpp, ox, oy;
@@ -139,6 +142,8 @@ public final class VerdenTerrain {
             double minimumLand = "cidade-montanha".equals(loc.kind) || "porto_jord".equals(loc.id) ? 0.0 : 1.0;
             if (t < minimumLand) continue;
             loc.targetY = (int) Math.max(66, Math.round(baseHeight(px, py)));
+            // O vale de Montainezz fica abaixo do altiplano: sobra céu para as cordilheiras.
+            if ("montainezz".equals(loc.id)) loc.targetY = Math.min(loc.targetY, MONTAINEZZ_FLOOR);
         }
     }
 
@@ -269,7 +274,7 @@ public final class VerdenTerrain {
                 continue;
             }
             h = "montainezz".equals(loc.id) && loc.targetY > 0
-                    ? CityRelief.montainezz(dx, dz, h, loc.targetY)
+                    ? Math.min(CityRelief.montainezz(dx, dz, h, loc.targetY), SEA + 1 + t * COAST_CLIMB)
                     : CityRelief.apply(loc.id, dx, dz, h);
         }
 
@@ -366,6 +371,7 @@ public final class VerdenTerrain {
 
         // --- bioma vanilla e blocos de superfície
         resolve(c, (int) Math.round(tx), (int) Math.round(tz), cold, cls, t, py);
+        sunnyMontainezz(c, x, z);
     }
 
     private void resolve(Column c, int x, int z, double cold, int cls, double t, double py) {
@@ -394,25 +400,28 @@ public final class VerdenTerrain {
         }
         if (wet && !c.river) { c.topBlock = "minecraft:sand"; c.fillerBlock = "minecraft:sand"; c.fillerDepth = 3; }
         if (c.flat > 0.6 && (cls == DESERT)) { /* cidades do deserto mantêm areia compactada: sem mudança no v0.1 */ }
-        softenMontainezzSnow(c, x, z);
     }
 
     /**
-     * O clima de Montainezz continua frio, mas o núcleo urbano não deve virar
-     * uma massa branca uniforme. Ruas, pátios e áreas pisadas expõem pedra,
-     * cascalho e terra compactada entre manchas de neve.
+     * Montainezz é ensolarada: o clima do vale e das encostas é mantido por magia, sem chuva nem
+     * neve ({@link #MONTAINEZZ_BIOME}). O vale é verde, as encostas são de pedra clara e só os
+     * cumes mais altos guardam neve.
      */
-    private void softenMontainezzSnow(Column c, int pixelX, int pixelZ) {
-        Location montainezz = byId.get("montainezz");
-        if (montainezz == null || !"minecraft:snow_block".equals(c.topBlock)) return;
-        int worldX = (int) Math.round((pixelX - ox) * bpp);
-        int worldZ = (int) Math.round((pixelZ - oy) * bpp);
-        if (Math.hypot(worldX - montainezz.x, worldZ - montainezz.z) > 260) return;
-        int surfacePatch = hash(worldX, 0, worldZ) % 100;
-        if (surfacePatch < 28) return; // neve preservada em manchas contínuas
-        c.topBlock = surfacePatch < 56 ? "minecraft:stone"
-                : surfacePatch < 80 ? "minecraft:gravel" : "minecraft:coarse_dirt";
-        c.fillerBlock = "minecraft:stone";
+    private void sunnyMontainezz(Column c, int x, int z) {
+        Location city = byId.get("montainezz");
+        if (city == null || city.targetY == 0 || c.sea || c.river || c.lake || c.water != Column.NO_WATER) return;
+        double wobble = 80 * nz.noise(x / 170.0, z / 170.0);
+        if (Math.hypot(x - city.x, z - city.z) + wobble > 1500) return;
+        c.mcBiome = MONTAINEZZ_BIOME;
+        c.beach = false;
+        double rise = c.surface - city.targetY + 9 * nz.noise(x / 23.0, z / 23.0);
+        double patch = nz.fbm(x / 31.0 + 7, z / 31.0 - 3, 2);
+        String top = rise >= 128 ? "minecraft:snow_block"
+                : rise >= 88 ? (patch > 0.25 ? "minecraft:calcite" : patch < -0.3 ? "minecraft:andesite" : STONE)
+                : rise >= 42 ? (patch > 0.1 ? STONE : patch < -0.35 ? "minecraft:coarse_dirt" : "minecraft:grass_block")
+                : patch < -0.45 ? "minecraft:coarse_dirt" : "minecraft:grass_block";
+        c.topBlock = top;
+        c.fillerBlock = "minecraft:grass_block".equals(top) || "minecraft:coarse_dirt".equals(top) ? "minecraft:dirt" : STONE;
         c.fillerDepth = 2;
     }
 
@@ -448,6 +457,7 @@ public final class VerdenTerrain {
     public java.util.Set<String> allBiomeIds() {
         java.util.Set<String> o = new java.util.TreeSet<>();
         for (String b : mcBiome) if (b != null) o.add(b);
+        o.add(MONTAINEZZ_BIOME);
         java.util.Collections.addAll(o, "minecraft:ocean", "minecraft:deep_ocean", "minecraft:frozen_ocean", "minecraft:deep_frozen_ocean",
                 "minecraft:river", "minecraft:frozen_river", "minecraft:beach", "minecraft:snowy_beach", "minecraft:jagged_peaks",
                 "minecraft:frozen_peaks", "minecraft:snowy_slopes", "minecraft:stony_peaks");

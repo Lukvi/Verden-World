@@ -33,49 +33,39 @@ public final class SettlementInteriorStructures {
         Column column = terrain.sample(cx, cz);
         if (column.sea || column.hasWater()) return;
         int floor = column.surface + 1;
-        int west = cx - width / 2 + 2, east = cx + width / 2 - 2;
-        int north = cz - depth / 2 + 2, south = cz + depth / 2 - 2;
+        // Tudo encostado nas paredes: a coluna da porta (x = cx) e o meio da sala ficam livres para andar.
+        int west = cx - width / 2 + 1, east = cx - width / 2 + width - 2;
+        int north = cz - depth / 2 + 1, south = cz - depth / 2 + depth - 2;
 
-        // Planta compacta: cada peça ocupa uma célula própria mesmo nas casas 7x7
-        // dos bairros populares. Evita camas, mesas e armários uns sobre os outros.
         String[] beds = {"minecraft:red_bed", "minecraft:blue_bed", "minecraft:green_bed", "minecraft:brown_bed"};
         String bed = beds[Math.floorMod(variant, beds.length)];
         put(out, west, floor + 1, north, bed + "[facing=east,part=foot,occupied=false]", minX, minZ, maxX, maxZ);
         put(out, west + 1, floor + 1, north, bed + "[facing=east,part=head,occupied=false]", minX, minZ, maxX, maxZ);
         put(out, east, floor + 1, north, "minecraft:chest", minX, minZ, maxX, maxZ);
+        put(out, east, floor + 1, north + 1, "verden_world:tavern_table", minX, minZ, maxX, maxZ);
 
-        // Mesa de Verden preserva a identidade do projeto; a peça do mod
-        // funciona como apoio lateral e não substitui o móvel interativo próprio.
-        put(out, cx, floor + 1, cz, "verden_world:tavern_table", minX, minZ, maxX, maxZ);
-        // Uma pequena mesa lateral própria do Verden também equipa o canto de trabalho.
-        put(out, cx - width / 2 + 1, floor + 1, cz, "verden_world:tavern_table", minX, minZ, maxX, maxZ);
-        // Espaço de refeição e descanso.
-        put(out, cx, floor + 1, south, "another_furniture:oak_table", minX, minZ, maxX, maxZ);
-        put(out, east, floor + 1, south, "another_furniture:oak_chair", minX, minZ, maxX, maxZ);
-        put(out, cx + width / 2 - 1, floor + 1, south, "handcrafted:oak_chair", minX, minZ, maxX, maxZ);
-        put(out, west, floor + 1, south, Math.floorMod(variant, 3) == 0
+        put(out, west, floor + 1, north + 2, "handcrafted:oak_shelf", minX, minZ, maxX, maxZ);
+        put(out, east, floor + 1, north + 2, "another_furniture:oak_drawer", minX, minZ, maxX, maxZ);
+
+        // Canto da refeição a oeste e da cozinha ou do ofício a leste.
+        put(out, west, floor + 1, south, "another_furniture:oak_table", minX, minZ, maxX, maxZ);
+        put(out, west, floor + 1, south - 1, "another_furniture:oak_chair", minX, minZ, maxX, maxZ);
+        put(out, west + 1, floor + 1, south, "handcrafted:oak_chair", minX, minZ, maxX, maxZ);
+        put(out, east, floor + 1, south, Math.floorMod(variant, 3) == 0
                 ? "minecraft:smoker" : "minecraft:crafting_table", minX, minZ, maxX, maxZ);
-
-        // Decoração e armazenamento dos mods instalados.
-        put(out, west, floor + 1, cz, "handcrafted:oak_shelf", minX, minZ, maxX, maxZ);
-        put(out, east, floor + 1, cz, "another_furniture:oak_drawer", minX, minZ, maxX, maxZ);
+        put(out, east, floor + 1, south - 1, "verden_world:tavern_table", minX, minZ, maxX, maxZ);
         put(out, cx, floor + 3, cz, "minecraft:lantern[hanging=true]", minX, minZ, maxX, maxZ);
 
-        // Mesa de jantar com lugares dos dois lados.
-        put(out, cx - 1, floor + 1, south, "handcrafted:oak_chair", minX, minZ, maxX, maxZ);
-        put(out, cx + 1, floor + 1, south, "another_furniture:oak_chair", minX, minZ, maxX, maxZ);
-
-        // Casas maiores recebem um pequeno canto de leitura e assento adicional.
+        // Casas maiores recebem um canto de leitura.
         if (width >= 9 && depth >= 9) {
-            put(out, west + 1, floor + 1, south - 1, "minecraft:bookshelf", minX, minZ, maxX, maxZ);
-            put(out, east - 1, floor + 1, north + 2, "handcrafted:oak_nightstand", minX, minZ, maxX, maxZ);
-            put(out, cx, floor + 1, north + 1, "minecraft:bookshelf", minX, minZ, maxX, maxZ);
+            put(out, east, floor + 1, north + 3, "minecraft:bookshelf", minX, minZ, maxX, maxZ);
+            put(out, west, floor + 1, north + 1, "handcrafted:oak_nightstand", minX, minZ, maxX, maxZ);
+            put(out, west + 2, floor + 1, north, "minecraft:bookshelf", minX, minZ, maxX, maxZ);
         }
-        // Residências grandes ganham um segundo ponto de armazenamento e iluminação.
+        // Residências grandes ganham mais um armário e assento.
         if (width >= 12 && depth >= 12) {
-            put(out, west + 1, floor + 1, cz + 1, "another_furniture:oak_drawer", minX, minZ, maxX, maxZ);
-            put(out, east - 1, floor + 1, cz - 1, "handcrafted:oak_chair", minX, minZ, maxX, maxZ);
-            put(out, cx, floor + 4, cz, "minecraft:lantern[hanging=true]", minX, minZ, maxX, maxZ);
+            put(out, west, floor + 1, north + 4, "another_furniture:oak_drawer", minX, minZ, maxX, maxZ);
+            put(out, east, floor + 1, north + 4, "handcrafted:oak_chair", minX, minZ, maxX, maxZ);
         }
     }
 

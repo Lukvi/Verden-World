@@ -94,6 +94,12 @@ public final class AcademyService {
         int x = city.x, z = city.z - 154;
         if (world.getPlayers().stream().noneMatch(p -> Math.abs(p.getX() - x) < 56 && Math.abs(p.getZ() - z) < 56)
                 || !world.shouldTickEntity(new BlockPos(x, 64, z))) return;
+        populate(world, city);
+    }
+
+    /** Traz quem estiver faltando no pátio e desfaz repetidos. */
+    static void populate(ServerWorld world, Location city) {
+        int x = city.x, z = city.z - 154;
         List<? extends VerdenScholarEntity> found = world.getEntitiesByType(SCHOLAR,
                 new Box(x - 64, world.getBottomY(), z - 64, x + 64, world.getTopY(), z + 64),
                 entity -> entity.isAlive() && !entity.getCommandTags().contains("verden_egg"));
@@ -101,10 +107,14 @@ public final class AcademyService {
         int floor = VerdenWorldMod.terrain().sample(city.x, city.z - 150).surface + 1;
         for (int i = 0; i < PEOPLE.size(); i++) {
             int variant = i;
-            if (found.stream().anyMatch(entity -> entity.variant() == variant)) continue;
+            var same = found.stream().filter(entity -> entity.variant() == variant).toList();
+            if (!same.isEmpty()) {
+                for (int extra = 1; extra < same.size(); extra++) same.get(extra).discard();
+                continue;
+            }
             Person person = PEOPLE.get(i);
             BlockPos at = new BlockPos(city.x + person.dx(), floor, city.z + person.dz());
-            if (!world.shouldTickEntity(at) || !world.isAir(at) || !world.isAir(at.up())) continue;
+            if (!world.shouldTickEntity(at) || !MentorService.free(world, at) || !MentorService.free(world, at.up())) continue;
             VerdenScholarEntity scholar = SCHOLAR.create(world);
             if (scholar == null) return;
             scholar.refreshPositionAndAngles(at, world.random.nextFloat() * 360.0F, 0.0F);

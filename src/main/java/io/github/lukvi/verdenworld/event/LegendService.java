@@ -124,7 +124,8 @@ public final class LegendService {
             if (world.getBlockState(top).isIn(BlockTags.LEAVES)) leaves++;
         }
         BlockPos at = world.getTopPosition(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, new BlockPos(x, 0, z));
-        if (leaves < 3 || !world.isAir(at) || !world.isAir(at.up()) || !world.getFluidState(at.down()).isEmpty()) return;
+        if (leaves < 3 || !MentorService.free(world, at) || !MentorService.free(world, at.up())
+                || !world.getFluidState(at.down()).isEmpty()) return;
         VerdenMarieEntity marie = MARIE.create(world);
         if (marie == null) return;
         marie.refreshPositionAndAngles(at, 0.0F, 0.0F);

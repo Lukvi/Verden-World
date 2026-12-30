@@ -126,6 +126,7 @@ public final class ShopTradeService {
             message = "Dados e pedidos? Procure nas mesas.";
         if (message.isEmpty() && tag(keeper, TRADE, "").equals("TAILOR") && !view.equals("trabalho"))
             message = TailorGoods.comment(player, tag(keeper, TOWN, ""));
+        if (message.isEmpty() && view.equals("balcao")) message = "Agache e clique para só conversar.";
         NbtCompound data = new NbtCompound();
         data.putString("screen", "comercio");
         data.putUuid("keeper", keeper.getUuid());
@@ -167,7 +168,10 @@ public final class ShopTradeService {
                     .stream().filter(good -> item(good.item()) != null).toList();
         if (view.equals("roupas") || view.equals("atelie"))
             return TailorGoods.goods(tag(keeper, TOWN, ""), view.equals("atelie"));
-        return goods(keeper);
+        if (!tag(keeper, TRADE, "").equals("TAILOR")) return goods(keeper);
+        List<ShopCatalog.Good> counter = new java.util.ArrayList<>(goods(keeper));
+        counter.addAll(TailorGoods.TRAVEL);
+        return counter;
     }
 
     private static final String ORDER = "verden_encomenda|";
@@ -207,7 +211,7 @@ public final class ShopTradeService {
     private static String outfit(ServerPlayerEntity player, VerdenResidentEntity keeper, String view) {
         boolean free = player.getAbilities().creativeMode, fine = view.equals("atelie");
         int done = ShopJobState.get(player.getServerWorld()).of(player.getUuid()).done.getOrDefault(shop(keeper), 0);
-        List<ShopCatalog.Good> pieces = goods(keeper, view);
+        List<ShopCatalog.Good> pieces = goods(keeper, view).subList(0, 4);
         int price = pieces.stream().mapToInt(good -> JobPolicy.price(good, done)).sum() * 85 / 100;
         if (fine && pieces.stream().anyMatch(good ->
                 player.getCommandTags().stream().anyMatch(t -> t.startsWith(ORDER + good.item() + "|"))))

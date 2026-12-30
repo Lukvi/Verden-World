@@ -78,6 +78,11 @@ public final class TailorGoods {
         return "Caiu bem. Já pensou em um sob medida?";
     }
 
+    /** Itens de viagem, vendidos no balcão junto das mercadorias da casa. */
+    public static final List<ShopCatalog.Good> TRAVEL = List.of(
+            new ShopCatalog.Good("verden_world:cantil", 1, 14),
+            new ShopCatalog.Good("verden_world:garrafa_termica", 1, 18));
+
     public static List<ShopCatalog.Good> goods(String town, boolean fine) {
         int first = region(VerdenWorldMod.terrain().byId.get(town)) * 4;
         List<ShopCatalog.Good> goods = new ArrayList<>();

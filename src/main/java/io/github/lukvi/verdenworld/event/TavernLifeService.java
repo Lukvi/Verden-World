@@ -205,12 +205,16 @@ final class TavernLifeService {
         Talk talk = TALKS.computeIfAbsent(counter, key -> new Talk());
         if (now < talk.at) return;
         if (talk.lines == null) {
+            // Quem está sempre na mesa também conversa; assim há assunto de dia e em casa pequena.
             List<VerdenResidentEntity> seated = seatedPatrons(world, counter);
-            talk.at = now + 60;
+            seated.addAll(world.getEntitiesByType(VerdenWorldMod.RESIDENT, new Box(counter).expand(12.0, 3.0, 12.0),
+                    r -> r.isAlive() && r.getCommandTags().contains(ShopTradeService.HOUSE + counter.asLong())
+                            && !r.getCommandTags().contains(ShopTradeService.ROLE + "contrabando")));
+            talk.at = now + 40;
             if (seated.size() < 2) return;
             VerdenResidentEntity first = seated.get(world.getRandom().nextInt(seated.size()));
             VerdenResidentEntity second = seated.stream().filter(other -> other != first
-                            && other.squaredDistanceTo(first) < 6 * 6)
+                            && other.squaredDistanceTo(first) < 10 * 10)
                     .min(java.util.Comparator.comparingDouble(first::squaredDistanceTo)).orElse(null);
             if (second == null) return;
             talk.pair = new UUID[] {first.getUuid(), second.getUuid()};
@@ -248,7 +252,7 @@ final class TavernLifeService {
             sound(world, speaker.getBlockPos(), SoundEvents.ENTITY_EXPERIENCE_ORB_PICKUP, 0.4F, 0.7F);
         }
         talk.lines = null;
-        talk.at = now + 120 + world.getRandom().nextInt(160);
+        talk.at = now + 60 + world.getRandom().nextInt(100);
     }
 
     private static void face(VerdenResidentEntity from, Entity to) {

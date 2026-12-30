@@ -1,5 +1,9 @@
 package io.github.lukvi.verdenworld.entity;
 
+import net.minecraft.world.ServerWorldAccess;
+import net.minecraft.world.LocalDifficulty;
+import net.minecraft.entity.SpawnReason;
+import net.minecraft.entity.EntityData;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.mob.EndermanEntity;
@@ -144,6 +148,11 @@ public final class VerdenResidentEntity extends VillagerEntity {
         return givenName;
     }
 
+    /** Para quem entra numa família e passa a usar o sobrenome da casa. */
+    public void setGivenName(String name) {
+        givenName = name;
+    }
+
     /** Depois da primeira conversa, a plaquinha passa a mostrar o nome além do ofício. */
     public void introduceSelf() {
         String job = getResidentProfile().displayName();
@@ -156,6 +165,18 @@ public final class VerdenResidentEntity extends VillagerEntity {
     public ResidentIdentity getIdentity() {
         if (identity == null) identity = ResidentIdentity.generate(getUuid());
         return identity;
+    }
+
+    /** O ovo de habitante gera um morador comum, já com nome, temperamento e aparência. */
+    @Override
+    public EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason reason,
+                                 EntityData data) {
+        EntityData result = super.initialize(world, difficulty, reason, data);
+        if (reason == SpawnReason.SPAWN_EGG) {
+            assignProfile(ResidentProfile.ambientLocal("ovo", random.nextInt(1000)));
+            assignIdentity("");
+        }
+        return result;
     }
 
     public void assignIdentity(String locationId) {
@@ -532,7 +553,7 @@ public final class VerdenResidentEntity extends VillagerEntity {
         var temperament = NpcSheet.temperament(getUuid());
         boolean patrol = ResidentProfile.NAGDAAR_PATROL.id().equals(getProfileId());
         boolean armed = member != null || patrol || ResidentProfile.TRAVELER.id().equals(getProfileId())
-                || !getMainHandStack().isEmpty() || defends(temperament, threat);
+                || !getMainHandStack().isEmpty() || onDuty() || defends(temperament, threat);
         if (member != null) {
             double near = Math.sqrt(Math.min(squaredDistanceTo(threat),
                     leader == null ? Double.MAX_VALUE : leader.squaredDistanceTo(threat)));
@@ -578,6 +599,13 @@ public final class VerdenResidentEntity extends VillagerEntity {
     }
 
     /** O monstro que o líder enfrenta vem primeiro; senão, o mais próximo à vista. */
+    /** Guardas e soldados lutam por ofício, com ou sem arma na mão. */
+    private boolean onDuty() {
+        if (isBaby() || getCustomName() == null) return false;
+        String job = getCustomName().getString().toLowerCase(java.util.Locale.ROOT);
+        return job.contains("guarda") || job.contains("soldado");
+    }
+
     private HostileEntity findThreat(PlayerEntity leader) {
         if (leader != null) {
             for (var target : new net.minecraft.entity.LivingEntity[] {leader.getAttacking(), leader.getAttacker()}) {

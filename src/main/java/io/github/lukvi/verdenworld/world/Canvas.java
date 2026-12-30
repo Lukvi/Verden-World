@@ -23,6 +23,18 @@ final class Canvas {
         this.out = out;
     }
 
+    /** Pincel centrado num ponto que não é uma localidade do mapa. */
+    Canvas(VerdenTerrain terrain, int cx, int cz, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
+        this.terrain = terrain;
+        this.cx = cx;
+        this.cz = cz;
+        this.minX = minX;
+        this.minZ = minZ;
+        this.maxX = maxX;
+        this.maxZ = maxZ;
+        this.out = out;
+    }
+
     boolean outside(int reach) {
         return maxX < cx - reach || minX > cx + reach || maxZ < cz - reach || minZ > cz + reach;
     }

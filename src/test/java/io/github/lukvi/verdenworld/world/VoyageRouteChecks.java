@@ -1,0 +1,37 @@
+package io.github.lukvi.verdenworld.world;
+
+import io.github.lukvi.verdenworld.core.*;
+import java.util.List;
+
+public final class VoyageRouteChecks {
+    private VoyageRouteChecks() { }
+
+    public static void main(String[] args) throws Exception {
+        VoyagePath corner = new VoyagePath(List.of(new VoyagePath.Point(0, 0), new VoyagePath.Point(0, 10),
+                new VoyagePath.Point(10, 10)));
+        check(corner.length() == 20 && corner.at(15).x() == 5 && corner.at(15).z() == 10, "distância no trajeto");
+        check(corner.at(-5).z() == 0 && corner.at(99).x() == 10, "limites do trajeto");
+        VerdenTerrain terrain = VerdenTerrain.loadFromDir(java.nio.file.Path.of("src/main/resources/verden_world/maps"));
+        check(RoadNetworkStructures.roadPath(terrain, "flerin", "intersecao_rios") != null, "estrada de Flerin");
+        check(RoadNetworkStructures.roadPath(terrain, "flerin", "veroogh") != null, "estrada com conexão");
+        WaterRouter.Water water = (x, z) -> terrain.sample(x, z).hasWater();
+        Location port = terrain.byId.get("porto_jord"), jord = terrain.byId.get("jord");
+        VoyagePath.Point from = WaterRouter.harbor(water, port.x, port.z);
+        VoyagePath.Point to = WaterRouter.harbor(water, jord.x, jord.z);
+        check(from != null && to != null, "portos de Jord");
+        List<VoyagePath.Point> sea = WaterRouter.route(water, from, to);
+        check(sea != null, "rota pelo mar até Jord");
+        for (VoyagePath.Point p : sea) check(water.at((int) p.x(), (int) p.z()), "o barco não pode cruzar terra");
+        for (Location town : terrain.locations) {
+            if (!town.isSettlement()) continue;
+            VoyagePath.Point harbor = WaterRouter.harbor(water, town.x, town.z);
+            List<VoyagePath.Point> tour = harbor == null ? null : WaterRouter.tour(water, harbor, 600);
+            if (tour != null) System.out.println("passeio " + town.id + ": " + Math.round(new VoyagePath(tour).length()));
+        }
+        System.out.println("VoyageRouteChecks: OK");
+    }
+
+    private static void check(boolean ok, String message) {
+        if (!ok) throw new AssertionError(message);
+    }
+}

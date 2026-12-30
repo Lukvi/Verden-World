@@ -84,9 +84,14 @@ public final class ResidentDialogueService {
                 say(player, resident, SettlementLore.about(settlementId(resident), turn));
             }
             case "novidades" -> news(player, resident);
-            case "pessoa" -> send(player, resident, List.of(
-                    Text.literal(about(resident.getResidentProfile(), resident)),
-                    Text.literal(NpcSheet.temperament(resident.getUuid()).line), sheet(player, resident)));
+            case "pessoa" -> {
+                List<Text> about = new ArrayList<>(List.of(
+                        Text.literal(about(resident.getResidentProfile(), resident)),
+                        Text.literal(NpcSheet.temperament(resident.getUuid()).line), sheet(player, resident)));
+                String home = FamilyService.describe(resident);
+                if (!home.isEmpty()) about.add(1, Text.literal(home).formatted(Formatting.GOLD));
+                send(player, resident, about);
+            }
             case "presentear" -> gift(player, resident);
             case "conversar" -> topics(player, resident, "Sobre o que quer falar?");
             case "historia", "piada", "elogio", "vida", "conselho", "flerte" -> topics(player, resident,

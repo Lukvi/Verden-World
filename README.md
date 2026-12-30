@@ -35,3 +35,13 @@ O projeto mantém uma seleção de mods obrigatórios e complementares para ampl
 - Namespace: `verden_world` (não colide com outros mods Verden).
 
 Veja `docs/DIVERGENCIAS_E_LIMITES.md`.
+
+## Roupas, clima e alfaiatarias
+
+- **Roupas:** um conjunto por região, simples ou sob medida (dura o triplo, protege mais e aceita cor).
+- **Clima:** frio, calor, roupa molhada, nevasca e tempestade de areia; fogo, sopas, bebidas e teto ajudam.
+- **Alfaiatarias:** vendem pela tela de loja, nas abas "Simples" e "Sob medida" (encomenda de 5 minutos).
+- **Cantil e garrafa térmica:** seis goles; enchem na água e na fogueira.
+- **Portões:** clique para erguer; descem sozinhos.
+
+Ainda falta a conferência visual dentro do jogo.

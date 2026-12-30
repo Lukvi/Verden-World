@@ -28,7 +28,7 @@ public final class CityStructures {
             YARD = 6, BRIDGE = 7, ROYAL_WALL = 8, TOWER = 9, ALLEY = 10;
     private static final int EXT = 600, SIZE = 2 * EXT + 1;
 
-    enum Theme { ADOBE, DARK, RUGGED, MARBLE, TIMBER, FROST, CANAL, STRAW }
+    enum Theme { ADOBE, DARK, RUGGED, MARBLE, TIMBER, FROST, CANAL, STRAW, HELLENIC }
 
     public enum Use { HOUSE, TAVERN, INN, FORGE, BAKERY, APOTHECARY, BOOKSHOP, SHOP, TEMPLE, BARRACKS, MANOR }
 
@@ -608,8 +608,8 @@ public final class CityStructures {
             Face face = alongZ ? (nx > 0 ? Face.WEST : Face.EAST) : (nz > 0 ? Face.NORTH : Face.SOUTH);
             boolean noble = Math.hypot(px, pz) < spec.royal();
             boolean poor = spec.theme() == Theme.ADOBE ? px < -160 : spec.theme() == Theme.RUGGED && !noble;
-            int width = noble ? 11 + seed % 4 : poor ? 5 + seed % 4 : 7 + seed % 5;
-            int depth = noble ? 10 + (seed >> 4) % 4 : poor ? 6 + (seed >> 4) % 3 : 7 + (seed >> 4) % 4;
+            int width = noble ? 11 + seed % 4 : poor ? 7 + seed % 3 : 7 + seed % 5;
+            int depth = noble ? 10 + (seed >> 4) % 4 : poor ? 7 + (seed >> 4) % 2 : 7 + (seed >> 4) % 4;
             if (village != null) {
                 width = 7 + seed % 5;
                 depth = 7 + (seed >> 4) % 3;
@@ -632,7 +632,7 @@ public final class CityStructures {
             int deepest = depth;
             for (int back = s.half() + 1; back <= s.half() + 3; back++) {
                 for (int d = deepest; d >= Math.min(deepest, 9); d -= 2)
-                for (int w = width; w >= 5; w -= 2) {
+                for (int w = width; w >= 7; w -= 2) {
                     int fx = (int) Math.round(px + nx * back), fz = (int) Math.round(pz + nz * back);
                     int x0, z0, x1, z1;
                     if (alongZ) {
@@ -771,7 +771,8 @@ public final class CityStructures {
                 for (int x = -EXT + 6; x < EXT - 12; x += 2) {
                     int seed = mix(x, z);
                     if (village != null && (seed >> 14) % 9 != 0) continue;
-                    int w = 5 + seed % 4, d = 5 + (seed >> 5) % 4;
+                    // Nunca menos de 7: com 5 sobravam 3 blocos por dentro e mal se passava entre os móveis.
+                    int w = 7 + seed % 3, d = 7 + (seed >> 5) % 3;
                     if (!free(x - 1, z - 1, x + w, z + d)) continue;
                     Face face = null;
                     for (int r = 2; r <= (Math.hypot(x, z) < spec.royal() ? 16 : 6) && face == null; r++) {
@@ -883,6 +884,7 @@ public final class CityStructures {
                 case MARBLE -> r < 60 ? "minecraft:polished_diorite" : r < 85 ? "minecraft:stone_bricks" : "minecraft:andesite";
                 case TIMBER -> r < 50 ? "minecraft:cobblestone" : r < 75 ? "minecraft:mossy_cobblestone" : r < 90 ? "minecraft:gravel" : "minecraft:coarse_dirt";
                 case FROST -> r < 55 ? "minecraft:stone_bricks" : r < 80 ? "minecraft:cobblestone" : "minecraft:andesite";
+                case HELLENIC -> r < 50 ? "minecraft:polished_diorite" : r < 80 ? "minecraft:smooth_stone" : "minecraft:calcite";
                 case CANAL -> r < 60 ? "minecraft:stone_bricks" : r < 80 ? "minecraft:polished_andesite" : "minecraft:bricks";
                 case STRAW -> r < 45 ? "minecraft:coarse_dirt" : r < 75 ? "minecraft:packed_mud" : "minecraft:sand";
                 case RUGGED -> cell == ALLEY || r < 45 ? (r % 3 == 0 ? "minecraft:coarse_dirt" : "minecraft:mud")
@@ -898,6 +900,7 @@ public final class CityStructures {
                 case RUGGED -> "minecraft:cobblestone_stairs";
                 case TIMBER -> "minecraft:cobblestone_stairs";
                 case FROST -> "minecraft:stone_brick_stairs";
+                case HELLENIC -> "minecraft:diorite_stairs";
                 case CANAL -> "minecraft:stone_brick_stairs";
                 case STRAW -> "minecraft:mud_brick_stairs";
             };
@@ -980,6 +983,11 @@ public final class CityStructures {
                     set(dx, g + 5, dz, "minecraft:polished_blackstone_brick_slab");
                     set(dx - side, g + 5, dz, "minecraft:polished_blackstone_brick_slab");
                     set(dx, g + 2, dz, "minecraft:lantern[hanging=true]");
+                }
+                case HELLENIC -> {
+                    // Coluna branca com um braseiro de luz.
+                    for (int y = g; y <= g + 2; y++) set(dx, y, dz, "minecraft:diorite_wall");
+                    set(dx, g + 3, dz, "minecraft:lantern");
                 }
                 case MARBLE -> {
                     set(dx, g, dz, "minecraft:diorite_wall");
@@ -1097,6 +1105,7 @@ public final class CityStructures {
                         case MARBLE -> new String[]{"purple", "white", "light_blue"};
                         case RUGGED -> new String[]{"brown", "green", "gray"};
                         case FROST -> new String[]{"blue", "light_blue", "brown"};
+                        case HELLENIC -> new String[]{"blue", "white", "light_blue"};
                         case TIMBER -> new String[]{"cyan", "red", "yellow", "lime"};
                         default -> new String[]{"orange", "red", "yellow", "cyan"};
                     };

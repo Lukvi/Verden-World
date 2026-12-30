@@ -32,9 +32,14 @@ public final class Clothing {
             suit(regions[i] + "_simples", warmth[i], SIMPLE);
             suit(regions[i] + "_fina", warmth[i] < 0 ? -2 : warmth[i] + 1, FINE);
         }
+        for (String name : new String[] {"cantil", "garrafa_termica"})
+            Registry.register(Registries.ITEM, VerdenWorldMod.id(name),
+                    new FlaskItem(new Item.Settings().maxDamage(7), name.equals("garrafa_termica")));
         ItemGroupEvents.modifyEntriesEvent(ItemGroups.COMBAT).register(entries -> {
             SIMPLE.forEach(entries::add);
             FINE.forEach(entries::add);
+            entries.add(Registries.ITEM.get(VerdenWorldMod.id("cantil")));
+            entries.add(Registries.ITEM.get(VerdenWorldMod.id("garrafa_termica")));
         });
         ClimateService.register();
     }

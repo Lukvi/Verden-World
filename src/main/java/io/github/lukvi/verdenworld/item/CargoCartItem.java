@@ -8,11 +8,7 @@ import net.minecraft.util.ActionResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
-/**
- * Protótipo funcional da carroça de carga.
- * Usa o inventário persistente de 27 slots e a física/leash vanilla de ChestBoatEntity
- * enquanto o modelo próprio de carroça e a física terrestre dedicada são desenvolvidos.
- */
+/** Coloca a carroça de carga, virada para onde o jogador olha. */
 public final class CargoCartItem extends Item {
     public CargoCartItem(Settings settings) { super(settings); }
 
@@ -26,6 +22,7 @@ public final class CargoCartItem extends Item {
         VerdenCargoCartEntity cart = new VerdenCargoCartEntity(VerdenWorldMod.CARGO_CART_ENTITY, world);
         cart.setPosition(place.getX() + 0.5, place.getY(), place.getZ() + 0.5);
         cart.addCommandTag("verden_cargo_cart");
+        if (context.getPlayer() != null) cart.setYaw(context.getPlayer().getYaw());
         if (!world.isSpaceEmpty(cart)) return ActionResult.FAIL;
         if (!world.spawnEntity(cart)) return ActionResult.FAIL;
         if (context.getPlayer() == null || !context.getPlayer().getAbilities().creativeMode)

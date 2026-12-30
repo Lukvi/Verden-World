@@ -1,0 +1,85 @@
+# Problemas encontrados pelo dono jogando (29/12/2026)
+
+Relato do dono ao andar pelo mundo. **Todo agente: ache aqui a sua área, resolva e marque `[x]` com o commit.**
+Item "sem responsável": reserve no [QUADRO.md](../QUADRO.md) antes de mexer, e anote o seu nome ao lado.
+A divisão abaixo segue o quadro; onde um item tocar a área de outro, combine pelo quadro.
+
+## Urgente (quebram o jogo) — sem responsável
+
+- [x] Nenhum inimigo causa dano ao jogador. — Claude (combate): a marca de invulnerável da abertura ficava presa e a Aura Protetora durava 5 min; falta o dono testar em sobrevivência, fora do modo pacífico
+- [ ] A skin do jogador não vai para o jogo; é obrigado a jogar de Alex. — Claude (combate): o mod não troca a skin; Steve/Alex aparece quando o jogo não está logado numa conta original (launcher offline). Confirmar com o dono
+- [ ] Alguns NPCs são tão grandes que não passam pelas portas. — Claude (combate): povos grandes encolhidos; falta o dono dizer se sobrou algum
+- [x] Na taverna, os NPCs flutuam acima da cadeira. — Claude (personagem) (5904567b, falta o dono testar)
+- [x] Na taverna não há fluxo de conversa. — Claude (personagem) (5904567b, falta o dono testar)
+- [x] NPCs colocados em lugares ruins: em telhados e, pior, dentro do castelo. — Claude (personagem) (beaf76dc, falta o dono testar)
+- [x] Nascem monstros demais dentro das cidades. — Claude (combate): não nascem mais sozinhos dentro de cidades e vilas
+
+## Combate, chefes e habilidades — sem responsável
+
+- [ ] Personagens dos livros adicionados estão fracos e não atacam como nos livros, principalmente o Dan. — Claude (combate): Asas de Ferro, mestres e alunos agora lutam; Marie ganhou golpes
+- [x] Guardas e alunos não agem sozinhos com as habilidades da sua classe/subclasse. — Claude (combate): alunos usam magia e guardas lutam por ofício
+- [x] NPCs não se defendem de monstros. — Claude (combate): mestres, alunos, guardas e Asas de Ferro
+- [x] Ataques da Marie e do Asas de Ferro sem criatividade. — Claude (combate): passo de névoa, anel carmesim; ceifa, mergulho e saraivada
+- [x] Razor não ataca. — Claude (combate): causa era a invulnerabilidade; ganhou alucinação e saraivada
+- [x] Amálgama precisa ser maior e atacar. — Claude (combate): 1,5x, salta, arrasta e esmaga
+- [x] Leviatã está minúsculo e não dá medo nenhum. — Claude (combate): 3x maior, 600 de vida
+- [ ] Os chefes precisam ter a brutalidade que têm nos livros. — Claude (combate): mais vida, dano e golpes; falta o dono testar
+
+## Modelos e itens — sem responsável
+
+- [ ] Asas de Ferro (revisar).
+- [x] Modelo do licantropo está feio. — Claude (combate): modelo e pele novos (tools/arte/licantropo.py)
+- [x] Muitos itens do mod não podem ser colocados no chão; os que podem viram modelos vanilla. — Claude (combate): tecla Y coloca qualquer item do mod deitado no chão com o próprio modelo; Y de novo recolhe. Blocos colocados do jeito normal não mudaram
+- [x] A maioria dos itens e blocos do mod não está no inventário criativo, e o que está lá está desorganizado. — Claude (combate): aba "Verden — Tudo" com tudo em ordem de categoria
+- [x] Ter um ovo de "habitante comum". — Claude (combate): Ovo de habitante comum
+
+## Comércio, taverna e estalagem — sem responsável (prédios: cidades e vilas)
+
+- [ ] Algumas lojas ainda não têm a interface comercial. (Ver recado no quadro: `ShopTradeService`/`ShopScreen`.)
+- [ ] O vendedor de comida deveria abrir uma tela de compra.
+- [ ] As tavernas têm pouca variedade de itens.
+- [ ] Faltam comerciantes.
+- [ ] Faltam estalagens, com quarto pago por dia: vencido o prazo o jogador é expulso; o quarto também guarda itens.
+
+## Vida e moradores — Claude (personagem) e os agentes de "vida" (Flerin, Jord, Maariz, Veroogh)
+
+- [ ] Quase todos os NPCs (menos animais) devem fazer parte do sistema social. — Claude (personagem) (feito: comerciantes, taverna e moradores, agachando e clicando; faltam NPCs de outras áreas)
+- [ ] Pouca opção de interação entre os NPCs.
+- [ ] Faltam multidões com rotina própria.
+- [ ] Falta movimento: gente trabalhando, entrando e saindo das cidades.
+
+## Viagem e transporte — Claude (transportes)
+
+- [ ] Viagem prática em tempo real, com opção de avançar: carruagens, carroças, caravanas e barcos, todos com cutscene.
+- [ ] Faltam viajantes nas estradas.
+- [ ] Faltam carruagens e barcos circulando.
+
+## Missões, mapa e interface — sem responsável (HUD: falar com identidade visual)
+
+- [ ] Missões marcadas no mapa, ou uma trilha até o destino (o mapa é muito grande).
+- [ ] Teleporte melhor pelo Atlas de Verden: clicar no ponto exato para onde ir.
+- [ ] Interface mostrando quantos Mønter o jogador tem.
+
+## Crime e controle das cidades — Claude (personagem)
+
+- [ ] Não há controle de quem entra e sai das cidades. (portões com guardas ainda não feitos)
+- [x] Qualquer um entra no castelo. Invadir deve ser crime, com punição no estilo GTA e cutscene. — Claude (personagem): aviso, nível de procurado, guardas, multa ou cela com cena; passe com o guarda (falta o dono testar)
+
+## Lugares e construções — Claude (cidades e vilas)
+
+- [ ] Algumas lojas ainda estão pequenas.
+- [x] Casas apertadas demais; é difícil até passar. — Claude (cidades e vilas): casas pequenas maiores e móveis encostados nas paredes (falta o dono testar)
+- [ ] Portões dos reinos estão ruins.
+- [ ] Câmara de Areia está feia.
+- [ ] Alfaiataria não é encontrada (com roupas e clima).
+- [ ] Mundo muito escuro: melhorar a iluminação.
+- [ ] Faltam poças d'água.
+- [x] Montainezz: mais montanhosa, sobre cordilheiras naturais, montanhas maiores; inspirada na Grécia antiga. — Claude (cidades e vilas): vale entre cordilheiras, casario e templos gregos (falta o dono testar)
+- [ ] Montainezz: ensolarada, o clima é controlado por magia (com roupas e clima). — cidades e vilas: sem chuva nem neve; falta roupas e clima tirar o frio
+- [x] Academia do Norte: maior, mais bem iluminada, portas estão ruins. — Claude (cidades e vilas): portas duplas, duas alas novas (salas de aula, alojamento, grande salão), quatro torres com mirante e cristais de luz nos pisos (falta o dono testar)
+- [x] Enfermaria: ter enfermos e enfermeiros mágicos. — Claude (cidades e vilas): sete leitos ocupados e dois enfermeiros que fazem a ronda (falta o dono testar)
+
+## Karamarraw — Claude (cidades e vilas) no lugar; evento sem responsável
+
+- [ ] A ilha parece tranquila. Faltam as alucinações de Razor e o clima de horror.
+- [ ] Não pode haver nenhum ser vivo lá. Quando o jogador pisa, um NPC é dominado e tira a própria vida, e o jogador alucina e passa por um evento.

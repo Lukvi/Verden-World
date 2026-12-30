@@ -22,7 +22,7 @@ public final class JordClient {
     private JordClient() { }
 
     /** Como animar: partes do modelo, a criatura, tempo, passada (ângulo e distância) e giro da cabeça. */
-    private interface Animation {
+    interface Animation {
         void apply(ModelPart root, MobEntity entity, float time, float limbAngle, float limbDistance, float headYaw);
     }
 
@@ -108,7 +108,7 @@ public final class JordClient {
         });
     }
 
-    private static <T extends MobEntity> void add(EntityType<T> type, String name, Supplier<TexturedModelData> data,
+    static <T extends MobEntity> void add(EntityType<T> type, String name, Supplier<TexturedModelData> data,
                                                   boolean glows, Animation animation) {
         EntityModelLayer layer = new EntityModelLayer(Identifier.of("verden_world", name), "main");
         Identifier texture = Identifier.of("verden_world", "textures/entity/" + name + ".png");

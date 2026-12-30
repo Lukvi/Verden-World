@@ -36,6 +36,8 @@ public final class JournalService {
                 PlayerSocialService.handle(context.player(), payload.destination());
             else if (payload.destination().startsWith(ShopTradeService.PREFIX))
                 ShopTradeService.handle(context.player(), payload.destination());
+            else if (payload.destination().startsWith(CrimeService.PREFIX))
+                CrimeService.handle(context.player(), payload.destination());
             else if (payload.destination().startsWith(PartyService.PREFIX))
                 PartyService.handle(context.player(), payload.destination());
             else if (payload.destination().isEmpty()) send(context.player());

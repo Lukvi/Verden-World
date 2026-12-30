@@ -205,11 +205,18 @@ public final class MedievalContent {
         attributes(STONE_GOLEM, 80.0, 0.20, 9.0, 1.0);
         attributes(RENEGADE_WARLOCK, 30.0, 0.27, 2.0, 0.1);
         attributes(DIRE_WOLF, 22.0, 0.36, 4.0, 0.0);
-        attributes(SEALED_GUARDIAN, 240.0, 0.24, 9.0, 1.0);
-        attributes(AMALGAM, 400.0, 0.24, 12.0, 1.0);
+        attributes(SEALED_GUARDIAN, 420.0, 0.27, 14.0, 1.0);
+        // O Amálgama é colossal: o atributo de escala aumenta o modelo e a caixa de colisão juntos.
+        FabricDefaultAttributeRegistry.register(AMALGAM, HostileEntity.createHostileAttributes()
+                .add(EntityAttributes.GENERIC_MAX_HEALTH, 850.0)
+                .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.27)
+                .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 18.0)
+                .add(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, 1.0)
+                .add(EntityAttributes.GENERIC_SCALE, 1.5)
+                .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 40.0));
         attributes(TENTACLE, 18.0, 0.0, 5.0, 1.0);
-        attributes(RAZOR, 220.0, 0.32, 8.0, 0.7);
-        attributes(SEAL_SENTINEL, 260.0, 0.24, 9.0, 1.0);
+        attributes(RAZOR, 460.0, 0.34, 13.0, 0.7);
+        attributes(SEAL_SENTINEL, 440.0, 0.27, 14.0, 1.0);
         item("casthiel_seal", new io.github.lukvi.verdenworld.item.SpellFocusItem("casthiel_seal",
                 new Item.Settings().maxCount(1)));
         for (var type : java.util.List.of(MERCENARY, MERCENARY_ARCHER)) {
@@ -253,6 +260,9 @@ public final class MedievalContent {
         io.github.lukvi.verdenworld.event.MentorService.register();
         io.github.lukvi.verdenworld.event.LegendService.register();
         io.github.lukvi.verdenworld.event.AcademyService.register();
+        io.github.lukvi.verdenworld.event.DefenderService.register();
+        io.github.lukvi.verdenworld.event.CreativeCatalog.register();
+        io.github.lukvi.verdenworld.event.PlacedItemService.register();
         io.github.lukvi.verdenworld.event.MercenaryService.register();
     }
 
