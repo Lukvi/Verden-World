@@ -60,7 +60,7 @@ A divisão abaixo segue o quadro; onde um item tocar a área de outro, combine p
 - [ ] Teleporte melhor pelo Atlas de Verden: clicar no ponto exato para onde ir.
 - [ ] Interface mostrando quantos Mønter o jogador tem.
 
-## Crime e controle das cidades — sem responsável
+## Crime e controle das cidades — Claude (personagem)
 
 - [ ] Não há controle de quem entra e sai das cidades.
 - [ ] Qualquer um entra no castelo. Invadir deve ser crime, com punição no estilo GTA e cutscene.
