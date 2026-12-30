@@ -5,6 +5,7 @@ import io.github.lukvi.verdenworld.core.Location;
 import io.github.lukvi.verdenworld.entity.FlerinDecorEntity;
 import io.github.lukvi.verdenworld.entity.FlerinLizardEntity;
 import io.github.lukvi.verdenworld.entity.MaarizChildEntity;
+import io.github.lukvi.verdenworld.world.MaarizStructures;
 import io.github.lukvi.verdenworld.world.VerdenChunkGenerator;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
@@ -41,6 +42,7 @@ public final class MaarizLife {
             Identifier.of("verden_world", "maariz_crab"),
             EntityType.Builder.<FlerinLizardEntity>create(FlerinLizardEntity::new, SpawnGroup.MISC)
                     .dimensions(0.6F, 0.3F).build("maariz_crab"));
+    public static final EntityType<FlerinDecorEntity> GOVERNOR = decor("maariz_governor", 1.0F, 2.7F);
     private static final String OWN = "verden_maariz";
     private static int readyChecks;
 
@@ -53,7 +55,7 @@ public final class MaarizLife {
     }
 
     public static void register() {
-        for (var type : List.of(NETS, SMOKEHOUSE, FISHER)) {
+        for (var type : List.of(NETS, SMOKEHOUSE, FISHER, GOVERNOR)) {
             FabricDefaultAttributeRegistry.register(type, MobEntity.createMobAttributes());
         }
         FabricDefaultAttributeRegistry.register(CHILD, MobEntity.createMobAttributes()
@@ -66,7 +68,9 @@ public final class MaarizLife {
         egg(FISHER, "maariz_fisher_spawn_egg", 0x2C3A46, 0x70282C);
         egg(CHILD, "maariz_child_spawn_egg", 0x2C6074, 0xD6C4A0);
         egg(CRAB, "maariz_crab_spawn_egg", 0xC0482C, 0xD66034);
+        egg(GOVERNOR, "maariz_governor_spawn_egg", 0x7C1E28, 0xDAAE46);
         ServerTickEvents.END_WORLD_TICK.register(MaarizLife::tick);
+        ServerTickEvents.END_WORLD_TICK.register(MaarizLife::palace);
     }
 
     private static void egg(EntityType<? extends MobEntity> type, String path, int primary, int secondary) {
@@ -76,6 +80,18 @@ public final class MaarizLife {
                 RegistryKey.of(RegistryKeys.ITEM_GROUP, Identifier.of("verden_world", "verden")))) {
             ItemGroupEvents.modifyEntriesEvent(group).register(entries -> entries.add(egg));
         }
+    }
+
+    /** O governante fica diante do trono, no palácio fora da muralha. */
+    private static void palace(ServerWorld world) {
+        if (world.getTime() % 100 != 40 || world.getRegistryKey() != World.OVERWORLD
+                || !(world.getChunkManager().getChunkGenerator() instanceof VerdenChunkGenerator)) return;
+        Location city = VerdenWorldMod.terrain().byId.get("maariz");
+        if (city == null) return;
+        int x = city.x + MaarizStructures.PALACE_DX;
+        int z = city.z + MaarizStructures.PALACE_DZ - 6;
+        boolean near = world.getPlayers().stream().anyMatch(p -> Math.abs(p.getX() - x) < 40 && Math.abs(p.getZ() - z) < 40);
+        if (near && world.shouldTickEntity(new BlockPos(x, 64, z))) ensure(world, GOVERNOR, x, z, 0.0F);
     }
 
     private static void tick(ServerWorld world) {
@@ -126,14 +142,18 @@ public final class MaarizLife {
     }
 
     private static void ensure(ServerWorld world, EntityType<FlerinDecorEntity> type, int x, int z) {
+        ensure(world, type, x, z, 180.0F);
+    }
+
+    private static void ensure(ServerWorld world, EntityType<FlerinDecorEntity> type, int x, int z, float yaw) {
         if (!world.getEntitiesByType(type, new Box(x - 1, world.getBottomY(), z - 1, x + 2, world.getTopY(), z + 2),
                 entity -> entity.getCommandTags().contains(OWN)).isEmpty()) return;
         BlockPos pos = ground(world, x, z);
         FlerinDecorEntity entity = pos == null ? null : type.create(world);
         if (entity == null) return;
-        entity.refreshPositionAndAngles(x + 0.5, pos.getY(), z + 0.5, 180.0F, 0);
-        entity.setBodyYaw(180.0F);
-        entity.setHeadYaw(180.0F);
+        entity.refreshPositionAndAngles(x + 0.5, pos.getY(), z + 0.5, yaw, 0);
+        entity.setBodyYaw(yaw);
+        entity.setHeadYaw(yaw);
         entity.addCommandTag(OWN);
         entity.setAiDisabled(true);
         world.spawnEntity(entity);

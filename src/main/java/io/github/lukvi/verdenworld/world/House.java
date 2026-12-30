@@ -78,15 +78,28 @@ final class House {
                 pane = "minecraft:" + (seed % 3 == 0 ? "purple" : seed % 3 == 1 ? "light_blue" : "white") + "_stained_glass_pane";
             }
             case TIMBER -> {
-                wall = pick(seed, "minecraft:oak_planks", "minecraft:spruce_planks", "minecraft:birch_planks",
-                        "minecraft:oak_planks", "minecraft:spruce_planks");
-                frame = pick(seed >> 3, "minecraft:spruce_log[axis=y]", "minecraft:stripped_oak_log[axis=y]", "minecraft:oak_log[axis=y]");
-                floor = "minecraft:spruce_planks";
-                foundation = "minecraft:cobblestone";
-                String roof = pick(seed >> 6, "spruce", "oak", "dark_oak", "spruce");
-                roofStairs = "minecraft:" + roof + "_stairs";
-                roofBlock = "minecraft:" + roof + "_planks";
-                pane = "minecraft:glass_pane";
+                if (paint.spec.id().equals("maariz")) {
+                    // Sobrados coloridos com molduras brancas e telha de barro, inspirados em Salvador.
+                    wall = pick(seed, "minecraft:yellow_terracotta", "minecraft:light_blue_terracotta",
+                            "minecraft:pink_terracotta", "minecraft:lime_terracotta", "minecraft:orange_terracotta",
+                            "minecraft:white_concrete", "minecraft:cyan_terracotta", "minecraft:yellow_concrete");
+                    frame = "minecraft:smooth_quartz";
+                    floor = "minecraft:spruce_planks";
+                    foundation = "minecraft:stone_bricks";
+                    roofStairs = "minecraft:brick_stairs";
+                    roofBlock = "minecraft:bricks";
+                    pane = "minecraft:glass_pane";
+                } else {
+                    wall = pick(seed, "minecraft:oak_planks", "minecraft:spruce_planks", "minecraft:birch_planks",
+                            "minecraft:oak_planks", "minecraft:spruce_planks");
+                    frame = pick(seed >> 3, "minecraft:spruce_log[axis=y]", "minecraft:stripped_oak_log[axis=y]", "minecraft:oak_log[axis=y]");
+                    floor = "minecraft:spruce_planks";
+                    foundation = "minecraft:cobblestone";
+                    String roof = pick(seed >> 6, "spruce", "oak", "dark_oak", "spruce");
+                    roofStairs = "minecraft:" + roof + "_stairs";
+                    roofBlock = "minecraft:" + roof + "_planks";
+                    pane = "minecraft:glass_pane";
+                }
             }
             case FROST -> {
                 wall = pick(seed, "minecraft:stone_bricks", "minecraft:cobblestone", "minecraft:andesite",
