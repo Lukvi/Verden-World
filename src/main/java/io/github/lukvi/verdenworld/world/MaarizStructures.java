@@ -10,8 +10,8 @@ import io.github.lukvi.verdenworld.core.VerdenTerrain;
  */
 public final class MaarizStructures {
     public static final int PALACE_DX = 0, PALACE_DZ = -240, FACTORY_DX = 0, FACTORY_DZ = -60;
-    /** Regiões pobres, com casario apertado. */
-    private static final String[] POOR = {"tortuga", "barba_douro", "manari", "bahabas", "sodom"};
+    private static final String[] REGIONS = {"tortuga", "barba_douro", "manari", "bahabas", "sodom", "norona",
+            "ilhabela", "golfo_davy", "estaleiro_sancarib"};
 
     private MaarizStructures() { }
 
@@ -25,11 +25,22 @@ public final class MaarizStructures {
             Canvas factory = new Canvas(t, tortuga.x + FACTORY_DX, tortuga.z + FACTORY_DZ, minX, minZ, maxX, maxZ, out);
             if (!factory.outside(48)) factory(factory);
         }
-        for (String id : POOR) {
+        for (String id : REGIONS) {
             Location town = t.byId.get(id);
             if (town == null) continue;
-            Canvas canvas = new Canvas(t, town.x, town.z, minX, minZ, maxX, maxZ, out);
-            if (!canvas.outside(100)) slum(canvas, id.equals("tortuga"));
+            Canvas c = new Canvas(t, town.x, town.z, minX, minZ, maxX, maxZ, out);
+            if (c.outside(100)) continue;
+            switch (id) {
+                case "tortuga" -> tortuga(c);
+                case "barba_douro" -> barbaDouro(c);
+                case "manari" -> manari(c);
+                case "bahabas" -> bahabas(c);
+                case "sodom" -> sodom(c);
+                case "norona" -> norona(c);
+                case "ilhabela" -> ilhabela(c);
+                case "golfo_davy" -> golfo(c);
+                default -> estaleiro(c);
+            }
         }
     }
 
@@ -87,42 +98,6 @@ public final class MaarizStructures {
         for (int x = -10; x <= 10; x += 5) for (int z = -6; z <= 4; z += 10) {
             c.set(x, top - 1, z, "minecraft:chain[axis=y]");
             c.set(x, top - 2, z, "minecraft:lantern[hanging=true]");
-        }
-    }
-
-    /** Barracos colados uns nos outros, com becos estreitos e roupa estendida. */
-    private static void slum(Canvas c, boolean tortuga) {
-        String[] walls = {"minecraft:spruce_planks", "minecraft:brown_terracotta", "minecraft:oak_planks",
-                "minecraft:terracotta", "minecraft:mud_bricks", "minecraft:stripped_spruce_wood"};
-        for (int gx = -10; gx <= 10; gx++) for (int gz = -10; gz <= 10; gz++) {
-            int x = gx * 8, z = gz * 8;
-            // Praça livre no meio (é onde os moradores chegam) e o pátio da fábrica ao norte de Tortuga.
-            if (x * x + z * z < 18 * 18 || x * x + z * z > 84 * 84) continue;
-            if (tortuga && Math.abs(x - FACTORY_DX) < 44 && Math.abs(z - FACTORY_DZ) < 34) continue;
-            int seed = Math.floorMod((c.cx + x) * 73856093 ^ (c.cz + z) * 19349663, 1000);
-            int g = c.ground(x, z);
-            if (g == Integer.MIN_VALUE || c.terrain.sample(c.cx + x, c.cz + z).surface <= VerdenTerrain.SEA) continue;
-            String wall = walls[seed % walls.length];
-            int h = seed % 5 == 0 ? 7 : 4;
-            c.fill(x - 3, g - 1, z - 3, x + 3, g, z + 3, "minecraft:packed_mud");
-            c.fill(x - 3, g + h + 2, z - 3, x + 3, g + 12, z + 3, "minecraft:air");
-            for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) {
-                boolean edge = Math.abs(dx) == 3 || Math.abs(dz) == 3;
-                for (int y = g + 1; y <= g + h; y++) c.set(x + dx, y, z + dz, edge || y == g + 4 ? wall : "minecraft:air");
-                c.set(x + dx, g + h + 1, z + dz, seed % 2 == 0 ? "minecraft:spruce_slab[type=bottom]"
-                        : "minecraft:mud_brick_slab[type=bottom]");
-            }
-            // Porta aberta, uma janelinha, cama e barril: casa cheia e pobre.
-            c.set(x, g + 1, z + 3, "minecraft:air");
-            c.set(x, g + 2, z + 3, "minecraft:air");
-            c.set(x - 3, g + 2, z, "minecraft:air");
-            c.set(x + 2, g + 1, z - 2, "minecraft:barrel[facing=up]");
-            c.set(x - 2, g + 1, z - 2, "minecraft:hay_block");
-            c.set(x + 2, g + 3, z + 2, "minecraft:lantern[hanging=true]");
-            if (seed % 3 == 0) {
-                String[] cloth = {"minecraft:white_wool", "minecraft:red_wool", "minecraft:light_blue_wool"};
-                c.set(x + 4, g + 3, z, cloth[seed % 3]);
-            }
         }
     }
 
@@ -185,6 +160,309 @@ public final class MaarizStructures {
             c.set(x1 - 4, g, z, "minecraft:grindstone[face=floor,facing=west]");
             c.set(mid, g, z, "minecraft:fletching_table");
             c.set(mid, g + height - 2, z, "minecraft:lantern[hanging=true]");
+        }
+    }
+
+    // ---- peças comuns ----
+
+    /** Altura do chão firme em (x, z), ou MIN_VALUE se ali é água ou está fora do trecho. */
+    private static int land(Canvas c, int x, int z) {
+        return c.terrain.sample(c.cx + x, c.cz + z).surface <= VerdenTerrain.SEA ? Integer.MIN_VALUE : c.ground(x, z);
+    }
+
+    private static int mix(Canvas c, int x, int z) {
+        int h = (c.cx + x) * 73856093 ^ (c.cz + z) * 19349663;
+        h = (h ^ (h >>> 13)) * 1274126177;
+        return Math.floorMod(h ^ (h >>> 16), 1000);
+    }
+
+    /** Troca o solo num círculo. */
+    private static void soil(Canvas c, int radius, String... blocks) {
+        for (int x = -radius; x <= radius; x++) for (int z = -radius; z <= radius; z++) {
+            if (x * x + z * z > radius * radius || !c.sees(x, z)) continue;
+            int y = c.terrain.sample(c.cx + x, c.cz + z).surface;
+            if (y > VerdenTerrain.SEA) c.set(x, y, z, blocks[mix(c, x, z) % blocks.length]);
+        }
+    }
+
+    /** Casa simples: paredes, porta ao sul, duas janelas e telhado em degraus. */
+    private static void house(Canvas c, int x, int z, int hx, int hz, int height, String wall, String post, String roof) {
+        int g = land(c, x, z);
+        if (g == Integer.MIN_VALUE) return;
+        c.fill(x - hx, g - 2, z - hz, x + hx, g, z + hz, "minecraft:cobblestone");
+        for (int dx = -hx; dx <= hx; dx++) for (int dz = -hz; dz <= hz; dz++) {
+            boolean side = Math.abs(dx) == hx, end = Math.abs(dz) == hz;
+            for (int y = g + 1; y <= g + height; y++) {
+                c.set(x + dx, y, z + dz, side && end ? post : side || end ? wall : "minecraft:air");
+            }
+        }
+        for (int step = 0; step <= Math.min(hx, hz); step++) {
+            c.fill(x - hx - 1 + step, g + height + 1 + step, z - hz - 1 + step, x + hx + 1 - step,
+                    g + height + 1 + step, z + hz + 1 - step, roof);
+        }
+        c.fill(x, g + 1, z + hz, x, g + 2, z + hz, "minecraft:air");
+        c.set(x - hx, g + 2, z, "minecraft:air");
+        c.set(x + hx, g + 2, z, "minecraft:air");
+        c.set(x + hx - 1, g + 1, z - hz + 1, "minecraft:barrel[facing=up]");
+        c.set(x - hx + 1, g + 1, z - hz + 1, "minecraft:lantern[hanging=false]");
+    }
+
+    /** Palmeira torta pelo vento. */
+    private static void palm(Canvas c, int x, int z) {
+        int g = land(c, x, z);
+        if (g == Integer.MIN_VALUE) return;
+        int lean = mix(c, x, z) % 2 == 0 ? 1 : -1, top = 0;
+        for (int y = 0; y < 7; y++) {
+            top = y / 3 * lean;
+            c.set(x + top, g + y, z, "minecraft:jungle_log[axis=y]");
+        }
+        for (int i = -3; i <= 3; i++) {
+            int y = g + (Math.abs(i) == 3 ? 6 : 7);
+            c.set(x + top + i, y, z, "minecraft:jungle_leaves[persistent=true]");
+            c.set(x + top, y, z + i, "minecraft:jungle_leaves[persistent=true]");
+        }
+    }
+
+    // ---- regiões ----
+
+    /** Tavernas tortas amontoadas, vielas escuras e a fábrica de armas ao norte. */
+    private static void tortuga(Canvas c) {
+        for (int gx = -6; gx <= 6; gx++) for (int gz = -6; gz <= 6; gz++) {
+            int x = gx * 11, z = gz * 11;
+            if (x * x + z * z < 20 * 20 || x * x + z * z > 80 * 80) continue;
+            if (Math.abs(x - FACTORY_DX) < 50 && Math.abs(z - FACTORY_DZ) < 40) continue;
+            int g = land(c, x, z), seed = mix(c, x, z);
+            if (g == Integer.MIN_VALUE) continue;
+            house(c, x, z, 3, 3, 4, seed % 2 == 0 ? "minecraft:spruce_planks" : "minecraft:brown_terracotta",
+                    "minecraft:dark_oak_log[axis=y]", "minecraft:dark_oak_planks");
+            if (seed % 3 == 0) {
+                // Segundo andar torto, avançando sobre a viela.
+                int off = seed % 2 == 0 ? 1 : -1;
+                c.fill(x - 3 + off, g + 6, z - 3, x + 3 + off, g + 9, z + 3, "minecraft:dark_oak_planks");
+                c.fill(x - 2 + off, g + 6, z - 2, x + 2 + off, g + 8, z + 2, "minecraft:air");
+                c.set(x + off, g + 7, z + 3, "minecraft:orange_stained_glass");
+                c.set(x + 4 + off, g + 8, z, "minecraft:lantern[hanging=false]");
+                c.set(x + 2, g + 3, z + 4, "minecraft:spruce_wall_sign[facing=south]" + CityStructures.SIGN
+                        + "Taverna|" + new String[]{"Rum sem Fim", "Dente de Ouro", "Faca Cega"}[seed % 3 == 0 ? (seed / 3) % 3 : 0]);
+            }
+        }
+    }
+
+    /** Mansões exageradas, ruas largas e um mercado cheio de ouro roubado. */
+    private static void barbaDouro(Canvas c) {
+        for (int x = -80; x <= 80; x++) for (int z = -80; z <= 80; z++) {
+            if (!c.sees(x, z) || Math.abs(x) > 4 && Math.abs(z) > 4) continue;
+            int y = c.terrain.sample(c.cx + x, c.cz + z).surface;
+            if (y > VerdenTerrain.SEA) c.set(x, y, z, Math.abs(x) == 4 || Math.abs(z) == 4
+                    ? "minecraft:smooth_sandstone" : "minecraft:polished_diorite");
+        }
+        for (int x : new int[]{-52, -24, 24, 52}) for (int z : new int[]{-50, -22, 22, 50}) {
+            int g = land(c, x, z);
+            if (g == Integer.MIN_VALUE) continue;
+            house(c, x, z, 8, 7, 9, "minecraft:quartz_block", "minecraft:yellow_glazed_terracotta[facing=south]",
+                    "minecraft:red_nether_bricks");
+            c.fill(x - 7, g + 5, z - 6, x + 7, g + 5, z + 6, "minecraft:spruce_planks");
+            for (int dx = -6; dx <= 6; dx += 3) {
+                c.fill(x + dx, g + 1, z + 9, x + dx, g + 4, z + 9, "minecraft:quartz_pillar[axis=y]");
+                c.set(x + dx, g + 7, z + 7, "minecraft:yellow_stained_glass_pane[east=true,west=true]");
+            }
+            c.fill(x - 6, g + 5, z + 8, x + 6, g + 5, z + 9, "minecraft:smooth_quartz");
+        }
+        for (int x = -14; x <= 14; x += 7) for (int z : new int[]{-10, 10}) {
+            int g = land(c, x, z);
+            if (g == Integer.MIN_VALUE) continue;
+            c.fill(x - 2, g, z, x - 2, g + 3, z, "minecraft:spruce_fence");
+            c.fill(x + 2, g, z, x + 2, g + 3, z, "minecraft:spruce_fence");
+            c.fill(x - 2, g + 4, z - 1, x + 2, g + 4, z + 1, "minecraft:yellow_wool");
+            c.fill(x - 1, g, z, x + 1, g, z, "minecraft:barrel[facing=up]");
+            c.set(x, g + 1, z, "minecraft:yellow_glazed_terracotta[facing=south]");
+        }
+    }
+
+    /** Aldeia de caçadores na mata: casas sobre estacas, totens e a roda de ritual. */
+    private static void manari(Canvas c) {
+        for (int gx = -7; gx <= 7; gx++) for (int gz = -7; gz <= 7; gz++) {
+            int x = gx * 11, z = gz * 11, seed = mix(c, x, z);
+            if (x * x + z * z < 24 * 24 || x * x + z * z > 82 * 82) continue;
+            int g = land(c, x, z);
+            if (g == Integer.MIN_VALUE) continue;
+            if (seed % 4 == 0) {
+                for (int dx : new int[]{-3, 3}) for (int dz : new int[]{-3, 3}) {
+                    c.fill(x + dx, g, z + dz, x + dx, g + 3, z + dz, "minecraft:jungle_log[axis=y]");
+                }
+                c.fill(x - 3, g + 3, z - 3, x + 3, g + 3, z + 3, "minecraft:jungle_planks");
+                for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) {
+                    if (Math.abs(dx) == 2 || Math.abs(dz) == 2) c.fill(x + dx, g + 4, z + dz, x + dx, g + 6, z + dz, "minecraft:bamboo_planks");
+                }
+                c.fill(x, g + 4, z + 2, x, g + 5, z + 2, "minecraft:air");
+                for (int step = 0; step <= 3; step++) c.fill(x - 3 + step, g + 7 + step, z - 3 + step, x + 3 - step, g + 7 + step, z + 3 - step, "minecraft:hay_block");
+                c.fill(x, g, z + 4, x, g + 3, z + 4, "minecraft:ladder[facing=south]");
+            } else {
+                // Árvore alta: a mata cheia de olhos.
+                int h = 6 + seed % 5;
+                c.fill(x, g, z, x, g + h, z, "minecraft:jungle_log[axis=y]");
+                for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) {
+                    if (dx * dx + dz * dz <= 10) c.set(x + dx, g + h, z + dz, "minecraft:jungle_leaves[persistent=true]");
+                    if (dx * dx + dz * dz <= 4) c.set(x + dx, g + h + 1, z + dz, "minecraft:jungle_leaves[persistent=true]");
+                }
+            }
+        }
+        for (int i = 0; i < 8; i++) {
+            int x = (int) Math.round(Math.cos(i * Math.PI / 4) * 16), z = (int) Math.round(Math.sin(i * Math.PI / 4) * 16);
+            int g = land(c, x, z);
+            if (g == Integer.MIN_VALUE) continue;
+            c.fill(x, g, z, x, g + 2, z, "minecraft:stripped_jungle_log[axis=y]");
+            c.set(x, g + 3, z, "minecraft:carved_pumpkin[facing=south]");
+        }
+        int g = land(c, 0, -10);
+        if (g != Integer.MIN_VALUE) c.set(0, g, -10, "minecraft:campfire[facing=north,lit=true]");
+    }
+
+    /** Terreno plano, casinhas humildes, hortas e cercas: viver quieto. */
+    private static void bahabas(Canvas c) {
+        for (int gx = -60; gx <= 60; gx += 24) for (int gz = -60; gz <= 60; gz += 24) {
+            int x = gx + mix(c, gx, gz) % 9 - 4, z = gz + mix(c, gz, gx) % 7 - 3;
+            if (x * x + z * z < 20 * 20) continue;
+            int g = land(c, x, z);
+            if (g == Integer.MIN_VALUE) continue;
+            house(c, x, z, 3, 3, 3, "minecraft:white_terracotta", "minecraft:oak_log[axis=y]", "minecraft:oak_planks");
+            int fz = z + 9;
+            g = land(c, x, fz);
+            if (g == Integer.MIN_VALUE) continue;
+            c.fill(x - 4, g - 1, fz - 3, x + 4, g - 1, fz + 3, "minecraft:farmland[moisture=7]");
+            c.fill(x - 4, g, fz - 3, x + 4, g, fz + 3, "minecraft:wheat[age=7]");
+            c.set(x, g - 1, fz, "minecraft:water[level=0]");
+            c.set(x, g, fz, "minecraft:air");
+            for (int dx = -5; dx <= 5; dx++) {
+                c.set(x + dx, g, fz - 4, "minecraft:oak_fence");
+                c.set(x + dx, g, fz + 4, "minecraft:oak_fence");
+            }
+            c.set(x + 6, g, fz, "minecraft:poppy");
+        }
+    }
+
+    /** Terra rachada, cavernas fundas e o ringue onde se luta. */
+    private static void sodom(Canvas c) {
+        soil(c, 90, "minecraft:coarse_dirt", "minecraft:coarse_dirt", "minecraft:red_sand", "minecraft:terracotta",
+                "minecraft:packed_mud", "minecraft:brown_terracotta");
+        int g = land(c, 0, -34);
+        if (g != Integer.MIN_VALUE) {
+            for (int x = -16; x <= 16; x++) for (int z = -16; z <= 16; z++) {
+                int d = (int) Math.round(Math.sqrt(x * x + z * z));
+                if (d > 16) continue;
+                if (d <= 9) {
+                    c.fill(x, g - 4, z - 34, x, g + 4, z - 34, "minecraft:air");
+                    c.set(x, g - 5, z - 34, "minecraft:red_sand");
+                } else if (d <= 11) {
+                    c.fill(x, g - 5, z - 34, x, g + 1, z - 34, "minecraft:blackstone");
+                } else {
+                    c.fill(x, g - 1, z - 34, x, g + Math.max(0, d - 13), z - 34, "minecraft:terracotta");
+                }
+            }
+            for (int i = 0; i < 4; i++) c.fill(10 - i, g - 4, -34, 10 - i, g - 4 + Math.max(0, 3 - i), -34, "minecraft:blackstone_stairs[facing=east]");
+            for (int x : new int[]{-13, 13}) c.set(x, g + 1, -34, "minecraft:campfire[facing=north,lit=true]");
+        }
+        for (int x = -56; x <= 56; x += 28) for (int z = -10; z <= 66; z += 26) {
+            if (x * x + z * z < 20 * 20) continue;
+            int y = land(c, x, z);
+            if (y == Integer.MIN_VALUE) continue;
+            if (mix(c, x, z) % 2 == 0) {
+                // Boca de caverna num monte de rocha escura.
+                for (int dx = -6; dx <= 6; dx++) for (int dz = -6; dz <= 6; dz++) {
+                    int h = 6 - (int) Math.round(Math.sqrt(dx * dx + dz * dz));
+                    if (h >= 0) c.fill(x + dx, y - 1, z + dz, x + dx, y + h, z + dz, "minecraft:blackstone");
+                }
+                c.fill(x - 1, y, z - 3, x + 1, y + 2, z + 6, "minecraft:air");
+                c.fill(x - 2, y - 7, z - 6, x + 2, y - 4, z - 1, "minecraft:air");
+                for (int i = 0; i < 4; i++) c.fill(x - 1, y - 1 - i, z - i, x + 1, y + 1 - i, z - i, "minecraft:air");
+                c.set(x, y - 7, z - 5, "minecraft:soul_lantern[hanging=false]");
+            } else {
+                house(c, x, z, 3, 3, 3, "minecraft:mud_bricks", "minecraft:blackstone", "minecraft:terracotta");
+                c.set(x + 5, y, z, "minecraft:dead_bush");
+            }
+        }
+    }
+
+    /** Ilha na névoa: poucas cabanas na margem e uma mata fechada com algo antigo no meio. */
+    private static void norona(Canvas c) {
+        for (int x = -24; x <= 24; x += 4) for (int z = -24; z <= 24; z += 4) {
+            int d = x * x + z * z, seed = mix(c, x, z);
+            if (d < 9 * 9 || d > 24 * 24) continue;
+            int g = land(c, x, z);
+            if (g == Integer.MIN_VALUE) continue;
+            int h = 5 + seed % 3;
+            c.fill(x, g, z, x, g + h, z, "minecraft:dark_oak_log[axis=y]");
+            c.fill(x - 2, g + h, z - 2, x + 2, g + h, z + 2, "minecraft:dark_oak_leaves[persistent=true]");
+            c.fill(x - 1, g + h + 1, z - 1, x + 1, g + h + 1, z + 1, "minecraft:dark_oak_leaves[persistent=true]");
+        }
+        // O que sobrou de uma casa que ninguém sabe de quem foi.
+        int g = land(c, 0, 0);
+        if (g != Integer.MIN_VALUE) {
+            for (int x = -4; x <= 4; x++) for (int z = -3; z <= 3; z++) {
+                if (Math.abs(x) != 4 && Math.abs(z) != 3) continue;
+                if (mix(c, x, z) % 3 != 0) c.fill(x, g, z, x, g + mix(c, x, z) % 2, z, "minecraft:mossy_cobblestone");
+            }
+            c.set(0, g, 0, "minecraft:soul_lantern[hanging=false]");
+        }
+        for (int[] p : new int[][]{{-34, 14}, {32, 18}, {4, 36}}) {
+            house(c, p[0], p[1], 2, 2, 3, "minecraft:spruce_planks", "minecraft:spruce_log[axis=y]", "minecraft:mossy_cobblestone");
+        }
+    }
+
+    /** Praia clara, palmeiras tortas, cabanas simples e redes balançando. */
+    private static void ilhabela(Canvas c) {
+        soil(c, 60, "minecraft:sand");
+        for (int[] p : new int[][]{{-22, -12}, {20, -16}, {-18, 20}, {22, 16}, {0, -28}}) {
+            house(c, p[0], p[1], 3, 2, 3, "minecraft:bamboo_planks", "minecraft:jungle_log[axis=y]", "minecraft:hay_block");
+            int x = p[0] + 8, z = p[1], g = land(c, x, z);
+            if (g == Integer.MIN_VALUE) continue;
+            c.fill(x, g, z - 3, x, g + 2, z - 3, "minecraft:jungle_fence");
+            c.fill(x, g, z + 3, x, g + 2, z + 3, "minecraft:jungle_fence");
+            c.set(x, g + 2, z - 2, "minecraft:white_carpet");
+            c.fill(x, g + 1, z - 1, x, g + 1, z + 1, "minecraft:white_wool");
+            c.set(x, g + 2, z + 2, "minecraft:white_carpet");
+        }
+        for (int x = -42; x <= 42; x += 14) for (int z = -42; z <= 42; z += 14) {
+            if (mix(c, x, z) % 2 == 0 && x * x + z * z > 14 * 14) palm(c, x + 3, z + 5);
+        }
+    }
+
+    /** Ancoradouro de águas calmas, com trapiche, amarras e lanternas. */
+    private static void golfo(Canvas c) {
+        int g = land(c, 0, 0);
+        int deck = VerdenTerrain.SEA + 1;
+        for (int z = -6; z <= 60; z++) {
+            c.fill(-2, deck, z, 2, deck, z, "minecraft:spruce_planks");
+            if (z % 8 == 0) for (int x : new int[]{-3, 3}) {
+                c.fill(x, deck - 6, z, x, deck + 1, z, "minecraft:spruce_log[axis=y]");
+                c.set(x, deck + 2, z, "minecraft:lantern[hanging=false]");
+            }
+        }
+        c.fill(-14, deck, 46, 14, deck, 50, "minecraft:spruce_planks");
+        for (int x = -12; x <= 12; x += 6) c.set(x, deck + 1, 50, "minecraft:spruce_fence");
+        if (g != Integer.MIN_VALUE) house(c, -10, -10, 4, 3, 3, "minecraft:spruce_planks", "minecraft:spruce_log[axis=y]", "minecraft:spruce_planks");
+    }
+
+    /** Estaleiro na praia: cascos em construção, pilhas de madeira e guindastes. */
+    private static void estaleiro(Canvas c) {
+        for (int ox : new int[]{-30, 0, 30}) {
+            int g = land(c, ox, 0);
+            if (g == Integer.MIN_VALUE) continue;
+            c.fill(ox, g, -12, ox, g, 12, "minecraft:dark_oak_log[axis=z]");
+            for (int z = -10; z <= 10; z += 4) {
+                int w = 6 - Math.abs(z) / 3;
+                for (int side : new int[]{-1, 1}) {
+                    c.fill(ox + side, g + 1, z, ox + side * w, g + 1, z, "minecraft:spruce_planks");
+                    c.fill(ox + side * w, g + 1, z, ox + side * w, g + 5, z, "minecraft:stripped_spruce_log[axis=y]");
+                    if (ox != 30) c.fill(ox + side * w, g + 2, z, ox + side * w, g + 3, z + 3, "minecraft:spruce_planks");
+                }
+            }
+            c.fill(ox - 9, g, -4, ox - 9, g + 9, -4, "minecraft:spruce_log[axis=y]");
+            c.fill(ox - 9, g + 9, -4, ox - 3, g + 9, -4, "minecraft:spruce_fence");
+            c.set(ox - 3, g + 8, -4, "minecraft:chain[axis=y]");
+            for (int i = 0; i < 3; i++) c.fill(ox + 8, g + i, 6 + i, ox + 12, g + i, 9, "minecraft:spruce_log[axis=x]");
+            c.set(ox + 9, g, -6, "minecraft:crafting_table");
+            c.set(ox + 10, g, -6, "minecraft:stonecutter[facing=south]");
         }
     }
 }

@@ -14,7 +14,7 @@ public final class CityAtmospherePolicy {
         if (locationId == null) return Mood.NONE;
         return switch (locationId) {
             case "flerin" -> Mood.FLERIN_BREEZE;
-            case "jord" -> Mood.JORD_FOG;
+            case "jord", "norona" -> Mood.JORD_FOG;
             case "montainezz" -> Mood.MONTAINEZZ_PETALS;
             case "veroogh" -> Mood.VEROOGH_LIGHTS;
             case "intersecao_rios" -> Mood.RIVER_FIREFLIES;
