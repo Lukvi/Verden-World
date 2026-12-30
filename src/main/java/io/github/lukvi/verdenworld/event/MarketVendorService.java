@@ -45,12 +45,35 @@ public final class MarketVendorService {
                     serverPlayer.sendMessage(Text.translatable("message.verden_world.market_closed"), true);
                     return ActionResult.SUCCESS;
                 }
-                serverPlayer.sendMessage(Text.translatable(
-                        "dialogue.verden_world.market_vendor.greeting"), false);
-                VerdenCommands.sendPanel(serverPlayer, 2);
+                // Clique abre a banca; agachado, o mercado regional de antes.
+                if (!serverPlayer.isSneaking() && hand == Hand.MAIN_HAND) {
+                    stock(resident);
+                    ShopTradeService.open(serverPlayer, resident, "");
+                } else if (serverPlayer.isSneaking()) {
+                    serverPlayer.sendMessage(Text.translatable(
+                            "dialogue.verden_world.market_vendor.greeting"), false);
+                    VerdenCommands.sendPanel(serverPlayer, 2);
+                }
             }
             return ActionResult.SUCCESS;
         });
+    }
+
+    /** O que cada banca vende, na ordem das bancas da praça. */
+    private static final String[][] GOODS = {{"BAKERY", "Banca de Pães"}, {"GREENGROCER", "Banca de Frutas"},
+            {"BUTCHER", "Banca de Carnes"}, {"FISH", "Banca de Peixes"}, {"SPICES", "Banca de Temperos"},
+            {"GROCER", "Banca de Mantimentos"}};
+
+    private static void stock(VerdenResidentEntity vendor) {
+        if (vendor.getCommandTags().stream().anyMatch(t -> t.startsWith(ShopTradeService.TRADE))) return;
+        for (MarketVendorCatalog.Stall stall : MarketVendorCatalog.stalls()) {
+            if (!vendor.getCommandTags().contains(stall.tag())) continue;
+            String[] goods = GOODS[stall.index() % GOODS.length];
+            vendor.addCommandTag(ShopTradeService.TOWN + stall.locationId());
+            vendor.addCommandTag(ShopTradeService.TRADE + goods[0]);
+            vendor.addCommandTag(ShopTradeService.SIGN + goods[1]);
+            return;
+        }
     }
 
     private static void tick(ServerWorld world) {

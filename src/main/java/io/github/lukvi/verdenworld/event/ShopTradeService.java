@@ -59,17 +59,27 @@ public final class ShopTradeService {
 
     /** Quem atende no balcão: é a única pessoa que compra e vende. */
     private static boolean counterKeeper(VerdenResidentEntity keeper) {
-        return !tag(keeper, SHOP, "").isEmpty();
+        return !tag(keeper, SHOP, "").isEmpty() || keeper.getCommandTags().contains("verden_market_vendor");
     }
 
     /** Na loja o trabalho se pede no balcão; na taverna, só aparece lá o que já é para entregar ali. */
     private static List<String> tabs(ServerPlayerEntity player, VerdenResidentEntity keeper) {
         if (!counterKeeper(keeper)) return List.of();
         if (tag(keeper, TRADE, "").equals("TAILOR")) return List.of("balcao", "roupas", "atelie", "trabalho");
+        if (keeper.getCommandTags().contains("verden_market_vendor")) return List.of();
         if (!keeper.getCommandTags().contains(TAVERN)) return List.of("balcao", "trabalho");
         ShopJobState.Worker worker = ShopJobState.get(player.getServerWorld()).of(player.getUuid());
-        return worker.job != null && worker.job.delivery() && worker.job.destination() == shop(keeper)
-                ? List.of("balcao", "trabalho") : List.of();
+        boolean delivery = worker.job != null && worker.job.delivery() && worker.job.destination() == shop(keeper);
+        List<String> tabs = new ArrayList<>(List.of("balcao"));
+        if (rooms(keeper) != null) tabs.add("quarto");
+        if (delivery) tabs.add("trabalho");
+        return tabs.size() > 1 ? tabs : List.of();
+    }
+
+    private static ShopSpots.Rooms rooms(VerdenResidentEntity keeper) {
+        BlockPos counter = BlockPos.fromLong(shop(keeper));
+        return ShopSpots.rooms(VerdenWorldMod.terrain(), tag(keeper, TOWN, ""), counter.getX(), counter.getY(),
+                counter.getZ());
     }
 
     private static long day(ServerPlayerEntity player) {
@@ -77,6 +87,8 @@ public final class ShopTradeService {
     }
 
     private static long shop(VerdenResidentEntity keeper) {
+        // A banca da praça não tem balcão de casa: o lugar dela a identifica.
+        if (keeper.getCommandTags().contains("verden_market_vendor")) return keeper.getBlockPos().asLong();
         try {
             return Long.parseLong(tag(keeper, SHOP, tag(keeper, HOUSE, "0")));
         } catch (NumberFormatException invalid) {
@@ -118,8 +130,11 @@ public final class ShopTradeService {
                 actions.add(new String[] {"cor@atelie:0", "Cor: " + TailorGoods.colorName(player)});
                 if (message.isEmpty()) message = "Sob medida: pague agora, retire em 5 minutos.";
             }
+            case "quarto" -> InnService.describe(player, BlockPos.fromLong(shop(keeper)), text, actions);
             default -> { }
         }
+        if (message.isEmpty() && view.equals("balcao") && keeper.getCommandTags().contains("verden_market_vendor"))
+            message = "Agache e clique para o mercado regional.";
         if (message.isEmpty() && view.equals("balcao") && JobPolicy.discountPercent(done) > 0)
             message = "Freguês da casa: " + JobPolicy.discountPercent(done) + "% de desconto.";
         else if (message.isEmpty() && view.equals("balcao") && keeper.getCommandTags().contains(TAVERN))
@@ -297,6 +312,14 @@ public final class ShopTradeService {
             switch (action[0]) {
                 case "conjunto" -> {
                     if (!view.equals("balcao")) open(player, keeper, view, outfit(player, keeper, view), null);
+                }
+                case "alugar" -> {
+                    ShopSpots.Rooms place = view.equals("quarto") ? rooms(keeper) : null;
+                    if (place != null) open(player, keeper, view,
+                            InnService.rent(player, BlockPos.fromLong(shop(keeper)), place), null);
+                }
+                case "bau" -> {
+                    if (view.equals("quarto")) InnService.openChest(player, BlockPos.fromLong(shop(keeper)));
                 }
                 case "cor" -> {
                     if (!view.equals("atelie")) return;

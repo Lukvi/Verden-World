@@ -950,6 +950,7 @@ public static final ItemGroup VERDEN_GROUP = FabricItemGroup.builder()
         CompostingChanceRegistry.INSTANCE.add(APPLE_PRESERVES, 0.50F);
         CompostingChanceRegistry.INSTANCE.add(BERRY_PORRIDGE, 0.50F);
         MarketConsignmentService.register();
+        io.github.lukvi.verdenworld.event.InnService.register();
         io.github.lukvi.verdenworld.event.KaramarrawService.register();
 
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> VerdenCommands.register(dispatcher));
