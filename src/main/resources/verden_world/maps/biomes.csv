@@ -6,7 +6,7 @@ id,name,mc_biome,top,filler,desc
 4,FOREST_MORKE,minecraft:dark_forest,minecraft:grass_block,minecraft:dirt,Floresta Morke
 5,FOREST_GRON,minecraft:old_growth_birch_forest,minecraft:grass_block,minecraft:dirt,Floresta Gron
 6,FOREST_KARTOFFEL,minecraft:taiga,minecraft:grass_block,minecraft:dirt,Floresta Kartoffel
-7,FOREST_VERLAAF,minecraft:birch_forest,minecraft:grass_block,minecraft:dirt,Floresta Verlaaf
+7,FOREST_VERLAAF,verden_world:floresta_verlaaf,minecraft:grass_block,minecraft:dirt,Floresta Verlaaf
 8,SWAMP,minecraft:swamp,minecraft:grass_block,minecraft:dirt,pântano
 9,MANGROVE,minecraft:mangrove_swamp,minecraft:mud,minecraft:mud,Pântano Nadder
 10,DESERT,minecraft:desert,minecraft:sand,minecraft:sandstone,Deserto Yettus

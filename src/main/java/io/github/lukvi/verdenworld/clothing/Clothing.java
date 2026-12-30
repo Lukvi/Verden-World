@@ -41,6 +41,9 @@ public final class Clothing {
             entries.add(Registries.ITEM.get(VerdenWorldMod.id("cantil")));
             entries.add(Registries.ITEM.get(VerdenWorldMod.id("garrafa_termica")));
         });
+        Registry.register(Registries.ITEM, VerdenWorldMod.id("cha_druida"), new TeaItem(new Item.Settings().maxCount(16)));
+        ItemGroupEvents.modifyEntriesEvent(ItemGroups.FOOD_AND_DRINK)
+                .register(entries -> entries.add(Registries.ITEM.get(VerdenWorldMod.id("cha_druida"))));
         ClimateService.register();
     }
 

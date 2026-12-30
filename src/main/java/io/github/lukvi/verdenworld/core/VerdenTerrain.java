@@ -384,7 +384,8 @@ public final class VerdenTerrain {
             c.fillerBlock = depth < 22 ? "minecraft:sand" : "minecraft:gravel"; c.fillerDepth = 3; return;
         }
         if (c.river && c.water != Column.NO_WATER && s < c.water) {
-            c.mcBiome = cold > 0.5 ? "minecraft:frozen_river" : "minecraft:river";
+            c.mcBiome = cls == FOREST_VERLAAF ? mcBiome[cls] // riachos de Verlaaf continuam púrpuras
+                    : cold > 0.5 ? "minecraft:frozen_river" : "minecraft:river";
             c.topBlock = nz.noise(x / 45.0, z / 45.0) > 0.1 ? "minecraft:gravel" : "minecraft:sand"; c.fillerBlock = "minecraft:sand"; c.fillerDepth = 3; return;
         }
         c.mcBiome = mcBiome[cls]; c.topBlock = topBlock[cls]; c.fillerBlock = fillerBlock[cls]; c.fillerDepth = 4;

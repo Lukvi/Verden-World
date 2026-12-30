@@ -1,0 +1,18 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "ingredients": [
+  {
+   "item": "verden_world:erva_verlaaf"
+  },
+  {
+   "item": "verden_world:erva_verlaaf"
+  },
+  {
+   "item": "minecraft:glass_bottle"
+  }
+ ],
+ "result": {
+  "id": "verden_world:cha_druida",
+  "count": 1
+ }
+}

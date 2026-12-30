@@ -754,5 +754,10 @@
   "item.verden_world.habitante_spawn_egg": "Common Resident Spawn Egg",
   "key.verden_world.place_item": "Place/pick up item",
   "message.verden_world.place_item.hold": "Hold a mod item to place it",
-  "message.verden_world.place_item.top": "Items can only rest on top of a free block"
+  "message.verden_world.place_item.top": "Items can only rest on top of a free block",
+  "block.verden_world.lirio_verlaaf": "Verlaaf lily",
+  "block.verden_world.cogumelo_luar": "Moon mushroom",
+  "block.verden_world.pedra_runica": "Rune stone",
+  "item.verden_world.erva_verlaaf": "Verlaaf herb",
+  "item.verden_world.cha_druida": "Druid tea"
 }

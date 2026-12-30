@@ -12,7 +12,7 @@ public final class Trees {
     public interface Sink { void set(int x, int y, int z, String blockId); }
 
     private static final int CELL = 4, REACH = 3;
-    private enum Kind { OAK, BIRCH, DARK_OAK, SPRUCE, JUNGLE, MANGROVE, CHERRY, AZALEA, PALM, NORTH_PINE, JORD_OAK }
+    private enum Kind { OAK, BIRCH, DARK_OAK, SPRUCE, JUNGLE, MANGROVE, CHERRY, AZALEA, PALM, NORTH_PINE, JORD_OAK, DRUID }
 
     private static double density(int biomeClass, int surface) {
         switch (biomeClass) {
@@ -82,6 +82,7 @@ public final class Trees {
             Kind kind = sand ? Kind.PALM : kind(c.biomeClass, h);
             if (region.equals("veroogh") && kind == Kind.SPRUCE) kind = Kind.NORTH_PINE;
             if (region.equals("jord") && (kind == Kind.OAK || kind == Kind.DARK_OAK)) kind = Kind.JORD_OAK;
+            if (c.biomeClass == VerdenTerrain.FOREST_VERLAAF && ((h >>> 40) & 3) == 0) kind = Kind.DRUID;
             grow(kind, x, c.surface + 1, z, mix(cx, cz, 2), minX, minZ, maxX, maxZ, out);
         }
     }
@@ -113,6 +114,7 @@ public final class Trees {
             case PALM: log = "minecraft:stripped_jungle_log"; leaf = "minecraft:jungle_leaves"; h = 6 + rv % 4; break;
             case NORTH_PINE: log = "minecraft:spruce_log"; leaf = "minecraft:spruce_leaves"; h = 9 + rv % 4; break;
             case JORD_OAK: log = "minecraft:dark_oak_log"; leaf = "minecraft:dark_oak_leaves"; h = 6 + rv % 3; break;
+            case DRUID: log = "minecraft:oak_wood"; leaf = "minecraft:azalea_leaves"; h = 8 + rv % 3; break;
             case AZALEA: log = "minecraft:oak_log"; leaf = "minecraft:flowering_azalea_leaves"; h = 5 + rv % 3; break;
             default: log = "minecraft:oak_log"; leaf = "minecraft:oak_leaves"; h = 4 + rv % 3; break;
         }
@@ -132,6 +134,19 @@ public final class Trees {
             return;
         }
         for (int dy = 0; dy < h; dy++) put(o, x, y + dy, z, log, minX, minZ, maxX, maxZ);
+        if (k == Kind.DRUID) {
+            // Raízes expostas, copa larga e cortinas de cipó com brotos floridos.
+            for (int[] d : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) put(o, x + d[0], y, z + d[1], log, minX, minZ, maxX, maxZ);
+            put(o, x + 1, y + h - 3, z, log, minX, minZ, maxX, maxZ);
+            put(o, x - 1, y + h - 2, z, log, minX, minZ, maxX, maxZ);
+            disc(o, x, y + h - 1, z, 3, true, leaf, minX, minZ, maxX, maxZ);
+            disc(o, x, y + h, z, 3, true, "minecraft:flowering_azalea_leaves", minX, minZ, maxX, maxZ);
+            disc(o, x, y + h + 1, z, 2, true, leaf, minX, minZ, maxX, maxZ);
+            for (int[] d : new int[][] {{3, 1}, {-3, -1}, {1, -3}, {-1, 3}})
+                for (int i = 2; i <= 2 + (rv + d[0] + d[1] & 3); i++)
+                    put(o, x + d[0], y + h - i, z + d[1], leaf, minX, minZ, maxX, maxZ);
+            return;
+        }
         if (k == Kind.NORTH_PINE) {
             // Pinheiro alto em andares, com neve sobre cada um.
             for (int ly = y + 3, width = 3; ly <= y + h; ly += 2, width = Math.max(1, width - (rv + ly & 1))) {

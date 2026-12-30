@@ -124,6 +124,8 @@ public class VerdenChunkGenerator extends ChunkGenerator {
         // apenas a vegetação natural gerada por Verden. A cobertura do solo vem depois,
         // mas continua respeitando árvores porque só ocupa células vazias.
         Set<Long> naturalTreeCells = new HashSet<>();
+        io.github.lukvi.verdenworld.core.VerlaafFlora.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) ->
+                placeOutsideCities(t, chunk, pos, preArchitectureCells, x, y, z, id));
         Trees.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
             pos.set(x, y, z);
             if (chunk.getBlockState(pos).isAir()) {

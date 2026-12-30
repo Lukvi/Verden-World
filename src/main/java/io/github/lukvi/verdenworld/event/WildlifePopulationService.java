@@ -208,7 +208,7 @@ public final class WildlifePopulationService {
                     };
             case "minecraft:snowy_plains" ->
                     variation == 0 ? EntityType.WOLF : EntityType.RABBIT;
-            case "minecraft:forest", "minecraft:flower_forest", "minecraft:birch_forest",
+            case "minecraft:forest", "minecraft:flower_forest", "minecraft:birch_forest", "verden_world:floresta_verlaaf",
                     "minecraft:old_growth_birch_forest", "minecraft:dark_forest" -> switch (variation) {
                         case 0 -> EntityType.FOX;
                         case 1 -> EntityType.COW;

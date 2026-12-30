@@ -1,0 +1,10 @@
+{
+ "variants": {
+  "colhido=false": {
+   "model": "verden_world:block/lirio_verlaaf"
+  },
+  "colhido=true": {
+   "model": "verden_world:block/lirio_verlaaf_colhido"
+  }
+ }
+}
