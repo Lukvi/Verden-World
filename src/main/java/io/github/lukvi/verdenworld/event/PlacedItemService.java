@@ -1,9 +1,6 @@
 package io.github.lukvi.verdenworld.event;
 
-import io.github.lukvi.verdenworld.network.VerdenPlaceItemPayload;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
-import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.decoration.DisplayEntity;
@@ -12,19 +9,35 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtFloat;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.registry.Registries;
-import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
-import net.minecraft.text.Text;
 import net.minecraft.util.Hand;
 import net.minecraft.util.hit.BlockHitResult;
-import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 
+import net.fabricmc.fabric.api.event.Event;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.minecraft.block.Block;
+import net.minecraft.block.BlockState;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.ArmorItem;
+import net.minecraft.item.BlockItem;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemUsageContext;
+import net.minecraft.item.RangedWeaponItem;
+import net.minecraft.item.SpawnEggItem;
+import net.minecraft.item.SwordItem;
+import net.minecraft.item.ToolItem;
+import net.minecraft.item.TridentItem;
+import net.minecraft.util.ActionResult;
+import net.minecraft.util.Identifier;
+import net.minecraft.world.World;
+import java.lang.reflect.Method;
 import java.util.List;
 
 /**
@@ -37,9 +50,10 @@ public final class PlacedItemService {
     private PlacedItemService() { }
 
     public static void register() {
-        PayloadTypeRegistry.playC2S().register(VerdenPlaceItemPayload.ID, VerdenPlaceItemPayload.CODEC);
-        ServerPlayNetworking.registerGlobalReceiver(VerdenPlaceItemPayload.ID,
-                (payload, context) -> context.server().execute(() -> use(context.player())));
+        // Fase tardia: portas, altares, lojas e proteções decidem antes.
+        Identifier late = Identifier.of("verden_world", "place_item");
+        UseBlockCallback.EVENT.addPhaseOrdering(Event.DEFAULT_PHASE, late);
+        UseBlockCallback.EVENT.register(late, PlacedItemService::use);
         PlayerBlockBreakEvents.AFTER.register((world, player, pos, state, blockEntity) -> {
             if (!(world instanceof ServerWorld server)) return;
             for (DisplayEntity.ItemDisplayEntity shown : placed(server, new Box(pos.up()).expand(0.05D))) {
@@ -53,34 +67,35 @@ public final class PlacedItemService {
                 shown -> shown.getCommandTags().contains(TAG));
     }
 
-    private static void use(ServerPlayerEntity player) {
-        if (player.isSpectator() || !player.getAbilities().allowModifyWorld) return;
-        HitResult result = player.raycast(4.5D, 0.0F, false);
-        if (!(result instanceof BlockHitResult hit) || result.getType() != HitResult.Type.BLOCK) return;
-        ServerWorld world = player.getServerWorld();
-        if (!world.canPlayerModifyAt(player, hit.getBlockPos())) return;
+    /** Botão direito, como um bloco: coloca o item na mão ou, de mão vazia, recolhe. */
+    private static ActionResult use(PlayerEntity player, World anyWorld, Hand hand, BlockHitResult hit) {
+        if (hand != Hand.MAIN_HAND || player.isSpectator() || !player.getAbilities().allowModifyWorld)
+            return ActionResult.PASS;
         Vec3d at = hit.getPos();
-        List<DisplayEntity.ItemDisplayEntity> here = placed(world, new Box(at, at).expand(0.4D));
-        if (!here.isEmpty()) {
+        ItemStack held = player.getStackInHand(hand);
+        if (held.isEmpty()) {
+            if (!(anyWorld instanceof ServerWorld world)) return ActionResult.PASS;
+            List<DisplayEntity.ItemDisplayEntity> here = placed(world, new Box(at, at).expand(0.4D));
+            if (here.isEmpty() || !world.canPlayerModifyAt(player, hit.getBlockPos())) return ActionResult.PASS;
             DisplayEntity.ItemDisplayEntity shown = here.get(0);
             ItemStack stack = shown.getStackReference(0).get().copy();
             shown.discard();
-            if (!player.getInventory().insertStack(stack)) player.dropItem(stack, false);
+            player.setStackInHand(hand, stack);
             sound(world, at);
-            return;
+            return ActionResult.SUCCESS;
         }
-        ItemStack held = player.getStackInHand(Hand.MAIN_HAND);
-        if (held.isEmpty() || !Registries.ITEM.getId(held.getItem()).getNamespace().equals("verden_world")) {
-            player.sendMessage(Text.translatable("message.verden_world.place_item.hold"), true);
-            return;
-        }
+        if (!Registries.ITEM.getId(held.getItem()).getNamespace().equals("verden_world")
+                || held.getItem() instanceof BlockItem || hit.getSide() != Direction.UP) return ActionResult.PASS;
+        // Item com função própria no botão direito (ou bloco que abre) pede Shift.
+        if (!player.isSneaking() && (hasOwnAction(held.getItem())
+                || opensSomething(anyWorld.getBlockState(hit.getBlockPos())))) return ActionResult.PASS;
         BlockPos above = hit.getBlockPos().up();
-        if (hit.getSide() != Direction.UP || !world.getBlockState(above).getCollisionShape(world, above).isEmpty()) {
-            player.sendMessage(Text.translatable("message.verden_world.place_item.top"), true);
-            return;
-        }
+        if (!anyWorld.getBlockState(above).getCollisionShape(anyWorld, above).isEmpty()) return ActionResult.PASS;
+        if (!(anyWorld instanceof ServerWorld world)) return ActionResult.SUCCESS;
+        if (!world.canPlayerModifyAt(player, hit.getBlockPos())) return ActionResult.PASS;
+        if (!placed(world, new Box(at, at).expand(0.3D)).isEmpty()) return ActionResult.SUCCESS;
         DisplayEntity.ItemDisplayEntity shown = EntityType.ITEM_DISPLAY.create(world);
-        if (shown == null) return;
+        if (shown == null) return ActionResult.PASS;
         // Deitado, virado para quem colocou, um pouco menor que um bloco.
         shown.refreshPositionAndAngles(at.x, at.y + 0.03D, at.z, player.getYaw(), 90.0F);
         NbtCompound nbt = shown.writeNbt(new NbtCompound());
@@ -94,9 +109,42 @@ public final class PlacedItemService {
         shown.readNbt(nbt);
         shown.getStackReference(0).set(held.copyWithCount(1));
         shown.addCommandTag(TAG);
-        if (!world.spawnEntity(shown)) return;
+        if (!world.spawnEntity(shown)) return ActionResult.PASS;
         if (!player.getAbilities().creativeMode) held.decrement(1);
         sound(world, at);
+        return ActionResult.SUCCESS;
+    }
+
+    /** Armas, armaduras, comida e tudo que tem uso próprio continuam funcionando no botão direito. */
+    static boolean hasOwnAction(Item item) {
+        if (item.getComponents().contains(DataComponentTypes.FOOD) || item instanceof ArmorItem
+                || item instanceof ToolItem && !(item instanceof SwordItem) || item instanceof RangedWeaponItem
+                || item instanceof TridentItem || item instanceof SpawnEggItem) return true;
+        // Compara assinaturas, não nomes: os nomes mudam no jogo compilado.
+        for (Class<?> type = item.getClass(); type != null && type.getName().startsWith("io.github.lukvi.");
+                type = type.getSuperclass()) {
+            for (Method method : type.getDeclaredMethods()) {
+                Class<?>[] args = method.getParameterTypes();
+                if (args.length == 1 && args[0] == ItemUsageContext.class) return true;
+                if (args.length == 3 && args[0] == World.class && args[1] == PlayerEntity.class
+                        && args[2] == Hand.class) return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean opensSomething(BlockState state) {
+        if (state.hasBlockEntity()) return true;
+        for (Class<?> type = state.getBlock().getClass(); type != null && type != Block.class;
+                type = type.getSuperclass()) {
+            for (Method method : type.getDeclaredMethods()) {
+                Class<?>[] args = method.getParameterTypes();
+                if (args.length == 5 && args[0] == BlockState.class && args[1] == World.class
+                        && args[2] == BlockPos.class && args[3] == PlayerEntity.class
+                        && args[4] == BlockHitResult.class) return true;
+            }
+        }
+        return false;
     }
 
     private static void drop(ServerWorld world, DisplayEntity.ItemDisplayEntity shown) {
