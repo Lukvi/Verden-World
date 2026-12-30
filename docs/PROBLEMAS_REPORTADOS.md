@@ -62,8 +62,8 @@ A divisão abaixo segue o quadro; onde um item tocar a área de outro, combine p
 
 ## Crime e controle das cidades — Claude (personagem)
 
-- [ ] Não há controle de quem entra e sai das cidades.
-- [ ] Qualquer um entra no castelo. Invadir deve ser crime, com punição no estilo GTA e cutscene.
+- [ ] Não há controle de quem entra e sai das cidades. (portões com guardas ainda não feitos)
+- [x] Qualquer um entra no castelo. Invadir deve ser crime, com punição no estilo GTA e cutscene. — Claude (personagem): aviso, nível de procurado, guardas, multa ou cela com cena; passe com o guarda (falta o dono testar)
 
 ## Lugares e construções — Claude (cidades e vilas)
 

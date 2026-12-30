@@ -263,6 +263,8 @@ public final class VerdenWorldClient implements ClientModInitializer {
                     case "espelho" -> new AppearanceScreen();
                     case "lacos" -> new TiesScreen(payload.data());
                     case "jogadores" -> new PlayersScreen(payload.data());
+                    case "crime" -> new CrimeScreen(payload.data());
+                    case "cena" -> new CutsceneScreen(payload.data());
                     case "comercio" -> new ShopScreen(payload.data()).keeping(context.client().currentScreen);
                     default -> new BoardScreen(payload.data());
                 }));
