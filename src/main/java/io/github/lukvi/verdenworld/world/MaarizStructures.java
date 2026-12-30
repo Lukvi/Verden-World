@@ -9,7 +9,9 @@ import io.github.lukvi.verdenworld.core.VerdenTerrain;
  * fábrica de armas de fogo. A posição e o desenho são adaptações de gameplay.
  */
 public final class MaarizStructures {
-    public static final int PALACE_DX = 0, PALACE_DZ = -240, FACTORY_DX = 245, FACTORY_DZ = 60;
+    public static final int PALACE_DX = 0, PALACE_DZ = -240, FACTORY_DX = 0, FACTORY_DZ = -60;
+    /** Regiões pobres, com casario apertado. */
+    private static final String[] POOR = {"tortuga", "barba_douro", "manari", "bahabas", "sodom"};
 
     private MaarizStructures() { }
 
@@ -18,8 +20,17 @@ public final class MaarizStructures {
         if (city == null) return;
         Canvas palace = new Canvas(t, city.x + PALACE_DX, city.z + PALACE_DZ, minX, minZ, maxX, maxZ, out);
         if (!palace.outside(28)) palace(palace);
-        Canvas factory = new Canvas(t, city.x + FACTORY_DX, city.z + FACTORY_DZ, minX, minZ, maxX, maxZ, out);
-        if (!factory.outside(24)) factory(factory);
+        Location tortuga = t.byId.get("tortuga");
+        if (tortuga != null) {
+            Canvas factory = new Canvas(t, tortuga.x + FACTORY_DX, tortuga.z + FACTORY_DZ, minX, minZ, maxX, maxZ, out);
+            if (!factory.outside(48)) factory(factory);
+        }
+        for (String id : POOR) {
+            Location town = t.byId.get(id);
+            if (town == null) continue;
+            Canvas canvas = new Canvas(t, town.x, town.z, minX, minZ, maxX, maxZ, out);
+            if (!canvas.outside(100)) slum(canvas, id.equals("tortuga"));
+        }
     }
 
     private static void clear(Canvas c, int hx, int hz, int base, int height) {
@@ -79,47 +90,101 @@ public final class MaarizStructures {
         }
     }
 
+    /** Barracos colados uns nos outros, com becos estreitos e roupa estendida. */
+    private static void slum(Canvas c, boolean tortuga) {
+        String[] walls = {"minecraft:spruce_planks", "minecraft:brown_terracotta", "minecraft:oak_planks",
+                "minecraft:terracotta", "minecraft:mud_bricks", "minecraft:stripped_spruce_wood"};
+        for (int gx = -10; gx <= 10; gx++) for (int gz = -10; gz <= 10; gz++) {
+            int x = gx * 8, z = gz * 8;
+            // Praça livre no meio (é onde os moradores chegam) e o pátio da fábrica ao norte de Tortuga.
+            if (x * x + z * z < 18 * 18 || x * x + z * z > 84 * 84) continue;
+            if (tortuga && Math.abs(x - FACTORY_DX) < 44 && Math.abs(z - FACTORY_DZ) < 34) continue;
+            int seed = Math.floorMod((c.cx + x) * 73856093 ^ (c.cz + z) * 19349663, 1000);
+            int g = c.ground(x, z);
+            if (g == Integer.MIN_VALUE || c.terrain.sample(c.cx + x, c.cz + z).surface <= VerdenTerrain.SEA) continue;
+            String wall = walls[seed % walls.length];
+            int h = seed % 5 == 0 ? 7 : 4;
+            c.fill(x - 3, g - 1, z - 3, x + 3, g, z + 3, "minecraft:packed_mud");
+            c.fill(x - 3, g + h + 2, z - 3, x + 3, g + 12, z + 3, "minecraft:air");
+            for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) {
+                boolean edge = Math.abs(dx) == 3 || Math.abs(dz) == 3;
+                for (int y = g + 1; y <= g + h; y++) c.set(x + dx, y, z + dz, edge || y == g + 4 ? wall : "minecraft:air");
+                c.set(x + dx, g + h + 1, z + dz, seed % 2 == 0 ? "minecraft:spruce_slab[type=bottom]"
+                        : "minecraft:mud_brick_slab[type=bottom]");
+            }
+            // Porta aberta, uma janelinha, cama e barril: casa cheia e pobre.
+            c.set(x, g + 1, z + 3, "minecraft:air");
+            c.set(x, g + 2, z + 3, "minecraft:air");
+            c.set(x - 3, g + 2, z, "minecraft:air");
+            c.set(x + 2, g + 1, z - 2, "minecraft:barrel[facing=up]");
+            c.set(x - 2, g + 1, z - 2, "minecraft:hay_block");
+            c.set(x + 2, g + 3, z + 2, "minecraft:lantern[hanging=true]");
+            if (seed % 3 == 0) {
+                String[] cloth = {"minecraft:white_wool", "minecraft:red_wool", "minecraft:light_blue_wool"};
+                c.set(x + 4, g + 3, z, cloth[seed % 3]);
+            }
+        }
+    }
+
+    /** A grande fábrica de armas de Tortuga: três galpões, quatro chaminés e um pátio murado. */
     private static void factory(Canvas c) {
         int g = c.ground(0, 0);
         if (g == Integer.MIN_VALUE) return;
-        clear(c, 16, 13, g, 26);
-        c.fill(-12, g, -8, 12, g, 8, "minecraft:stone_bricks");
-        for (int x = -12; x <= 12; x++) for (int z = -8; z <= 8; z++) {
-            boolean side = x == -12 || x == 12, end = z == -8 || z == 8;
+        clear(c, 42, 32, g, 40);
+        // Muro do pátio, com portão ao sul.
+        for (int x = -42; x <= 42; x++) for (int z = -32; z <= 32; z++) {
+            if (Math.abs(x) != 42 && Math.abs(z) != 32 || z == 32 && Math.abs(x) <= 4) continue;
+            for (int y = g; y <= g + 4; y++) c.set(x, y, z, "minecraft:bricks");
+        }
+        c.set(5, g + 3, 33, "minecraft:spruce_wall_sign[facing=south]" + CityStructures.SIGN + "Fábrica de|Armas|de Tortuga");
+        hall(c, g, -37, -27, -15, 10, 11);
+        hall(c, g, -10, -29, 10, 12, 15);
+        hall(c, g, 15, -27, 37, 10, 11);
+        for (int x : new int[]{-32, -5, 5, 32}) {
+            c.fill(x - 2, g, -29, x + 2, g + 34, -26, "minecraft:bricks");
+            c.set(x, g + 35, -28, "minecraft:campfire[facing=north,lit=true,signal_fire=true]");
+            c.set(x + 1, g + 35, -27, "minecraft:campfire[facing=north,lit=true,signal_fire=true]");
+        }
+        // Pátio: caixas, canhões em fundição e postes.
+        for (int x = -34; x <= 34; x += 6) for (int z = 18; z <= 26; z += 8) {
+            if (Math.abs(x) < 8) continue;
+            c.set(x, g, z, "minecraft:barrel[facing=up]");
+            c.set(x + 1, g, z, "minecraft:barrel[facing=up]");
+            c.set(x, g + 1, z, "minecraft:barrel[facing=up]");
+            c.fill(x - 2, g, z + 3, x + 1, g, z + 3, "minecraft:polished_blackstone_wall");
+        }
+        for (int x = -36; x <= 36; x += 18) {
+            c.fill(x, g, 14, x, g + 2, 14, "minecraft:spruce_fence");
+            c.set(x, g + 3, 14, "minecraft:lantern[hanging=false]");
+        }
+    }
+
+    private static void hall(Canvas c, int g, int x0, int z0, int x1, int z1, int height) {
+        c.fill(x0, g - 1, z0, x1, g - 1, z1, "minecraft:stone_bricks");
+        for (int x = x0; x <= x1; x++) for (int z = z0; z <= z1; z++) {
+            boolean side = x == x0 || x == x1, end = z == z0 || z == z1;
             if (!side && !end) continue;
-            int along = end ? x + 12 : z + 8;
-            for (int y = g + 1; y <= g + 7; y++) {
+            int along = end ? x - x0 : z - z0;
+            for (int y = g; y < g + height; y++) {
                 c.set(x, y, z, along % 6 == 0 ? "minecraft:polished_deepslate"
-                        : along % 6 >= 2 && along % 6 <= 4 && y >= g + 3 && y <= g + 5
+                        : along % 6 >= 2 && along % 6 <= 4 && (y - g) % 5 >= 2
                         ? "minecraft:iron_bars" + (end ? "[east=true,west=true]" : "[north=true,south=true]")
                         : "minecraft:bricks");
             }
         }
+        int mid = (x0 + x1) / 2;
         for (int step = 0; step < 4; step++) {
-            c.fill(-13, g + 8 + step, -9 + step * 2, 13, g + 8 + step, 9 - step * 2, "minecraft:deepslate_tiles");
+            c.fill(x0 - 1 + step * 2, g + height + step, z0 - 1, x1 + 1 - step * 2, g + height + step, z1 + 1,
+                    "minecraft:deepslate_tiles");
         }
-        // Duas chaminés com fogo no alto: a fumaça marca a fábrica de longe.
-        for (int x : new int[]{-9, 9}) {
-            c.fill(x - 1, g + 1, -7, x + 1, g + 18, -5, "minecraft:bricks");
-            c.set(x, g + 19, -6, "minecraft:campfire[facing=north,lit=true,signal_fire=true]");
-        }
-        c.fill(-2, g + 1, 8, 2, g + 4, 8, "minecraft:air");
-        c.set(3, g + 3, 9, "minecraft:spruce_wall_sign[facing=south]" + CityStructures.SIGN + "Fábrica de|Armas|de Maariz");
-        // Bancadas, fornalhas, bigornas, rebolos e caixas de pólvora.
-        for (int x = -10; x <= 6; x += 4) {
-            c.set(x, g + 1, -3, "minecraft:smithing_table");
-            c.set(x + 1, g + 1, -3, "minecraft:anvil[facing=north]");
-            c.set(x, g + 1, 3, "minecraft:grindstone[face=floor,facing=north]");
-            c.set(x + 1, g + 1, 3, "minecraft:fletching_table");
-        }
-        for (int x = -6; x <= 6; x += 3) c.set(x, g + 1, -7, "minecraft:blast_furnace[facing=south,lit=true]");
-        for (int z = -3; z <= 6; z += 2) {
-            c.set(11, g + 1, z, "minecraft:barrel[facing=up]");
-            c.set(-11, g + 1, z, "minecraft:barrel[facing=up]");
-        }
-        for (int x = -8; x <= 8; x += 8) {
-            c.set(x, g + 6, 0, "minecraft:chain[axis=y]");
-            c.set(x, g + 5, 0, "minecraft:lantern[hanging=true]");
+        c.fill(mid - 2, g, z1, mid + 2, g + 4, z1, "minecraft:air");
+        for (int z = z0 + 8; z <= z1 - 5; z += 5) {
+            c.set(x0 + 3, g, z, "minecraft:smithing_table");
+            c.set(x0 + 4, g, z, "minecraft:anvil[facing=east]");
+            c.set(x1 - 3, g, z, "minecraft:blast_furnace[facing=west,lit=true]");
+            c.set(x1 - 4, g, z, "minecraft:grindstone[face=floor,facing=west]");
+            c.set(mid, g, z, "minecraft:fletching_table");
+            c.set(mid, g + height - 2, z, "minecraft:lantern[hanging=true]");
         }
     }
 }

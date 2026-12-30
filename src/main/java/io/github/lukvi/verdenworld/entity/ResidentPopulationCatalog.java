@@ -84,11 +84,16 @@ public final class ResidentPopulationCatalog {
             new SettlementSpec("torre_merlim", "Torre de Merlim", "torre"),
             new SettlementSpec("muzaloth", "Muzaloth", "fortaleza-torre"),
             new SettlementSpec("minas_yettus", "Minas de Yettus", "minas"),
-            new SettlementSpec("maariz", "Maariz", "ilha-porto (piratas)"),
+            new SettlementSpec("maariz", "Sancarib", "ilha-porto (piratas)"),
             new SettlementSpec("ost_sirener", "Ost Sirener", "ilha-cidade"),
             new SettlementSpec("grandeza", "Grandeza", "vila-militar"),
             new SettlementSpec("muros_terror", "Muros de Terror", "fortaleza"),
-            new SettlementSpec("porto_jord", "Porto de Jord", "vila-porto")
+            new SettlementSpec("porto_jord", "Porto de Jord", "vila-porto"),
+            new SettlementSpec("tortuga", "Tortuga", "ilha-porto (piratas)"),
+            new SettlementSpec("barba_douro", "Barba D'Ouro", "ilha-porto (piratas)"),
+            new SettlementSpec("manari", "Manari", "ilha-porto (piratas)"),
+            new SettlementSpec("bahabas", "Bahabas", "ilha-porto (piratas)"),
+            new SettlementSpec("sodom", "Sodom", "ilha-porto (piratas)")
     );
     private static final String[] LEGACY_IDS = {
             "jord", "nagdaar", "flerin", "veroogh", "montainezz",
