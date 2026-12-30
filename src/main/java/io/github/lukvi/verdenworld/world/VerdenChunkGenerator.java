@@ -266,6 +266,8 @@ public class VerdenChunkGenerator extends ChunkGenerator {
         // Lugares dos livros fora das localidades: aqui o último bloco escrito vale.
         BookLandmarksStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(),
                 (x, y, z, id) -> placeCastleBlock(chunk, pos, x, y, z, id));
+        MaarizStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(),
+                (x, y, z, id) -> placeCastleBlock(chunk, pos, x, y, z, id));
         // A Ruína do Selo escava o terreno depois de tudo, para nada crescer por cima.
         DungeonStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(),
                 (x, y, z, id) -> placeCastleBlock(chunk, pos, x, y, z, id));

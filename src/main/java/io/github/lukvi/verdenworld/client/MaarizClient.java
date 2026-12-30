@@ -42,6 +42,14 @@ public final class MaarizClient {
             root.getChild("left_arm").roll = running ? -0.5F : 0;
             root.getChild("head").yaw = yaw * MathHelper.RADIANS_PER_DEGREE;
         });
+        JordClient.add(MaarizLife.GOVERNOR, "maariz_governor", GovernorGeometry::governor, false,
+                (root, entity, time, a, d, yaw) -> {
+            // Imóvel e imponente: respira devagar, ergue a espada e o báculo e vigia o salão.
+            float breath = MathHelper.sin(time * 0.04F) * 0.04F;
+            root.getChild("right_arm").pitch = -0.7F + breath;
+            root.getChild("left_arm").pitch = -0.55F - breath;
+            root.getChild("head").yaw = MathHelper.sin(time * 0.012F) * 0.4F;
+        });
         JordClient.add(MaarizLife.CRAB, "maariz_crab", MaarizGeometry::crab, false,
                 (root, entity, time, angle, distance, yaw) -> {
             // O modelo fica virado de lado em relação ao movimento: caranguejo anda de banda.
