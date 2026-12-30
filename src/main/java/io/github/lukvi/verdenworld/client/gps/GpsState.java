@@ -12,7 +12,10 @@ import java.util.concurrent.CompletableFuture;
 
 /** O destino rastreado e a rota até ele. Sem destino escolhido, segue o objetivo da missão. */
 final class GpsState {
-    record Target(String name, int x, int z, boolean mission) { }
+    /** {@code entity} é quem se está seguindo, ou -1 quando o destino é um ponto parado. */
+    record Target(String name, int x, int z, boolean mission, int entity) {
+        Target(String name, int x, int z, boolean mission) { this(name, x, z, mission, -1); }
+    }
 
     private static Target target;
     private static List<int[]> route = List.of();
@@ -71,7 +74,12 @@ final class GpsState {
             if (mission != null && Math.hypot(mission.x() - x, mission.z() - z) > 24) track(mission);
         }
         if (target == null) return;
-        if (Math.hypot(target.x() - x, target.z() - z) < 7) {
+        if (target.entity() >= 0) {
+            var followed = client.world.getEntityById(target.entity());
+            // Fora do alcance do jogo, fica o último lugar em que a pessoa foi vista.
+            if (followed != null) target = new Target(target.name(), followed.getBlockX(), followed.getBlockZ(), false, target.entity());
+        }
+        if (Math.hypot(target.x() - x, target.z() - z) < (target.entity() >= 0 ? 4 : 7)) {
             client.player.sendMessage(net.minecraft.text.Text.literal("Você chegou: " + target.name()), true);
             if (target.mission()) dismissed = errands;
             track(null);
@@ -81,7 +89,7 @@ final class GpsState {
             route = search.join();
             search = null;
         }
-        boolean moved = Math.hypot(x - routedX, z - routedZ) > 8;
+        boolean moved = Math.hypot(x - routedX, z - routedZ) > 8 || target.entity() >= 0 && age++ % 40 == 0;
         if (search == null && (age++ == 0 || moved)) {
             Target to = target;
             routedX = x;

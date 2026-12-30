@@ -27,19 +27,28 @@ import java.util.concurrent.CompletableFuture;
  * estabelecimento, teleporte-se ou marque para rastrear. Usa o mesmo terreno do mundo.
  */
 public final class GpsScreen extends Screen {
-    private static final int PANEL = 164, BAR = 44, ROW = 21, EDGE = 8;
+    private static final int PANEL = 164, BAR = 62, ROW = 21, EDGE = 8;
     private static final double MIN_ZOOM = 0.25, MAX_ZOOM = 1024, POI_ZOOM = 5;
     /** Vista lembrada entre uma abertura e outra. */
     private static double viewX, viewZ, zoom = 2;
     private static boolean remembered;
     private static final EnumSet<MapData.Kind> HIDDEN = EnumSet.noneOf(MapData.Kind.class);
 
-    private record Entry(String name, int x, int z, MapData.Kind kind, String note) { }
+    private record Entry(String name, int x, int z, MapData.Kind kind, String note, int entity, GpsConfig.Mark mark) {
+        Entry(String name, int x, int z, MapData.Kind kind, String note) {
+            this(name, x, z, kind, note, -1, null);
+        }
+    }
+
+    private static final String[] TABS = {"Lugares", "Pessoas", "Marcas"};
+    private static int tab;
 
     private final Screen parent;
     private final VerdenTerrain terrain = VerdenWorldMod.terrain();
     private TextFieldWidget search;
-    private ButtonWidget teleport, track;
+    private ButtonWidget teleport, track, mark, rename;
+    /** A marca cujo nome está sendo digitado na caixa de busca. */
+    private GpsConfig.Mark renaming;
     private Entry selected;
     private List<Entry> results = List.of();
     private double targetZoom = zoom, dragged;
@@ -63,11 +72,15 @@ public final class GpsScreen extends Screen {
             collect();
         });
         addDrawableChild(search);
-        int y = height - BAR + 18;
-        teleport = addDrawableChild(GpsUi.button(EDGE + 6, y, 78, "Teleportar", b -> teleport()));
-        track = addDrawableChild(GpsUi.button(EDGE + 87, y, 68, "Rastrear", b -> toggleTrack()));
-        addDrawableChild(GpsUi.button(EDGE + 158, y, 68, "Onde estou", b -> centreOnPlayer()));
-        addDrawableChild(GpsUi.button(EDGE + 229, y, 54, "Missão", b -> showMission()));
+        int y = height - BAR + 17, w = (mapWidth() - EDGE - 16) / 3;
+        teleport = addDrawableChild(GpsUi.button(EDGE + 6, y, w, "Teleportar", b -> teleport()));
+        track = addDrawableChild(GpsUi.button(EDGE + 8 + w, y, w, "Rastrear", b -> toggleTrack()));
+        mark = addDrawableChild(GpsUi.button(EDGE + 10 + 2 * w, y, w, "Marcar", b -> toggleMark()));
+        addDrawableChild(GpsUi.button(EDGE + 6, y + 20, w, "Onde estou", b -> centreOnPlayer()));
+        addDrawableChild(GpsUi.button(EDGE + 8 + w, y + 20, w, "Missão", b -> showMission()));
+        addDrawableChild(GpsUi.button(EDGE + 10 + 2 * w, y + 20, w, "Opções",
+                b -> client.setScreen(new GpsOptionsScreen(this))));
+        rename = addDrawableChild(GpsUi.button(mapWidth() - 108, mapHeight() - 26, 76, "Renomear", b -> startRename()));
         addDrawableChild(GpsUi.button(mapWidth() - 26, mapHeight() - 46, 20, "+", b -> zoomBy(0.5)));
         addDrawableChild(GpsUi.button(mapWidth() - 26, mapHeight() - 26, 20, "−", b -> zoomBy(2)));
         // As plantas das cidades são calculadas em segundo plano, para a busca achar tudo.
@@ -112,10 +125,55 @@ public final class GpsScreen extends Screen {
         close();
     }
 
+    private void toggleMark() {
+        if (selected != null && selected.mark() != null) {
+            GpsConfig.marks().remove(selected.mark());
+            selected = null;
+        } else if (selected != null) {
+            String name = selected.name().startsWith("Ponto")
+                    ? "Marca " + (GpsConfig.marks().size() + 1) : selected.name();
+            GpsConfig.Mark saved = new GpsConfig.Mark(name, GpsConfig.dimension(), selected.x(), selected.z(), false);
+            GpsConfig.marks().add(saved);
+            selected = entry(saved);
+            tab = 2;
+        }
+        GpsConfig.save();
+        collect();
+    }
+
+    private void startRename() {
+        if (selected == null || selected.mark() == null) return;
+        renaming = selected.mark();
+        search.setText(renaming.name);
+        setFocused(search);
+    }
+
+    private void finishRename(boolean keep) {
+        if (keep && !search.getText().isBlank()) {
+            renaming.name = search.getText().trim();
+            GpsConfig.save();
+            selected = entry(renaming);
+        }
+        renaming = null;
+        search.setText("");
+        setFocused(null);
+        collect();
+    }
+
+    private static Entry entry(GpsConfig.Mark mark) {
+        return new Entry(mark.name, mark.x, mark.z, null, mark.death ? "Última morte" : "Marca salva", -1, mark);
+    }
+
+    private static Entry entry(GpsRadar.Blip blip) {
+        return new Entry(blip.name(), blip.entity().getBlockX(), blip.entity().getBlockZ(), null, blip.type().label,
+                blip.entity().getId(), null);
+    }
+
     private void toggleTrack() {
         GpsState.Target now = GpsState.target();
         if (now != null && (selected == null || now.x() == selected.x() && now.z() == selected.z())) GpsState.stop();
-        else if (selected != null) GpsState.track(new GpsState.Target(selected.name(), selected.x(), selected.z(), false));
+        else if (selected != null)
+            GpsState.track(new GpsState.Target(selected.name(), selected.x(), selected.z(), false, selected.entity()));
     }
 
     private static String plain(String text) {
@@ -125,13 +183,22 @@ public final class GpsScreen extends Screen {
     /** Lugares e estabelecimentos que passam no filtro, os mais próximos do centro da vista primeiro. */
     private void collect() {
         String query = search == null ? "" : plain(search.getText().trim());
+        if (renaming != null) return;
         List<Entry> found = new ArrayList<>();
-        for (Location place : terrain.locations) {
+        if (tab == 1) {
+            for (GpsRadar.Blip blip : GpsRadar.scan())
+                if (query.isEmpty() || plain(blip.name() + " " + blip.type().label).contains(query))
+                    found.add(entry(blip));
+        } else if (tab == 2) {
+            for (GpsConfig.Mark saved : GpsConfig.marksHere())
+                if (query.isEmpty() || plain(saved.name).contains(query)) found.add(entry(saved));
+        }
+        if (tab == 0) for (Location place : terrain.locations) {
             if (!query.isEmpty() && !plain(place.name + " " + place.region).contains(query)) continue;
             if (query.isEmpty() && !place.isSettlement()) continue;
             found.add(new Entry(place.name, place.x, place.z, null, place.region));
         }
-        for (String town : MapData.towns(terrain)) {
+        if (tab == 0) for (String town : MapData.towns(terrain)) {
             Location at = terrain.byId.get(town);
             // Sem busca, só a cidade sob a vista entra na lista.
             if (query.isEmpty() && Math.hypot(at.x - viewX, at.z - viewZ) > 1500) continue;
@@ -247,6 +314,17 @@ public final class GpsScreen extends Screen {
         }
         context.getMatrices().push();
         context.getMatrices().translate(0, 0, 300);
+        if (zoom <= 4 && inOverworld()) for (GpsRadar.Blip blip : GpsRadar.scan()) {
+            int x = (int) screenX(blip.entity().getX()), y = (int) screenZ(blip.entity().getZ());
+            GpsRadar.dot(context, x, y, blip.type(), 0);
+            if (Math.abs(mouseX - x) < 5 && Math.abs(mouseY - y) < 5) hover = blip.name() + " · " + blip.type().label;
+        }
+        for (GpsConfig.Mark saved : GpsConfig.marksHere()) {
+            int x = (int) screenX(saved.x), y = (int) screenZ(saved.z);
+            GpsUi.icon(context, saved.death ? "death" : "flag", x, y, 14);
+            if (zoom < 60) context.drawCenteredTextWithShadow(textRenderer, saved.name, x, y + 8, GpsUi.GOLD_LIGHT);
+            if (Math.abs(mouseX - x) < 7 && Math.abs(mouseY - y) < 7) hover = saved.name;
+        }
         for (String id : io.github.lukvi.verdenworld.client.CompassHud.errands()) {
             Location place = terrain.byId.get(id);
             // O objetivo pulsa para chamar o olho.
@@ -269,7 +347,11 @@ public final class GpsScreen extends Screen {
 
     private int filterLeft() { return width - PANEL + 10; }
 
-    private int listTop() { return 36 + 2 * 22 + 8; }
+    private int tabTop() { return 36 + 2 * 22 + 8; }
+
+    private int listTop() { return tabTop() + 17; }
+
+    private int tabWidth() { return (PANEL - 24) / TABS.length; }
 
     private void drawPanel(DrawContext context, int mouseX, int mouseY) {
         int left = width - PANEL;
@@ -288,7 +370,13 @@ public final class GpsScreen extends Screen {
             else context.fill(x + 3, y + 19, x + 15, y + 20, MapData.color(kinds[i]));
             if (mouseX >= x && mouseX < x + 18 && mouseY >= y && mouseY < y + 18) tip = kinds[i].label;
         }
-        context.fill(left + 12, listTop() - 5, width - 12, listTop() - 4, GpsUi.GOLD_DARK);
+        for (int i = 0; i < TABS.length; i++) {
+            int x = left + 12 + i * tabWidth();
+            context.fill(x, tabTop() - 3, x + tabWidth() - 2, tabTop() + 11, i == tab ? 0xFF6E5230 : GpsUi.INK);
+            context.drawCenteredTextWithShadow(textRenderer, TABS[i], x + tabWidth() / 2 - 1, tabTop(),
+                    i == tab ? GpsUi.GOLD_LIGHT : GpsUi.MUTED);
+        }
+        context.fill(left + 12, listTop() - 4, width - 12, listTop() - 3, GpsUi.GOLD_DARK);
         int y = listTop();
         for (int i = scroll; i < results.size() && y + ROW <= height - 8; i++, y += ROW) {
             Entry entry = results.get(i);
@@ -298,6 +386,8 @@ public final class GpsScreen extends Screen {
                 context.fill(left + 8, y, left + 10, y + ROW - 1, GpsUi.GOLD_LIGHT);
             }
             String art = entry.kind() != null ? GpsUi.iconName(entry.kind())
+                    : entry.mark() != null ? entry.mark().death ? "death" : "flag"
+                    : entry.entity() >= 0 ? "person"
                     : entry.name().startsWith("Missão") ? "mission" : "town";
             GpsUi.icon(context, art, left + 20, y + 10, 16);
             context.drawTextWithShadow(textRenderer, textRenderer.trimToWidth(entry.name(), PANEL - 42),
@@ -332,10 +422,19 @@ public final class GpsScreen extends Screen {
         boolean same = now != null && (selected == null || now.x() == selected.x() && now.z() == selected.z());
         track.active = same || selected != null;
         track.setMessage(Text.literal(same ? "Parar" : "Rastrear"));
+        boolean saved = selected != null && selected.mark() != null;
+        mark.active = selected != null;
+        mark.setMessage(Text.literal(saved ? "Apagar" : "Marcar"));
+        rename.visible = saved;
     }
 
     /** O que está sob o cursor: um estabelecimento, um lugar ou o próprio ponto do chão. */
     private Entry at(double mouseX, double mouseY) {
+        for (GpsConfig.Mark saved : GpsConfig.marksHere())
+            if (Math.abs(mouseX - screenX(saved.x)) < 7 && Math.abs(mouseY - screenZ(saved.z)) < 7) return entry(saved);
+        if (zoom <= 4 && inOverworld()) for (GpsRadar.Blip blip : GpsRadar.scan())
+            if (Math.abs(mouseX - screenX(blip.entity().getX())) < 5
+                    && Math.abs(mouseY - screenZ(blip.entity().getZ())) < 5) return entry(blip);
         if (zoom <= POI_ZOOM) for (String town : MapData.towns(terrain)) {
             Location place = terrain.byId.get(town);
             if (Math.abs(place.x - viewX) > mapWidth() * zoom / 2 + MapData.EXT) continue;
@@ -364,7 +463,7 @@ public final class GpsScreen extends Screen {
         if (onMap(mouseX, mouseY)) {
             if (button == 1) {
                 select(at(mouseX, mouseY), false);
-                GpsState.track(new GpsState.Target(selected.name(), selected.x(), selected.z(), false));
+                GpsState.track(new GpsState.Target(selected.name(), selected.x(), selected.z(), false, selected.entity()));
             }
             return true;
         }
@@ -376,6 +475,13 @@ public final class GpsScreen extends Screen {
             int i = (int) (mouseY - 36) / 22 * 5 + column;
             if (mouseX >= filterLeft() && column < 5 && i < kinds.length) {
                 if (!HIDDEN.remove(kinds[i])) HIDDEN.add(kinds[i]);
+                collect();
+            }
+        } else if (mouseY >= tabTop() - 3 && mouseY < tabTop() + 11) {
+            int i = (int) (mouseX - left - 12) / tabWidth();
+            if (i >= 0 && i < TABS.length) {
+                tab = i;
+                scroll = 0;
                 collect();
             }
         } else if (mouseY >= listTop()) {
@@ -420,8 +526,17 @@ public final class GpsScreen extends Screen {
 
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (renaming != null && (keyCode == GLFW.GLFW_KEY_ENTER || keyCode == GLFW.GLFW_KEY_KP_ENTER
+                || keyCode == GLFW.GLFW_KEY_ESCAPE)) {
+            finishRename(keyCode != GLFW.GLFW_KEY_ESCAPE);
+            return true;
+        }
         if (!search.isFocused()) {
             if (keyCode == GLFW.GLFW_KEY_M) { close(); return true; }
+            if (keyCode == GLFW.GLFW_KEY_DELETE && selected != null && selected.mark() != null) {
+                toggleMark();
+                return true;
+            }
             if (keyCode == GLFW.GLFW_KEY_T && selected != null) { teleport(); return true; }
         }
         return super.keyPressed(keyCode, scanCode, modifiers);

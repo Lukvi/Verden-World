@@ -864,5 +864,7 @@
   "item.verden_world.erva_verlaaf": "Erva de Verlaaf",
   "item.verden_world.cha_druida": "Chá druídico",
   "key.verden_world.gps": "Mapa GPS",
-  "key.verden_world.minimap": "Ligar ou desligar o minimapa"
+  "key.verden_world.minimap": "Ligar ou desligar o minimapa",
+  "key.verden_world.minimap_zoom": "Alcance do minimapa",
+  "key.verden_world.quick_mark": "Marcar o ponto para onde olha"
 }

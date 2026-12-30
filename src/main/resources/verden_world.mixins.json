@@ -12,6 +12,7 @@
   },
   "client": [
     "CastPoseMixin",
+    "ChatAboveMinimapMixin",
     "SpellShakeMixin",
     "CutsceneCameraMixin"
   ]

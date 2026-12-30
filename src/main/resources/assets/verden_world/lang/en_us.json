@@ -758,5 +758,7 @@
   "item.verden_world.erva_verlaaf": "Verlaaf herb",
   "item.verden_world.cha_druida": "Druid tea",
   "key.verden_world.gps": "GPS map",
-  "key.verden_world.minimap": "Toggle minimap"
+  "key.verden_world.minimap": "Toggle minimap",
+  "key.verden_world.minimap_zoom": "Minimap range",
+  "key.verden_world.quick_mark": "Mark the spot you are looking at"
 }
