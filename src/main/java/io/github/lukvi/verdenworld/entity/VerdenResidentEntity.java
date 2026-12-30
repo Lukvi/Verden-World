@@ -1,5 +1,9 @@
 package io.github.lukvi.verdenworld.entity;
 
+import net.minecraft.world.ServerWorldAccess;
+import net.minecraft.world.LocalDifficulty;
+import net.minecraft.entity.SpawnReason;
+import net.minecraft.entity.EntityData;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.mob.EndermanEntity;
@@ -161,6 +165,18 @@ public final class VerdenResidentEntity extends VillagerEntity {
     public ResidentIdentity getIdentity() {
         if (identity == null) identity = ResidentIdentity.generate(getUuid());
         return identity;
+    }
+
+    /** O ovo de habitante gera um morador comum, já com nome, temperamento e aparência. */
+    @Override
+    public EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason reason,
+                                 EntityData data) {
+        EntityData result = super.initialize(world, difficulty, reason, data);
+        if (reason == SpawnReason.SPAWN_EGG) {
+            assignProfile(ResidentProfile.ambientLocal("ovo", random.nextInt(1000)));
+            assignIdentity("");
+        }
+        return result;
     }
 
     public void assignIdentity(String locationId) {

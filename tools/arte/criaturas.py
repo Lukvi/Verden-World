@@ -518,42 +518,6 @@ def boar():
         parts.append(Part(name, (-1.5, -1, -1.5), (3, 6, 3), ('fur', mul(coat, .75)), pivot=(x, 19, z), paint=hoof))
     return parts
 
-def lycanthrope():
-    """Repinta a pele do licantropo sobre as UVs do modelo já existente."""
-    coat, dark, claw, fang = (92, 88, 92), (48, 44, 50), (222, 214, 196), (240, 236, 222)
-    def head(face, x, y, W, H, c):
-        if face == 'front':
-            if y in (6, 7) and (2 <= x <= 5 or 10 <= x <= 13): return (8, 6, 8) if not (x in (3, 12) and y == 6) else (190, 40, 40)
-            if y == 5 and (1 <= x <= 6 or 9 <= x <= 14): return dark
-    def torso(face, x, y, W, H, c):
-        if face == 'front' and 4 <= x < W - 4:
-            line = x in (W // 2, W // 2 - 1) and y > 3 or y in (10, 17, 22) or (y == 9 and 4 < x < W - 5)
-            return mul(c, .7) if line else mix(c, (150, 132, 124), .45)
-        if face == 'back' and abs(x - W / 2) < 3: return mul(c, .6)
-    def muzzle(face, x, y, W, H, c):
-        if face == 'front' and y < 2: return (24, 18, 20)
-        if face != 'top' and y >= H - 2: return (110, 36, 40)
-    def fr(name, o, s, uv, mat, paint=None, parent=None, pivot=(0, 0, 0)):
-        return Part(name, o, s, mat, parent, pivot, uv=uv, paint=paint)
-    claws = ('bone', claw)
-    return [
-        fr('body', (-6, 0, -3), (12, 14, 6), (40, 24), ('fur', coat), torso),
-        fr('head', (-4, -8, -4), (8, 8, 8), (0, 0), ('fur', coat), head),
-        fr('muzzle', (-2, -1, -3), (4, 3, 4), (40, 0), ('fur', mul(coat, 1.1)), muzzle, 'head', (0, 1, -3)),
-        fr('fang_l', (-0.5, 0, -0.5), (1, 2, 1), (120, 8), ('bone', fang), None, 'muzzle', (-1, 1, -2)),
-        fr('fang_r', (-0.5, 0, -0.5), (1, 2, 1), (120, 8), ('bone', fang), None, 'muzzle', (1, 1, -2)),
-        fr('ear_l', (-1, -4, -1), (2, 4, 2), (64, 0), ('fur', dark), None, 'head', (-3, -7, -1)),
-        fr('ear_r', (-1, -4, -1), (2, 4, 2), (64, 0), ('fur', dark), None, 'head', (3, -7, -1)),
-        fr('right_arm', (-2, -2, -2), (4, 12, 4), (80, 0), ('fur', coat), None, None, (-7, 2, 0)),
-        fr('left_arm', (-2, -2, -2), (4, 12, 4), (100, 0), ('fur', coat), None, None, (7, 2, 0)),
-        fr('claws_r', (-1.5, 0, -0.5), (1, 3, 1), (120, 0), claws, None, 'right_arm', (0, 8, -1.5)),
-        fr('claws_l', (0.5, 0, -0.5), (1, 3, 1), (120, 0), claws, None, 'left_arm', (0, 8, -1.5)),
-        fr('right_leg', (-2.5, 0, -2.5), (5, 14, 5), (80, 24), ('fur', mul(coat, .85)), None, None, (-3, 14, 0)),
-        fr('left_leg', (-2.5, 0, -2.5), (5, 14, 5), (104, 24), ('fur', mul(coat, .85)), None, None, (3, 14, 0)),
-        fr('tail', (-1.5, -1.5, 0), (3, 3, 8), (0, 48), ('fur', dark), None, None, (0, 10, 3)),
-    ]
-
-# ---------------------------------------------------------------- saída
 def emit(name, parts, path, width, height):
     img = paint_texture(name, parts, width, height)
     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -613,12 +577,8 @@ def main(only_preview=False):
         shots[name] = draw(quads_of(parts, img, yaw=1.05, pitch=0.3), size=(440, 380))
         java[name] = java_method(name + 'Data', parts, 128, 64)
     fauna_java(java['deer'] + '\n' + java['boar'] + '\n' + java['wolf'])
-    parts = lycanthrope()
-    img = paint_texture('lycanthrope', parts, 128, 128).resize((128, 128), Image.NEAREST)  # o projeto fixa 128x128
-    img.save(f'{TEX}/lycanthrope.png')
-    big = img.resize((256, 256), Image.NEAREST)
-    shots['lycanthrope'] = draw(quads_of(parts, big))
-    for group, keys in (('inimigos', ['bandit', 'bandit_archer', 'renegade_knight', 'troll', 'lycanthrope']),
+    # o licantropo agora tem gerador próprio: tools/arte/licantropo.py
+    for group, keys in (('inimigos', ['bandit', 'bandit_archer', 'renegade_knight', 'troll']),
                         ('moradores', ['morador_' + n for n in LOOKS]), ('fauna', ['deer', 'boar'])):
         cols = min(len(keys), 6 if group == 'moradores' else 5)
         w, h = shots[keys[0]].size
