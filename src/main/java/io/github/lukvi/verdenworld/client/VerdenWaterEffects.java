@@ -51,6 +51,11 @@ public final class VerdenWaterEffects {
             }
             if (!water.isStill() || !world.getBlockState(pos.up()).isAir() || !world.isSkyVisible(pos.up())) continue;
             double surface = pos.getY() + water.getHeight() + 0.03;
+            // Libélulas: raras, só com sol.
+            if (sunny && random.nextInt(140) == 0) {
+                world.addParticle(random.nextBoolean() ? VerdenParticles.BLUE_DRAGONFLY : VerdenParticles.RED_DRAGONFLY,
+                        x, surface + 0.5 + random.nextDouble(), z, 0, 0, 0);
+            }
             if (sunny && random.nextInt(3) == 0) {
                 world.addParticle(VerdenParticles.GLINT, x, surface, z, 0, 0, 0);
             } else if (random.nextInt(60) == 0 && nearLeaves(world, pos)) {

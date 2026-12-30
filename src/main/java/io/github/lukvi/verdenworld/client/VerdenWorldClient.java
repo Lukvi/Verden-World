@@ -116,6 +116,10 @@ public final class VerdenWorldClient implements ClientModInitializer {
                 new VerdenNightLightParticle(world, x, y, z, sprites, true));
         factories.register(VerdenParticles.EMBER, sprites -> (type, world, x, y, z, vx, vy, vz) ->
                 new VerdenNightLightParticle(world, x, y, z, sprites, false));
+        factories.register(VerdenParticles.BLUE_DRAGONFLY, sprites -> (type, world, x, y, z, vx, vy, vz) ->
+                new VerdenDragonflyParticle(world, x, y, z, sprites));
+        factories.register(VerdenParticles.RED_DRAGONFLY, sprites -> (type, world, x, y, z, vx, vy, vz) ->
+                new VerdenDragonflyParticle(world, x, y, z, sprites));
         factories.register(VerdenParticles.FIREFLY, sprites -> (type, world, x, y, z, vx, vy, vz) ->
                 new VerdenFireflyParticle(world, x, y, z, sprites));
         factories.register(VerdenParticles.HEALING_MOTE, sprites -> (type, world, x, y, z, vx, vy, vz) ->
