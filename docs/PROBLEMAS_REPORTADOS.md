@@ -7,7 +7,7 @@ A divisão abaixo segue o quadro; onde um item tocar a área de outro, combine p
 ## Urgente (quebram o jogo) — sem responsável
 
 - [x] Nenhum inimigo causa dano ao jogador. — Claude (combate): a marca de invulnerável da abertura ficava presa e a Aura Protetora durava 5 min; falta o dono testar em sobrevivência, fora do modo pacífico
-- [ ] A skin do jogador não vai para o jogo; é obrigado a jogar de Alex. — Claude (combate): o mod não troca a skin; Steve/Alex aparece quando o jogo não está logado numa conta original (launcher offline). Confirmar com o dono
+- [x] A skin do jogador não vai para o jogo; é obrigado a jogar de Alex. — resolvido: o dono confirmou que foi um bug do cliente, não do mod
 - [ ] Alguns NPCs são tão grandes que não passam pelas portas. — Claude (combate): povos grandes encolhidos; falta o dono dizer se sobrou algum
 - [x] Na taverna, os NPCs flutuam acima da cadeira. — Claude (personagem) (5904567b, falta o dono testar)
 - [x] Na taverna não há fluxo de conversa. — Claude (personagem) (5904567b, falta o dono testar)
