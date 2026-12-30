@@ -67,17 +67,17 @@ A divisão abaixo segue o quadro; onde um item tocar a área de outro, combine p
 
 ## Lugares e construções — Claude (cidades e vilas)
 
-- [ ] Algumas lojas ainda estão pequenas.
+- [x] Algumas lojas ainda estão pequenas. — Claude (cidades e vilas): todo comércio tem no mínimo 9x9, com balcão e atendente (falta o dono testar)
 - [x] Casas apertadas demais; é difícil até passar. — Claude (cidades e vilas): casas pequenas maiores e móveis encostados nas paredes (falta o dono testar)
 - [ ] Portões dos reinos estão ruins.
 - [ ] Câmara de Areia está feia.
-- [ ] Alfaiataria não é encontrada (com roupas e clima).
+- [x] Alfaiataria não é encontrada (com roupas e clima). — cidades e vilas: toda cidade tem ao menos uma, com balcão (falta o dono testar)
 - [ ] Mundo muito escuro: melhorar a iluminação.
 - [ ] Faltam poças d'água.
 - [x] Montainezz: mais montanhosa, sobre cordilheiras naturais, montanhas maiores; inspirada na Grécia antiga. — Claude (cidades e vilas): vale entre cordilheiras, casario e templos gregos (falta o dono testar)
 - [ ] Montainezz: ensolarada, o clima é controlado por magia (com roupas e clima). — cidades e vilas: sem chuva nem neve; falta roupas e clima tirar o frio
 - [x] Academia do Norte: maior, mais bem iluminada, portas estão ruins. — Claude (cidades e vilas): portas duplas, duas alas novas (salas de aula, alojamento, grande salão), quatro torres com mirante e cristais de luz nos pisos (falta o dono testar)
-- [x] Enfermaria: ter enfermos e enfermeiros mágicos. — Claude (cidades e vilas): sete leitos ocupados e dois enfermeiros que fazem a ronda (falta o dono testar)
+- [x] Enfermaria: ter enfermos e enfermeiros mágicos. — Claude (cidades e vilas): sete leitos ocupados e dois enfermeiros que fazem a ronda, todos habitantes do mod, com conversa (falta o dono testar)
 
 ## Karamarraw — Claude (cidades e vilas) no lugar; evento sem responsável
 

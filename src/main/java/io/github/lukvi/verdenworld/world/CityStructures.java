@@ -184,20 +184,30 @@ public final class CityStructures {
                     b.face(), b.use(), b.seed(), "Sedas e|Linhos"));
         }
 
-        /** Nagdaar sempre tem alfaiataria: uma loja com balcão recebe a placa. */
+        /** Toda cidade ou vila com lojas tem alfaiataria: sem uma, a loja mais central recebe a placa. */
         private void tailor() {
-            String sign = spec.id().equals("nagdaar") ? "Alfaiataria" : null;
-            if (sign == null) return;
+            int best = -1;
+            double distance = Double.MAX_VALUE;
             for (int i = 0; i < plan.buildings.size(); i++) {
                 Building b = plan.buildings.get(i);
-                boolean alongX = b.face() == Face.NORTH || b.face() == Face.SOUTH;
-                int width = (alongX ? b.x1() - b.x0() : b.z1() - b.z0()) + 1;
-                int depth = (alongX ? b.z1() - b.z0() : b.x1() - b.x0()) + 1;
-                if (b.use() != Use.SHOP || !House.hasCounter(b.use(), width, depth)) continue;
-                plan.buildings.set(i, new Building(b.x0(), b.z0(), b.x1(), b.z1(), b.base(), b.floors(),
-                        b.face(), b.use(), b.seed(), sign));
-                return;
+                if (Trades.of(b.sign()) == Trades.Kind.TAILOR) return;
+                // Placas próprias de um lugar (nomes dos livros) não são trocadas.
+                if (b.use() != Use.SHOP || Trades.of(b.sign()) == null) continue;
+                double d = Math.hypot((b.x0() + b.x1()) / 2.0, (b.z0() + b.z1()) / 2.0);
+                if (d < distance) {
+                    best = i;
+                    distance = d;
+                }
             }
+            if (best < 0) return;
+            Building b = plan.buildings.get(best);
+            String sign = switch (spec.theme()) {
+                case ADOBE -> "Sedas e|Linhos";
+                case MARBLE -> "Ateliê";
+                default -> "Alfaiataria";
+            };
+            plan.buildings.set(best, new Building(b.x0(), b.z0(), b.x1(), b.z1(), b.base(), b.floors(),
+                    b.face(), b.use(), b.seed(), sign));
         }
 
         Plan build() {
@@ -650,6 +660,21 @@ public final class CityStructures {
                         if (use != Use.HOUSE && trades.getOrDefault(use, 0) >= limit(use)) use = Use.HOUSE;
                         if (use == Use.HOUSE && (seed >> 12) % 3 == 0) return;
                     }
+                    // Comércio sempre tem balcão: o lote estreito é alargado ali mesmo ou vira casa.
+                    if (commerce(use) && !House.hasCounter(use, w, d)) {
+                        int ww = Math.max(w, 9), dd = Math.max(d, 9);
+                        int gx0, gz0, gx1, gz1;
+                        if (alongZ) {
+                            gz0 = fz - ww / 2; gz1 = gz0 + ww - 1;
+                            gx0 = nx > 0 ? fx : fx - dd + 1; gx1 = gx0 + dd - 1;
+                        } else {
+                            gx0 = fx - ww / 2; gx1 = gx0 + ww - 1;
+                            gz0 = nz > 0 ? fz : fz - dd + 1; gz1 = gz0 + dd - 1;
+                        }
+                        if (free(gx0, gz0, gx1, gz1)) {
+                            x0 = gx0; z0 = gz0; x1 = gx1; z1 = gz1;
+                        } else use = Use.HOUSE;
+                    }
                     int tavernsBefore = taverns;
                     if (place(x0, z0, x1, z1, floors(seed, px, pz, noble, use), face, use, sign(use), false)) {
                         // O ciclo da avenida só anda quando o estabelecimento encontra lugar.
@@ -661,6 +686,10 @@ public final class CityStructures {
                     taverns = tavernsBefore;
                 }
             }
+        }
+
+        private static boolean commerce(Use use) {
+            return use == Use.SHOP || use == Use.TAVERN || use == Use.INN || use == Use.BAKERY;
         }
 
         private boolean market(double px, double pz) {
