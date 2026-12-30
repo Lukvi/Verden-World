@@ -274,8 +274,7 @@ public final class VoyageService {
                 continue;
             }
             if (voyage.boarding > 0) {
-                if (--voyage.boarding == 0 && !voyage.rider.startRiding(voyage.vehicle, true))
-                    end(id, "Não foi possível embarcar.");
+                if (--voyage.boarding == 0 && !board(voyage)) end(id, "Não foi possível embarcar.");
                 continue;
             }
             if (voyage.rider.getVehicle() != voyage.vehicle) {
@@ -293,6 +292,13 @@ public final class VoyageService {
             if (voyage.horse != null) move(voyage, voyage.horse, voyage.path.at(next + HITCH));
             if (next >= voyage.path.length()) end(id, "Você chegou: " + voyage.destination + ".");
         }
+    }
+
+    /** O veículo herda do barco o hábito de recolher quem encosta: o assento é do passageiro. */
+    private static boolean board(Voyage voyage) {
+        for (Entity other : new ArrayList<>(voyage.vehicle.getPassengerList()))
+            if (other != voyage.rider && other != voyage.driver) other.stopRiding();
+        return voyage.rider.getVehicle() == voyage.vehicle || voyage.rider.startRiding(voyage.vehicle, true);
     }
 
     private static void move(Voyage voyage, Entity entity, VoyagePath.Pose pose) {
