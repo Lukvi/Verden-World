@@ -753,5 +753,7 @@
   "message.verden_world.infirmary.nurse.3": "The light closes the wound; rest does the rest.",
   "message.verden_world.infirmary.patient.1": "...just a little more sleep.",
   "message.verden_world.infirmary.patient.2": "The fever went down a bit, I think.",
-  "message.verden_world.infirmary.patient.3": "How long have I been here?"
+  "message.verden_world.infirmary.patient.3": "How long have I been here?",
+  "itemGroup.verden_world.tudo": "Verden — Everything",
+  "item.verden_world.habitante_spawn_egg": "Common Resident Spawn Egg"
 }

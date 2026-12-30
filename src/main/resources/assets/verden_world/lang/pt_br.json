@@ -859,5 +859,7 @@
   "message.verden_world.infirmary.nurse.3": "O brilho cura o corte; o descanso faz o resto.",
   "message.verden_world.infirmary.patient.1": "...só mais um pouco de sono.",
   "message.verden_world.infirmary.patient.2": "A febre baixou um pouco, eu acho.",
-  "message.verden_world.infirmary.patient.3": "Quanto tempo faz que estou aqui?"
+  "message.verden_world.infirmary.patient.3": "Quanto tempo faz que estou aqui?",
+  "itemGroup.verden_world.tudo": "Verden — Tudo",
+  "item.verden_world.habitante_spawn_egg": "Ovo de habitante comum"
 }

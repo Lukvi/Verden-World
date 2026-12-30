@@ -261,6 +261,7 @@ public final class MedievalContent {
         io.github.lukvi.verdenworld.event.LegendService.register();
         io.github.lukvi.verdenworld.event.AcademyService.register();
         io.github.lukvi.verdenworld.event.DefenderService.register();
+        io.github.lukvi.verdenworld.event.CreativeCatalog.register();
         io.github.lukvi.verdenworld.event.MercenaryService.register();
     }
 
