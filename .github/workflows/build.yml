@@ -16,4 +16,4 @@ jobs:
           echo "eula=true" > run/eula.txt
           printf 'level-type=verden_world\\:verden\nmax-tick-time=-1\nonline-mode=false\ndifficulty=normal\n' > run/server.properties
           timeout 1200 gradle runServer --no-daemon > build/server.log 2>&1 || true
-          head -150 build/server.log | cut -c1-600; echo ----; grep -nE 'SMOKE|/ERROR\]|Exception|Caused by|^\s+at io\.github' build/server.log | head -300 | cut -c1-500; ls ~/.gradle/caches/modules-2/files-2.1/net.fabricmc/ ~/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin
+          head -150 build/server.log | cut -c1-600; echo ----; grep -nE 'SMOKE|/ERROR\]|Exception|Caused by|^\s+at io\.github' build/server.log | grep -vE 'No data fixer|Bloco ausente' | head -500 | cut -c1-500; ls ~/.gradle/caches/modules-2/files-2.1/net.fabricmc/ ~/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin

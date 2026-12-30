@@ -45,6 +45,8 @@ public final class SmokeTest {
         }
     }
 
+    private static java.lang.reflect.Method PLACE_USE;
+
     public static void register() {
         ServerLifecycleEvents.SERVER_STARTED.register(server -> tick = 0);
         ServerTickEvents.END_SERVER_TICK.register(server -> {
@@ -233,6 +235,101 @@ public final class SmokeTest {
                     marie.damage(world.getDamageSources().playerAttack(player), 100.0F);
                 }
                 log("marie viva=" + marie.isAlive() + " removida=" + marie.getRemovalReason());
+            });
+        }
+        if (now == 1640) {
+            step("abas do criativo", () -> {
+                var context = new net.minecraft.item.ItemGroup.DisplayContext(
+                        world.getEnabledFeatures(), true, world.getRegistryManager());
+                for (var group : Registries.ITEM_GROUP) {
+                    if (group.getType() != net.minecraft.item.ItemGroup.Type.CATEGORY) continue;
+                    group.updateEntries(context);
+                    String id = String.valueOf(Registries.ITEM_GROUP.getId(group));
+                    if (id.startsWith("verden")) log("aba " + id + " itens=" + group.getDisplayStacks().size());
+                }
+            });
+            step("monstros na cidade", () -> {
+                var city = VerdenWorldMod.terrain().byId.get("montainezz");
+                var generator = world.getChunkManager().getChunkGenerator();
+                for (int dx : new int[] {0, 2000}) {
+                    BlockPos at = new BlockPos(city.x + dx, 100, city.z);
+                    log("monstros dx=" + dx + " -> " + generator.getEntitySpawnList(world.getBiome(at),
+                            world.getStructureAccessor(), net.minecraft.entity.SpawnGroup.MONSTER, at).getEntries().size());
+                }
+            });
+            step("habitante do ovo", () -> {
+                var resident = VerdenWorldMod.RESIDENT.spawn(world, new BlockPos(5, 251, 5), SpawnReason.SPAWN_EGG);
+                log("habitante=" + (resident == null ? "nulo" : resident.getName().getString()));
+            });
+            step("item no chao", () -> {
+                player.refreshPositionAndAngles(0.5, 251, 0.5, 0, 60);
+                player.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, new ItemStack(MedievalContent.ASAS_DE_FERRO));
+                try {
+                    var use = PlacedItemService.class.getDeclaredMethod("use", net.minecraft.server.network.ServerPlayerEntity.class);
+                    use.setAccessible(true);
+                    use.invoke(null, player);
+                    log("mao apos colocar=" + player.getMainHandStack());
+                    PLACE_USE = use;
+                } catch (ReflectiveOperationException e) { throw new RuntimeException(e); }
+            });
+        }
+        if (now == 1650) {
+            step("recolher", () -> {
+                try {
+                    log("exibidos=" + world.getEntitiesByClass(net.minecraft.entity.decoration.DisplayEntity.ItemDisplayEntity.class,
+                            new net.minecraft.util.math.Box(-4, 249, -4, 6, 254, 6), e -> true).size());
+                    PLACE_USE.invoke(null, player);
+                    log("mao apos recolher=" + player.getMainHandStack() + " asas="
+                            + player.getInventory().count(MedievalContent.ASAS_DE_FERRO));
+                } catch (ReflectiveOperationException e) { throw new RuntimeException(e); }
+            });
+            for (EntityType<?> type : List.of(VerdenWorldMod.id("amalgam"), VerdenWorldMod.id("razor"),
+                    VerdenWorldMod.id("marie_chilgster")).stream().map(Registries.ENTITY_TYPE::get).toList()) {
+                step("golpes " + Registries.ENTITY_TYPE.getId(type).getPath(), () -> {
+                    var boss = (io.github.lukvi.verdenworld.entity.VerdenBossEntity) type.create(world);
+                    boss.refreshPositionAndAngles(8.5, 251, 8.5, 0, 0);
+                    world.spawnEntity(boss);
+                    var victim = EntityType.IRON_GOLEM.create(world);
+                    victim.refreshPositionAndAngles(12.5, 251, 8.5, 0, 0);
+                    world.spawnEntity(victim);
+                    log(Registries.ENTITY_TYPE.getId(type).getPath() + " vida=" + boss.getMaxHealth()
+                            + " altura=" + boss.getHeight());
+                    for (Class<?> c = boss.getClass(); c != null; c = c.getSuperclass()) {
+                        boolean found = false;
+                        for (var method : c.getDeclaredMethods()) {
+                            if (!method.getName().equals("attack") || method.getParameterCount() != 4) continue;
+                            try {
+                                method.setAccessible(true);
+                                for (int i = 0; i < 60; i++) method.invoke(boss, world, victim, 1 + i % 3, i % 2 == 0 ? 4.0D : 400.0D);
+                                found = true;
+                            } catch (ReflectiveOperationException e) { throw new RuntimeException(e); }
+                        }
+                        if (found) { log("golpes executados"); break; }
+                    }
+                });
+            }
+            step("defensores", () -> {
+                var zombie = EntityType.ZOMBIE.create(world);
+                zombie.refreshPositionAndAngles(-6.5, 251, -6.5, 0, 0);
+                world.spawnEntity(zombie);
+                var dan = LegendService.DAN.create(world);
+                dan.refreshPositionAndAngles(-8.5, 251, -6.5, 0, 0);
+                world.spawnEntity(dan);
+                var scholar = AcademyService.SCHOLAR.create(world);
+                scholar.setVariant(0);
+                scholar.refreshPositionAndAngles(-10.5, 251, -6.5, 0, 0);
+                world.spawnEntity(scholar);
+                try {
+                    for (var method : DefenderService.class.getDeclaredMethods()) {
+                        if (!List.of("wings", "staff", "spell").contains(method.getName())) continue;
+                        method.setAccessible(true);
+                        for (int i = 0; i < 6; i++) {
+                            if (method.getName().equals("spell")) method.invoke(null, world, scholar, zombie);
+                            else method.invoke(null, world, dan, zombie, List.of(zombie));
+                        }
+                        log("defensor " + method.getName() + " ok");
+                    }
+                } catch (ReflectiveOperationException e) { throw new RuntimeException(e); }
             });
         }
         if (now == 1700) {
