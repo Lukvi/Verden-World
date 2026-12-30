@@ -755,5 +755,8 @@
   "message.verden_world.infirmary.patient.2": "The fever went down a bit, I think.",
   "message.verden_world.infirmary.patient.3": "How long have I been here?",
   "itemGroup.verden_world.tudo": "Verden — Everything",
-  "item.verden_world.habitante_spawn_egg": "Common Resident Spawn Egg"
+  "item.verden_world.habitante_spawn_egg": "Common Resident Spawn Egg",
+  "key.verden_world.place_item": "Place/pick up item",
+  "message.verden_world.place_item.hold": "Hold a mod item to place it",
+  "message.verden_world.place_item.top": "Items can only rest on top of a free block"
 }
