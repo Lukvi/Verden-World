@@ -12,7 +12,7 @@ public final class Trees {
     public interface Sink { void set(int x, int y, int z, String blockId); }
 
     private static final int CELL = 4, REACH = 3;
-    private enum Kind { OAK, BIRCH, DARK_OAK, SPRUCE, JUNGLE, MANGROVE, CHERRY, AZALEA }
+    private enum Kind { OAK, BIRCH, DARK_OAK, SPRUCE, JUNGLE, MANGROVE, CHERRY, AZALEA, PALM, NORTH_PINE, JORD_OAK }
 
     private static double density(int biomeClass, int surface) {
         switch (biomeClass) {
@@ -68,15 +68,31 @@ public final class Trees {
             int x = cx * CELL + (int) ((h >>> 8) & 3), z = cz * CELL + (int) ((h >>> 12) & 3);
             if (x < minX - REACH || x > maxX + REACH || z < minZ - REACH || z > maxZ + REACH) continue;
             t.sample(x, z, c);
+            String region = region(t, x, z);
             double d = density(c.biomeClass, c.surface);
+            // Tamareiras esparsas nas areias em volta de Flerin.
+            boolean sand = region.equals("flerin") && c.topBlock != null && c.topBlock.endsWith("sand");
+            if (sand) d = 0.035;
             if (d <= 0 || ((h >>> 20) & 0xFFFF) / 65536.0 >= d) continue;
             boolean grass = "minecraft:grass_block".equals(c.topBlock);
             boolean mangroveMud = c.biomeClass == VerdenTerrain.MANGROVE && "minecraft:mud".equals(c.topBlock);
             boolean alpineStone = c.biomeClass == VerdenTerrain.MOUNTAIN && "minecraft:stone".equals(c.topBlock);
             if (c.sea || c.river || c.lake || c.beach || c.hasWater() || c.flat > 0.02
-                    || !(grass || mangroveMud || alpineStone)) continue;
-            grow(kind(c.biomeClass, h), x, c.surface + 1, z, mix(cx, cz, 2), minX, minZ, maxX, maxZ, out);
+                    || !(grass || mangroveMud || alpineStone || sand)) continue;
+            Kind kind = sand ? Kind.PALM : kind(c.biomeClass, h);
+            if (region.equals("veroogh") && kind == Kind.SPRUCE) kind = Kind.NORTH_PINE;
+            if (region.equals("jord") && (kind == Kind.OAK || kind == Kind.DARK_OAK)) kind = Kind.JORD_OAK;
+            grow(kind, x, c.surface + 1, z, mix(cx, cz, 2), minX, minZ, maxX, maxZ, out);
         }
+    }
+
+    /** Capital cuja paisagem tem árvore própria, num raio de 1200 blocos. */
+    private static String region(VerdenTerrain t, int x, int z) {
+        for (String id : new String[] {"flerin", "veroogh", "jord"}) {
+            Location at = t.byId.get(id);
+            if (at != null && Math.abs(x - at.x) < 1200 && Math.abs(z - at.z) < 1200) return id;
+        }
+        return "";
     }
 
     private static void put(Sink o, int x, int y, int z, String id, int minX, int minZ, int maxX, int maxZ) {
@@ -94,10 +110,54 @@ public final class Trees {
             case JUNGLE: log = "minecraft:jungle_log"; leaf = "minecraft:jungle_leaves"; h = 8 + rv % 7; break;
             case MANGROVE: log = "minecraft:mangrove_log"; leaf = "minecraft:mangrove_leaves"; h = 6 + rv % 4; break;
             case CHERRY: log = "minecraft:cherry_log"; leaf = "minecraft:cherry_leaves"; h = 6 + rv % 4; break;
+            case PALM: log = "minecraft:stripped_jungle_log"; leaf = "minecraft:jungle_leaves"; h = 6 + rv % 4; break;
+            case NORTH_PINE: log = "minecraft:spruce_log"; leaf = "minecraft:spruce_leaves"; h = 9 + rv % 4; break;
+            case JORD_OAK: log = "minecraft:dark_oak_log"; leaf = "minecraft:dark_oak_leaves"; h = 6 + rv % 3; break;
             case AZALEA: log = "minecraft:oak_log"; leaf = "minecraft:flowering_azalea_leaves"; h = 5 + rv % 3; break;
             default: log = "minecraft:oak_log"; leaf = "minecraft:oak_leaves"; h = 4 + rv % 3; break;
         }
+        if (k == Kind.PALM) {
+            // Tronco curvado e copa de folhas longas que caem nas pontas.
+            int lean = (rv & 1) == 0 ? 1 : -1;
+            for (int dy = 0; dy < h; dy++) put(o, x + (dy > h / 2 ? lean : 0), y + dy, z, log, minX, minZ, maxX, maxZ);
+            put(o, x, y + h / 2 + 1, z, log, minX, minZ, maxX, maxZ);
+            int tx = x + lean, top = y + h;
+            put(o, tx, top, z, leaf, minX, minZ, maxX, maxZ);
+            put(o, tx, top + 1, z, leaf, minX, minZ, maxX, maxZ);
+            for (int[] d : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}})
+                for (int i = 1; i <= 2; i++) {
+                    put(o, tx + d[0] * i, top - (i == 2 ? 0 : -0), z + d[1] * i, leaf, minX, minZ, maxX, maxZ);
+                    if (i == 2) put(o, tx + d[0] * 2, top - 1, z + d[1] * 2, leaf, minX, minZ, maxX, maxZ);
+                }
+            return;
+        }
         for (int dy = 0; dy < h; dy++) put(o, x, y + dy, z, log, minX, minZ, maxX, maxZ);
+        if (k == Kind.NORTH_PINE) {
+            // Pinheiro alto em andares, com neve sobre cada um.
+            for (int ly = y + 3, width = 3; ly <= y + h; ly += 2, width = Math.max(1, width - (rv + ly & 1))) {
+                disc(o, x, ly, z, width, true, leaf, minX, minZ, maxX, maxZ);
+                for (int[] d : new int[][] {{width, 0}, {-width, 0}, {0, width}, {0, -width}})
+                    put(o, x + d[0], ly + 1, z + d[1], "minecraft:snow", minX, minZ, maxX, maxZ);
+            }
+            put(o, x, y + h, z, leaf, minX, minZ, maxX, maxZ);
+            put(o, x, y + h + 1, z, leaf, minX, minZ, maxX, maxZ);
+            put(o, x, y + h + 2, z, "minecraft:snow", minX, minZ, maxX, maxZ);
+            return;
+        }
+        if (k == Kind.JORD_OAK) {
+            // Galhos retorcidos e copa rala e escura.
+            int[][] arms = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+            for (int a = 0; a < 3; a++) {
+                int[] d = arms[(rv + a) % 4];
+                int by = y + h - 3 + a;
+                put(o, x + d[0], by, z + d[1], log, minX, minZ, maxX, maxZ);
+                put(o, x + d[0] * 2, by + 1, z + d[1] * 2, log, minX, minZ, maxX, maxZ);
+                disc(o, x + d[0] * 2, by + 2, z + d[1] * 2, 1, true, leaf, minX, minZ, maxX, maxZ);
+                put(o, x + d[0] * 2, by + 3, z + d[1] * 2, leaf, minX, minZ, maxX, maxZ);
+            }
+            disc(o, x, y + h, z, 1, false, leaf, minX, minZ, maxX, maxZ);
+            return;
+        }
         if (k == Kind.SPRUCE) {
             // cone: raio 0 no topo, crescendo para baixo (1,2,1,2,3...)
             int[] rad = {0, 1, 1, 2, 2, 3, 2, 3, 3, 3, 3, 3};
