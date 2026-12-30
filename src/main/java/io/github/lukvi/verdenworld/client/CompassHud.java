@@ -48,6 +48,9 @@ public final class CompassHud {
         HudRenderCallback.EVENT.register((context, tickCounter) -> render(context, tickCounter.getTickDelta(false)));
     }
 
+    /** Lugares de encargos em andamento, para o mapa GPS. */
+    public static Set<String> errands() { return errands; }
+
     private static void render(DrawContext context, float delta) {
         MinecraftClient client = MinecraftClient.getInstance();
         if (!available || !enabled || client.player == null || client.world == null || client.options.hudHidden

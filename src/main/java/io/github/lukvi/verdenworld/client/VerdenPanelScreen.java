@@ -731,7 +731,7 @@ public final class VerdenPanelScreen extends Screen {
         }
         if (activeTab == Tab.WORLD && mouseX >= left + 22 && mouseX <= left + 134
                 && mouseY >= top + 151 && mouseY <= top + 169) {
-            if (client != null) client.setScreen(new VerdenMapScreen(this, discoveredLocationIds));
+            if (client != null) client.setScreen(new io.github.lukvi.verdenworld.client.gps.GpsScreen(this));
             return true;
         }
         if (activeTab == Tab.WORLD && mouseY >= top + 171 && mouseY <= top + 184) {

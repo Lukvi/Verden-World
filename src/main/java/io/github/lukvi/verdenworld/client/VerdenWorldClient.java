@@ -256,6 +256,7 @@ public final class VerdenWorldClient implements ClientModInitializer {
         RaceTraitFeature.register();
         AppearanceFeature.register();
         CompassHud.register();
+        io.github.lukvi.verdenworld.client.gps.GpsHud.register();
         PartyClient.register();
         ClientPlayNetworking.registerGlobalReceiver(io.github.lukvi.verdenworld.network.VerdenJournalPayload.ID,
                 (payload, context) -> context.client().setScreen(switch (payload.data().getString("screen")) {
@@ -332,7 +333,7 @@ public final class VerdenWorldClient implements ClientModInitializer {
             }
             if (!world.isClient || !player.getStackInHand(hand).isOf(VerdenWorldMod.WORLD_MAP))
                 return TypedActionResult.pass(player.getStackInHand(hand));
-            MinecraftClient.getInstance().setScreen(new VerdenMapScreen());
+            MinecraftClient.getInstance().setScreen(new io.github.lukvi.verdenworld.client.gps.GpsScreen(null));
             return TypedActionResult.success(player.getStackInHand(hand));
         });
     }

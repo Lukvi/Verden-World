@@ -756,5 +756,7 @@
   "block.verden_world.cogumelo_luar": "Moon mushroom",
   "block.verden_world.pedra_runica": "Rune stone",
   "item.verden_world.erva_verlaaf": "Verlaaf herb",
-  "item.verden_world.cha_druida": "Druid tea"
+  "item.verden_world.cha_druida": "Druid tea",
+  "key.verden_world.gps": "GPS map",
+  "key.verden_world.minimap": "Toggle minimap"
 }

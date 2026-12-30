@@ -1857,24 +1857,15 @@ echo "[checks] navegação e posição do jogador no atlas"
 python3 - <<'PY'
 from pathlib import Path
 
-screen = Path("src/main/java/io/github/lukvi/verdenworld/client/VerdenMapScreen.java").read_text(encoding="utf-8")
+screen = Path("src/main/java/io/github/lukvi/verdenworld/client/gps/GpsScreen.java").read_text(encoding="utf-8")
 policy = Path("src/main/java/io/github/lukvi/verdenworld/core/AtlasNavigationPolicy.java").read_text(encoding="utf-8")
-assert "drawPlayerMarker(context);" in screen, "o atlas deve desenhar a posição do jogador"
-assert "selectedDistanceLabel()" in screen and "em linha reta" in screen, (
-    "distância deve ser identificada como linha reta, não como rota caminhável"
-)
-assert "GLFW_KEY_PAGE_UP" in screen and "GLFW_KEY_PAGE_DOWN" in screen, (
-    "a lista do atlas deve permitir navegação por páginas"
-)
-assert "GLFW_KEY_HOME" in screen and "GLFW_KEY_END" in screen, (
-    "a lista do atlas deve permitir saltar para o início e fim"
-)
-assert "client.world.getRegistryKey() != World.OVERWORLD" in screen, (
+assert "GpsUi.arrow(context" in screen, "o mapa deve desenhar a posição do jogador"
+assert "client.world.getRegistryKey() == World.OVERWORLD" in screen, (
     "não projetar a posição de outras dimensões no mapa de Verden"
 )
 for token in ("Math.hypot", "Math.atan2", "Double.isFinite"):
     assert token in policy, f"política cartográfica incompleta: {token}"
-print("VerdenMapScreen: posição, rumo, distância e navegação verificados.")
+print("GpsScreen: posição, rumo e distância verificados.")
 PY
 
 # Residentes nomeados e a responsável pela taverna também preservam a rotina

@@ -56,8 +56,8 @@ A divisão abaixo segue o quadro; onde um item tocar a área de outro, combine p
 
 ## Missões, mapa e interface — sem responsável (HUD: falar com identidade visual)
 
-- [ ] Missões marcadas no mapa, ou uma trilha até o destino (o mapa é muito grande).
-- [ ] Teleporte melhor pelo Atlas de Verden: clicar no ponto exato para onde ir.
+- [x] Missões marcadas no mapa, ou uma trilha até o destino (o mapa é muito grande). — Claude (mapa GPS): objetivo no mapa e no minimapa, com rota e trilha de faíscas (falta o dono testar)
+- [x] Teleporte melhor pelo Atlas de Verden: clicar no ponto exato para onde ir. — Claude (mapa GPS): tecla M, clicar e teleportar (falta o dono testar)
 - [ ] Interface mostrando quantos Mønter o jogador tem.
 
 ## Crime e controle das cidades — Claude (personagem)

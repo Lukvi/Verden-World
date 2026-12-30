@@ -862,5 +862,7 @@
   "block.verden_world.cogumelo_luar": "Cogumelo-luar",
   "block.verden_world.pedra_runica": "Pedra rúnica",
   "item.verden_world.erva_verlaaf": "Erva de Verlaaf",
-  "item.verden_world.cha_druida": "Chá druídico"
+  "item.verden_world.cha_druida": "Chá druídico",
+  "key.verden_world.gps": "Mapa GPS",
+  "key.verden_world.minimap": "Ligar ou desligar o minimapa"
 }

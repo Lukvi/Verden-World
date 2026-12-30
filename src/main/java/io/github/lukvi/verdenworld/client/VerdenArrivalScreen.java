@@ -44,7 +44,7 @@ public final class VerdenArrivalScreen extends Screen {
     private void openAtlas() {
         if (client == null) return;
         restoreCamera();
-        client.setScreen(new VerdenMapScreen());
+        client.setScreen(new io.github.lukvi.verdenworld.client.gps.GpsScreen(null));
     }
 
     private void restoreCamera() {
