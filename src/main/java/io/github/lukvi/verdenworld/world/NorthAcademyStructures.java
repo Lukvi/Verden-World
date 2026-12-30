@@ -4,7 +4,7 @@ package io.github.lukvi.verdenworld.world;
  * Academia de Discípulos do Norte. Dos livros: construção imponente de pedra e mármore, corredores de
  * mármore esbranquiçado que se cruzam, paredes altas com símbolos místicos, janelas altas sobre o
  * pátio, um campo onde crianças treinam erguendo pedras, portões, alas internas, quartos de alunos,
- * postes de chama pálida e bandeiras. A planta e as medidas são adaptações de gameplay.
+ * postes de chama pálida, bandeiras e torres. A planta e as medidas são adaptações de gameplay.
  *
  * <p>Na geração o primeiro bloco sólido prevalece: detalhes vêm antes das paredes.</p>
  */
@@ -13,7 +13,7 @@ final class NorthAcademyStructures {
 
     private static final String WALL = "minecraft:calcite", MARBLE = "minecraft:smooth_quartz",
             PILLAR = "minecraft:quartz_pillar", FLOOR = "minecraft:polished_diorite",
-            SYMBOL = "minecraft:chiseled_quartz_block", PANE = "minecraft:light_blue_stained_glass_pane";
+            SYMBOL = "minecraft:chiseled_quartz_block", CRYSTAL = "minecraft:pearlescent_froglight", PANE = "minecraft:light_blue_stained_glass_pane";
 
     /** Coordenadas relativas ao centro da cidade; o terraço fica em volta de z = -175. */
     static void render(Canvas c) {
@@ -21,6 +21,13 @@ final class NorthAcademyStructures {
         if (b == Integer.MIN_VALUE) return;
         gate(c, b);
         mainBlock(c, b);
+        // As torres vêm antes das alas: a porta delas é aberta na parede que as duas dividem.
+        for (int z : new int[]{-214, -192}) {
+            tower(c, WX0 - 8, z, b, true);
+            tower(c, EX1, z, b, false);
+        }
+        classWing(c, b);
+        greatHall(c, b);
         westWing(c, b);
         courtyard(c, b);
         dawnHall(c);
@@ -85,7 +92,9 @@ final class NorthAcademyStructures {
         for (int x = x0; x <= x1; x++) for (int z = z0; z <= z1; z++) {
             // Vão da escada no pavimento de cima.
             if (opening && x >= -3 && x <= -2 && z >= -208 && z <= -201) continue;
-            c.set(x, y, z, Math.floorMod(x, 4) == 0 || Math.floorMod(z, 4) == 0 ? MARBLE : FLOOR);
+            boolean lineX = Math.floorMod(x, 4) == 0, lineZ = Math.floorMod(z, 4) == 0;
+            // Cristais de luz nos cruzamentos do mármore, para nenhum canto ficar no escuro.
+            c.set(x, y, z, lineX && lineZ ? CRYSTAL : lineX || lineZ ? MARBLE : FLOOR);
         }
     }
 
@@ -100,6 +109,12 @@ final class NorthAcademyStructures {
         c.fill(-10, b + 9, Z1 + 1, 10, b + 9, Z1 + 3, MARBLE);
         for (int x = -3; x <= 3; x++) c.set(x, b, Z1 + 1, "minecraft:quartz_stairs[facing=north]");
         c.set(4, b + 1, Z1 + 1, "minecraft:spruce_sign[rotation=0]#Academia|do Norte");
+
+        // Passagens do corredor para as alas, nos dois pavimentos.
+        for (int y : new int[]{b + 1, up + 1}) {
+            doorway(c, X0, y, -199, "west", 2);
+            doorway(c, X1, y, -199, "east", 2);
+        }
 
         // Escada de mármore do corredor central ao pavimento dos dormitórios.
         for (int i = 0; i < 8; i++) for (int x = -3; x <= -2; x++) {
@@ -190,6 +205,7 @@ final class NorthAcademyStructures {
             }
         }
 
+        for (int y : new int[]{b + 6, up + 6}) lights(c, X0, Z0, X1, Z1, y);
         floor(c, X0, Z0, X1, Z1, b, false);
         floor(c, X0 + 1, Z0 + 1, X1 - 1, Z1 - 1, up, true);
         facade(c, X0, Z0, X1, Z1, b, up + 6);
@@ -198,7 +214,124 @@ final class NorthAcademyStructures {
         floor(c, X0 + 1, Z0 + 1, X1 - 1, Z1 - 1, up + 7, false);
     }
 
-    /** Ala oeste: duas salas de prática voltadas para o pátio. */
+    /** Extremos das duas alas novas. */
+    private static final int WX0 = -72, EX1 = 64, WING_Z0 = -214, WING_Z1 = -184;
+
+    /** Lanternas penduradas em grade; só ocupam o que os móveis e as paredes deixaram livre. */
+    private static void lights(Canvas c, int x0, int z0, int x1, int z1, int y) {
+        for (int x = x0 + 3; x < x1; x += 5) for (int z = z0 + 3; z < z1; z += 5)
+            c.set(x, y, z, "minecraft:lantern[hanging=true]");
+    }
+
+    /** Ala oeste: salas de aula embaixo (controle das forças e magia) e alojamento em cima. */
+    private static void classWing(Canvas c, int b) {
+        int x0 = WX0, x1 = X0, up = b + 7;
+        // Sala do controle das forças (norte): círculos de pedra, pesos, alvos e almofadas.
+        for (int x = -66; x <= -52; x += 7) for (int z = -210; z <= -204; z += 6) {
+            c.set(x, b + 1, z, "minecraft:stone_slab[type=bottom]");
+            c.set(x + 2, b + 1, z, "minecraft:blue_carpet");
+        }
+        for (int x = -68; x <= -50; x += 6) c.set(x, b + 2, WING_Z0 + 1, "minecraft:target");
+        c.set(-58, b + 3, -201, sign("north", "Sala de aula|Controle|das forças"));
+        // Sala de magia (sul): carteiras voltadas para o mestre.
+        for (int x = -66; x <= -52; x += 4) for (int z = -193; z <= -187; z += 3) {
+            c.set(x, b + 1, z, "handcrafted:spruce_desk[facing=east]");
+            if (Math.floorMod(x + z, 2) == 0) c.set(x, b + 2, z, "handcrafted:stackable_book[facing=east,books=1]");
+            c.set(x - 1, b + 1, z, "handcrafted:spruce_chair[facing=east]");
+        }
+        c.set(-47, b + 1, -190, "minecraft:lectern[facing=west]");
+        c.set(-58, b + 3, -195, sign("south", "Sala de aula|Magia"));
+        // Divisórias do corredor, com uma porta dupla para cada sala.
+        for (int z : new int[]{-200, -196}) {
+            doorway(c, -59, b + 1, z, z == -200 ? "north" : "south", 2);
+            c.fill(x0 + 1, b + 1, z, x1 - 1, b + 6, z, WALL);
+            for (int x = -68; x <= -48; x += 10) doorway(c, x, up + 1, z, z == -200 ? "north" : "south", 1);
+            c.fill(x0 + 1, up + 1, z, x1 - 1, up + 6, z, WALL);
+        }
+        // Alojamento: quartos de dez em dez blocos.
+        for (int x : new int[]{-62, -52}) {
+            c.fill(x, up + 1, WING_Z0 + 1, x, up + 6, -201, WALL);
+            c.fill(x, up + 1, -195, x, up + 6, WING_Z1 - 1, WALL);
+        }
+        for (int x = -70; x <= -50; x += 10) {
+            bed(c, x + 2, up + 1, WING_Z0 + 1, WING_Z0 + 2);
+            bed(c, x + 2, up + 1, WING_Z1 - 1, WING_Z1 - 2);
+            c.set(x + 5, up + 1, WING_Z0 + 1, "minecraft:bookshelf");
+            c.set(x + 5, up + 1, WING_Z1 - 1, "minecraft:bookshelf");
+        }
+        for (int y : new int[]{b + 6, up + 6}) lights(c, x0, WING_Z0, x1, WING_Z1, y);
+        floor(c, x0, WING_Z0, x1 - 1, WING_Z1, b, false);
+        floor(c, x0 + 1, WING_Z0 + 1, x1 - 1, WING_Z1 - 1, up, false);
+        facade(c, x0, WING_Z0, x1, WING_Z1, b, up + 6);
+        roof(c, x0, WING_Z0, x1, WING_Z1, up + 7);
+        floor(c, x0 + 1, WING_Z0 + 1, x1 - 1, WING_Z1 - 1, up + 7, false);
+    }
+
+    /** Ala leste: o grande salão de pé-direito duplo, com colunata, mesas compridas e galeria. */
+    private static void greatHall(Canvas c, int b) {
+        int x0 = X1, x1 = EX1, up = b + 7;
+        // Galeria do andar de cima, junto ao bloco principal, com parapeito.
+        floor(c, x0 + 1, WING_Z0 + 1, x0 + 5, WING_Z1 - 1, up, false);
+        c.fill(x0 + 5, up + 1, WING_Z0 + 1, x0 + 5, up + 1, WING_Z1 - 1, "minecraft:diorite_wall");
+        for (int x = 44; x <= 58; x += 7) for (int z : new int[]{-208, -190}) c.fill(x, b + 1, z, x, up + 6, z, PILLAR);
+        // Passadeira do corredor ao fundo do salão, onde ficam as estátuas dos antigos.
+        for (int x = x0 + 1; x <= x1 - 4; x++) for (int z = -199; z <= -197; z++)
+            c.set(x, b + 1, z, "minecraft:blue_carpet");
+        for (int z = -210; z <= -186; z += 8) {
+            c.set(x1 - 2, b + 1, z, SYMBOL);
+            c.set(x1 - 2, b + 2, z, "minecraft:diorite_wall");
+            c.set(x1 - 2, b + 3, z, "minecraft:polished_diorite");
+            c.set(x1 - 2, b + 4, z, SYMBOL);
+        }
+        // Mesas compridas com bancos.
+        for (int z : new int[]{-204, -194}) {
+            c.fill(46, b + 1, z, 56, b + 1, z, "minecraft:spruce_slab[type=top]");
+            for (int x = 46; x <= 56; x += 2) {
+                c.set(x, b + 1, z - 1, "minecraft:spruce_stairs[facing=north]");
+                c.set(x, b + 1, z + 1, "minecraft:spruce_stairs[facing=south]");
+            }
+        }
+        // Lustres baixos em corrente, para o salão alto não ficar escuro no chão.
+        for (int x = 45; x <= 60; x += 5) for (int z = -209; z <= -189; z += 5) {
+            c.fill(x, b + 8, z, x, up + 6, z, "minecraft:chain[axis=y]");
+            c.set(x, b + 7, z, "minecraft:lantern[hanging=true]");
+        }
+        lights(c, x0, WING_Z0, x0 + 6, WING_Z1, b + 6);
+        for (int z = WING_Z0 + 4; z < WING_Z1; z += 6) c.set(x1 - 3, b + 1, z, "minecraft:lantern");
+        floor(c, x0 + 1, WING_Z0, x1, WING_Z1, b, false);
+        facade(c, x0, WING_Z0, x1, WING_Z1, b, up + 6);
+        roof(c, x0, WING_Z0, x1, WING_Z1, up + 7);
+        floor(c, x0 + 1, WING_Z0 + 1, x1 - 1, WING_Z1 - 1, up + 7, false);
+    }
+
+    /** Torre de 9 por 9 com quatro pavimentos, escada de mão e mirante; a porta dá para a ala. */
+    private static void tower(Canvas c, int x0, int z0, int b, boolean west) {
+        int x1 = x0 + 8, z1 = z0 + 8, mid = z0 + 4, top = b + 28;
+        if (!c.near(x0 + 4, mid, 6)) return;
+        doorway(c, west ? x1 : x0, b + 1, mid, west ? "east" : "west", 1);
+        // Escada na parede oposta à porta, presa a uma coluna cheia.
+        int wall = west ? x0 : x1, ladder = west ? x0 + 1 : x1 - 1;
+        c.fill(wall, b, mid, wall, top, mid, PILLAR);
+        c.fill(ladder, b + 1, mid, ladder, top + 1, mid, "minecraft:ladder[facing=" + (west ? "east" : "west") + "]");
+        for (int y = b + 7; y <= top; y += 7) {
+            floor(c, x0 + 1, z0 + 1, x1 - 1, z1 - 1, y, false);
+            c.set(x0 + 4, y - 1, mid, "minecraft:lantern[hanging=true]");
+        }
+        floor(c, x0, z0, x1, z1, b, false);
+        facade(c, x0, z0, x1, z1, b, top - 1);
+        // Mirante: parapeito, quatro colunas e o telhado.
+        for (int x = x0; x <= x1; x++) for (int z = z0; z <= z1; z++) {
+            boolean sx = x == x0 || x == x1, sz = z == z0 || z == z1;
+            if (!sx && !sz) continue;
+            c.set(x, top, z, MARBLE);
+            c.set(x, top + 1, z, sx && sz ? PILLAR : "minecraft:diorite_wall");
+            if (sx && sz) c.fill(x, top + 2, z, x, top + 4, z, PILLAR);
+        }
+        c.set(x0 + 4, top + 4, mid, "minecraft:soul_lantern[hanging=true]");
+        roof(c, x0, z0, x1, z1, top + 5);
+    }
+
+    /** Galpão de prática a sudoeste, voltado para o pátio. */
     private static void westWing(Canvas c, int b) {
         int x0 = -58, x1 = -40, z0 = -174, z1 = -134;
         for (int z : new int[]{-164, -144}) {
@@ -225,7 +358,7 @@ final class NorthAcademyStructures {
             c.set(x, b + 2, -148, "minecraft:potted_blue_orchid");
         }
         c.set(-56, b + 1, -137, "minecraft:brewing_stand");
-        for (int z : new int[]{-164, -144}) c.set(-49, b + 6, z, "minecraft:lantern[hanging=true]");
+        lights(c, x0, z0, x1, z1, b + 6);
         floor(c, x0, z0, x1, z1, b, false);
         facade(c, x0, z0, x1, z1, b, b + 6);
         roof(c, x0, z0, x1, z1, b + 7);
@@ -250,9 +383,16 @@ final class NorthAcademyStructures {
             c.fill(x, b, z, x, b + 2, z, "minecraft:diorite_wall");
             c.set(x, b + 3, z, "minecraft:soul_lantern");
         }
+        // Mais postes de chama pálida em volta dos círculos de treino.
+        for (int x = -28; x <= 28; x += 8) for (int z = -168; z <= -136; z += 8) {
+            if (Math.abs(x) <= 2) continue;
+            c.fill(x, b, z, x, b + 1, z, "minecraft:diorite_wall");
+            c.set(x, b + 2, z, "minecraft:lantern");
+        }
         for (int x : new int[]{-24, 24}) flag(c, x, b, -176);
         for (int x = -33; x <= 33; x++) for (int z = -175; z <= -129; z++)
-            c.set(x, b - 1, z, Math.floorMod(x, 8) == 0 || Math.floorMod(z, 8) == 0 ? MARBLE : FLOOR);
+            c.set(x, b - 1, z, Math.floorMod(x, 8) == 0 && Math.floorMod(z, 8) == 0 ? CRYSTAL
+                    : Math.floorMod(x, 8) == 0 || Math.floorMod(z, 8) == 0 ? MARBLE : FLOOR);
     }
 
     static void flag(Canvas c, int x, int b, int z) {
@@ -397,6 +537,7 @@ final class NorthAcademyStructures {
         doorway(c, 55, b + 1, z1, "south", 2);
         c.set(58, b + 2, z1 + 1, sign("south", "Salão da|Alvorada"));
         for (int z = -170; z <= -150; z += 5) c.set(56, b + 7, z, "minecraft:sea_lantern");
+        lights(c, x0, z0, x1, z1, b + 6);
         floor(c, x0, z0, x1, z1, b, false);
         floor(c, x0 + 1, z0 + 1, x1 - 1, z1 - 1, b + 7, false);
         facade(c, x0, z0, x1, z1, b, b + 6);

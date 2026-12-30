@@ -745,5 +745,13 @@
   "item.verden_world.garrafa_termica": "Warm flask",
   "message.verden_world.razor.whisper.1": "Razor whispers: \"You have always been here.\"",
   "message.verden_world.razor.whisper.2": "Razor whispers: \"Look behind you.\"",
-  "message.verden_world.razor.whisper.3": "Razor whispers: \"They are mine already. Only you are left.\""
+  "message.verden_world.razor.whisper.3": "Razor whispers: \"They are mine already. Only you are left.\"",
+  "entity.verden_world.infirmary.nurse": "Nurse",
+  "entity.verden_world.infirmary.patient": "Patient",
+  "message.verden_world.infirmary.nurse.1": "Quiet, please. They need to rest.",
+  "message.verden_world.infirmary.nurse.2": "Are you hurt? Sit down, I'll take a look.",
+  "message.verden_world.infirmary.nurse.3": "The light closes the wound; rest does the rest.",
+  "message.verden_world.infirmary.patient.1": "...just a little more sleep.",
+  "message.verden_world.infirmary.patient.2": "The fever went down a bit, I think.",
+  "message.verden_world.infirmary.patient.3": "How long have I been here?"
 }

@@ -851,5 +851,13 @@
   "item.verden_world.garrafa_termica": "Garrafa térmica",
   "message.verden_world.razor.whisper.1": "Razor sussurra: \"Você sempre esteve aqui.\"",
   "message.verden_world.razor.whisper.2": "Razor sussurra: \"Olhe para trás.\"",
-  "message.verden_world.razor.whisper.3": "Razor sussurra: \"Eles já são meus. Falta você.\""
+  "message.verden_world.razor.whisper.3": "Razor sussurra: \"Eles já são meus. Falta você.\"",
+  "entity.verden_world.infirmary.nurse": "Enfermeiro",
+  "entity.verden_world.infirmary.patient": "Enfermo",
+  "message.verden_world.infirmary.nurse.1": "Fique em silêncio, por favor. Eles precisam descansar.",
+  "message.verden_world.infirmary.nurse.2": "Está ferido? Sente-se que eu já vejo.",
+  "message.verden_world.infirmary.nurse.3": "O brilho cura o corte; o descanso faz o resto.",
+  "message.verden_world.infirmary.patient.1": "...só mais um pouco de sono.",
+  "message.verden_world.infirmary.patient.2": "A febre baixou um pouco, eu acho.",
+  "message.verden_world.infirmary.patient.3": "Quanto tempo faz que estou aqui?"
 }
