@@ -31,6 +31,8 @@ public final class Nature {
     }
 
     private static void scenery() {
+        block("chapeu_luar", new Block(AbstractBlock.Settings.create().strength(0.4F).luminance(state -> 9)
+                .sounds(BlockSoundGroup.FUNGUS)));
         block("folhas_lilas", new LeavesBlock(AbstractBlock.Settings.copy(Blocks.AZALEA_LEAVES)));
         block("monolito_runico", new GlowPlantBlock(stone(5), Block.createCuboidShape(3, 0, 5, 13, 16, 11),
                 ParticleTypes.WITCH, true));

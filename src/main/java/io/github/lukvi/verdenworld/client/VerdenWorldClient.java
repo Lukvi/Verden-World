@@ -225,6 +225,7 @@ public final class VerdenWorldClient implements ClientModInitializer {
         EntityModelLayerRegistry.registerModelLayer(io.github.lukvi.verdenworld.client.RegionClothingFeature.LAYER,
                 io.github.lukvi.verdenworld.client.RegionClothingFeature::modelData);
         io.github.lukvi.verdenworld.client.TemperatureHud.register();
+        io.github.lukvi.verdenworld.client.NatureAmbience.register();
         EntityRendererRegistry.register(VerdenWorldMod.RESIDENT, VerdenResidentRenderer::new);
         EntityRendererRegistry.register(VerdenWorldMod.LYCANTHROPE, VerdenLycanthropeRenderer::new);
         MedievalClient.register();

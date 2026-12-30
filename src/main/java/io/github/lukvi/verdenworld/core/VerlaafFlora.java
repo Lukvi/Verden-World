@@ -27,6 +27,7 @@ public final class VerlaafFlora {
         for (int gx = Math.floorDiv(minX - 12, BRIDGE); gx <= Math.floorDiv(maxX + 12, BRIDGE); gx++)
             for (int gz = Math.floorDiv(minZ - 12, BRIDGE); gz <= Math.floorDiv(maxZ + 12, BRIDGE); gz++)
                 bridge(t, w, c, gx * BRIDGE + 20, gz * BRIDGE);
+        mushrooms(t, w, c);
         flora(t, w, c);
     }
 
@@ -150,6 +151,24 @@ public final class VerlaafFlora {
             w.set(x + post[0], y + 2, start + post[1], "minecraft:dark_oak_fence");
             w.set(x + post[0], y + 3, start + post[1], "verden_world:orbe_verlaaf");
         }
+    }
+
+    /** Cogumelos-luar gigantes, com o chapéu em dois andares. */
+    private static void mushrooms(VerdenTerrain t, Window w, Column c) {
+        for (int gx = Math.floorDiv(w.minX() - 3, 40); gx <= Math.floorDiv(w.maxX() + 3, 40); gx++)
+            for (int gz = Math.floorDiv(w.minZ() - 3, 40); gz <= Math.floorDiv(w.maxZ() + 3, 40); gz++) {
+                long h = Trees.mix(gx, gz, 1213);
+                if (((h >>> 4) & 1) != 0) continue;
+                int x = gx * 40 + 6 + (int) ((h >>> 8) & 27), z = gz * 40 + 6 + (int) ((h >>> 20) & 27);
+                if (!ground(t, x, z, c) || clearing(t, x, z, new Column())) continue;
+                int y = c.surface + 1, height = 3 + (int) ((h >>> 32) & 1);
+                for (int i = 0; i < height; i++) w.set(x, y + i, z, "minecraft:mushroom_stem");
+                for (int dx = -2; dx <= 2; dx++)
+                    for (int dz = -2; dz <= 2; dz++) {
+                        if (Math.abs(dx) + Math.abs(dz) < 4) w.set(x + dx, y + height, z + dz, "verden_world:chapeu_luar");
+                        if (Math.abs(dx) < 2 && Math.abs(dz) < 2) w.set(x + dx, y + height + 1, z + dz, "verden_world:chapeu_luar");
+                    }
+            }
     }
 
     private static boolean dry(VerdenTerrain t, int x, int z, Column c) {
