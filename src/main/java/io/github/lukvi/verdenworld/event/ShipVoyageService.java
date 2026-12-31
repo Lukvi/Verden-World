@@ -2,6 +2,8 @@ package io.github.lukvi.verdenworld.event;
 
 import io.github.lukvi.verdenworld.VerdenWorldMod;
 import io.github.lukvi.verdenworld.core.VoyageShipPlan;
+import io.github.lukvi.verdenworld.core.VoyageScenery;
+import io.github.lukvi.verdenworld.core.VoyagePath;
 import io.github.lukvi.verdenworld.core.VoyageShipPlan.Pos;
 import io.github.lukvi.verdenworld.entity.ResidentPopulationCatalog;
 import io.github.lukvi.verdenworld.entity.ResidentProfile;
@@ -23,6 +25,9 @@ import net.minecraft.item.BlockItem;
 import net.minecraft.item.BucketItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtFloat;
+import net.minecraft.nbt.NbtList;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.RegistryKey;
@@ -79,6 +84,9 @@ public final class ShipVoyageService {
         String destination;
         int slot, age, length, task = -1, touches, done;
         boolean soup, rest, helm;
+        VoyagePath.Pose destinationBerth;
+        final List<Entity> origin_port = new ArrayList<>(), target_port = new ArrayList<>();
+        final List<Entity> islandA = new ArrayList<>(), islandB = new ArrayList<>();
         final List<UUID> crew = new ArrayList<>();
         final List<UUID> party = new ArrayList<>();
 
@@ -97,6 +105,7 @@ public final class ShipVoyageService {
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
             ACTIVE.values().forEach(c -> close(server, c));
             ACTIVE.clear();
+            SHOTS.clear();
         });
         ServerEntityEvents.ENTITY_LOAD.register((entity, world) -> {
             if (entity.getCommandTags().contains(TAG) && !OWNED.contains(entity.getUuid()))
@@ -117,7 +126,171 @@ public final class ShipVoyageService {
         });
     }
 
+    /** Navio filmado no mapa real, saindo de um porto ou chegando nele. */
+    private static final class Shot {
+        ServerWorld world;
+        Entity ship, rider;
+        Vec3d from, to;
+        float yaw;
+        int age;
+        boolean arrival;
+        Runnable then;
+        String destination;
+    }
+
+    private static final List<Shot> SHOTS = new ArrayList<>();
+    private static final int SHOT_TICKS = 125;
+
+    /** Filma a saída do porto e só então leva o passageiro ao convés. */
+    public static boolean sail(ServerPlayerEntity player, VoyagePath.Pose berth, VoyagePath.Pose destinationBerth,
+                               Vec3d arrival, String destination, int lengthTicks) {
+        if (active(player.getUuid()) || player.getServer().getWorld(SEA) == null) return false;
+        Vec3d start = new Vec3d(berth.x(), player.getY(), berth.z());
+        Vec3d out = start.subtract(player.getPos()).multiply(1, 0, 1);
+        out = out.lengthSquared() < 1 ? new Vec3d(0, 0, 1) : out.normalize();
+        Runnable board = () -> {
+            if (player.isRemoved() || player.isDisconnected() || !depart(player, arrival, destination, lengthTicks))
+                return;
+            ACTIVE.get(player.getUuid()).destinationBerth = destinationBerth;
+        };
+        shot(player.getServerWorld(), player, start, start.add(out.multiply(40)), false, destination, board);
+        return true;
+    }
+
+    private static void shot(ServerWorld world, Entity rider, Vec3d from, Vec3d to, boolean arrival,
+                             String destination, Runnable then) {
+        Shot s = new Shot();
+        s.world = world;
+        s.rider = rider;
+        s.from = from;
+        s.to = to;
+        s.arrival = arrival;
+        s.destination = destination;
+        s.then = then;
+        s.yaw = (float) Math.toDegrees(Math.atan2(-(to.x - from.x), to.z - from.z));
+        world.getChunk((int) Math.floor(from.x) >> 4, (int) Math.floor(from.z) >> 4);
+        s.ship = VerdenWorldMod.MERCHANT_SHIP_ENTITY.create(world);
+        if (s.ship != null) {
+            ((io.github.lukvi.verdenworld.entity.SailingVesselEntity) s.ship).setOnVoyage();
+            s.ship.refreshPositionAndAngles(from.x, waterline(world, from.x, from.z), from.z, s.yaw, 0);
+            s.ship.addCommandTag(TAG);
+            s.ship.setInvulnerable(true);
+            OWNED.add(s.ship.getUuid());
+            world.spawnEntity(s.ship);
+        }
+        SHOTS.add(s);
+    }
+
+    private static double waterline(ServerWorld world, double x, double z) {
+        return world.getTopY(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING,
+                (int) Math.floor(x), (int) Math.floor(z)) - 0.75;
+    }
+
+    private static void shots() {
+        for (Shot s : new ArrayList<>(SHOTS)) {
+            s.age++;
+            if (s.ship != null && !s.ship.isRemoved()) {
+                double t = Math.min(1, s.age / (double) SHOT_TICKS);
+                double eased = s.arrival ? 1 - (1 - t) * (1 - t) : t * t;
+                Vec3d at = s.from.lerp(s.to, eased);
+                s.ship.setVelocity(Vec3d.ZERO);
+                s.ship.setPosition(at.x, waterline(s.world, at.x, at.z), at.z);
+                s.ship.setYaw(s.yaw);
+                s.world.spawnParticles(ParticleTypes.SPLASH, at.x, s.ship.getY() + 0.8, at.z, 10, 1.5, 0.1, 1.5, 0.1);
+                // A cena começa depois que o cliente já recebeu o navio.
+                if (s.age == 5 && s.rider instanceof ServerPlayerEntity player
+                        && ServerPlayNetworking.canSend(player, VerdenVoyagePayload.ID))
+                    ServerPlayNetworking.send(player,
+                            new VerdenVoyagePayload(s.destination, s.arrival, s.yaw, s.ship.getId()));
+            }
+            if (s.age < SHOT_TICKS) continue;
+            SHOTS.remove(s);
+            if (s.ship != null) {
+                OWNED.remove(s.ship.getUuid());
+                s.ship.discard();
+            }
+            if (s.then != null) s.then.run();
+        }
+    }
+
+    /** Põe o cenário do convés no lugar: porto que fica, ilhas e porto que chega. */
+    private static void backdrop(ServerWorld sea, Crossing c) {
+        if (c.age % 5 != 0) return;
+        slide(sea, c, c.origin_port, VoyageScenery.port(), VoyageScenery.departure(c.age));
+        slide(sea, c, c.target_port, VoyageScenery.port(), VoyageScenery.arrival(c.length - c.age));
+        boolean open = c.age > VoyageScenery.HARBOR_TICKS / 2 && c.length - c.age > VoyageScenery.HARBOR_TICKS / 2;
+        slide(sea, c, c.islandA, VoyageScenery.island(0), open ? VoyageScenery.island(c.age, 0) : null);
+        slide(sea, c, c.islandB, VoyageScenery.island(1), open ? VoyageScenery.island(c.age, 1) : null);
+    }
+
+    private static void slide(ServerWorld sea, Crossing c, List<Entity> parts, List<VoyageScenery.Box> boxes,
+                              double[] at) {
+        // Some quando não há posição, ou quando o ciclo da ilha recomeça lá na frente.
+        boolean jumped = at != null && !parts.isEmpty()
+                && Math.abs(parts.get(0).getZ() - (at[2] + boxes.get(0).z())) > 20;
+        if (at == null || jumped) {
+            parts.forEach(part -> {
+                OWNED.remove(part.getUuid());
+                part.discard();
+            });
+            parts.clear();
+        }
+        if (at == null) return;
+        boolean fresh = parts.isEmpty();
+        for (int i = 0; i < boxes.size(); i++) {
+            VoyageScenery.Box box = boxes.get(i);
+            double x = c.slot * SPACING + at[0] + box.x(), y = DECK - 1 + at[1] + box.y(), z = at[2] + box.z();
+            if (!fresh) {
+                if (i < parts.size()) parts.get(i).setPosition(x, y, z);
+                continue;
+            }
+            Entity part = display(sea, box);
+            if (part == null) continue;
+            part.refreshPositionAndAngles(x, y, z, 0, 0);
+            part.addCommandTag(TAG);
+            OWNED.add(part.getUuid());
+            if (sea.spawnEntity(part)) parts.add(part);
+        }
+    }
+
+    /** Um bloco esticado (block display), configurado pelos mesmos dados do comando /summon. */
+    private static Entity display(ServerWorld sea, VoyageScenery.Box box) {
+        Entity entity = EntityType.BLOCK_DISPLAY.create(sea);
+        if (entity == null) return null;
+        NbtCompound state = new NbtCompound();
+        state.putString("Name", box.block());
+        NbtCompound transform = new NbtCompound();
+        transform.put("translation", floats(0, 0, 0));
+        transform.put("scale", floats(box.w(), box.h(), box.d()));
+        transform.put("left_rotation", floats(0, 0, 0, 1));
+        transform.put("right_rotation", floats(0, 0, 0, 1));
+        NbtCompound data = new NbtCompound();
+        data.put("block_state", state);
+        data.put("transformation", transform);
+        data.putInt("teleport_duration", 5);
+        data.putFloat("view_range", 4.0F);
+        entity.readNbt(data);
+        return entity;
+    }
+
+    private static NbtList floats(float... values) {
+        NbtList list = new NbtList();
+        for (float value : values) list.add(NbtFloat.of(value));
+        return list;
+    }
+
+    private static void clearBackdrop(Crossing c) {
+        for (List<Entity> parts : List.of(c.origin_port, c.target_port, c.islandA, c.islandB)) {
+            parts.forEach(part -> {
+                OWNED.remove(part.getUuid());
+                part.discard();
+            });
+            parts.clear();
+        }
+    }
+
     public static boolean active(UUID rider) {
+        if (SHOTS.stream().anyMatch(s -> !s.arrival && s.rider.getUuid().equals(rider))) return true;
         return ACTIVE.containsKey(rider);
     }
 
@@ -162,8 +335,6 @@ public final class ShipVoyageService {
         say(rider, "Todos a bordo! Destino: " + destination
                 + ". Explore o convés, o porão, a cabine e o cesto da gávea.");
         hud(c);
-        if (rider instanceof ServerPlayerEntity player && ServerPlayNetworking.canSend(player, VerdenVoyagePayload.ID))
-            ServerPlayNetworking.send(player, new VerdenVoyagePayload(destination, false, 180));
         return true;
     }
 
@@ -180,7 +351,7 @@ public final class ShipVoyageService {
 
     private static void chunks(ServerWorld sea, Crossing c, boolean forced) {
         int cx = (c.slot * SPACING) >> 4;
-        for (int x = -3; x <= 3; x++) for (int z = -3; z <= 2; z++) sea.setChunkForced(cx + x, z, forced);
+        for (int x = -4; x <= 4; x++) for (int z = -10; z <= 9; z++) sea.setChunkForced(cx + x, z, forced);
     }
 
     private static void move(Entity entity, ServerWorld world, Crossing c, Pos p, float yaw) {
@@ -209,6 +380,7 @@ public final class ShipVoyageService {
     private static void tick(MinecraftServer server) {
         ServerWorld sea = server.getWorld(SEA);
         if (sea == null) return;
+        shots();
         for (Crossing c : new ArrayList<>(ACTIVE.values())) {
             // Morreu ou saiu do mar por outro meio: a travessia acaba sem mover ninguém.
             if (c.rider.isRemoved() || c.age > 20 && c.rider.getWorld() != sea) {
@@ -219,6 +391,7 @@ public final class ShipVoyageService {
             c.age++;
             overboard(sea, c);
             if (c.age % 4 == 0) scenery(sea, c);
+            backdrop(sea, c);
             if (c.task < 0 && c.done < TASKS && c.age % TASK_EVERY == TASK_EVERY / 2) begin(c, sea);
             if (c.task >= 0) {
                 BlockPos spot = c.at(WORK[c.task].spot());
@@ -388,6 +561,14 @@ public final class ShipVoyageService {
         send(c.rider, new VerdenVoyageHudPayload("", -1, 0, true));
         say(c.rider, arrived ? "Terra firme! Você chegou: " + c.destination + "."
                 : "O navio volta ao porto de partida.");
+        VoyagePath.Pose berth = c.destinationBerth;
+        if (arrived && berth != null && c.rider instanceof ServerPlayerEntity) {
+            // O navio é visto entrando no porto de destino.
+            Vec3d dock = new Vec3d(berth.x(), target.y, berth.z());
+            Vec3d sea_side = dock.subtract(target).multiply(1, 0, 1);
+            sea_side = sea_side.lengthSquared() < 1 ? new Vec3d(0, 0, 1) : sea_side.normalize();
+            shot(c.home, c.rider, dock.add(sea_side.multiply(40)), dock, true, c.destination, null);
+        }
         return true;
     }
 
@@ -395,6 +576,7 @@ public final class ShipVoyageService {
     private static void close(MinecraftServer server, Crossing c) {
         ServerWorld sea = server.getWorld(SEA);
         if (sea == null) return;
+        clearBackdrop(c);
         for (UUID companion : c.party) {
             Entity member = sea.getEntity(companion);
             if (member != null) member.teleport(c.home, c.origin.x, c.origin.y, c.origin.z, Set.of(), 0, 0);

@@ -65,7 +65,7 @@ public final class VoyageService {
         String destination;
         double distance;
         int boarding;
-        boolean departed;
+        boolean departed, approaching;
         Entity vehicle, horse, driver;
     }
 
@@ -282,7 +282,8 @@ public final class VoyageService {
         }
         // Viagem de porto a porto é feita a bordo do navio; o passeio segue no barco, pelo mapa.
         boolean aboard = boat && to != null
-                ? ShipVoyageService.depart(player, landing(player.getServerWorld(), to), name,
+                ? ShipVoyageService.sail(player, path.at(0), path.at(path.length()),
+                        landing(player.getServerWorld(), to), name,
                         (int) Math.max(2400, Math.min(6000, path.length() / BOAT_SPEED)))
                 : start(player.getServerWorld(), player, path, boat, name);
         // Só cobra depois que a viagem começou.
@@ -403,8 +404,12 @@ public final class VoyageService {
             if (world.getTime() % 20 == 0) progress(voyage);
             move(voyage, voyage.vehicle, pose);
             if (voyage.horse != null) move(voyage, voyage.horse, voyage.path.at(next + HITCH));
-            if (next >= voyage.path.length()) {
+            // A chegada é filmada antes do fim, para ver o veículo se aproximando.
+            if (!voyage.approaching && voyage.path.length() - next <= 48) {
+                voyage.approaching = true;
                 scene(voyage, true);
+            }
+            if (next >= voyage.path.length()) {
                 end(id, "Você chegou: " + voyage.destination + ".");
             }
         }
@@ -421,7 +426,7 @@ public final class VoyageService {
         if (voyage.rider instanceof ServerPlayerEntity player
                 && ServerPlayNetworking.canSend(player, VerdenVoyagePayload.ID)) {
             ServerPlayNetworking.send(player, new VerdenVoyagePayload(voyage.destination, arrival,
-                    voyage.path.at(voyage.distance).yaw()));
+                    voyage.path.at(voyage.distance).yaw(), -1));
         }
     }
 
