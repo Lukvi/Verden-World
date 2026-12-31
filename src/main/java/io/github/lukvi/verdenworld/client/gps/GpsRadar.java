@@ -75,6 +75,20 @@ final class GpsRadar {
     /** Só o que o jogo já carregou em volta do jogador. */
     static List<Blip> scan() {
         MinecraftClient client = MinecraftClient.getInstance();
+        // Classificar todo mundo a cada quadro pesa em cidade cheia; dez vezes por segundo basta.
+        long now = System.currentTimeMillis();
+        if (client.world == scanned && now - scannedAt < 100) return last;
+        scanned = client.world;
+        scannedAt = now;
+        last = read(client);
+        return last;
+    }
+
+    private static Object scanned;
+    private static long scannedAt;
+    private static List<Blip> last = List.of();
+
+    private static List<Blip> read(MinecraftClient client) {
         List<Blip> blips = new ArrayList<>();
         if (client.world == null || client.player == null) return blips;
         for (Entity e : client.world.getEntities()) {

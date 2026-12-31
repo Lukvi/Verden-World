@@ -72,7 +72,7 @@ A divisão abaixo segue o quadro; onde um item tocar a área de outro, combine p
 - [ ] Portões dos reinos estão ruins. — cidades e vilas: portaria com arco, pilares mais altos, casa da guarda e lampiões (falta o dono testar)
 - [ ] Câmara de Areia está feia. — cidades e vilas: refeita conforme Prelúdio e Agouro (abóbada, mesa em U, lustres, tapeçarias, pórtico) (falta o dono testar)
 - [x] Alfaiataria não é encontrada (com roupas e clima). — cidades e vilas: toda cidade tem ao menos uma, com balcão (falta o dono testar)
-- [ ] Mundo muito escuro: melhorar a iluminação. — cidades e vilas: luz invisível nas ruas e casas de cidades e vilas (falta o dono testar; ermos não mudaram)
+- [ ] Mundo muito escuro: melhorar a iluminação. — cidades e vilas: calçamento luminoso nas ruas de cidades e vilas; as casas já têm lampiões (falta o dono testar; ermos não mudaram)
 - [ ] Faltam poças d'água. — cidades e vilas: poças nas ruas planas, menos em Flerin (deserto) e Rodi (canais) (falta o dono testar)
 - [x] Montainezz: mais montanhosa, sobre cordilheiras naturais, montanhas maiores; inspirada na Grécia antiga. — Claude (cidades e vilas): vale entre cordilheiras, casario e templos gregos (falta o dono testar)
 - [ ] Montainezz: ensolarada, o clima é controlado por magia (com roupas e clima). — cidades e vilas: sem chuva nem neve; falta roupas e clima tirar o frio

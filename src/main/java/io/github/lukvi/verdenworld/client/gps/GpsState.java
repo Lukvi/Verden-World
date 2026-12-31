@@ -115,7 +115,12 @@ final class GpsState {
             Target to = target;
             routedX = x;
             routedZ = z;
-            search = CompletableFuture.supplyAsync(() -> MapData.route(VerdenWorldMod.terrain(), x, z, to.x(), to.z()));
+            search = CompletableFuture.supplyAsync(() -> MapData.route(VerdenWorldMod.terrain(), x, z, to.x(), to.z()))
+                    .exceptionally(error -> {
+                        // Sem rota o jogo segue; o destino continua marcado.
+                        VerdenWorldMod.LOG.warn("Falha ao traçar a rota do GPS", error);
+                        return List.of();
+                    });
         }
     }
 }

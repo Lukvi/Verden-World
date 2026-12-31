@@ -22,12 +22,17 @@ public final class MapRoads {
 
     private static final WeakHashMap<VerdenTerrain, Graph> CACHE = new WeakHashMap<>();
 
+    private record Built(VerdenTerrain terrain, List<List<int[]>> lines) { }
+
+    private static volatile Built latest;
+
     private MapRoads() { }
 
     /** As estradas como linhas, ou nada se ainda não foram calculadas; não faz esperar. */
     public static List<List<int[]>> ready(VerdenTerrain terrain) {
-        Graph graph = CACHE.get(terrain);
-        return graph == null ? List.of() : graph.lines();
+        // Sem tocar no cache, que outra linha de execução pode estar preenchendo.
+        Built built = latest;
+        return built == null || built.terrain() != terrain ? List.of() : built.lines();
     }
 
     /** Calcula a malha; a primeira vez demora, então chame fora da tela de jogo. */
@@ -84,6 +89,7 @@ public final class MapRoads {
         }
         cached = new Graph(List.copyOf(lines), x, z, next);
         CACHE.put(terrain, cached);
+        latest = new Built(terrain, cached.lines());
         return cached;
     }
 

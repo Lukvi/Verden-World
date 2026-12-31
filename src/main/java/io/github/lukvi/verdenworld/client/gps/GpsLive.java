@@ -99,7 +99,10 @@ final class GpsLive {
     }
 
     static int topHeight(ClientWorld now, int x, int z) {
-        return now.getTopY(Heightmap.Type.WORLD_SURFACE, x, z) - 1;
+        int y = now.getTopY(Heightmap.Type.WORLD_SURFACE, x, z) - 1;
+        // Blocos invisíveis no alto (luz, barreira) não contam como relevo.
+        for (int i = 0; i < 6 && now.getBlockState(POS.set(x, y, z)).getMapColor(now, POS) == MapColor.CLEAR; i++) y--;
+        return y;
     }
 
     /** A cor do bloco mais alto visível na coluna. */
@@ -148,18 +151,45 @@ final class GpsLive {
         return slope == 0 ? COLORS[slot] : shade(COLORS[slot], slope > 0 ? 1.16 : 0.8);
     }
 
+    /** De onde a imagem na tela foi tirada; o que se desenha por cima usa o mesmo ponto de vista. */
+    record Pose(double x, double z, double blocksPerPixel, float yaw) { }
+
+    private static Pose built;
+    private static boolean builtRound;
+    private static long builtAt;
+
     /**
      * Desenha o mapa girado para o rumo {@code yaw}, redondo ou quadrado, já com a moldura.
      * O alto da tela é a frente do jogador.
      */
-    static void draw(DrawContext context, int left, int top, int size, double x, double z, double blocksPerPixel,
+    static Pose draw(DrawContext context, int left, int top, int size, double x, double z, double blocksPerPixel,
                      float yaw, boolean round) {
         int dense = size * 2;
-        if (texture == null || texture.getImage().getWidth() != dense) {
+        boolean fresh = texture == null || texture.getImage().getWidth() != dense;
+        if (fresh) {
             if (id != null) MinecraftClient.getInstance().getTextureManager().destroyTexture(id);
             texture = new NativeImageBackedTexture(new NativeImage(dense, dense, false));
             id = MinecraftClient.getInstance().getTextureManager().registerDynamicTexture("verden_gps_radar", texture);
         }
+        // Refazer a imagem custa: no máximo 30 vezes por segundo, e parado só de vez em quando.
+        long now = System.currentTimeMillis(), age = now - builtAt;
+        boolean changed = built == null || builtRound != round || Math.hypot(x - built.x, z - built.z) > blocksPerPixel / 4
+                || Math.abs(yaw - built.yaw) > 0.5F || Math.abs(blocksPerPixel - built.blocksPerPixel) > 0.01;
+        if (fresh || age >= 250 || changed && age >= 33) {
+            built = new Pose(x, z, blocksPerPixel, yaw);
+            builtRound = round;
+            builtAt = now;
+            paint(dense, round);
+        }
+        RenderSystem.enableBlend();
+        context.drawTexture(id, left, top, size, size, 0, 0, dense, dense, dense, dense);
+        RenderSystem.disableBlend();
+        return built;
+    }
+
+    private static void paint(int dense, boolean round) {
+        double x = built.x, z = built.z, blocksPerPixel = built.blocksPerPixel;
+        float yaw = built.yaw;
         NativeImage image = texture.getImage();
         double rad = Math.toRadians(yaw), sin = Math.sin(rad), cos = Math.cos(rad);
         double half = dense / 2.0, per = blocksPerPixel / 2;
@@ -180,8 +210,5 @@ final class GpsLive {
             image.setColor(px, py, argb & 0xFF00FF00 | argb >> 16 & 255 | (argb & 255) << 16);
         }
         texture.upload();
-        RenderSystem.enableBlend();
-        context.drawTexture(id, left, top, size, size, 0, 0, dense, dense, dense, dense);
-        RenderSystem.disableBlend();
     }
 }

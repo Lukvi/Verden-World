@@ -771,5 +771,12 @@
   "block.verden_world.junco_verlaaf": "Verlaaf reed",
   "block.verden_world.chao_musgoso": "Mossy floor",
   "block.verden_world.runa_chao": "Floor rune",
-  "block.verden_world.chapeu_luar": "Moon cap"
+  "block.verden_world.chapeu_luar": "Moon cap",
+  "block.verden_world.calcada_luz_arenito": "Glowing sandstone paving",
+  "block.verden_world.calcada_luz_pedra_negra": "Glowing blackstone paving",
+  "block.verden_world.calcada_luz_diorito": "Glowing diorite paving",
+  "block.verden_world.calcada_luz_pedregulho": "Glowing cobblestone paving",
+  "block.verden_world.calcada_luz_pedregulho_fraca": "Dim glowing cobblestone paving",
+  "block.verden_world.calcada_luz_tijolo": "Glowing brick paving",
+  "block.verden_world.calcada_luz_barro": "Glowing mud paving"
 }

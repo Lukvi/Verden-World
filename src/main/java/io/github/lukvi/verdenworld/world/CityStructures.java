@@ -937,7 +937,6 @@ public final class CityStructures {
 
         void column(int dx, int dz) {
             byte cell = cell(dx, dz);
-            if (cell == BUILDING) indoorLight(dx, dz);
             if (cell == BLOCKED || cell == BUILDING) return;
             if (cell == FREE || cell == YARD) {
                 soil(dx, dz);
@@ -963,8 +962,7 @@ public final class CityStructures {
             }
             boolean puddle = puddle(dx, dz, g, cell);
             set(dx, g - 1, dz, puddle ? (spec.theme() == Theme.FROST ? "minecraft:ice" : "minecraft:water")
-                    : paving(dx, dz, cell));
-            streetLight(dx, dz, g);
+                    : glow(dx, dz) != null ? glow(dx, dz) : paving(dx, dz, cell));
             for (int y = g; y < g + 3; y++) set(dx, y, dz, "minecraft:air");
             // Ladeiras viram degraus: a escada sobe na direção do vizinho mais alto.
             if (cell != PLAZA) {
@@ -978,23 +976,21 @@ public final class CityStructures {
         }
 
         /**
-         * Luz que não se vê, numa grade sobre ruas e praças: a cidade fica legível à noite e não nascem
-         * monstros nela. Nagdaar continua sombria.
+         * Numa grade de ruas e praças, a pedra do calçamento dá luz: a cidade fica legível à noite e não
+         * nascem monstros nela. Nagdaar continua sombria. Devolve nulo fora da grade.
          */
-        private void streetLight(int dx, int dz, int g) {
-            boolean dim = spec.theme() == Theme.RUGGED;
-            int gap = dim ? 9 : 7;
-            if (Math.floorMod(dx, gap) != 0 || Math.floorMod(dz, gap) != 0) return;
-            set(dx, g + 3, dz, "minecraft:light[level=" + (dim ? 8 : 13) + ",waterlogged=false]");
-        }
-
-        /** O mesmo dentro das casas; onde houver parede ou piso, o bloco da casa toma o lugar. */
-        private void indoorLight(int dx, int dz) {
-            if (Math.floorMod(dx, 5) != 2 || Math.floorMod(dz, 5) != 2) return;
-            int g = ground(dx, dz);
-            if (g < 0) return;
-            for (int y : new int[]{g + 3, g + 8})
-                set(dx, y, dz, "minecraft:light[level=" + (spec.theme() == Theme.RUGGED ? 8 : 11) + ",waterlogged=false]");
+        private String glow(int dx, int dz) {
+            int gap = 7;
+            if (Math.floorMod(dx, gap) != 0 || Math.floorMod(dz, gap) != 0) return null;
+            return "verden_world:calcada_luz_" + switch (spec.theme()) {
+                case ADOBE -> dx < -160 ? "pedregulho" : "arenito";
+                case DARK -> "pedra_negra";
+                case MARBLE, HELLENIC -> "diorito";
+                case TIMBER -> "pedregulho";
+                case FROST, CANAL -> "tijolo";
+                case STRAW -> "barro";
+                case RUGGED -> "pedregulho_fraca";
+            };
         }
 
         /** Poças rasas em manchas, só onde a rua é plana em volta, para a água não escorrer. */

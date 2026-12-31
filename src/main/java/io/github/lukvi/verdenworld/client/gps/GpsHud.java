@@ -175,8 +175,8 @@ public final class GpsHud {
     private static void render(DrawContext context, float delta) {
         MinecraftClient client = MinecraftClient.getInstance();
         chatLift = 0;
+        // Com o chat aberto o minimapa sai, para não cobrir as mensagens.
         if (client.player == null || client.world == null || client.options.hudHidden || client.currentScreen != null
-                && !(client.currentScreen instanceof net.minecraft.client.gui.screen.ChatScreen)
                 || client.getDebugHud().shouldShowDebugHud()) return;
         GpsConfig config = GpsConfig.get();
         if (config.mode == 2) return;
@@ -194,12 +194,12 @@ public final class GpsHud {
         double x = client.player.prevX + (client.player.getX() - client.player.prevX) * delta;
         double z = client.player.prevZ + (client.player.getZ() - client.player.prevZ) * delta;
         float yaw = config.rotate ? client.player.getYaw(delta) : 180;
-        double rad = Math.toRadians(yaw);
-        View view = new View(x, z, zoom, Math.sin(rad), Math.cos(rad));
         int cx = left + size / 2, cy = top + size / 2;
         double radius = size / 2.0 - 5;
 
-        GpsLive.draw(context, left, top, size, x, z, zoom, yaw, config.round);
+        GpsLive.Pose pose = GpsLive.draw(context, left, top, size, x, z, zoom, yaw, config.round);
+        double rad = Math.toRadians(pose.yaw());
+        View view = new View(pose.x(), pose.z(), pose.blocksPerPixel(), Math.sin(rad), Math.cos(rad));
         boolean verden = inVerden(client);
         GpsState.Target target = verden ? GpsState.target() : null;
         if (target != null) route(context, view, cx, cy, radius - 1, config.round);
@@ -235,7 +235,7 @@ public final class GpsHud {
         context.drawCenteredTextWithShadow(client.textRenderer, "N", nx + 1, ny - 4, 0xFFFF9A7A);
 
         int text = info(context, client, target, left, top, size, bottom, rightSide, verden);
-        if (config.corner == 0 && visible) chatLift = Math.max(0, height - text - (height - 40));
+        if (config.corner == 0 && visible) chatLift = Math.max(0, height - text - 40);
     }
 
     /** O lugar, a hora e o destino, junto do mapa. Devolve a borda de cima do que foi desenhado. */

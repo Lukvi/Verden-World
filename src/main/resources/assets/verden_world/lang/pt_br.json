@@ -877,5 +877,12 @@
   "block.verden_world.junco_verlaaf": "Junco de Verlaaf",
   "block.verden_world.chao_musgoso": "Piso musgoso",
   "block.verden_world.runa_chao": "Runa de chão",
-  "block.verden_world.chapeu_luar": "Chapéu-luar"
+  "block.verden_world.chapeu_luar": "Chapéu-luar",
+  "block.verden_world.calcada_luz_arenito": "Calçada de arenito luminosa",
+  "block.verden_world.calcada_luz_pedra_negra": "Calçada de pedra negra luminosa",
+  "block.verden_world.calcada_luz_diorito": "Calçada de diorito luminosa",
+  "block.verden_world.calcada_luz_pedregulho": "Calçada de pedregulho luminosa",
+  "block.verden_world.calcada_luz_pedregulho_fraca": "Calçada de pedregulho pouco luminosa",
+  "block.verden_world.calcada_luz_tijolo": "Calçada de tijolos luminosa",
+  "block.verden_world.calcada_luz_barro": "Calçada de barro luminosa"
 }
