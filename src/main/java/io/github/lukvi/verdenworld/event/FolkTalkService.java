@@ -19,9 +19,12 @@ import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
 
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 
 /**
  * Conversa e amizade com quem não é um morador comum: caravanas, patrulhas, soldados, pescadores.
@@ -30,6 +33,8 @@ import java.util.Set;
 public final class FolkTalkService {
     /** Assuntos já usados hoje, para a amizade não crescer repetindo a mesma frase. */
     private static final Set<String> SPOKEN = new HashSet<>();
+
+    private static final Map<UUID, String> MOOD = new HashMap<>();
 
     private FolkTalkService() { }
 
@@ -77,6 +82,9 @@ public final class FolkTalkService {
                 NpcSheet.Temperament temper = NpcSheet.temperament(speaker.getUuid());
                 BondPolicy.Reaction reaction = BondPolicy.react(temper, topic, affinity(player, speaker));
                 befriend(player, speaker, persona, topic.id, reaction.gain);
+                MOOD.put(player.getUuid(), reaction == BondPolicy.Reaction.DISLIKE ? "dislike"
+                        : reaction == BondPolicy.Reaction.LOVE ? "love"
+                        : reaction == BondPolicy.Reaction.LIKE ? "like" : "");
                 send(player, speaker, persona, BondPolicy.line(temper, topic), true);
             }
         }
@@ -111,6 +119,8 @@ public final class FolkTalkService {
         card.putString("status", "NONE");
         card.putString("temperament", NpcSheet.temperament(speaker.getUuid()).title);
         card.putInt("chats", -1);
+        String mood = MOOD.remove(player.getUuid());
+        card.putString("mood", mood == null ? "" : mood);
         List<String> options = topics ? List.of("historia", "piada", "elogio", "conselho", "voltar")
                 : List.of("conversar", "lugar", "vida", "adeus");
         ServerPlayNetworking.send(player, new VerdenDialoguePayload(speaker.getId(), Text.literal(name(speaker)),

@@ -156,6 +156,13 @@ public final class RelationshipService {
         RelationshipState.get(player.getServerWorld()).markDirty();
     }
 
+    /** Como a última frase ou presente foi recebido; vai no próximo cartão e some. */
+    private static final java.util.Map<java.util.UUID, String> MOOD = new java.util.HashMap<>();
+
+    static void mood(ServerPlayerEntity player, String mood) {
+        MOOD.put(player.getUuid(), mood);
+    }
+
     /** O cartão que acompanha cada página de conversa. */
     static NbtCompound card(ServerPlayerEntity player, VerdenResidentEntity resident) {
         RelationshipState.Tie tie = tie(player, resident);
@@ -163,6 +170,8 @@ public final class RelationshipService {
         boolean mine = status(tie) != BondPolicy.Status.NONE;
         NbtCompound card = new NbtCompound();
         card.putString("name", resident.getGivenName());
+        String mood = MOOD.remove(player.getUuid());
+        card.putString("mood", mood == null ? "" : mood);
         card.putString("role", tie.role);
         card.putString("stage", BondPolicy.stage(affinity, status(tie)));
         card.putInt("affinity", affinity);
@@ -199,6 +208,8 @@ public final class RelationshipService {
         if (topic == BondPolicy.Topic.FLIRT && reaction.gain > 0) tie.flirts++;
         dirty(player);
         gain(player, resident, reaction.gain);
+        mood(player, reaction == BondPolicy.Reaction.DISLIKE || early ? "dislike"
+                : reaction == BondPolicy.Reaction.LOVE ? "love" : reaction == BondPolicy.Reaction.LIKE ? "like" : "");
         ServerWorld world = player.getServerWorld();
         if (reaction.gain >= 2) world.spawnParticles(
                 topic == BondPolicy.Topic.FLIRT ? ParticleTypes.HEART : ParticleTypes.HAPPY_VILLAGER,

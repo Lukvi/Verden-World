@@ -24,7 +24,8 @@ public final class PreviaLacos {
         var pages = TalkUi.pages(talk, List.of("Que bom que perguntou. Pouca gente pergunta, e eu gosto de "
                 + "contar: este vale era só pedra e vento quando meus avós chegaram."), layout.textW());
         TalkUi.draw(talk, layout, new TalkUi.Card("Elandra", "Elfo Noturno · Maga · Jord", "Namorando", 38,
-                "DATING", "Gentil", 2), pages.get(0), 999, 1, pages.size() > 1, 1, 2, 0);
+                "DATING", "Gentil", 2), pages.get(0), 999, 1, pages.size() > 1, 1, 2, 0, false);
+        TalkUi.reaction(talk, "Elandra", "love", 0.5F, 427, 240);
         talk.save(out + "/conversa.png");
 
         var screen = new PreviaMagia.Canvas(PartyUi.SCREEN_W + 20, PartyUi.SCREEN_H + 20, new Color(0x223422));

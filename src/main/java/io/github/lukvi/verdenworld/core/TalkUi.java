@@ -60,7 +60,7 @@ public final class TalkUi {
      * @param choices 0 a 1: as respostas deslizando para dentro; 0 enquanto a fala não terminou
      */
     public static void draw(SpellUi.Painter p, Layout at, Card card, List<String> page, int typed, float open,
-                            boolean more, float choices, int selected, float age) {
+                            boolean more, float choices, int selected, float age, boolean you) {
         int w = at.screenW(), h = at.screenH();
         int bar = Math.round(h / 11.0F * open);
         p.fill(0, 0, w, bar, 0xFF050308);
@@ -75,7 +75,7 @@ public final class TalkUi {
         if (open < 0.6F) return;
 
         card(p, card, bar);
-        subtitle(p, at, card, page, typed, more, age);
+        subtitle(p, at, card, page, typed, more, age, you);
         if (choices > 0.0F) options(p, at, choices, selected, age);
     }
 
@@ -96,15 +96,16 @@ public final class TalkUi {
     }
 
     private static void subtitle(SpellUi.Painter p, Layout at, Card card, List<String> page, int typed,
-                                 boolean more, float age) {
+                                 boolean more, float age, boolean you) {
         int bottom = at.screenH() - 18;
         int top = bottom - PAGE_LINES * 12;
         int x = at.textX();
-        String name = card.name();
-        diamond(p, x + 3, top - 9, 3, card.romance() ? ROSE : GOLD);
-        p.text(name, x + 11, top - 13, card.romance() ? ROSE : GOLD);
+        String name = you ? "Você" : card.name();
+        int tone = you ? 0xFF8FC4F0 : card.romance() ? ROSE : GOLD;
+        diamond(p, x + 3, top - 9, 3, tone);
+        p.text(name, x + 11, top - 13, tone);
         int after = x + 11 + p.width(name) + 8;
-        p.text(SpellUi.trim(p, card.role(), Math.max(0, x + at.textW() - after)), after, top - 13, DIM);
+        if (!you) p.text(SpellUi.trim(p, card.role(), Math.max(0, x + at.textW() - after)), after, top - 13, DIM);
         // Filete que se apaga para a direita.
         for (int i = 0; i < 8; i++)
             p.fill(x + at.textW() * i / 8, top - 3, x + at.textW() * (i + 1) / 8, top - 2,
@@ -152,6 +153,26 @@ public final class TalkUi {
             case "adeus", "voltar" -> 0xFF6E6684;
             default -> 0xFF6FA0D8;
         };
+    }
+
+    /** A faixa que desce avisando como a pessoa recebeu o que você disse. */
+    public static void reaction(SpellUi.Painter p, String name, String mood, float t, int screenW, int screenH) {
+        if (mood.isEmpty() || t >= 1.0F) return;
+        String text = switch (mood) {
+            case "love" -> "♥  " + name + " adorou isso";
+            case "like" -> "✦  " + name + " gostou";
+            case "dislike" -> "✖  " + name + " não gostou";
+            default -> "";
+        };
+        if (text.isEmpty()) return;
+        int color = mood.equals("love") ? ROSE : mood.equals("like") ? 0xFF8FD6A0 : 0xFFD07A6A;
+        float slide = Math.min(1.0F, Math.min(t * 7.0F, (1.0F - t) * 7.0F));
+        // No canto oposto ao cartão, para um não cobrir o outro.
+        int w = p.width(text) + 28, x = screenW - w - 10;
+        int y = Math.round(screenH / 11.0F + 6 - (1.0F - slide) * (screenH / 11.0F + 30));
+        SpellUi.chamfer(p, x - 1, y - 1, w + 2, 20, 7, color);
+        SpellUi.chamfer(p, x, y, w, 18, 6, 0xF0171020);
+        p.text(text, x + 14, y + 5, color);
     }
 
     /** O ganho de amizade que sobe e some ao lado do cartão. */

@@ -171,6 +171,7 @@ public final class ResidentDialogueService {
             return;
         }
         held.decrement(1);
+        RelationshipService.mood(player, value > 1 ? "love" : "like");
         gifts.record(player.getUuid(), resident.getUuid(), today(player));
         if (value > 1) RelationshipService.likedGift(player, resident);
         GossipService.remember(player, resident, GossipPolicy.Deed.GIFT);

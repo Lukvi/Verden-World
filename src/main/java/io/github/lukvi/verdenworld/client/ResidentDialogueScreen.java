@@ -1,6 +1,7 @@
 package io.github.lukvi.verdenworld.client;
 
 import io.github.lukvi.verdenworld.core.CutscenePath;
+import io.github.lukvi.verdenworld.core.PlayerLines;
 import io.github.lukvi.verdenworld.core.TalkUi;
 import io.github.lukvi.verdenworld.network.VerdenDialogueChoicePayload;
 import io.github.lukvi.verdenworld.network.VerdenDialoguePayload;
@@ -54,6 +55,15 @@ public final class ResidentDialogueScreen extends Screen {
             Map.entry("voltar", "Voltar"),
             Map.entry("adeus", "Até logo"));
 
+    /** Os três planos da conversa: por cima do seu ombro, sobre o seu rosto e o close de quem ouve. */
+    private enum Shot { OVER, YOU, CLOSE }
+
+    private Shot shot = Shot.OVER;
+    private int shotStart, spokenAge, reactionStart = -100;
+    /** A sua fala está na legenda; a resposta espera ela terminar. */
+    private boolean speaking, leaving;
+    private VerdenDialoguePayload reply;
+    private String mood = "";
     private VerdenDialoguePayload page;
     private TalkUi.Layout layout;
     private List<List<String>> pages = List.of();
@@ -72,6 +82,19 @@ public final class ResidentDialogueScreen extends Screen {
 
     /** A resposta chega na mesma cena: a câmera não sai do lugar. */
     void update(VerdenDialoguePayload next) {
+        if (speaking) reply = next;
+        else answer(next);
+    }
+
+    private void answer(VerdenDialoguePayload next) {
+        speaking = false;
+        reply = null;
+        mood = next.card().getString("mood");
+        if (!mood.isEmpty()) {
+            reactionStart = age;
+            DialogueActing.react(mood);
+        }
+        cut(mood.isEmpty() ? Shot.OVER : Shot.CLOSE);
         int before = page.card().getInt("affinity"), after = next.card().getInt("affinity");
         if (after > before) {
             gain = after - before;
@@ -80,6 +103,12 @@ public final class ResidentDialogueScreen extends Screen {
         }
         page = next;
         arrange();
+    }
+
+    private void cut(Shot next) {
+        if (shot == next) return;
+        shot = next;
+        shotStart = age;
     }
 
     @Override
@@ -91,7 +120,9 @@ public final class ResidentDialogueScreen extends Screen {
             client.options.hudHidden = true;
             client.options.setPerspective(Perspective.THIRD_PERSON_BACK);
             face();
+            DialogueActing.entity = page.entityId();
         }
+        speaking = false;
         arrange();
     }
 
@@ -130,23 +161,42 @@ public final class ResidentDialogueScreen extends Screen {
         client.player.setBodyYaw(yaw);
     }
 
-    /** Por cima do ombro direito do jogador, olhando para quem fala. */
+    /**
+     * A câmera fica sempre do mesmo lado da linha entre os dois, como no cinema, e chega
+     * um pouco mais perto enquanto o plano dura.
+     */
     CutscenePath.Pose pose(float tickDelta, Entity focused) {
         Entity speaker = speaker();
         if (speaker == null) return null;
         Vec3d eye = focused.getCameraPosVec(tickDelta);
         Vec3d head = speaker.getLerpedPos(tickDelta).add(0.0, speaker.getHeight() * 0.82, 0.0);
         Vec3d ahead = new Vec3d(head.x - eye.x, 0.0, head.z - eye.z);
-        if (ahead.lengthSquared() < 0.01) return null;
+        double apart = ahead.length();
+        if (apart < 0.1) return null;
         ahead = ahead.normalize();
         Vec3d right = new Vec3d(-ahead.z, 0.0, ahead.x);
-        Vec3d wanted = eye.subtract(ahead.multiply(1.5)).add(right.multiply(0.95)).add(0.0, 0.25, 0.0);
-        Vec3d aim = head.subtract(right.multiply(0.1)).add(0.0, -0.15, 0.0);
+        double push = 1.0 - Math.min(1.0, (age + tickDelta - shotStart) / 90.0) * 0.07;
+        Vec3d aim, wanted;
+        switch (shot) {
+            case YOU -> {
+                aim = eye.add(0.0, -0.12, 0.0);
+                wanted = eye.add(ahead.multiply((apart + 0.9) * push)).add(right.multiply(0.95)).add(0.0, 0.15, 0.0);
+            }
+            case CLOSE -> {
+                aim = head.add(0.0, -0.05, 0.0);
+                double near = Math.min(1.35, apart * 0.65) * push;
+                wanted = head.subtract(ahead.multiply(near)).add(right.multiply(0.4));
+            }
+            default -> {
+                aim = head.subtract(right.multiply(0.1)).add(0.0, -0.15, 0.0);
+                wanted = eye.subtract(ahead.multiply(1.5 * push)).add(right.multiply(0.95)).add(0.0, 0.25, 0.0);
+            }
+        }
+        // Só a entrada é um movimento; dali em diante são cortes.
         float k = Math.min(1.0F, (age + tickDelta) / 12.0F);
-        float s = k * k * (3.0F - 2.0F * k);
-        Vec3d from = eye.lerp(wanted, s);
+        Vec3d from = eye.lerp(wanted, k * k * (3.0F - 2.0F * k));
         // Um respiro quase imperceptível, para a imagem não parecer parada.
-        from = from.add(right.multiply(Math.sin((age + tickDelta) * 0.02) * 0.04));
+        from = from.add(right.multiply(Math.sin((age + tickDelta) * 0.02) * 0.03));
         return new CutscenePath.Pose(from.x, from.y, from.z, aim.x, aim.y, aim.z);
     }
 
@@ -157,7 +207,7 @@ public final class ResidentDialogueScreen extends Screen {
     }
 
     private boolean choosing() {
-        return index == pages.size() - 1 && typed(age) >= TalkUi.length(pages.get(index));
+        return !speaking && index == pages.size() - 1 && typed(age) >= TalkUi.length(pages.get(index));
     }
 
     @Override
@@ -170,9 +220,19 @@ public final class ResidentDialogueScreen extends Screen {
             close();
             return;
         }
-        if (choosing() && choicesStart < 0) choicesStart = age;
+        if (choosing() && choicesStart < 0) {
+            choicesStart = age;
+            cut(Shot.OVER);
+        }
         int letters = typed(age);
-        if (!skipped && letters < TalkUi.length(pages.get(index)) && age % 2 == 0) {
+        boolean typing = letters < TalkUi.length(pages.get(index));
+        DialogueActing.talking = !speaking && typing;
+        if (speaking) {
+            if (typing) spokenAge = age;
+            // Um instante depois da sua frase vem a resposta.
+            else if (age - spokenAge > 12) after();
+        }
+        if (!skipped && typing && age % 2 == 0) {
             // Cada pessoa tem um tom de voz.
             float voice = 0.8F + Math.floorMod(speaker.getUuid().hashCode(), 9) * 0.1F;
             client.getSoundManager().play(PositionedSoundInstance.master(
@@ -184,9 +244,24 @@ public final class ResidentDialogueScreen extends Screen {
     private void advance() {
         if (typed(age) < TalkUi.length(pages.get(index))) {
             skipped = true;
+        } else if (speaking) {
+            after();
         } else if (index < pages.size() - 1) {
             index++;
             startPage();
+            // Falas longas alternam o plano.
+            cut(index % 2 == 0 ? Shot.OVER : Shot.CLOSE);
+        }
+    }
+
+    /** Sua frase terminou: vem a resposta, a despedida ou, se nada veio, a última fala de novo. */
+    private void after() {
+        if (leaving) close();
+        else if (reply != null) answer(reply);
+        else if (age - spokenAge > 40) {
+            speaking = false;
+            cut(Shot.OVER);
+            arrange();
         }
     }
 
@@ -194,12 +269,21 @@ public final class ResidentDialogueScreen extends Screen {
         if (option < 0 || option >= layout.options().size() || waiting > 0) return;
         String id = layout.options().get(option).id();
         client.getSoundManager().play(PositionedSoundInstance.master(SoundEvents.UI_BUTTON_CLICK, 1.2F));
-        if ("adeus".equals(id)) {
-            close();
+        String said = PlayerLines.of(id, client.player.getRandom().nextInt(100));
+        leaving = "adeus".equals(id);
+        if (!leaving) ClientPlayNetworking.send(new VerdenDialogueChoicePayload(page.entityId(), id));
+        waiting = 10;
+        if (said.isEmpty()) {
+            if (leaving) close();
             return;
         }
-        waiting = 20;
-        ClientPlayNetworking.send(new VerdenDialogueChoicePayload(page.entityId(), id));
+        speaking = true;
+        reply = null;
+        pages = TalkUi.pages(new GuiPainter(null), List.of(said), layout.textW());
+        index = 0;
+        spokenAge = age;
+        startPage();
+        cut(Shot.YOU);
     }
 
     private int hovered(double mouseX, double mouseY) {
@@ -257,6 +341,7 @@ public final class ResidentDialogueScreen extends Screen {
             client.options.hudHidden = previousHudHidden;
             client.options.setPerspective(previousPerspective);
             previousPerspective = null;
+            DialogueActing.clear();
         }
         super.removed();
     }
@@ -274,7 +359,8 @@ public final class ResidentDialogueScreen extends Screen {
                         card.getString("stage"), card.getInt("affinity"), card.getString("status"),
                         card.getString("temperament"), card.getInt("chats")),
                 pages.get(index), typed(time), Math.min(1.0F, time / 10.0F), index < pages.size() - 1,
-                choices, selected, time);
+                choices, selected, time, speaking);
+        TalkUi.reaction(painter, card.getString("name"), mood, (time - reactionStart) / 60.0F, width, height);
         TalkUi.gain(painter, gain, (time - gainStart) / 40.0F, height);
     }
 
