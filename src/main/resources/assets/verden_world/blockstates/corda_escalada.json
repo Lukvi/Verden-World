@@ -1,0 +1,20 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "verden_world:block/corda_escalada",
+   "y": 0
+  },
+  "facing=east": {
+   "model": "verden_world:block/corda_escalada",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "verden_world:block/corda_escalada",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "verden_world:block/corda_escalada",
+   "y": 270
+  }
+ }
+}

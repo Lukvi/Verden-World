@@ -48,7 +48,8 @@ final class VoyageClient {
                     context.getScaledWindowHeight() - 76 - VoyageUi.HUD_H,
                     state.destination(), state.progress(), VoyageUi.duration(state.seconds()), state.boat(),
                     panelKey.getBoundKeyLocalizedText().getString(),
-                    client.options.sneakKey.getBoundKeyLocalizedText().getString());
+                    client.world != null && client.world.getRegistryKey().getValue().getPath().equals("alto_mar")
+                            ? "" : client.options.sneakKey.getBoundKeyLocalizedText().getString());
         });
     }
 

@@ -3,7 +3,8 @@
   "textures": {
     "iron": "verden_world:block/ferro_escuro",
     "coal": "verden_world:block/brasa",
-    "particle": "verden_world:block/ferro_escuro"
+    "particle": "verden_world:block/ferro_escuro",
+    "fire": "verden_world:block/fogo_quente"
   },
   "elements": [
     {
@@ -388,6 +389,90 @@
         "down": {
           "texture": "#coal"
         }
+      }
+    },
+    {
+      "from": [
+        2.5,
+        10.5,
+        8
+      ],
+      "to": [
+        13.5,
+        20.5,
+        8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#fire",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#fire",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      },
+      "shade": false,
+      "rotation": {
+        "origin": [
+          8.0,
+          8,
+          8
+        ],
+        "axis": "y",
+        "angle": 45
+      }
+    },
+    {
+      "from": [
+        2.5,
+        10.5,
+        8
+      ],
+      "to": [
+        13.5,
+        20.5,
+        8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#fire",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#fire",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      },
+      "shade": false,
+      "rotation": {
+        "origin": [
+          8.0,
+          8,
+          8
+        ],
+        "axis": "y",
+        "angle": -45
       }
     }
   ]

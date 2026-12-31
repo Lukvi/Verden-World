@@ -117,6 +117,9 @@ public final class BoardService {
         if (place != null) {
             // Primeiro o que já dá para resolver aqui.
             for (ErrandState.Active errand : state.active(player.getUuid())) {
+                if (QuestPolicy.DELIVERY.equals(errand.kind()) && errand.settlement().equals(place.id))
+                    ParcelService.give(player, ParcelService.errandKey(errand), ParcelService.name(errand.target()),
+                            place.name);
                 if (!settledHere(errand, place)) continue;
                 rows.add(row(QuestProgressService.describe(errand), "", QuestProgressService.describe(errand),
                         prefix + "receber:" + errand.giver(),
@@ -193,8 +196,11 @@ public final class BoardService {
         QuestPolicy.Quest quest = contract(player, place, slot);
         state.accept(player.getUuid(), new ErrandState.Active(id, place.id, quest.kind(), quest.itemId(),
                 quest.target(), quest.amount(), 0, quest.monters(), quest.experience()));
+        if (QuestPolicy.DELIVERY.equals(quest.kind()))
+            ParcelService.give(player, "encargo:" + id, ParcelService.name(quest.target()), place.name);
         player.sendMessage(Text.literal("Contrato aceito. " + (QuestPolicy.DELIVERY.equals(quest.kind())
-                ? "Entregue a um morador ou no quadro do destino." : "Volte a este quadro quando terminar.")), false);
+                ? "A encomenda está com você: entregue num balcão, a um morador ou no quadro do destino."
+                : "Volte a este quadro quando terminar.") + " Marcado no mapa (M)."), false);
     }
 
     private static void turnIn(ServerPlayerEntity player, BlockPos pos, String giver) {
@@ -206,6 +212,11 @@ public final class BoardService {
         if (QuestPolicy.HUNT.equals(errand.kind()) && errand.progress() < errand.amount()) {
             player.sendMessage(Text.literal("Ainda não. Você derrubou " + errand.progress() + " de "
                     + errand.amount() + "."), false);
+            return;
+        }
+        if (QuestPolicy.DELIVERY.equals(errand.kind())
+                && !ParcelService.has(player, ParcelService.errandKey(errand))) {
+            player.sendMessage(Text.literal("Cadê o pacote? Pegue outro no quadro ou com quem o mandou."), false);
             return;
         }
         if (QuestPolicy.FETCH.equals(errand.kind())) {

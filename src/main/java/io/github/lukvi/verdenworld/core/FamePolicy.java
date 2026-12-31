@@ -6,14 +6,17 @@ import java.util.List;
 /** Fama regional e títulos ganhos por feitos. Nomes e limiares são regras de jogo, não dos livros. */
 public final class FamePolicy {
     /** O que o jogador já fez; a reputação é a maior entre as regiões. */
-    public record Deeds(int errands, int hunts, int deliveries, int blockades, int reputation) { }
+    public record Deeds(int errands, int hunts, int deliveries, int blockades, int thieves, int duels,
+                        int children, int reputation) { }
 
     public static final int KNOWN = 10, RESPECTED = 25, HONOURED = 50, HERO = 75;
     public static final List<String> TITLES = List.of(
-            "Mão Amiga", "Caçador", "Mensageiro", "Libertador da Interseção", "Figura Ilustre", "Herói do Povo");
+            "Mão Amiga", "Caçador", "Mensageiro", "Libertador da Interseção", "Figura Ilustre", "Herói do Povo",
+            "Pega-Ladrão", "Campeão da Praça", "Anjo da Guarda");
     private static final List<String> HOW = List.of(
             "conclua 5 encargos", "conclua 3 caçadas", "conclua 3 entregas", "desfaça um bloqueio de Nagdaar",
-            "seja Honrado numa região", "seja Herói numa região");
+            "seja Honrado numa região", "seja Herói numa região",
+            "apanhe 3 ladrões", "vença 3 duelos de praça", "devolva 3 crianças");
 
     private FamePolicy() { }
 
@@ -26,7 +29,8 @@ public final class FamePolicy {
 
     public static List<String> unlocked(Deeds deeds) {
         boolean[] earned = {deeds.errands() >= 5, deeds.hunts() >= 3, deeds.deliveries() >= 3,
-                deeds.blockades() >= 1, deeds.reputation() >= HONOURED, deeds.reputation() >= HERO};
+                deeds.blockades() >= 1, deeds.reputation() >= HONOURED, deeds.reputation() >= HERO,
+                deeds.thieves() >= 3, deeds.duels() >= 3, deeds.children() >= 3};
         List<String> titles = new ArrayList<>();
         for (int i = 0; i < earned.length; i++) if (earned[i]) titles.add(TITLES.get(i));
         return titles;

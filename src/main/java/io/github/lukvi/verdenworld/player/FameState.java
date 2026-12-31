@@ -22,10 +22,11 @@ public final class FameState extends PersistentState {
     public FamePolicy.Deeds deeds(java.util.UUID player, int reputation) {
         NbtCompound saved = entry(player);
         return new FamePolicy.Deeds(saved.getInt("errands"), saved.getInt("hunts"), saved.getInt("deliveries"),
-                saved.getInt("blockades"), reputation);
+                saved.getInt("blockades"), saved.getInt("thieves"), saved.getInt("duels"), saved.getInt("children"),
+                reputation);
     }
 
-    /** Soma um feito: "errands", "hunts", "deliveries" ou "blockades". */
+    /** Soma um feito: "errands", "hunts", "deliveries", "blockades", "thieves", "duels" ou "children". */
     public void record(java.util.UUID player, String deed) {
         NbtCompound saved = entry(player);
         saved.putInt(deed, saved.getInt(deed) + 1);

@@ -90,7 +90,8 @@ public final class CrimeService {
             if (player instanceof ServerPlayerEntity server && !exempt(server)
                     && entity instanceof VerdenResidentEntity resident && !resident.isIntroductionCrowd()
                     && !PartyService.inParty(resident) && !TavernLifeService.brawlTarget(resident)
-                    && !resident.getCommandTags().contains(BountyService.HUNTER))
+                    && !resident.getCommandTags().contains(BountyService.HUNTER)
+                    && !resident.getCommandTags().contains(StreetEventService.FOE))
                 attack(server, resident);
             return ActionResult.PASS;
         });

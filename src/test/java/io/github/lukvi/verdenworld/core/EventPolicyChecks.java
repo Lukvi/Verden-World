@@ -1,0 +1,23 @@
+package io.github.lukvi.verdenworld.core;
+
+public final class EventPolicyChecks {
+    public static void main(String[] args) {
+        for (int roll = 0; roll < 100; roll++) {
+            check(EventPolicy.pick(18000, false, roll) == null, "de madrugada nada acontece");
+            check(EventPolicy.pick(5000, true, roll) == null, "na chuva nada acontece");
+            check(EventPolicy.pick(14000, false, roll) == EventPolicy.Kind.DUEL, "ao anoitecer, só duelo");
+            check(EventPolicy.pick(1000, false, roll) != EventPolicy.Kind.DUEL, "duelo de manhã não");
+            for (EventPolicy.Kind kind : EventPolicy.Kind.values())
+                check(EventPolicy.reward(kind, roll) >= 5, "todo feito é pago");
+        }
+        check(EventPolicy.ballad("Kai", 0, 0, 0).isEmpty(), "sem feito não há canção");
+        check(EventPolicy.ballad("Kai", 1, 1, 1).size() == 6, "cada feito tem seus versos");
+        check(EventPolicy.whisper("Kai", 0, 0, 0, 3).isEmpty(), "desconhecido não é comentado");
+        check(EventPolicy.whisper("Kai", 0, 2, 0, 5).contains("Kai"), "o nome corre a cidade");
+        System.out.println("EventPolicyChecks ok");
+    }
+
+    private static void check(boolean ok, String what) {
+        if (!ok) throw new AssertionError(what);
+    }
+}

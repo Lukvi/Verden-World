@@ -1,0 +1,36 @@
+{
+ "variants": {
+  "facing=south,lit=true": {
+   "model": "verden_world:block/fogueira_viajante",
+   "y": 0
+  },
+  "facing=west,lit=true": {
+   "model": "verden_world:block/fogueira_viajante",
+   "y": 90
+  },
+  "facing=north,lit=true": {
+   "model": "verden_world:block/fogueira_viajante",
+   "y": 180
+  },
+  "facing=east,lit=true": {
+   "model": "verden_world:block/fogueira_viajante",
+   "y": 270
+  },
+  "facing=south,lit=false": {
+   "model": "verden_world:block/fogueira_viajante_apagada",
+   "y": 0
+  },
+  "facing=west,lit=false": {
+   "model": "verden_world:block/fogueira_viajante_apagada",
+   "y": 90
+  },
+  "facing=north,lit=false": {
+   "model": "verden_world:block/fogueira_viajante_apagada",
+   "y": 180
+  },
+  "facing=east,lit=false": {
+   "model": "verden_world:block/fogueira_viajante_apagada",
+   "y": 270
+  }
+ }
+}

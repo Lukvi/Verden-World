@@ -294,7 +294,7 @@ public static final Item LEATHER_POUCH = new Item(new Item.Settings());
 
 public static final Item CHARCOAL_POUCH = new Item(new Item.Settings());
 
-public static final Item CAMPFIRE_KIT = new DeployableUtilityItem(Blocks.CAMPFIRE, new Item.Settings().maxCount(16));
+public static final Item CAMPFIRE_KIT = new DeployableUtilityItem(CampBlocks.CAMPFIRE, new Item.Settings().maxCount(16));
 
 public static final Item FISHING_BAIT = new FishingBaitItem(new Item.Settings().maxCount(32), 1200, 0);
 
@@ -312,7 +312,7 @@ public static final Item BERRY_PORRIDGE = VerdenFoodFactory.create(6, 0.7f);
 
 public static final Item TRAVELER_ROPE = new TravelerRopeItem(new Item.Settings().maxCount(16));
 
-public static final Item TRAIL_MARKER = new DeployableUtilityItem(Blocks.LANTERN, new Item.Settings().maxCount(16));
+public static final Item TRAIL_MARKER = new DeployableUtilityItem(CampBlocks.TRAIL_MARKER, new Item.Settings().maxCount(16));
 
 public static final Item MAP_CASE = new Item(new Item.Settings().maxCount(1));
 
@@ -359,29 +359,29 @@ public static final Item FLAIL = VerdenWeaponFactory.create("flail", 6, -3, 460)
 
 public static final Item BLACK_STEEL_DAGGER = VerdenWeaponFactory.create("black_steel_dagger", 4, -1.7, 300);
 
-public static final Item TRAVELER_HOOD = new net.minecraft.item.ArmorItem(net.minecraft.item.ArmorMaterials.LEATHER, net.minecraft.item.ArmorItem.Type.HELMET, new Item.Settings());
+public static final Item TRAVELER_HOOD = ArmorLooks.piece(ArmorLooks.TRAVELER, net.minecraft.item.ArmorItem.Type.HELMET);
 
-public static final Item TRAVELER_TUNIC = new net.minecraft.item.ArmorItem(net.minecraft.item.ArmorMaterials.LEATHER, net.minecraft.item.ArmorItem.Type.CHESTPLATE, new Item.Settings());
+public static final Item TRAVELER_TUNIC = ArmorLooks.piece(ArmorLooks.TRAVELER, net.minecraft.item.ArmorItem.Type.CHESTPLATE);
 
-public static final Item TRAVELER_TROUSERS = new net.minecraft.item.ArmorItem(net.minecraft.item.ArmorMaterials.LEATHER, net.minecraft.item.ArmorItem.Type.LEGGINGS, new Item.Settings());
+public static final Item TRAVELER_TROUSERS = ArmorLooks.piece(ArmorLooks.TRAVELER, net.minecraft.item.ArmorItem.Type.LEGGINGS);
 
-public static final Item TRAVELER_BOOTS = new net.minecraft.item.ArmorItem(net.minecraft.item.ArmorMaterials.LEATHER, net.minecraft.item.ArmorItem.Type.BOOTS, new Item.Settings());
+public static final Item TRAVELER_BOOTS = ArmorLooks.piece(ArmorLooks.TRAVELER, net.minecraft.item.ArmorItem.Type.BOOTS);
 
-public static final Item GUARD_COIF = new net.minecraft.item.ArmorItem(net.minecraft.item.ArmorMaterials.CHAIN, net.minecraft.item.ArmorItem.Type.HELMET, new Item.Settings());
+public static final Item GUARD_COIF = ArmorLooks.piece(ArmorLooks.GUARD, net.minecraft.item.ArmorItem.Type.HELMET);
 
-public static final Item GUARD_HAUBERK = new net.minecraft.item.ArmorItem(net.minecraft.item.ArmorMaterials.CHAIN, net.minecraft.item.ArmorItem.Type.CHESTPLATE, new Item.Settings());
+public static final Item GUARD_HAUBERK = ArmorLooks.piece(ArmorLooks.GUARD, net.minecraft.item.ArmorItem.Type.CHESTPLATE);
 
-public static final Item GUARD_CHAUSSES = new net.minecraft.item.ArmorItem(net.minecraft.item.ArmorMaterials.CHAIN, net.minecraft.item.ArmorItem.Type.LEGGINGS, new Item.Settings());
+public static final Item GUARD_CHAUSSES = ArmorLooks.piece(ArmorLooks.GUARD, net.minecraft.item.ArmorItem.Type.LEGGINGS);
 
-public static final Item GUARD_GREAVES = new net.minecraft.item.ArmorItem(net.minecraft.item.ArmorMaterials.CHAIN, net.minecraft.item.ArmorItem.Type.BOOTS, new Item.Settings());
+public static final Item GUARD_GREAVES = ArmorLooks.piece(ArmorLooks.GUARD, net.minecraft.item.ArmorItem.Type.BOOTS);
 
-public static final Item KNIGHT_HELM = new net.minecraft.item.ArmorItem(net.minecraft.item.ArmorMaterials.IRON, net.minecraft.item.ArmorItem.Type.HELMET, new Item.Settings());
+public static final Item KNIGHT_HELM = ArmorLooks.piece(ArmorLooks.PLATE, net.minecraft.item.ArmorItem.Type.HELMET);
 
-public static final Item KNIGHT_CUIRASS = new net.minecraft.item.ArmorItem(net.minecraft.item.ArmorMaterials.IRON, net.minecraft.item.ArmorItem.Type.CHESTPLATE, new Item.Settings());
+public static final Item KNIGHT_CUIRASS = ArmorLooks.piece(ArmorLooks.PLATE, net.minecraft.item.ArmorItem.Type.CHESTPLATE);
 
-public static final Item KNIGHT_GREAVES = new net.minecraft.item.ArmorItem(net.minecraft.item.ArmorMaterials.IRON, net.minecraft.item.ArmorItem.Type.LEGGINGS, new Item.Settings());
+public static final Item KNIGHT_GREAVES = ArmorLooks.piece(ArmorLooks.PLATE, net.minecraft.item.ArmorItem.Type.LEGGINGS);
 
-public static final Item KNIGHT_SABATONS = new net.minecraft.item.ArmorItem(net.minecraft.item.ArmorMaterials.IRON, net.minecraft.item.ArmorItem.Type.BOOTS, new Item.Settings());
+public static final Item KNIGHT_SABATONS = ArmorLooks.piece(ArmorLooks.PLATE, net.minecraft.item.ArmorItem.Type.BOOTS);
 
 public static final Item PAGE_LIGHT_RAY_ARCANE = new KnowledgePageItem("mago.mago_arcano.raio_de_luz", new Item.Settings().maxCount(16));
 
@@ -875,6 +875,8 @@ public static final ItemGroup VERDEN_GROUP = FabricItemGroup.builder()
                 io.github.lukvi.verdenworld.network.VerdenCompassPayload.CODEC);
         io.github.lukvi.verdenworld.event.CompassService.register();
         io.github.lukvi.verdenworld.event.GpsService.register();
+        CampBlocks.register();
+        io.github.lukvi.verdenworld.event.ParcelService.register();
         io.github.lukvi.verdenworld.block.LitPaving.register();
         PayloadTypeRegistry.playC2S().register(io.github.lukvi.verdenworld.network.VerdenJournalRequestPayload.ID,
                 io.github.lukvi.verdenworld.network.VerdenJournalRequestPayload.CODEC);
@@ -891,8 +893,10 @@ public static final ItemGroup VERDEN_GROUP = FabricItemGroup.builder()
         io.github.lukvi.verdenworld.event.QuestProgressService.register();
         ExplorationService.register();
         DecorContent.register();
+        LanternContent.register();
         io.github.lukvi.verdenworld.clothing.Clothing.register();
         io.github.lukvi.verdenworld.nature.Nature.register();
+        io.github.lukvi.verdenworld.morke.Morke.register();
         LifeContent.register();
         io.github.lukvi.verdenworld.event.CityAtmosphereService.register();
         io.github.lukvi.verdenworld.event.FlerinStreetLife.register();
@@ -915,6 +919,7 @@ public static final ItemGroup VERDEN_GROUP = FabricItemGroup.builder()
         ResidentTransportService.register();
         io.github.lukvi.verdenworld.event.TravelStationService.register();
         io.github.lukvi.verdenworld.event.VoyageService.register();
+        io.github.lukvi.verdenworld.event.ShipVoyageService.register();
         io.github.lukvi.verdenworld.event.RoadTravelerService.register();
         CombatDefenseService.register();
         io.github.lukvi.verdenworld.event.DistrictService.register();
@@ -944,6 +949,9 @@ public static final ItemGroup VERDEN_GROUP = FabricItemGroup.builder()
         io.github.lukvi.verdenworld.event.StreetSceneService.register();
         io.github.lukvi.verdenworld.event.FolkTalkService.register();
         io.github.lukvi.verdenworld.event.CrowdService.register();
+        PayloadTypeRegistry.playS2C().register(io.github.lukvi.verdenworld.network.VerdenEventPayload.ID,
+                io.github.lukvi.verdenworld.network.VerdenEventPayload.CODEC);
+        io.github.lukvi.verdenworld.event.StreetEventService.register();
         io.github.lukvi.verdenworld.event.WantedPosterService.register();
         MarketVendorService.register();
         RegionalEconomyService.register();

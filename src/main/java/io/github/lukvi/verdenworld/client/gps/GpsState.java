@@ -19,7 +19,9 @@ final class GpsState {
 
     private static Target target;
     private static List<int[]> route = List.of();
-    private static Set<String> dismissed = Set.of();
+    private static Set<Long> dismissed = Set.of();
+    /** Objetivos já vistos; um novo passa a ser rastreado na hora. Nulo até o servidor responder. */
+    private static Set<Long> known;
     private static CompletableFuture<List<int[]>> search;
     private static int routedX, routedZ, age;
 
@@ -59,37 +61,53 @@ final class GpsState {
 
     static void stop() {
         // Quem desliga o objetivo não o vê voltar até as missões mudarem.
-        if (target != null && target.mission()) dismissed = CompassHud.errands();
+        if (target != null && target.mission()) dismissed = keys();
         track(null);
     }
 
     static void forget() {
         dismissed = Set.of();
+        known = null;
         track(null);
+    }
+
+    private static long key(int x, int z) { return ((long) x << 32) ^ (z & 0xffffffffL); }
+
+    private static Set<Long> keys() {
+        return CompassHud.missions().stream().map(m -> key(m.x(), m.z())).collect(java.util.stream.Collectors.toSet());
+    }
+
+    private static Target of(CompassHud.Mission mission) {
+        return new Target(mission.name(), mission.x(), mission.z(), true);
     }
 
     /** O objetivo de missão mais próximo, ou nulo. */
     static Target mission(double x, double z) {
-        Target best = null;
-        double nearest = Double.MAX_VALUE;
-        for (String id : CompassHud.errands()) {
-            Location place = VerdenWorldMod.terrain().byId.get(id);
-            if (place == null) continue;
-            double d = Math.hypot(place.x - x, place.z - z);
-            if (d < nearest) {
-                nearest = d;
-                best = new Target("Missão: " + place.name, place.x, place.z, true);
-            }
-        }
-        return best;
+        return CompassHud.missions().stream()
+                .min(java.util.Comparator.comparingDouble(m -> Math.hypot(m.x() - x, m.z() - z)))
+                .map(GpsState::of).orElse(null);
     }
 
     static void tick(MinecraftClient client) {
         if (client.player == null) return;
         int x = client.player.getBlockX(), z = client.player.getBlockZ();
-        Set<String> errands = CompassHud.errands();
-        if (target != null && target.mission() && errands.isEmpty()) track(null);
-        if (target == null && !errands.equals(dismissed)) {
+        Set<Long> current = keys();
+        // Missão recém-aceita passa à frente, mesmo com outro destino marcado.
+        if (known != null) for (CompassHud.Mission added : CompassHud.missions())
+            if (!known.contains(key(added.x(), added.z())) && Math.hypot(added.x() - x, added.z() - z) > 7) {
+                track(of(added));
+                break;
+            }
+        if (CompassHud.ready()) known = current;
+        if (target != null && target.mission()) {
+            // Cumprida ou abandonada, sai do mapa; o texto acompanha o progresso.
+            Target same = null;
+            for (CompassHud.Mission m : CompassHud.missions())
+                if (m.x() == target.x() && m.z() == target.z()) same = of(m);
+            if (same == null) track(null);
+            else target = same;
+        }
+        if (target == null && !current.equals(dismissed)) {
             Target mission = mission(x, z);
             // Já no lugar da missão não há o que rastrear.
             if (mission != null && Math.hypot(mission.x() - x, mission.z() - z) > 24) track(mission);
@@ -102,7 +120,7 @@ final class GpsState {
         }
         if (Math.hypot(target.x() - x, target.z() - z) < (target.entity() >= 0 ? 4 : 7)) {
             client.player.sendMessage(net.minecraft.text.Text.literal("Você chegou: " + target.name()), true);
-            if (target.mission()) dismissed = errands;
+            if (target.mission()) dismissed = current;
             track(null);
             return;
         }

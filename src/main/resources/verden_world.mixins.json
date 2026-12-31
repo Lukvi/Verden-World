@@ -5,7 +5,8 @@
   "mixins": [
     "ItemCraftedMixin",
     "FishingBobberMixin",
-    "StructureStartMixin"
+    "StructureStartMixin",
+    "CampfireBlockEntityMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -61,6 +61,13 @@ public final class ResidentDialogueService {
         if (!fame.isEmpty()) lines.add(Text.literal(fame));
         String gossip = GossipService.greeting(player, resident);
         if (!gossip.isEmpty()) lines.add(Text.literal(gossip).formatted(Formatting.ITALIC));
+        ErrandState.Active mine = ErrandState.get(player.getServerWorld()).from(player.getUuid(), resident.getUuid());
+        if (mine != null && QuestPolicy.DELIVERY.equals(mine.kind()) && ParcelService.give(player,
+                ParcelService.errandKey(mine), ParcelService.name(mine.target()), ParcelService.name(mine.settlement())))
+            lines.add(Text.literal("Perdeu o pacote? Tome outro, e cuide deste."));
+        ErrandState.Active arriving = pendingDelivery(player, resident);
+        if (arriving != null) lines.add(Text.literal("Isso aí é uma encomenda de "
+                + ParcelService.name(arriving.settlement()) + "? Pode me entregar."));
         resident.introduceSelf();
         send(player, resident, lines);
     }
@@ -121,6 +128,9 @@ public final class ResidentDialogueService {
             case "entregar" -> deliver(player, resident);
             case "entregar_carta" -> handOver(player, resident);
             case "abandonar" -> {
+                ErrandState.Active dropped = ErrandState.get(player.getServerWorld())
+                        .from(player.getUuid(), resident.getUuid());
+                if (dropped != null) ParcelService.take(player, ParcelService.errandKey(dropped));
                 ErrandState.get(player.getServerWorld()).abandon(player.getUuid(), resident.getUuid());
                 say(player, resident, "Sem problema. Outra pessoa dá um jeito.");
             }
@@ -245,8 +255,14 @@ public final class ResidentDialogueService {
                 quest.amount(), 0, quest.monters(), quest.experience()));
         // Quem deu o encargo não pode desaparecer antes de recebê-lo.
         resident.setPersistent();
-        say(player, resident, QuestPolicy.DELIVERY.equals(quest.kind())
-                ? "Aqui está a encomenda. Cuide bem dela." : "Obrigado. Volte aqui quando terminar.");
+        if (!QuestPolicy.DELIVERY.equals(quest.kind())) {
+            say(player, resident, "Obrigado. Volte aqui quando terminar. Marquei no seu mapa (M).");
+            return;
+        }
+        ParcelService.give(player, "encargo:" + resident.getUuid(), ParcelService.name(quest.target()),
+                ParcelService.name(settlementId(resident)));
+        say(player, resident, "Aqui está a encomenda. Leve a " + ParcelService.name(quest.target())
+                + ": marquei no seu mapa (M).");
     }
 
     /** Motivo para não haver encargo agora; null quando o morador pode pedir. */
@@ -316,7 +332,13 @@ public final class ResidentDialogueService {
     /** Uma entrega pode ser recebida por qualquer morador do destino. */
     private static void handOver(ServerPlayerEntity player, VerdenResidentEntity resident) {
         ErrandState.Active errand = pendingDelivery(player, resident);
-        if (errand != null) finish(player, resident, errand);
+        if (errand == null) return;
+        if (!ParcelService.has(player, ParcelService.errandKey(errand))) {
+            say(player, resident, "Cadê o pacote? Volte a " + ParcelService.name(errand.settlement())
+                    + " que eles dão outro.");
+            return;
+        }
+        finish(player, resident, errand);
     }
 
     private static ErrandState.Active pendingDelivery(ServerPlayerEntity player, VerdenResidentEntity resident) {
@@ -345,6 +367,7 @@ public final class ResidentDialogueService {
         int monters = FamePolicy.reward(errand.monters(), location == null ? 0
                 : progress.regionalReputation(player.getUuid(), location.region));
         ErrandState.get(player.getServerWorld()).complete(player.getUuid(), errand, today(player));
+        if (QuestPolicy.DELIVERY.equals(errand.kind())) ParcelService.take(player, ParcelService.errandKey(errand));
         player.getInventory().offerOrDrop(new ItemStack(VerdenWorldMod.MONTER, monters));
         PlayerSkillEvents.award(player.getServerWorld(), player, PlayerProgress.Skill.SOCIAL, errand.experience());
         progress.earnCharacterExperience(player.getUuid(), errand.experience());
@@ -370,7 +393,7 @@ public final class ResidentDialogueService {
             ErrandState.Active errand = ErrandState.get(player.getServerWorld())
                     .from(player.getUuid(), resident.getUuid());
             if (errand != null && !QuestPolicy.DELIVERY.equals(errand.kind())) options.add("entregar");
-            if (pendingDelivery(player, resident) != null) options.add("entregar_carta");
+            if (pendingDelivery(player, resident) != null) options.add(0, "entregar_carta");
             if (RelationshipService.canChat(resident)) options.add("conversar");
             if (RelationshipService.romanceable(resident) && PartyService.affinity(player, resident.getUuid())
                     >= io.github.lukvi.verdenworld.core.BondPolicy.FRIEND_AFFINITY) options.add("vinculo");

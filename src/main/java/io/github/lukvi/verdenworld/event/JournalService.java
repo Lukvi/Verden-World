@@ -60,9 +60,21 @@ public final class JournalService {
     }
 
     private static void abandon(ServerPlayerEntity player, String request) {
+        if (request.equals(ABANDON + "loja")) {
+            var jobs = io.github.lukvi.verdenworld.player.ShopJobState.get(player.getServerWorld());
+            var worker = jobs.of(player.getUuid());
+            if (worker.job != null && worker.job.delivery())
+                ParcelService.take(player, ParcelService.shopKey(worker.origin));
+            worker.job = null;
+            jobs.markDirty();
+            send(player);
+            return;
+        }
         try {
-            ErrandState.get(player.getServerWorld()).abandon(player.getUuid(),
-                    UUID.fromString(request.substring(ABANDON.length())));
+            UUID giver = UUID.fromString(request.substring(ABANDON.length()));
+            ErrandState.Active errand = ErrandState.get(player.getServerWorld()).from(player.getUuid(), giver);
+            if (errand != null) ParcelService.take(player, ParcelService.errandKey(errand));
+            ErrandState.get(player.getServerWorld()).abandon(player.getUuid(), giver);
         } catch (IllegalArgumentException invalid) {
             return;
         }
@@ -91,6 +103,16 @@ public final class JournalService {
             entry.putString("giver", errand.giver().toString());
             errands.add(entry);
             targets.append(errand.destination()).append(',');
+        }
+        var worker = io.github.lukvi.verdenworld.player.ShopJobState.get(player.getServerWorld()).of(player.getUuid());
+        if (worker.job != null) {
+            NbtCompound entry = new NbtCompound();
+            entry.putString("text", worker.job.delivery()
+                    ? "Entregar encomenda de " + worker.originName + " em " + worker.job.destinationName()
+                    : "Levar " + worker.job.count() + " × " + io.github.lukvi.verdenworld.core.JobPolicy
+                            .itemName(worker.job.item()) + " a " + worker.originName);
+            entry.putString("giver", "loja");
+            errands.add(entry);
         }
         data.put("errands", errands);
         data.putString("targets", targets.toString());

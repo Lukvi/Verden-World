@@ -28,6 +28,7 @@ A divisão abaixo segue o quadro; onde um item tocar a área de outro, combine p
 ## Modelos e itens — sem responsável
 
 - [ ] Asas de Ferro (revisar). — Claude (Asas de Ferro): asas novas com lâminas articuladas e engrenagens, que abrem no ar e no golpe e se recolhem no chão; agora voam como élitra, com propulsão a gás, decolagem, freio e impulso e o Dan voa, avança com a lâmina, mergulha e protege o jogador (falta o dono testar)
+- [x] Asas de Ferro aparecem com a armadura de ferro no corpo; armaduras vestidas e itens colocados usam visual do Minecraft. — Claude (aparência de equipamentos): asas sem peitoral por baixo, texturas próprias para viajante, guarda e placas, e blocos próprios para fogueira de acampamento, marco de trilha e corda (falta o dono testar; o que já estava colocado continua como era)
 - [x] Modelo do licantropo está feio. — Claude (combate): modelo e pele novos (tools/arte/licantropo.py)
 - [x] Muitos itens do mod não podem ser colocados no chão; os que podem viram modelos vanilla. — Claude (combate): botão direito no topo de um bloco deita o item no chão com o próprio modelo (Shift + botão direito se o item tem uso próprio); mão vazia recolhe. Blocos colocados do jeito normal não mudaram
 - [x] A maioria dos itens e blocos do mod não está no inventário criativo, e o que está lá está desorganizado. — Claude (combate): aba "Verden — Tudo" com tudo em ordem de categoria
@@ -56,6 +57,7 @@ A divisão abaixo segue o quadro; onde um item tocar a área de outro, combine p
 
 ## Missões, mapa e interface — sem responsável (HUD: falar com identidade visual)
 
+- [x] Missões de taverna, loja e quadro: não davam a encomenda, não apontavam o destino e quem recebia não sabia de nada. — Claude (entregas e missões): encomenda vira item, destino entra no mapa e no diário, balcão abre no trabalho, qualquer balcão da cidade recebe entrega de fora (falta o dono testar)
 - [x] Missões marcadas no mapa, ou uma trilha até o destino (o mapa é muito grande). — Claude (mapa GPS): objetivo no mapa e no minimapa, com rota e trilha de faíscas (falta o dono testar)
 - [x] Teleporte melhor pelo Atlas de Verden: clicar no ponto exato para onde ir. — Claude (mapa GPS): tecla M, clicar e teleportar (falta o dono testar)
 - [x] Interface mostrando quantos Mønter o jogador tem. — Claude (mapa GPS): aparece sob o minimapa, com as coordenadas (falta testar)

@@ -466,3 +466,7 @@ keys = list(tex)
 sheet = Image.new("RGBA", (8*36, ((len(keys)+7)//8)*36), (128,128,128,255))
 for k, n in enumerate(keys): sheet.alpha_composite(tex[n], ((k%8)*36+2, (k//8)*36+2))
 sheet.resize((sheet.width*3, sheet.height*3), Image.NEAREST).save("/tmp/sheet2.png")
+
+# Fogo e cintilação por cima das peças geradas.
+import animar_decoracao
+animar_decoracao.main()

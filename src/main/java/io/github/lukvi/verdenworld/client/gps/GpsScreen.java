@@ -330,11 +330,11 @@ public final class GpsScreen extends Screen {
             if (zoom < 60) context.drawCenteredTextWithShadow(textRenderer, saved.name, x, y + 8, GpsUi.GOLD_LIGHT);
             if (Math.abs(mouseX - x) < 7 && Math.abs(mouseY - y) < 7) hover = saved.name;
         }
-        for (String id : io.github.lukvi.verdenworld.client.CompassHud.errands()) {
-            Location place = terrain.byId.get(id);
+        for (var mission : io.github.lukvi.verdenworld.client.CompassHud.missions()) {
+            int x = (int) screenX(mission.x()), y = (int) screenZ(mission.z()) - 22;
             // O objetivo pulsa para chamar o olho.
-            if (place != null) GpsUi.icon(context, "mission", (int) screenX(place.x), (int) screenZ(place.z) - 22,
-                    16 + (int) (Math.sin(System.currentTimeMillis() / 180.0) * 2));
+            GpsUi.icon(context, "mission", x, y, 16 + (int) (Math.sin(System.currentTimeMillis() / 180.0) * 2));
+            if (Math.abs(mouseX - x) < 9 && Math.abs(mouseY - y) < 9) hover = mission.name();
         }
         if (selected != null) {
             int x = (int) screenX(selected.x()), y = (int) screenZ(selected.z());

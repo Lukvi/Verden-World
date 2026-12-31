@@ -3,8 +3,8 @@
   "textures": {
     "iron": "verden_world:block/ferro_escuro",
     "wax": "verden_world:block/cera",
-    "flame": "verden_world:block/chama_purpura",
-    "particle": "verden_world:block/ferro_escuro"
+    "particle": "verden_world:block/ferro_escuro",
+    "fire": "verden_world:block/fogo_purpura"
   },
   "elements": [
     {
@@ -265,38 +265,6 @@
     },
     {
       "from": [
-        3.0,
-        12,
-        7.5
-      ],
-      "to": [
-        4.0,
-        14,
-        8.5
-      ],
-      "faces": {
-        "north": {
-          "texture": "#flame"
-        },
-        "south": {
-          "texture": "#flame"
-        },
-        "east": {
-          "texture": "#flame"
-        },
-        "west": {
-          "texture": "#flame"
-        },
-        "up": {
-          "texture": "#flame"
-        },
-        "down": {
-          "texture": "#flame"
-        }
-      }
-    },
-    {
-      "from": [
         6.5,
         10,
         6
@@ -356,38 +324,6 @@
         },
         "down": {
           "texture": "#wax"
-        }
-      }
-    },
-    {
-      "from": [
-        7.5,
-        14,
-        7.5
-      ],
-      "to": [
-        8.5,
-        16,
-        8.5
-      ],
-      "faces": {
-        "north": {
-          "texture": "#flame"
-        },
-        "south": {
-          "texture": "#flame"
-        },
-        "east": {
-          "texture": "#flame"
-        },
-        "west": {
-          "texture": "#flame"
-        },
-        "up": {
-          "texture": "#flame"
-        },
-        "down": {
-          "texture": "#flame"
         }
       }
     },
@@ -457,34 +393,254 @@
     },
     {
       "from": [
-        12.0,
-        12,
-        7.5
+        1.8,
+        11.8,
+        8
       ],
       "to": [
-        13.0,
-        14,
-        8.5
+        5.2,
+        16.3,
+        8
       ],
       "faces": {
         "north": {
-          "texture": "#flame"
+          "texture": "#fire",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
         },
         "south": {
-          "texture": "#flame"
-        },
-        "east": {
-          "texture": "#flame"
-        },
-        "west": {
-          "texture": "#flame"
-        },
-        "up": {
-          "texture": "#flame"
-        },
-        "down": {
-          "texture": "#flame"
+          "texture": "#fire",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
         }
+      },
+      "shade": false,
+      "rotation": {
+        "origin": [
+          3.5,
+          8,
+          8
+        ],
+        "axis": "y",
+        "angle": 45
+      }
+    },
+    {
+      "from": [
+        1.8,
+        11.8,
+        8
+      ],
+      "to": [
+        5.2,
+        16.3,
+        8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#fire",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#fire",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      },
+      "shade": false,
+      "rotation": {
+        "origin": [
+          3.5,
+          8,
+          8
+        ],
+        "axis": "y",
+        "angle": -45
+      }
+    },
+    {
+      "from": [
+        6.3,
+        13.8,
+        8
+      ],
+      "to": [
+        9.7,
+        18.3,
+        8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#fire",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#fire",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      },
+      "shade": false,
+      "rotation": {
+        "origin": [
+          8.0,
+          8,
+          8
+        ],
+        "axis": "y",
+        "angle": 45
+      }
+    },
+    {
+      "from": [
+        6.3,
+        13.8,
+        8
+      ],
+      "to": [
+        9.7,
+        18.3,
+        8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#fire",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#fire",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      },
+      "shade": false,
+      "rotation": {
+        "origin": [
+          8.0,
+          8,
+          8
+        ],
+        "axis": "y",
+        "angle": -45
+      }
+    },
+    {
+      "from": [
+        10.8,
+        11.8,
+        8
+      ],
+      "to": [
+        14.2,
+        16.3,
+        8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#fire",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#fire",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      },
+      "shade": false,
+      "rotation": {
+        "origin": [
+          12.5,
+          8,
+          8
+        ],
+        "axis": "y",
+        "angle": 45
+      }
+    },
+    {
+      "from": [
+        10.8,
+        11.8,
+        8
+      ],
+      "to": [
+        14.2,
+        16.3,
+        8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#fire",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#fire",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      },
+      "shade": false,
+      "rotation": {
+        "origin": [
+          12.5,
+          8,
+          8
+        ],
+        "axis": "y",
+        "angle": -45
       }
     }
   ]

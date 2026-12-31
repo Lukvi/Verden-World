@@ -4,16 +4,19 @@ Uma linha por tarefa em andamento. Apague a sua quando terminar.
 
 | Agente / conversa | Área (pastas, classes ou tema) | Desde |
 |---|---|---|
+| Claude (efeitos de ambiente) | Noite das Lanternas: `LanternContent`, `core/LanternFestival`, partículas e `client/VerdenLantern*`; um item novo | 31/12 |
 | Claude (efeitos de ambiente) | animação das peças de decoração: `tools/gerar_decoracao.py` e as texturas e modelos que ele gera; camada de renderização no cliente | 31/12 |
 | Claude (vida em Maariz) | toda a ilha de Maariz: formato e divisões do mapa do dono (rasters só na caixa da ilha, locations.txt), povoados das regiões, fábrica de armas em Tortuga, casas e vida local; NÃO mexe em barcos, veículos, estradas nem outras terras | 29/12 |
 | Claude (vida em Jord) | vida noturna de Jord: ruas quietas de dia, bancas, postes e patrulha à noite: classes, modelos e texturas novos; ganchos pequenos no registro; NÃO mexe em construções nem trajes | 29/12 |
 | Claude (vida em Veroogh) | pavões, estandartes, fogueira dos soldados e vapor do frio em Veroogh: classes, modelos e texturas novos; ganchos pequenos no registro; NÃO mexe em construções | 28/12 |
 | Claude (vida em Flerin) | vida em Flerin: areia, encantador, pássaros, lanternas ao entardecer, caravanas e detalhes em movimento: classes novas e ganchos pequenos no registro; NÃO mexe em construções, grupo ou diálogos | 28/12 |
+| Claude (personagem) | rivais dos acontecimentos de rua (revanche, ladrão recorrente, amizade), tela de confronto: `core/Rival*`, `player/RivalState` (novos), `event/StreetEventService`, `client/EventHud`, `core/EventUi`; NÃO mexe em missões ou arcos da Prosa | 31/12 |
 | Claude (identidade visual) | menu inicial, logo, carregamento, interface de vida/fome/inventário e nomes do Minecraft (`assets/minecraft/`, exceto texturas de itens e HUD de magia) | 26/12 |
 | Claude (transportes) | estradas e transportes: estradas melhores, veículos e montarias (terra, água, ar), com modelos e texturas novos; ganchos pequenos no registro | 28/12 |
 | Claude (roupas e clima) | roupas vestíveis, frio e calor e lojas de roupas: pacote clothing/, trajes dos moradores; ganchos pequenos no registro | 28/12 |
 | Claude (cidades e vilas) | itens "Lugares e construções" e Karamarraw (lugar) de PROBLEMAS_REPORTADOS: casas apertadas, lojas pequenas, portões, iluminação, poças, Montainezz e Academia (construção/terreno), e enfermos/enfermeiros do Salão da Alvorada em classe nova `event/InfirmaryService` com os habitantes do mod; NÃO mexe em entity/, moradores, comércio nem no que é de Maariz | 29/12 |
-| Claude (natureza) | florestas, rios e pântanos, começando por Verlaaf: pacote nature/, core/VerlaafFlora, bioma próprio; NÃO mexe em construções | 29/12 |
+| Claude (teste no jogo) | correções achadas rodando o cliente no GitHub (texturas, modelos) | 31/12 |
+| Claude (natureza) | florestas, rios e pântanos (Verlaaf; Nadder com a caverna de Mörk: morke/, core/MorkeCave, MorkeistEntity): pacote nature/, core/VerlaafFlora, bioma próprio; NÃO mexe em construções | 29/12 |
 | Claude (prosa) | banco de conversas, romance, missões e arcos: arquivos novos `core/Prosa*`, `event/ProsaService`, `client/Prosa*`, `network/Prosa*`, `player/ProsaState`, `resources/verden_world/prosa/`; só ganchos em `VerdenWorldMod`, `VerdenWorldClient`, idiomas e `run_checks.sh`; NÃO mexe na conversa reservada | 31/12 |
 
 Exemplos de área: combate e monstros · itens e armas · moradores e diálogos · mapa e construções · magia e habilidades · interface.

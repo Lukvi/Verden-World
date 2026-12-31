@@ -67,6 +67,10 @@ final class LegendClient {
                 helper.register(new Wings<>(player, context.getPart(WINGS), true));
         });
         WingFlightClient.register();
+        // São um peitoral só para o jogo: sem isto, o corpo ganharia a armadura de ferro por baixo das asas.
+        net.fabricmc.fabric.api.client.rendering.v1.ArmorRenderer.register(
+                (matrices, consumers, stack, entity, slot, light, model) -> { },
+                io.github.lukvi.verdenworld.MedievalContent.ASAS_DE_FERRO);
     }
 
     private static ModelPartData box(ModelPartData parent, String name, int u, int v,

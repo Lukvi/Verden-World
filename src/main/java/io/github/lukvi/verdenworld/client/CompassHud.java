@@ -27,6 +27,11 @@ public final class CompassHud {
     private static boolean available;
     private static boolean enabled = true;
 
+    /** Objetivo exato de um trabalho em andamento. */
+    public record Mission(String name, int x, int z) { }
+
+    private static java.util.List<Mission> missions = java.util.List.of();
+
     private CompassHud() { }
 
     public static void register() {
@@ -38,17 +43,31 @@ public final class CompassHud {
         ClientPlayNetworking.registerGlobalReceiver(VerdenCompassPayload.ID, (payload, context) -> {
             discovered = payload.discovered().isEmpty() ? Set.of() : Set.of(payload.discovered().split(","));
             errands = payload.errand().isEmpty() ? Set.of() : Set.of(payload.errand().split(","));
+            var next = new java.util.ArrayList<Mission>();
+            for (String line : payload.goals().split("\n")) {
+                String[] part = line.split("\t", 3);
+                if (part.length == 3)
+                    next.add(new Mission(part[2], Integer.parseInt(part[0]), Integer.parseInt(part[1])));
+            }
+            missions = java.util.List.copyOf(next);
             available = true;
         });
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
             discovered = Set.of();
             errands = Set.of();
+            missions = java.util.List.of();
             available = false;
         });
         HudRenderCallback.EVENT.register((context, tickCounter) -> render(context, tickCounter.getTickDelta(false)));
     }
 
-    /** Lugares de encargos em andamento, para o mapa GPS. */
+    /** Objetivos dos trabalhos em andamento, para o mapa GPS. */
+    public static java.util.List<Mission> missions() { return missions; }
+
+    /** Se o servidor já contou os objetivos desde que se entrou no mundo. */
+    public static boolean ready() { return available; }
+
+    /** Lugares de encargos em andamento. */
     public static Set<String> errands() { return errands; }
 
     private static void render(DrawContext context, float delta) {

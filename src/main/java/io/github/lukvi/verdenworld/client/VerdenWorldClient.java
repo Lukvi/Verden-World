@@ -121,6 +121,8 @@ public final class VerdenWorldClient implements ClientModInitializer {
                 new VerdenDragonflyParticle(world, x, y, z, sprites));
         factories.register(VerdenParticles.RED_DRAGONFLY, sprites -> (type, world, x, y, z, vx, vy, vz) ->
                 new VerdenDragonflyParticle(world, x, y, z, sprites));
+        factories.register(VerdenParticles.LANTERN, sprites -> (type, world, x, y, z, vx, vy, vz) ->
+                new VerdenLanternParticle(world, x, y, z, sprites));
         factories.register(VerdenParticles.FIREFLY, sprites -> (type, world, x, y, z, vx, vy, vz) ->
                 new VerdenFireflyParticle(world, x, y, z, sprites));
         factories.register(VerdenParticles.HEALING_MOTE, sprites -> (type, world, x, y, z, vx, vy, vz) ->
@@ -147,6 +149,8 @@ public final class VerdenWorldClient implements ClientModInitializer {
                 new VerdenMagicParticle(world, x, y, z, vx, vy, vz, sprites, 0xB89CFF, 0.12F, 18));
         // A folhagem possui pixels transparentes; cutout evita um bloco opaco ao redor das folhas.
         BlockRenderLayerMap.INSTANCE.putBlock(VerdenWorldMod.VERDEN_PLANTER, RenderLayer.getCutout());
+        BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getCutout(), io.github.lukvi.verdenworld.CampBlocks.CAMPFIRE,
+                io.github.lukvi.verdenworld.CampBlocks.TRAIL_MARKER, io.github.lukvi.verdenworld.CampBlocks.ROPE);
         CargoCartRenderer.registerLayer();
         PassengerCarriageRenderer.registerLayer();
         VesselRenderer.registerLayers();
@@ -230,6 +234,18 @@ public final class VerdenWorldClient implements ClientModInitializer {
         EntityModelLayerRegistry.registerModelLayer(io.github.lukvi.verdenworld.client.RegionClothingFeature.LAYER,
                 io.github.lukvi.verdenworld.client.RegionClothingFeature::modelData);
         io.github.lukvi.verdenworld.client.TemperatureHud.register();
+        EntityModelLayerRegistry.registerModelLayer(MorkeistRenderer.HOODED, MorkeistRenderer::hooded);
+        EntityModelLayerRegistry.registerModelLayer(MorkeistRenderer.FARK, MorkeistRenderer::fark);
+        for (var type : java.util.List.of(io.github.lukvi.verdenworld.morke.Morke.ACOLYTE,
+                io.github.lukvi.verdenworld.morke.Morke.CONJURER, io.github.lukvi.verdenworld.morke.Morke.GUARDIAN))
+            EntityRendererRegistry.register(type, context -> new MorkeistRenderer(context, false));
+        EntityModelLayerRegistry.registerModelLayer(MorkeistRenderer.SHADOW, MorkeistRenderer::shadow);
+        EntityModelLayerRegistry.registerModelLayer(CrowRenderer.LAYER, CrowRenderer::data);
+        EntityRendererRegistry.register(io.github.lukvi.verdenworld.morke.Morke.SHADOW,
+                context -> new MorkeistRenderer(context, MorkeistRenderer.SHADOW));
+        EntityRendererRegistry.register(io.github.lukvi.verdenworld.morke.Morke.CROW, CrowRenderer::new);
+        EntityRendererRegistry.register(io.github.lukvi.verdenworld.morke.Morke.FARK,
+                context -> new MorkeistRenderer(context, true));
         io.github.lukvi.verdenworld.client.NatureAmbience.register();
         EntityRendererRegistry.register(VerdenWorldMod.RESIDENT, VerdenResidentRenderer::new);
         EntityRendererRegistry.register(VerdenWorldMod.LYCANTHROPE, VerdenLycanthropeRenderer::new);
@@ -240,6 +256,7 @@ public final class VerdenWorldClient implements ClientModInitializer {
         VoyageSceneScreen.register();
         AmbienceSettings.register();
         VerdenWindEffects.register();
+        VerdenLanternSky.register();
         VerdenWaterEffects.register();
         VerdenRainEffects.register();
         VerdenNightLights.register();
@@ -256,7 +273,8 @@ public final class VerdenWorldClient implements ClientModInitializer {
                     VerdenCritterModel.layer(variant), model::get);
         }
         EntityRendererRegistry.register(io.github.lukvi.verdenworld.LifeContent.CRITTER, VerdenCritterRenderer::new);
-        for (String name : new String[] {"estandarte_jord", "estandarte_flerin", "vaso_ipe", "ipe_folhas", "lirio_verlaaf", "folhas_lilas", "orbe_verlaaf", "cipo_verlaaf", "junco_verlaaf", "cristal_verlaaf", "cogumelo_luar", "tapecaria_flerin", "rede_pesca"}) {
+        for (String name : new String[] {"estandarte_jord", "estandarte_flerin", "vaso_ipe", "ipe_folhas", "lirio_verlaaf", "folhas_lilas", "orbe_verlaaf", "cipo_verlaaf", "junco_verlaaf", "cristal_verlaaf", "cogumelo_luar", "tapecaria_flerin", "rede_pesca", "candelabro_veroogh", "braseiro_ferro",
+                "lareira_pedra", "poste_chama_palida", "lustre_cristal"}) {
             BlockRenderLayerMap.INSTANCE.putBlock(
                     net.minecraft.registry.Registries.BLOCK.get(VerdenWorldMod.id(name)), RenderLayer.getCutout());
         }
@@ -265,6 +283,7 @@ public final class VerdenWorldClient implements ClientModInitializer {
         RaceTraitFeature.register();
         AppearanceFeature.register();
         CompassHud.register();
+        EventHud.register();
         io.github.lukvi.verdenworld.client.gps.GpsHud.register();
         PartyClient.register();
         ClientPlayNetworking.registerGlobalReceiver(io.github.lukvi.verdenworld.network.VerdenJournalPayload.ID,
