@@ -133,7 +133,8 @@ public final class ShopTradeService {
             case "quarto" -> InnService.describe(player, BlockPos.fromLong(shop(keeper)), text, actions);
             default -> { }
         }
-        if (message.isEmpty() && view.equals("balcao") && keeper.getCommandTags().contains("verden_market_vendor"))
+        if (message.isEmpty() && view.equals("balcao") && keeper.getCommandTags().contains("verden_market_vendor")
+                && !keeper.getCommandTags().contains(PeddlerService.TAG))
             message = "Agache e clique para o mercado regional.";
         if (message.isEmpty() && view.equals("balcao") && JobPolicy.discountPercent(done) > 0)
             message = "Freguês da casa: " + JobPolicy.discountPercent(done) + "% de desconto.";
