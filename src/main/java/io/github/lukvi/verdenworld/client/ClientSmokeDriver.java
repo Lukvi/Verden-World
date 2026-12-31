@@ -24,6 +24,8 @@ final class ClientSmokeDriver {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (fly < 0 || client.player == null) return;
             fly++;
+            if (fly % 5 == 0 && fly < 100) VerdenWorldMod.LOG.info("SMOKE cliente voo t={} voando={} pos={} vel={}",
+                    fly, client.player.isFallFlying(), client.player.getPos(), client.player.getVelocity());
             if (fly == 2 && client.player.checkFallFlying())
                 client.player.networkHandler.sendPacket(new net.minecraft.network.packet.c2s.play.ClientCommandC2SPacket(
                         client.player, net.minecraft.network.packet.c2s.play.ClientCommandC2SPacket.Mode.START_FALL_FLYING));

@@ -137,7 +137,9 @@ public final class ClientSmoke {
             player(server).teleport(world, 0.5, 290, 0.5, 0.0F, 5.0F);
         });
         step(15, () -> tell(server, "fly"));
-        step(30, () -> tell(server, "shot:asas_voo"));
+        for (int i = 0; i < 16; i++) step(5, () -> VerdenWorldMod.LOG.info("SMOKE pos voando={} {}",
+                player(server).isFallFlying(), player(server).getPos()));
+        step(5, () -> tell(server, "shot:asas_voo"));
         step(30, () -> {
             VerdenWorldMod.LOG.info("SMOKE voando={} y={} z={}", player(server).isFallFlying(),
                     player(server).getY(), player(server).getZ());
@@ -180,7 +182,12 @@ public final class ClientSmoke {
             });
             for (int i = 0; i < 8; i++) {
                 String name = "karamarraw" + i;
-                step(100, () -> tell(server, "shot:" + name));
+                step(100, () -> {
+                    var near = world.getOtherEntities(player(server), player(server).getBoundingBox().expand(48));
+                    VerdenWorldMod.LOG.info("SMOKE ilha pos={} chao={} perto={}", player(server).getBlockPos(),
+                            player(server).isOnGround(), near.stream().map(e -> Registries.ENTITY_TYPE.getId(e.getType()).getPath()).toList());
+                    tell(server, "shot:" + name);
+                });
             }
         }
         step(100, () -> tell(server, "stop"));
