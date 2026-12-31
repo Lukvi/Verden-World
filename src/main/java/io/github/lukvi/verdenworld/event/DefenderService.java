@@ -24,7 +24,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
-/** Mestres, alunos e o Asas de Ferro reagem sozinhos quando um monstro chega perto. */
+/** Mestres e alunos reagem sozinhos quando um monstro chega perto. */
 public final class DefenderService {
     private static final Map<UUID, Long> READY = new HashMap<>();
 
@@ -44,55 +44,20 @@ public final class DefenderService {
         }
         for (MobEntity defender : defenders) {
             if (READY.getOrDefault(defender.getUuid(), 0L) > world.getTime()) continue;
-            boolean dan = defender.getType() == LegendService.DAN;
+            // O Asas de Ferro voa e tem o próprio serviço.
+            if (defender.getType() == LegendService.DAN) continue;
             List<LivingEntity> threats = world.getEntitiesByClass(LivingEntity.class,
-                    defender.getBoundingBox().expand(dan ? 20.0D : 12.0D, 6.0D, dan ? 20.0D : 12.0D),
+                    defender.getBoundingBox().expand(12.0D, 6.0D, 12.0D),
                     other -> other.isAlive() && other instanceof Monster
                             && !(other instanceof VerdenBossEntity) && defender.canSee(other));
             if (threats.isEmpty()) continue;
             LivingEntity target = threats.stream()
                     .min(java.util.Comparator.comparingDouble(defender::squaredDistanceTo)).orElseThrow();
             defender.getLookControl().lookAt(target, 90.0F, 90.0F);
-            int wait = dan ? wings(world, defender, target, threats) : defender instanceof VerdenScholarEntity scholar
+            int wait = defender instanceof VerdenScholarEntity scholar
                     ? spell(world, scholar, target) : staff(world, defender, target, threats);
             READY.put(defender.getUuid(), world.getTime() + wait);
         }
-    }
-
-    /** Asas de Ferro: corte em giro, mergulho e uma saraivada de lâminas. */
-    private static int wings(ServerWorld world, MobEntity dan, LivingEntity target, List<LivingEntity> threats) {
-        dan.swingHand(Hand.MAIN_HAND);
-        double distance = dan.distanceTo(target);
-        if (distance <= 5.0D) {
-            announce(world, dan, "Ceifa de Ferro");
-            MagicVfx.slash(world, dan, "steel");
-            MagicVfx.shockwave(world, dan.getPos(), "steel", 5.0D);
-            for (LivingEntity threat : threats) {
-                if (dan.distanceTo(threat) > 5.5D) continue;
-                if (hit(world, dan, threat, 22.0F))
-                    threat.takeKnockback(1.6D, dan.getX() - threat.getX(), dan.getZ() - threat.getZ());
-            }
-            return 25;
-        }
-        if (world.random.nextBoolean() && distance <= 14.0D) {
-            announce(world, dan, "Mergulho do Falcão");
-            Vec3d way = target.getPos().subtract(dan.getPos()).multiply(0.12D, 0.0D, 0.12D);
-            dan.setVelocity(way.x, 0.75D, way.z);
-            dan.velocityModified = true;
-            MagicVfx.during(18, tick -> {
-                if (tick != 17 || !dan.isAlive()) return;
-                MagicVfx.shockwave(world, dan.getPos(), "wind", 5.0D);
-                for (LivingEntity threat : threats)
-                    if (threat.isAlive() && dan.distanceTo(threat) <= 5.0D) hit(world, dan, threat, 26.0F);
-            });
-            return 45;
-        }
-        announce(world, dan, "Saraivada de Lâminas");
-        for (LivingEntity threat : threats.stream().limit(5).toList()) {
-            MagicVfx.travel(world, dan.getEyePos(), threat.getPos().add(0, threat.getHeight() * 0.5D, 0), "steel",
-                    () -> hit(world, dan, threat, 14.0F));
-        }
-        return 35;
     }
 
     /** Mestres lutam com o bastão: varrem quem encosta e alcançam quem está longe. */
