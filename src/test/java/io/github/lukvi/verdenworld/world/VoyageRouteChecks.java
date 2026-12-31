@@ -18,6 +18,7 @@ public final class VoyageRouteChecks {
             double lx = -Math.sin(Math.toRadians(end.yaw())), lz = Math.cos(Math.toRadians(end.yaw()));
             check(lx * -end.x() + lz * -end.z() > 0, "a câmera olha para o veículo");
         }
+        ShipChecks.run();
         VerdenTerrain terrain = VerdenTerrain.loadFromDir(java.nio.file.Path.of("src/main/resources/verden_world/maps"));
         check(RoadNetworkStructures.roadPath(terrain, "flerin", "intersecao_rios") != null, "estrada de Flerin");
         check(RoadNetworkStructures.roadPath(terrain, "flerin", "veroogh") != null, "estrada com conexão");

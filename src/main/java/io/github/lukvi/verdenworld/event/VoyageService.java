@@ -170,7 +170,31 @@ public final class VoyageService {
         return data;
     }
 
+    /** Chão seco mais próximo do porto de destino, onde o passageiro desce. */
+    private static net.minecraft.util.math.Vec3d landing(ServerWorld world, Location to) {
+        VoyagePath.Point berth = WaterRouter.harbor(water(), to.x, to.z);
+        int x = berth == null ? to.x : (int) berth.x(), z = berth == null ? to.z : (int) berth.z();
+        search:
+        for (int r = 4; r <= 160; r += 4)
+            for (int k = 0; k < 16; k++) {
+                int px = x + (int) Math.round(r * Math.cos(k * Math.PI / 8));
+                int pz = z + (int) Math.round(r * Math.sin(k * Math.PI / 8));
+                if (!water().at(px, pz)) {
+                    x = px;
+                    z = pz;
+                    break search;
+                }
+            }
+        world.getChunk(x >> 4, z >> 4);
+        return new net.minecraft.util.math.Vec3d(x + 0.5,
+                world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z), z + 0.5);
+    }
+
     private static void panel(ServerPlayerEntity player) {
+        if (ShipVoyageService.active(player.getUuid())) {
+            ServerPlayNetworking.send(player, new VerdenJournalPayload(screen(player, player, true)));
+            return;
+        }
         Voyage voyage = ACTIVE.get(player.getUuid());
         if (voyage == null) {
             player.sendMessage(Text.literal("Procure um condutor na saída de uma cidade para viajar."), true);
@@ -201,6 +225,15 @@ public final class VoyageService {
         String operation = parts[1], argument = parts[3];
         if (operation.equals("viagem_abrir")) {
             panel(player);
+            return;
+        }
+        if (operation.equals("viagem_painel") && ShipVoyageService.active(player.getUuid())) {
+            switch (argument) {
+                case "avancar" -> ShipVoyageService.advance(player.getUuid(), false);
+                case "chegar" -> ShipVoyageService.arrive(player.getUuid());
+                case "descer" -> ShipVoyageService.turnBack(player.getUuid());
+                default -> { }
+            }
             return;
         }
         if (operation.equals("viagem_painel")) {
@@ -247,8 +280,13 @@ public final class VoyageService {
             offer(player, keeper, "Faltam moedas: essa viagem custa " + price + " Mønters.");
             return;
         }
-        // Só cobra depois que o veículo está pronto.
-        if (!start(player.getServerWorld(), player, path, boat, name)) {
+        // Viagem de porto a porto é feita a bordo do navio; o passeio segue no barco, pelo mapa.
+        boolean aboard = boat && to != null
+                ? ShipVoyageService.depart(player, landing(player.getServerWorld(), to), name,
+                        (int) Math.max(2400, Math.min(6000, path.length() / BOAT_SPEED)))
+                : start(player.getServerWorld(), player, path, boat, name);
+        // Só cobra depois que a viagem começou.
+        if (!aboard) {
             player.sendMessage(Text.literal("O condutor não conseguiu partir. Nada foi cobrado."), false);
             return;
         }

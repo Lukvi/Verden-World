@@ -112,6 +112,10 @@ public final class VoyageUi {
         bar(p, x + 10, y + 20, HUD_W - 20, progress, boat);
         int left = key(p, x + 10, y + 28, panelKey);
         p.text("Avançar / painel", left + 4, y + 30, TEXT);
+        if (leaveKey.isEmpty()) {
+            p.text("Explore o navio", x + HUD_W - 10 - p.width("Explore o navio"), y + 30, DIM);
+            return;
+        }
         int leave = x + HUD_W - 10 - p.width("Descer");
         p.text("Descer", leave, y + 30, DIM);
         key(p, leave - 4 - keyWidth(p, leaveKey), y + 28, leaveKey);
