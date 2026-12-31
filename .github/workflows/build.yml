@@ -24,7 +24,7 @@ jobs:
           (timeout 2000 gradle runServer --no-daemon > build/server.log 2>&1 &)
           for i in $(seq 120); do grep -q 'Done (' build/server.log && break; sleep 5; done
           LIBGL_ALWAYS_SOFTWARE=1 timeout 1200 xvfb-run -a -s "-screen 0 1280x720x24" gradle runClient --no-daemon > build/client.log 2>&1 || true
-          echo "== CLIENTE"; grep -nE 'SMOKE|/ERROR\]|/FATAL\]|Exception|Caused by|^\s+at io\.github|Unable to load|Missing textures|Failed to load|missing model|Disconnect|OpenGL' build/client.log | head -400 | cut -c1-400
+          grep -m1 'Loading Minecraft' build/client.log; echo "== CLIENTE"; grep -nE 'SMOKE|/ERROR\]|/FATAL\]|Exception|Caused by|^\s+at io\.github|Unable to load|Missing textures|Failed to load|missing model|Disconnect|OpenGL' build/client.log | head -400 | cut -c1-400
           echo "== FIM CLIENTE"; tail -40 build/client.log | cut -c1-400
           echo "== SERVIDOR"; grep -nE 'SMOKE|/ERROR\]|Exception|Caused by|^\s+at io\.github|Testador' build/server.log | grep -vE 'No data fixer|Bloco ausente' | head -300 | cut -c1-400
           ls run-client/screenshots | tr '\n' ' '
