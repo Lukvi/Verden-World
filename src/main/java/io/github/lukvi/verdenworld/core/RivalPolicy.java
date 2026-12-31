@@ -8,23 +8,44 @@ public final class RivalPolicy {
     /** Quantas vezes é preciso vencer o mesmo rival para ele desistir de ser rival. */
     public static final int FRIEND_AT = 3;
 
-    private static final String[] NAMES = {"Brann", "Dera", "Holt", "Ysa", "Korin", "Malva", "Teodric", "Nessa"};
+    private static final String[] NAMES = {"Brann", "Dera", "Holt", "Ysa", "Korin", "Malva", "Teodric", "Nessa",
+            "Aldo", "Berin", "Cassia", "Doran", "Elin", "Garet", "Ilsa", "Joren", "Lia", "Marek", "Orla", "Tavi"};
+    private static final String[] FAMILIES = {"Alder", "Vell", "Morrow", "Teller", "Ashby", "Corin", "Dunmar",
+            "Hale"};
     private static final String[] FIGHTERS = {"o Punho Torto", "da Lâmina Cega", "Quebra-Mesa", "o Teimoso",
             "Sem-Recuo", "a Muralha"};
     private static final String[] THIEVES = {"Dedos-Leves", "o Rato de Feira", "Pé-de-Vento", "a Sombra Curta",
             "Bolso-Fundo", "o Escorregadio"};
+    /** Quantas vitórias sobre o jogador fazem a rua inventar um apelido (e nem todos ganham um). */
+    private static final int NICKNAME_AT = 2;
 
     private RivalPolicy() { }
 
-    public static String name(boolean thief, int roll) {
-        String[] epithets = thief ? THIEVES : FIGHTERS;
-        int r = Math.floorMod(roll, NAMES.length * epithets.length);
-        return NAMES[r % NAMES.length] + ", " + epithets[r / NAMES.length];
+    /** Um nome comum; um em cada três vem com o nome de família. */
+    public static String name(int roll) {
+        int r = Math.floorMod(roll, NAMES.length * FAMILIES.length * 3);
+        String first = NAMES[r % NAMES.length];
+        int rest = r / NAMES.length;
+        return rest % 3 == 0 ? first + " " + FAMILIES[rest / 3] : first;
     }
 
+    /**
+     * Como a rua o chama hoje. O apelido não vem de berço: só quem já levou a melhor sobre o jogador
+     * duas vezes pode ganhar um, e só metade ganha.
+     */
+    public static String known(String saved, boolean thief, int lost, int face) {
+        int comma = saved.indexOf(',');
+        String name = comma < 0 ? saved : saved.substring(0, comma);
+        if (lost < NICKNAME_AT || Math.floorMod(face, 2) != 0) return name;
+        String[] epithets = thief ? THIEVES : FIGHTERS;
+        return name + ", " + epithets[Math.floorMod(face / 2, epithets.length)];
+    }
+
+    /** Só o nome, sem apelido nem família: é como se fala com ele. */
     public static String first(String full) {
-        int comma = full.indexOf(',');
-        return comma < 0 ? full : full.substring(0, comma);
+        int end = 0;
+        while (end < full.length() && full.charAt(end) != ',' && full.charAt(end) != ' ') end++;
+        return full.substring(0, end);
     }
 
     public static float health(int beaten) {

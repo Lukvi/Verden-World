@@ -7,6 +7,7 @@ public final class EventPolicyChecks {
             check(EventPolicy.pick(5000, true, roll) == null, "na chuva nada acontece");
             check(EventPolicy.pick(14000, false, roll) == EventPolicy.Kind.DUEL, "ao anoitecer, só duelo");
             check(EventPolicy.pick(1000, false, roll) != EventPolicy.Kind.DUEL, "duelo de manhã não");
+            check(EventPolicy.pick(roll * 240L, false, roll) != EventPolicy.Kind.VISIT, "visita não se sorteia");
             for (EventPolicy.Kind kind : EventPolicy.Kind.values())
                 check(EventPolicy.reward(kind, roll) >= 5, "todo feito é pago");
         }
