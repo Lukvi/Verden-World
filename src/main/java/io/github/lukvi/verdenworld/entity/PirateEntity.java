@@ -23,7 +23,10 @@ public final class PirateEntity extends PathAwareEntity {
             "Em Barba D'Ouro o ouro brilha tanto que cega. É para ninguém ver de onde veio.",
             "Ninguém sabe quem morou primeiro em Norona. Eu é que não vou perguntar.",
             "Rum acabando é o único motim de que tenho medo.",
-            "Descansar? Vá a Ilhabela. E durma de olho aberto mesmo assim."};
+            "Descansar? Vá a Ilhabela. E durma de olho aberto mesmo assim.",
+            "Tem um X riscado na areia de Norona. Outro em Ilhabela. Leve uma pá.",
+            "No golfo enterraram o que não coube no navio.",
+            "Quer dobrar suas moedas? Sodom tem um ringue. Quer perdê-las? Também."};
     private boolean wild;
 
     public PirateEntity(EntityType<? extends PirateEntity> type, World world) {
