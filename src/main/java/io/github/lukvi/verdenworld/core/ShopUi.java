@@ -52,14 +52,6 @@ public final class ShopUi {
             if (!rack) return buttons;
         }
         int count = counter.actions().size();
-        // Destinos de viagem não cabem numa fileira: duas colunas.
-        if (counter.view().equals("viagem")) {
-            int w = (PartyUi.SCREEN_W - 28) / 2;
-            for (int i = 0; i < count; i++)
-                buttons.add(new PartyUi.Button(counter.actions().get(i).id(), counter.actions().get(i).label(),
-                        x + 12 + (i % 2) * (w + 4), y + LIST_Y + 4 + (i / 2) * 19, w, 17));
-            return buttons;
-        }
         for (int i = 0; i < count; i++) {
             int w = Math.min(96, (PartyUi.SCREEN_W - 24) / count - 4);
             int left = x + (PartyUi.SCREEN_W - count * (w + 4)) / 2 + i * (w + 4);

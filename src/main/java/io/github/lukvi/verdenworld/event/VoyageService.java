@@ -4,6 +4,9 @@ import io.github.lukvi.verdenworld.VerdenWorldMod;
 import io.github.lukvi.verdenworld.core.Location;
 import io.github.lukvi.verdenworld.core.VoyageFarePolicy;
 import io.github.lukvi.verdenworld.core.VoyagePath;
+import io.github.lukvi.verdenworld.network.VerdenJournalPayload;
+import io.github.lukvi.verdenworld.network.VerdenVoyageHudPayload;
+import io.github.lukvi.verdenworld.core.VoyageUi;
 import io.github.lukvi.verdenworld.core.WaterRouter;
 import io.github.lukvi.verdenworld.entity.LandVehicleEntity;
 import io.github.lukvi.verdenworld.entity.ResidentPopulationCatalog;
@@ -24,6 +27,8 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.passive.HorseEntity;
 import net.minecraft.entity.vehicle.ChestBoatEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtList;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
@@ -116,29 +121,53 @@ public final class VoyageService {
             player.sendMessage(Text.literal("O condutor só faz viagens a partir das cidades."), true);
             return;
         }
-        List<String[]> actions = new ArrayList<>();
-        // A tela comporta doze estradas: as cidades mais próximas primeiro.
+        NbtList lines = new NbtList();
+        boolean creative = player.isCreative();
         for (Location to : VerdenWorldMod.terrain().locations.stream().sorted(java.util.Comparator.comparingDouble(
                 (Location l) -> Math.hypot(l.x - from.x, l.z - from.z))).toList()) {
-            if (to == from || !to.isSettlement() || actions.size() >= 12) continue;
+            if (to == from || !to.isSettlement()) continue;
             List<VoyagePath.Point> road = RoadNetworkStructures.roadPath(VerdenWorldMod.terrain(), from.id, to.id);
-            if (road != null) actions.add(new String[]{"viagem_carro:" + to.id, to.name + " · "
-                    + VoyageFarePolicy.price(new VoyagePath(road).length(), player.isCreative())});
+            if (road != null) lines.add(line("viagem_carro:" + to.id, to.name, new VoyagePath(road).length(),
+                    CARRIAGE_SPEED, VoyageFarePolicy.price(new VoyagePath(road).length(), creative), false));
         }
         VoyagePath.Point harbor = WaterRouter.harbor(water(), keeper.getBlockX(), keeper.getBlockZ());
         if (harbor != null) {
             for (Location to : VerdenWorldMod.terrain().locations) {
                 if (to == from || !to.isSettlement()) continue;
                 List<VoyagePath.Point> sea = seaRoute(harbor, to);
-                if (sea != null) actions.add(new String[]{"viagem_barco:" + to.id, "Barco: " + to.name + " · "
-                        + VoyageFarePolicy.price(new VoyagePath(sea).length(), player.isCreative())});
+                if (sea != null) lines.add(line("viagem_barco:" + to.id, to.name, new VoyagePath(sea).length(),
+                        BOAT_SPEED, VoyageFarePolicy.price(new VoyagePath(sea).length(), creative), true));
             }
-            if (WaterRouter.tour(water(), harbor, 600) != null) actions.add(new String[]{"viagem_barco:passeio",
-                    "Passeio · " + (player.isCreative() ? 0 : VoyageFarePolicy.TOUR)});
+            List<VoyagePath.Point> tour = WaterRouter.tour(water(), harbor, 600);
+            if (tour != null) lines.add(line("viagem_barco:passeio", "Passeio de ida e volta",
+                    new VoyagePath(tour).length(), BOAT_SPEED, creative ? 0 : VoyageFarePolicy.TOUR, true));
         }
-        if (message.isEmpty()) message = actions.isEmpty() ? "Nenhuma linha sai daqui ainda."
-                : "Para onde? Preço em Mønters.";
-        ShopTradeService.travelCounter(player, keeper, "Viagens de " + from.name, message, actions);
+        NbtCompound data = screen(player, keeper, false);
+        data.putString("title", "Viagens de " + from.name);
+        data.putString("message", message.isEmpty() ? "Para onde vamos?" : message);
+        data.putBoolean("water", keeper instanceof SailingVesselEntity
+                || keeper.getVehicle() instanceof SailingVesselEntity);
+        data.put("lines", lines);
+        ServerPlayNetworking.send(player, new VerdenJournalPayload(data));
+    }
+
+    private static NbtCompound line(String id, String name, double length, double speed, int price, boolean water) {
+        NbtCompound e = new NbtCompound();
+        e.putString("id", id);
+        e.putString("name", name);
+        e.putString("time", VoyageUi.duration(Math.round(length / speed / 20)));
+        e.putInt("price", price);
+        e.putBoolean("water", water);
+        return e;
+    }
+
+    private static NbtCompound screen(ServerPlayerEntity player, Entity keeper, boolean trip) {
+        NbtCompound data = new NbtCompound();
+        data.putString("screen", "viagem");
+        data.putUuid("keeper", keeper.getUuid());
+        data.putBoolean("trip", trip);
+        data.putInt("money", FastTravelService.money(player));
+        return data;
     }
 
     private static void panel(ServerPlayerEntity player) {
@@ -147,11 +176,22 @@ public final class VoyageService {
             player.sendMessage(Text.literal("Procure um condutor na saída de uma cidade para viajar."), true);
             return;
         }
-        ShopTradeService.travelCounter(player, voyage.vehicle, "Rumo a " + voyage.destination,
-                "Faltam " + Math.round(voyage.path.length() - voyage.distance) + " blocos.", List.of(
-                        new String[]{"viagem_painel:avancar", "Avançar trecho"},
-                        new String[]{"viagem_painel:chegar", "Ir até a chegada"},
-                        new String[]{"viagem_painel:descer", "Descer aqui"}));
+        progress(voyage);
+        ServerPlayNetworking.send(player, new VerdenJournalPayload(screen(player, voyage.vehicle, true)));
+    }
+
+    /** Atualiza a barra do rodapé do passageiro. */
+    private static void progress(Voyage voyage) {
+        double speed = voyage.boat ? BOAT_SPEED : CARRIAGE_SPEED;
+        hud(voyage.rider, new VerdenVoyageHudPayload(voyage.destination,
+                (float) (voyage.distance / Math.max(1, voyage.path.length())),
+                (int) Math.round((voyage.path.length() - voyage.distance) / speed / 20), voyage.boat));
+    }
+
+    private static void hud(Entity rider, VerdenVoyageHudPayload payload) {
+        if (rider instanceof ServerPlayerEntity player
+                && ServerPlayNetworking.canSend(player, VerdenVoyageHudPayload.ID))
+            ServerPlayNetworking.send(player, payload);
     }
 
     /** Botões das telas de viagem: "loja:viagem_...:condutor:argumento". */
@@ -164,7 +204,6 @@ public final class VoyageService {
             return;
         }
         if (operation.equals("viagem_painel")) {
-            player.closeHandledScreen();
             switch (argument) {
                 case "avancar" -> advance(player.getUuid(), false);
                 case "chegar" -> advance(player.getUuid(), true);
@@ -205,10 +244,9 @@ public final class VoyageService {
         int price = to == null ? (player.isCreative() ? 0 : VoyageFarePolicy.TOUR)
                 : VoyageFarePolicy.price(path.length(), player.isCreative());
         if (FastTravelService.money(player) < price) {
-            offer(player, keeper, "A viagem custa " + price + " Mønters.");
+            offer(player, keeper, "Faltam moedas: essa viagem custa " + price + " Mønters.");
             return;
         }
-        player.closeHandledScreen();
         // Só cobra depois que o veículo está pronto.
         if (!start(player.getServerWorld(), player, path, boat, name)) {
             player.sendMessage(Text.literal("O condutor não conseguiu partir. Nada foi cobrado."), false);
@@ -240,8 +278,7 @@ public final class VoyageService {
             end(rider.getUuid(), null);
             return false;
         }
-        say(rider, Text.literal("Partindo para " + destination
-                + ". Tecla Y: avançar ou descer. Agachar também desce."));
+        progress(voyage);
         return true;
     }
 
@@ -325,6 +362,7 @@ public final class VoyageService {
             if (world.getChunkManager().getWorldChunk((int) Math.floor(pose.x()) >> 4,
                     (int) Math.floor(pose.z()) >> 4, false) == null) continue;
             voyage.distance = next;
+            if (world.getTime() % 20 == 0) progress(voyage);
             move(voyage, voyage.vehicle, pose);
             if (voyage.horse != null) move(voyage, voyage.horse, voyage.path.at(next + HITCH));
             if (next >= voyage.path.length()) {
@@ -374,6 +412,7 @@ public final class VoyageService {
             end(riderId, "A viagem foi interrompida.");
             return false;
         }
+        progress(voyage);
         say(voyage.rider, Text.literal("Faltam " + Math.round(voyage.path.length() - next) + " blocos."));
         return true;
     }
@@ -383,6 +422,7 @@ public final class VoyageService {
         if (voyage == null) return false;
         if (voyage.rider.getVehicle() == voyage.vehicle) voyage.rider.stopRiding();
         discard(voyage);
+        hud(voyage.rider, new VerdenVoyageHudPayload("", -1, 0, false));
         if (message != null) say(voyage.rider, Text.literal(message));
         return true;
     }

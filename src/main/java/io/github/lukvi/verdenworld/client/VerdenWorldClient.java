@@ -235,7 +235,7 @@ public final class VerdenWorldClient implements ClientModInitializer {
         MedievalClient.register();
         ItemTooltips.register();
         CapitalFlyoverTrigger.register();
-        VoyagePanelKey.register();
+        VoyageClient.register();
         VoyageSceneScreen.register();
         AmbienceSettings.register();
         VerdenWindEffects.register();
@@ -274,6 +274,7 @@ public final class VerdenWorldClient implements ClientModInitializer {
                     case "jogadores" -> new PlayersScreen(payload.data());
                     case "crime" -> new CrimeScreen(payload.data());
                     case "cena" -> new CutsceneScreen(payload.data());
+                    case "viagem" -> new VoyageScreen(payload.data());
                     case "comercio" -> new ShopScreen(payload.data()).keeping(context.client().currentScreen);
                     default -> new BoardScreen(payload.data());
                 }));

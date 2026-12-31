@@ -1,0 +1,58 @@
+package io.github.lukvi.verdenworld.client;
+
+import io.github.lukvi.verdenworld.core.VoyageUi;
+import io.github.lukvi.verdenworld.network.VerdenJournalRequestPayload;
+import io.github.lukvi.verdenworld.network.VerdenVoyageHudPayload;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.screen.ChatScreen;
+import net.minecraft.client.option.KeyBinding;
+import net.minecraft.client.util.InputUtil;
+import org.lwjgl.glfw.GLFW;
+
+/** Barra da viagem no rodapé e a tecla que abre o painel (de dentro do veículo não dá para clicar nele). */
+final class VoyageClient {
+    private static VerdenVoyageHudPayload state;
+    private static int stale;
+    private static KeyBinding panelKey;
+
+    private VoyageClient() { }
+
+    static void register() {
+        panelKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.verden_world.voyage", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_Y, "category.verden_world"));
+        ClientPlayNetworking.registerGlobalReceiver(VerdenVoyageHudPayload.ID, (payload, context) -> {
+            state = payload.progress() < 0 ? null : payload;
+            stale = 0;
+        });
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> state = null);
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            // Sem notícias do servidor por alguns segundos, a barra some.
+            if (state != null && !client.isPaused() && ++stale > 80) state = null;
+            while (panelKey.wasPressed())
+                if (client.player != null && state != null && client.currentScreen == null)
+                    ClientPlayNetworking.send(new VerdenJournalRequestPayload(
+                            "loja:viagem_abrir:00000000-0000-0000-0000-000000000000:x"));
+        });
+        HudRenderCallback.EVENT.register((context, tick) -> {
+            MinecraftClient client = MinecraftClient.getInstance();
+            if (state == null || client.options.hudHidden
+                    || client.currentScreen != null && !(client.currentScreen instanceof ChatScreen)) return;
+            // Acima da vida e do aviso de desmontar.
+            VoyageUi.hud(new GuiPainter(context),
+                    (context.getScaledWindowWidth() - VoyageUi.HUD_W) / 2,
+                    context.getScaledWindowHeight() - 76 - VoyageUi.HUD_H,
+                    state.destination(), state.progress(), VoyageUi.duration(state.seconds()), state.boat(),
+                    panelKey.getBoundKeyLocalizedText().getString(),
+                    client.options.sneakKey.getBoundKeyLocalizedText().getString());
+        });
+    }
+
+    static VerdenVoyageHudPayload state() {
+        return state;
+    }
+}

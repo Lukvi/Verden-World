@@ -136,6 +136,8 @@ public final class TravelStationService {
             driver.assignProfile(ResidentProfile.byId(entry.profile().id()));
             driver.refreshPositionAndAngles(spot.x() + (boat ? 0 : 2), y, spot.z(), 90, 0);
             driver.setAiDisabled(true);
+            driver.setCustomName(Text.literal(occupation + " · clique para viajar"));
+            driver.setCustomNameVisible(true);
             add(world, station, driver);
             if (boat) driver.startRiding(vehicle, true);
         }

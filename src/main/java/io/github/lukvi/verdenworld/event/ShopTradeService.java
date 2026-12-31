@@ -51,31 +51,6 @@ public final class ShopTradeService {
 
     private ShopTradeService() { }
 
-    /** A mesma tela de balcão, usada pelos condutores: só título, aviso e botões. */
-    static void travelCounter(ServerPlayerEntity player, net.minecraft.entity.Entity keeper, String title,
-                              String message, List<String[]> actions) {
-        NbtCompound data = new NbtCompound();
-        data.putString("screen", "comercio");
-        data.putUuid("keeper", keeper.getUuid());
-        data.putString("title", title);
-        data.putString("name", "Condutor");
-        data.putInt("money", FastTravelService.money(player));
-        data.putString("message", message);
-        data.putString("view", "viagem");
-        data.put("goods", new NbtList());
-        data.put("tabs", new NbtList());
-        data.put("text", new NbtList());
-        NbtList buttons = new NbtList();
-        for (String[] action : actions) {
-            NbtCompound e = new NbtCompound();
-            e.putString("id", action[0]);
-            e.putString("label", action[1]);
-            buttons.add(e);
-        }
-        data.put("actions", buttons);
-        ServerPlayNetworking.send(player, new VerdenJournalPayload(data));
-    }
-
     static void open(ServerPlayerEntity player, VerdenResidentEntity keeper, String message) {
         String role = tag(keeper, ROLE, "");
         String view = role.equals("dados") ? "dados" : role.equals("pedido") ? "trabalho" : "balcao";
