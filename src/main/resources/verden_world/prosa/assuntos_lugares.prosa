@@ -1,0 +1,313 @@
+// Assuntos de cada localidade: os cenários seguem as descrições dos livros; as falas são de gameplay.
+== jord_muros | Os muros de Jord
+@ lugar=jord
+CORAJOSO: Muro alto, portão com duas torres. Dá gosto defender coisa assim.
+CAUTELOSO: Muro protege, mas também prende. Sei onde ficam as saídas.
+GENTIL: Quando volto e vejo as torres da planície, sei que estou perto dos meus.
+RANZINZA: Muro, muro, muro. Nem o vento passa direito.
+CURIOSO: Quantas pedras terá? Parei na oitocentas e doze.
+BRINCALHAO: Tentei medir com o braço. Os guardas não acharam graça.
+> Os soldados intimidam. :: A fênix vermelha no peito é para isso mesmo. Ande com calma e passam reto. :: +2
+> Como é entrar pela primeira vez? :: Parece que a cidade engole você. Depois devolve, cheirando a fuligem. :: +1
+> É uma bela vista. :: Do lado de fora, sim. Fico feliz que ainda impressione alguém. :: +2
+> Muro feio. :: Feio e de pé. Há virtude nisso. :: +0
+== jord_noite | As vielas à noite
+@ lugar=jord
+CORAJOSO: Ando pelo meio da rua, mão solta. Quem quiser que venha.
+CAUTELOSO: Só onde há lamparina acesa. Viela escura tem dono.
+GENTIL: Deixo minha lamparina na janela. Alguém sempre precisa achar o caminho.
+RANZINZA: Fuligem, ferrugem e gente tropeçando. Uma maravilha.
+CURIOSO: Cada lamparina treme num ritmo. Acho que o óleo não é todo igual.
+BRINCALHAO: Conheço todas as poças pelo nome.
+> Acompanho você até em casa. :: Não se oferece isso em Jord a qualquer um. Aceito até a esquina. :: +3
+> O castelo dá para se orientar? :: O Castelo Crepuscular aparece de quase todo canto. Perdido só fica quem não olha para cima. :: +1
+> Tome cuidado. :: Sempre. E você também, que tem cara de quem ainda não aprendeu as vielas. :: +2
+> Gosto do perigo. :: Ele também gosta de você. :: +0
+== flerin_adobe | As casas de adobe
+@ lugar=flerin
+CORAJOSO: Parede grossa, segura calor e pancada.
+CAUTELOSO: Adobe bem feito não engana. Rachou, conserto no mesmo dia.
+GENTIL: Fizemos a parede juntos, vizinhos amassando barro e cantando.
+RANZINZA: Argila, areia, palha e água. E dor nas costas, que ninguém cita.
+CURIOSO: Por que fica fresco por dentro com o sol torrando fora? Já perguntei a três pedreiros.
+BRINCALHAO: Minha parede tem a marca do meu pé. Arte.
+> Posso aprender a fazer? :: Arregace as mangas. A primeira fornada sempre sai torta. :: +2
+> É muito bonito. :: O sol da tarde deixa tudo cor de mel. Fique para ver. :: +2
+> Aguenta chuva? :: Aguenta, se o dono não for preguiçoso no reboco. :: +1
+> Parece barro velho. :: É barro velho com gente dentro há gerações. :: +0
+== flerin_caravana | As caravanas
+@ lugar=flerin
+CORAJOSO: Gosto de escoltar. O deserto mostra quem é quem.
+CAUTELOSO: Confiro cada saco antes de pagar. Areia pesa igual a especiaria.
+GENTIL: Quem chega de Yettus chega com sede. Primeiro água, depois negócio.
+RANZINZA: Camelo cospe. É tudo o que direi.
+CURIOSO: Cada caravana traz um cheiro novo. O de ontem era amargo e doce!
+BRINCALHAO: Perguntei ao camelo o preço. Ele pediu mais.
+> Quero viajar com uma. :: Fale no posto, pague o condutor e leve pano para a cabeça. :: +1
+> O que trazem de melhor? :: Notícia. O resto se compra em outro dia. :: +2
+> A cidade fica viva. :: Fica. Até os sinos parecem tocar mais alto. :: +2
+> Só fazem barulho. :: Barulho de comida chegando. Gosto muito. :: +0
+== nagdaar_fortaleza | A fortaleza escura
+@ lugar=nagdaar
+CORAJOSO: ...Não temo pedra. Temo o que mandam fazer de dentro dela.
+CAUTELOSO: Baixe a voz. Aqui pedra tem ouvido.
+GENTIL: Penso em quem mora à sombra dela e precisa de sol.
+RANZINZA: Muros do Horror. O nome já explica o meu humor.
+CURIOSO: Por que quase ninguém vê o rei? Perguntei uma vez. Uma só.
+BRINCALHAO: Aquela torre? Linda. Maravilhosa. Os guardas podem ouvir que eu disse isso.
+> Deve ser duro viver aqui. :: É. Mas quem fica cuida uns dos outros, calado. :: +3
+> Melhor mudar de assunto. :: Muito melhor. Você pega o jeito. :: +2
+> Há patrulha agora? :: Sempre há. Ande como quem sabe para onde vai. :: +1
+> Vou gritar contra o rei. :: Longe de mim, por favor. :: +0
+== nagdaar_lama | A vida na cidade baixa
+@ lugar=nagdaar
+CORAJOSO: Aqui se aprende a levantar. Cair é de graça.
+CAUTELOSO: Telhado de palha, poça funda. Conheço cada tábua que aguenta.
+GENTIL: Quando um telhado cai, a rua toda aparece com palha.
+RANZINZA: Lama na bota, lama na cama. Próxima pergunta.
+CURIOSO: A palha molhada muda de cheiro antes da tempestade. Acerto sempre.
+BRINCALHAO: Temos piscinas em toda esquina. Chamam de poças, por modéstia.
+> Posso ajudar no telhado? :: Se pode. Gente disposta é o que mais falta. :: +3
+> Vocês são fortes. :: Somos teimosos. Às vezes dá no mesmo. :: +2
+> E a parte rica? :: Mansão, calçada lisa e janela fechada. Outro mundo na mesma muralha. :: +1
+> Que lugar imundo. :: Imundo é desprezar quem mora nele. :: +0
+== veroogh_marmore | A capital de mármore
+@ lugar=veroogh
+CORAJOSO: Portão de bronze maciço. Ninguém passa sem convite.
+CAUTELOSO: Mármore escorrega. Ando pela beirada.
+GENTIL: Gosto das colunas quando a neve assenta. Parece tudo descansando.
+RANZINZA: Pedra clara. Some neve nela, some você também.
+CURIOSO: Sne e Natur no relevo do portão. Quem terá esculpido cada pena?
+BRINCALHAO: Lambi uma coluna no inverno. Falemos de outra coisa.
+> E o Palácio Branco? :: Parece talhado na própria montanha. As bandeiras roxas não deixam esquecer quem manda. :: +1
+> Que cidade linda. :: É, e frio nenhum tira isso dela. :: +2
+> Onde me aqueço? :: Caneca quente no mercado. Depois me conte se sobrou dedo. :: +2
+> Muito metida. :: Elegante. Cuidado com o gelo, humildade cai também. :: +0
+== veroogh_mercado | O mercado do Norte
+@ lugar=veroogh
+CORAJOSO: Barganho de braços cruzados. Funciona.
+CAUTELOSO: Olho a costura da pele antes do preço.
+GENTIL: Sempre separo um chá para o carregador. Ninguém lembra dele.
+RANZINZA: Caro. Tudo. Até olhar.
+CURIOSO: Lojas com runas e janelas coloridas. Entro só para perguntar.
+BRINCALHAO: Comprei uma joia de gelo. Guardei perto do fogo. Aprendi.
+> O que vale a pena comprar? :: Pele quente e erva da tundra. O resto é vaidade que brilha. :: +2
+> Me ajude a barganhar. :: Fique sério, finja ir embora e não sorria para a mercadoria. :: +2
+> As luzes roxas são lindas. :: Nas tochas, de noite, até o mercador parece honesto. :: +1
+> Comércio é trapaça. :: Então não coma, que veio de comércio. :: +0
+== montainezz_ipes | Os ipês na neblina
+@ lugar=montainezz
+CORAJOSO: Treino debaixo deles. Pétala no rosto não perdoa distração.
+CAUTELOSO: Lindos. Só não saio do caminho quando a neblina fecha.
+GENTIL: Cada ipê rosa que abre, penso em alguém que ia gostar de ver.
+RANZINZA: Sujam o chão. ...Mas eu não varro logo.
+CURIOSO: Florescem na neve que derrete de dia. Como sabem a hora?
+BRINCALHAO: Espirrei num monge que meditava. Ele nem abriu o olho.
+> Caminhe comigo entre eles. :: Sem pressa, então. Quem corre aqui perde a vista e o chão. :: +3
+> São mesmo lindos. :: Dá vontade de ficar calado. E olha que é difícil para mim. :: +2
+> Os monges meditam ali? :: Monges e druidas. Fale baixo e até os pássaros agradecem. :: +1
+> Flor é flor. :: Então olhe outra vez, devagar. :: +0
+== montainezz_templos | Os templos pequenos
+@ lugar=montainezz
+CORAJOSO: Silêncio também é treino. Aguento pouco, mas aguento.
+CAUTELOSO: Lugar calmo. Quase não confiro as saídas.
+GENTIL: Sento na porta das tendas e saio mais leve.
+RANZINZA: Muito sino para um lugar que pede silêncio.
+CURIOSO: O Templo Yak tem runas nas paredes. Daria um ano para ler todas.
+BRINCALHAO: Tentei meditar. Meditei sobre almoço.
+> Quero meditar um pouco. :: Sente, respire e não brigue com o pensamento. Deixe passar. :: +2
+> É um lugar de paz. :: A Casa da Paz não tem esse nome à toa. :: +2
+> E os enfermos? :: Vão ao Salão da Alvorada, onde a luz de cristal é mansa. :: +1
+> Perda de tempo. :: O tempo não reclamou. :: +0
+== geerd_porco | O Porco Dourado
+@ lugar=geerd
+CORAJOSO: Melhor fogo da estrada. E ninguém pergunta das suas cicatrizes.
+CAUTELOSO: Peço o quarto perto da escada. Por hábito.
+GENTIL: Quem chega perdido acha cama. É o nosso jeito.
+RANZINZA: O porco não é dourado. Fui enganado.
+CURIOSO: Quantas histórias fugidas já passaram por aquela lareira?
+BRINCALHAO: Ronquei tanto lá que me ofereceram o estábulo.
+> Aqui não fazem perguntas. :: Não fazemos. Quem quiser contar, conta junto ao fogo. :: +2
+> Vamos tomar uma sopa. :: Com pão fresco. Você carrega a cadeira para perto da lareira. :: +3
+> E os cavalos? :: Há estábulo. Trate bem o bicho, que a estrada é longa. :: +1
+> De que você fugiu? :: Em Geerd essa pergunta esfria a sopa. :: +0
+== geerd_neve | Os telhados com neve
+@ lugar=geerd
+CORAJOSO: Subo e tiro a neve dos telhados dos velhos.
+CAUTELOSO: Telhado inclinado existe por um motivo. Não passe embaixo na hora do degelo.
+GENTIL: Cada chaminé fumegando é alguém que não passou frio.
+RANZINZA: Neve na gola. De novo.
+CURIOSO: A ponta de gelo pinga no mesmo lugar e faz um furo na pedra. Paciência pura.
+BRINCALHAO: Joguei uma bola de neve no ferreiro. Ainda me escondo.
+> Guerra de neve? :: Você começou. Não chore depois. :: +3
+> É aconchegante. :: Pequena e quente. Nem precisa de mais. :: +2
+> O comércio não para? :: Nem com nevasca. Viajante cansado compra muito. :: +1
+> Prefiro calor. :: Flerin fica para lá. Muito para lá. :: +0
+== villaes_mar | O mar de Villaes
+@ lugar=villaes
+CORAJOSO: Onda forte não me assusta. Barco furado, um pouco.
+CAUTELOSO: Olho a cor do céu antes de molhar o pé.
+GENTIL: De madrugada ele fica alaranjado. Chamo os vizinhos para ver.
+RANZINZA: Sal em tudo. No cabelo, na roupa, na paciência.
+CURIOSO: Os pescadores preveem o tempo pela cor do amanhecer. Estou aprendendo!
+BRINCALHAO: Pesquei uma bota. Do par que perdi.
+> Ver o amanhecer juntos? :: Bem cedo, na praia. Se dormir, não espero. ...Espero um pouco. :: +3
+> Posso ajudar com os barcos? :: Puxe quando eu mandar e não antes. :: +2
+> Aqui é sossegado. :: Sossegado até a caravana chegar com os barris. :: +1
+> Cheira a peixe. :: Cheira a janta. :: +0
+== villaes_flerin | As notícias de Flerin
+@ lugar=villaes
+CORAJOSO: Quero saber se precisam de braço. O resto é mexerico.
+CAUTELOSO: Ouço três versões antes de acreditar em uma.
+GENTIL: Pergunto pelos parentes de cada um. Alguém tem de levar recado.
+RANZINZA: Lá é grande, quente e cheio. Aqui está bom.
+CURIOSO: As escolas de lá são de adobe e cheias de gente sabida. Queria passar uma lua.
+BRINCALHAO: Dizem que lá até camelo tem opinião.
+> Posso levar um recado. :: Guardo essa oferta. Carta demora e gente de confiança, mais ainda. :: +2
+> Venha comigo a Flerin. :: Um dia, na carroça, com lanche. :: +2
+> Prefere o vilarejo? :: Aqui sabem meu nome. Lá eu teria de repetir. :: +1
+> Vilarejo é atraso. :: Atraso com brisa. Aceito. :: +0
+== hejury_torre | A torre de vigia
+@ lugar=hejury
+CORAJOSO: Já fiz turno lá. Do alto, a Morke parece um mar roxo.
+CAUTELOSO: Se os vigias se agitam, eu já estou com a tranca na mão.
+GENTIL: Levo caldo para quem está de guarda. Noite lá em cima é longa.
+RANZINZA: Uma torre para olhar encrenca que vem de longe. Animador.
+CURIOSO: Quantas léguas dá para ver num dia limpo?
+BRINCALHAO: Gritei "fogo!" e era o pôr do sol. Uma vez só.
+> Fico de guarda com você. :: Dois pares de olhos valem uma muralha pequena. :: +3
+> Nagdaar preocupa? :: Perto demais para o meu gosto. Durmo com a bota ao lado. :: +1
+> Aqui parece tranquilo. :: Parece, e trabalhamos para continuar parecendo. :: +2
+> Vigiar é coisa de medroso. :: Medroso acordado salva valente dormindo. :: +0
+== hejury_carroca | As carroças cedo
+@ lugar=hejury
+CORAJOSO: Carrego saco antes de o galo acordar.
+CAUTELOSO: Confiro eixo e roda. Estrada ruim não perdoa.
+GENTIL: Aceno para cada carroceiro. Volta e meia trazem carta.
+RANZINZA: Rangem. Todas. Na minha janela.
+CURIOSO: De onde vem cada uma? Sigo o rastro das rodas na cabeça.
+BRINCALHAO: Peguei carona numa carroça errada. Conheci parentes que não são meus.
+> Precisa de ajuda na carga? :: Sempre. Pegue pela ponta de baixo. :: +2
+> Gosto da rotina daqui. :: Quanto mais sossegada, melhor. Você entendeu Hejury. :: +2
+> As chaminés cheiram bem. :: Lenha seca. Dá trabalho, mas a casa agradece. :: +1
+> Que vida parada. :: Parada é a palavra bonita para segura. :: +0
+== okse_porto | O porto de Okse
+@ lugar=okse
+CORAJOSO: Descarrego navio antes da maré. Melhor treino que existe.
+CAUTELOSO: Conto as caixas na saída e na chegada.
+GENTIL: Sempre tem marujo sozinho. Convido para a sopa.
+RANZINZA: Terceiro porto de Verden e primeiro em gritaria.
+CURIOSO: Cada vela tem um remendo diferente. Dá para saber a história do barco.
+BRINCALHAO: Perguntei se o navio tinha nome. Tinha. O do meu ex-peixe.
+> Quero embarcar um dia. :: Embarque de barriga leve e não olhe para baixo. :: +1
+> Porto é liberdade. :: E saudade. Os dois saem no mesmo barco. :: +2
+> Precisa de um braço? :: Dois, se forem seus. A maré não espera. :: +2
+> Jord manda mais. :: Jord olha muito para cá. Nem todos gostam. Fale baixo. :: +0
+== okse_flores | As ruas floridas
+@ lugar=okse
+CORAJOSO: Quem pisa nas flores de propósito responde a mim.
+CAUTELOSO: Algumas dão coceira. Olhe sem meter a mão.
+GENTIL: Planto uma na porta de quem está triste.
+RANZINZA: Pétala grudada na bota. Romântico.
+CURIOSO: Por que as azuis abrem primeiro junto à pedra da costa?
+BRINCALHAO: Falo com a minha roseira. Ela responde com espinho.
+> Qual é a sua flor? :: A que insiste em nascer na fresta. Ninguém plantou, ninguém tira. :: +2
+> Colhi esta para você. :: Ah... Vou pôr n'água antes que você veja minha cara. :: +3
+> A cidade é alegre. :: Madeira, pedra e jardim. O mar faz o resto. :: +1
+> Flor atrai inseto. :: E gente chata atrai conversa curta. :: +0
+== verfaeg_tapete | Os tapetes na porta
+@ lugar=verfaeg
+CORAJOSO: Dou nó apertado, como quem segura uma corda.
+CAUTELOSO: Um nó errado e a semana se desfaz. Vou devagar.
+GENTIL: Teço pensando em quem vai pisar nele.
+RANZINZA: Semanas curvado para alguém limpar a bota.
+CURIOSO: Cada desenho conta uma coisa. O da vizinha fala de um poço que ninguém lembra.
+BRINCALHAO: Teci um torto e vendi como moderno.
+> Me ensina um nó? :: Sente na cadeira baixa. A primeira hora é de desfazer. :: +3
+> É um belo trabalho. :: Leva semanas. Elogio assim paga um dia delas. :: +2
+> Vende bem? :: Caravana leva quando lembra que existimos no meio das dunas. :: +1
+> Compro pronto em outro lugar. :: Compre. E veja quanto dura. :: +0
+== verfaeg_sumico | Quem some de noite
+@ lugar=verfaeg
+CORAJOSO: Saio com a tocha. Vizinho não se deixa na areia.
+CAUTELOSO: Tranco, conto os de casa e rezo pelos de fora.
+GENTIL: Deixo a lâmpada acesa até a madrugada, por quem falta.
+RANZINZA: Isso não é assunto para rir nem para puxar na rua.
+CURIOSO: Rastro na duna some rápido. É preciso ver antes do vento.
+BRINCALHAO: ...Dessa eu não faço graça.
+> Posso ajudar a procurar. :: Obrigado. Vá com alguém e volte com alguém. :: +3
+> Sinto muito. :: Sente mesmo? Então olhe pelas janelas quando passar. :: +2
+> Já aconteceu perto? :: Perto o bastante para ninguém chamar de boato. :: +1
+> É só história. :: Diga isso à cadeira vazia da casa ao lado. :: +0
+== rodi_canais | Os canais de Rodi
+@ lugar=rodi
+CORAJOSO: Remo em qualquer hora. A água respeita braço firme.
+CAUTELOSO: Não assobio sobre a água. Nunca.
+GENTIL: De noite as luzes parecem vaga-lumes boiando. Fico olhando.
+RANZINZA: Umidade no osso o ano inteiro.
+CURIOSO: A fachada vermelha reflete verde perto da ponte. Explique isso.
+BRINCALHAO: Caí no canal no dia da roupa nova. Agouro dos grandes.
+> Um passeio de barco? :: Sente no meio, não se levante e não diga nomes à água. :: +3
+> Vocês são supersticiosos? :: Chamo de cuidado. Quem não tem, molha-se. :: +1
+> Que lugar encantador. :: É mesmo, sobretudo quando quem olha sabe olhar. :: +2
+> Vou assobiar. :: Então assobie em outra cidade. :: +0
+== rodi_agouro | Maus agouros
+@ lugar=rodi
+CORAJOSO: Agouro se enfrenta de pé.
+CAUTELOSO: Três eu já anotei esta semana.
+GENTIL: Acendo uma vela e visito quem está sozinho. Vai que.
+RANZINZA: Galinha com ovo de duas gemas. Pronto, acabou o sossego.
+CURIOSO: Tenho uma lista de agouros e quais se cumpriram. Dá empate.
+BRINCALHAO: Meu pior agouro é ver o cobrador.
+> Como se afasta um? :: Sal no batente e boa ação antes do escuro. :: +2
+> Acredito também. :: Enfim alguém sensato. :: +2
+> Qual foi o último? :: Um peixe nadando para trás. Ou eu que bebi. :: +1
+> Tudo coincidência. :: Coincidência é agouro com vergonha. :: +0
+== hjam_areia | A vida no deserto
+@ lugar=hjam
+CORAJOSO: Sol na cara, tenda firme. Não preciso de mais.
+CAUTELOSO: Sacudo a bota antes de calçar. Sempre.
+GENTIL: À noite reparto a fogueira com quem chega.
+RANZINZA: Areia na comida, na orelha e na alma.
+CURIOSO: A cerca baixa não segura bicho, segura areia. Demorei a entender.
+BRINCALHAO: Tenho um bronzeado de um lado só.
+> Como é a noite aqui? :: Gela. Chegue perto do fogo e não finja que aguenta. :: +2
+> Admiro quem vive aqui. :: Admire trazendo água da próxima vez. Mas obrigado. :: +2
+> A taverna enche? :: Quando passa mercador, não sobra banco. :: +1
+> Lugar esquecido. :: Quem atravessa sem parar aqui costuma lembrar depois. :: +0
+== hjam_especiarias | As especiarias
+@ lugar=hjam
+CORAJOSO: Ponho ardida em tudo. Forja a língua.
+CAUTELOSO: Provo um grão antes de levar o saco.
+GENTIL: Um pouco de canela e o doente sorri.
+RANZINZA: Espirro. É isso que elas me dão.
+CURIOSO: Há um pó amarelo que mancha a mão por três dias. Três!
+BRINCALHAO: Temperei o sapato sem querer. Ficou ótimo.
+> Cozinhe algo para mim. :: Traga a panela grande. E água, muita. :: +3
+> Cheiro maravilhoso. :: Cheiro de caravana recém-chegada. :: +2
+> São caras? :: Menos que em cidade murada, mais que areia. :: +1
+> Prefiro sem tempero. :: Cada um com sua tristeza. :: +0
+== hyjnottir_nevoa | A névoa da manhã
+@ lugar=hyjnottir
+CORAJOSO: Treino dentro dela. Aprende-se a ouvir.
+CAUTELOSO: Espero levantar. Pressa em névoa é tombo.
+GENTIL: Chamo os vizinhos pelo nome para ninguém se sentir perdido.
+RANZINZA: Névoa, umidade, tosse.
+CURIOSO: As barracas da praça aparecem uma a uma, como se fossem sendo inventadas.
+BRINCALHAO: Cumprimentei um poste com todo respeito.
+> Passeio até a praça? :: Vá pelo lado do muro. Eu mostro a banca do pão. :: +2
+> É misteriosa. :: Misteriosa até dar de cara numa parede. :: +1
+> Gosto desse silêncio. :: Eu também. É quando a aldeia parece só nossa. :: +2
+> Não vejo nada de mais. :: Literalmente. É névoa. :: +0
+== hyjnottir_pantano | O pântano do norte
+@ lugar=hyjnottir
+CORAJOSO: Fui até onde a trilha acaba. Voltei por respeito, não medo.
+CAUTELOSO: Não vou. Ninguém vai comigo. Ninguém vai.
+GENTIL: Peço que quem precise ir avise a hora da volta.
+RANZINZA: Gelado, calado e fede.
+CURIOSO: Dizem ouvir passos. Se é alguém, o que come lá?
+BRINCALHAO: Meu primo jura que o pântano o chamou pelo apelido.
+> Vou dar uma olhada. :: Só na trilha, de dia, e volte para me dizer. :: +2
+> Obrigado pelo aviso. :: É para isso que se tem boca. :: +2
+> Há quem more lá? :: Há quem diga. Não vou conferir. :: +1
+> Vá você primeiro. :: Muito engraçado. :: +0

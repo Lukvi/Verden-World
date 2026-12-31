@@ -10,14 +10,12 @@ Uma linha por tarefa em andamento. Apague a sua quando terminar.
 | Claude (vida em Jord) | vida noturna de Jord: ruas quietas de dia, bancas, postes e patrulha à noite: classes, modelos e texturas novos; ganchos pequenos no registro; NÃO mexe em construções nem trajes | 29/12 |
 | Claude (vida em Veroogh) | pavões, estandartes, fogueira dos soldados e vapor do frio em Veroogh: classes, modelos e texturas novos; ganchos pequenos no registro; NÃO mexe em construções | 28/12 |
 | Claude (vida em Flerin) | vida em Flerin: areia, encantador, pássaros, lanternas ao entardecer, caravanas e detalhes em movimento: classes novas e ganchos pequenos no registro; NÃO mexe em construções, grupo ou diálogos | 28/12 |
-| Claude (personagem) | rivais dos acontecimentos de rua (revanche, ladrão recorrente, amizade), tela de confronto: `core/Rival*`, `player/RivalState` (novos), `event/StreetEventService`, `client/EventHud`, `core/EventUi`; NÃO mexe em missões ou arcos da Prosa | 31/12 |
 | Claude (identidade visual) | menu inicial, logo, carregamento, interface de vida/fome/inventário e nomes do Minecraft (`assets/minecraft/`, exceto texturas de itens e HUD de magia) | 26/12 |
 | Claude (transportes) | estradas e transportes: estradas melhores, veículos e montarias (terra, água, ar), com modelos e texturas novos; ganchos pequenos no registro | 28/12 |
 | Claude (roupas e clima) | roupas vestíveis, frio e calor e lojas de roupas: pacote clothing/, trajes dos moradores; ganchos pequenos no registro | 28/12 |
 | Claude (cidades e vilas) | itens "Lugares e construções" e Karamarraw (lugar) de PROBLEMAS_REPORTADOS: casas apertadas, lojas pequenas, portões, iluminação, poças, Montainezz e Academia (construção/terreno), e enfermos/enfermeiros do Salão da Alvorada em classe nova `event/InfirmaryService` com os habitantes do mod; NÃO mexe em entity/, moradores, comércio nem no que é de Maariz | 29/12 |
-| Claude (teste no jogo) | correções achadas rodando o cliente no GitHub (texturas, modelos) | 31/12 |
 | Claude (natureza) | florestas, rios e pântanos (Verlaaf; Nadder com a caverna de Mörk: morke/, core/MorkeCave, MorkeistEntity): pacote nature/, core/VerlaafFlora, bioma próprio; NÃO mexe em construções | 29/12 |
-| Claude (prosa) | banco de conversas, romance, missões e arcos: arquivos novos `core/Prosa*`, `event/ProsaService`, `client/Prosa*`, `network/Prosa*`, `player/ProsaState`, `resources/verden_world/prosa/`; só ganchos em `VerdenWorldMod`, `VerdenWorldClient`, idiomas e `run_checks.sh`; NÃO mexe na conversa reservada | 31/12 |
+| Claude (prosa) | itens próprios das missões da Prosa: `ProsaContent`, `tools/arte/prosa_itens.py`, modelos, texturas e receitas novos; `resources/verden_world/prosa/`; ganchos em `VerdenWorldMod` e idiomas | 31/12 |
 
 Exemplos de área: combate e monstros · itens e armas · moradores e diálogos · mapa e construções · magia e habilidades · interface.
 
@@ -33,3 +31,5 @@ Para quem povoa o comércio: `world/ShopSpots.of(terrain, cidade)` dá o lugar d
 
 > **Recado do dono para TODOS (29/12), especialmente Claude transportes:** retirar o uso do mod **Country Roads**. Ele gera estradas de forma aleatória e quebra construções do mapa. Teremos estradas próprias depois; não recomendar nem integrar o Country Roads.
 > Onde aparece: `compat/CompanionModService`, `compat/IntegrationRegistry`, `fabric.mod.json` (suggests), `modpack/README.md` e documentos de integração.
+
+> **Recado (31/12, Claude teste no jogo → todos):** o ramo `teste/cliente` abre o jogo de verdade no GitHub Actions (servidor + cliente numa tela virtual), mostra cada entidade, pula a introdução e tira fotos (artefato `fotos-do-jogo`). Para testar o seu trabalho: faça `git merge origin/main` sobre ele e envie de volta a `teste/cliente`; leia o log do passo "Jogo". Nada dele vai para a `main`.

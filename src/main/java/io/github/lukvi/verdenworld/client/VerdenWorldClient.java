@@ -348,6 +348,7 @@ public final class VerdenWorldClient implements ClientModInitializer {
                             && open.entityId() == payload.entityId()) open.update(payload);
                     else context.client().setScreen(new ResidentDialogueScreen(payload));
                 });
+        ProsaClient.register();
         ClientPlayNetworking.registerGlobalReceiver(VerdenCharacterSheetPayload.ID, (payload, context) ->
                 context.client().setScreen(new CharacterSheetScreen(payload.data())));
         ClientPlayNetworking.registerGlobalReceiver(VerdenCharacterProgressPayload.ID, (payload, context) -> {

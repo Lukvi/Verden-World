@@ -54,6 +54,15 @@ public final class JobPolicy {
         return new Job(false, need.item(), need.count(), need.reward(), 0, "");
     }
 
+    /** Prazo, em ticks, para a entrega de {@code blocks} blocos render gorjeta: um passo folgado e um minuto. */
+    public static long expressTicks(double blocks) {
+        return (60 + Math.round(blocks / 3)) * 20;
+    }
+
+    public static int tip(int reward) {
+        return Math.max(2, reward / 2);
+    }
+
     public static String itemName(String item) {
         for (Need need : NEEDS.values()) if (need.item().equals(item)) return need.name();
         return "mercadoria";

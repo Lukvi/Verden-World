@@ -39,6 +39,7 @@ public final class ResidentDialogueScreen extends Screen {
             Map.entry("convidar", "Venha comigo"),
             Map.entry("grupo", "Sobre o grupo"),
             Map.entry("conversar", "Conversar"),
+            Map.entry("prosa", "✦ Prosa e aventuras"),
             Map.entry("vinculo", "♥ Nós dois"),
             Map.entry("historia", "Contar uma história"),
             Map.entry("piada", "Fazer uma piada"),
