@@ -6,6 +6,7 @@ import io.github.lukvi.verdenworld.core.Location;
 import io.github.lukvi.verdenworld.core.VerdenTerrain;
 import io.github.lukvi.verdenworld.network.VerdenGpsTeleportPayload;
 import io.github.lukvi.verdenworld.world.MapData;
+import io.github.lukvi.verdenworld.world.MapRoads;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
@@ -85,6 +86,7 @@ public final class GpsScreen extends Screen {
         addDrawableChild(GpsUi.button(mapWidth() - 26, mapHeight() - 26, 20, "−", b -> zoomBy(2)));
         // As plantas das cidades são calculadas em segundo plano, para a busca achar tudo.
         CompletableFuture.runAsync(() -> MapData.towns(terrain).forEach(town -> MapData.pois(terrain, town)));
+        CompletableFuture.runAsync(() -> MapRoads.lines(terrain));
         collect();
     }
 
@@ -282,6 +284,8 @@ public final class GpsScreen extends Screen {
     }
 
     private void drawMarkers(DrawContext context, int mouseX, int mouseY) {
+        if (zoom <= 300) for (List<int[]> road : MapRoads.ready(terrain))
+            GpsHud.polyline(context, road, screenX(0), screenZ(0), zoom, 0xB0402E18, 0xE0D9BE85, 2);
         if (GpsState.target() != null)
             GpsHud.line(context, GpsState.route(), screenX(0), screenZ(0), zoom);
         String hover = null;

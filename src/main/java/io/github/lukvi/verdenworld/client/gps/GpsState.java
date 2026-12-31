@@ -29,6 +29,27 @@ final class GpsState {
 
     static List<int[]> route() { return route; }
 
+    /** Quanto falta andando pela rota; em linha reta enquanto ela não fica pronta. */
+    static double distance(double x, double z) {
+        if (target == null) return 0;
+        if (route.size() < 3) return Math.hypot(target.x() - x, target.z() - z);
+        int nearest = 0;
+        double best = Double.MAX_VALUE;
+        for (int i = 0; i < route.size(); i++) {
+            double d = Math.hypot(route.get(i)[0] - x, route.get(i)[1] - z);
+            if (d < best) {
+                best = d;
+                nearest = i;
+            }
+        }
+        // Parte do ponto seguinte, para não contar o trecho já andado.
+        int next = Math.min(nearest + 1, route.size() - 1);
+        double total = Math.hypot(route.get(next)[0] - x, route.get(next)[1] - z);
+        for (int i = next + 1; i < route.size(); i++)
+            total += Math.hypot(route.get(i)[0] - route.get(i - 1)[0], route.get(i)[1] - route.get(i - 1)[1]);
+        return total;
+    }
+
     static void track(Target next) {
         target = next;
         route = List.of();

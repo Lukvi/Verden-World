@@ -171,7 +171,7 @@ public final class MapData {
             if (plan == null) break;
             return search(plan, at, fromX, fromZ, toX, toZ);
         }
-        return List.of(new int[]{fromX, fromZ}, new int[]{toX, toZ});
+        return MapRoads.route(terrain, fromX, fromZ, toX, toZ);
     }
 
     private static int node(int dx, int dz) { return (dz + EXT) / STEP * SIDE + (dx + EXT) / STEP; }

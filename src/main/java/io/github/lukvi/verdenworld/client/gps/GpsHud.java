@@ -260,7 +260,7 @@ public final class GpsHud {
         line(context, client, place + " · " + clock, left, y, size, rightSide, GpsUi.GOLD_LIGHT);
         line(context, client, where, left, y + 11, size, rightSide, GpsUi.TEXT);
         if (target == null) return y;
-        double d = Math.hypot(target.x() - x, target.z() - z);
+        double d = GpsState.distance(x, z);
         String far = d < 1000 ? Math.round(d) + " m" : String.format(Locale.ROOT, "%.1f km", d / 1000);
         int ty = bottom ? y - 27 : y + 25;
         String name = client.textRenderer.trimToWidth(target.name(), 150);
@@ -321,8 +321,30 @@ public final class GpsHud {
 
     /** A rota no mapa grande; {@code originX/Z} é onde cai o ponto zero do mundo na tela. */
     static void line(DrawContext context, List<int[]> route, double originX, double originZ, double blocksPerPixel) {
-        for (int i = 1; i < route.size(); i++)
-            segment(context, originX + route.get(i - 1)[0] / blocksPerPixel, originZ + route.get(i - 1)[1] / blocksPerPixel,
-                    originX + route.get(i)[0] / blocksPerPixel, originZ + route.get(i)[1] / blocksPerPixel);
+        polyline(context, route, originX, originZ, blocksPerPixel, 0xFF3A1244, GpsUi.ACCENT, 2);
+    }
+
+    /** Uma linha do mundo na tela: pula pontos juntos demais e o que está fora dela. */
+    static void polyline(DrawContext context, List<int[]> points, double originX, double originZ,
+                         double blocksPerPixel, int edge, int core, int half) {
+        if (points.size() < 2) return;
+        int width = context.getScaledWindowWidth(), height = context.getScaledWindowHeight();
+        double ax = originX + points.get(0)[0] / blocksPerPixel, az = originZ + points.get(0)[1] / blocksPerPixel;
+        for (int i = 1; i < points.size(); i++) {
+            double bx = originX + points.get(i)[0] / blocksPerPixel, bz = originZ + points.get(i)[1] / blocksPerPixel;
+            if (i < points.size() - 1 && Math.abs(bx - ax) < 3 && Math.abs(bz - az) < 3) continue;
+            if (Math.max(ax, bx) >= 0 && Math.min(ax, bx) <= width && Math.max(az, bz) >= 0
+                    && Math.min(az, bz) <= height) {
+                double length = Math.hypot(bx - ax, bz - az);
+                context.getMatrices().push();
+                context.getMatrices().translate(ax, az, 0);
+                context.getMatrices().multiply(RotationAxis.POSITIVE_Z.rotation((float) Math.atan2(bz - az, bx - ax)));
+                context.fill(-1, -half, (int) Math.ceil(length) + 1, half + 1, edge);
+                context.fill(-1, 1 - half, (int) Math.ceil(length) + 1, half, core);
+                context.getMatrices().pop();
+            }
+            ax = bx;
+            az = bz;
+        }
     }
 }
