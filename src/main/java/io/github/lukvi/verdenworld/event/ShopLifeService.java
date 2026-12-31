@@ -255,6 +255,7 @@ public final class ShopLifeService {
         if (!resident.isAlive() || resident.isBaby() || resident.isSleeping() || resident.isAiDisabled()
                 || !(profile.startsWith("local") || profile.equals("traveler"))
                 || resident.isIntroductionCrowd() || PartyService.inParty(resident)
+                || resident.getCommandTags().contains(StreetSceneService.BUSY)
                 || RelationshipService.isPartner(resident) || SERVED.getOrDefault(resident.getUuid(), 0L) > now)
             return false;
         // Uma etiqueta que sobrou de antes de reiniciar o servidor não prende ninguém.

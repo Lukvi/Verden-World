@@ -10,10 +10,12 @@ import io.github.lukvi.verdenworld.entity.VerdenResidentEntity;
 import io.github.lukvi.verdenworld.player.CrimeState;
 import io.github.lukvi.verdenworld.world.RoadNetworkStructures;
 import io.github.lukvi.verdenworld.world.VerdenChunkGenerator;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
@@ -33,6 +35,23 @@ import java.util.UUID;
  */
 public final class GateService {
     public static final String KEEPER = "verden_porteiro";
+    /** Quem leva carga pelo portão; só existe enquanto há jogador por perto. */
+    public static final String CARRIER = "verden_carregador";
+    private static final int CARRIERS = 2;
+    private static final double OUTSIDE = 30.0, INSIDE = 24.0, HOP = 10.0;
+    private static final net.minecraft.item.Item[] LOADS = {Items.WHEAT, Items.BREAD, Items.OAK_LOG,
+            Items.BARREL, Items.IRON_INGOT, Items.APPLE, Items.WHITE_WOOL};
+    private static final String[] HAILS = {"Mais trigo? Passe, passe.", "Cuidado com a carga na calçada.",
+            "Volte antes de escurecer.", "Pode entrar. Sem parar no meio do portão."};
+
+    private static final class Carrier {
+        String post;
+        double toX, toZ;
+        long until;
+        boolean hailed;
+    }
+
+    private static final Map<UUID, Carrier> WALKING = new HashMap<>();
     private static final String[] GUARDED = {"jord", "nagdaar", "flerin", "veroogh", "montainezz"};
     private static final int STEP = 5;
 
@@ -47,16 +66,24 @@ public final class GateService {
 
     public static void register() {
         ServerTickEvents.END_WORLD_TICK.register(GateService::tick);
+        ServerEntityEvents.ENTITY_LOAD.register((entity, world) -> {
+            // Carregador salvo de outra sessão: o registro é feito antes de ele entrar no mundo.
+            if (entity.getCommandTags().contains(CARRIER) && !WALKING.containsKey(entity.getUuid()))
+                world.getServer().execute(entity::discard);
+        });
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
             posts = null;
             KEEPERS.clear();
             LAST.clear();
             SPOKEN.clear();
+            WALKING.clear();
         });
     }
 
     /** A cidade de um porteiro; o posto fica longe demais do centro para as regras comuns. */
     static String cityOf(VerdenResidentEntity keeper) {
+        Carrier carrier = WALKING.get(keeper.getUuid());
+        if (carrier != null) return carrier.post.substring(0, carrier.post.indexOf(':'));
         for (var entry : KEEPERS.entrySet())
             if (entry.getValue().contains(keeper.getUuid()))
                 return entry.getKey().substring(0, entry.getKey().indexOf(':'));
@@ -90,6 +117,8 @@ public final class GateService {
         if (now % STEP != 0 || world.getServer().getOverworld() != world
                 || !(world.getChunkManager().getChunkGenerator() instanceof VerdenChunkGenerator)) return;
         if (now % 100 == 0) muster(world);
+        if (now % 20 == 0) carry(world, now);
+        if (now % 200 == 0) traffic(world, now);
         for (ServerPlayerEntity player : world.getPlayers()) {
             Vec3d here = player.getPos(), before = LAST.put(player.getUuid(), here);
             // Teleporte e viagem não são passagem pelo portão.
@@ -186,6 +215,72 @@ public final class GateService {
                 posted.add(keeper.getUuid());
             }
             if (!posted.isEmpty()) KEEPERS.put(post.key(), posted);
+        }
+    }
+
+    /** De dia, gente do campo entra e sai carregando coisas. */
+    private static void traffic(ServerWorld world, long now) {
+        if (Math.floorMod(world.getTimeOfDay(), 24000L) >= 12500L) return;
+        for (Post post : posts()) {
+            if (!KEEPERS.containsKey(post.key())
+                    || WALKING.values().stream().filter(c -> c.post.equals(post.key())).count() >= CARRIERS) continue;
+            boolean entering = world.getRandom().nextBoolean();
+            double side = entering ? 1.5 : -1.5;
+            double from = entering ? OUTSIDE : -INSIDE, to = entering ? -INSIDE : OUTSIDE;
+            int x = (int) Math.floor(post.x() + post.dirX() * from - post.dirZ() * side);
+            int z = (int) Math.floor(post.z() + post.dirZ() * from + post.dirX() * side);
+            // Ninguém surge na frente do jogador.
+            if (world.getPlayers().stream().anyMatch(p -> Math.hypot(p.getX() - x, p.getZ() - z) < 12.0)) continue;
+            BlockPos feet = ResidentPopulationService.findSafeStandPosition(world, x, z);
+            if (feet == null) continue;
+            VerdenResidentEntity walker = VerdenWorldMod.RESIDENT.create(world);
+            if (walker == null) return;
+            walker.assignProfile(ResidentProfile.byId("traveler"));
+            walker.assignIdentity(post.city());
+            walker.equipStack(EquipmentSlot.MAINHAND,
+                    new ItemStack(LOADS[world.getRandom().nextInt(LOADS.length)]));
+            walker.addCommandTag(CARRIER);
+            walker.addCommandTag(StreetSceneService.BUSY);
+            walker.refreshPositionAndAngles(x + 0.5, feet.getY(), z + 0.5, 0.0F, 0.0F);
+            Carrier carrier = new Carrier();
+            carrier.post = post.key();
+            carrier.toX = post.x() + post.dirX() * to - post.dirZ() * side;
+            carrier.toZ = post.z() + post.dirZ() * to + post.dirX() * side;
+            carrier.until = now + 1200;
+            WALKING.put(walker.getUuid(), carrier);
+            if (!world.spawnEntity(walker)) WALKING.remove(walker.getUuid());
+        }
+    }
+
+    /** Leva cada carregador em passos curtos; quem chega, ou fica sem plateia, some. */
+    private static void carry(ServerWorld world, long now) {
+        var each = WALKING.entrySet().iterator();
+        while (each.hasNext()) {
+            var entry = each.next();
+            Carrier carrier = entry.getValue();
+            if (!(world.getEntity(entry.getKey()) instanceof VerdenResidentEntity walker) || !walker.isAlive()) {
+                each.remove();
+                continue;
+            }
+            double dx = carrier.toX - walker.getX(), dz = carrier.toZ - walker.getZ(), left = Math.hypot(dx, dz);
+            if (left < 2.5 || now > carrier.until || !KEEPERS.containsKey(carrier.post)) {
+                each.remove();
+                walker.discard();
+                continue;
+            }
+            double hop = Math.min(HOP, left) / left;
+            int x = (int) Math.floor(walker.getX() + dx * hop), z = (int) Math.floor(walker.getZ() + dz * hop);
+            BlockPos feet = ResidentPopulationService.findSafeStandPosition(world, x, z);
+            if (feet != null) ShopLifeService.walk(walker, x, feet.getY(), z, 0.55);
+            if (carrier.hailed) continue;
+            for (UUID id : KEEPERS.get(carrier.post))
+                if (world.getEntity(id) instanceof VerdenResidentEntity keeper
+                        && keeper.squaredDistanceTo(walker) < 49.0) {
+                    carrier.hailed = true;
+                    if (world.getRandom().nextInt(3) == 0)
+                        keeper.say(HAILS[world.getRandom().nextInt(HAILS.length)], 50);
+                    break;
+                }
         }
     }
 

@@ -455,6 +455,7 @@ public final class ResidentRoutineService {
         return resident.isAlive() && !resident.isAiDisabled() && !PartyService.inParty(resident)
                 && !resident.getCommandTags().contains(ShopLifeService.CUSTOMER)
                 && !resident.getCommandTags().contains(BountyService.HUNTER)
+                && !resident.getCommandTags().contains(StreetSceneService.BUSY)
                 && !resident.getCommandTags().contains(ShopLifeService.CHILD) && (id.startsWith("local_") || "local".equals(id)
                 || "traveler".equals(id));
     }
