@@ -228,111 +228,174 @@ public final class FlerinStructures {
             put(out, x, y, z, y == c.surface + 4 ? "minecraft:cut_sandstone" : "minecraft:mud_bricks", minX, minZ, maxX, maxZ);
     }
 
+    /**
+     * A Câmara de Areia, como em Prelúdio e Agouro: salão retangular de arenito sob abóbada com vigas
+     * escuras, lustres de cristal, piso de mármore, tapeçarias e bandeiras, mesa em U com uma cadeira
+     * sozinha no centro, portas entalhadas com ferro sob um arco com o emblema e colunas jônicas.
+     */
     private static void sandChamber(VerdenTerrain t, int cx, int cz, int minX, int minZ, int maxX, int maxZ, Trees.Sink out) {
-        int halfX = 31, halfZ = 21;
+        final int halfX = 31, halfZ = 21;
+        if (cx + halfX < minX || cx - halfX > maxX || cz + halfZ + 8 < minZ || cz - halfZ > maxZ) return;
         Column ground = t.sample(cx, cz);
         if (ground.sea || ground.hasWater()) return;
-        int base = ground.surface + 1;
-        // Plataforma e salão amplo; o interior permanece aberto para leitura do espaço.
-        for (int x = Math.max(minX, cx - halfX); x <= Math.min(maxX, cx + halfX); x++) {
-            for (int z = Math.max(minZ, cz - halfZ); z <= Math.min(maxZ, cz + halfZ); z++) {
-                boolean edge = x == cx - halfX || x == cx + halfX || z == cz - halfZ || z == cz + halfZ;
-                put(out, x, base, z, "minecraft:cut_sandstone", minX, minZ, maxX, maxZ);
-                if (edge) for (int y = base + 1; y <= base + 9; y++) {
-                    boolean entrance = z == cz + halfZ && Math.abs(x - cx) <= 3 && y <= base + 4;
-                    if (!entrance) {
-                        String wall = y == base + 9 ? "minecraft:chiseled_sandstone"
-                                : y == base + 1 ? "minecraft:cut_sandstone" : "minecraft:smooth_sandstone";
-                        put(out, x, y, z, wall, minX, minZ, maxX, maxZ);
-                    }
+        int base = ground.surface + 1, floor = base + 2;
+        // Coordenadas relativas ao centro: u para leste, w para sul (a entrada).
+        Trees.Sink set = (u, y, w, id) -> put(out, cx + u, y, cz + w, id, minX, minZ, maxX, maxZ);
+
+        // Embasamento, piso de mármore em xadrez largo e a passadeira até o centro.
+        for (int u = -halfX; u <= halfX; u++)
+            for (int w = -halfZ; w <= halfZ + 4; w++) {
+                for (int y = base; y < floor; y++) set.set(u, y, w, "minecraft:cut_sandstone");
+                String tile = w > halfZ ? "minecraft:smooth_sandstone"
+                        : Math.abs(u) <= 1 && w > 2 ? "minecraft:smooth_quartz"
+                        : (Math.floorDiv(u, 3) + Math.floorDiv(w, 3)) % 2 == 0 ? "minecraft:smooth_quartz" : "minecraft:calcite";
+                set.set(u, floor, w, tile);
+                if (Math.abs(u) <= 1 && w > 2 && w < halfZ) set.set(u, floor + 1, w, "minecraft:red_carpet");
+            }
+        // Escadaria de acesso em toda a frente do pórtico.
+        for (int k = 1; k <= 3; k++)
+            for (int u = -halfX; u <= halfX; u++) {
+                int w = halfZ + 4 + k, y = floor + 1 - k;
+                for (int below = base; below < y; below++) set.set(u, below, w, "minecraft:cut_sandstone");
+                set.set(u, y, w, "minecraft:sandstone_stairs[facing=north,half=bottom,shape=straight]");
+            }
+
+        // Abóbada: o salão é mais alto no meio; as vigas acompanham a curva a cada dez blocos.
+        for (int u = -halfX; u <= halfX; u++)
+            for (int w = -halfZ; w <= halfZ; w++) {
+                int roof = vault(floor, w, halfZ);
+                set.set(u, roof, w, "minecraft:smooth_sandstone");
+                set.set(u, roof + 1, w, "minecraft:cut_sandstone");
+                if (Math.floorMod(u, 10) == 5) set.set(u, roof - 1, w, "minecraft:dark_oak_wood");
+                if (w == -halfZ || w == halfZ) set.set(u, floor + 13, w, "minecraft:chiseled_sandstone");
+            }
+
+        // Paredes, janelas altas, pilastras e, entre elas, tapeçarias e bandeiras.
+        for (int u = -halfX; u <= halfX; u++)
+            for (int w = -halfZ; w <= halfZ; w++) {
+                boolean side = Math.abs(u) == halfX, end = Math.abs(w) == halfZ;
+                if (!side && !end) continue;
+                int along = side ? w : u;
+                for (int y = floor + 1; y < vault(floor, w, halfZ); y++) {
+                    boolean door = w == halfZ && u >= -1 && u <= 0 && y <= floor + 4;
+                    boolean window = y >= floor + 7 && y <= floor + 10 && Math.floorMod(along, 6) >= 2
+                            && Math.floorMod(along, 6) <= 4 && !(w == halfZ && Math.abs(u) <= 5);
+                    if (door) continue;
+                    set.set(u, y, w, window
+                            ? "minecraft:orange_stained_glass_pane[" + (side ? "north=true,south=true" : "east=true,west=true") + "]"
+                            : y == floor + 1 ? "minecraft:cut_sandstone" : "minecraft:smooth_sandstone");
                 }
             }
-        }
-        // Portas de madeira entalhada, reforçadas com ferragens, sob um arco com relevo real.
-        put(out, cx - 1, base + 1, cz + halfZ,
-                "minecraft:dark_oak_door[facing=north,half=lower,hinge=left,open=false,powered=false]", minX, minZ, maxX, maxZ);
-        put(out, cx - 1, base + 2, cz + halfZ,
-                "minecraft:dark_oak_door[facing=north,half=upper,hinge=left,open=false,powered=false]", minX, minZ, maxX, maxZ);
-        put(out, cx, base + 1, cz + halfZ,
-                "minecraft:dark_oak_door[facing=north,half=lower,hinge=right,open=false,powered=false]", minX, minZ, maxX, maxZ);
-        put(out, cx, base + 2, cz + halfZ,
-                "minecraft:dark_oak_door[facing=north,half=upper,hinge=right,open=false,powered=false]", minX, minZ, maxX, maxZ);
-        for (int x : new int[]{cx - 3, cx + 2}) for (int y = base + 1; y <= base + 4; y++)
-            put(out, x, y, cz + halfZ, "minecraft:iron_bars", minX, minZ, maxX, maxZ);
-        for (int x = cx - 4; x <= cx + 3; x++)
-            put(out, x, base + 5, cz + halfZ + 1, "minecraft:cut_sandstone", minX, minZ, maxX, maxZ);
-        for (int y = base + 1; y <= base + 5; y++) {
-            put(out, cx - 4, y, cz + halfZ + 1, "minecraft:chiseled_sandstone", minX, minZ, maxX, maxZ);
-            put(out, cx + 3, y, cz + halfZ + 1, "minecraft:chiseled_sandstone", minX, minZ, maxX, maxZ);
-        }
-        put(out, cx, base + 6, cz + halfZ + 1, "minecraft:chiseled_sandstone", minX, minZ, maxX, maxZ);
-        // A descrição posterior identifica colunas jônicas à esquerda da Câmara.
-        // Considerando a entrada ao sul e o observador voltado para o salão, a esquerda é o lado oeste.
-        for (int z : new int[]{cz - 15, cz - 5, cz + 5, cz + 15})
-            ionicColumn(cx - 25, z, base, minX, minZ, maxX, maxZ, out);
-        // As demais colunas permanecem em arenito esculpido; a ordem jônica não é espalhada pelo edifício.
-        for (int x : new int[]{cx - 13, cx + 13, cx + 25}) {
-            for (int z : new int[]{cz - 16, cz + 16}) carvedColumn(x, z, base, minX, minZ, maxX, maxZ, out);
-        }
-        for (int z : new int[]{cz - 16, cz + 16}) {
-            for (int x = Math.max(minX, cx - 13); x <= Math.min(maxX, cx + 25); x++)
-                if (Math.floorMod(x - cx + 13, 12) == 0) carvedColumn(x, z, base, minX, minZ, maxX, maxZ, out);
-        }
-        // Tribuna e fileiras de assentos no interior da Câmara.
-        for (int x = Math.max(minX, cx - 9); x <= Math.min(maxX, cx + 9); x++) {
-            for (int z = Math.max(minZ, cz - 12); z <= Math.min(maxZ, cz - 5); z++)
-                put(out, x, base + 1 + (z < cz - 9 ? 1 : 0), z, "minecraft:smooth_sandstone", minX, minZ, maxX, maxZ);
-            for (int row = 0; row < 4; row++) {
-                int z = cz + row * 3;
-                if (z >= minZ && z <= maxZ) put(out, x, base + 1, z, "minecraft:sandstone_stairs", minX, minZ, maxX, maxZ);
+        for (int u = -halfX + 1; u < halfX; u++)
+            for (int w : new int[]{-halfZ + 1, halfZ - 1}) {
+                if (w > 0 && Math.abs(u) <= 4) continue;
+                String facing = w < 0 ? "south" : "north";
+                if (Math.floorMod(u, 6) == 0) chamberPilaster(set, u, w, floor);
+                else if (Math.floorMod(u, 6) == 3) set.set(u, floor + 5, w,
+                        "minecraft:" + (Math.floorMod(u, 12) == 3 ? "red" : "yellow") + "_wall_banner[facing=" + facing + "]");
+            }
+        for (int w = -halfZ + 2; w < halfZ - 1; w++)
+            for (int u : new int[]{-halfX + 1, halfX - 1}) {
+                String facing = u < 0 ? "east" : "west";
+                if (Math.floorMod(w, 6) == 0) chamberPilaster(set, u, w, floor);
+                else if (Math.floorMod(w, 6) == 3) set.set(u, floor + 5, w,
+                        "minecraft:" + (Math.floorMod(w, 12) == 3 ? "blue" : "yellow") + "_wall_banner[facing=" + facing + "]");
+            }
+
+        // Portas duplas entalhadas, com ferragens por cima, e o arco com o emblema.
+        for (int u = -1; u <= 0; u++) {
+            String hinge = u < 0 ? "left" : "right";
+            for (int half = 0; half < 2; half++)
+                set.set(u, floor + 1 + half, halfZ, "minecraft:dark_oak_door[facing=north,half=" + (half == 0 ? "lower" : "upper")
+                        + ",hinge=" + hinge + ",open=false,powered=false]");
+            for (int y = floor + 3; y <= floor + 4; y++) {
+                set.set(u, y, halfZ, "minecraft:stripped_dark_oak_wood");
+                set.set(u, y, halfZ + 1, "minecraft:iron_trapdoor[facing=south,half=bottom,open=true,powered=false,waterlogged=false]");
             }
         }
-        // Mesa de deliberação em U, com assentos voltados para o centro do salão.
-        for (int x = Math.max(minX, cx - 12); x <= Math.min(maxX, cx + 12); x++) {
-            put(out, x, base + 1, cz + 7, "minecraft:dark_oak_planks", minX, minZ, maxX, maxZ);
-            if (x <= cx - 10 || x >= cx + 10)
-                for (int z = Math.max(minZ, cz - 2); z <= Math.min(maxZ, cz + 7); z++)
-                    put(out, x, base + 1, z, "minecraft:dark_oak_planks", minX, minZ, maxX, maxZ);
-        }
-        for (int x : new int[]{cx - 15, cx - 5, cx + 5, cx + 15})
-            put(out, x, base + 1, cz + 10, "minecraft:dark_oak_stairs", minX, minZ, maxX, maxZ);
-
-        // Painéis coloridos funcionam como tapeçarias e marcam os vãos entre colunas.
-        String[] panels = {"minecraft:blue_terracotta", "minecraft:red_terracotta", "minecraft:yellow_terracotta"};
-        for (int x = cx - 20; x <= cx + 20; x += 10) {
-            put(out, x, base + 4, cz - halfZ, panels[Math.floorMod(x, panels.length)], minX, minZ, maxX, maxZ);
-            put(out, x, base + 4, cz + halfZ, panels[Math.floorMod(x + 1, panels.length)], minX, minZ, maxX, maxZ);
+        for (int y = floor + 1; y <= floor + 6; y++)
+            for (int u : new int[]{-3, 2}) set.set(u, y, halfZ + 1, "minecraft:chiseled_sandstone");
+        for (int u = -3; u <= 2; u++) set.set(u, floor + 7, halfZ + 1, "minecraft:cut_sandstone");
+        for (int u = -2; u <= 1; u++) set.set(u, floor + 8, halfZ + 1, "minecraft:chiseled_sandstone");
+        for (int u = -1; u <= 0; u++) {
+            set.set(u, floor + 6, halfZ + 1, "minecraft:gold_block");
+            set.set(u, floor + 9, halfZ + 1, "minecraft:gold_block");
         }
 
-        // Abóbada escalonada: perfil arqueado, com duas camadas para não deixar o salão aberto ao céu.
-        for (int x = Math.max(minX, cx - halfX); x <= Math.min(maxX, cx + halfX); x++)
-            for (int z = Math.max(minZ, cz - halfZ); z <= Math.min(maxZ, cz + halfZ); z++) {
-                double q = (z - cz) / (double) halfZ;
-                int rise = (int) Math.round(4.0 * Math.sqrt(Math.max(0, 1.0 - q * q)));
-                int roof = base + 10 + rise;
-                boolean beamLine = z == cz - 12 || z == cz || z == cz + 12;
-                put(out, x, roof - 1, z, beamLine ? "minecraft:dark_oak_planks" : "minecraft:smooth_sandstone",
-                        minX, minZ, maxX, maxZ);
-                put(out, x, roof, z, "minecraft:cut_sandstone", minX, minZ, maxX, maxZ);
-            }
-        // Vigas de madeira e lustres suspensos sob a abóbada.
-        for (int z : new int[]{cz - 12, cz, cz + 12}) {
-            int q = (int) Math.round(4.0 * Math.sqrt(Math.max(0, 1.0 - Math.pow((z - cz) / (double) halfZ, 2))));
-            int beamY = base + 9 + q;
-            for (int x = Math.max(minX, cx - 27); x <= Math.min(maxX, cx + 27); x++)
-                put(out, x, beamY, z, "minecraft:dark_oak_planks", minX, minZ, maxX, maxZ);
-            for (int x : new int[]{cx - 15, cx, cx + 15}) {
-                put(out, x, beamY - 1, z, "minecraft:chain", minX, minZ, maxX, maxZ);
-                put(out, x, beamY - 2, z, "minecraft:lantern[hanging=true]", minX, minZ, maxX, maxZ);
-            }
+        // Pórtico: colunas jônicas, entablamento e frontão.
+        for (int u : new int[]{-28, -21, -14, -7, 7, 14, 21, 28})
+            ionicColumn(cx + u, cz + halfZ + 3, floor, minX, minZ, maxX, maxZ, out);
+        for (int u = -halfX; u <= halfX; u++) {
+            for (int w = halfZ + 1; w <= halfZ + 4; w++) set.set(u, floor + 12, w, "minecraft:smooth_sandstone");
+            set.set(u, floor + 13, halfZ + 4, "minecraft:chiseled_sandstone");
+            for (int y = floor + 14; y <= floor + 14 + (halfX - Math.abs(u)) / 5; y++)
+                set.set(u, y, halfZ + 3, "minecraft:cut_sandstone");
         }
-        // Pedestais e esculturas simbólicas nos quatro cantos internos.
-        for (int sx : new int[]{-1, 1}) for (int sz : new int[]{-1, 1}) {
-            int x = cx + sx * 26, z = cz + sz * 15;
-            put(out, x, base + 1, z, "minecraft:cut_sandstone", minX, minZ, maxX, maxZ);
-            put(out, x, base + 2, z, "minecraft:chiseled_sandstone", minX, minZ, maxX, maxZ);
-            put(out, x, base + 3, z, "minecraft:chiseled_sandstone", minX, minZ, maxX, maxZ);
+
+        // A mesa em U, aberta para a porta: quinze lugares por fora e uma cadeira sozinha no meio.
+        for (int u = -10; u <= 10; u++)
+            for (int w = -8; w <= 6; w++)
+                if (w <= -7 || Math.abs(u) >= 9)
+                    set.set(u, floor + 1, w, "minecraft:dark_oak_slab[type=top,waterlogged=false]");
+        for (int u = -8; u <= 8; u += 4)
+            set.set(u, floor + 1, -10, u == 0 ? "verden_world:poltrona_real[facing=south]"
+                    : "handcrafted:dark_oak_chair[facing=south]");
+        for (int w : new int[]{-5, -2, 0, 3, 5}) {
+            set.set(-12, floor + 1, w, "handcrafted:dark_oak_chair[facing=east]");
+            set.set(12, floor + 1, w, "handcrafted:dark_oak_chair[facing=west]");
         }
+        set.set(0, floor + 1, 1, "handcrafted:dark_oak_chair[facing=north]");
+
+        // Arquibancadas junto às paredes laterais, três degraus cada.
+        for (int w = -halfZ + 5; w <= halfZ - 5; w++)
+            for (int tier = 0; tier < 3; tier++)
+                for (int sign : new int[]{-1, 1}) {
+                    int u = sign * (22 + tier * 2);
+                    for (int y = floor + 1; y <= floor + tier; y++) {
+                        set.set(u, y, w, "minecraft:smooth_sandstone");
+                        set.set(u + sign, y, w, "minecraft:smooth_sandstone");
+                    }
+                    set.set(u, floor + tier + 1, w, "minecraft:sandstone_stairs[facing=" + (sign < 0 ? "west" : "east")
+                            + ",half=bottom,shape=straight]");
+                    set.set(u + sign, floor + tier + 1, w, "minecraft:smooth_sandstone_slab[type=bottom,waterlogged=false]");
+                }
+        // Tribuna ao fundo, sobre um estrado.
+        for (int u = -9; u <= 9; u++)
+            for (int w = -halfZ + 2; w <= -halfZ + 6; w++) set.set(u, floor + 1, w, "minecraft:cut_sandstone");
+        set.set(0, floor + 2, -halfZ + 5, "minecraft:lectern[facing=south,has_book=false,powered=false]");
+
+        // Lustres de cristal pendurados das vigas.
+        for (int u : new int[]{-15, -5, 5, 15})
+            for (int w : new int[]{-8, 8}) {
+                for (int y = floor + 11; y <= vault(floor, w, halfZ) - 2; y++) set.set(u, y, w, "minecraft:chain[axis=y]");
+                set.set(u, floor + 10, w, "minecraft:pearlescent_froglight[axis=y]");
+                set.set(u, floor + 9, w, "minecraft:end_rod[facing=down]");
+                set.set(u + 1, floor + 10, w, "minecraft:end_rod[facing=east]");
+                set.set(u - 1, floor + 10, w, "minecraft:end_rod[facing=west]");
+                set.set(u, floor + 10, w + 1, "minecraft:end_rod[facing=south]");
+                set.set(u, floor + 10, w - 1, "minecraft:end_rod[facing=north]");
+            }
+        // Esculturas sobre pedestais nos cantos.
+        for (int u : new int[]{-halfX + 4, -13, 13, halfX - 4})
+            for (int w : new int[]{-halfZ + 3, halfZ - 3}) {
+                set.set(u, floor + 1, w, "minecraft:chiseled_sandstone");
+                set.set(u, floor + 2, w, "minecraft:cut_sandstone");
+                set.set(u, floor + 3, w, "minecraft:sandstone_wall");
+                set.set(u, floor + 4, w, "minecraft:gold_block");
+            }
+    }
+
+    /** Altura do teto na linha {@code w}: cinco blocos mais alto no meio que junto às paredes. */
+    private static int vault(int floor, int w, int halfZ) {
+        double q = w / (double) halfZ;
+        return floor + 13 + (int) Math.round(5 * Math.sqrt(Math.max(0, 1 - q * q)));
+    }
+
+    private static void chamberPilaster(Trees.Sink set, int u, int w, int floor) {
+        set.set(u, floor + 1, w, "minecraft:chiseled_sandstone");
+        for (int y = floor + 2; y <= floor + 10; y++) set.set(u, y, w, "minecraft:cut_sandstone");
+        set.set(u, floor + 11, w, "minecraft:chiseled_sandstone");
+        set.set(u, floor + 12, w, "minecraft:lantern");
     }
 
     /** Coluna jônica estilizada em blocos: fuste, base moldurada e capitel com volutas laterais. */

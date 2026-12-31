@@ -70,10 +70,10 @@ A divisão abaixo segue o quadro; onde um item tocar a área de outro, combine p
 - [x] Algumas lojas ainda estão pequenas. — Claude (cidades e vilas): todo comércio tem no mínimo 9x9, com balcão e atendente (falta o dono testar)
 - [x] Casas apertadas demais; é difícil até passar. — Claude (cidades e vilas): casas pequenas maiores e móveis encostados nas paredes (falta o dono testar)
 - [ ] Portões dos reinos estão ruins. — cidades e vilas: portaria com arco, pilares mais altos, casa da guarda e lampiões (falta o dono testar)
-- [ ] Câmara de Areia está feia.
+- [ ] Câmara de Areia está feia. — cidades e vilas: refeita conforme Prelúdio e Agouro (abóbada, mesa em U, lustres, tapeçarias, pórtico) (falta o dono testar)
 - [x] Alfaiataria não é encontrada (com roupas e clima). — cidades e vilas: toda cidade tem ao menos uma, com balcão (falta o dono testar)
-- [ ] Mundo muito escuro: melhorar a iluminação.
-- [ ] Faltam poças d'água.
+- [ ] Mundo muito escuro: melhorar a iluminação. — cidades e vilas: luz invisível nas ruas e casas de cidades e vilas (falta o dono testar; ermos não mudaram)
+- [ ] Faltam poças d'água. — cidades e vilas: poças nas ruas planas, menos em Flerin (deserto) e Rodi (canais) (falta o dono testar)
 - [x] Montainezz: mais montanhosa, sobre cordilheiras naturais, montanhas maiores; inspirada na Grécia antiga. — Claude (cidades e vilas): vale entre cordilheiras, casario e templos gregos (falta o dono testar)
 - [ ] Montainezz: ensolarada, o clima é controlado por magia (com roupas e clima). — cidades e vilas: sem chuva nem neve; falta roupas e clima tirar o frio
 - [x] Academia do Norte: maior, mais bem iluminada, portas estão ruins. — Claude (cidades e vilas): portas duplas, duas alas novas (salas de aula, alojamento, grande salão), quatro torres com mirante e cristais de luz nos pisos (falta o dono testar)
