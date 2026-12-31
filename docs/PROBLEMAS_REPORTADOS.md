@@ -27,7 +27,7 @@ A divisão abaixo segue o quadro; onde um item tocar a área de outro, combine p
 
 ## Modelos e itens — sem responsável
 
-- [ ] Asas de Ferro (revisar).
+- [ ] Asas de Ferro (revisar). — Claude (Asas de Ferro): asas novas com lâminas articuladas e engrenagens, que abrem no ar e no golpe e se recolhem no chão (falta o dono testar)
 - [x] Modelo do licantropo está feio. — Claude (combate): modelo e pele novos (tools/arte/licantropo.py)
 - [x] Muitos itens do mod não podem ser colocados no chão; os que podem viram modelos vanilla. — Claude (combate): botão direito no topo de um bloco deita o item no chão com o próprio modelo (Shift + botão direito se o item tem uso próprio); mão vazia recolhe. Blocos colocados do jeito normal não mudaram
 - [x] A maioria dos itens e blocos do mod não está no inventário criativo, e o que está lá está desorganizado. — Claude (combate): aba "Verden — Tudo" com tudo em ordem de categoria
