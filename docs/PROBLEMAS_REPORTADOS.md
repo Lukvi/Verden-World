@@ -57,6 +57,7 @@ A divisão abaixo segue o quadro; onde um item tocar a área de outro, combine p
 
 ## Missões, mapa e interface — sem responsável (HUD: falar com identidade visual)
 
+- [x] Missões de taverna, loja e quadro: não davam a encomenda, não apontavam o destino e quem recebia não sabia de nada. — Claude (entregas e missões): encomenda vira item, destino entra no mapa e no diário, balcão abre no trabalho, qualquer balcão da cidade recebe entrega de fora (falta o dono testar)
 - [x] Missões marcadas no mapa, ou uma trilha até o destino (o mapa é muito grande). — Claude (mapa GPS): objetivo no mapa e no minimapa, com rota e trilha de faíscas (falta o dono testar)
 - [x] Teleporte melhor pelo Atlas de Verden: clicar no ponto exato para onde ir. — Claude (mapa GPS): tecla M, clicar e teleportar (falta o dono testar)
 - [x] Interface mostrando quantos Mønter o jogador tem. — Claude (mapa GPS): aparece sob o minimapa, com as coordenadas (falta testar)

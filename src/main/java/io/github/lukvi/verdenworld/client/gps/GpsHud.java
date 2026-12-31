@@ -214,10 +214,8 @@ public final class GpsHud {
             if (clamp(p, radius - 2, config.round) || mark.death)
                 GpsUi.icon(context, mark.death ? "death" : "flag", cx + (int) p[0], cy + (int) p[1], 11);
         }
-        if (verden) for (String errand : io.github.lukvi.verdenworld.client.CompassHud.errands()) {
-            Location place = VerdenWorldMod.terrain().byId.get(errand);
-            if (place == null) continue;
-            double[] p = view.at(place.x, place.z);
+        if (verden) for (var mission : io.github.lukvi.verdenworld.client.CompassHud.missions()) {
+            double[] p = view.at(mission.x(), mission.z());
             clamp(p, radius - 2, config.round);
             GpsUi.icon(context, "mission", cx + (int) p[0], cy + (int) p[1], 12);
         }

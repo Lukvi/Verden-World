@@ -14,6 +14,8 @@ import io.github.lukvi.verdenworld.core.ShopUi;
 import io.github.lukvi.verdenworld.core.TavernLifePolicy;
 import io.github.lukvi.verdenworld.entity.VerdenResidentEntity;
 import io.github.lukvi.verdenworld.network.VerdenJournalPayload;
+import io.github.lukvi.verdenworld.core.QuestPolicy;
+import io.github.lukvi.verdenworld.player.ErrandState;
 import io.github.lukvi.verdenworld.player.ShopJobState;
 import io.github.lukvi.verdenworld.world.ShopSpots;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -54,6 +56,9 @@ public final class ShopTradeService {
     static void open(ServerPlayerEntity player, VerdenResidentEntity keeper, String message) {
         String role = tag(keeper, ROLE, "");
         String view = role.equals("dados") ? "dados" : role.equals("pedido") ? "trabalho" : "balcao";
+        // Há algo para resolver aqui: o balcão já abre no assunto.
+        if (view.equals("balcao") && message.isEmpty() && tabs(player, keeper).contains("trabalho")
+                && somethingHere(player, keeper)) view = "trabalho";
         open(player, keeper, view, message, null);
     }
 
@@ -69,11 +74,29 @@ public final class ShopTradeService {
         if (keeper.getCommandTags().contains("verden_market_vendor")) return List.of();
         if (!keeper.getCommandTags().contains(TAVERN)) return List.of("balcao", "trabalho");
         ShopJobState.Worker worker = ShopJobState.get(player.getServerWorld()).of(player.getUuid());
-        boolean delivery = worker.job != null && worker.job.delivery() && worker.job.destination() == shop(keeper);
+        // A taverna recebe o que é para ela: encomendas e o pedido que saiu de uma das suas mesas.
+        boolean delivery = worker.job != null && (worker.job.delivery() && worker.job.destination() == shop(keeper)
+                || worker.origin == shop(keeper)) || pendingParcel(player, keeper) != null;
         List<String> tabs = new ArrayList<>(List.of("balcao"));
         if (rooms(keeper) != null) tabs.add("quarto");
         if (delivery) tabs.add("trabalho");
         return tabs.size() > 1 ? tabs : List.of();
+    }
+
+    /** Entrega de quadro ou de morador destinada a esta cidade: qualquer balcão dela recebe. */
+    private static ErrandState.Active pendingParcel(ServerPlayerEntity player, VerdenResidentEntity keeper) {
+        String town = tag(keeper, TOWN, "");
+        return ErrandState.get(player.getServerWorld()).active(player.getUuid()).stream()
+                .filter(e -> QuestPolicy.DELIVERY.equals(e.kind()) && e.target().equals(town)).findFirst().orElse(null);
+    }
+
+    private static boolean somethingHere(ServerPlayerEntity player, VerdenResidentEntity keeper) {
+        if (pendingParcel(player, keeper) != null) return true;
+        ShopJobState.Worker worker = ShopJobState.get(player.getServerWorld()).of(player.getUuid());
+        if (worker.job == null) return false;
+        if (worker.job.delivery()) return worker.job.destination() == shop(keeper);
+        Item item = item(worker.job.item());
+        return worker.origin == shop(keeper) && item != null && count(player, item) >= worker.job.count();
     }
 
     private static ShopSpots.Rooms rooms(VerdenResidentEntity keeper) {
@@ -259,8 +282,16 @@ public final class ShopTradeService {
     private static void work(ServerPlayerEntity player, VerdenResidentEntity keeper, ShopJobState.Worker worker,
                              List<String> text, List<String[]> actions) {
         long shop = shop(keeper);
+        ErrandState.Active parcel = counterKeeper(keeper) ? pendingParcel(player, keeper) : null;
+        if (parcel != null) {
+            text.add("Uma encomenda de " + ParcelService.name(parcel.settlement()) + "? Pode deixar comigo.");
+            actions.add(new String[] {"receber:0", "Entregar"});
+        }
         if (worker.job != null) {
             boolean here = worker.job.delivery() ? worker.job.destination() == shop : worker.origin == shop;
+            if (worker.job.delivery() && worker.origin == shop && ParcelService.give(player,
+                    ParcelService.shopKey(shop), worker.job.destinationName(), worker.originName))
+                text.add("Perdeu o pacote? Aqui está outro igual.");
             if (here) {
                 text.add(worker.job.delivery() ? "Uma encomenda de " + worker.originName + "? Estava esperando por ela."
                         : JobPolicy.describe(worker.job));
@@ -353,10 +384,22 @@ public final class ShopTradeService {
                 case "entregar" -> {
                     if (!dice) open(player, keeper, "trabalho", deliver(player, keeper), null);
                 }
+                case "receber" -> {
+                    ErrandState.Active parcel = counterKeeper(keeper) ? pendingParcel(player, keeper) : null;
+                    if (parcel == null) return;
+                    String reply = !ParcelService.has(player, ParcelService.errandKey(parcel))
+                            ? "Cadê o pacote? Volte a " + ParcelService.name(parcel.settlement()) + " que eles dão outro."
+                            : "Chegou certinho. Aqui estão seus " + ResidentDialogueService.reward(player, parcel,
+                                    VerdenWorldMod.terrain().byId.get(parcel.target())) + " Monters.";
+                    open(player, keeper, "trabalho", reply, null);
+                }
                 case "desistir" -> {
                     if (dice) return;
                     ShopJobState state = ShopJobState.get(player.getServerWorld());
-                    state.of(player.getUuid()).job = null;
+                    ShopJobState.Worker quitter = state.of(player.getUuid());
+                    if (quitter.job != null && quitter.job.delivery())
+                        ParcelService.take(player, ParcelService.shopKey(quitter.origin));
+                    quitter.job = null;
                     state.markDirty();
                     open(player, keeper, "trabalho", "Tudo bem, fica para outra vez.", null);
                 }
@@ -385,7 +428,9 @@ public final class ShopTradeService {
         worker.originName = tag(keeper, SIGN, "Loja");
         worker.today++;
         state.markDirty();
-        return "Combinado!";
+        if (!worker.job.delivery()) return "Combinado! Marquei esta casa no seu mapa (M).";
+        ParcelService.give(player, ParcelService.shopKey(shop), worker.job.destinationName(), worker.originName);
+        return "A encomenda está com você. Marquei o destino no seu mapa (M).";
     }
 
     private static String deliver(ServerPlayerEntity player, VerdenResidentEntity keeper) {
@@ -393,7 +438,12 @@ public final class ShopTradeService {
         ShopJobState.Worker worker = state.of(player.getUuid());
         JobPolicy.Job job = worker.job;
         if (job == null || (job.delivery() ? job.destination() : worker.origin) != shop(keeper)) return "";
-        if (!job.delivery()) {
+        if (job.delivery()) {
+            String key = ParcelService.shopKey(worker.origin);
+            if (!ParcelService.has(player, key))
+                return "Cadê o pacote? Volte a " + worker.originName + " que eles dão outro.";
+            ParcelService.take(player, key);
+        } else {
             Item item = item(job.item());
             if (item == null || count(player, item) < job.count()) return "Ainda falta mercadoria.";
             remove(player, item, job.count());
