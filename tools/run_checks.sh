@@ -2738,3 +2738,6 @@ javac -nowarn -d "$OUT" -sourcepath src/main/java:src/test/java src/test/java/io
 java -cp "$OUT" io.github.lukvi.verdenworld.world.ExploredMapChecks
 javac -nowarn -d "$OUT" -sourcepath src/main/java:src/test/java src/test/java/io/github/lukvi/verdenworld/world/MapRoadsChecks.java
 java -cp "$OUT" io.github.lukvi.verdenworld.world.MapRoadsChecks src/main/resources/verden_world/maps
+
+echo "[checks] PNGs inteiros"
+python3 tools/check_png.py src/main/resources
