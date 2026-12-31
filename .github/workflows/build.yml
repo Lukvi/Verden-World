@@ -31,8 +31,8 @@ jobs:
       - name: Fotos leves
         if: always()
         run: |
-          pip install -q pillow
-          python3 -I -c "
+          python3 -m pip install -q --break-system-packages pillow
+          python3 -c "
           import pathlib; from PIL import Image
           out = pathlib.Path('fotos'); out.mkdir(exist_ok=True)
           for p in pathlib.Path('run-client/screenshots').glob('*.png'):
@@ -42,4 +42,6 @@ jobs:
         if: always()
         with:
           name: fotos-do-mundo
-          path: fotos
+          path: |
+            fotos
+            run-client/screenshots/*intersecao*
