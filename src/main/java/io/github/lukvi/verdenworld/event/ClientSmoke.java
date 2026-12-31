@@ -93,6 +93,12 @@ public final class ClientSmoke {
             tell(server, "shot:chegada");
         });
         step(60, () -> {
+            var intro = player(server);
+            IntroductionCameraDirector.clear(intro);
+            IntroductionCitySceneBuilder.clear(intro);
+            IntroductionSceneBuilder.finish(intro);
+            io.github.lukvi.verdenworld.event.IntroductionProgressState.get(world).set(intro.getUuid(), 99, -1);
+            intro.setInvulnerable(false);
             command(server, "time set noon");
             command(server, "weather clear 100000");
             command(server, "gamerule doDaylightCycle false");
