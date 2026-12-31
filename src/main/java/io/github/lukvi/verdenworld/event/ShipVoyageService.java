@@ -153,8 +153,15 @@ public final class ShipVoyageService {
                 return;
             ACTIVE.get(player.getUuid()).destinationBerth = destinationBerth;
         };
-        shot(player.getServerWorld(), player, start, start.add(out.multiply(40)), false, destination, board);
+        shot(player.getServerWorld(), player, start, seaward(start, out), false, destination, board);
         return true;
+    }
+
+    private static Vec3d seaward(Vec3d from, Vec3d preferred) {
+        double[] end = io.github.lukvi.verdenworld.core.WaterRouter.openWater(
+                (x, z) -> VerdenWorldMod.terrain().sample(x, z).hasWater(),
+                from.x, from.z, preferred.x, preferred.z, 42);
+        return new Vec3d(end[0], from.y, end[1]);
     }
 
     private static void shot(ServerWorld world, Entity rider, Vec3d from, Vec3d to, boolean arrival,
@@ -567,7 +574,7 @@ public final class ShipVoyageService {
             Vec3d dock = new Vec3d(berth.x(), target.y, berth.z());
             Vec3d sea_side = dock.subtract(target).multiply(1, 0, 1);
             sea_side = sea_side.lengthSquared() < 1 ? new Vec3d(0, 0, 1) : sea_side.normalize();
-            shot(c.home, c.rider, dock.add(sea_side.multiply(40)), dock, true, c.destination, null);
+            shot(c.home, c.rider, seaward(dock, sea_side), dock, true, c.destination, null);
         }
         return true;
     }
