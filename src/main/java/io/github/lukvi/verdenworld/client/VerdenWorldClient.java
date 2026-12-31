@@ -231,6 +231,13 @@ public final class VerdenWorldClient implements ClientModInitializer {
         EntityModelLayerRegistry.registerModelLayer(io.github.lukvi.verdenworld.client.RegionClothingFeature.LAYER,
                 io.github.lukvi.verdenworld.client.RegionClothingFeature::modelData);
         io.github.lukvi.verdenworld.client.TemperatureHud.register();
+        EntityModelLayerRegistry.registerModelLayer(MorkeistRenderer.HOODED, MorkeistRenderer::hooded);
+        EntityModelLayerRegistry.registerModelLayer(MorkeistRenderer.FARK, MorkeistRenderer::fark);
+        for (var type : java.util.List.of(io.github.lukvi.verdenworld.morke.Morke.ACOLYTE,
+                io.github.lukvi.verdenworld.morke.Morke.CONJURER, io.github.lukvi.verdenworld.morke.Morke.GUARDIAN))
+            EntityRendererRegistry.register(type, context -> new MorkeistRenderer(context, false));
+        EntityRendererRegistry.register(io.github.lukvi.verdenworld.morke.Morke.FARK,
+                context -> new MorkeistRenderer(context, true));
         io.github.lukvi.verdenworld.client.NatureAmbience.register();
         EntityRendererRegistry.register(VerdenWorldMod.RESIDENT, VerdenResidentRenderer::new);
         EntityRendererRegistry.register(VerdenWorldMod.LYCANTHROPE, VerdenLycanthropeRenderer::new);

@@ -885,5 +885,12 @@
   "block.verden_world.calcada_luz_pedregulho_fraca": "Calçada de pedregulho pouco luminosa",
   "block.verden_world.calcada_luz_tijolo": "Calçada de tijolos luminosa",
   "block.verden_world.calcada_luz_barro": "Calçada de barro luminosa",
-  "item.verden_world.lanterna_celeste": "Lanterna celeste"
+  "item.verden_world.lanterna_celeste": "Lanterna celeste",
+  "entity.verden_world.morke_acolito": "Acólito de Mörk",
+  "entity.verden_world.morke_conjurador": "Conjurador de Mörk",
+  "entity.verden_world.morke_guardiao": "Guardião de Mörk",
+  "entity.verden_world.fark": "Fark",
+  "item.verden_world.foice_fark": "Foice de Fark",
+  "block.verden_world.runa_morke_azul": "Runa de Mörk (azul)",
+  "block.verden_world.runa_morke_roxa": "Runa de Mörk (violeta)"
 }

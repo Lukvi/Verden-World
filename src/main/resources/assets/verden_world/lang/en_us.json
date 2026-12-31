@@ -779,5 +779,12 @@
   "block.verden_world.calcada_luz_pedregulho_fraca": "Dim glowing cobblestone paving",
   "block.verden_world.calcada_luz_tijolo": "Glowing brick paving",
   "block.verden_world.calcada_luz_barro": "Glowing mud paving",
-  "item.verden_world.lanterna_celeste": "Sky Lantern"
+  "item.verden_world.lanterna_celeste": "Sky Lantern",
+  "entity.verden_world.morke_acolito": "Mork acolyte",
+  "entity.verden_world.morke_conjurador": "Mork conjurer",
+  "entity.verden_world.morke_guardiao": "Mork guardian",
+  "entity.verden_world.fark": "Fark",
+  "item.verden_world.foice_fark": "Scythe of Fark",
+  "block.verden_world.runa_morke_azul": "Mork rune (blue)",
+  "block.verden_world.runa_morke_roxa": "Mork rune (violet)"
 }

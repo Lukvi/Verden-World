@@ -271,6 +271,8 @@ public class VerdenChunkGenerator extends ChunkGenerator {
         MaarizStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(),
                 (x, y, z, id) -> placeCastleBlock(chunk, pos, x, y, z, id));
         // A Ruína do Selo escava o terreno depois de tudo, para nada crescer por cima.
+        io.github.lukvi.verdenworld.core.MorkeCave.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(),
+                (x, y, z, id) -> placeCastleBlock(chunk, pos, x, y, z, id));
         DungeonStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(),
                 (x, y, z, id) -> placeCastleBlock(chunk, pos, x, y, z, id));
         // Última etapa: a decoração e as estradas já foram aplicadas; nenhuma planta fica suspensa sobre pisos.

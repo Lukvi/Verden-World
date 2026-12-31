@@ -893,6 +893,7 @@ public static final ItemGroup VERDEN_GROUP = FabricItemGroup.builder()
         LanternContent.register();
         io.github.lukvi.verdenworld.clothing.Clothing.register();
         io.github.lukvi.verdenworld.nature.Nature.register();
+        io.github.lukvi.verdenworld.morke.Morke.register();
         LifeContent.register();
         io.github.lukvi.verdenworld.event.CityAtmosphereService.register();
         io.github.lukvi.verdenworld.event.FlerinStreetLife.register();
