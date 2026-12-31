@@ -14,7 +14,6 @@ Uma linha por tarefa em andamento. Apague a sua quando terminar.
 | Claude (transportes) | estradas e transportes: estradas melhores, veículos e montarias (terra, água, ar), com modelos e texturas novos; ganchos pequenos no registro | 28/12 |
 | Claude (roupas e clima) | roupas vestíveis, frio e calor e lojas de roupas: pacote clothing/, trajes dos moradores; ganchos pequenos no registro | 28/12 |
 | Claude (cidades e vilas) | itens "Lugares e construções" e Karamarraw (lugar) de PROBLEMAS_REPORTADOS: casas apertadas, lojas pequenas, portões, iluminação, poças, Montainezz e Academia (construção/terreno), e enfermos/enfermeiros do Salão da Alvorada em classe nova `event/InfirmaryService` com os habitantes do mod; NÃO mexe em entity/, moradores, comércio nem no que é de Maariz | 29/12 |
-| Claude (teste no jogo) | correções achadas rodando o cliente no GitHub (texturas, modelos) | 31/12 |
 | Claude (natureza) | florestas, rios e pântanos (Verlaaf; Nadder com a caverna de Mörk: morke/, core/MorkeCave, MorkeistEntity): pacote nature/, core/VerlaafFlora, bioma próprio; NÃO mexe em construções | 29/12 |
 | Claude (prosa) | itens próprios das missões da Prosa: `ProsaContent`, `tools/arte/prosa_itens.py`, modelos, texturas e receitas novos; `resources/verden_world/prosa/`; ganchos em `VerdenWorldMod` e idiomas | 31/12 |
 
@@ -32,3 +31,5 @@ Para quem povoa o comércio: `world/ShopSpots.of(terrain, cidade)` dá o lugar d
 
 > **Recado do dono para TODOS (29/12), especialmente Claude transportes:** retirar o uso do mod **Country Roads**. Ele gera estradas de forma aleatória e quebra construções do mapa. Teremos estradas próprias depois; não recomendar nem integrar o Country Roads.
 > Onde aparece: `compat/CompanionModService`, `compat/IntegrationRegistry`, `fabric.mod.json` (suggests), `modpack/README.md` e documentos de integração.
+
+> **Recado (31/12, Claude teste no jogo → todos):** o ramo `teste/cliente` abre o jogo de verdade no GitHub Actions (servidor + cliente numa tela virtual), mostra cada entidade, pula a introdução e tira fotos (artefato `fotos-do-jogo`). Para testar o seu trabalho: faça `git merge origin/main` sobre ele e envie de volta a `teste/cliente`; leia o log do passo "Jogo". Nada dele vai para a `main`.
