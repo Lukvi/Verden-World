@@ -10,12 +10,16 @@ import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.EntityRendererFactory;
 import net.minecraft.client.render.entity.MobEntityRenderer;
 import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.text.OrderedText;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.text.Style;
 import net.minecraft.text.StringVisitable;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.Util;
 import org.joml.Matrix4f;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /** Renderer dos habitantes com geometria cúbica própria e textura do perfil. */
 public final class VerdenResidentRenderer extends MobEntityRenderer<VerdenResidentEntity, VerdenResidentModel> {
@@ -32,23 +36,43 @@ public final class VerdenResidentRenderer extends MobEntityRenderer<VerdenReside
         if (entity.isBaby()) matrices.scale(0.55F, 0.55F, 0.55F);
     }
 
+    /** Quando cada fala começou, para o balão surgir e se escrever. */
+    private record Spoken(String text, long since) { }
+
+    private static final Map<Integer, Spoken> SPOKEN = new HashMap<>();
+
     /** O balão de fala: pergaminho escuro com moldura dourada e o rabicho apontando para quem fala. */
     @Override
     public void render(VerdenResidentEntity entity, float yaw, float tickDelta, MatrixStack matrices,
                        VertexConsumerProvider vertices, int light) {
         super.render(entity, yaw, tickDelta, matrices, vertices, light);
         String speech = entity.getSpeech();
-        if (speech.isEmpty() || dispatcher.getSquaredDistanceToCamera(entity) > 16 * 16) return;
+        if (speech.isEmpty()) {
+            SPOKEN.remove(entity.getId());
+            return;
+        }
+        // Durante uma conversa a legenda basta.
+        if (dispatcher.getSquaredDistanceToCamera(entity) > 16 * 16
+                || MinecraftClient.getInstance().currentScreen instanceof ResidentDialogueScreen) return;
+        long now = Util.getMeasuringTimeMs();
+        Spoken said = SPOKEN.get(entity.getId());
+        if (said == null || !said.text().equals(speech)) SPOKEN.put(entity.getId(), said = new Spoken(speech, now));
+        long age = now - said.since();
         TextRenderer font = getTextRenderer();
-        List<OrderedText> lines = font.wrapLines(StringVisitable.plain(speech), 130);
+        List<String> lines = font.getTextHandler().wrapLines(speech, 130, Style.EMPTY).stream()
+                .map(StringVisitable::getString).toList();
         int width = 0;
-        for (OrderedText line : lines) width = Math.max(width, font.getWidth(line));
+        for (String line : lines) width = Math.max(width, font.getWidth(line));
+        // O balão salta para fora e as letras vão aparecendo.
+        float k = Math.min(1.0F, age / 160.0F);
+        float pop = 1.0F + 2.2F * (k - 1) * (k - 1) * (k - 1) + 1.2F * (k - 1) * (k - 1);
+        int typed = (int) (age / 22);
         int left = -width / 2 - 6, right = width / 2 + 6, top = -(lines.size() * 10 + 13), bottom = -5;
 
         matrices.push();
         matrices.translate(0.0, entity.getHeight() + (entity.isCustomNameVisible() ? 0.8 : 0.45), 0.0);
         matrices.multiply(dispatcher.getRotation());
-        matrices.scale(0.022F, -0.022F, 0.022F);
+        matrices.scale(0.022F * pop, -0.022F * pop, 0.022F * pop);
         var panel = vertices.getBuffer(RenderLayer.getTextBackground());
         Matrix4f m = matrices.peek().getPositionMatrix();
         int gold = 0xF0C9A25A, dark = 0xE81A1424;
@@ -63,9 +87,11 @@ public final class VerdenResidentRenderer extends MobEntityRenderer<VerdenReside
         matrices.translate(0.0F, 0.0F, 0.4F);
         Matrix4f front = matrices.peek().getPositionMatrix();
         int y = top + 5;
-        for (OrderedText line : lines) {
-            font.draw(line, -font.getWidth(line) / 2.0F, y, 0xFFF4EBD6, false, front, vertices,
-                    TextRenderer.TextLayerType.NORMAL, 0, light);
+        for (String line : lines) {
+            if (typed > 0)
+                font.draw(line.substring(0, Math.min(typed, line.length())), -font.getWidth(line) / 2.0F, y,
+                        0xFFF4EBD6, false, front, vertices, TextRenderer.TextLayerType.NORMAL, 0, light);
+            typed -= line.length();
             y += 10;
         }
         matrices.pop();

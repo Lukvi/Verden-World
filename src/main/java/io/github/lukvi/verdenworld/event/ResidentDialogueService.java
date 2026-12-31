@@ -73,7 +73,13 @@ public final class ResidentDialogueService {
 
     private static void choose(ServerPlayerEntity player, VerdenDialogueChoicePayload payload) {
         if (!player.isAlive() || player.isSpectator()) return;
-        if (!(player.getServerWorld().getEntityById(payload.entityId()) instanceof VerdenResidentEntity resident)
+        var target = player.getServerWorld().getEntityById(payload.entityId());
+        if (!(target instanceof VerdenResidentEntity)) {
+            // Caravanas, patrulhas e a gente das outras regiões.
+            if (target != null) FolkTalkService.choose(player, target, payload.option());
+            return;
+        }
+        if (!(target instanceof VerdenResidentEntity resident)
                 || !resident.isAlive() || resident.isIntroductionCrowd()
                 || player.squaredDistanceTo(resident) > MAX_DISTANCE_SQUARED) return;
         resident.getNavigation().stop();
@@ -379,6 +385,7 @@ public final class ResidentDialogueService {
         }
         ResidentProfile profile = resident.getResidentProfile();
         Location location = location(resident);
+        resident.swingHand(net.minecraft.util.Hand.MAIN_HAND);
         String speaker = resident.getGivenName() + (location == null ? "" : " · " + location.name);
         ServerPlayNetworking.send(player, new VerdenDialoguePayload(resident.getId(), Text.literal(speaker),
                 lines, List.copyOf(options),

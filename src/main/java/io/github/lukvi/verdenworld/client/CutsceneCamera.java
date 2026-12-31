@@ -12,10 +12,13 @@ public final class CutsceneCamera {
 
     public static CutscenePath.Pose pose(Entity focused, float tickDelta) {
         var client = MinecraftClient.getInstance();
-        if (focused == null || client.world == null || !(client.currentScreen instanceof CutsceneScreen scene))
-            return null;
-        Vec3d subject = focused.getLerpedPos(tickDelta);
-        CutscenePath.Pose pose = scene.pose(tickDelta, subject);
+        if (focused == null || client.world == null) return null;
+        CutscenePath.Pose pose = null;
+        if (client.currentScreen instanceof CutsceneScreen scene)
+            pose = scene.pose(tickDelta, focused.getLerpedPos(tickDelta));
+        else if (client.currentScreen instanceof ResidentDialogueScreen talk)
+            pose = talk.pose(tickDelta, focused);
+        if (pose == null) return null;
         Vec3d look = new Vec3d(pose.lookX(), pose.lookY(), pose.lookZ());
         Vec3d wanted = new Vec3d(pose.x(), pose.y(), pose.z());
         // Parede maciça no caminho: a câmera chega mais perto. Grades não contam, filma-se através delas.

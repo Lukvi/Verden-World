@@ -3,6 +3,7 @@ import io.github.lukvi.verdenworld.core.BondUi;
 import io.github.lukvi.verdenworld.core.PartyUi;
 import io.github.lukvi.verdenworld.core.PlayersUi;
 import io.github.lukvi.verdenworld.core.SocialPolicy;
+import io.github.lukvi.verdenworld.core.TalkUi;
 
 import java.awt.Color;
 import java.io.File;
@@ -13,16 +14,17 @@ public final class PreviaLacos {
     public static void main(String[] args) throws Exception {
         String out = args[0];
         new File(out).mkdirs();
-        var talk = new PreviaMagia.Canvas(420, 190, new Color(0x3B5C3A));
-        var layout = BondUi.dialogue(talk, 420, 215, List.of(
-                "Que bom que perguntou. Pouca gente pergunta, e eu gosto de contar."), List.of(
-                new String[] {"historia", "Contar uma história"}, new String[] {"piada", "Fazer uma piada"},
-                new String[] {"elogio", "Elogiar"}, new String[] {"vida", "Perguntar da vida"},
-                new String[] {"conselho", "Pedir conselho"}, new String[] {"flerte", "Flertar"},
-                new String[] {"voltar", "Voltar"}));
-        BondUi.dialogue(talk, layout, new BondUi.Card("Elandra", "Elfo Noturno · Mago · Vale das Sereias", "Namorando",
-                38, "DATING", "Gentil", 2), 0, 0);
-        talk.text("(retrato)", layout.portraitX() + 10, layout.portraitY() + 34, 0xFF6E6480);
+        var talk = new PreviaMagia.Canvas(427, 240, new Color(0x5E7E5A));
+        var layout = TalkUi.layout(427, 240, List.of(
+                new String[] {"conversar", "Conversar"}, new String[] {"vinculo", "♥ Nós dois"},
+                new String[] {"lugar", "Sobre este lugar"}, new String[] {"novidades", "Alguma novidade?"},
+                new String[] {"pessoa", "E você?"}, new String[] {"ajuda", "Precisa de ajuda?"},
+                new String[] {"presentear", "Dar um presente"}, new String[] {"convidar", "Venha comigo"},
+                new String[] {"adeus", "Até logo"}));
+        var pages = TalkUi.pages(talk, List.of("Que bom que perguntou. Pouca gente pergunta, e eu gosto de "
+                + "contar: este vale era só pedra e vento quando meus avós chegaram."), layout.textW());
+        TalkUi.draw(talk, layout, new TalkUi.Card("Elandra", "Elfo Noturno · Maga · Jord", "Namorando", 38,
+                "DATING", "Gentil", 2), pages.get(0), 999, 1, pages.size() > 1, 1, 2, 0);
         talk.save(out + "/conversa.png");
 
         var screen = new PreviaMagia.Canvas(PartyUi.SCREEN_W + 20, PartyUi.SCREEN_H + 20, new Color(0x223422));

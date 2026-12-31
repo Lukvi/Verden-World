@@ -4,89 +4,16 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Desenho da caixa de conversa e da tela de laços. Java puro, sobre o mesmo pincel do
+ * Desenho da tela de laços e dos corações. Java puro, sobre o mesmo pincel do
  * grupo, para o jogo e a prévia em imagem usarem o mesmo desenho.
  */
 public final class BondUi {
     private static final int GOLD = 0xFFFFD88A, TEXT = 0xFFF0EEE8, DIM = 0xFFA79FB4, ROSE = 0xFFE8708C;
-    public static final int PORTRAIT_W = 62, PORTRAIT_H = 78;
-
-    /** O cartão de quem está falando. {@code status} é o nome de {@link BondPolicy.Status}. */
-    public record Card(String name, String role, String stage, int affinity, String status, String temperament,
-                       int chatsLeft) {
-        boolean romance() { return !status.equals("NONE"); }
-    }
-
     /** Uma pessoa na tela de laços. */
     public record Tie(String name, String stage, int affinity, String status, String temperament, String role,
                       String likes, String dislikes, String gifts, String next) { }
 
-    /** Posição da caixa, do retrato e das respostas. */
-    public record Layout(int x, int y, int w, int h, List<String> lines, List<PartyUi.Button> buttons) {
-        public int portraitX() { return x + 8; }
-
-        public int portraitY() { return y + 8; }
-    }
-
     private BondUi() { }
-
-    public static Layout dialogue(SpellUi.Painter p, int screenW, int screenH, List<String> text,
-                                  List<String[]> options) {
-        int w = Math.min(388, screenW - 12);
-        int x = (screenW - w) / 2;
-        int textWidth = w - PORTRAIT_W - 30;
-        List<String> lines = new ArrayList<>();
-        for (String line : text) lines.addAll(SpellUi.wrap(p, line, textWidth, 5));
-        int rows = (options.size() + 2) / 3;
-        int top = Math.max(PORTRAIT_H + 16, 44 + Math.min(lines.size(), 7) * 11);
-        int h = top + rows * 19 + 6;
-        int y = Math.max(4, screenH - h - 34);
-        int buttonW = (w - 16 - 8) / 3;
-        List<PartyUi.Button> buttons = new ArrayList<>();
-        for (int i = 0; i < options.size(); i++)
-            buttons.add(new PartyUi.Button(options.get(i)[0], options.get(i)[1], x + 8 + (i % 3) * (buttonW + 4),
-                    y + top + (i / 3) * 19, buttonW, 16));
-        return new Layout(x, y, w, h, lines.size() > 7 ? lines.subList(0, 7) : lines, buttons);
-    }
-
-    public static void dialogue(SpellUi.Painter p, Layout at, Card card, double mouseX, double mouseY) {
-        SpellUi.panel(p, at.x(), at.y(), at.w(), at.h());
-        int px = at.portraitX(), py = at.portraitY();
-        SpellUi.chamfer(p, px - 1, py - 1, PORTRAIT_W + 2, PORTRAIT_H + 2, 4, card.romance() ? ROSE : 0xFFB08A4C);
-        SpellUi.chamfer(p, px, py, PORTRAIT_W, PORTRAIT_H, 4, 0xFF2A2140);
-        p.fill(px + 2, py + PORTRAIT_H - 14, px + PORTRAIT_W - 2, py + PORTRAIT_H - 2, 0xFF1C1628);
-
-        int left = px + PORTRAIT_W + 10, right = at.x() + at.w() - 10;
-        int badge = p.width(card.stage()) + 10;
-        p.text(SpellUi.trim(p, card.name(), right - left - badge - 4), left, at.y() + 9, GOLD);
-        SpellUi.chamfer(p, right - badge, at.y() + 6, badge, 13, 3, card.romance() ? 0xFF7A3B55 : 0xFF3F3360);
-        p.text(card.stage(), right - badge + 5, at.y() + 9, TEXT);
-        p.text(SpellUi.trim(p, card.role(), right - left), left, at.y() + 20, DIM);
-        hearts(p, left, at.y() + 31, card.affinity(), card.romance());
-        String temper = card.temperament();
-        p.text(temper, right - p.width(temper), at.y() + 31, DIM);
-        for (int i = 0; i < BondPolicy.CHATS_PER_DAY && card.chatsLeft() >= 0; i++)
-            p.fill(right - p.width(temper) - 8 - i * 7, at.y() + 33, right - p.width(temper) - 4 - i * 7,
-                    at.y() + 37, i < card.chatsLeft() ? GOLD : 0xFF4A3F5E);
-        p.fill(left, at.y() + 41, right, at.y() + 42, 0x50B08A4C);
-        for (int i = 0; i < at.lines().size(); i++) p.text(at.lines().get(i), left, at.y() + 46 + i * 11, TEXT);
-
-        for (PartyUi.Button button : at.buttons()) button(p, button, button.contains(mouseX, mouseY));
-    }
-
-    private static void button(SpellUi.Painter p, PartyUi.Button button, boolean hover) {
-        int edge = switch (button.id()) {
-            case "flerte", "namorar", "noivar", "casar", "morar", "vinculo" -> 0xFF9A4A68;
-            case "terminar", "terminar_sim" -> 0xFF7A3B44;
-            case "adeus", "voltar" -> 0xFF4A3F5E;
-            default -> 0xFF7C6238;
-        };
-        SpellUi.chamfer(p, button.x(), button.y(), button.w(), button.h(), 3, hover ? GOLD : edge);
-        SpellUi.chamfer(p, button.x() + 1, button.y() + 1, button.w() - 2, button.h() - 2, 2,
-                hover ? 0xFF4A3A68 : 0xFF2A2140);
-        String label = SpellUi.trim(p, button.label(), button.w() - 4);
-        p.text(label, button.x() + (button.w() - p.width(label)) / 2, button.y() + 4, hover ? GOLD : TEXT);
-    }
 
     /** Dez corações; metade cheia não existe, para ler de relance. */
     public static void hearts(SpellUi.Painter p, int x, int y, int affinity, boolean romance) {

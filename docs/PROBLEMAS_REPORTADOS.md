@@ -43,9 +43,9 @@ A divisão abaixo segue o quadro; onde um item tocar a área de outro, combine p
 
 ## Vida e moradores — Claude (personagem) e os agentes de "vida" (Flerin, Jord, Maariz, Veroogh)
 
-- [ ] Quase todos os NPCs (menos animais) devem fazer parte do sistema social. — Claude (personagem) (feito: comerciantes, taverna e moradores, agachando e clicando; faltam NPCs de outras áreas)
+- [x] Quase todos os NPCs (menos animais) devem fazer parte do sistema social. — Claude (personagem): caravanas, patrulha, músico, encantador, pescador, governador, criança e soldados agora conversam; mestres, alunos e heróis seguem com a fala própria (falta o dono testar)
 - [x] Pouca opção de interação entre os NPCs. — Claude (personagem): conversas, discussões, músico com plateia e pregoeiro nas ruas (falta o dono testar)
-- [ ] Faltam multidões com rotina própria.
+- [x] Faltam multidões com rotina própria. — Claude (personagem): figurantes vão à feira, trabalho, praça, taverna e casa conforme a hora (falta o dono testar)
 - [x] Falta movimento: gente trabalhando, entrando e saindo das cidades. — Claude (personagem): cenas de rua e carregadores passando pelos portões (falta o dono testar)
 
 ## Viagem e transporte — Claude (transportes)
