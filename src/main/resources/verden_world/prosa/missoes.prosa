@@ -1,7 +1,7 @@
 // Encargos (voltam após 3 dias) e arcos de história. Criação de gameplay.
 ## m.pao | encargo | Pão para a vizinha
 @ sem=m.pao temp=GENTIL,CAUTELOSO
-: A senhora da casa ao lado não saiu hoje. Consegue três pães? Eu não posso largar o serviço.
+: A senhora da casa ao lado não saiu hoje. Consegue três pães rústicos? Quem vende pão na vila tem. Eu não posso largar o serviço.
 > Eu ajudo. -> aceito +1 !m.pao
 > Para que exatamente? -> porque
 > Agora não posso. -> fim adiar
@@ -14,14 +14,14 @@
 ## m.pao.fim | encargo | Entregar: Pão para a vizinha
 @ mesmo=m.pao
 : E o pão? Ela gosta de conversar também, mas primeiro come.
-> Aqui estão os pães. -> fim +4 tirar=minecraft:bread*3 monters=14 xp=20 !-m.pao
+> Aqui estão os pães. -> fim +4 tirar=verden_world:pao_rustico*3 monters=14 xp=20 !-m.pao
 > Ainda estou procurando. -> fim adiar
 > Vou desistir desse. -> desisto !-m.pao
 # desisto
 : Entendo. Melhor dizer do que sumir.
 ## m.lenha | encargo | Lenha para a noite
 @ sem=m.lenha temp=RANZINZA,CORAJOSO
-: Minhas costas resolveram se aposentar antes de mim. Preciso de oito troncos de carvalho.
+: Minhas costas resolveram se aposentar antes de mim. Preciso de três feixes de lenha.
 > Eu ajudo. -> aceito +1 !m.lenha
 > Para que exatamente? -> porque
 > Agora não posso. -> fim adiar
@@ -34,14 +34,14 @@
 ## m.lenha.fim | encargo | Entregar: Lenha para a noite
 @ mesmo=m.lenha
 : Cadê a lenha? Não que eu esteja contando.
-> Lenha entregue. -> fim +4 tirar=minecraft:oak_log*8 monters=16 xp=20 !-m.lenha
+> Lenha entregue. -> fim +4 tirar=verden_world:feixe_de_lenha*3 monters=16 xp=20 !-m.lenha
 > Ainda estou procurando. -> fim adiar
 > Vou desistir desse. -> desisto !-m.lenha
 # desisto
 : Entendo. Melhor dizer do que sumir.
 ## m.papel | encargo | Papel para o caderno
 @ sem=m.papel temp=CURIOSO
-: Acabou meu papel bem no meio de uma descoberta! Seis folhas me salvam.
+: Acabou meu papel bem no meio de uma descoberta! Quatro pergaminhos me salvam.
 > Eu ajudo. -> aceito +1 !m.papel
 > Para que exatamente? -> porque
 > Agora não posso. -> fim adiar
@@ -54,14 +54,14 @@
 ## m.papel.fim | encargo | Entregar: Papel para o caderno
 @ mesmo=m.papel
 : As folhas? Estou repetindo a ideia em voz alta para não perder.
-> Trouxe o papel. -> fim +4 tirar=minecraft:paper*6 monters=14 xp=20 !-m.papel
+> Trouxe os pergaminhos. -> fim +4 tirar=verden_world:blank_parchment*4 monters=14 xp=20 !-m.papel
 > Ainda estou procurando. -> fim adiar
 > Vou desistir desse. -> desisto !-m.papel
 # desisto
 : Entendo. Melhor dizer do que sumir.
 ## m.peixe | encargo | Janta prometida
 @ sem=m.peixe temp=BRINCALHAO,GENTIL
-: Prometi peixe para uma roda de amigos e pesquei só uma cara de bobo. Me arranja quatro bacalhaus?
+: Prometi peixe para uma roda de amigos e pesquei só uma cara de bobo. Me arranja uma fieira de peixes?
 > Eu ajudo. -> aceito +1 !m.peixe
 > Para que exatamente? -> porque
 > Agora não posso. -> fim adiar
@@ -74,14 +74,14 @@
 ## m.peixe.fim | encargo | Entregar: Janta prometida
 @ mesmo=m.peixe
 : Os amigos já afiaram os garfos. E o peixe?
-> Quatro bacalhaus. -> fim +4 tirar=minecraft:cod*4 monters=18 xp=20 !-m.peixe
+> Uma fieira cheia. -> fim +4 tirar=verden_world:fieira_de_peixes*1 monters=18 xp=20 !-m.peixe
 > Ainda estou procurando. -> fim adiar
 > Vou desistir desse. -> desisto !-m.peixe
 # desisto
 : Entendo. Melhor dizer do que sumir.
 ## m.carvao | encargo | Forja apagando
 @ sem=m.carvao temp=CORAJOSO,CAUTELOSO,RANZINZA
-: O fogo está morrendo e há serviço para entregar. Dez carvões resolvem.
+: O fogo está morrendo e há serviço para entregar. Quatro bolsas de carvão resolvem.
 > Eu ajudo. -> aceito +1 !m.carvao
 > Para que exatamente? -> porque
 > Agora não posso. -> fim adiar
@@ -94,7 +94,7 @@
 ## m.carvao.fim | encargo | Entregar: Forja apagando
 @ mesmo=m.carvao
 : Cada hora fria é ferro perdido. Trouxe o carvão?
-> Dez carvões. -> fim +4 tirar=minecraft:coal*10 monters=18 xp=20 !-m.carvao
+> Quatro bolsas. -> fim +4 tirar=verden_world:charcoal_pouch*4 monters=18 xp=20 !-m.carvao
 > Ainda estou procurando. -> fim adiar
 > Vou desistir desse. -> desisto !-m.carvao
 # desisto
@@ -114,14 +114,14 @@
 ## m.flores.fim | encargo | Entregar: Flores para uma memória
 @ mesmo=m.flores
 : As papoulas... quando puder.
-> Trouxe as papoulas. -> fim +4 tirar=minecraft:poppy*3 monters=10 xp=20 !-m.flores
+> Trouxe as papoulas. -> fim +4 tirar=verden_world:papoula_rubra*3 monters=10 xp=20 !-m.flores
 > Ainda estou procurando. -> fim adiar
 > Vou desistir desse. -> desisto !-m.flores
 # desisto
 : Entendo. Melhor dizer do que sumir.
 ## m.ferro | encargo | Ferro para o portão
 @ sem=m.ferro temp=CORAJOSO
-: A dobradiça do portão da rua cedeu. Cinco barras de ferro e eu mesmo bato.
+: A dobradiça do portão da rua cedeu. Três barras forjadas e eu mesmo bato.
 > Eu ajudo. -> aceito +1 !m.ferro
 > Para que exatamente? -> porque
 > Agora não posso. -> fim adiar
@@ -134,14 +134,14 @@
 ## m.ferro.fim | encargo | Entregar: Ferro para o portão
 @ mesmo=m.ferro
 : O portão continua rangendo. O ferro?
-> Aqui o ferro. -> fim +4 tirar=minecraft:iron_ingot*5 monters=30 xp=20 !-m.ferro
+> Aqui o ferro. -> fim +4 tirar=verden_world:barra_forjada*3 monters=30 xp=20 !-m.ferro
 > Ainda estou procurando. -> fim adiar
 > Vou desistir desse. -> desisto !-m.ferro
 # desisto
 : Entendo. Melhor dizer do que sumir.
 ## m.trigo | encargo | Antes que falte farinha
 @ sem=m.trigo temp=RANZINZA,CAUTELOSO,GENTIL
-: O celeiro está no fundo. Doze feixes de trigo seguram a semana.
+: O celeiro está no fundo. Três feixes de trigo seguram a semana.
 > Eu ajudo. -> aceito +1 !m.trigo
 > Para que exatamente? -> porque
 > Agora não posso. -> fim adiar
@@ -154,7 +154,7 @@
 ## m.trigo.fim | encargo | Entregar: Antes que falte farinha
 @ mesmo=m.trigo
 : Os ratos perguntaram do trigo. Eu também.
-> Doze de trigo. -> fim +4 tirar=minecraft:wheat*12 monters=22 xp=20 !-m.trigo
+> Três feixes. -> fim +4 tirar=verden_world:feixe_de_trigo*3 monters=22 xp=20 !-m.trigo
 > Ainda estou procurando. -> fim adiar
 > Vou desistir desse. -> desisto !-m.trigo
 # desisto
@@ -183,19 +183,24 @@
 > Então peço. -> pedir +1
 > Volto depois. -> fim adiar
 # pedir
-: Muito bem. Traga água limpa para a raiz viajar viva. Um balde cheio. Eu preparo a muda.
+: Muito bem. Traga água limpa para a raiz viajar viva. Um cântaro cheio. Eu preparo a muda.
 > Voltarei com a água. -> fim !a1.saber
 ## a1.3 | arco | Água para a raiz
 @ mesmo=a1.saber sem=a1.muda
 : A muda está pronta para ser tirada. Falta a água.
-> Aqui está o balde. -> muda +2 tirar=minecraft:water_bucket*1 !a1.muda dar=minecraft:cornflower*1
+> Aqui está o cântaro. -> muda +2 tirar=verden_world:cantaro_dagua*1 !a1.muda dar=verden_world:flor_de_lunia*1
 > Ainda vou buscar. -> fim adiar
 # muda
 : Leve. Azul como céu de manhã fria. Três pétalas em infusão, nunca fervida. Volte para quem pediu.
+## a1.s | socorro | Perdi a muda de Lúnia
+@ mesmo=a1.saber requer=a1.muda sem=a1.entregue
+: Perdeu a flor? Acontece na estrada. Ainda guardo uma, mas trate esta como se fosse a última.
+> Obrigado, vou cuidar. -> fim dar=verden_world:flor_de_lunia*1
+> Acho que ainda a tenho. -> fim adiar
 ## a1.4 | arco | O chá azul
 @ mesmo=a1.pedido requer=a1.muda
 : Você voltou... Isso é a flor? Nem acreditava que existisse.
-> Três pétalas, sem ferver. -> cha +3 tirar=minecraft:cornflower*1 !a1.entregue
+> Três pétalas, sem ferver. -> cha +3 tirar=verden_world:flor_de_lunia*1 !a1.entregue
 > Esqueci a flor. -> fim adiar
 # cha
 : Vou preparar agora. Volte em dois dias. Quero que ouça a resposta da boca de alguém que sorri.
@@ -207,7 +212,7 @@
 > Guarde, ela precisa. -> guarde +4
 # guarde
 : Então leve comida, que ninguém recusa. E saiba que nesta porta você não bate: entra.
-> Obrigado. -> fim +4 dar=minecraft:golden_carrot*8 xp=80 !a1.fim
+> Obrigado. -> fim +4 dar=verden_world:honeyed_carrots*8 xp=80 !a1.fim
 // ── Arco 2: A caravana que não chegou ──
 ## a2.1 | arco | A caravana atrasada
 @ lugar=flerin,villaes amizade=3
@@ -231,7 +236,7 @@
 > E o caminho? -> caminho
 # caminho
 : Mostro, mas quem anda no deserto sem pão é pão. Traga seis para os homens, se ainda estiverem lá.
-> Aqui estão os pães. -> achados +3 tirar=minecraft:bread*6 !a2.pista
+> Aqui estão os pães. -> achados +3 tirar=verden_world:pao_rustico*6 !a2.pista
 > Vou buscar. -> fim adiar
 # achados
 : Meu rapaz levou e voltou: acharam sombra num cânion, com o camelo ferido. Estão vivos. Avise a família de quem esperava.
@@ -256,11 +261,11 @@
 > Está bem, eu levo. -> luzes +2 !a3.pedido
 > Não acredito nisso. -> fim adiar
 # luzes
-: Traga três lanternas. Não assobie no caminho.
+: Traga três lanternas votivas. Não assobie no caminho.
 ## a3.2 | arco | As três pontes
 @ mesmo=a3.pedido sem=a3.fim noite
 : Anoiteceu. Agora ou nunca. As lanternas?
-> Aqui estão as três. -> pontes +8 tirar=minecraft:lantern*3 monters=35 xp=60 !a3.fim
+> Aqui estão as três. -> pontes +8 tirar=verden_world:lanterna_votiva*3 monters=35 xp=60 !a3.fim
 > Ainda não. -> fim adiar
 # pontes
 : Uma... duas... três. Parece vaga-lume boiando, não parece? A rua toda veio para a ponte olhar.
@@ -269,7 +274,7 @@
 ## a4.1 | arco | Luzes na fronteira
 @ lugar=hejury amizade=5 temp=CORAJOSO,CAUTELOSO,CURIOSO
 : Da torre vi luzes para os lados de Morke. Três noites. Ninguém mora lá.
-: Preciso de tochas para os postos, e de alguém que não espalhe pânico.
+: Preciso de archotes para os postos, e de alguém que não espalhe pânico.
 > Sei guardar segredo. -> tochas +2 !a4.vigia
 > Avise a vila toda. -> avisar
 # avisar
@@ -277,11 +282,11 @@
 > Então investigamos antes. -> tochas +2 !a4.vigia
 > Faça como quiser. -> fim adiar
 # tochas
-: Dezesseis tochas. Quando trouxer, subimos juntos.
+: Seis archotes. Quando trouxer, subimos juntos.
 ## a4.2 | arco | Do alto da torre
 @ mesmo=a4.vigia sem=a4.visto noite
-: Trouxe as tochas? A noite está limpa, é agora.
-> Dezesseis, como pediu. -> alto +2 tirar=minecraft:torch*16 !a4.visto
+: Trouxe os archotes? A noite está limpa, é agora.
+> Seis, como pediu. -> alto +2 tirar=verden_world:archote_vigia*6 !a4.visto
 > Ainda faltam. -> fim adiar
 # alto
 : Lá. Viu? Acende, apaga, acende. Não é fogo de acampamento: está contando alguma coisa.
@@ -294,8 +299,8 @@
 > Obrigado. -> fim +3 !a4.sinal xp=30
 ## a4.4 | arco | Tem gente aqui
 @ mesmo=a4.vigia requer=a4.sinal
-: Pedindo ajuda... e eu pensando em assombração. Vamos mandar pão e gente com tochas, de dia.
-> Eu dou oito pães. -> foi +8 tirar=minecraft:bread*8 monters=70 xp=100 !a4.fim
+: Pedindo ajuda... e eu pensando em assombração. Vamos mandar pão e gente com archotes, de dia.
+> Eu dou oito pães. -> foi +8 tirar=verden_world:pao_rustico*8 monters=70 xp=100 !a4.fim
 > Vou pensar na comida. -> fim adiar
 # foi
 : Acharam um velho marujo de perna torta, perdido desde a outra lua. Diz que nunca foi tão feliz ao ver pão.
@@ -307,15 +312,15 @@
 > Vamos terminar. -> la +2 !a5.tapete
 > O que falta? -> falta
 # falta
-: Lã vermelha para a borda. E alguém sentado do lado, para eu não desistir.
+: Fio rubro para a borda. E alguém sentado do lado, para eu não desistir.
 > Eu trago e fico. -> la +2 !a5.tapete
 > Talvez outro dia. -> fim adiar
 # la
-: Quatro de lã vermelha. Ela nunca usava outra na borda.
+: Quatro novelos rubros. Ela nunca usava outra na borda.
 ## a5.2 | arco | A borda vermelha
 @ mesmo=a5.tapete sem=a5.lã
 : A cadeira de balanço está esperando. A lã?
-> Quatro, vermelha. -> tece +3 tirar=minecraft:red_wool*4 !a5.lã
+> Quatro novelos. -> tece +3 tirar=verden_world:novelo_rubro*4 !a5.lã
 > Ainda não achei. -> fim adiar
 # tece
 : Sente. Segure a ponta. ...Ela cantava quando tecia, sabia? Volte em três dias.
@@ -323,8 +328,8 @@
 ## a5.3 | arco | Duas mãos
 @ mesmo=a5.tapete dias=a5.lã:3
 : Terminei. Olhe: até aqui é o ponto dela, daqui em diante é o meu. Dá para ver onde muda.
-> Ficou lindo assim. -> fim +8 monters=30 xp=70 !a5.fim dar=minecraft:red_carpet*6
+> Ficou lindo assim. -> fim +8 monters=30 xp=70 !a5.fim dar=verden_world:tapecaria_flerin*1
 > Eu esconderia a emenda. -> emenda
 # emenda
 : Esconder? É o melhor pedaço. É onde eu continuei.
-> Você tem razão. -> fim +6 monters=30 xp=70 !a5.fim dar=minecraft:red_carpet*6
+> Você tem razão. -> fim +6 monters=30 xp=70 !a5.fim dar=verden_world:tapecaria_flerin*1

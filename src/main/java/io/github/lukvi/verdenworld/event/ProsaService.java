@@ -161,7 +161,7 @@ public final class ProsaService {
     }
 
     private static boolean repeats(Prosa.Scene scene) {
-        return scene.kind().equals("encargo")
+        return scene.kind().equals("encargo") || scene.kind().equals("socorro")
                 || scene.kind().equals("romance") && !scene.conditions().contains("romance");
     }
 
@@ -307,9 +307,6 @@ public final class ProsaService {
                 stack.decrement(taken);
                 left -= taken;
             }
-            // Água entregue devolve o balde.
-            if (item == net.minecraft.item.Items.WATER_BUCKET)
-                inventory.offerOrDrop(new ItemStack(net.minecraft.item.Items.BUCKET));
             inventory.markDirty();
         }
         apply(player, resident, scene, choice);

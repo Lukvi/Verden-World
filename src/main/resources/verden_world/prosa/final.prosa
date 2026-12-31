@@ -18,16 +18,16 @@
 ## f.2 | final | O primeiro pão
 @ mesmo=f.convite sem=f.pao
 : A rua já arrastou as mesas. Falta o pão de quem é homenageado. Dez.
-> Dez pães, quentes. -> posto +3 tirar=minecraft:bread*10 !f.pao
+> Dez pães, quentes. -> posto +3 tirar=verden_world:pao_rustico*10 !f.pao
 > Ainda estou assando. -> fim adiar
 # posto
 : Agora espere a noite. Festa de rua só começa quando as lamparinas acendem.
 ## f.3 | final | A noite da mesa comprida
 @ mesmo=f.convite requer=f.pao noite
 : Olhe. A vizinha que sarou, o condutor, um marujo de perna torta... Vieram de longe. Diga algo antes que o caldo esfrie.
-> A quem ficou na estrada. -> brinde +10 monters=120 xp=250 !f.fim dar=minecraft:lantern*4
-> A quem está nesta mesa. -> brinde +10 monters=120 xp=250 !f.fim dar=minecraft:lantern*4
-> A quem ainda vai chegar. -> brinde +10 monters=120 xp=250 !f.fim dar=minecraft:lantern*4
+> A quem ficou na estrada. -> brinde +10 monters=120 xp=250 !f.fim dar=verden_world:lanterna_votiva*4
+> A quem está nesta mesa. -> brinde +10 monters=120 xp=250 !f.fim dar=verden_world:lanterna_votiva*4
+> A quem ainda vai chegar. -> brinde +10 monters=120 xp=250 !f.fim dar=verden_world:lanterna_votiva*4
 # brinde
 : Fica um lugar vazio na ponta, de propósito. Para o próximo que chegar sem saber onde está.
 : Você já soube como é isso. Agora é você que puxa a cadeira.

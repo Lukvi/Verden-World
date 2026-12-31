@@ -26,6 +26,14 @@ public final class ProsaChecks {
             Prosa.matches(topic.conditions(), any);
             lines += topic.answers().size() + topic.replies().size() + topic.followUps().size();
         }
+        // Regra do mod: missão não usa item vanilla, e todo item citado tem modelo próprio.
+        for (Prosa.Scene scene : book.scenes().values())
+            for (Prosa.Node node : scene.nodes().values())
+                for (Prosa.Choice c : node.choices())
+                    for (Prosa.Item item : new Prosa.Item[] {c.take(), c.give()})
+                        if (item != null) check(item.id().startsWith("verden_world:") && Prosa.class.getResource(
+                                "/assets/verden_world/models/item/" + item.id().substring(13) + ".json") != null,
+                                "item sem modelo do mod em " + scene.id() + ": " + item.id());
         for (Prosa.Scene scene : book.scenes().values()) {
             check(scene.title().length() <= LABEL, "título longo: " + scene.title());
             for (String condition : scene.conditions()) {

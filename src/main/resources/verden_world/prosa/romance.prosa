@@ -42,7 +42,7 @@
 ## r.flor | romance | Uma flor para você
 @ romance laco=NONE amizade=24 requer=passeio
 : Desde o passeio eu me pego olhando a porta. É ridículo.
-> Trouxe uma flor. -> flor +3 tirar=minecraft:poppy*1
+> Trouxe uma flor. -> flor +3 tirar=verden_world:papoula_rubra*1
 > Não é ridículo. Eu também. -> tambem +2
 > Acho que é, sim. -> frio
 # flor
@@ -167,7 +167,7 @@
 > Tenho uma estrada a fazer. -> vai
 # fico
 : Então tire essas botas molhadas. Hoje o mundo se vira sem nós.
-> Que se vire. -> fim +2 dar=minecraft:mushroom_stew*1
+> Que se vire. -> fim +2 dar=verden_world:caldo_de_raiz_doce*1
 # vai
 : Leve o caldo mesmo assim. E volte seco, se os deuses deixarem.
-> Volto para você. -> fim +2 dar=minecraft:mushroom_stew*1
+> Volto para você. -> fim +2 dar=verden_world:caldo_de_raiz_doce*1

@@ -66,11 +66,11 @@
 @ mesmo=carta.enviada dias=carta.enviada:2
 : Você! Chegou resposta. Leram, releram e responderam com três páginas.
 : A pessoa ainda gosta de pão doce. E eu nem sabia que alguém podia sorrir assim por causa de papel.
-> Fico feliz por você. -> fim +3 dar=minecraft:cookie*3 xp=15
+> Fico feliz por você. -> fim +3 dar=verden_world:oat_cookies*3 xp=15
 > Vai visitá-la? -> visita +1
 # visita
 : Quando o trabalho deixar. Desta vez não vou esperar a coisa ficar amarela.
-> Leve um abraço meu. -> fim +3 dar=minecraft:cookie*3 xp=15
+> Leve um abraço meu. -> fim +3 dar=verden_world:oat_cookies*3 xp=15
 ## h.medo_escuro | historia | O barulho no porão
 @ noite temp=CAUTELOSO,CURIOSO
 : Psiu. Ouviu isso? Vem de baixo. Três batidas, silêncio, três batidas.
@@ -110,7 +110,7 @@
 # segredo
 : ...O caldo demorava porque ela queria me ouvir. Era eu que curava a minha tristeza falando.
 : Vou fazer esta noite. E vou perguntar do dia de alguém.
-> Comece pelo meu. -> fim +3 dar=minecraft:mushroom_stew*1 xp=15
+> Comece pelo meu. -> fim +3 dar=verden_world:caldo_de_raiz_doce*1 xp=15
 > Ela ficaria contente. -> fim +3 xp=15
 ## h.divida | historia | A velha dívida
 @ amizade=5 temp=RANZINZA,CORAJOSO

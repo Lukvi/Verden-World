@@ -23,7 +23,7 @@ CORAJOSO: ...                     CORAJOSO CAUTELOSO GENTIL RANZINZA CURIOSO BRI
 ## id | historia|romance|encargo|arco | Título      cena ramificada
 @ amizade=10 temp=GENTIL
 : fala do morador
-> escolha -> nó +2 !marca !-apaga tirar=minecraft:bread*3 dar=minecraft:cookie*2 monters=10 xp=20 adiar
+> escolha -> nó +2 !marca !-apaga tirar=verden_world:pao_rustico*3 dar=verden_world:oat_cookies*2 monters=10 xp=20 adiar
 # nó
 : fala
 ```
@@ -38,10 +38,14 @@ Condições: `temp=` `lugar=` `laco=` `amizade=` `noite` `dia` `chuva` `seco` `r
 - Assuntos dão no máximo 6 pontos de amizade por morador por dia.
 - Rótulos e escolhas: até 36 letras. `ProsaChecks` (em `tools/run_checks.sh`) barra o que estiver quebrado.
 
+## Itens
+Missões e recompensas usam **só itens do mod** (`ProsaChecks` barra vanilla). Os novos saem de
+`tools/arte/prosa_itens.py` e têm receita; a flor de Lúnia só vem pela missão.
+
 ## Cânone
 Cenários, deuses (Sne, Natur, Casthiel, Lys), lugares, criaturas e a Flor de Lúnia vêm dos livros. **As falas, missões
 e histórias são criação de gameplay**, sem personagens nomeados e sem acontecimentos da trama. Adaptações: a Lúnia
-usa a centáurea do Minecraft, e o chá da vizinha é invenção (nos livros a flor serve à cura dos licantropos).
+é um item próprio (`verden_world:flor_de_lunia`), e o chá da vizinha é invenção (nos livros a flor serve à cura dos licantropos).
 
 ## Ainda não validado
 Testar no cliente: tamanho dos botões em telas pequenas e o ritmo das recompensas.
