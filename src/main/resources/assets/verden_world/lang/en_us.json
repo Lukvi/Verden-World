@@ -1,4 +1,10 @@
 {
+  "entity.verden_world.treasure_mark": "Treasure mark",
+  "item.verden_world.treasure_mark_spawn_egg": "Treasure mark spawn egg",
+  "entity.verden_world.fighter_red": "Red fighter",
+  "item.verden_world.fighter_red_spawn_egg": "Red fighter spawn egg",
+  "entity.verden_world.fighter_black": "Black fighter",
+  "item.verden_world.fighter_black_spawn_egg": "Black fighter spawn egg",
   "entity.verden_world.pirate_captain": "Pirate captain",
   "item.verden_world.pirate_captain_spawn_egg": "Pirate captain spawn egg",
   "entity.verden_world.pirate_sailor": "Pirate sailor",
