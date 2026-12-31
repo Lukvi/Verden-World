@@ -168,8 +168,8 @@ public final class ClientSmoke {
         step(20, () -> tell(server, "journal"));
         step(40, () -> tell(server, "shot:diario"));
         step(20, () -> tell(server, "close"));
-        for (var town : VerdenWorldMod.terrain().locations()) {
-            if (!town.name.toLowerCase().contains("karamarraw")) continue;
+        var town = VerdenWorldMod.terrain().byId.get("karamarraw");
+        if (town != null) {
             step(20, () -> {
                 player(server).changeGameMode(GameMode.SURVIVAL);
                 command(server, "effect give @a resistance infinite 4");
@@ -182,7 +182,6 @@ public final class ClientSmoke {
                 String name = "karamarraw" + i;
                 step(100, () -> tell(server, "shot:" + name));
             }
-            break;
         }
         step(100, () -> tell(server, "stop"));
     }
