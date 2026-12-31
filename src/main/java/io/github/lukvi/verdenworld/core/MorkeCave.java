@@ -48,6 +48,7 @@ public final class MorkeCave {
         tree(local);
         hall(local);
         statue(local);
+        door(local);
         cages(local);
         collapse(local);
     }
@@ -145,6 +146,20 @@ public final class MorkeCave {
         for (int[] eye : EYES) out.set(eye[0], eye[1], eye[2], "minecraft:blackstone");
         for (int x = -3; x <= 1; x++)
             out.set(x, 8, -10, (x & 1) == 0 ? "minecraft:dark_oak_fence" : "minecraft:mangrove_roots");
+    }
+
+    /** Três selos: x, y, z em relação ao centro e ao piso. Ordem: fogo, gelo, tempestade. */
+    public static final int[][] SEALS = {{-2, 1, 11}, {1, 1, 11}, {-5, 1, 15}};
+    public static final String[] SEAL_IDS = {"selo_morke_fogo", "selo_morke_gelo", "selo_morke_tempestade"};
+
+    /** A porta do salão só cede quando os três selos estão acesos. */
+    private static void door(Trees.Sink out) {
+        for (int x = -2; x <= 1; x++)
+            for (int y = 0; y < 5; y++) out.set(x, y, 10, "minecraft:reinforced_deepslate");
+        for (int i = 0; i < SEALS.length; i++) {
+            out.set(SEALS[i][0], 0, SEALS[i][2], "minecraft:chiseled_polished_blackstone");
+            out.set(SEALS[i][0], SEALS[i][1], SEALS[i][2], "verden_world:" + SEAL_IDS[i]);
+        }
     }
 
     private static void cages(Trees.Sink out) {

@@ -791,5 +791,10 @@
   "block.verden_world.marco_trilha": "Trail Marker",
   "block.verden_world.corda_escalada": "Climbing Rope",
   "entity.verden_world.morke_sombra": "Shadow of Mork",
-  "entity.verden_world.morke_corvo": "Crow of Mork"
+  "entity.verden_world.morke_corvo": "Crow of Mork",
+  "block.verden_world.selo_morke_fogo": "Mork seal (fire)",
+  "block.verden_world.selo_morke_gelo": "Mork seal (ice)",
+  "block.verden_world.selo_morke_tempestade": "Mork seal (storm)",
+  "item.verden_world.manto_morke": "White cloak of Mork",
+  "item.verden_world.coroa_morke": "Crown of thorns"
 }

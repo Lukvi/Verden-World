@@ -39,7 +39,8 @@ public final class CrowEntity extends HostileEntity {
             return;
         }
         PlayerEntity intruder = world.getClosestPlayer(this, 11.0);
-        if (intruder == null || intruder.isCreative() || intruder.isSpectator() || !canSee(intruder)) return;
+        if (intruder == null || intruder.isCreative() || intruder.isSpectator() || !canSee(intruder)
+                || Morke.disguised(intruder) && squaredDistanceTo(intruder) > 16.0) return;
         rest = 300;
         playSound(SoundEvents.ENTITY_PARROT_IMITATE_PHANTOM, 2.0F, 0.6F);
         intruder.sendMessage(Text.literal("O corvo grasna. A seita sabe que você está aqui."), true);

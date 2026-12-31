@@ -27,6 +27,15 @@
      "name": "verden_world:foice_fark"
     }
    ]
+  },
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "verden_world:coroa_morke"
+    }
+   ]
   }
  ]
 }

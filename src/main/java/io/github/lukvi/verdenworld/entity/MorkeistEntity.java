@@ -48,7 +48,9 @@ public class MorkeistEntity extends HostileEntity {
         goalSelector.add(7, new LookAtEntityGoal(this, PlayerEntity.class, 10.0F));
         goalSelector.add(8, new LookAroundGoal(this));
         targetSelector.add(1, new RevengeGoal(this));
-        targetSelector.add(2, new ActiveTargetGoal<>(this, PlayerEntity.class, true));
+        // Quem veste o manto e a coroa passa por um deles, a menos que chegue perto demais.
+        targetSelector.add(2, new ActiveTargetGoal<>(this, PlayerEntity.class, 10, true, false,
+                player -> !Morke.disguised(player) || squaredDistanceTo(player) < 16.0));
     }
 
     private boolean crownedAlive() {
@@ -125,6 +127,7 @@ public class MorkeistEntity extends HostileEntity {
         if (!(getWorld() instanceof ServerWorld world)) return;
         if (getType() == Morke.FARK) {
             Morke.statueEyes(world, false);
+            Morke.fallen(bar.getPlayers());
             for (ServerPlayerEntity player : bar.getPlayers())
                 player.sendMessage(Text.literal("A coroa de Fark se parte. Os olhos de Mörk se apagam.")
                         .formatted(Formatting.LIGHT_PURPLE), false);

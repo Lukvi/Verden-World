@@ -897,5 +897,10 @@
   "block.verden_world.marco_trilha": "Marco de Trilha",
   "block.verden_world.corda_escalada": "Corda de Escalada",
   "entity.verden_world.morke_sombra": "Sombra de Mörk",
-  "entity.verden_world.morke_corvo": "Corvo de Mörk"
+  "entity.verden_world.morke_corvo": "Corvo de Mörk",
+  "block.verden_world.selo_morke_fogo": "Selo de Mörk (fogo)",
+  "block.verden_world.selo_morke_gelo": "Selo de Mörk (gelo)",
+  "block.verden_world.selo_morke_tempestade": "Selo de Mörk (tempestade)",
+  "item.verden_world.manto_morke": "Manto branco de Mörk",
+  "item.verden_world.coroa_morke": "Coroa de espinhos"
 }
