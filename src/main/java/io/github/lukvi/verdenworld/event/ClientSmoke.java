@@ -97,7 +97,7 @@ public final class ClientSmoke {
             IntroductionCameraDirector.clear(intro);
             IntroductionCitySceneBuilder.clear(intro);
             IntroductionSceneBuilder.finish(intro);
-            io.github.lukvi.verdenworld.event.IntroductionProgressState.get(world).set(intro.getUuid(), 99, -1);
+            io.github.lukvi.verdenworld.player.IntroductionProgressState.get(world).set(intro.getUuid(), 99, -1);
             intro.setInvulnerable(false);
             command(server, "time set noon");
             command(server, "weather clear 100000");
