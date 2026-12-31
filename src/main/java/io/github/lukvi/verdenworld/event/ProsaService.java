@@ -1,6 +1,7 @@
 package io.github.lukvi.verdenworld.event;
 
 import io.github.lukvi.verdenworld.VerdenWorldMod;
+import io.github.lukvi.verdenworld.core.GossipPolicy;
 import io.github.lukvi.verdenworld.core.NpcSheet;
 import io.github.lukvi.verdenworld.core.PlayerProgress;
 import io.github.lukvi.verdenworld.core.Prosa;
@@ -16,6 +17,9 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.particle.ParticleTypes;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.registry.Registries;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
@@ -78,7 +82,50 @@ public final class ProsaService {
         Session session = new Session();
         session.resident = resident.getUuid();
         SESSIONS.put(player.getUuid(), session);
-        menu(player, resident, session, "Puxe o assunto.");
+        menu(player, resident, session, greeting(player, resident));
+    }
+
+    /** A entrada "Prosa" da conversa comum. */
+    static void openFromDialogue(ServerPlayerEntity player, VerdenResidentEntity resident) {
+        open(player, resident.getId());
+    }
+
+    /** O cumprimento mais específico que couber: ele lembra laços, feitos, hora e tempo. */
+    private static String greeting(ServerPlayerEntity player, VerdenResidentEntity resident) {
+        Prosa.Context c = context(player, resident);
+        List<Prosa.Scene> fits = new ArrayList<>(book.scenes().values());
+        fits.removeIf(s -> !s.kind().equals("saudacao") || !Prosa.matches(s.conditions(), c));
+        if (fits.isEmpty()) return "Pois não?";
+        int best = fits.stream().mapToInt(s -> s.conditions().size()).max().orElse(0);
+        fits.removeIf(s -> s.conditions().size() < best - 1);
+        var random = resident.getRandom();
+        return fits.get(random.nextInt(fits.size())).nodes().get("inicio").lines().get(0)
+                .replace("{jogador}", player.getGameProfile().getName());
+    }
+
+    private static void journal(ServerPlayerEntity player, VerdenResidentEntity resident, Session session) {
+        ProsaState state = ProsaState.get(player.getServerWorld());
+        Map<String, Prosa.Mark> marks = state.of(player.getUuid());
+        List<String> lines = new ArrayList<>();
+        for (Prosa.Task task : Prosa.journal(book, marks, ResidentDialogueService.today(player))) {
+            StringBuilder text = new StringBuilder("✦ ").append(task.title());
+            Prosa.Mark who = marks.get("nome~" + task.npc());
+            if (who != null) text.append(" · com ").append(who.npc());
+            var location = VerdenWorldMod.terrain().locations.stream()
+                    .filter(l -> l.id.equals(task.place())).findFirst().orElse(null);
+            if (location != null) text.append(" · em ").append(location.name);
+            for (Prosa.Item need : task.items()) {
+                Item item = item(need.id());
+                text.append(" · ").append(item.getName().getString()).append(' ')
+                        .append(Math.min(need.amount(), player.getInventory().count(item)))
+                        .append('/').append(need.amount());
+            }
+            if (task.daysLeft() > 0) text.append(" · volte em ").append(task.daysLeft()).append(" dia(s)");
+            lines.add(text.toString());
+        }
+        if (lines.isEmpty()) lines.add("Nada em aberto. Verden há de providenciar.");
+        session.menu = List.of("voltar:");
+        send(player, resident, lines, List.of("voltar"), List.of("Voltar"));
     }
 
     private static Prosa.Context context(ServerPlayerEntity player, VerdenResidentEntity resident) {
@@ -142,7 +189,7 @@ public final class ProsaService {
         // Primeiro o que este morador está esperando de você.
         scenes.stream().filter(s -> s.conditions().stream().anyMatch(x -> x.startsWith("mesmo="))).limit(2)
                 .forEach(s -> add(ids, labels, "entregar:" + s.id(), "! " + s.title()));
-        for (String kind : new String[] {"arco", "encargo", "romance", "historia"}) {
+        for (String kind : new String[] {"final", "arco", "eco", "encargo", "romance", "historia", "enigma"}) {
             scenes.stream().filter(s -> s.kind().equals(kind)
                             && s.conditions().stream().noneMatch(x -> x.startsWith("mesmo="))).findFirst()
                     .ifPresent(s -> add(ids, labels, color(kind) + ":" + s.id(), s.title()));
@@ -154,13 +201,15 @@ public final class ProsaService {
                 .forEach(t -> add(ids, labels, "assunto:" + t.id(), t.label()));
         topics.stream().filter(t -> t.conditions().stream().noneMatch(x -> x.startsWith("lugar="))).limit(2)
                 .forEach(t -> add(ids, labels, "assunto:" + t.id(), t.label()));
+        if (!Prosa.journal(book, ProsaState.get(player.getServerWorld()).of(player.getUuid()), c.day()).isEmpty())
+            add(ids, labels, "diario:", "✦ Meu diário");
         add(ids, labels, "adeus", "Até logo");
         session.menu = ids;
         send(player, resident, List.of(line), ids, labels);
     }
 
     private static void add(List<String> ids, List<String> labels, String id, String label) {
-        if (ids.size() >= 8 && !id.equals("adeus")) return;
+        if (ids.size() >= 9 && !id.equals("adeus") && !id.equals("diario:")) return;
         ids.add(id);
         labels.add(label);
     }
@@ -169,7 +218,7 @@ public final class ProsaService {
     private static String color(String kind) {
         return switch (kind) {
             case "romance" -> "flerte";
-            case "arco", "encargo" -> "ajuda";
+            case "arco", "encargo", "final" -> "ajuda";
             default -> "historia";
         };
     }
@@ -202,6 +251,14 @@ public final class ProsaService {
     private static void start(ServerPlayerEntity player, VerdenResidentEntity resident, Session session, String id) {
         int colon = id.indexOf(':');
         if (colon < 0) return;
+        if (id.equals("diario:")) {
+            journal(player, resident, session);
+            return;
+        }
+        if (id.equals("voltar:")) {
+            menu(player, resident, session, "Diga.");
+            return;
+        }
         String name = id.substring(colon + 1);
         Prosa.Context c = context(player, resident);
         if (id.startsWith("assunto:")) {
@@ -280,6 +337,8 @@ public final class ProsaService {
                 marks.remove("feito." + mark + ".fim");
                 // Quem espera por você não pode desaparecer.
                 resident.setPersistent();
+                marks.put("nome~" + npc, new Prosa.Mark(resident.getGivenName(), day));
+                if (mark.endsWith(".fim")) celebrate(player, resident, mark.equals("f.fim"));
                 if (scene.kind().equals("arco") || scene.kind().equals("encargo"))
                     player.sendMessage(Text.literal("✦ " + scene.title() + " · " + resident.getGivenName())
                             .formatted(Formatting.GOLD), false);
@@ -294,6 +353,27 @@ public final class ProsaService {
             PlayerSkillEvents.award(player.getServerWorld(), player, PlayerProgress.Skill.SOCIAL, choice.xp());
             PlayerProgressState.get(player.getServerWorld()).earnCharacterExperience(player.getUuid(), choice.xp());
         }
+    }
+
+    /** Arco concluído: a cidade fica sabendo; no último, a rua inteira brinda. */
+    private static void celebrate(ServerPlayerEntity player, VerdenResidentEntity resident, boolean finale) {
+        GossipService.record(player, resident.getBlockPos(), GossipPolicy.Deed.ERRAND);
+        var world = player.getServerWorld();
+        world.spawnParticles(ParticleTypes.HAPPY_VILLAGER, resident.getX(), resident.getY() + 2.0,
+                resident.getZ(), 12, 0.5, 0.3, 0.5, 0.0);
+        if (!finale) return;
+        String[] cheers = {"À mesa comprida!", "Sentem, que há lugar!", "Saúde a quem ficou!",
+                "Que os deuses vejam isto!", "Passa o pão!"};
+        int next = 0;
+        for (VerdenResidentEntity near : world.getEntitiesByClass(VerdenResidentEntity.class,
+                player.getBoundingBox().expand(16.0), r -> r.isAlive() && !r.isBaby())) {
+            near.say(cheers[next++ % cheers.length], 100);
+            world.spawnParticles(ParticleTypes.FIREWORK, near.getX(), near.getY() + 2.5, near.getZ(),
+                    20, 0.4, 0.4, 0.4, 0.05);
+            if (next >= 10) break;
+        }
+        world.playSound(null, player.getBlockPos(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE,
+                SoundCategory.PLAYERS, 0.8F, 1.0F);
     }
 
     /** Fim de cena: a amizade entra de uma vez, para sair no meio não render nada. */

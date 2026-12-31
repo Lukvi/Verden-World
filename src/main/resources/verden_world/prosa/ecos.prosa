@@ -1,0 +1,37 @@
+// Outros moradores comentam o que você fez.
+## e.flor | eco | A história da flor azul
+@ requer=a1.fim outro=a1.fim
+: Então é você que subiu o Norte por uma tosse que nem era sua? Por quê?
+> Alguém precisava. -> a +2
+> Pagaram bem. -> b
+# a
+: "Alguém precisava." Vou roubar essa frase e usar com meu cunhado.
+# b
+: Pagaram? Contaram que você quase recusou. Gosto de gente que mente para baixo.
+## e.caravana | eco | O homem das contas
+@ requer=a2.fim outro=a2.fim
+: Meu primo é condutor. Disse que, quando viu você falar de pão no deserto, achou que era miragem.
+> Que bom que estão bem. -> a +2
+# a
+: Estão. E o camelo manco virou mimado, só anda se ganhar tâmara.
+## e.pontes | eco | As luzes nas pontes
+@ requer=a3.fim outro=a3.fim
+: Dizem que em Rodi a rua inteira foi ver três lanternas. Funciona mesmo contra agouro?
+> Funciona contra solidão. -> a +2
+> Funcionou até agora. -> b +1
+# a
+: ...Vou acender uma hoje e chamar o vizinho.
+# b
+: "Até agora" é o mais honesto que um agouro permite.
+## e.marujo | eco | O marujo da torre
+@ requer=a4.fim outro=a4.fim
+: Três piscadas, uma, três. Agora toda criança da rua brinca disso com a lamparina. Culpa sua.
+> Antes brincar que temer. -> a +2
+# a
+: Verdade. E se um dia alguém piscar de verdade, alguém vai saber ler.
+## e.tapete | eco | O ponto de duas mãos
+@ requer=a5.fim outro=a5.fim
+: Viram um tapete com a emenda à mostra, pendurado como bandeira. Falaram o seu nome.
+> A emenda é o melhor pedaço. -> a +2
+# a
+: Vou parar de esconder os meus remendos, então. São muitos. Vai ser um carnaval.

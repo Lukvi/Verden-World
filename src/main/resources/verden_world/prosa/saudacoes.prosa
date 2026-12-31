@@ -1,0 +1,74 @@
+// Cumprimentos: vale o mais específico. {jogador} é o nome de quem chega.
+## s.0 | saudacao | Cumprimento
+: Pois não? Tenho um dedo de prosa sobrando.
+## s.1 | saudacao | Cumprimento
+: Ah, é você de novo. Ou pela primeira vez? Chegue mais.
+## s.2 | saudacao | Cumprimento
+@ dia
+: Bom dia! O que o traz por estas bandas?
+## s.3 | saudacao | Cumprimento
+@ noite
+: A estas horas? Deve ser boa a conversa.
+## s.4 | saudacao | Cumprimento
+@ chuva
+: Entre no beiral, que a água não escolhe.
+## s.5 | saudacao | Cumprimento
+@ temp=RANZINZA
+: Fale. Mas fale curto.
+## s.6 | saudacao | Cumprimento
+@ temp=BRINCALHAO
+: Se veio cobrar, eu sou outra pessoa.
+## s.7 | saudacao | Cumprimento
+@ temp=CAUTELOSO
+: Primeiro me diga: tem alguém seguindo você?
+## s.8 | saudacao | Cumprimento
+@ temp=CURIOSO
+: Você! Tenho três perguntas. Depois. Diga a sua.
+## s.9 | saudacao | Cumprimento
+@ temp=GENTIL
+: Sente-se um pouco. Você andou bastante, dá para ver.
+## s.10 | saudacao | Cumprimento
+@ temp=CORAJOSO
+: Firme? Então pode falar.
+## s.11 | saudacao | Cumprimento
+@ amizade=18
+: {jogador}! Já estava estranhando a sua falta.
+## s.12 | saudacao | Cumprimento
+@ amizade=18 noite
+: {jogador}, a lamparina ainda está acesa. Puxe um banco.
+## s.13 | saudacao | Cumprimento
+@ amizade=40
+: {jogador}. Com você eu nem finjo que estou ocupado.
+## s.14 | saudacao | Cumprimento
+@ amizade=40 chuva
+: Sabia que você vinha. Chuva sempre traz gente querida.
+## s.15 | saudacao | Cumprimento
+@ requer=a1.fim
+: Contam que há quem traga flor do Norte por uma vizinha. É você, não é?
+## s.16 | saudacao | Cumprimento
+@ requer=a2.fim
+: Os condutores falam de você em toda parada: {jogador}, que achou a caravana.
+## s.17 | saudacao | Cumprimento
+@ requer=a4.fim
+: Ouvi que um marujo voltou a comer pão quente. Bom trabalho, {jogador}.
+## s.18 | saudacao | Cumprimento
+@ requer=f.fim
+: {jogador}! Guardamos o seu lugar na mesa. Sempre.
+## s.19 | saudacao | Cumprimento
+@ requer=f.fim noite
+: Há um prato separado para você. Ordem da rua inteira.
+## s.20 | saudacao | Cumprimento
+@ laco=DATING
+: Aí está quem me faltava hoje.
+## s.21 | saudacao | Cumprimento
+@ laco=DATING noite
+: Pensei em você a noite chegando. E chegou.
+## s.22 | saudacao | Cumprimento
+@ laco=ENGAGED
+: Meu bem! Já decidi três vezes a comida da festa.
+## s.23 | saudacao | Cumprimento
+@ laco=MARRIED
+: Voltou. A casa agradece, e eu mais.
+## s.24 | saudacao | Cumprimento
+@ laco=MARRIED chuva
+: Meu amor, você está pingando. Venha cá.

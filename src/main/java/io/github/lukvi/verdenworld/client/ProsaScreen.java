@@ -23,6 +23,9 @@ public final class ProsaScreen extends Screen {
     private ProsaPayload payload;
     private TalkUi.Layout layout;
     private List<List<String>> pages = List.of();
+    /** A resposta escolhida aparece na voz do jogador antes da réplica. */
+    private String said;
+    private int ownPages;
     private int index, selected, age, pageStart, choicesStart = -1, waiting;
     private boolean skipped, hudWasHidden;
     private Perspective previous;
@@ -62,7 +65,10 @@ public final class ProsaScreen extends Screen {
             buttons.add(new PartyUi.Button(payload.ids().get(i).split(":")[0], payload.labels().get(i),
                     width - optionW - 10, top + i * row, optionW, row - 2));
         layout = new TalkUi.Layout(width, height, 16, width - optionW - 42, buttons);
-        pages = TalkUi.pages(new GuiPainter(null), payload.lines(), layout.textW());
+        pages = new ArrayList<>();
+        if (said != null) pages.addAll(TalkUi.pages(new GuiPainter(null), List.of(said), layout.textW()));
+        ownPages = pages.size();
+        pages.addAll(TalkUi.pages(new GuiPainter(null), payload.lines(), layout.textW()));
         index = 0;
         selected = 0;
         waiting = 0;
@@ -113,6 +119,10 @@ public final class ProsaScreen extends Screen {
             return;
         }
         waiting = 20;
+        said = payload.labels().get(option);
+        // Títulos do menu não são falas; perguntas e respostas são.
+        String kind = payload.ids().get(option).split(":")[0];
+        if (said.equals("Voltar") || !List.of("assunto", "conversar", "entregar", "voltar").contains(kind)) said = null;
         ClientPlayNetworking.send(new ProsaChoicePayload(payload.entityId(), option));
     }
 
@@ -177,7 +187,7 @@ public final class ProsaScreen extends Screen {
                         card.getString("stage"), card.getInt("affinity"), card.getString("status"),
                         card.getString("temperament"), -1),
                 pages.get(index), typed(time), Math.min(1.0F, time / 10.0F), index < pages.size() - 1,
-                choices, selected, time);
+                choices, selected, time, index < ownPages);
     }
 
     @Override

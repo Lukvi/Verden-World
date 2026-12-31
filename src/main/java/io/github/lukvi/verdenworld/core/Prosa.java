@@ -17,7 +17,8 @@ import java.util.Map;
  */
 public final class Prosa {
     public static final List<String> FILES = List.of("assuntos_vida", "assuntos_mundo", "assuntos_lugares",
-            "historias", "romance", "missoes");
+            "historias", "romance", "missoes",
+            "saudacoes", "ecos", "enigmas", "final");
     public static final List<String> TEMPERS =
             List.of("CORAJOSO", "CAUTELOSO", "GENTIL", "RANZINZA", "CURIOSO", "BRINCALHAO");
     public static final int DAILY_GAIN = 6;
@@ -186,11 +187,52 @@ public final class Prosa {
         return true;
     }
 
+    /** Tarefa em aberto: a cena que espera o jogador, o que levar, onde e com quem. */
+    public record Task(String title, List<Item> items, String place, String npc, long daysLeft) { }
+
+    /** O diário: arcos e encargos já começados cujo próximo passo ainda não foi dado. */
+    public static List<Task> journal(Book book, Map<String, Mark> marks, long day) {
+        List<Task> tasks = new ArrayList<>();
+        for (Scene scene : book.scenes().values()) {
+            boolean quest = scene.kind().equals("arco") || scene.kind().equals("encargo");
+            // Encargo repetido volta a contar quando a marca de aceite é posta de novo.
+            if (!quest || scene.kind().equals("arco") && marks.containsKey("feito." + scene.id())) continue;
+            boolean open = false, blocked = false;
+            String place = "", npc = "";
+            long wait = 0;
+            for (String condition : scene.conditions()) {
+                String[] pair = condition.split("[=:]");
+                switch (pair[0]) {
+                    case "requer", "mesmo", "dias" -> {
+                        Mark mark = marks.get(pair[1]);
+                        if (mark == null) blocked = true;
+                        else {
+                            open = true;
+                            if (pair[0].equals("mesmo")) npc = mark.npc();
+                            if (pair[0].equals("dias"))
+                                wait = Math.max(0, Long.parseLong(pair[2]) - (day - mark.day()));
+                        }
+                    }
+                    case "sem" -> blocked |= marks.containsKey(pair[1]);
+                    case "lugar" -> place = pair[1];
+                    default -> { }
+                }
+            }
+            if (!open || blocked) continue;
+            List<Item> items = new ArrayList<>();
+            for (Node node : scene.nodes().values())
+                for (Choice choice : node.choices()) if (choice.take() != null) items.add(choice.take());
+            tasks.add(new Task(scene.title(), items, place, npc, wait));
+        }
+        return tasks;
+    }
+
     /** Quantas conversas completas diferentes os arquivos permitem (caminhos do início ao fim). */
     public static long paths(Book book) {
         long total = 0;
         for (Topic topic : book.topics().values()) total += (long) topic.answers().size() * topic.followUps().size();
-        for (Scene scene : book.scenes().values()) total += paths(scene, "inicio", 0);
+        for (Scene scene : book.scenes().values())
+            if (!scene.kind().equals("saudacao")) total += paths(scene, "inicio", 0);
         return total;
     }
 

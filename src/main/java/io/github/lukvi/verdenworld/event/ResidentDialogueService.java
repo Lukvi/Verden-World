@@ -106,6 +106,7 @@ public final class ResidentDialogueService {
                 send(player, resident, about);
             }
             case "presentear" -> gift(player, resident);
+            case "prosa" -> ProsaService.openFromDialogue(player, resident);
             case "conversar" -> topics(player, resident, "Sobre o que quer falar?");
             case "historia", "piada", "elogio", "vida", "conselho", "flerte" -> topics(player, resident,
                     RelationshipService.talk(player, resident,
@@ -395,7 +396,10 @@ public final class ResidentDialogueService {
                     .from(player.getUuid(), resident.getUuid());
             if (errand != null && !QuestPolicy.DELIVERY.equals(errand.kind())) options.add("entregar");
             if (pendingDelivery(player, resident) != null) options.add(0, "entregar_carta");
-            if (RelationshipService.canChat(resident)) options.add("conversar");
+            if (RelationshipService.canChat(resident)) {
+                options.add("conversar");
+                if (!resident.isBaby()) options.add("prosa");
+            }
             if (RelationshipService.romanceable(resident) && PartyService.affinity(player, resident.getUuid())
                     >= io.github.lukvi.verdenworld.core.BondPolicy.FRIEND_AFFINITY) options.add("vinculo");
             options.add("lugar");

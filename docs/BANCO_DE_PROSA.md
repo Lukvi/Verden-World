@@ -3,6 +3,14 @@
 Conversas, histórias, romance, encargos e arcos. **Mire num morador adulto e aperte `,`** (configurável em Controles).
 A conversa de sempre (clique direito) continua igual. Amizade, laços e marcos são os mesmos.
 
+## O que há além dos assuntos
+- **Menu normal**: opção "✦ Prosa e aventuras" (ou a tecla `,`).
+- **Diário**: "✦ Meu diário" lista o que está em aberto, com quem, onde e quantos itens faltam.
+- **Memória**: cumprimentos mudam com amizade, laço, hora, chuva e feitos; outros moradores comentam os arcos.
+- **Boatos**: arco concluído entra no `GossipService`.
+- **Enigmas** com prêmio único e o arco final **A mesa comprida**, liberado pelos cinco arcos.
+- `ProsaChecks` joga os arcos até o fim e falha se algum ficar sem saída.
+
 ## Onde escrever
 `src/main/resources/verden_world/prosa/*.prosa`. Texto puro; nenhum Java é preciso para acrescentar conteúdo.
 
