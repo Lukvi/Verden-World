@@ -778,5 +778,6 @@
   "block.verden_world.calcada_luz_pedregulho": "Glowing cobblestone paving",
   "block.verden_world.calcada_luz_pedregulho_fraca": "Dim glowing cobblestone paving",
   "block.verden_world.calcada_luz_tijolo": "Glowing brick paving",
-  "block.verden_world.calcada_luz_barro": "Glowing mud paving"
+  "block.verden_world.calcada_luz_barro": "Glowing mud paving",
+  "item.verden_world.lanterna_celeste": "Sky Lantern"
 }

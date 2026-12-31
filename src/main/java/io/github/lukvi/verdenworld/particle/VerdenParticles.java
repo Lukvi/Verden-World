@@ -44,6 +44,8 @@ public final class VerdenParticles {
     public static final SimpleParticleType BLUE_DRAGONFLY = FabricParticleTypes.simple();
     public static final SimpleParticleType RED_DRAGONFLY = FabricParticleTypes.simple();
 
+    public static final SimpleParticleType LANTERN = FabricParticleTypes.simple(true);
+
     private VerdenParticles() { }
 
     public static void register() {
@@ -55,6 +57,7 @@ public final class VerdenParticles {
         Registry.register(Registries.PARTICLE_TYPE, Identifier.of("verden_world", "folha_dourada"), GOLDEN_LEAF);
         Registry.register(Registries.PARTICLE_TYPE, Identifier.of("verden_world", "semente"), SEED);
         Registry.register(Registries.PARTICLE_TYPE, Identifier.of("verden_world", "nevoa"), MIST);
+        Registry.register(Registries.PARTICLE_TYPE, Identifier.of("verden_world", "lanterna"), LANTERN);
         Registry.register(Registries.PARTICLE_TYPE, Identifier.of("verden_world", "libelula_azul"), BLUE_DRAGONFLY);
         Registry.register(Registries.PARTICLE_TYPE, Identifier.of("verden_world", "libelula_rubra"), RED_DRAGONFLY);
         Registry.register(Registries.PARTICLE_TYPE, Identifier.of("verden_world", "mariposa"), MOTH);

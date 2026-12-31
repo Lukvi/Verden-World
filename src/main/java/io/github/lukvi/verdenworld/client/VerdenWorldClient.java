@@ -120,6 +120,8 @@ public final class VerdenWorldClient implements ClientModInitializer {
                 new VerdenDragonflyParticle(world, x, y, z, sprites));
         factories.register(VerdenParticles.RED_DRAGONFLY, sprites -> (type, world, x, y, z, vx, vy, vz) ->
                 new VerdenDragonflyParticle(world, x, y, z, sprites));
+        factories.register(VerdenParticles.LANTERN, sprites -> (type, world, x, y, z, vx, vy, vz) ->
+                new VerdenLanternParticle(world, x, y, z, sprites));
         factories.register(VerdenParticles.FIREFLY, sprites -> (type, world, x, y, z, vx, vy, vz) ->
                 new VerdenFireflyParticle(world, x, y, z, sprites));
         factories.register(VerdenParticles.HEALING_MOTE, sprites -> (type, world, x, y, z, vx, vy, vz) ->
@@ -239,6 +241,7 @@ public final class VerdenWorldClient implements ClientModInitializer {
         VoyageSceneScreen.register();
         AmbienceSettings.register();
         VerdenWindEffects.register();
+        VerdenLanternSky.register();
         VerdenWaterEffects.register();
         VerdenRainEffects.register();
         VerdenNightLights.register();

@@ -884,5 +884,6 @@
   "block.verden_world.calcada_luz_pedregulho": "Calçada de pedregulho luminosa",
   "block.verden_world.calcada_luz_pedregulho_fraca": "Calçada de pedregulho pouco luminosa",
   "block.verden_world.calcada_luz_tijolo": "Calçada de tijolos luminosa",
-  "block.verden_world.calcada_luz_barro": "Calçada de barro luminosa"
+  "block.verden_world.calcada_luz_barro": "Calçada de barro luminosa",
+  "item.verden_world.lanterna_celeste": "Lanterna celeste"
 }
