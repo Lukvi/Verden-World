@@ -61,7 +61,7 @@ final class LegendClient {
         EntityModelLayerRegistry.registerModelLayer(MARIE, LegendClient::marie);
         EntityModelLayerRegistry.registerModelLayer(DAN, LegendClient::dan);
         EntityModelLayerRegistry.registerModelLayer(SCHOLAR, LegendClient::scholar);
-        EntityModelLayerRegistry.registerModelLayer(WINGS, LegendClient::wings);
+        EntityModelLayerRegistry.registerModelLayer(WINGS, IronWingsGeometry::data);
         EntityRendererRegistry.register(LegendService.MARIE, Marie::new);
         EntityRendererRegistry.register(LegendService.DAN, Dan::new);
         EntityRendererRegistry.register(AcademyService.SCHOLAR, Scholar::new);
@@ -126,31 +126,11 @@ final class LegendClient {
         return TexturedModelData.of(data, 128, 64);
     }
 
-    /** Quatro asas de lâminas: o par de cima maior, o de baixo menor. */
-    private static TexturedModelData wings() {
-        ModelData data = new ModelData();
-        ModelPartData root = data.getRoot();
-        for (int side : new int[]{-1, 1}) for (int pair = 0; pair < 2; pair++) {
-            String name = (side < 0 ? "right" : "left") + pair;
-            float reach = pair == 0 ? 13.0F : 9.0F;
-            ModelPartData wing = root.addChild(name, ModelPartBuilder.create().uv(0, 0)
-                            .cuboid(side < 0 ? -reach : 0, -1, 0, reach, 2, 1),
-                    ModelTransform.of(side * 2.0F, 2.0F + pair * 5.0F, 2.6F + pair * 0.3F,
-                            0.0F, 0.0F, side * (pair == 0 ? -0.55F : 0.35F)));
-            for (int feather = 0; feather < 4; feather++) {
-                float length = (pair == 0 ? 7.0F : 5.0F) + feather * (pair == 0 ? 3.0F : 2.0F);
-                float at = side * (reach / 4.0F * feather + 1.5F);
-                box(wing, name + "_f" + feather, 0, 4, -1, 0, 0.2F, 2, length, 0.5F,
-                        ModelTransform.of(at, 0.5F, 0, 0, 0, -side * 0.12F * feather));
-            }
-        }
-        return TexturedModelData.of(data, 64, 32);
-    }
-
     /** Asas nas costas: sempre no Asas de Ferro; no jogador, só vestindo o item. */
     private static final class Wings<T extends LivingEntity, M extends BipedEntityModel<T>> extends FeatureRenderer<T, M> {
         private final ModelPart root;
         private final boolean worn;
+        private final java.util.Map<LivingEntity, float[]> poses = new java.util.WeakHashMap<>();
 
         Wings(FeatureRendererContext<T, M> context, ModelPart root, boolean worn) {
             super(context);
@@ -163,15 +143,14 @@ final class LegendClient {
                            float limbDistance, float tickDelta, float progress, float headYaw, float headPitch) {
             if (entity.isInvisible()
                     || worn && !entity.getEquippedStack(EquipmentSlot.CHEST).isOf(MedievalContent.ASAS_DE_FERRO)) return;
-            // Abertas no ar, recolhidas no chão.
-            boolean open = worn && !entity.isOnGround();
-            float fold = open ? 0.0F : 0.55F;
-            float beat = MathHelper.sin(progress * (open ? 0.35F : 0.06F)) * (open ? 0.18F : 0.04F);
-            for (int side : new int[]{-1, 1}) for (int pair = 0; pair < 2; pair++) {
-                ModelPart wing = root.getChild((side < 0 ? "right" : "left") + pair);
-                wing.yaw = -side * (fold * 0.9F + beat);
-                wing.roll = side * ((pair == 0 ? -0.55F : 0.35F) - fold * (pair == 0 ? 0.6F : -0.4F));
-            }
+            // Abertas no ar ou no golpe, recolhidas no chão; a passagem de uma pose à outra é gradual.
+            boolean spread = !entity.isOnGround() || entity.handSwingProgress > 0.0F;
+            float[] state = poses.computeIfAbsent(entity, key -> new float[]{spread ? 1.0F : 0.0F, progress});
+            float step = MathHelper.clamp(progress - state[1], 0.0F, 20.0F) * 0.18F;
+            state[0] = MathHelper.clamp(state[0] + (spread ? step : -step), 0.0F, 1.0F);
+            state[1] = progress;
+            float beat = MathHelper.sin(progress * (spread ? 0.35F : 0.06F)) * (spread ? 0.16F : 0.02F);
+            IronWingsGeometry.pose(root, state[0], beat);
             matrices.push();
             getContextModel().body.rotate(matrices);
             VertexConsumer buffer = consumers.getBuffer(RenderLayer.getEntityCutoutNoCull(skin("iron_wings")));

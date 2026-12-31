@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Peles de Marie, Asas de Ferro, das asas e da gente da Academia, e os dois itens.
+"""Peles de Marie, Asas de Ferro e da gente da Academia, e os dois itens (as asas estão em asas.py).
 Rode: python3 tools/arte/lendas.py"""
 import os
 from PIL import Image
@@ -93,13 +93,6 @@ def dan():
     fill(img, x + 2, y + 2, 2, 2, (50, 42, 34))
     cube(img, 88, 14, 6, 6, 2, STEEL, 18)
     img.save(SKINS + 'asas_de_ferro.png')
-    w = Image.new('RGBA', (64, 32), (0, 0, 0, 0))
-    cube(w, 0, 0, 13, 2, 1, (120, 128, 142), 18)
-    cube(w, 0, 4, 2, 16, 1, SILVER, 12)
-    for name, (x, y, fw, fh) in faces(0, 4, 2, 16, 1).items():
-        if name in ('front', 'back'):
-            fill(w, x, y, 1, fh, (232, 238, 248), 6)       # fio da lâmina
-    w.save(SKINS + 'iron_wings.png')
 
 
 # id: (pele, cabelo, olhos, veste, detalhe)
