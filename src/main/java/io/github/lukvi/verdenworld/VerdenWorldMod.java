@@ -876,6 +876,7 @@ public static final ItemGroup VERDEN_GROUP = FabricItemGroup.builder()
         io.github.lukvi.verdenworld.event.GpsService.register();
         CampBlocks.register();
         io.github.lukvi.verdenworld.event.ParcelService.register();
+        io.github.lukvi.verdenworld.event.HuntService.register();
         io.github.lukvi.verdenworld.block.LitPaving.register();
         PayloadTypeRegistry.playC2S().register(io.github.lukvi.verdenworld.network.VerdenJournalRequestPayload.ID,
                 io.github.lukvi.verdenworld.network.VerdenJournalRequestPayload.CODEC);

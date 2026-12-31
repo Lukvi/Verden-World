@@ -426,11 +426,12 @@ public final class ShopTradeService {
         worker.job = offer(player, keeper);
         worker.origin = shop;
         worker.originName = tag(keeper, SIGN, "Loja");
+        worker.accepted = player.getServerWorld().getServer().getOverworld().getTime();
         worker.today++;
         state.markDirty();
         if (!worker.job.delivery()) return "Combinado! Marquei esta casa no seu mapa (M).";
         ParcelService.give(player, ParcelService.shopKey(shop), worker.job.destinationName(), worker.originName);
-        return "A encomenda está com você. Marquei o destino no seu mapa (M).";
+        return "A encomenda está com você, e o destino no mapa (M). Se chegar depressa, há gorjeta.";
     }
 
     private static String deliver(ServerPlayerEntity player, VerdenResidentEntity keeper) {
@@ -438,6 +439,7 @@ public final class ShopTradeService {
         ShopJobState.Worker worker = state.of(player.getUuid());
         JobPolicy.Job job = worker.job;
         if (job == null || (job.delivery() ? job.destination() : worker.origin) != shop(keeper)) return "";
+        int tip = job.delivery() && expressLeft(player, worker) > 0 ? JobPolicy.tip(job.reward()) : 0;
         if (job.delivery()) {
             String key = ParcelService.shopKey(worker.origin);
             if (!ParcelService.has(player, key))
@@ -448,7 +450,7 @@ public final class ShopTradeService {
             if (item == null || count(player, item) < job.count()) return "Ainda falta mercadoria.";
             remove(player, item, job.count());
         }
-        give(player, VerdenWorldMod.MONTER, job.reward());
+        give(player, VerdenWorldMod.MONTER, job.reward() + tip);
         // A fama vai para quem pediu o trabalho.
         worker.done.merge(worker.origin, 1, Integer::sum);
         worker.lastDay.put(worker.origin, day(player));
@@ -456,7 +458,17 @@ public final class ShopTradeService {
         state.markDirty();
         sound(player);
         GossipService.record(player, keeper.getBlockPos(), GossipPolicy.Deed.JOB);
-        return "Muito obrigado! Aqui estão seus " + job.reward() + " Monters.";
+        return "Muito obrigado! Aqui estão seus " + job.reward() + " Monters"
+                + (tip > 0 ? ", e mais " + tip + " pela pressa." : ".");
+    }
+
+    /** Quanto falta, em ticks, para a entrega ainda render gorjeta; zero ou menos quando passou. */
+    static long expressLeft(ServerPlayerEntity player, ShopJobState.Worker worker) {
+        if (worker.job == null || !worker.job.delivery() || worker.accepted == 0) return 0;
+        double blocks = Math.sqrt(BlockPos.fromLong(worker.origin)
+                .getSquaredDistance(BlockPos.fromLong(worker.job.destination())));
+        return worker.accepted + JobPolicy.expressTicks(blocks)
+                - player.getServerWorld().getServer().getOverworld().getTime();
     }
 
     private static void bet(ServerPlayerEntity player, VerdenResidentEntity keeper, int stake) {

@@ -16,6 +16,8 @@ public final class ShopJobState extends PersistentState {
         /** Trabalho em andamento, ou null. */
         public JobPolicy.Job job;
         public long origin;
+        /** Tempo do mundo em que o trabalho foi aceito. */
+        public long accepted;
         public String originName = "";
         public long day = -1;
         public int today;
@@ -47,6 +49,7 @@ public final class ShopJobState extends PersistentState {
                             j.getInt("reward"), j.getLong("to"), j.getString("toName"));
                 }
                 worker.origin = e.getLong("origin");
+                worker.accepted = e.getLong("accepted");
                 worker.originName = e.getString("originName");
                 worker.day = e.getLong("day");
                 worker.today = e.getInt("today");
@@ -77,6 +80,7 @@ public final class ShopJobState extends PersistentState {
                 e.put("job", j);
             }
             e.putLong("origin", worker.origin);
+            e.putLong("accepted", worker.accepted);
             e.putString("originName", worker.originName);
             e.putLong("day", worker.day);
             e.putInt("today", worker.today);

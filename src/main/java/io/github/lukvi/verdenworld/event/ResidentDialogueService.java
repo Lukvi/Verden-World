@@ -256,7 +256,8 @@ public final class ResidentDialogueService {
         // Quem deu o encargo não pode desaparecer antes de recebê-lo.
         resident.setPersistent();
         if (!QuestPolicy.DELIVERY.equals(quest.kind())) {
-            say(player, resident, "Obrigado. Volte aqui quando terminar. Marquei no seu mapa (M).");
+            say(player, resident, QuestPolicy.HUNT.equals(quest.kind())
+                    ? "Obrigado. Marquei no seu mapa (M) onde eles rondam." : "Obrigado. Volte aqui quando terminar. Marquei no seu mapa (M).");
             return;
         }
         ParcelService.give(player, "encargo:" + resident.getUuid(), ParcelService.name(quest.target()),
