@@ -89,12 +89,6 @@ public final class LegendService {
         if (world.getRegistryKey() != World.OVERWORLD
                 || !(world.getChunkManager().getChunkGenerator() instanceof VerdenChunkGenerator)) return;
         long time = world.getTime();
-        // Planando (agachado no ar, de asas) não se acumula queda; o voo em si é feito no cliente.
-        for (ServerPlayerEntity player : world.getPlayers()) {
-            if (player.isSneaking() && !player.isOnGround()
-                    && player.getEquippedStack(net.minecraft.entity.EquipmentSlot.CHEST).isOf(MedievalContent.ASAS_DE_FERRO))
-                player.fallDistance = 0.0F;
-        }
         if (time % 100L == 40L)
             MentorService.place(world, DAN, Site.AMALGAM.x + 10, Site.AMALGAM.z + 30, 0.0F);
         // Boatos sobre o Asas de Ferro, de tempos em tempos, para quem ainda não o encontrou.

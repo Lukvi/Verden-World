@@ -801,7 +801,7 @@
   "item.verden_world.scholar_spawn_egg": "Ovo da Academia",
   "item.verden_world.asas_de_ferro": "Asas de Ferro",
   "item.verden_world.marie_presilha": "Presilha de Marie",
-  "tooltip.verden_world.asas_de_ferro": "Pule duas vezes para voar; agachado caindo, plana",
+  "tooltip.verden_world.asas_de_ferro": "Pule no ar para voar; Espaço solta o gás, agachado freia",
   "tooltip.verden_world.marie_presilha": "Use na cabeça · magias de sangue +30%",
   "bossbar.verden_world.marie": "Marie Chilgster · névoa fraca a TEMPESTADE",
   "bossbar.verden_world.marie.broken": "Marie Chilgster · NÉVOA DISPERSA!",

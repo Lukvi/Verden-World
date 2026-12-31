@@ -7,7 +7,6 @@ import io.github.lukvi.verdenworld.entity.VerdenMentorEntity;
 import io.github.lukvi.verdenworld.entity.VerdenScholarEntity;
 import io.github.lukvi.verdenworld.event.AcademyService;
 import io.github.lukvi.verdenworld.event.LegendService;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback;
@@ -18,7 +17,6 @@ import net.minecraft.client.model.ModelPartBuilder;
 import net.minecraft.client.model.ModelPartData;
 import net.minecraft.client.model.ModelTransform;
 import net.minecraft.client.model.TexturedModelData;
-import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
@@ -35,7 +33,6 @@ import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.Vec3d;
 
 /** Marie, Asas de Ferro, gente da Academia, as asas e o planar. Peles em tools/arte/lendas.py. */
 final class LegendClient {
@@ -69,15 +66,7 @@ final class LegendClient {
             if (renderer instanceof PlayerEntityRenderer player)
                 helper.register(new Wings<>(player, context.getPart(WINGS), true));
         });
-        // Agachado no ar, de asas: plana para onde olha.
-        ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            ClientPlayerEntity player = client.player;
-            if (player == null || !player.isSneaking() || player.isOnGround() || player.getAbilities().flying
-                    || player.isTouchingWater() || player.getVelocity().y > -0.1D
-                    || !player.getEquippedStack(EquipmentSlot.CHEST).isOf(MedievalContent.ASAS_DE_FERRO)) return;
-            Vec3d look = player.getRotationVector();
-            player.setVelocity(look.x * 0.6D, -0.12D, look.z * 0.6D);
-        });
+        WingFlightClient.register();
     }
 
     private static ModelPartData box(ModelPartData parent, String name, int u, int v,
@@ -153,7 +142,9 @@ final class LegendClient {
             boolean spread = !entity.isOnGround() || entity.handSwingProgress > 0.0F;
             float[] state = poses.computeIfAbsent(entity, key -> new float[]{spread ? 1.0F : 0.0F, progress});
             float step = MathHelper.clamp(progress - state[1], 0.0F, 20.0F) * 0.18F;
-            state[0] = MathHelper.clamp(state[0] + (spread ? step : -step), 0.0F, 1.0F);
+            // Num mergulho as asas se fecham um pouco.
+            float wanted = !spread ? 0.0F : entity.isFallFlying() && entity.getPitch() > 35.0F ? 0.45F : 1.0F;
+            state[0] = state[0] < wanted ? Math.min(wanted, state[0] + step) : Math.max(wanted, state[0] - step);
             state[1] = progress;
             float beat = MathHelper.sin(progress * (spread ? 0.35F : 0.06F)) * (spread ? 0.16F : 0.02F);
             IronWingsGeometry.pose(root, state[0], beat);

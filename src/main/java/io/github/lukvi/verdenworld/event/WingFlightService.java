@@ -1,55 +1,65 @@
 package io.github.lukvi.verdenworld.event;
 
 import io.github.lukvi.verdenworld.MedievalContent;
+import net.fabricmc.fabric.api.entity.event.v1.EntityElytraEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.minecraft.entity.EquipmentSlot;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.effect.StatusEffects;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
+import net.minecraft.util.ActionResult;
 import net.minecraft.util.Formatting;
 
-/** Vestindo as Asas de Ferro, voa-se como nos livros: dois toques no pulo para alçar voo. */
+/**
+ * O lado do servidor das Asas de Ferro: quem está preso não voa, um golpe dado em pleno voo bate
+ * mais forte e quem veste as asas pela primeira vez recebe os comandos. O voo é o da élitra.
+ */
 public final class WingFlightService {
-    /** Marca quem recebeu o voo daqui, para só tirar o que foi dado. Fica salva com o jogador. */
-    private static final String TAG = "verden_asas_voo";
-    private static final float SPEED = 0.07F, VANILLA_SPEED = 0.05F;
+    /** Marca antiga de quem tinha recebido voo livre; fica salva com o jogador. */
+    private static final String OLD_FLIGHT = "verden_asas_voo", HINT = "verden_asas_dica";
 
     private WingFlightService() { }
 
     public static void register() {
         ServerTickEvents.END_WORLD_TICK.register(WingFlightService::tick);
+        EntityElytraEvents.ALLOW.register(entity -> !(entity instanceof ServerPlayerEntity player
+                && wearing(player) && PrisonService.jailed(player)));
+        AttackEntityCallback.EVENT.register((player, world, hand, target, hit) -> {
+            if (!(player instanceof ServerPlayerEntity attacker) || !(target instanceof LivingEntity victim)
+                    || !attacker.isFallFlying() || !wearing(attacker)) return ActionResult.PASS;
+            // Um tick depois, para somar ao golpe normal.
+            MagicVfx.during(2, tick -> {
+                if (tick != 1 || !victim.isAlive()) return;
+                victim.timeUntilRegen = 0;
+                victim.damage(attacker.getDamageSources().playerAttack(attacker), 9.0F);
+                victim.takeKnockback(1.2D, attacker.getX() - victim.getX(), attacker.getZ() - victim.getZ());
+                MagicVfx.shockwave(attacker.getServerWorld(), victim.getPos(), "steel", 2.0D);
+            });
+            return ActionResult.PASS;
+        });
+    }
+
+    private static boolean wearing(ServerPlayerEntity player) {
+        return player.getEquippedStack(EquipmentSlot.CHEST).isOf(MedievalContent.ASAS_DE_FERRO);
     }
 
     private static void tick(ServerWorld world) {
         for (ServerPlayerEntity player : world.getPlayers()) {
-            if (player.isCreative() || player.isSpectator()) continue;
-            boolean wearing = player.getEquippedStack(EquipmentSlot.CHEST).isOf(MedievalContent.ASAS_DE_FERRO)
-                    && !PrisonService.jailed(player);
-            var abilities = player.getAbilities();
-            if (wearing) {
-                if (!abilities.allowFlying) {
-                    abilities.allowFlying = true;
-                    abilities.setFlySpeed(SPEED);
-                    if (player.addCommandTag(TAG))
-                        player.sendMessage(Text.literal("Asas de Ferro: pule duas vezes para voar.")
-                                .formatted(Formatting.GOLD), true);
-                    player.sendAbilitiesUpdate();
+            if (player.getCommandTags().contains(OLD_FLIGHT)) {
+                player.removeCommandTag(OLD_FLIGHT);
+                if (!player.isCreative() && !player.isSpectator()) {
+                    player.getAbilities().allowFlying = false;
+                    player.getAbilities().flying = false;
                 }
-                // O bater das asas de metal.
-                if (abilities.flying && player.age % 14 == 0)
-                    MagicVfx.sound(world, player.getPos(), "wind", 1.6F);
-            } else if (player.getCommandTags().contains(TAG)) {
-                boolean airborne = abilities.flying || !player.isOnGround();
-                abilities.allowFlying = false;
-                abilities.flying = false;
-                abilities.setFlySpeed(VANILLA_SPEED);
+                player.getAbilities().setFlySpeed(0.05F);
                 player.sendAbilitiesUpdate();
-                player.removeCommandTag(TAG);
-                // Quem perde as asas no ar não despenca de uma vez.
-                if (airborne) player.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOW_FALLING, 200, 0));
             }
+            if (wearing(player) && player.addCommandTag(HINT))
+                player.sendMessage(Text.literal("Asas de Ferro: pule no ar para abrir; segure Espaço para soltar o gás; "
+                        + "agachado + Espaço no chão para decolar; agachado no ar para frear; Correr dá um impulso.")
+                        .formatted(Formatting.GOLD), false);
         }
     }
 }

@@ -695,7 +695,7 @@
   "item.verden_world.scholar_spawn_egg": "Academy Spawn Egg",
   "item.verden_world.asas_de_ferro": "Iron Wings",
   "item.verden_world.marie_presilha": "Marie's Hair Clip",
-  "tooltip.verden_world.asas_de_ferro": "Double jump to fly; sneak while falling to glide",
+  "tooltip.verden_world.asas_de_ferro": "Jump midair to fly; hold Jump for gas, sneak to brake",
   "tooltip.verden_world.marie_presilha": "Wear on head · blood spells +30%",
   "bossbar.verden_world.marie": "Marie Chilgster · mist weak to STORM",
   "bossbar.verden_world.marie.broken": "Marie Chilgster · MIST SCATTERED!",
