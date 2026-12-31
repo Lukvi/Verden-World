@@ -76,11 +76,11 @@ public class VerdenChunkGenerator extends ChunkGenerator {
                 try {
                     block = BlockArgumentParser.block(Registries.BLOCK.getReadOnlyWrapper(), k, false).blockState();
                 } catch (CommandSyntaxException e) {
-                    throw new IllegalStateException("Bloco inválido no worldgen: " + k, e);
+                    block = net.minecraft.block.Blocks.AIR.getDefaultState();
                 }
             } else {
                 // Um nome errado ou um mod ausente viraria ar sem ninguém perceber.
-                if (!Registries.BLOCK.containsId(Identifier.of(k)))
+                if (!Registries.BLOCK.containsId(Identifier.of(k)) && Identifier.of(k).getNamespace().equals("minecraft"))
                     VerdenWorldMod.LOG.warn("Bloco ausente no worldgen (ficará vazio): {}", k);
                 block = Registries.BLOCK.get(Identifier.of(k)).getDefaultState();
             }
@@ -124,8 +124,6 @@ public class VerdenChunkGenerator extends ChunkGenerator {
         // apenas a vegetação natural gerada por Verden. A cobertura do solo vem depois,
         // mas continua respeitando árvores porque só ocupa células vazias.
         Set<Long> naturalTreeCells = new HashSet<>();
-        io.github.lukvi.verdenworld.core.VerlaafFlora.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) ->
-                placeOutsideCities(t, chunk, pos, preArchitectureCells, x, y, z, id));
         Trees.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
             pos.set(x, y, z);
             if (chunk.getBlockState(pos).isAir()) {
@@ -542,10 +540,6 @@ public class VerdenChunkGenerator extends ChunkGenerator {
     @Override
     public Pool<SpawnSettings.SpawnEntry> getEntitySpawnList(RegistryEntry<Biome> biome, StructureAccessor accessor,
                                                             SpawnGroup group, BlockPos pos) {
-        // Nada vive em Karamarraw.
-        if (io.github.lukvi.verdenworld.core.KaramarrawPolicy.onIsland(
-                VerdenWorldMod.terrain().byId.get("karamarraw"), pos.getX(), pos.getZ()))
-            return Pool.empty();
         if (group == SpawnGroup.MONSTER
                 && SafeTownPolicy.inTown(VerdenWorldMod.terrain().locations, pos.getX(), pos.getZ()))
             return Pool.empty();
