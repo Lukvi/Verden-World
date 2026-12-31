@@ -2,8 +2,8 @@
   "parent": "minecraft:block/block",
   "textures": {
     "iron": "verden_world:block/ferro_escuro",
-    "flame": "verden_world:block/chama_palida",
-    "particle": "verden_world:block/ferro_escuro"
+    "particle": "verden_world:block/ferro_escuro",
+    "fire": "verden_world:block/fogo_palido"
   },
   "elements": [
     {
@@ -99,38 +99,6 @@
         },
         "down": {
           "texture": "#iron"
-        }
-      }
-    },
-    {
-      "from": [
-        6,
-        7,
-        6
-      ],
-      "to": [
-        10,
-        11,
-        10
-      ],
-      "faces": {
-        "north": {
-          "texture": "#flame"
-        },
-        "south": {
-          "texture": "#flame"
-        },
-        "east": {
-          "texture": "#flame"
-        },
-        "west": {
-          "texture": "#flame"
-        },
-        "up": {
-          "texture": "#flame"
-        },
-        "down": {
-          "texture": "#flame"
         }
       }
     },
@@ -356,6 +324,90 @@
         "down": {
           "texture": "#iron"
         }
+      }
+    },
+    {
+      "from": [
+        5.75,
+        7,
+        8
+      ],
+      "to": [
+        10.25,
+        11.8,
+        8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#fire",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#fire",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      },
+      "shade": false,
+      "rotation": {
+        "origin": [
+          8.0,
+          8,
+          8
+        ],
+        "axis": "y",
+        "angle": 45
+      }
+    },
+    {
+      "from": [
+        5.75,
+        7,
+        8
+      ],
+      "to": [
+        10.25,
+        11.8,
+        8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#fire",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#fire",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      },
+      "shade": false,
+      "rotation": {
+        "origin": [
+          8.0,
+          8,
+          8
+        ],
+        "axis": "y",
+        "angle": -45
       }
     }
   ]
