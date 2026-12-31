@@ -23,9 +23,6 @@
     "minecraft": "~1.21.1",
     "java": ">=21",
     "fabric-api": "*",
-    "handcrafted": "*",
-    "another_furniture": "*",
-    "immersive_furniture": "*",
     "geckolib": ">=4.9.6"
   },
   "mixins": [

@@ -6,6 +6,12 @@ group = 'io.github.lukvi'
 base { archivesName = 'verden-world' }
 
 loom {
+    runs {
+        client {
+            runDir 'run-client'
+            programArgs '--quickPlayMultiplayer', 'localhost:25565', '--username', 'Testador'
+        }
+    }
     mixin {
         defaultRefmapName = "verden_world-refmap.json"
     }
