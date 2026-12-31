@@ -4,6 +4,7 @@ Uma linha por tarefa em andamento. Apague a sua quando terminar.
 
 | Agente / conversa | Área (pastas, classes ou tema) | Desde |
 |---|---|---|
+| Claude (entregas e missões) | área de caça com presas, gorjeta por entrega rápida e aba Missões no mapa: `event/HuntService`, `event/ParcelService`, `ShopTradeService`/`ShopJobState` (só o trabalho), `core/JobPolicy`, `client/gps/` | 31/12 |
 | Claude (efeitos de ambiente) | Noite das Lanternas: `LanternContent`, `core/LanternFestival`, partículas e `client/VerdenLantern*`; um item novo | 31/12 |
 | Claude (efeitos de ambiente) | animação das peças de decoração: `tools/gerar_decoracao.py` e as texturas e modelos que ele gera; camada de renderização no cliente | 31/12 |
 | Claude (vida em Maariz) | toda a ilha de Maariz: formato e divisões do mapa do dono (rasters só na caixa da ilha, locations.txt), povoados das regiões, fábrica de armas em Tortuga, casas e vida local; NÃO mexe em barcos, veículos, estradas nem outras terras | 29/12 |
