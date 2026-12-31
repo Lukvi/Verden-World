@@ -1,0 +1,10 @@
+{
+ "variants": {
+  "hanging=false": {
+   "model": "verden_world:block/marco_trilha"
+  },
+  "hanging=true": {
+   "model": "verden_world:block/marco_trilha_pendurado"
+  }
+ }
+}

@@ -2,7 +2,6 @@ package io.github.lukvi.verdenworld.item;
 
 import net.minecraft.block.BlockState;
 import net.minecraft.block.LadderBlock;
-import net.minecraft.block.Blocks;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemUsageContext;
@@ -15,7 +14,7 @@ import net.minecraft.world.World;
 
 /**
  * Corda de escalada portátil. Ancorada numa face vertical, instala uma pequena
- * sequência de degraus de escada contra a mesma parede.
+ * sequência de degraus de corda contra a mesma parede.
  */
 public final class TravelerRopeItem extends Item {
     private static final int MAX_SEGMENTS = 4;
@@ -35,7 +34,7 @@ public final class TravelerRopeItem extends Item {
         }
 
         BlockPos first = context.getBlockPos().offset(face);
-        BlockState ladder = Blocks.LADDER.getDefaultState().with(LadderBlock.FACING, face);
+        BlockState ladder = io.github.lukvi.verdenworld.CampBlocks.ROPE.getDefaultState().with(LadderBlock.FACING, face);
         int placeCount = 0;
         for (int i = 0; i < MAX_SEGMENTS; i++) {
             BlockPos pos = first.up(i);

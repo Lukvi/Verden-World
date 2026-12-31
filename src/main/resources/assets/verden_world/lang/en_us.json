@@ -786,5 +786,8 @@
   "entity.verden_world.fark": "Fark",
   "item.verden_world.foice_fark": "Scythe of Fark",
   "block.verden_world.runa_morke_azul": "Mork rune (blue)",
-  "block.verden_world.runa_morke_roxa": "Mork rune (violet)"
+  "block.verden_world.runa_morke_roxa": "Mork rune (violet)",
+  "block.verden_world.fogueira_viajante": "Traveler's Campfire",
+  "block.verden_world.marco_trilha": "Trail Marker",
+  "block.verden_world.corda_escalada": "Climbing Rope"
 }

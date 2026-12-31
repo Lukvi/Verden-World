@@ -892,5 +892,8 @@
   "entity.verden_world.fark": "Fark",
   "item.verden_world.foice_fark": "Foice de Fark",
   "block.verden_world.runa_morke_azul": "Runa de Mörk (azul)",
-  "block.verden_world.runa_morke_roxa": "Runa de Mörk (violeta)"
+  "block.verden_world.runa_morke_roxa": "Runa de Mörk (violeta)",
+  "block.verden_world.fogueira_viajante": "Fogueira de Viajante",
+  "block.verden_world.marco_trilha": "Marco de Trilha",
+  "block.verden_world.corda_escalada": "Corda de Escalada"
 }
