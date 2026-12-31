@@ -108,6 +108,12 @@ final class LegendClient {
         box(right, "knuckles", 64, 20, -3.5F, 10, -3, 5, 2, 6, ModelTransform.NONE);
         box(root.getChild("left_arm"), "gear", 88, 0, 2.5F, -2.5F, -3, 1, 6, 6, ModelTransform.NONE);
         box(root.getChild("body"), "pack", 88, 14, -3, 1, 2, 6, 6, 2, ModelTransform.NONE);
+        // A lâmina que se projeta do antebraço, ombreira, gola e as abas do casaco.
+        box(right, "blade", 104, 0, -2.5F, 9, -0.5F, 1, 12, 2, ModelTransform.NONE);
+        box(root.getChild("left_arm"), "pauldron", 0, 32, -1.5F, -3, -2.5F, 5, 4, 5, ModelTransform.NONE);
+        box(root.getChild("body"), "collar", 0, 42, -4.5F, -1, -2.5F, 9, 2, 5, ModelTransform.NONE);
+        box(root.getChild("body"), "tail_right", 30, 32, -4.2F, 11, 1.6F, 4, 9, 1, ModelTransform.NONE);
+        box(root.getChild("body"), "tail_left", 30, 32, 0.2F, 11, 1.6F, 4, 9, 1, ModelTransform.NONE);
         return TexturedModelData.of(data, 128, 64);
     }
 
@@ -170,9 +176,30 @@ final class LegendClient {
         }
     }
 
-    private static final class Dan extends BipedEntityRenderer<VerdenMentorEntity, BipedEntityModel<VerdenMentorEntity>> {
+    private static final class DanModel extends BipedEntityModel<VerdenMentorEntity> {
+        DanModel(ModelPart root) {
+            super(root);
+        }
+
+        @Override
+        public void setAngles(VerdenMentorEntity entity, float limbAngle, float limbDistance, float progress,
+                              float headYaw, float headPitch) {
+            super.setAngles(entity, limbAngle, limbDistance, progress, headYaw, headPitch);
+            boolean air = !entity.isOnGround(), fighting = entity.handSwingProgress > 0.0F;
+            rightArm.getChild("blade").visible = air || fighting;
+            if (!air) return;
+            // No ar as pernas ficam para trás e o braço da lâmina vai à frente.
+            rightLeg.pitch = 0.35F;
+            leftLeg.pitch = 0.55F;
+            leftArm.pitch = 0.3F;
+            leftArm.roll = -0.25F;
+            rightArm.pitch = fighting ? -1.55F : -0.5F;
+        }
+    }
+
+    private static final class Dan extends BipedEntityRenderer<VerdenMentorEntity, DanModel> {
         Dan(EntityRendererFactory.Context context) {
-            super(context, new BipedEntityModel<>(context.getPart(DAN)), 0.5F);
+            super(context, new DanModel(context.getPart(DAN)), 0.5F);
             addFeature(new Wings<>(this, context.getPart(WINGS), false));
         }
 

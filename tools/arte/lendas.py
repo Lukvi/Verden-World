@@ -92,6 +92,20 @@ def dan():
     x, y, w, h = faces(88, 0, 1, 6, 6)['left']
     fill(img, x + 2, y + 2, 2, 2, (50, 42, 34))
     cube(img, 88, 14, 6, 6, 2, STEEL, 18)
+    cube(img, 104, 0, 1, 12, 2, (206, 214, 230), 8)        # lâmina do antebraço
+    for name in ('left', 'right'):
+        x, y, w, h = faces(104, 0, 1, 12, 2)[name]
+        fill(img, x, y, 1, h, (244, 248, 255), 4)
+    cube(img, 0, 32, 5, 4, 5, (74, 78, 90), 16)            # ombreira com engrenagem
+    for name in ('left', 'front', 'back'):
+        x, y, w, h = faces(0, 32, 5, 4, 5)[name]
+        fill(img, x, y + h - 1, w, 1, (150, 124, 90), 12)
+        fill(img, x + w // 2, y + 1, 1, 2, (176, 146, 100), 10)
+    cube(img, 0, 42, 9, 2, 5, (50, 40, 36), 14)            # gola de couro
+    cube(img, 30, 32, 4, 9, 1, DARK, 12)                   # abas do casaco
+    for name in ('front', 'back'):
+        x, y, w, h = faces(30, 32, 4, 9, 1)[name]
+        fill(img, x, y + h - 1, w, 1, (96, 80, 58), 10)
     img.save(SKINS + 'asas_de_ferro.png')
 
 
