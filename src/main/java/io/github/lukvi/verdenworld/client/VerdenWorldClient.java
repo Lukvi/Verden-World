@@ -237,6 +237,7 @@ public final class VerdenWorldClient implements ClientModInitializer {
         CapitalFlyoverTrigger.register();
         VoyagePanelKey.register();
         VoyageSceneScreen.register();
+        AmbienceSettings.register();
         VerdenWindEffects.register();
         VerdenWaterEffects.register();
         VerdenRainEffects.register();

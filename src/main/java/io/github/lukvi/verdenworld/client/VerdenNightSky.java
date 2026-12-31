@@ -22,6 +22,7 @@ public final class VerdenNightSky {
     }
 
     private static void tick(MinecraftClient client) {
+        if (AmbienceSettings.off()) return; // /efeitos
         ClientWorld world = client.world;
         if (world == null || client.player == null || client.isPaused() || world.getRegistryKey() != World.OVERWORLD
                 || world.isRaining() || !NightSkyPolicy.night(world.getTimeOfDay())

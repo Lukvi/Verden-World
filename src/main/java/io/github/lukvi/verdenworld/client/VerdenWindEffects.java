@@ -22,6 +22,7 @@ public final class VerdenWindEffects {
     }
 
     private static void tick(MinecraftClient client) {
+        if (client.world != null && !AmbienceSettings.runs(client.world.getTime())) return; // /efeitos
         ClientWorld world = client.world;
         if (world == null || client.player == null || client.isPaused() || world.getRegistryKey() != World.OVERWORLD
                 || world.getTime() % 2 != 0 || !world.isSkyVisible(client.player.getBlockPos().up(2))) return;

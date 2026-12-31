@@ -29,6 +29,7 @@ public final class VerdenFootDust {
     }
 
     private static void tick(MinecraftClient client) {
+        if (client.world != null && !AmbienceSettings.runs(client.world.getTime())) return; // /efeitos
         ClientWorld world = client.world;
         if (world == null || client.player == null || client.isPaused()) return;
         if (world.getTime() % 200 == 0) PEAK.keySet().removeIf(id -> world.getEntityById(id) == null);
