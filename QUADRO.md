@@ -16,7 +16,6 @@ Uma linha por tarefa em andamento. Apague a sua quando terminar.
 | Claude (cidades e vilas) | itens "Lugares e construções" e Karamarraw (lugar) de PROBLEMAS_REPORTADOS: casas apertadas, lojas pequenas, portões, iluminação, poças, Montainezz e Academia (construção/terreno), e enfermos/enfermeiros do Salão da Alvorada em classe nova `event/InfirmaryService` com os habitantes do mod; NÃO mexe em entity/, moradores, comércio nem no que é de Maariz | 29/12 |
 | Claude (teste no jogo) | correções achadas rodando o cliente no GitHub (texturas, modelos) | 31/12 |
 | Claude (natureza) | florestas, rios e pântanos (Verlaaf; Nadder com a caverna de Mörk: morke/, core/MorkeCave, MorkeistEntity): pacote nature/, core/VerlaafFlora, bioma próprio; NÃO mexe em construções | 29/12 |
-| Claude (prosa) | banco de conversas, romance, missões e arcos: arquivos novos `core/Prosa*`, `event/ProsaService`, `client/Prosa*`, `network/Prosa*`, `player/ProsaState`, `resources/verden_world/prosa/`; só ganchos em `VerdenWorldMod`, `VerdenWorldClient`, idiomas e `run_checks.sh`; NÃO mexe na conversa reservada | 31/12 |
 
 Exemplos de área: combate e monstros · itens e armas · moradores e diálogos · mapa e construções · magia e habilidades · interface.
 
