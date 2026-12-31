@@ -1,0 +1,156 @@
+// Histórias de moradores: cenas ramificadas, sem personagens nem acontecimentos dos livros.
+## h.lamparina | historia | A lamparina acesa
+@ amizade=5 temp=GENTIL,CAUTELOSO
+: Você reparou na lamparina da minha janela? Nunca apago.
+: Meu irmão saiu uma noite para buscar lenha. Disse que voltava antes da sopa esfriar.
+> Ele voltou? -> volta +1
+> Há quanto tempo foi? -> tempo +1
+> Não precisa contar. -> poupa +1
+# volta
+: Três invernos depois. Magro, calado, com outro nome na boca. Ficou uma semana e partiu de novo.
+: Mas disse que achou o caminho por causa da luz.
+> Então ela funciona. -> fim +3 xp=10
+> Você sente raiva dele? -> raiva +1
+# tempo
+: Perdi a conta das luas. A sopa daquela noite eu nunca mais fiz.
+> Faça de novo, e me chame. -> fim +3 xp=10
+> Acenda por você também. -> fim +2
+# poupa
+: Preciso, sim. Guardada ela pesa mais. Mas fica para outra noite.
+> Quando quiser. -> fim +2 adiar
+# raiva
+: Senti. Depois ela cansou e foi embora, e sobrou só a vontade de que ele esteja aquecido.
+> Isso é muito generoso. -> fim +3 xp=10
+> Eu não perdoaria. -> fim +1
+## h.cicatriz | historia | A cicatriz
+@ amizade=5 temp=CORAJOSO,BRINCALHAO
+: Quer saber desta cicatriz? Tenho três versões. Escolha.
+> A heroica. -> heroica
+> A engraçada. -> graca
+> A verdadeira. -> verdade +1
+# heroica
+: Noite sem lua, um javali do tamanho de uma carroça, eu com um cabo de vassoura...
+> E venceu? -> fim +2
+> Do tamanho de uma carroça? -> verdade
+# graca
+: Briguei com um ganso por um pedaço de bolo. O ganso ficou com o bolo.
+> Justiça foi feita. -> fim +2
+> E o que houve mesmo? -> verdade +1
+# verdade
+: Caí do telhado consertando a casa de um vizinho velho. Não há glória nenhuma.
+> Para ele houve. -> fim +3 xp=10
+> Preferia o ganso. -> fim +1
+## h.carta | historia | A carta nunca enviada
+@ amizade=10
+: Tenho uma carta que escrevi há muitas luas. Está amarelada. Nunca mandei.
+> Para quem é? -> quem
+> Por que não mandou? -> porque +1
+# quem
+: Para alguém que dividiu comigo a infância. Brigamos por uma bobagem que já não lembro.
+> Mande hoje. -> mandar
+> Escreva outra, nova. -> nova
+# porque
+: Porque enquanto está comigo, a resposta ainda pode ser boa.
+> E pode ser mesmo. -> mandar +1
+> Às vezes é melhor guardar. -> guardar
+# mandar
+: ...Você tem razão. Pior que um não é passar a vida adivinhando. Vou procurar uma caravana.
+> Boa sorte. -> fim +3 !carta.enviada xp=10
+# nova
+: Nova... sem as acusações. Só perguntando se a pessoa ainda gosta de pão doce. É uma boa ideia.
+> Ela vai entender. -> fim +3 !carta.enviada xp=10
+# guardar
+: Talvez. Por hoje, ela volta para a gaveta.
+> Sem pressa. -> fim +1 adiar
+## h.resposta | historia | Chegou a resposta
+@ mesmo=carta.enviada dias=carta.enviada:2
+: Você! Chegou resposta. Leram, releram e responderam com três páginas.
+: A pessoa ainda gosta de pão doce. E eu nem sabia que alguém podia sorrir assim por causa de papel.
+> Fico feliz por você. -> fim +3 dar=minecraft:cookie*3 xp=15
+> Vai visitá-la? -> visita +1
+# visita
+: Quando o trabalho deixar. Desta vez não vou esperar a coisa ficar amarela.
+> Leve um abraço meu. -> fim +3 dar=minecraft:cookie*3 xp=15
+## h.medo_escuro | historia | O barulho no porão
+@ noite temp=CAUTELOSO,CURIOSO
+: Psiu. Ouviu isso? Vem de baixo. Três batidas, silêncio, três batidas.
+> Vamos ver juntos. -> ver +2
+> Deve ser um rato. -> rato
+> Deixe para amanhã. -> amanha
+# ver
+: Segure a tocha... Ah. É a tampa do barril, batendo com a corrente de ar.
+: Passei três noites imaginando o pior.
+> Agora pode dormir. -> fim +3 xp=10
+> Três noites sem contar a ninguém? -> contar +1
+# rato
+: Rato não conta até três.
+> Então vamos olhar. -> ver +1
+> Esse conta. -> fim +1
+# amanha
+: De dia o barulho para. É isso que me incomoda.
+> Fico aqui esta noite um pouco. -> ver +2
+> Boa sorte. -> fim adiar
+# contar
+: Não queria que rissem. Você não riu.
+> Nem vou. -> fim +3
+## h.receita | historia | A receita da avó
+@ amizade=10 temp=GENTIL,RANZINZA,CURIOSO
+: Minha avó fazia um caldo que curava tristeza. Levou o segredo com ela.
+: Tento há anos. Falta alguma coisa e não sei o quê.
+> Já tentou um pouco de mel? -> mel
+> Como era a cozinha dela? -> cozinha +1
+# mel
+: Mel! Não... Ela detestava doce em panela. Mas obrigado por arriscar.
+> E como ela cozinhava? -> cozinha +1
+> Então não sei. -> fim +1
+# cozinha
+: Pequena, janela embaçada. Ela mexia devagar e perguntava do meu dia enquanto o caldo engrossava.
+> Talvez fosse isso o segredo. -> segredo +2
+> Falta o fogo dela. -> fim +2
+# segredo
+: ...O caldo demorava porque ela queria me ouvir. Era eu que curava a minha tristeza falando.
+: Vou fazer esta noite. E vou perguntar do dia de alguém.
+> Comece pelo meu. -> fim +3 dar=minecraft:mushroom_stew*1 xp=15
+> Ela ficaria contente. -> fim +3 xp=15
+## h.divida | historia | A velha dívida
+@ amizade=5 temp=RANZINZA,CORAJOSO
+: Há um homem que me deve desde antes de você pisar em Verden. Passa na minha porta e olha o chão.
+> Cobre de uma vez. -> cobrar
+> Ele pode estar passando aperto. -> aperto +1
+# cobrar
+: Cobrar e ficar sem o dinheiro e sem o vizinho? Já pensei.
+> Melhor saber do que remoer. -> fim +1
+> E se perdoasse? -> aperto
+# aperto
+: Está. A mulher dele lava roupa para fora até tarde. Eu vejo a luz.
+> Perdoe a dívida. -> perdoa +2
+> Peça pagamento em serviço. -> servico +2
+# perdoa
+: Perdoar... e ele nunca mais olhar o chão. Sai barato, pensando assim.
+> Sai, sim. -> fim +3 xp=10
+# servico
+: O muro do meu quintal está caindo há duas luas. Boa. Ninguém perde a cara.
+> E ainda ganha um muro. -> fim +3 xp=10
+## h.cantiga | historia | A cantiga sem fim
+@ amizade=5 temp=BRINCALHAO,GENTIL,CURIOSO
+: Sei uma cantiga que só tem metade. Quem me ensinou nunca chegou ao fim.
+> Vamos inventar o resto. -> inventar +2
+> Onde aprendeu? -> onde
+# onde
+: No colo de alguém, numa noite de vento. É só o que sei.
+> Invente o final por essa pessoa. -> inventar +2
+> Há coisas que ficam pela metade. -> fim +1
+# inventar
+: Então me ajude. A canção fala de uma estrada. Como ela termina?
+> Numa porta aberta. -> porta
+> No mar. -> mar
+> Numa piada. -> piada
+# porta
+: "Porta aberta, fogo aceso, e um nome dito sem pressa." Ficou bonito demais para mim.
+> É seu. -> fim +3 xp=10
+# mar
+: "A estrada entra na água e o viajante aprende a boiar." Gostei. Meio triste, meio não.
+> Como a vida. -> fim +3 xp=10
+# piada
+: "E no fim da estrada estava o cobrador." Perfeito. Vou cantar no casamento de um inimigo.
+> Eu quero ouvir. -> fim +3 xp=10

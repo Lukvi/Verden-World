@@ -1,0 +1,330 @@
+// Encargos (voltam após 3 dias) e arcos de história. Criação de gameplay.
+## m.pao | encargo | Pão para a vizinha
+@ sem=m.pao temp=GENTIL,CAUTELOSO
+: A senhora da casa ao lado não saiu hoje. Consegue três pães? Eu não posso largar o serviço.
+> Eu ajudo. -> aceito +1 !m.pao
+> Para que exatamente? -> porque
+> Agora não posso. -> fim adiar
+# porque
+: Para não deixar a coisa piorar. Às vezes a ajuda é só isso: chegar antes.
+> Pode contar comigo. -> aceito +1 !m.pao
+> Fica para outra hora. -> fim adiar
+# aceito
+: Bata devagar na minha porta quando voltar.
+## m.pao.fim | encargo | Entregar: Pão para a vizinha
+@ mesmo=m.pao
+: E o pão? Ela gosta de conversar também, mas primeiro come.
+> Aqui estão os pães. -> fim +4 tirar=minecraft:bread*3 monters=14 xp=20 !-m.pao
+> Ainda estou procurando. -> fim adiar
+> Vou desistir desse. -> desisto !-m.pao
+# desisto
+: Entendo. Melhor dizer do que sumir.
+## m.lenha | encargo | Lenha para a noite
+@ sem=m.lenha temp=RANZINZA,CORAJOSO
+: Minhas costas resolveram se aposentar antes de mim. Preciso de oito troncos de carvalho.
+> Eu ajudo. -> aceito +1 !m.lenha
+> Para que exatamente? -> porque
+> Agora não posso. -> fim adiar
+# porque
+: Para não deixar a coisa piorar. Às vezes a ajuda é só isso: chegar antes.
+> Pode contar comigo. -> aceito +1 !m.lenha
+> Fica para outra hora. -> fim adiar
+# aceito
+: Não me faça esperar no frio.
+## m.lenha.fim | encargo | Entregar: Lenha para a noite
+@ mesmo=m.lenha
+: Cadê a lenha? Não que eu esteja contando.
+> Lenha entregue. -> fim +4 tirar=minecraft:oak_log*8 monters=16 xp=20 !-m.lenha
+> Ainda estou procurando. -> fim adiar
+> Vou desistir desse. -> desisto !-m.lenha
+# desisto
+: Entendo. Melhor dizer do que sumir.
+## m.papel | encargo | Papel para o caderno
+@ sem=m.papel temp=CURIOSO
+: Acabou meu papel bem no meio de uma descoberta! Seis folhas me salvam.
+> Eu ajudo. -> aceito +1 !m.papel
+> Para que exatamente? -> porque
+> Agora não posso. -> fim adiar
+# porque
+: Para não deixar a coisa piorar. Às vezes a ajuda é só isso: chegar antes.
+> Pode contar comigo. -> aceito +1 !m.papel
+> Fica para outra hora. -> fim adiar
+# aceito
+: Corra, antes que eu esqueça a descoberta.
+## m.papel.fim | encargo | Entregar: Papel para o caderno
+@ mesmo=m.papel
+: As folhas? Estou repetindo a ideia em voz alta para não perder.
+> Trouxe o papel. -> fim +4 tirar=minecraft:paper*6 monters=14 xp=20 !-m.papel
+> Ainda estou procurando. -> fim adiar
+> Vou desistir desse. -> desisto !-m.papel
+# desisto
+: Entendo. Melhor dizer do que sumir.
+## m.peixe | encargo | Janta prometida
+@ sem=m.peixe temp=BRINCALHAO,GENTIL
+: Prometi peixe para uma roda de amigos e pesquei só uma cara de bobo. Me arranja quatro bacalhaus?
+> Eu ajudo. -> aceito +1 !m.peixe
+> Para que exatamente? -> porque
+> Agora não posso. -> fim adiar
+# porque
+: Para não deixar a coisa piorar. Às vezes a ajuda é só isso: chegar antes.
+> Pode contar comigo. -> aceito +1 !m.peixe
+> Fica para outra hora. -> fim adiar
+# aceito
+: Se perguntarem, fui eu que pesquei.
+## m.peixe.fim | encargo | Entregar: Janta prometida
+@ mesmo=m.peixe
+: Os amigos já afiaram os garfos. E o peixe?
+> Quatro bacalhaus. -> fim +4 tirar=minecraft:cod*4 monters=18 xp=20 !-m.peixe
+> Ainda estou procurando. -> fim adiar
+> Vou desistir desse. -> desisto !-m.peixe
+# desisto
+: Entendo. Melhor dizer do que sumir.
+## m.carvao | encargo | Forja apagando
+@ sem=m.carvao temp=CORAJOSO,CAUTELOSO,RANZINZA
+: O fogo está morrendo e há serviço para entregar. Dez carvões resolvem.
+> Eu ajudo. -> aceito +1 !m.carvao
+> Para que exatamente? -> porque
+> Agora não posso. -> fim adiar
+# porque
+: Para não deixar a coisa piorar. Às vezes a ajuda é só isso: chegar antes.
+> Pode contar comigo. -> aceito +1 !m.carvao
+> Fica para outra hora. -> fim adiar
+# aceito
+: Fogo não espera.
+## m.carvao.fim | encargo | Entregar: Forja apagando
+@ mesmo=m.carvao
+: Cada hora fria é ferro perdido. Trouxe o carvão?
+> Dez carvões. -> fim +4 tirar=minecraft:coal*10 monters=18 xp=20 !-m.carvao
+> Ainda estou procurando. -> fim adiar
+> Vou desistir desse. -> desisto !-m.carvao
+# desisto
+: Entendo. Melhor dizer do que sumir.
+## m.flores | encargo | Flores para uma memória
+@ sem=m.flores temp=GENTIL,CURIOSO,BRINCALHAO
+: Faz anos hoje que alguém que eu amava partiu. Queria três papoulas e não tenho forças de ir.
+> Eu ajudo. -> aceito +1 !m.flores
+> Para que exatamente? -> porque
+> Agora não posso. -> fim adiar
+# porque
+: Para não deixar a coisa piorar. Às vezes a ajuda é só isso: chegar antes.
+> Pode contar comigo. -> aceito +1 !m.flores
+> Fica para outra hora. -> fim adiar
+# aceito
+: Sem pressa. Só de saber que vai, já ajuda.
+## m.flores.fim | encargo | Entregar: Flores para uma memória
+@ mesmo=m.flores
+: As papoulas... quando puder.
+> Trouxe as papoulas. -> fim +4 tirar=minecraft:poppy*3 monters=10 xp=20 !-m.flores
+> Ainda estou procurando. -> fim adiar
+> Vou desistir desse. -> desisto !-m.flores
+# desisto
+: Entendo. Melhor dizer do que sumir.
+## m.ferro | encargo | Ferro para o portão
+@ sem=m.ferro temp=CORAJOSO
+: A dobradiça do portão da rua cedeu. Cinco barras de ferro e eu mesmo bato.
+> Eu ajudo. -> aceito +1 !m.ferro
+> Para que exatamente? -> porque
+> Agora não posso. -> fim adiar
+# porque
+: Para não deixar a coisa piorar. Às vezes a ajuda é só isso: chegar antes.
+> Pode contar comigo. -> aceito +1 !m.ferro
+> Fica para outra hora. -> fim adiar
+# aceito
+: Traga ferro, não desculpa.
+## m.ferro.fim | encargo | Entregar: Ferro para o portão
+@ mesmo=m.ferro
+: O portão continua rangendo. O ferro?
+> Aqui o ferro. -> fim +4 tirar=minecraft:iron_ingot*5 monters=30 xp=20 !-m.ferro
+> Ainda estou procurando. -> fim adiar
+> Vou desistir desse. -> desisto !-m.ferro
+# desisto
+: Entendo. Melhor dizer do que sumir.
+## m.trigo | encargo | Antes que falte farinha
+@ sem=m.trigo temp=RANZINZA,CAUTELOSO,GENTIL
+: O celeiro está no fundo. Doze feixes de trigo seguram a semana.
+> Eu ajudo. -> aceito +1 !m.trigo
+> Para que exatamente? -> porque
+> Agora não posso. -> fim adiar
+# porque
+: Para não deixar a coisa piorar. Às vezes a ajuda é só isso: chegar antes.
+> Pode contar comigo. -> aceito +1 !m.trigo
+> Fica para outra hora. -> fim adiar
+# aceito
+: Volte antes que os ratos percebam.
+## m.trigo.fim | encargo | Entregar: Antes que falte farinha
+@ mesmo=m.trigo
+: Os ratos perguntaram do trigo. Eu também.
+> Doze de trigo. -> fim +4 tirar=minecraft:wheat*12 monters=22 xp=20 !-m.trigo
+> Ainda estou procurando. -> fim adiar
+> Vou desistir desse. -> desisto !-m.trigo
+# desisto
+: Entendo. Melhor dizer do que sumir.
+// ── Arco 1: A flor azul (montanhas) ──
+## a1.1 | arco | Uma tosse que não passa
+@ amizade=3 temp=GENTIL,CAUTELOSO,CURIOSO
+: Minha vizinha tosse há sete noites. O chá de sempre não faz nada.
+: Um viajante falou de uma flor azul das montanhas que puxa o veneno para fora. Quem entende disso está no Norte.
+> Vou atrás disso. -> ir +2 !a1.pedido
+> Como é a flor? -> flor
+> Isso não é comigo. -> fim adiar
+# flor
+: Pétalas azuis. Chamam de Lúnia. Dizem que cresce só no alto.
+> Vou atrás disso. -> ir +2 !a1.pedido
+> Vou pensar. -> fim adiar
+# ir
+: Procure alguém em Montainezz. Lá há druidas e monges, e gente que escuta. E obrigado.
+## a1.2 | arco | A flor de Lúnia
+@ requer=a1.pedido sem=a1.saber lugar=montainezz
+: Lúnia? Quem lhe falou disso teve bom ouvido. Não se arranca: se pede.
+> Estou pedindo. -> pedir +2
+> Pago o que for. -> pagar
+# pagar
+: A montanha não faz troco. Tente de outro jeito.
+> Então peço. -> pedir +1
+> Volto depois. -> fim adiar
+# pedir
+: Muito bem. Traga água limpa para a raiz viajar viva. Um balde cheio. Eu preparo a muda.
+> Voltarei com a água. -> fim !a1.saber
+## a1.3 | arco | Água para a raiz
+@ mesmo=a1.saber sem=a1.muda
+: A muda está pronta para ser tirada. Falta a água.
+> Aqui está o balde. -> muda +2 tirar=minecraft:water_bucket*1 !a1.muda dar=minecraft:cornflower*1
+> Ainda vou buscar. -> fim adiar
+# muda
+: Leve. Azul como céu de manhã fria. Três pétalas em infusão, nunca fervida. Volte para quem pediu.
+## a1.4 | arco | O chá azul
+@ mesmo=a1.pedido requer=a1.muda
+: Você voltou... Isso é a flor? Nem acreditava que existisse.
+> Três pétalas, sem ferver. -> cha +3 tirar=minecraft:cornflower*1 !a1.entregue
+> Esqueci a flor. -> fim adiar
+# cha
+: Vou preparar agora. Volte em dois dias. Quero que ouça a resposta da boca de alguém que sorri.
+## a1.5 | arco | Sete noites depois
+@ mesmo=a1.pedido dias=a1.entregue:2
+: Ela dormiu a noite inteira! Acordou reclamando da bagunça. Nunca ouvi reclamação tão linda.
+: Ela fez questão: isso é para você.
+> Fico feliz por vocês. -> fim +8 monters=60 xp=80 !a1.fim
+> Guarde, ela precisa. -> guarde +4
+# guarde
+: Então leve comida, que ninguém recusa. E saiba que nesta porta você não bate: entra.
+> Obrigado. -> fim +4 dar=minecraft:golden_carrot*8 xp=80 !a1.fim
+// ── Arco 2: A caravana que não chegou ──
+## a2.1 | arco | A caravana atrasada
+@ lugar=flerin,villaes amizade=3
+: Uma carga minha vinha pelo deserto. Três luas de economia. Ninguém viu.
+> Posso perguntar em Hjam. -> sim +2 !a2.busca
+> Caravana atrasa. -> atrasa
+# atrasa
+: Atrasa um dia, dois. Dez não é atraso, é recado.
+> Então eu procuro. -> sim +2 !a2.busca
+> Boa sorte. -> fim adiar
+# sim
+: Hjam é a última taverna antes da areia. Se passaram por lá, alguém lembra.
+## a2.2 | arco | Rastros em Hjam
+@ requer=a2.busca sem=a2.pista lugar=hjam
+: Caravana com panos listrados? Passou. O camelo da frente mancava.
+: Parou à noite e seguiu antes do sol, pelo caminho das dunas altas.
+> Por que tanta pressa? -> pressa
+> Pode me mostrar o caminho? -> caminho
+# pressa
+: Disseram que tinha gente seguindo. Eu vi só poeira.
+> E o caminho? -> caminho
+# caminho
+: Mostro, mas quem anda no deserto sem pão é pão. Traga seis para os homens, se ainda estiverem lá.
+> Aqui estão os pães. -> achados +3 tirar=minecraft:bread*6 !a2.pista
+> Vou buscar. -> fim adiar
+# achados
+: Meu rapaz levou e voltou: acharam sombra num cânion, com o camelo ferido. Estão vivos. Avise a família de quem esperava.
+## a2.3 | arco | Vivos
+@ mesmo=a2.busca requer=a2.pista
+: Pela sua cara, há notícia. Fale de uma vez.
+> Estão vivos. -> vivos +5
+# vivos
+: ...Vivos. Eu já fazia conta de quanto perdi e me esquecia de contar as pessoas.
+: A carga chega quando o camelo sarar. O seu pagamento não espera.
+> É mais do que justo. -> fim +4 monters=50 xp=60 !a2.fim
+> Dê aos condutores. -> fim +8 xp=80 !a2.fim
+// ── Arco 3: Os agouros de Rodi ──
+## a3.1 | arco | Três agouros
+@ lugar=rodi amizade=3
+: Ovo de duas gemas, peixe nadando de costas e o sino tocando sozinho. Três na mesma semana!
+: Minha avó mandava pôr luz em três pontes antes do terceiro anoitecer.
+> Eu levo as luzes. -> luzes +2 !a3.pedido
+> Deve ter explicação. -> explica
+# explica
+: Que venha a explicação, mas com as lanternas acesas.
+> Está bem, eu levo. -> luzes +2 !a3.pedido
+> Não acredito nisso. -> fim adiar
+# luzes
+: Traga três lanternas. Não assobie no caminho.
+## a3.2 | arco | As três pontes
+@ mesmo=a3.pedido sem=a3.fim noite
+: Anoiteceu. Agora ou nunca. As lanternas?
+> Aqui estão as três. -> pontes +8 tirar=minecraft:lantern*3 monters=35 xp=60 !a3.fim
+> Ainda não. -> fim adiar
+# pontes
+: Uma... duas... três. Parece vaga-lume boiando, não parece? A rua toda veio para a ponte olhar.
+: Esse foi o bom agouro que faltava. Tome, e durma sossegado.
+// ── Arco 4: A vigia de Hejury ──
+## a4.1 | arco | Luzes na fronteira
+@ lugar=hejury amizade=5 temp=CORAJOSO,CAUTELOSO,CURIOSO
+: Da torre vi luzes para os lados de Morke. Três noites. Ninguém mora lá.
+: Preciso de tochas para os postos, e de alguém que não espalhe pânico.
+> Sei guardar segredo. -> tochas +2 !a4.vigia
+> Avise a vila toda. -> avisar
+# avisar
+: Avisar o quê? "Luz"? Gente assustada sem resposta faz besteira no escuro.
+> Então investigamos antes. -> tochas +2 !a4.vigia
+> Faça como quiser. -> fim adiar
+# tochas
+: Dezesseis tochas. Quando trouxer, subimos juntos.
+## a4.2 | arco | Do alto da torre
+@ mesmo=a4.vigia sem=a4.visto noite
+: Trouxe as tochas? A noite está limpa, é agora.
+> Dezesseis, como pediu. -> alto +2 tirar=minecraft:torch*16 !a4.visto
+> Ainda faltam. -> fim adiar
+# alto
+: Lá. Viu? Acende, apaga, acende. Não é fogo de acampamento: está contando alguma coisa.
+: Em Okse há marinheiros que leem sinais de luz. Leve a contagem: três, um, três.
+> Vou a Okse. -> fim xp=30
+## a4.3 | arco | Três, um, três
+@ requer=a4.visto sem=a4.sinal lugar=okse
+: Três, um, três? Isso é sinal de navio perdido em neblina. Quer dizer "tem gente aqui".
+: Quem sinaliza assim em terra aprendeu no mar. E está pedindo ajuda.
+> Obrigado. -> fim +3 !a4.sinal xp=30
+## a4.4 | arco | Tem gente aqui
+@ mesmo=a4.vigia requer=a4.sinal
+: Pedindo ajuda... e eu pensando em assombração. Vamos mandar pão e gente com tochas, de dia.
+> Eu dou oito pães. -> foi +8 tirar=minecraft:bread*8 monters=70 xp=100 !a4.fim
+> Vou pensar na comida. -> fim adiar
+# foi
+: Acharam um velho marujo de perna torta, perdido desde a outra lua. Diz que nunca foi tão feliz ao ver pão.
+: A torre inteira lhe deve essa. Tome o que juntamos.
+// ── Arco 5: O tapete das duas mãos ──
+## a5.1 | arco | O tapete inacabado
+@ lugar=verfaeg amizade=5
+: Este tapete era da minha mãe. Parou no meio. Guardo há anos sem coragem.
+> Vamos terminar. -> la +2 !a5.tapete
+> O que falta? -> falta
+# falta
+: Lã vermelha para a borda. E alguém sentado do lado, para eu não desistir.
+> Eu trago e fico. -> la +2 !a5.tapete
+> Talvez outro dia. -> fim adiar
+# la
+: Quatro de lã vermelha. Ela nunca usava outra na borda.
+## a5.2 | arco | A borda vermelha
+@ mesmo=a5.tapete sem=a5.lã
+: A cadeira de balanço está esperando. A lã?
+> Quatro, vermelha. -> tece +3 tirar=minecraft:red_wool*4 !a5.lã
+> Ainda não achei. -> fim adiar
+# tece
+: Sente. Segure a ponta. ...Ela cantava quando tecia, sabia? Volte em três dias.
+> Volto. -> fim +2
+## a5.3 | arco | Duas mãos
+@ mesmo=a5.tapete dias=a5.lã:3
+: Terminei. Olhe: até aqui é o ponto dela, daqui em diante é o meu. Dá para ver onde muda.
+> Ficou lindo assim. -> fim +8 monters=30 xp=70 !a5.fim dar=minecraft:red_carpet*6
+> Eu esconderia a emenda. -> emenda
+# emenda
+: Esconder? É o melhor pedaço. É onde eu continuei.
+> Você tem razão. -> fim +6 monters=30 xp=70 !a5.fim dar=minecraft:red_carpet*6

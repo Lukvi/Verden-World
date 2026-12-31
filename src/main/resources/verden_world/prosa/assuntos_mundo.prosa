@@ -1,0 +1,255 @@
+// O mundo de Verden visto pelo povo. Crenças e raças vêm dos livros; as opiniões são de gameplay.
+== sne | O que você sabe de Sne?
+CORAJOSO: A deusa de asas de neve. Peço a ela firmeza quando o frio morde.
+CAUTELOSO: Não falo dos deuses em vão. Nunca se sabe quem escuta.
+GENTIL: Minha avó dizia que a primeira neve é Sne cobrindo quem tem sono.
+RANZINZA: Sei que as asas dela são bonitas nos portões e que neve dá trabalho.
+CURIOSO: Em Veroogh ela está em relevo no bronze. Cada floco da asa é diferente!
+BRINCALHAO: Sei que ela não ri quando escorrego. Ou ri muito, lá em cima.
+> Você reza para ela? :: Do meu jeito: meia frase e um pensamento inteiro. :: +2
+> E Natur? :: Folhas onde Sne é neve. Uma guarda o sono, a outra o despertar, dizem. :: +1
+> Que bonita crença. :: É bom quando alguém escuta sem zombar. :: +2
+> São só estátuas. :: Então por que você baixou a voz? :: +0
+== natur | E a deusa Natur?
+CORAJOSO: Quem entra na mata sem pedir licença a ela volta aprendendo a pedir.
+CAUTELOSO: Antes de colher, agradeço. Custa nada e evita muito.
+GENTIL: Vejo Natur em cada muda que pega. É paciência com folhas.
+RANZINZA: Fez o mato crescer justo na minha porta. Obrigado, deusa.
+CURIOSO: Dizem que a Natureza protege seus iguais. Fico pensando quem são os iguais.
+BRINCALHAO: Pedi a ela um pé de Mønters. Ainda estou regando.
+> Você planta alguma coisa? :: Um canteiro teimoso. Uns dias vence ele, outros eu. :: +2
+> Respeito a natureza também. :: Então ela e eu gostamos um pouco mais de você. :: +2
+> Já viu algo que não explica? :: Uma raiz que contornou um ninho. Fiquei sem palavras. :: +2
+> Mato é mato. :: Diga baixo, perto das árvores. :: +0
+== casthiel | Quem foi Casthiel?
+CORAJOSO: Um deus que caiu. Se até deus cai, eu posso levantar depois do tombo.
+CAUTELOSO: Um deus morto. Dizem que volta. Não gosto de esperar visita assim.
+GENTIL: Há quem guarde a memória dele com carinho, no templo que leva seu nome.
+RANZINZA: Um deus que morreu. Deve ter se cansado das perguntas.
+CURIOSO: As crenças antigas falam que ele voltará para buscar o que era seu. O quê, exatamente?
+BRINCALHAO: Quando a tarefa é impossível, digo que nem Casthiel ajuda.
+> Acredita que ele volta? :: Acredito que o povo precisa esperar alguma coisa. :: +1
+> Já visitou o templo? :: Não. Caravana até lá pede coragem e sorte. :: +1
+> Histórias antigas me encantam. :: A mim também. Venha outra noite, com tempo. :: +2
+> Deus morto não ouve. :: Talvez. Ainda assim eu não provoco. :: +0
+== lys | Fale da deusa Lys.
+CORAJOSO: Luz contra treva. Gosto de uma deusa que sabe de que lado está.
+CAUTELOSO: Dizem que ela quer que se preserve a vida. Concordo com entusiasmo.
+GENTIL: Acendo uma vela e peço que ninguém sofra à toa. Ela entende o pedido.
+RANZINZA: Muita luz. Fere a vista de quem acorda cedo.
+CURIOSO: Prometem paz eterna aos justos. Fico pensando como se mede um justo.
+BRINCALHAO: Se ela é tão luminosa, podia economizar minhas velas.
+> Eu a vi uma vez. :: Ora... se fosse outro dizendo, eu ria. Do seu jeito de falar, não rio. :: +3
+> A luz sempre vence? :: Se não vencesse, eu não levantava da cama. :: +1
+> O que é ser justo? :: Dar o peso certo, na balança e na palavra. :: +2
+> Deuses não se importam. :: Então que sobre para nós a tarefa. :: +0
+== morke | A Floresta Morke é real?
+CORAJOSO: Real. Galhos retorcidos, copas roxas e alaranjadas. Entrei até a metade.
+CAUTELOSO: Leva o nome do deus da morte. Precisa de mais aviso que esse?
+GENTIL: Rezo por quem a atravessa. Voltam calados, os que voltam.
+RANZINZA: Árvore com nome de deus da morte. Vá passear, depois me conte. Ou não.
+CURIOSO: Dizem que o vento sussurra lá dentro. Sussurra o quê? Preciso saber.
+BRINCALHAO: Fui lá. Uma árvore me olhou feio. Voltei correndo, com dignidade.
+> Quero conhecer. :: Vá de dia, acompanhado, e não responda a sussurros. :: +1
+> Como se sobrevive lá? :: Trilha à vista, fogo aceso e nenhuma vaidade. :: +1
+> Deve ser linda. :: Linda como lâmina polida. Olhe sem tocar. :: +2
+> Conversa de medroso. :: Medroso vivo conta mais histórias que valente sumido. :: +0
+== yettus | E o Deserto Yettus?
+CORAJOSO: Sol no lombo e areia no dente. Quem aguenta lá aguenta qualquer coisa.
+CAUTELOSO: Dia que cozinha, noite que congela. Dois jeitos de morrer no mesmo lugar.
+GENTIL: Deixo sempre água para quem chega de lá. O rosto deles muda.
+RANZINZA: Areia. Muita. Depois mais um pouco.
+CURIOSO: As dunas mudam de lugar. Como alguém desenha um mapa disso?
+BRINCALHAO: Ótimo lugar para quem sempre quis ser pão torrado.
+> Como atravessar? :: Água dobrada, cabeça coberta e caravana. Sozinho é teimosia. :: +1
+> Já atravessou? :: Uma beirada. Bastou para respeitar quem faz o caminho inteiro. :: +1
+> Um dia atravesso com você. :: Se você carregar a água, penso no assunto. :: +2
+> Deserto não tem nada. :: Tem silêncio, estrelas e gente que sabe o valor de um gole. :: +1
+== lobisomem | Ouviu falar de licantropos?
+CORAJOSO: Couro duro, garra e presa, e a ferida fecha sozinha. Não se luta só.
+CAUTELOSO: Tranco a porta, fecho a janela e não abro nem para parente uivando.
+GENTIL: Penso na pessoa presa lá dentro. Antes de fera, era gente.
+RANZINZA: Cachorro grande sem educação.
+CURIOSO: Falam numa flor azul das montanhas que ajuda na cura. A tal Flor de Lúnia.
+BRINCALHAO: Meu cunhado fica assim quando acaba o hidromel.
+> Existe cura? :: Há quem busque. Flor de Lúnia, dizem, se colhida e preparada por quem sabe. :: +2
+> Você já viu um? :: Vi o rastro. Fundo demais, largo demais. Voltei pelo mesmo pé. :: +1
+> Eu cuido disso, se vier. :: Bom ouvir. Só não vá sem gente do lado. :: +2
+> São invenção. :: Então vá dormir ao relento e me conte. :: +0
+== leviata | Existe mesmo o Leviatã?
+CORAJOSO: Serpente de pescoço comprido e olho aceso. Queria ver. De um barco grande.
+CAUTELOSO: Por isso não entro em barco pequeno. Nem em médio.
+GENTIL: Pescadores que o viram precisam mais de um abraço que de risada.
+RANZINZA: Existe. E deve detestar ser incomodado, como qualquer um.
+CURIOSO: Escamas, rugido e ondas enormes. Será um só? Há quantos anos?
+BRINCALHAO: Vi um na minha tina. Era uma meia. Susto real.
+> Vamos procurá-lo? :: Vá você. Eu aceno do cais com muito sentimento. :: +1
+> Deve ser magnífico. :: Magnífico de longe. De perto é maré alta e adeus. :: +1
+> Quem contou isso a você? :: Gente do porto, com a voz baixa demais para ser mentira. :: +2
+> Lenda de marinheiro. :: Lenda que afunda navio. :: +0
+== pandarinos | Conhece os pandarinos?
+CORAJOSO: Já vi um treinar. Parece macio até a perna chegar no seu queixo.
+CAUTELOSO: Povo calmo das montanhas do Norte. Calma assim merece respeito.
+GENTIL: Tomam chá como quem faz uma prece. Aprendi a sentar antes de falar.
+RANZINZA: Peludos, serenos e sempre com um provérbio. Cansativo.
+CURIOSO: Ouvi que há monges entre eles que movem pedras sem tocar. Sem tocar!
+BRINCALHAO: Perguntei a um se hibernava. Ele piscou devagar. Corri.
+> Queria aprender com um. :: Suba ao Norte com humildade e pernas fortes. :: +2
+> Têm uma sabedoria bonita. :: Têm paciência. A sabedoria vem de carona. :: +1
+> E os tauren? :: Altos, de chifres, palavra firme. Onde um senta, ninguém empurra. :: +1
+> São só bichos que falam. :: Cuidado. Essa frase já quebrou muita mesa. :: +0
+== elfos | O que acha dos elfos?
+CORAJOSO: Pontaria que dá inveja. Prefiro tê-los do meu lado.
+CAUTELOSO: Vivem muito e lembram de tudo. Melhor não ofender nenhum.
+GENTIL: Alguns parecem sozinhos. Viver tanto deve ser despedir-se muito.
+RANZINZA: Orelha comprida para ouvir fofoca de longe.
+CURIOSO: Dizem que enxergam o que os outros não veem. Como será o mundo assim?
+BRINCALHAO: Um me corrigiu um fato de cem anos atrás. Ele estava lá.
+> Cada povo tem seu valor. :: Fale isso mais alto, que tem gente precisando ouvir. :: +2
+> Você tem amigos elfos? :: Conhecidos. Amizade com elfo leva o tempo deles, não o meu. :: +1
+> E os anões? :: Cavam fundo, cobram justo e cantam grosso. Gosto. :: +1
+> Não confio neles. :: E eles de quem fala assim. :: +0
+== magia | A magia assusta você?
+CORAJOSO: Assusta quem não treina o corpo. Aço também assusta, na mão errada.
+CAUTELOSO: Muito. Coisa que acende sem lenha não me inspira.
+GENTIL: Vi uma mão curar um corte. Desde então penso nela com esperança.
+RANZINZA: Assusta a conta que os curandeiros cobram.
+CURIOSO: Aura, chi, prana... três nomes. Será uma coisa só? Ando doido para entender.
+BRINCALHAO: Tentei um feitiço. O pão queimou. Era feitiço de forno, suponho.
+> Eu uso um pouco. :: Use com cabeça. E longe da minha cortina. :: +2
+> Magia é estudo, não sorte. :: Gostei. Sorte acaba, estudo fica. :: +1
+> Como aprender? :: Procure um mestre ou um tomo, e não pule a primeira página. :: +1
+> Magia é para fracos. :: Diga isso a um mago e sente-se longe de mim. :: +0
+== runas | Para que servem as runas?
+CORAJOSO: Uma lâmina com runa morde mais fundo. Não pergunto como.
+CAUTELOSO: Se brilha sozinho na parede, eu não encosto.
+GENTIL: Há lojas que as usam para proteger a porta. Gosto da ideia de porta que vela.
+RANZINZA: Para cobrar o dobro pela mesma faca.
+CURIOSO: Copiei uma num papel. O papel esquentou. Maravilhoso e péssimo.
+BRINCALHAO: Fiz uma no muro. Significa "aqui mora alguém bonito".
+> Já teve uma? :: Uma conta gravada, presente antigo. Nunca soube se funciona. :: +2
+> Sabe ler runas? :: Três. E uma delas acho que leio ao contrário. :: +1
+> Posso estudar com você. :: Traga papel. Do que não pega fogo. :: +2
+> É só enfeite. :: Então pode encostar. Eu espero. :: +0
+== moeda | Coptas, Espadas, Mønters?
+CORAJOSO: Aceito a que não sumir quando eu for cobrar.
+CAUTELOSO: Mønter. Peso na mão, mordo de leve e só então guardo.
+GENTIL: Na minha porta se aceita até um obrigado bem dito.
+RANZINZA: Cada canto inventa uma moeda só para me confundir o troco.
+CURIOSO: Quinze Mønters já valeram duzentas Espadas. Quem faz essa conta?
+BRINCALHAO: Pago em elogios. O taverneiro pediu para eu parar.
+> Qual vale mais? :: Aqui, o Mønter abre quase toda porta. :: +1
+> Cuidado com golpe. :: Conto duas vezes, na frente de quem paga. :: +1
+> Gosto de gente precavida. :: Precavido e simpático. Raridade, aproveite. :: +2
+> Dê-me um punhado. :: Dou um punhado de conselho. É o que sobra. :: +0
+== rei | O que acha dos governantes?
+CORAJOSO: Respeito quem vai à frente. Desconfio de quem só manda ir.
+CAUTELOSO: Acho que as paredes têm ouvidos. Próximo assunto, devagarinho.
+GENTIL: Peço que olhem para as ruas de baixo tanto quanto para os salões.
+RANZINZA: Cobram. Nisso são pontuais.
+CURIOSO: Como alguém decide por tanta gente que nunca viu o rosto? Penso muito nisso.
+BRINCALHAO: Se me coroarem, decreto cochilo depois do almoço.
+> Um bom rei escuta. :: Que alguém leve essa frase até o castelo. :: +2
+> Você mandaria melhor? :: Mandaria consertar a calçada primeiro. Já é um programa. :: +1
+> Melhor falar baixo. :: Você aprende depressa. :: +1
+> Rei é sagrado, não discuta. :: Foi você quem puxou o assunto. :: +0
+== guerra | Teme que venha guerra?
+CORAJOSO: Se vier, estarei no portão. Preferia estar na colheita.
+CAUTELOSO: Tenho sal, grão e uma trouxa. Tire suas conclusões.
+GENTIL: Penso nas mães. Toda guerra começa longe e acaba numa mesa vazia.
+RANZINZA: Sempre vem gente brigando. Só mudam a bandeira.
+CURIOSO: Nos mapas as fronteiras são linhas. No chão não vejo linha nenhuma.
+BRINCALHAO: Minha tática é ser muito difícil de encontrar.
+> Que os deuses nos poupem. :: Que nos poupem, e que quem manda ajude. :: +2
+> Eu defenderia vocês. :: Que não precise. Mas é bom saber. :: +3
+> Onde você se abrigaria? :: Onde houver gente minha. Parede sem gente é só pedra. :: +2
+> Guerra dá lucro. :: A quem não enterra ninguém. :: +0
+== estrelas | Olha as estrelas?
+@ noite
+CORAJOSO: Me guiam na volta. Nunca me enganaram.
+CAUTELOSO: Olho. Céu limpo, noite fria. Pego outro cobertor.
+GENTIL: Escolhi uma para quem já partiu. Dou boa noite a ela.
+RANZINZA: São as mesmas de ontem.
+CURIOSO: Umas piscam, outras não. Fiz três listas e uma briga com o astrônomo da taverna.
+BRINCALHAO: Aquela ali parece um pão. Todas parecem pão quando tenho fome.
+> Escolha uma para nós. :: Aquela, teimosa, perto do telhado. Agora é nossa. :: +3
+> Também perdi alguém. :: Então olhemos um pouco sem dizer nada. :: +3
+> Como se guia por elas? :: Ache a que não sai do lugar e não discuta com ela. :: +1
+> São só luzinhas. :: Luzinhas que já salvaram muito viajante. :: +0
+== festival_neve | E o frio do Norte?
+CORAJOSO: Forja gente. Quem cresce na neve não reclama de chuva.
+CAUTELOSO: Três camadas de lã e nenhuma pressa no gelo.
+GENTIL: No Norte a hospitalidade é lei sem papel. Ninguém fica fora.
+RANZINZA: Frio demais, caro demais, longe demais.
+CURIOSO: Há joias de gelo cristalizado no mercado de Veroogh. Como não derretem?
+BRINCALHAO: Meu nariz foi na frente e voltou três dias depois.
+> Vou me agasalhar. :: Pele boa vale mais que espada nova. :: +1
+> Gosto de neve. :: Gosta porque não precisa tirá-la da porta. Mas é bonita, sim. :: +1
+> Aqueço você. :: Olha a ousadia. ...Não reclamei. :: +2
+> Frio é frescura. :: Seus dedos vão discordar. :: +0
+== viajantes | Muitos viajantes por aqui?
+CORAJOSO: Uns bons de prosa, outros bons de briga. Recebo os dois.
+CAUTELOSO: Demais. Gente que chega e ninguém sabe de onde.
+GENTIL: Passam com os pés doendo. Um banco e um copo d'água mudam o dia deles.
+RANZINZA: Chegam perguntando e saem perguntando.
+CURIOSO: Cada um traz uma palavra nova. Tenho um caderno só delas.
+BRINCALHAO: Sim, e todos acham que sou o guia. Cobro em histórias.
+> Eu sou um deles. :: Eu percebi. O olhar de quem ainda conta as esquinas. :: +2
+> Qual foi o mais estranho? :: Um que pedia chá para uma bolsa que se mexia. :: +2
+> Trago notícias da estrada. :: Sente-se. Notícia boa se paga com atenção. :: +2
+> Vocês desconfiam de todos. :: De quase todos. Você está em análise. :: +0
+== taverna | Vai à taverna?
+CORAJOSO: Para a queda de braço. A bebida é desculpa.
+CAUTELOSO: Sento de costas para a parede e conto minhas canecas.
+GENTIL: Vou ver quem está bebendo calado. Às vezes precisa de prosa.
+RANZINZA: Vou. O hidromel não faz pergunta.
+CURIOSO: É onde moram as melhores histórias. Metade verdadeiras, e qual metade?
+BRINCALHAO: Vou tanto que a cadeira tem meu formato.
+> Uma rodada por minha conta. :: Agora sim você fala bonito. :: +3
+> Cuidado com as brigas. :: Saio quando a primeira cadeira voa. :: +1
+> Qual bebida indica? :: Hidromel, sempre. O resto é experimento. :: +1
+> Beber faz mal. :: Água também, quando se cai dentro. :: +0
+== deuses_fe | Você tem fé?
+CORAJOSO: Fé no meu braço e um pouco nos deuses, para quando o braço falha.
+CAUTELOSO: Tenho todas, por precaução.
+GENTIL: Tenho. Ela aparece quando faço o bem sem ninguém olhando.
+RANZINZA: Os deuses e eu temos um acordo: não nos incomodamos.
+CURIOSO: Tenho dúvidas, que talvez sejam a parte mais acordada da fé.
+BRINCALHAO: Rezo muito na hora de pagar a conta.
+> Respeito sua fé. :: Respeito é uma boa forma de prece. :: +2
+> Eu já não sei no que crer. :: Comece pelo que está na sua frente: pão, gente, amanhã. :: +2
+> Rezaria por mim? :: Já ia, sem você pedir. :: +3
+> Fé é bobagem. :: Então deixe a minha em paz, que não pesa no seu ombro. :: +0
+== heroi | Quem é herói para você?
+CORAJOSO: Quem volta para buscar o último.
+CAUTELOSO: Quem evitou o perigo antes de precisar de herói.
+GENTIL: Quem faz sopa para a rua inteira num inverno ruim.
+RANZINZA: Quem limpa a fossa e não faz discurso.
+CURIOSO: Quem descobriu que dava para comer mandioca, sabendo o risco.
+BRINCALHAO: Quem conta que matou dragão e ainda acha quem pague a bebida.
+> Quero ser assim. :: Comece pequeno: ajude alguém hoje. :: +2
+> Para mim, é você. :: Pare. ...Não pare tão depressa. :: +3
+> Conhece algum de perto? :: Uma velha vizinha. Nunca empunhou nada além da colher. :: +2
+> Heróis morrem cedo. :: Alguns. Os outros envelhecem sem estátua. :: +0
+== cacada | A caça anda boa?
+CORAJOSO: Javali gordo, se você não se importar com a presa dele.
+CAUTELOSO: Ouvi que anda boa. Ouvi de longe, que é como gosto de caçar.
+GENTIL: Só o necessário. Mata farta é mata que se repõe.
+RANZINZA: Boa para quem faz silêncio. Já você...
+CURIOSO: Os cervos fogem se você anda ereto e ficam se anda agachado. Testei!
+BRINCALHAO: Voltei com uma pedra em formato de coelho. Troféu é troféu.
+> Vamos caçar um dia. :: Se você prometer não falar na moita. :: +2
+> Alguma dica? :: Vento na cara, passo baixo e paciência. :: +1
+> Respeite os filhotes. :: Sempre. Quem mata filhote caça o próprio inverno. :: +2
+> Mate tudo que se mexe. :: Então vai comer só neste ano. :: +0
+== escola | Onde se aprende por aqui?
+CORAJOSO: No pátio, apanhando. Há também as academias, para quem tem fôlego.
+CAUTELOSO: Em casa, com quem não quer o meu mal.
+GENTIL: Há mestres bons. Os melhores ensinam a ouvir primeiro.
+RANZINZA: Na vida. A matrícula é cara e não tem férias.
+CURIOSO: Na Academia do Norte ensinam monges e magos. Sonho com aquelas estantes.
+BRINCALHAO: Fui expulso de uma fila. Conta como estudo?
+> Você daria um bom mestre. :: Meu primeiro ensinamento: não exagere no elogio. Segundo: continue. :: +2
+> Quero estudar lá. :: Vá. E volte para contar, que eu aprendo de tabela. :: +2
+> O que ainda quer aprender? :: A não me preocupar. Procuro professor há anos. :: +2
+> Estudo é perda de tempo. :: Fala de quem pulou a aula. :: +0

@@ -1,0 +1,337 @@
+// Vida comum. Redação original de gameplay; não são falas dos livros.
+== pao | O que se come por aqui?
+CORAJOSO: Carne, quando a caçada ajuda. Quando não ajuda, pão duro e orgulho.
+CAUTELOSO: Só o que eu vi ser preparado. Cogumelo de desconhecido, jamais.
+GENTIL: Pão quente e sopa. Se sobrar, divido; e sempre faço sobrar.
+RANZINZA: Comida. Vai na boca, desce, acabou.
+CURIOSO: De tudo um pouco! Ontem provei uma raiz roxa e ainda estou anotando os efeitos.
+BRINCALHAO: O que o vizinho deixa na janela. Brincadeira. Quase sempre.
+> E o seu prato preferido? :: Aquele que outra pessoa cozinhou. Tem sempre um gosto melhor. :: +2
+> Eu sei cozinhar um pouco. :: Então um dia a panela é sua e o elogio é meu. :: +2
+> Onde arranjo comida? :: Na taverna ou nas bancas. Vá cedo, que o bom acaba antes do sol subir. :: +1
+> Parece sem graça. :: Sem graça é barriga vazia. :: +0
+== sono | Você dorme bem?
+CORAJOSO: Com um olho aberto. Velho costume de quem já fez vigia.
+CAUTELOSO: Confiro a porta duas vezes. Na terceira eu consigo dormir.
+GENTIL: Quando sei que os meus estão bem, durmo feito pedra.
+RANZINZA: Dormiria melhor sem gente perguntando.
+CURIOSO: Tenho sonhos estranhos. Anoto tudo antes que fujam.
+BRINCALHAO: Como um urso no inverno, e ronco como dois.
+> Sonhou com o quê? :: Com um lugar que eu nunca vi e do qual senti saudade. :: +2
+> Descanse mais hoje. :: Faz tempo que ninguém me manda descansar. Obrigado pelo cuidado. :: +2
+> Eu também durmo mal. :: Um chá morno antes de deitar. Não resolve tudo, mas faz companhia. :: +2
+> Que assunto chato. :: Então volte quando tiver um melhor. :: +0
+== trabalho | Como vai o trabalho?
+CORAJOSO: Puxado, do jeito que gosto. Braço parado enferruja.
+CAUTELOSO: Indo. Sem acidente, sem dívida, sem reclamação.
+GENTIL: Cansa, mas alguém fica contente no fim. Isso paga metade.
+RANZINZA: Trabalho é trabalho. Se fosse bom, cobravam entrada.
+CURIOSO: Descobri um jeito novo de fazer a mesma coisa. Demora o dobro, mas é fascinante.
+BRINCALHAO: Vai bem! Hoje só derrubei duas coisas, um recorde.
+> Precisa de uma mão? :: Só a companhia já encurta o dia. :: +2
+> Há quanto tempo faz isso? :: Tempo bastante para as mãos saberem antes da cabeça. :: +1
+> Parece importante. :: Ninguém nota quando é bem feito. Você notou. :: +2
+> Qualquer um faria. :: Então faça. Amanhã cedo. :: +0
+== familia | Tem família por perto?
+CORAJOSO: Família é quem fica do seu lado quando a coisa aperta. Tenho alguns.
+CAUTELOSO: Tenho, sim. Prefiro não dizer onde, se não se importa.
+GENTIL: A de sangue e a que fui juntando pelo caminho. A segunda é maior.
+RANZINZA: Tenho parentes. Eles sabem onde moro, infelizmente.
+CURIOSO: Tenho! E cada um conta a história da família de um jeito diferente.
+BRINCALHAO: Um primo que jura ser da nobreza. A galinha dele discorda.
+> Eu estou longe da minha. :: Então sente um pouco. Saudade pesa menos quando se divide. :: +3
+> Cuidam bem de você? :: Do jeito torto deles, cuidam. :: +1
+> Como é crescer aqui? :: Aprende-se cedo a olhar o céu, a estrada e o rosto das pessoas. :: +1
+> Não precisa contar. :: Agradeço. Há portas que a gente abre devagar. :: +2
+== sonho | Qual é o seu sonho?
+CORAJOSO: Ser lembrado por ter ficado quando podia ter corrido.
+CAUTELOSO: Uma casa com tranca boa e despensa cheia para três invernos.
+GENTIL: Uma mesa comprida, cheia, sem ninguém com pressa de levantar.
+RANZINZA: Silêncio. Um dia inteiro dele.
+CURIOSO: Ver o continente de ponta a ponta e voltar com os bolsos cheios de perguntas novas.
+BRINCALHAO: Ter uma taverna onde a primeira piada da noite é por conta da casa.
+> Espero que aconteça. :: Dito assim, até parece possível. :: +2
+> O que falta para isso? :: Coragem, Mønters e um empurrãozinho. Nessa ordem, ou em outra. :: +2
+> Meu sonho é parecido. :: Então talvez a gente se encontre no fim dessa estrada. :: +2
+> Sonho não enche prato. :: Nem prato cheio faz a gente levantar cedo com vontade. :: +0
+== medo | Do que você tem medo?
+CORAJOSO: De chegar tarde quando alguém precisar de mim.
+CAUTELOSO: Quer a lista por ordem alfabética ou por tamanho do bicho?
+GENTIL: De que alguém perto de mim esteja sofrendo e eu não perceba.
+RANZINZA: De visita que não sabe a hora de ir embora.
+CURIOSO: De morrer sem descobrir o que há depois da última montanha.
+BRINCALHAO: De gansos. Não ria. Está rindo.
+> Todo mundo teme algo. :: É verdade. Quem diz que não, teme ser descoberto. :: +2
+> Eu protejo você. :: Cuidado com o que promete. Eu guardo essas coisas. :: +2
+> Já enfrentou esse medo? :: Uma vez. Saí tremendo, mas saí. :: +1
+> Que bobagem. :: Fácil dizer quando o medo é dos outros. :: +0
+== infancia | Como você era na infância?
+CORAJOSO: Vivia com o joelho ralado e um galho fazendo as vezes de espada.
+CAUTELOSO: Não subia em nada mais alto que um banco. Sábia criança.
+GENTIL: Trazia bicho machucado para casa. Nem todos ficavam gratos.
+RANZINZA: Já me mandavam parar de resmungar. Não funcionou.
+CURIOSO: Desmontei o moinho do meu avô para ver o vento por dentro.
+BRINCALHAO: Escondia sapos nas botas dos adultos. Hoje nego tudo.
+> Ainda resta muito disso. :: Espero que só a parte boa. :: +2
+> Do que sente falta? :: De achar que um dia durava uma estação inteira. :: +2
+> Qual foi a maior travessura? :: Envolve um balde, um telhado e um pedido de desculpas que demorou um ano. :: +1
+> E agora cresceu? :: Cresci. Nem sempre para o lado certo. :: +0
+== amizade | O que é um bom amigo?
+CORAJOSO: Quem segura a porta enquanto você passa, mesmo com o bicho atrás.
+CAUTELOSO: Quem avisa do buraco antes de você cair, não depois.
+GENTIL: Quem sabe ficar em silêncio do seu lado sem pressa de consertar nada.
+RANZINZA: Quem não me acorda.
+CURIOSO: Quem responde minha décima pergunta com a mesma paciência da primeira.
+BRINCALHAO: Quem ri da piada ruim. Amigo ruim só ri da boa.
+> Posso ser isso para você. :: Vamos ver. Amizade a gente prova no tempo, não na frase. :: +2
+> Já perdeu um amigo? :: Já me afastei de um, por orgulho. O orgulho não me fez companhia. :: +2
+> Gostei da resposta. :: E eu gostei de quem perguntou. :: +1
+> Não preciso de amigos. :: Curioso dizer isso a quem está conversando com você. :: +0
+== cansaco | Você parece cansado hoje.
+CORAJOSO: Um pouco. Nada que me derrube.
+CAUTELOSO: Dá para notar tanto assim? Preciso tomar cuidado.
+GENTIL: Passei da conta ajudando um vizinho. Valeu a pena.
+RANZINZA: Essa é a minha cara. Sempre foi.
+CURIOSO: Fiquei acordado observando as estrelas. Uma delas piscava diferente.
+BRINCALHAO: É que carreguei minha beleza o dia inteiro.
+> Sente um instante. :: Só um instante. Se eu demorar, me cutuque. :: +2
+> Posso ajudar em algo? :: Ficando um pouco aí já ajuda. :: +2
+> Durma cedo, então. :: Prometo tentar. Tentar é o máximo que assino. :: +1
+> Então não atrapalho. :: Não atrapalha. Mas também não insisto. :: +0
+== dinheiro | Os Mønters andam curtos?
+CORAJOSO: Andam. Mas já passei aperto pior e continuo de pé.
+CAUTELOSO: Guardo o que posso, em três lugares. Não pergunte quais.
+GENTIL: Curtos, mas ninguém na minha rua dorme sem comer.
+RANZINZA: Curto é o seu bom senso, perguntando isso na rua.
+CURIOSO: Já reparou na letra M da moeda? Passei uma tarde inteira olhando.
+BRINCALHAO: Tenho tantos que preciso de um bolso só para o eco.
+> Como ganhar uns trocados? :: Peça serviço a quem estiver atarefado. Entrega e coleta sempre aparecem. :: +1
+> Um dia melhora. :: Melhora. E quando melhorar, a primeira caneca é sua. :: +2
+> Admiro quem se vira. :: Virar-se é o esporte oficial daqui. :: +2
+> Me empresta algum? :: Rá. Boa. Próximo assunto. :: +0
+== chuva | Que chuva, hein?
+@ chuva
+CORAJOSO: Água nunca matou ninguém que soubesse nadar.
+CAUTELOSO: Saia da água antes que o peito reclame. Falo sério.
+GENTIL: Entre aqui no beiral. Tem lugar para dois.
+RANZINZA: Chove porque eu lavei roupa. É sempre assim.
+CURIOSO: As gotas caem de lado quando passam pela quina. Já viu isso?
+BRINCALHAO: Banho de graça! Aproveite, que o próximo só na outra lua.
+> Gosto do cheiro da chuva. :: Cheiro de terra acordando. Também gosto. :: +2
+> Vamos esperar juntos. :: Com prosa, até temporal passa ligeiro. :: +2
+> Está protegido? :: Dentro do possível. Obrigado por olhar por mim. :: +2
+> Que tempo horrível. :: A lavoura discorda de você. :: +0
+== noite | O que faz acordado?
+@ noite
+CORAJOSO: Alguém precisa ficar de olho na escuridão.
+CAUTELOSO: Ouvi um barulho. Depois ouvi que não ouvi nada. É pior.
+GENTIL: Esperando um vizinho voltar. Deixei a lamparina acesa para ele.
+RANZINZA: Procurando paz. E olha só quem apareceu.
+CURIOSO: A noite tem bichos que o dia nem imagina. Estou contando.
+BRINCALHAO: Ensaiando um uivo. Se os lobisomens responderem, eu corro.
+> Fico um pouco com você. :: Fique. A noite encolhe quando há voz conhecida. :: +2
+> Volte para casa. :: Já vou. Gosto de saber que alguém se importa com isso. :: +2
+> Viu algo estranho? :: Uma sombra grande perto da estrada. Talvez um boi. Espero que um boi. :: +1
+> Parece suspeito. :: Suspeito é quem anda perguntando isso a esta hora. :: +0
+== manha | Bom dia! Começou cedo?
+@ dia
+CORAJOSO: Antes do sol. Gosto de ganhar dele.
+CAUTELOSO: Cedo se vê melhor o que mudou durante a noite.
+GENTIL: Cedo, sim. Há pão para buscar e gente para cumprimentar.
+RANZINZA: Cedo demais para tanta animação.
+CURIOSO: O orvalho desenha teias que somem em uma hora. Não podia perder.
+BRINCALHAO: Madruguei. O galo está ofendido até agora.
+> Que seja um bom dia. :: Já começou melhor. :: +2
+> O que tem para hoje? :: Serviço, almoço e, se os deuses ajudarem, uma cadeira à sombra. :: +1
+> Admiro sua disposição. :: Disposição é teimosia de banho tomado. :: +2
+> Eu nem dormi ainda. :: Então ande, vá deitar. Está falando torto. :: +1
+== casa | Como é a sua casa?
+CORAJOSO: Pequena. Porta grossa, gancho para as armas e uma cama que me aguenta.
+CAUTELOSO: Segura. É o único elogio que ela precisa.
+GENTIL: Simples, mas com sempre uma cadeira sobrando para visita.
+RANZINZA: Tem teto e não tem você dentro. Perfeita.
+CURIOSO: Cheia de pedras, mapas rabiscados e um pote com coisas sem nome.
+BRINCALHAO: Aconchegante. A goteira canta afinada.
+> Um dia quero ver. :: Um dia. Aviso antes para esconder a bagunça. :: +2
+> Eu ainda procuro a minha. :: Lar costuma achar a gente quando se para de correr. :: +2
+> Precisa de móveis? :: Uma mesa firme nunca é demais. :: +1
+> Parece apertada. :: Cabe quem precisa caber. :: +0
+== bicho | Gosta de animais?
+CORAJOSO: De cavalo firme e cão que não foge.
+CAUTELOSO: Dos pequenos. Os grandes têm dentes grandes.
+GENTIL: Muito. Bicho percebe quando a gente está triste.
+RANZINZA: Mais do que de gente. Falam menos.
+CURIOSO: Já contei as cores de um pavão. Desisti na sétima.
+BRINCALHAO: Tive uma cabra que comia cartas. Ela sabe todos os meus segredos.
+> Eu também gosto. :: Então já temos meio caminho andado. :: +2
+> Qual foi o mais marcante? :: Um cão manco que me seguiu três dias. Ficou oito anos. :: +2
+> Cuidado com feras na estrada. :: Sempre. Fera não avisa. :: +1
+> Prefiro caçá-los. :: Cace o que for comer. O resto, deixe viver. :: +0
+== festa | Tem festa por aqui?
+CORAJOSO: Quando tem, eu levanto o barril. Sozinho, se apostarem.
+CAUTELOSO: Tem. Fico perto da saída, por via das dúvidas.
+GENTIL: Qualquer colheita boa vira música. Venha quando ouvir.
+RANZINZA: Infelizmente. Com tambor e tudo.
+CURIOSO: Cada vila dança de um jeito. Estou tentando descobrir o porquê.
+BRINCALHAO: Onde eu chego, começa uma. Às vezes me pedem para sair.
+> Dançaria comigo? :: Danço mal e com entusiasmo. Está avisado. :: +3
+> Qual a melhor parte? :: O fim, quando sobram três pessoas e a conversa fica verdadeira. :: +2
+> Levo a bebida. :: Falou a língua do povo. :: +2
+> Não gosto de barulho. :: Um canto quieto também se arranja. :: +1
+== musica | Você canta?
+CORAJOSO: Canto de marcha. Alto, para o medo não ouvir a si mesmo.
+CAUTELOSO: Só quando tenho certeza de que ninguém escuta.
+GENTIL: Canto enquanto lavo a louça. A louça nunca reclamou.
+RANZINZA: Não. E espero que você também não.
+CURIOSO: Invento melodias e esqueço. Devia anotar.
+BRINCALHAO: Canto tão bem que os gatos vêm ajudar.
+> Cante um pedacinho. :: Outro dia, com uma caneca de coragem antes. :: +2
+> Música faz falta. :: Faz. Dia sem cantiga parece dia sem sal. :: +2
+> Conhece algum menestrel? :: Volta e meia um para na praça. Deixe uma moeda no chapéu. :: +1
+> Melhor não cantar. :: Sua sinceridade é um instrumento desafinado. :: +0
+== arrependimento | Se arrepende de algo?
+@ amizade=10
+CORAJOSO: De uma briga que venci. Perdi um amigo nela.
+CAUTELOSO: De um caminho que não tomei por receio. Ainda penso nele.
+GENTIL: De um adeus que achei que podia deixar para o dia seguinte.
+RANZINZA: De ter deixado você puxar assunto. ...E de umas palavras ditas em casa.
+CURIOSO: De não ter perguntado mais aos meus avós enquanto dava tempo.
+BRINCALHAO: De ter feito graça quando alguém precisava que eu ficasse sério.
+> Ainda dá para consertar? :: Talvez dê. Você me fez pensar em tentar. :: +3
+> Obrigado por confiar. :: Não confio fácil. Cuide disso. :: +3
+> Também carrego o meu. :: Então não precisamos explicar nada. Só sentar. :: +2
+> Já passou, esqueça. :: Passou para o mundo, não para mim. :: +0
+== segredo | Me conta um segredo?
+@ amizade=25
+CORAJOSO: Tremo antes de toda briga. Todas. Só aprendi a andar tremendo.
+CAUTELOSO: Tenho uma bolsa pronta atrás da porta. Há anos. Nunca precisei.
+GENTIL: Às vezes eu queria que alguém perguntasse se estou bem, e insistisse.
+RANZINZA: Aquele gato da rua? Alimento toda noite. Se contar, eu nego.
+CURIOSO: Escrevo um livro sobre as pessoas daqui. Você já tem um capítulo.
+BRINCALHAO: A piada é para ninguém ver quando o dia foi ruim.
+> Fica guardado comigo. :: Eu sei. Se não soubesse, não contava. :: +3
+> Você está bem? De verdade? :: Hoje, mais do que ontem. Obrigado por insistir. :: +3
+> Agora conto o meu. :: Fale baixo. Sou todo ouvidos e nenhuma língua. :: +2
+> Só isso? :: Para mim não é pouco. :: +0
+== futuro | E daqui a uns anos?
+CORAJOSO: Vou estar ensinando gente nova a segurar o escudo direito.
+CAUTELOSO: Vivo. O resto é lucro.
+GENTIL: Aqui, espero, vendo os vizinhos envelhecerem comigo.
+RANZINZA: Mais velho, mais surdo e com desculpa para não responder.
+CURIOSO: Longe! Ou perto, com um motivo muito bom.
+BRINCALHAO: Rico, famoso e negando que conheço você.
+> Quero estar nesse futuro. :: Guarde um lugar, então. Eu também guardo. :: +3
+> Que os deuses ajudem. :: Que ajudem, e que a gente não atrapalhe. :: +1
+> Gosto dos seus planos. :: Ditos em voz alta, parecem mais meus. :: +2
+> Ninguém sabe o amanhã. :: Por isso se planta hoje. :: +1
+== conselho_est | Algum aviso para a estrada?
+CORAJOSO: Escudo à frente, costas na parede e nunca lute de barriga vazia.
+CAUTELOSO: Saia cedo, avise alguém e volte antes do escuro. Nessa ordem.
+GENTIL: Leve pão a mais. Sempre há alguém pelo caminho que precisa.
+RANZINZA: Não vá. Se for, não volte reclamando.
+CURIOSO: Anote marcos: uma árvore torta vale mais que um mapa molhado.
+BRINCALHAO: Se algo rosnar, não pergunte o nome.
+> Vou seguir à risca. :: Ótimo. Gosto de ver você voltar. :: +2
+> Você já viajou muito? :: O bastante para aprender que a cama de casa é a melhor. :: +1
+> Venha comigo um dia. :: Um dia de sol, estrada curta e companhia boa. Quem sabe. :: +2
+> Eu me viro sozinho. :: Todo mundo diz isso no primeiro dia. :: +0
+== cheiro | Que cheiro bom é esse?
+CORAJOSO: Carne na brasa. Siga o faro e chegue antes de mim, se puder.
+CAUTELOSO: Espero que seja comida e não incêndio. Vou conferir.
+GENTIL: Alguém assou pão. O bairro inteiro fica mais gentil.
+RANZINZA: Cebola. A casa ao lado só conhece cebola.
+CURIOSO: Tem uma erva no meio que não reconheço. Venha, vamos investigar.
+BRINCALHAO: Sou eu. Tomei banho.
+> Deu até fome. :: Então não saia daqui sem comer. :: +2
+> Lembra minha casa. :: Cheiro é o mensageiro mais rápido da memória. :: +2
+> Vamos descobrir de onde vem. :: Vá na frente. Se for do vizinho ranzinza, eu não estava aqui. :: +2
+> Não sinto nada. :: Que triste para o seu nariz. :: +0
+== presente | Gosta de ganhar presentes?
+CORAJOSO: De ferro bem temperado. Presente que serve.
+CAUTELOSO: Gosto, mas quero saber de onde veio.
+GENTIL: Gosto do cuidado de quem escolheu, mais que da coisa.
+RANZINZA: Comida. Se for enfeite, leve de volta.
+CURIOSO: Qualquer coisa que venha com uma história junto.
+BRINCALHAO: Adoro! Pode começar agora mesmo, não se acanhe.
+> Vou lembrar disso. :: Não precisa. Mas se lembrar, eu reparo. :: +2
+> Qual foi o melhor que ganhou? :: Uma coisa sem valor nenhum, dada no dia certo. :: +2
+> Presente é a minha conversa. :: Rá. Aceito, mas quero mais prazo para avaliar. :: +1
+> Perguntei por perguntar. :: E eu fingi que não me animei. :: +0
+== vizinhos | Como são os vizinhos?
+CORAJOSO: Gritam por qualquer rato. Vou lá, espanto, ganho um caldo.
+CAUTELOSO: Bons. Ainda assim, tranco a porta.
+GENTIL: Cada um com sua rabugice, e todos prontos quando aperta.
+RANZINZA: Perto demais.
+CURIOSO: Um deles sai todo dia à mesma hora com um saco vazio. Por quê?
+BRINCALHAO: Ótimos. Riem das minhas piadas por medo de eu repetir.
+> Parece um bom lugar. :: É, nos dias em que a gente lembra de olhar. :: +1
+> Eles têm sorte de ter você. :: Vou repetir isso para eles. Devagar. :: +2
+> Posso ser seu vizinho. :: Traga sopa na primeira noite e está aceito. :: +2
+> Fofoqueiros, aposto. :: Informados. É diferente, segundo eles. :: +0
+== doenca | Tem cuidado da saúde?
+CORAJOSO: Corto, amarro, sigo. Curandeiro só se o braço cair.
+CAUTELOSO: Chá de manhã, agasalho de noite e distância de quem tosse.
+GENTIL: Cuido mais da dos outros, confesso.
+RANZINZA: Minhas costas opinam sobre o tempo. Fora isso, sobrevivo.
+CURIOSO: Testei três ervas para dor de cabeça. Uma funcionou, só não sei qual.
+BRINCALHAO: Rio bastante. Dizem que cura. Os doentes discordam.
+> Cuide-se, faz falta. :: Faço falta, é? Vou levar isso para o travesseiro. :: +3
+> Conhece um bom remédio? :: Caldo quente, sono e companhia. O resto é com quem estudou. :: +1
+> Eu trago ervas, se precisar. :: Bom saber que há quem traga. :: +2
+> Você exagera. :: Diga isso às minhas costas. :: +0
+== trabalho_noite | Fim de expediente?
+@ noite
+CORAJOSO: Fim. Agora falta só vencer a escada de casa.
+CAUTELOSO: Guardei tudo, contei tudo e tranquei tudo.
+GENTIL: Acabou. O melhor do dia começa agora: tirar as botas.
+RANZINZA: Acabou o serviço, começou a falação.
+CURIOSO: O serviço acaba, a cabeça não. Estou pensando nas formigas.
+BRINCALHAO: Encerrei com chave de ouro. Depois perdi a chave.
+> Uma caneca para fechar o dia? :: Uma só. Das grandes. :: +2
+> Você merece descanso. :: Palavras que valem um colchão novo. :: +2
+> Como foi o dia? :: Teve um aperto, um riso e um almoço. Saldo bom. :: +2
+> Trabalhe mais um pouco. :: Trabalhe você, que está descansado. :: +0
+== viagem_lar | Já pensou em se mudar?
+CORAJOSO: Já. Mas quem cuidaria deste povo quando o bicho aparecer?
+CAUTELOSO: Pensei, pesei os riscos e desfiz a trouxa.
+GENTIL: Levaria a casa, a rua e metade dos vizinhos. Fica caro.
+RANZINZA: Para onde? Gente existe em todo canto.
+CURIOSO: Toda semana. Escolho um lugar no mapa e passeio por ele de olhos fechados.
+BRINCALHAO: Mudei a cama de lugar. Já foi aventura bastante.
+> Eu ficaria, se fosse você. :: Vindo de quem anda tanto, pesa. :: +2
+> O mundo é grande. :: E a minha cadeira é confortável. Empate. :: +1
+> Se for, avise. :: Aviso. Não sumo de quem perguntaria por mim. :: +2
+> Ninguém sentiria falta. :: Fale por você. :: +0
+== coragem | O que é coragem?
+CORAJOSO: É fazer com medo. Sem medo é só distração.
+CAUTELOSO: É dizer "não vou" quando todos dizem "vamos".
+GENTIL: É pedir desculpa olhando no olho.
+RANZINZA: Levantar de manhã sabendo que vai ter conversa.
+CURIOSO: Admitir que não sei. Pratico bastante.
+BRINCALHAO: Contar a mesma piada depois de ninguém rir.
+> Nunca pensei assim. :: Pense. É de graça e não dói muito. :: +1
+> Você é mais corajoso que pensa. :: Guardo essa para um dia ruim. :: +3
+> Conte um ato seu de coragem. :: Já falei a verdade para quem não queria ouvir. Ainda tenho os dentes. :: +2
+> Coragem é não fugir nunca. :: Quem nunca foge não vive para ensinar isso. :: +0
+== elogio_lugar | Gostei da sua rua.
+CORAJOSO: É minha também. Por isso cuido.
+CAUTELOSO: Calma, por enquanto. Vamos torcer.
+GENTIL: Que bom ouvir. Tem dias em que a gente esquece de gostar.
+RANZINZA: Fique com a parte barulhenta.
+CURIOSO: Repare: as pedras mudam de cor perto da esquina. Alguém sabe por quê?
+BRINCALHAO: Construí tudo sozinho. Mentira. Só a sombra.
+> Dá vontade de ficar. :: Fique o quanto quiser. Rua não cobra. :: +2
+> Quem cuida dela? :: Todo mundo um pouco, ninguém de todo. :: +1
+> Mostre um canto favorito. :: O degrau onde bate o sol da tarde. Não espalhe. :: +2
+> Já vi melhores. :: Então o caminho de volta você conhece. :: +0
+== tempo | O tempo passa depressa?
+CORAJOSO: Passa. Por isso não deixo briga para amanhã nem abraço.
+CAUTELOSO: Depressa. Conto as luas para não me perder.
+GENTIL: Depressa demais com quem a gente gosta.
+RANZINZA: Depende. Agora está arrastando.
+CURIOSO: Passa diferente quando se aprende algo. Já notou?
+BRINCALHAO: Pisquei e já era a outra lua. Devo aluguel.
+> Aproveite o agora. :: Estou aproveitando. Você é parte dele. :: +2
+> Com você passa rápido. :: Cuidado, assim eu acredito. :: +2
+> Sinto o mesmo. :: Então não sou só eu ficando velho. :: +1
+> Filosofia demais para mim. :: Então vá, que o tempo não espera. :: +0
