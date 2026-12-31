@@ -20,6 +20,9 @@ public final class EventHud {
     private static long cardSince;
     private static NbtCompound banner;
     private static long bannerSince;
+    private static NbtCompound versus;
+    private static long versusSince;
+    private static final long VERSUS_MS = 3000;
 
     private EventHud() { }
 
@@ -29,11 +32,20 @@ public final class EventHud {
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
             card = null;
             banner = null;
+            versus = null;
         });
         HudRenderCallback.EVENT.register((context, tickCounter) -> render(context, tickCounter.getTickDelta(false)));
     }
 
     private static void receive(MinecraftClient client, NbtCompound data) {
+        if (data.contains("versus")) {
+            versus = data;
+            versusSince = Util.getMeasuringTimeMs();
+            banner = null;
+            client.getSoundManager().play(PositionedSoundInstance.master(SoundEvents.GOAT_HORN_SOUNDS.get(0).value(),
+                    1.0F, 0.7F));
+            return;
+        }
         if (data.contains("banner")) {
             banner = data;
             bannerSince = Util.getMeasuringTimeMs();
@@ -64,6 +76,13 @@ public final class EventHud {
             EventUi.card(painter, height * 3 / 10, card.getString("title"), card.getString("objective"), angle,
                     (int) Math.hypot(dx, dz), card.getFloat("left"), Math.min(1.0F, (now - cardSince) / 300.0F),
                     card.getInt("color"));
+        }
+        if (versus != null) {
+            float t = (now - versusSince) / (float) VERSUS_MS;
+            if (t >= 1.0F) versus = null;
+            else EventUi.versus(painter, width, height * 2 / 7, versus.getString("versus"),
+                    versus.getString("rival"), versus.getString("rank"), versus.getInt("won"),
+                    versus.getInt("lost"), t);
         }
         if (banner != null) {
             float t = (now - bannerSince) / (float) BANNER_MS;

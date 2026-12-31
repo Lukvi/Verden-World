@@ -70,6 +70,36 @@ public final class EventUi {
         p.text(sub, cx - p.width(sub) / 2, y + 18, TEXT);
     }
 
+    /**
+     * A tela de confronto: os dois nomes entram dos lados, em faixas inclinadas, com o placar no meio.
+     * @param t 0 a 1 do tempo na tela
+     */
+    public static void versus(SpellUi.Painter p, int screenW, int y, String player, String rival, String rank,
+                              int won, int lost, float t) {
+        if (t >= 1.0F) return;
+        float in = Math.min(1.0F, t * 6.0F), out = Math.max(0.0F, (t - 0.85F) / 0.15F);
+        float away = (1 - in) * (1 - in) + out * out;
+        int cx = screenW / 2, h = 46;
+        int shift = Math.round(away * (cx + 40));
+        for (int row = 0; row < h; row++) {
+            int lean = (h / 2 - row) / 2;
+            p.fill(-shift, y + row, cx - 3 + lean - shift, y + row + 1, 0xE0203A5E);
+            p.fill(cx + 3 + lean + shift, y + row, screenW + shift, y + row + 1, 0xE05E2028);
+        }
+        p.fill(-shift, y - 2, cx + 8 - shift, y, 0xFF7FB4F0);
+        p.fill(cx - 8 + shift, y + h, screenW + shift, y + h + 2, 0xFFF08A7F);
+        p.text(player, cx - 34 - p.width(player) - shift, y + 19, TEXT);
+        p.text(rival, cx + 34 + shift, y + 12, TEXT);
+        p.text(rank, cx + 34 + shift, y + 26, GOLD);
+        if (away > 0.05F) return;
+        diamond(p, cx, y + h / 2, 20, GOLD);
+        diamond(p, cx, y + h / 2, 17, 0xFF140F1F);
+        p.text("VS", cx - p.width("VS") / 2, y + h / 2 - 4, GOLD);
+        String score = won + "  ×  " + lost;
+        SpellUi.chamfer(p, cx - 28, y + h + 6, 56, 16, 4, 0xE0140F1F);
+        p.text(score, cx - p.width(score) / 2, y + h + 10, TEXT);
+    }
+
     private static void diamond(SpellUi.Painter p, int cx, int cy, int r, int color) {
         for (int dy = -r; dy <= r; dy++) {
             int half = r - Math.abs(dy);
