@@ -225,26 +225,6 @@ public final class VoyageService {
         return route == null || route.size() < 8 ? null : route;
     }
 
-    private static int choose(ServerPlayerEntity player, boolean boat, String destination) {
-        Location from = inVerden(player) ? origin(player) : null;
-        if (from == null) return menu(player);
-        List<VoyagePath.Point> points = null;
-        Location to = VerdenWorldMod.terrain().byId.get(destination);
-        String name = to == null ? "o passeio" : to.name;
-        if (boat) {
-            VoyagePath.Point harbor = WaterRouter.harbor(water(), player.getBlockX(), player.getBlockZ());
-            if (harbor != null) points = destination.equals("passeio") ? WaterRouter.tour(water(), harbor, 600)
-                    : to == null ? null : seaRoute(harbor, to);
-        } else if (to != null) {
-            points = RoadNetworkStructures.roadPath(VerdenWorldMod.terrain(), from.id, to.id);
-        }
-        if (points == null || !start(player.getServerWorld(), player, new VoyagePath(points), boat, name)) {
-            player.sendMessage(Text.literal("Essa viagem não está disponível daqui."), false);
-            return 0;
-        }
-        return 1;
-    }
-
     /** Começa uma viagem com qualquer passageiro; o ponto de partida é o início do trajeto. */
     public static boolean start(ServerWorld world, Entity rider, VoyagePath path, boolean boat, String destination) {
         end(rider.getUuid(), null);

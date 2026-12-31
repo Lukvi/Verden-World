@@ -72,6 +72,8 @@ public final class ShopScreen extends Screen {
                 // "ver:aba", "comprar:3", "apostar:5"...
                 String[] id = spot.id().split(":");
                 ClientPlayNetworking.send(new VerdenJournalRequestPayload("loja:" + id[0] + ":" + keeper + ":" + id[1]));
+                // Viagem: a tela sai da frente da cena; se o condutor recusar, o servidor a reabre.
+                if (id[0].startsWith("viagem")) close();
                 return true;
             }
         }
