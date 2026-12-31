@@ -647,6 +647,7 @@ public static final ItemGroup VERDEN_GROUP = FabricItemGroup.builder()
     @Override
     public void onInitialize() {
         VerdenParticles.register();
+        io.github.lukvi.verdenworld.event.ClientSmoke.register();
         VerdenIntroductionSounds.register();
         Registry.register(Registries.CHUNK_GENERATOR, id("continent"), VerdenChunkGenerator.CODEC);
         Registry.register(Registries.BIOME_SOURCE, id("continent"), VerdenBiomeSource.CODEC);
