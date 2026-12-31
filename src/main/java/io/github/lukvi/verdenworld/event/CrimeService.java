@@ -131,6 +131,7 @@ public final class CrimeService {
         if (now - LAST_ASSAULT.getOrDefault(player.getUuid(), -1000L) < ASSAULT_GAP) return;
         boolean guard = isGuard(victim);
         String town = crimeTown(victim.getBlockPos());
+        if (town == null && victim.getCommandTags().contains(GateService.KEEPER)) town = GateService.cityOf(victim);
         if (town == null && !guard) return;
         if (town == null) town = CrimeState.get(world).record(player.getUuid()).town();
         if (town.isEmpty()) return;

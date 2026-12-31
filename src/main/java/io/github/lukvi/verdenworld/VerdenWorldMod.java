@@ -935,6 +935,7 @@ public static final ItemGroup VERDEN_GROUP = FabricItemGroup.builder()
         io.github.lukvi.verdenworld.event.CutsceneDirector.register();
         io.github.lukvi.verdenworld.event.PrisonService.register();
         io.github.lukvi.verdenworld.event.BountyService.register();
+        io.github.lukvi.verdenworld.event.GateService.register();
         io.github.lukvi.verdenworld.event.WantedPosterService.register();
         MarketVendorService.register();
         RegionalEconomyService.register();

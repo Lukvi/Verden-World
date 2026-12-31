@@ -95,6 +95,15 @@ public final class CrimeState extends PersistentState {
         put(player, saved);
     }
 
+    /** Conta mais uma entrada registrada na cidade e devolve quantas já foram. */
+    public int visit(UUID player, String city) {
+        NbtCompound saved = entry(player);
+        int visits = saved.getInt("visit_" + city) + 1;
+        saved.putInt("visit_" + city, visits);
+        put(player, saved);
+        return visits;
+    }
+
     public void buyPass(UUID player, String castle, long day) {
         NbtCompound saved = entry(player);
         saved.putLong("pass_" + castle, day);
