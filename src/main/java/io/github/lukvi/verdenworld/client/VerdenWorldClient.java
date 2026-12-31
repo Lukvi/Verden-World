@@ -238,6 +238,11 @@ public final class VerdenWorldClient implements ClientModInitializer {
         for (var type : java.util.List.of(io.github.lukvi.verdenworld.morke.Morke.ACOLYTE,
                 io.github.lukvi.verdenworld.morke.Morke.CONJURER, io.github.lukvi.verdenworld.morke.Morke.GUARDIAN))
             EntityRendererRegistry.register(type, context -> new MorkeistRenderer(context, false));
+        EntityModelLayerRegistry.registerModelLayer(MorkeistRenderer.SHADOW, MorkeistRenderer::shadow);
+        EntityModelLayerRegistry.registerModelLayer(CrowRenderer.LAYER, CrowRenderer::data);
+        EntityRendererRegistry.register(io.github.lukvi.verdenworld.morke.Morke.SHADOW,
+                context -> new MorkeistRenderer(context, MorkeistRenderer.SHADOW));
+        EntityRendererRegistry.register(io.github.lukvi.verdenworld.morke.Morke.CROW, CrowRenderer::new);
         EntityRendererRegistry.register(io.github.lukvi.verdenworld.morke.Morke.FARK,
                 context -> new MorkeistRenderer(context, true));
         io.github.lukvi.verdenworld.client.NatureAmbience.register();

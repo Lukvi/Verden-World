@@ -21,6 +21,21 @@ public final class MorkeistRenderer extends BipedEntityRenderer<MorkeistEntity, 
     public static final EntityModelLayer HOODED = new EntityModelLayer(Identifier.of("verden_world", "morke"), "hooded");
     public static final EntityModelLayer FARK = new EntityModelLayer(Identifier.of("verden_world", "morke"), "fark");
 
+    public static final EntityModelLayer SHADOW = new EntityModelLayer(Identifier.of("verden_world", "morke"), "shadow");
+
+    public static TexturedModelData shadow() {
+        ModelData data = base(false);
+        ModelPartData body = data.getRoot().getChild("body");
+        for (int side : new int[] {-1, 1})
+            body.addChild("wing" + side, ModelPartBuilder.create().uv(0, 113).cuboid(side < 0 ? -12.0F : 0.0F,
+                    -2.0F, 0.0F, 12.0F, 14.0F, 0.6F), ModelTransform.of(side * 3.0F, 1.0F, 3.0F, 0.0F, -side * 0.45F, side * -0.2F));
+        return TexturedModelData.of(data, 128, 128);
+    }
+
+    public MorkeistRenderer(EntityRendererFactory.Context context, EntityModelLayer layer) {
+        super(context, new BipedEntityModel<>(context.getPart(layer)), 0.5F);
+    }
+
     public MorkeistRenderer(EntityRendererFactory.Context context, boolean fark) {
         super(context, new BipedEntityModel<>(context.getPart(fark ? FARK : HOODED)), 0.5F);
     }
@@ -29,7 +44,9 @@ public final class MorkeistRenderer extends BipedEntityRenderer<MorkeistEntity, 
 
     public static TexturedModelData fark() { return data(true); }
 
-    private static TexturedModelData data(boolean fark) {
+    private static TexturedModelData data(boolean fark) { return TexturedModelData.of(base(fark), 128, 128); }
+
+    private static ModelData base(boolean fark) {
         ModelData data = BipedEntityModel.getModelData(Dilation.NONE, 0.0F);
         ModelPartData root = data.getRoot();
         root.addChild("left_arm", ModelPartBuilder.create().uv(32, 48).cuboid(-1.0F, -2.0F, -2.0F, 4.0F, 12.0F, 4.0F),
@@ -48,12 +65,12 @@ public final class MorkeistRenderer extends BipedEntityRenderer<MorkeistEntity, 
                 new Dilation(0.35F)), ModelTransform.NONE);
         body.addChild("skirt", ModelPartBuilder.create().uv(38, 64).cuboid(-4.6F, 9.0F, -2.8F, 9.2F, 8.5F, 5.6F), ModelTransform.NONE);
         body.addChild("cape", ModelPartBuilder.create().uv(70, 64).cuboid(-4.5F, 0.0F, 2.2F, 9.0F, 14.0F, 0.7F), ModelTransform.NONE);
-        return TexturedModelData.of(data, 128, 128);
+        return data;
     }
 
     @Override
     public Identifier getTexture(MorkeistEntity entity) {
-        String name = entity.getType() == Morke.FARK ? "fark" : entity.getType() == Morke.CONJURER ? "conjurador"
+        String name = entity.getType() == Morke.SHADOW ? "sombra" : entity.getType() == Morke.FARK ? "fark" : entity.getType() == Morke.CONJURER ? "conjurador"
                 : entity.getType() == Morke.GUARDIAN ? "guardiao" : "acolito";
         return VerdenWorldMod.id("textures/entity/morke/" + name + ".png");
     }

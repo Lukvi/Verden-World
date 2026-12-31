@@ -3,6 +3,7 @@ package io.github.lukvi.verdenworld.morke;
 import io.github.lukvi.verdenworld.VerdenWorldMod;
 import io.github.lukvi.verdenworld.core.Location;
 import io.github.lukvi.verdenworld.core.MorkeCave;
+import io.github.lukvi.verdenworld.entity.CrowEntity;
 import io.github.lukvi.verdenworld.entity.MorkeistEntity;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
@@ -37,7 +38,49 @@ public final class Morke {
     public static final EntityType<MorkeistEntity> CONJURER = type("morke_conjurador");
     public static final EntityType<MorkeistEntity> GUARDIAN = type("morke_guardiao");
     public static final EntityType<MorkeistEntity> FARK = type("fark");
+    public static final EntityType<MorkeistEntity> SHADOW = type("morke_sombra");
+    public static final EntityType<CrowEntity> CROW = EntityType.Builder.<CrowEntity>create(CrowEntity::new,
+            SpawnGroup.MONSTER).dimensions(0.6F, 0.6F).maxTrackingRange(10).build("verden_world:morke_corvo");
     private static Item scythe;
+
+    /** Acende ou apaga os olhos da estátua. */
+    public static void statueEyes(ServerWorld world, boolean lit) {
+        Location site = VerdenWorldMod.terrain().byId.get(MorkeCave.SITE);
+        if (site == null) return;
+        int floor = MorkeCave.floor(VerdenWorldMod.terrain());
+        var eye = Registries.BLOCK.get(VerdenWorldMod.id("runa_morke_roxa")).getDefaultState();
+        for (int[] at : MorkeCave.EYES)
+            world.setBlockState(new BlockPos(site.x + at[0], floor + at[1], site.z + at[2]),
+                    lit ? eye : net.minecraft.block.Blocks.BLACKSTONE.getDefaultState());
+    }
+
+    /** Golpe da estátua: avisa com um clarão e acerta quem continuar ali um segundo e meio depois. */
+    private record Doom(ServerWorld world, net.minecraft.util.math.Vec3d at, MorkeistEntity source, long due) { }
+
+    private static final java.util.List<Doom> DOOMS = new java.util.ArrayList<>();
+
+    public static void doom(ServerWorld world, net.minecraft.util.math.Vec3d at, MorkeistEntity source) {
+        DOOMS.add(new Doom(world, at, source, world.getTime() + 30));
+    }
+
+    private static void strike(ServerWorld world) {
+        for (var it = DOOMS.iterator(); it.hasNext(); ) {
+            Doom doom = it.next();
+            if (doom.world() != world) continue;
+            var p = doom.at();
+            if (world.getTime() < doom.due()) {
+                world.spawnParticles(net.minecraft.particle.ParticleTypes.SOUL_FIRE_FLAME, p.x, p.y + 0.1, p.z,
+                        4, 0.9, 0.05, 0.9, 0.0);
+                continue;
+            }
+            it.remove();
+            if (!doom.source().isAlive()) continue;
+            world.spawnParticles(net.minecraft.particle.ParticleTypes.SONIC_BOOM, p.x, p.y + 0.8, p.z, 1, 0, 0, 0, 0);
+            for (var player : world.getPlayers())
+                if (player.squaredDistanceTo(p) < 3.5)
+                    player.damage(world.getDamageSources().indirectMagic(doom.source(), doom.source()), 7.0F);
+        }
+    }
 
     private Morke() { }
 
@@ -51,6 +94,10 @@ public final class Morke {
         entity("morke_conjurador", CONJURER, 20, 2, 0.26);
         entity("morke_guardiao", GUARDIAN, 50, 7, 0.24);
         entity("fark", FARK, 220, 9, 0.29);
+        entity("morke_sombra", SHADOW, 16, 5, 0.34);
+        Registry.register(Registries.ENTITY_TYPE, VerdenWorldMod.id("morke_corvo"), CROW);
+        FabricDefaultAttributeRegistry.register(CROW, HostileEntity.createHostileAttributes()
+                .add(EntityAttributes.GENERIC_MAX_HEALTH, 6).add(EntityAttributes.GENERIC_FOLLOW_RANGE, 12));
         scythe = new SwordItem(ToolMaterials.NETHERITE, new Item.Settings()
                 .attributeModifiers(SwordItem.createAttributeModifiers(ToolMaterials.NETHERITE, 4, -2.8F)));
         Registry.register(Registries.ITEM, VerdenWorldMod.id("foice_fark"), scythe);
@@ -83,6 +130,9 @@ public final class Morke {
     }
 
     private static void tick(ServerWorld world) {
+        strike(world);
+        // No modo pacífico os monstros somem; não vale a pena reunir a seita.
+        if (world.getDifficulty() == net.minecraft.world.Difficulty.PEACEFUL) return;
         if (world.getRegistryKey() != World.OVERWORLD || world.getTime() % 40 != 0 || world.getPlayers().isEmpty()) return;
         Location site = VerdenWorldMod.terrain().byId.get(MorkeCave.SITE);
         if (site == null || world.getPlayers().stream().noneMatch(p ->
@@ -106,6 +156,14 @@ public final class Morke {
             spawn(world, ACOLYTE, center.add(p[0], 0, p[1]), new ItemStack(Items.IRON_SWORD));
         for (int[] p : new int[][] {{-3, 8}, {1, 8}})
             spawn(world, GUARDIAN, center.add(p[0], 0, p[1]), new ItemStack(Items.IRON_AXE));
+        for (int[] p : new int[][] {{0, -3}, {-9, 5}, {8, 6}, {-14, -3}}) {
+            var crow = CROW.create(world);
+            if (crow == null) continue;
+            crow.refreshPositionAndAngles(center.getX() + p[0] + 0.5, floor + (p[0] == -14 ? 2.2 : 4.5),
+                    center.getZ() + p[1] + 0.5, 0, 0);
+            crow.setPersistent();
+            world.spawnEntity(crow);
+        }
         state.at = world.getTime();
         state.markDirty();
     }

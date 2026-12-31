@@ -789,5 +789,7 @@
   "block.verden_world.runa_morke_roxa": "Mork rune (violet)",
   "block.verden_world.fogueira_viajante": "Traveler's Campfire",
   "block.verden_world.marco_trilha": "Trail Marker",
-  "block.verden_world.corda_escalada": "Climbing Rope"
+  "block.verden_world.corda_escalada": "Climbing Rope",
+  "entity.verden_world.morke_sombra": "Shadow of Mork",
+  "entity.verden_world.morke_corvo": "Crow of Mork"
 }

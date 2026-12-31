@@ -23,6 +23,7 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
+import net.minecraft.util.Formatting;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
@@ -31,6 +32,7 @@ public class MorkeistEntity extends HostileEntity {
     private final ServerBossBar bar = new ServerBossBar(Text.literal("Fark, o coroado de Mörk"),
             BossBar.Color.PURPLE, BossBar.Style.NOTCHED_10);
     private Vec3d circle;
+    private int age_;
     private int windup, cooldown = 60, phase;
 
     public MorkeistEntity(EntityType<? extends HostileEntity> type, World world) {
@@ -80,8 +82,20 @@ public class MorkeistEntity extends HostileEntity {
                 for (ServerPlayerEntity player : bar.getPlayers())
                     player.addStatusEffect(new StatusEffectInstance(StatusEffects.DARKNESS, 200));
                 playSound(SoundEvents.ENTITY_WARDEN_ROAR, 1.5F, 1.4F);
+                Morke.statueEyes(world, true);
+                for (ServerPlayerEntity player : bar.getPlayers())
+                    player.sendMessage(Text.literal("Os olhos de Mörk se abrem.").formatted(Formatting.LIGHT_PURPLE), false);
             }
         }
+        // A Sombra não dura: se desfaz meio minuto depois de sair da coroa.
+        if (getType() == Morke.SHADOW) {
+            world.spawnParticles(ParticleTypes.SMOKE, getX(), getY() + 1, getZ(), 2, 0.3, 0.6, 0.3, 0.01);
+            if (++age_ > 600) discard();
+        }
+        // Desperta, a estátua ataca junto: um círculo sob cada jogador.
+        if (fark && phase == 2 && age % 140 == 0)
+            for (ServerPlayerEntity player : bar.getPlayers())
+                if (player.squaredDistanceTo(this) < 400) Morke.doom(world, player.getPos(), this);
         if (!fark && getType() != Morke.CONJURER) return;
         LivingEntity target = getTarget();
         if (windup > 0) {
@@ -102,6 +116,22 @@ public class MorkeistEntity extends HostileEntity {
             circle = target.getPos();
             windup = 30;
             cooldown = fark ? 90 : 70;
+        }
+    }
+
+    @Override
+    public void onDeath(DamageSource source) {
+        super.onDeath(source);
+        if (!(getWorld() instanceof ServerWorld world)) return;
+        if (getType() == Morke.FARK) {
+            Morke.statueEyes(world, false);
+            for (ServerPlayerEntity player : bar.getPlayers())
+                player.sendMessage(Text.literal("A coroa de Fark se parte. Os olhos de Mörk se apagam.")
+                        .formatted(Formatting.LIGHT_PURPLE), false);
+        } else if (getType() != Morke.SHADOW && getType() != Morke.ACOLYTE && getRandom().nextFloat() < 0.5F) {
+            world.spawnParticles(ParticleTypes.SQUID_INK, getX(), getY() + 2, getZ(), 40, 0.3, 0.3, 0.3, 0.1);
+            playSound(SoundEvents.ENTITY_PHANTOM_AMBIENT, 1.4F, 0.5F);
+            Morke.SHADOW.spawn(world, getBlockPos(), SpawnReason.MOB_SUMMONED);
         }
     }
 

@@ -895,5 +895,7 @@
   "block.verden_world.runa_morke_roxa": "Runa de Mörk (violeta)",
   "block.verden_world.fogueira_viajante": "Fogueira de Viajante",
   "block.verden_world.marco_trilha": "Marco de Trilha",
-  "block.verden_world.corda_escalada": "Corda de Escalada"
+  "block.verden_world.corda_escalada": "Corda de Escalada",
+  "entity.verden_world.morke_sombra": "Sombra de Mörk",
+  "entity.verden_world.morke_corvo": "Corvo de Mörk"
 }

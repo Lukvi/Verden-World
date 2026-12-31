@@ -47,6 +47,7 @@ public final class MorkeCave {
         stairs(local);
         tree(local);
         hall(local);
+        statue(local);
         cages(local);
         collapse(local);
     }
@@ -108,7 +109,7 @@ public final class MorkeCave {
     }
 
     private static void hall(Trees.Sink out) {
-        for (int[] p : new int[][] {{-9, -10}, {-2, -11}, {5, -10}, {9, -5}, {9, 3}, {4, 6}, {-7, 6}, {-10, -3}})
+        for (int[] p : new int[][] {{-9, -10}, {6, -10}, {9, -5}, {9, 3}, {4, 6}, {-7, 6}, {-10, -3}})
             for (int y = 0; y < 9; y++)
                 out.set(p[0], y, p[1], y == 3 ? "verden_world:runa_morke_roxa" : "minecraft:polished_basalt");
         for (int x = -6; x <= 4; x++)
@@ -123,6 +124,27 @@ public final class MorkeCave {
             int z = -2 + (int) Math.round(7 * Math.sin(Math.toRadians(a)));
             out.set(x, -1, z, a % 24 == 0 ? "verden_world:runa_morke_roxa" : "verden_world:runa_morke_azul");
         }
+    }
+
+    /** Olhos da estátua, em relação ao centro e ao piso: apagados até Fark os despertar. */
+    public static final int[][] EYES = {{-2, 7, -10}, {0, 7, -10}};
+
+    /** Mörk atrás do altar: corpo, asas abertas e coroa. */
+    private static void statue(Trees.Sink out) {
+        for (int y = 0; y < 7; y++)
+            for (int x = -3; x <= 1; x++)
+                if (y < 2 || x > -3 && x < 1) out.set(x, y, -11, "minecraft:polished_blackstone_bricks");
+        for (int i = 1; i <= 7; i++)
+            for (int y = Math.max(2, i / 2 + 1); y <= Math.min(8, 4 + i / 2 + (i & 1)); y++) {
+                String feather = (i & 1) == 0 ? "minecraft:black_concrete" : "minecraft:obsidian";
+                out.set(-2 - i, y, -12, feather);
+                out.set(i, y, -12, feather);
+            }
+        for (int x = -2; x <= 0; x++)
+            for (int y = 6; y <= 7; y++) out.set(x, y, -11, "minecraft:gilded_blackstone");
+        for (int[] eye : EYES) out.set(eye[0], eye[1], eye[2], "minecraft:blackstone");
+        for (int x = -3; x <= 1; x++)
+            out.set(x, 8, -10, (x & 1) == 0 ? "minecraft:dark_oak_fence" : "minecraft:mangrove_roots");
     }
 
     private static void cages(Trees.Sink out) {
