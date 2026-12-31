@@ -1,6 +1,7 @@
 package io.github.lukvi.verdenworld.entity;
 
 import net.minecraft.entity.EntityType;
+import io.github.lukvi.verdenworld.event.MaarizPirates;
 import io.github.lukvi.verdenworld.event.MaarizLife;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.sound.SoundCategory;
@@ -55,6 +56,16 @@ public final class FlerinDecorEntity extends PathAwareEntity {
         }
         if (getType() == MaarizLife.SMOKEHOUSE) {
             if (age % 10 == 0) world.spawnParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, getX(), getY() + 2.1, getZ(), 0, 0.0, 1.0, 0.0, 0.03);
+            return;
+        }
+        if (getType() == MaarizPirates.CANNON) {
+            // Um tiro de festim a cada meio minuto, só se houver alguém por perto para ouvir.
+            if (age % 600 != 0 || world.getClosestPlayer(this, 40.0) == null) return;
+            double yaw = Math.toRadians(getBodyYaw());
+            world.spawnParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, getX() - Math.sin(yaw) * 1.3, getY() + 0.7,
+                    getZ() + Math.cos(yaw) * 1.3, 14, 0.2, 0.15, 0.2, 0.02);
+            world.playSound(null, getBlockPos(), SoundEvents.ENTITY_FIREWORK_ROCKET_LARGE_BLAST,
+                    SoundCategory.BLOCKS, 1.6F, 0.6F);
             return;
         }
         if (getType() != FlerinDecor.FOOD_STALL || age % 8 != 0) return;
