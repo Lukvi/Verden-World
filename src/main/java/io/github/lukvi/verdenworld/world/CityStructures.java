@@ -1054,10 +1054,16 @@ public final class CityStructures {
             return edge >= -2 && edge < 2;
         }
 
-        /** Folha do portão no meio da muralha, com verga de pedra fechando o alto da passagem. */
+        /**
+         * Portaria: folha no meio da muralha, vão em arco, lampiões sob a verga e, por cima, a casa da
+         * guarda com frestas e ameias.
+         */
         private void gate(int dx, int dz, int g) {
             int top = g + (spec.radius() < 300 ? 6 : 12);
             int open = spec.radius() < 300 ? 5 : 8;
+            // Junto às ombreiras o vão fica mais baixo: é o que desenha o arco.
+            int jamb = jambDistance(dx, dz, 3);
+            int clear = open - (jamb == 1 ? (open > 5 ? 3 : 2) : jamb == 2 ? 1 : 0);
             double edge = inside(spec, dx, dz);
             if (edge >= -0.75 && edge < 0.75) {
                 String kingdom = switch (spec.theme()) {
@@ -1066,15 +1072,54 @@ public final class CityStructures {
                     case ADOBE -> "flerin";
                     default -> "nagdaar";
                 };
-                for (int y = g; y < g + open; y++) set(dx, y, dz, "verden_world:portao_" + kingdom + "[open=false]");
+                for (int y = g; y < g + clear; y++) set(dx, y, dz, "verden_world:portao_" + kingdom + "[open=false]");
             }
-            String stone = switch (spec.theme()) {
+            boolean face = edge < -1 || edge >= 1;
+            for (int y = g + clear; y < top; y++) set(dx, y, dz, face && y == g + clear ? gateAccent() : gateStone());
+            if (!face && jamb > 2 && mix(dx, dz) % 5 == 0 && (edge < -0.75 || edge >= 0.75))
+                set(dx, g + clear - 1, dz, "minecraft:lantern[hanging=true]");
+            // Casa da guarda sobre o vão.
+            set(dx, top, dz, gateStone());
+            if (face) {
+                set(dx, top + 1, dz, gateStone());
+                set(dx, top + 2, dz, mix(dx, dz) % 3 == 0 ? "minecraft:iron_bars" : gateStone());
+                set(dx, top + 3, dz, gateAccent());
+            }
+            set(dx, top + 4, dz, gateStone());
+            if (face && Math.floorMod(dx + dz, 2) == 0) set(dx, top + 5, dz, gateStone());
+            gateBanner(dx, dz, g);
+        }
+
+        private String gateStone() {
+            return switch (spec.theme()) {
                 case DARK -> "minecraft:deepslate_bricks";
                 case MARBLE -> "minecraft:quartz_bricks";
                 default -> "minecraft:stone_bricks";
             };
-            for (int y = g + open; y < top; y++) set(dx, y, dz, stone);
-            gateBanner(dx, dz, g);
+        }
+
+        private String gateAccent() {
+            return switch (spec.theme()) {
+                case DARK -> "minecraft:polished_blackstone_bricks";
+                case MARBLE -> "minecraft:quartz_pillar";
+                default -> "minecraft:chiseled_stone_bricks";
+            };
+        }
+
+        /** Distância até a muralha mais próxima, ou {@code reach} se não houver dentro dele. */
+        private int jambDistance(int dx, int dz, int reach) {
+            for (int r = 1; r < reach; r++)
+                for (int x = -r; x <= r; x++)
+                    for (int z = -r; z <= r; z++)
+                        if (Math.max(Math.abs(x), Math.abs(z)) == r && cell(dx + x, dz + z) == WALL) return r;
+            return reach;
+        }
+
+        private boolean besideGate(int dx, int dz) {
+            for (int x = -4; x <= 4; x++)
+                for (int z = -4; z <= 4; z++)
+                    if (cell(dx + x, dz + z) == STREET && gatePassage(dx + x, dz + z)) return true;
+            return false;
         }
 
         /** Estandartes com a fênix dourada na face externa dos portões de Jord. */
@@ -1101,6 +1146,17 @@ public final class CityStructures {
                 stone = spec.theme() == Theme.DARK ? "minecraft:cracked_deepslate_bricks"
                         : royal ? "minecraft:cracked_polished_blackstone_bricks" : "minecraft:cracked_stone_bricks";
             int top = g + (royal ? 9 : spec.radius() < 300 ? 6 : 12);
+            // Pilares dos portões: mais altos que a muralha, com faixas e um fogo no alto.
+            if (!royal && besideGate(dx, dz)) {
+                int high = top + 5;
+                for (int y = g - 1; y < high; y++)
+                    set(dx, y, dz, y == g || y == top - 1 || y == high - 1 ? gateAccent() : stone);
+                if (Math.floorMod(dx + dz, 2) == 0) {
+                    set(dx, high, dz, stone);
+                    if (mix(dx, dz) % 4 == 0) set(dx, high + 1, dz, "minecraft:lantern");
+                }
+                return;
+            }
             for (int y = g - 1; y < top; y++) set(dx, y, dz, stone);
             if (mix(dx / 2, dz / 2) % 2 == 0) set(dx, top, dz, stone);
             // Nagdaar: rochas pontiagudas no alto, contra qualquer fuga.

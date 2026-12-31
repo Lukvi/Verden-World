@@ -58,7 +58,7 @@ A divisão abaixo segue o quadro; onde um item tocar a área de outro, combine p
 
 - [x] Missões marcadas no mapa, ou uma trilha até o destino (o mapa é muito grande). — Claude (mapa GPS): objetivo no mapa e no minimapa, com rota e trilha de faíscas (falta o dono testar)
 - [x] Teleporte melhor pelo Atlas de Verden: clicar no ponto exato para onde ir. — Claude (mapa GPS): tecla M, clicar e teleportar (falta o dono testar)
-- [ ] Interface mostrando quantos Mønter o jogador tem.
+- [x] Interface mostrando quantos Mønter o jogador tem. — Claude (mapa GPS): aparece sob o minimapa, com as coordenadas (falta testar)
 
 ## Crime e controle das cidades — Claude (personagem)
 
@@ -69,7 +69,7 @@ A divisão abaixo segue o quadro; onde um item tocar a área de outro, combine p
 
 - [x] Algumas lojas ainda estão pequenas. — Claude (cidades e vilas): todo comércio tem no mínimo 9x9, com balcão e atendente (falta o dono testar)
 - [x] Casas apertadas demais; é difícil até passar. — Claude (cidades e vilas): casas pequenas maiores e móveis encostados nas paredes (falta o dono testar)
-- [ ] Portões dos reinos estão ruins.
+- [ ] Portões dos reinos estão ruins. — cidades e vilas: portaria com arco, pilares mais altos, casa da guarda e lampiões (falta o dono testar)
 - [ ] Câmara de Areia está feia.
 - [x] Alfaiataria não é encontrada (com roupas e clima). — cidades e vilas: toda cidade tem ao menos uma, com balcão (falta o dono testar)
 - [ ] Mundo muito escuro: melhorar a iluminação.

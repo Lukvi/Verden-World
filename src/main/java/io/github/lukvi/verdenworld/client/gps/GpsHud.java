@@ -255,7 +255,8 @@ public final class GpsHud {
         }
         long time = (client.world.getTimeOfDay() + 6000) % 24000;
         String clock = String.format(Locale.ROOT, "%02d:%02d", time / 1000, time % 1000 * 60 / 1000);
-        String where = x + ", " + client.player.getBlockY() + ", " + z;
+        String where = x + ", " + client.player.getBlockY() + ", " + z + " · "
+                + client.player.getInventory().count(VerdenWorldMod.MONTER) + " Mønters";
         int y = bottom ? top - 24 : top + size + 4;
         line(context, client, place + " · " + clock, left, y, size, rightSide, GpsUi.GOLD_LIGHT);
         line(context, client, where, left, y + 11, size, rightSide, GpsUi.TEXT);
