@@ -947,6 +947,9 @@ public static final ItemGroup VERDEN_GROUP = FabricItemGroup.builder()
         io.github.lukvi.verdenworld.event.StreetSceneService.register();
         io.github.lukvi.verdenworld.event.FolkTalkService.register();
         io.github.lukvi.verdenworld.event.CrowdService.register();
+        PayloadTypeRegistry.playS2C().register(io.github.lukvi.verdenworld.network.VerdenEventPayload.ID,
+                io.github.lukvi.verdenworld.network.VerdenEventPayload.CODEC);
+        io.github.lukvi.verdenworld.event.StreetEventService.register();
         io.github.lukvi.verdenworld.event.WantedPosterService.register();
         MarketVendorService.register();
         RegionalEconomyService.register();

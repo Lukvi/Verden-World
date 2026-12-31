@@ -277,6 +277,7 @@ public final class VerdenWorldClient implements ClientModInitializer {
         RaceTraitFeature.register();
         AppearanceFeature.register();
         CompassHud.register();
+        EventHud.register();
         io.github.lukvi.verdenworld.client.gps.GpsHud.register();
         PartyClient.register();
         ClientPlayNetworking.registerGlobalReceiver(io.github.lukvi.verdenworld.network.VerdenJournalPayload.ID,

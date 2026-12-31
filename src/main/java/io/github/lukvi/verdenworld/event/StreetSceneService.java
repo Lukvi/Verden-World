@@ -4,7 +4,6 @@ import io.github.lukvi.verdenworld.VerdenWorldMod;
 import io.github.lukvi.verdenworld.core.Location;
 import io.github.lukvi.verdenworld.core.PopulationPolicy;
 import io.github.lukvi.verdenworld.core.StreetScene;
-import io.github.lukvi.verdenworld.core.WorldEvent;
 import io.github.lukvi.verdenworld.entity.VerdenResidentEntity;
 import io.github.lukvi.verdenworld.player.CrimeState;
 import io.github.lukvi.verdenworld.player.PlayerProgressState;
@@ -111,7 +110,7 @@ public final class StreetSceneService {
         SCENES.forEach(scene -> active.addAll(scene.cast));
         world.getEntitiesByType(VerdenWorldMod.RESIDENT, player.getBoundingBox().expand(64.0, 16.0, 64.0),
                         r -> r.getCommandTags().contains(BUSY) && !active.contains(r.getUuid())
-                                && !r.getCommandTags().contains(GateService.CARRIER))
+                                && !r.getCommandTags().contains(GateService.CARRIER) && !StreetEventService.holds(r.getUuid()))
                 .forEach(r -> r.getCommandTags().remove(BUSY));
     }
 
@@ -170,10 +169,13 @@ public final class StreetSceneService {
             scene.lines = StreetScene.chat(world.getTimeOfDay(), world.isRaining(),
                     names.isEmpty() ? "" : names.get(0), roll);
         else if (kind == StreetScene.Kind.QUARREL) scene.lines = StreetScene.quarrel(roll);
-        else if (kind == StreetScene.Kind.CRIER)
-            scene.lines = StreetScene.news(town.name, names, PlayerProgressState.get(world).worldEvents()
+        else if (kind == StreetScene.Kind.CRIER) {
+            List<String> news = new ArrayList<>(StreetEventService.headlines(town.id));
+            PlayerProgressState.get(world).worldEvents()
                     .activeOn(world.getTimeOfDay() / 24000L, town.region.toLowerCase(Locale.ROOT))
-                    .stream().map(WorldEvent::title).toList(), roll);
+                    .forEach(event -> news.add(event.title()));
+            scene.lines = StreetScene.news(town.name, names, news, roll);
+        }
         for (UUID id : scene.cast)
             if (world.getEntity(id) instanceof VerdenResidentEntity actor) actor.addCommandTag(BUSY);
         if (kind == StreetScene.Kind.MUSIC) {
@@ -238,6 +240,12 @@ public final class StreetSceneService {
             sound(world, lead, SoundEvents.BLOCK_NOTE_BLOCK_FLUTE.value(),
                     (float) Math.pow(2.0, (semitone - 12) / 12.0));
             particles(world, lead, ParticleTypes.NOTE, 1);
+        }
+        // No meio da apresentação, a balada de quem está ouvindo.
+        if (age >= 200 && age % 70 == 60) {
+            List<String> verses = StreetEventService.ballad(world, lead);
+            int verse = (int) ((age - 200) / 70);
+            if (verse < verses.size()) lead.say(verses.get(verse), 65);
         }
         if (cast.size() > 1 && age % 120 == 60) {
             VerdenResidentEntity fan = cast.get(1 + (int) (age / 120 % (cast.size() - 1)));

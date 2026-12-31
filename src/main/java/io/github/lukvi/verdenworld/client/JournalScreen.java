@@ -110,7 +110,7 @@ public final class JournalScreen extends Screen {
             line(context, (earned.contains(name) ? "✔ " : "· ") + name
                             + (earned.contains(name) ? "" : " — " + FamePolicy.howToEarn(name)),
                     y, earned.contains(name) ? 0xFFB9D99A : 0xFF9A968C);
-            y += 11;
+            y += 9;
         }
         NbtCompound reputation = data.getCompound("reputation");
         y += 6;
