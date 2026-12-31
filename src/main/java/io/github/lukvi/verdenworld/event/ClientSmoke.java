@@ -87,115 +87,61 @@ public final class ClientSmoke {
         SPAWNED.clear();
     }
 
+    private static int number;
+
     private static void script(MinecraftServer server) {
         ServerWorld world = server.getOverworld();
+        var terrain = VerdenWorldMod.terrain();
         step(100, () -> {
-            tell(server, "shot:chegada");
-        });
-        step(60, () -> {
             var intro = player(server);
             IntroductionCameraDirector.clear(intro);
             IntroductionCitySceneBuilder.clear(intro);
             IntroductionSceneBuilder.finish(intro);
             io.github.lukvi.verdenworld.player.IntroductionProgressState.get(world).set(intro.getUuid(), 99, -1);
-            intro.setInvulnerable(false);
-            command(server, "time set noon");
-            command(server, "weather clear 100000");
+            command(server, "time set 5000");
+            command(server, "weather clear 1000000");
             command(server, "gamerule doDaylightCycle false");
+            command(server, "gamerule doWeatherCycle false");
             command(server, "gamerule doMobSpawning false");
-            player(server).changeGameMode(GameMode.CREATIVE);
-            for (int x = -30; x <= 30; x++) for (int z = -30; z <= 40; z++)
-                world.setBlockState(new BlockPos(x, 219, z), Blocks.SMOOTH_STONE.getDefaultState(), 2);
-            player(server).teleport(world, 0.5, 220, 0.5, 0.0F, 8.0F);
-            tell(server, "close");
+            intro.changeGameMode(GameMode.SPECTATOR);
+            tell(server, "hud");
         });
-        List<EntityType<?>> types = new ArrayList<>();
-        for (EntityType<?> type : Registries.ENTITY_TYPE)
-            if (Registries.ENTITY_TYPE.getId(type).getNamespace().equals("verden_world")) types.add(type);
-        for (int from = 0; from < types.size(); from += 4) {
-            List<EntityType<?>> group = types.subList(from, Math.min(types.size(), from + 4));
-            String name = "bichos" + (from / 4);
-            step(40, () -> {
-                clear();
-                StringBuilder names = new StringBuilder();
-                for (int i = 0; i < group.size(); i++) {
-                    spawn(world, group.get(i), 4.5 - i * 3.0, 220, 7.5, false);
-                    names.append(' ').append(Registries.ENTITY_TYPE.getId(group.get(i)).getPath());
-                }
-                VerdenWorldMod.LOG.info("SMOKE {}:{}", name, names);
-                tell(server, "close");
-            });
-            step(10, () -> tell(server, "shot:" + name));
-        }
-        step(20, () -> clear());
-        for (var item : Registries.ITEM) {
-            if (!Registries.ITEM.getId(item).getNamespace().equals("verden_world")) continue;
-            step(1, () -> player(server).setStackInHand(Hand.MAIN_HAND, new ItemStack(item)));
-        }
-        step(20, () -> {
-            player(server).setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY);
-            player(server).equipStack(EquipmentSlot.CHEST, new ItemStack(MedievalContent.ASAS_DE_FERRO));
-            tell(server, "third");
-        });
-        step(30, () -> tell(server, "shot:asas_costas"));
-        step(10, () -> {
-            player(server).changeGameMode(GameMode.SURVIVAL);
-            player(server).teleport(world, 0.5, 290, 0.5, 0.0F, 5.0F);
-        });
-        step(15, () -> tell(server, "fly"));
-        for (int i = 0; i < 16; i++) step(5, () -> VerdenWorldMod.LOG.info("SMOKE pos voando={} {}",
-                player(server).isFallFlying(), player(server).getPos()));
-        step(5, () -> tell(server, "shot:asas_voo"));
-        step(30, () -> {
-            VerdenWorldMod.LOG.info("SMOKE voando={} y={} z={}", player(server).isFallFlying(),
-                    player(server).getY(), player(server).getZ());
-            tell(server, "shot:asas_voo2");
-        });
-        step(20, () -> {
-            tell(server, "land");
-            player(server).changeGameMode(GameMode.CREATIVE);
-            player(server).teleport(world, 0.5, 220, 0.5, 0.0F, 0.0F);
-        });
-        step(60, () -> {
-            clear();
-            spawn(world, LegendService.DAN, 0.5, 220, 9.5, true);
-            for (int i = 0; i < 3; i++) spawn(world, EntityType.HUSK, -4 + i * 4, 220, 20, true);
-            tell(server, "close");
-        });
-        for (int i = 0; i < 6; i++) {
-            String name = "dan" + i;
-            step(25, () -> tell(server, "shot:" + name));
-        }
-        step(20, () -> {
-            clear();
-            player(server).teleport(world, 0.5, 220, 0.5, 0.0F, 0.0F);
-            tell(server, "grimoire");
-        });
-        step(40, () -> tell(server, "shot:grimorio"));
-        step(20, () -> tell(server, "close"));
-        step(20, () -> tell(server, "journal"));
-        step(40, () -> tell(server, "shot:diario"));
-        step(20, () -> tell(server, "close"));
-        var town = VerdenWorldMod.terrain().byId.get("karamarraw");
-        if (town != null) {
-            step(20, () -> {
-                player(server).changeGameMode(GameMode.SURVIVAL);
-                command(server, "effect give @a resistance infinite 4");
-                command(server, "effect give @a slow_falling 30 0");
-                int y = VerdenWorldMod.terrain().sample(town.x, town.z).surface + 6;
-                player(server).teleport(world, town.x + 0.5, y, town.z + 0.5, 0.0F, 0.0F);
-                VerdenWorldMod.LOG.info("SMOKE ilha {} {} {} {}", town.name, town.x, y, town.z);
-            });
-            for (int i = 0; i < 8; i++) {
-                String name = "karamarraw" + i;
-                step(100, () -> {
-                    var near = world.getOtherEntities(player(server), player(server).getBoundingBox().expand(48));
-                    VerdenWorldMod.LOG.info("SMOKE ilha pos={} chao={} perto={}", player(server).getBlockPos(),
-                            player(server).isOnGround(), near.stream().map(e -> Registries.ENTITY_TYPE.getId(e.getType()).getPath()).toList());
-                    tell(server, "shot:" + name);
-                });
-            }
+        for (var place : terrain.locations) view(server, place.id, place.x, place.z);
+        for (var river : terrain.riverInfos()) {
+            int i = river.xs.length / 2;
+            view(server, "rio_" + river.id, (int) ((river.xs[i - 1] + river.xs[i]) / 2), (int) ((river.zs[i - 1] + river.zs[i]) / 2));
         }
         step(100, () -> tell(server, "stop"));
+    }
+
+    private static void view(MinecraftServer server, String id, int x, int z) {
+        ServerWorld world = server.getOverworld();
+        String name = String.format("%02d_%s", ++number, id);
+        step(260, () -> {
+            tell(server, "close");
+            int y = VerdenWorldMod.terrain().sample(x, z).surface;
+            player(server).teleport(world, x + 0.5, y + 70, z - 85 + 0.5, 0.0F, 38.0F);
+        });
+        step(10, () -> tell(server, "shot:" + name + "_alto"));
+        step(120, () -> {
+            var terrain = VerdenWorldMod.terrain();
+            int[] spot = null;
+            // Um ponto ao ar livre, ao nível do chão, olhando para o centro.
+            search:
+            for (int radius = 28; radius <= 60; radius += 8)
+                for (int angle = 180; angle < 540; angle += 30) {
+                    int sx = x + (int) (Math.sin(Math.toRadians(angle)) * radius);
+                    int sz = z + (int) (Math.cos(Math.toRadians(angle)) * radius);
+                    int top = world.getTopY(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING, sx, sz);
+                    if (top <= terrain.sample(sx, sz).surface + 2) {
+                        spot = new int[] {sx, top, sz};
+                        break search;
+                    }
+                }
+            if (spot == null) spot = new int[] {x, world.getTopY(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING, x, z - 40), z - 40};
+            float yaw = (float) Math.toDegrees(Math.atan2(-(x - spot[0]), z - spot[2]));
+            player(server).teleport(world, spot[0] + 0.5, spot[1] + 1.5, spot[2] + 0.5, yaw, -4.0F);
+        });
+        step(10, () -> tell(server, "shot:" + name + "_chao"));
     }
 }

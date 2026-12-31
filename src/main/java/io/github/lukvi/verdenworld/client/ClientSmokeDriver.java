@@ -42,6 +42,7 @@ final class ClientSmokeDriver {
                 ScreenshotRecorder.saveScreenshot(client.runDirectory, order.substring(5) + ".png",
                         client.getFramebuffer(), ignored -> { });
             } else if (order.equals("close")) client.setScreen(null);
+            else if (order.equals("hud")) { client.options.hudHidden = true; client.setScreen(null); }
             else if (order.equals("third")) client.options.setPerspective(Perspective.THIRD_PERSON_BACK);
             else if (order.equals("fly")) fly = 0;
             else if (order.equals("land")) {
