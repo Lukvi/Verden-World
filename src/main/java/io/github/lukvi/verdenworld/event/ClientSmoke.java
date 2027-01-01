@@ -87,6 +87,67 @@ public final class ClientSmoke {
         SPAWNED.clear();
     }
 
+    /** Fotos das criaturas, personagens, decoração e céu dos efeitos de ambiente. */
+    private static void ambienteShots(MinecraftServer server, ServerWorld world) {
+        Runnable stage = () -> {
+            clear();
+            player(server).changeGameMode(GameMode.CREATIVE);
+            command(server, "time set noon");
+            for (int x = -12; x <= 12; x++) for (int z = -4; z <= 16; z++)
+                world.setBlockState(new BlockPos(x, 219, z), Blocks.SMOOTH_STONE.getDefaultState(), 2);
+            player(server).teleport(world, 0.5, 220, 0.5, 0.0F, 12.0F);
+            tell(server, "close");
+        };
+        step(60, () -> {
+            stage.run();
+            var variants = io.github.lukvi.verdenworld.core.WildLife.Variant.values();
+            for (int i = 0; i < variants.length; i++) {
+                double x = 4.5 - (i % 7) * 1.4, z = i < 7 ? 3.5 : 5.5;
+                var critter = (io.github.lukvi.verdenworld.entity.VerdenCritterEntity) spawn(world,
+                        io.github.lukvi.verdenworld.LifeContent.CRITTER, x, 220 + (i < 7 ? 0.2 : 0.9), z, false);
+                critter.setUp(variants[i], critter.getBlockPos());
+            }
+        });
+        step(20, () -> tell(server, "shot:amb_bichinhos"));
+        step(40, () -> {
+            stage.run();
+            var people = io.github.lukvi.verdenworld.core.NotableCharacter.values();
+            for (int i = 0; i < people.length; i++) {
+                var who = (io.github.lukvi.verdenworld.entity.VerdenNotableEntity) spawn(world,
+                        io.github.lukvi.verdenworld.NotableContent.NOTABLE, 5.5 - (i % 4) * 3.4, 220,
+                        i < 4 ? 5.5 : 9.5, false);
+                who.setCharacter(people[i]);
+            }
+        });
+        step(20, () -> tell(server, "shot:amb_personagens"));
+        String[] blocks = {"candelabro_veroogh", "poste_chama_palida", "braseiro_ferro", "lareira_pedra",
+                "lustre_cristal", "cristal_yettus", "trono_real", "poltrona_real", "vaso_ipe", "mesa_mapas",
+                "estante_grimorios", "barril_porto"};
+        step(60, () -> {
+            stage.run();
+            for (int i = 0; i < blocks.length; i++) {
+                BlockPos pos = new BlockPos(5 - (i % 6) * 2, 220, i < 6 ? 4 : 7);
+                world.setBlockState(pos, Registries.BLOCK.get(VerdenWorldMod.id(blocks[i])).getDefaultState(), 3);
+            }
+            player(server).teleport(world, 0.5, 221, 0.0, 0.0F, 22.0F);
+        });
+        step(20, () -> tell(server, "shot:amb_decoracao_dia"));
+        step(20, () -> command(server, "time set midnight"));
+        step(40, () -> tell(server, "shot:amb_decoracao_noite"));
+        step(5, () -> player(server).teleport(world, 0.5, 220, 0.5, 0.0F, -25.0F));
+        for (int i = 0; i < 40; i++) {
+            int n = i;
+            step(1, () -> server.getOverworld().spawnParticles(player(server),
+                    io.github.lukvi.verdenworld.particle.VerdenParticles.LANTERN, true,
+                    (n * 7 % 23) - 11.0, 221 + (n * 5 % 9), 8 + (n * 3 % 17), 1, 0, 0, 0, 0));
+        }
+        step(40, () -> tell(server, "shot:amb_lanternas"));
+        step(5, () -> {
+            for (int x = -12; x <= 12; x++) for (int z = -4; z <= 16; z++) for (int y = 220; y <= 221; y++)
+                world.setBlockState(new BlockPos(x, y, z), Blocks.AIR.getDefaultState(), 2);
+        });
+    }
+
     private static void script(MinecraftServer server) {
         ServerWorld world = server.getOverworld();
         step(100, () -> {
@@ -196,6 +257,7 @@ public final class ClientSmoke {
                 });
             }
         }
+        ambienteShots(server, world);
         step(100, () -> tell(server, "stop"));
     }
 }
