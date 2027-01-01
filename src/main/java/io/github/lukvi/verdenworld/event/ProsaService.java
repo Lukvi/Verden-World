@@ -45,6 +45,8 @@ public final class ProsaService {
     /** O que o jogador está vendo; o cliente só devolve a posição escolhida. */
     private static final class Session {
         UUID resident;
+        /** O segundo morador de uma conversa a três. */
+        UUID other;
         /** Ids do menu; vazio dentro de uma cena. */
         List<String> menu = List.of();
         Prosa.Scene scene;
@@ -178,6 +180,7 @@ public final class ProsaService {
     private static void menu(ServerPlayerEntity player, VerdenResidentEntity resident, Session session, String line) {
         session.scene = null;
         session.topic = null;
+        session.other = null;
         session.gain = 0;
         Prosa.Context c = context(player, resident);
         Random random = new Random(resident.getUuid().getLeastSignificantBits() ^ c.day() * 31L);
@@ -189,7 +192,8 @@ public final class ProsaService {
         // Primeiro o que este morador está esperando de você.
         scenes.stream().filter(s -> s.conditions().stream().anyMatch(x -> x.startsWith("mesmo="))).limit(2)
                 .forEach(s -> add(ids, labels, "entregar:" + s.id(), "! " + s.title()));
-        for (String kind : new String[] {"final", "arco", "eco", "encargo", "romance", "historia", "enigma"}) {
+        for (String kind : new String[] {"final", "arco", "eco", "encargo", "romance", "roda", "historia", "enigma"}) {
+            if (kind.equals("roda") && partnerFor(player, resident) == null) continue;
             scenes.stream().filter(s -> s.kind().equals(kind)
                             && s.conditions().stream().noneMatch(x -> x.startsWith("mesmo="))).findFirst()
                     .ifPresent(s -> add(ids, labels, color(kind) + ":" + s.id(), s.title()));
@@ -218,6 +222,7 @@ public final class ProsaService {
     private static String color(String kind) {
         return switch (kind) {
             case "romance" -> "flerte";
+            case "roda" -> "conversar";
             case "arco", "encargo", "final" -> "ajuda";
             default -> "historia";
         };
@@ -269,9 +274,49 @@ public final class ProsaService {
         } else {
             Prosa.Scene scene = book.scenes().get(name);
             if (scene == null || !available(scene, c)) return;
+            if (scene.kind().equals("roda")) {
+                VerdenResidentEntity other = partnerFor(player, resident);
+                if (other == null) {
+                    menu(player, resident, session, "Ora, foi embora. Fica para outra hora.");
+                    return;
+                }
+                session.other = other.getUuid();
+                other.getNavigation().stop();
+                other.getLookControl().lookAt(player, 30.0F, 30.0F);
+                other.say("Ah, ouça isto também.", 80);
+            }
             session.scene = scene;
             node(player, resident, session, "inicio");
         }
+    }
+
+    /** Outro morador adulto ao lado, com nome diferente, para entrar na conversa. */
+    private static VerdenResidentEntity partnerFor(ServerPlayerEntity player, VerdenResidentEntity resident) {
+        return player.getServerWorld().getEntitiesByClass(VerdenResidentEntity.class,
+                        resident.getBoundingBox().expand(7.0, 3.0, 7.0), other -> other != resident && other.isAlive()
+                                && !other.isBaby() && !other.isSleeping() && !other.isIntroductionCrowd()
+                                && RelationshipService.canChat(other)
+                                && !other.getGivenName().equals(resident.getGivenName()))
+                .stream().min(java.util.Comparator.comparingDouble(resident::squaredDistanceTo)).orElse(null);
+    }
+
+    /** Quem você apoiou e quem contrariou lembram disso nos cumprimentos. */
+    private static void takeSide(ServerPlayerEntity player, VerdenResidentEntity a, VerdenResidentEntity b,
+                                 String side, int amount) {
+        if (side.isEmpty() || b == null) return;
+        ProsaState state = ProsaState.get(player.getServerWorld());
+        Map<String, Prosa.Mark> marks = state.of(player.getUuid());
+        long day = ResidentDialogueService.today(player);
+        for (var entry : List.of(Map.entry("A", a), Map.entry("B", b))) {
+            String npc = entry.getValue().getUuid().toString();
+            boolean backed = side.equals("AB") || side.equals(entry.getKey());
+            marks.remove((backed ? "contrariou@" : "apoiou@") + npc);
+            marks.put((backed ? "apoiou@" : "contrariou@") + npc, new Prosa.Mark(npc, day));
+            entry.getValue().setPersistent();
+        }
+        state.markDirty();
+        if (side.equals("B")) gain(player, b, amount, false);
+        if (side.equals("AB")) gain(player, b, 1, false);
     }
 
     private static void answer(ServerPlayerEntity player, VerdenResidentEntity resident, Session session,
@@ -310,7 +355,10 @@ public final class ProsaService {
             inventory.markDirty();
         }
         apply(player, resident, scene, choice);
-        session.gain += choice.gain();
+        VerdenResidentEntity other = second(player, session);
+        takeSide(player, resident, other, choice.side(), choice.gain());
+        // Apoiar o segundo morador não rende amizade com o primeiro.
+        session.gain += choice.side().equals("B") ? 0 : choice.gain();
         if (choice.target().isEmpty()) {
             finish(player, resident, session, choice.postpone());
             menu(player, resident, session, "Diga.");
@@ -373,6 +421,21 @@ public final class ProsaService {
                 SoundCategory.PLAYERS, 0.8F, 1.0F);
     }
 
+    private static VerdenResidentEntity second(ServerPlayerEntity player, Session session) {
+        return session.other != null && player.getServerWorld().getEntity(session.other)
+                instanceof VerdenResidentEntity other && other.isAlive() ? other : null;
+    }
+
+    /** Dá nome a cada fala quando são duas pessoas. */
+    private static List<String> voiced(ServerPlayerEntity player, VerdenResidentEntity resident, Session session,
+                                       List<String> lines) {
+        VerdenResidentEntity other = second(player, session);
+        if (!session.scene.kind().equals("roda") || other == null) return lines;
+        return lines.stream().map(line -> line.startsWith("&")
+                ? other.getGivenName() + ": " + line.substring(1)
+                : resident.getGivenName() + ": " + line).toList();
+    }
+
     /** Fim de cena: a amizade entra de uma vez, para sair no meio não render nada. */
     private static void finish(ServerPlayerEntity player, VerdenResidentEntity resident, Session session,
                                boolean postpone) {
@@ -392,11 +455,11 @@ public final class ProsaService {
         if (node.choices().isEmpty()) {
             finish(player, resident, session, false);
             // As falas finais ficam na tela, e o menu volta junto.
-            Session next = session;
-            menu(player, resident, next, String.join("\n", node.lines()));
+            List<String> last = voiced(player, resident, session, node.lines());
+            menu(player, resident, session, String.join("\n", last));
             return;
         }
-        page(player, resident, session, node.lines(), node.choices());
+        page(player, resident, session, voiced(player, resident, session, node.lines()), node.choices());
     }
 
     private static void page(ServerPlayerEntity player, VerdenResidentEntity resident, Session session,

@@ -23,7 +23,7 @@ public final class RegionalLandmarkChecks {
         Set<String> covered=new HashSet<>(unique);
         for(String id:new String[]{"jord","nagdaar","flerin","veroogh","montainezz","geerd","hyjnottir","hejury","okse",
                 "verfaeg","villaes","rodi","hjam","porto_jord","muzaloth","templo_casthiel","intersecao_rios",
-                "tortuga","barba_douro","manari","bahabas","sodom","norona","ilhabela","golfo_davy","estaleiro_sancarib"}) covered.add(id);  // povoados de Maariz (MaarizStructures)
+                "tortuga","sancarib","manari","bahabas","sodom","norona","ilhabela","golfo_davy","estaleiro_sancarib"}) covered.add(id);  // povoados de Maariz (MaarizStructures)
         if(terrain.byId.size()!=67 || covered.size()!=67 || !covered.containsAll(terrain.byId.keySet()))
             throw new AssertionError("Cobertura física incompleta do atlas: "+covered.size()+"/"+terrain.byId.size());
         int minX=Integer.MAX_VALUE,minZ=Integer.MAX_VALUE,maxX=Integer.MIN_VALUE,maxZ=Integer.MIN_VALUE;

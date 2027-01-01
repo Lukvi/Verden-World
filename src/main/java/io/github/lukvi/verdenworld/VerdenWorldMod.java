@@ -891,6 +891,8 @@ public static final ItemGroup VERDEN_GROUP = FabricItemGroup.builder()
         io.github.lukvi.verdenworld.event.RelationshipService.register();
         io.github.lukvi.verdenworld.event.PlayerSocialService.register();
         io.github.lukvi.verdenworld.world.IntersectionBlocks.register();
+        io.github.lukvi.verdenworld.world.WhisperFieldsBlocks.register();
+        io.github.lukvi.verdenworld.event.WhisperFieldsService.register();
         io.github.lukvi.verdenworld.event.IntersectionLifeService.register();
         io.github.lukvi.verdenworld.event.BlockadeService.register();
         io.github.lukvi.verdenworld.event.QuestProgressService.register();
@@ -908,6 +910,9 @@ public static final ItemGroup VERDEN_GROUP = FabricItemGroup.builder()
         io.github.lukvi.verdenworld.event.VerooghLife.register();
         io.github.lukvi.verdenworld.event.JordLife.register();
         io.github.lukvi.verdenworld.event.MaarizLife.register();
+        io.github.lukvi.verdenworld.event.MaarizPirates.register();
+        io.github.lukvi.verdenworld.event.MaarizSurprises.register();
+        io.github.lukvi.verdenworld.event.MaarizBoss.register();
         CharacterSheetService.register();
         CharacterProgressService.register();
         CharacterHealthService.register();

@@ -53,7 +53,7 @@ public final class StampService {
 
     /** Chamado quando o jogador abre o balcão: carimba se for taverna ou estalagem de um lugar novo. */
     static void visit(ServerPlayerEntity player, VerdenResidentEntity keeper) {
-        String job = tag(keeper, ShopTradeService.ROLE);
+        String job = tag(keeper, ShopTradeService.TRADE);
         if (!job.equals("TAVERN") && !job.equals("INN")) return;
         String town = tag(keeper, ShopTradeService.TOWN);
         if (!StampPolicy.TOWNS.contains(town)) return;
