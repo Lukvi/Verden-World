@@ -1,5 +1,6 @@
 package io.github.lukvi.verdenworld.client;
 
+import io.github.lukvi.verdenworld.core.EventPolicy;
 import io.github.lukvi.verdenworld.core.EventUi;
 import io.github.lukvi.verdenworld.network.VerdenEventPayload;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
@@ -80,9 +81,12 @@ public final class EventHud {
         if (versus != null) {
             float t = (now - versusSince) / (float) VERSUS_MS;
             if (t >= 1.0F) versus = null;
-            else EventUi.versus(painter, width, height * 2 / 7, versus.getString("versus"),
-                    versus.getString("rival"), versus.getString("rank"), versus.getInt("won"),
-                    versus.getInt("lost"), t);
+            else {
+                int top = height * 2 / 7, stage = versus.getInt("stage");
+                EventUi.versus(painter, width, top, versus.getString("versus"), versus.getString("rival"),
+                        versus.getString("rank"), stage > 0 ? -1 : versus.getInt("won"), versus.getInt("lost"), t);
+                if (stage > 0) EventUi.ladder(painter, width, top + 56, EventPolicy.ROUNDS, stage - 1);
+            }
         }
         if (banner != null) {
             float t = (now - bannerSince) / (float) BANNER_MS;

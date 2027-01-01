@@ -44,6 +44,7 @@ public final class ChronicleService {
         NbtList feats = new NbtList();
         feat(feats, "Ladrões apanhados", deeds.thieves());
         feat(feats, "Duelos vencidos", deeds.duels());
+        feat(feats, "Torneios vencidos", deeds.tourneys());
         feat(feats, "Crianças achadas", deeds.children());
         feat(feats, "Encargos feitos", deeds.errands());
         feat(feats, "Caçadas", deeds.hunts());
