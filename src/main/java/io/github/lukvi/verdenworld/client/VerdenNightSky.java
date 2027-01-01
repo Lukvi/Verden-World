@@ -4,6 +4,7 @@ import io.github.lukvi.verdenworld.VerdenWorldMod;
 import io.github.lukvi.verdenworld.core.Location;
 import io.github.lukvi.verdenworld.core.NightSkyPolicy;
 import io.github.lukvi.verdenworld.particle.VerdenParticles;
+import io.github.lukvi.verdenworld.world.FrozenShore;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.world.ClientWorld;
@@ -53,16 +54,11 @@ public final class VerdenNightSky {
             starY -= 0.5;
             starZ += stepZ;
         }
-        float strength = NightSkyPolicy.auroraStrength(world.getTimeOfDay());
-        if (world.getTime() % 4 == 0 && random.nextFloat() < strength && nearNorth(px, pz)) {
-            double x = px + random.nextInt(121) - 60;
-            // Faixa ondulada ao norte (z negativo) do jogador.
-            double z = pz - 58 + Math.sin(x / 19.0 + world.getTime() / 400.0) * 11;
-            world.addImportantParticle(VerdenParticles.AURORA, true, x, py + 30 + random.nextInt(6), z, 0, 0, 0);
-        }
     }
 
-    private static boolean nearNorth(double x, double z) {
+    static boolean nearNorth(double x, double z) {
+        int[] shore = FrozenShore.spot(VerdenWorldMod.terrain());
+        if (shore != null && Math.hypot(x - shore[0], z - shore[1]) < NightSkyPolicy.NORTH_RANGE) return true;
         for (Location location : VerdenWorldMod.terrain().locations) {
             if (NightSkyPolicy.northern(location.id)
                     && Math.hypot(x - location.x, z - location.z) < NightSkyPolicy.NORTH_RANGE) return true;
