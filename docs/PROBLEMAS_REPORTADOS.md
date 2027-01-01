@@ -89,3 +89,4 @@ A divisão abaixo segue o quadro; onde um item tocar a área de outro, combine p
 - [x] Lojas sem vendedor e tavernas sem taverneiro de manhã (01/01, falta testar no jogo de vocês): o relógio do comércio e das rotinas estava 6 horas atrasado em relação ao do painel (ao meio-dia, a cidade achava que eram 6h).
 - [x] Alfaiatarias de Flerin sem vendedor (01/01): em 7 lojas "Sedas e Linhos" o atendente era posto dentro do estoque.
 - [x] Novidade (01/01, falta testar no jogo de vocês): Caderneta do Viajante, um carimbo por cidade ao abrir o balcão da taverna ou estalagem, com prêmios e a direção da próxima.
+- [x] Novidade (01/01, falta testar no jogo de vocês): correio. No dia seguinte a um trabalho, um mensageiro leva a carta de agradecimento com um agrado.
