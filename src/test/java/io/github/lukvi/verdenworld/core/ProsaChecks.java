@@ -22,6 +22,11 @@ public final class ProsaChecks {
         Prosa.Context any = new Prosa.Context("GENTIL", "flerin", false, false, 60, "NONE", true, false,
                 "a", 9, Map.of());
         long lines = 0;
+        // "espera" é posta pelo serviço quando há uma entrega pendente com aquele morador.
+        marks.add("espera");
+        for (Prosa.Scene scene : book.scenes().values())
+            if (scene.kind().equals("chamado"))
+                check(scene.nodes().get("inicio").lines().get(0).length() <= 60, "chamado longo: " + scene.id());
         for (Prosa.Topic topic : book.topics().values()) {
             check(topic.label().length() <= LABEL, "rótulo longo: " + topic.label());
             check(topic.answers().keySet().containsAll(Prosa.TEMPERS), "faltam temperamentos: " + topic.id());
