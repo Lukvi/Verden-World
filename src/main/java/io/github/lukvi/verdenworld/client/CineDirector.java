@@ -46,7 +46,7 @@ public final class CineDirector {
         ClientTickEvents.END_CLIENT_TICK.register(CineDirector::tick);
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, access) -> {
             var command = literal("cena");
-            for (String name : List.of("panorama", "personagem", "leviata", "lanternas")) {
+            for (String name : List.of("panorama", "amanhecer", "personagem", "leviata", "lanternas")) {
                 command.then(literal(name).executes(context -> {
                     requested = name;
                     wait = 5; // espera o chat fechar
@@ -93,6 +93,16 @@ public final class CineDirector {
             play(client, "leviata");
             return;
         }
+        // Primeiro amanhecer visto em cada capital.
+        long hour = client.world.getTimeOfDay() % 24000L;
+        Location sunrise = capitalAround(client, 160);
+        if (sunrise != null && (hour >= 23200L || hour < 900L) && !client.world.isRaining()
+                && client.world.isSkyVisible(client.player.getBlockPos().up())
+                && !SEEN.contains("amanhecer:" + sunrise.id)) {
+            remember("amanhecer:" + sunrise.id);
+            play(client, "amanhecer");
+            return;
+        }
         Location city = festival(client);
         // Uma vez por noite de festa, só depois que o céu já se encheu.
         if (city != null && client.world.getTimeOfDay() % 24000L > 17200L) {
@@ -134,6 +144,15 @@ public final class CineDirector {
                         new CineShot(90, 7, 7, 150, 190, 2, 2.5, 7, 12)),
                         () -> here, behind, city == null ? "Noite das lanternas" : "Noite das lanternas em " + city.name));
             }
+            case "amanhecer" -> {
+                Vec3d here = client.player.getPos();
+                Location place = capitalAround(client, 300);
+                client.setScreen(new CineScreen(List.of(
+                        new CineShot(120, 5, 8, 160, 200, 1.2, 2.5, 1.6, 5),     // o herói diante do céu
+                        new CineShot(160, 10, 30, -30, 60, 6, 34, 2, 0),         // sobe sobre os telhados
+                        new CineShot(100, 24, 18, 100, 150, 20, 16, 3, 3)),
+                        () -> here, behind, place == null ? "Amanhecer" : "Amanhece em " + place.name));
+            }
             default -> {
                 Vec3d here = client.player.getPos();
                 client.setScreen(new CineScreen(List.of(
@@ -167,6 +186,14 @@ public final class CineDirector {
         for (Location city : VerdenWorldMod.terrain().locations) {
             if (city.isCapital() && Math.hypot(client.player.getX() - city.x, client.player.getZ() - city.z) < 200
                     && LanternFestival.active(city.id, client.world.getTimeOfDay())) return city;
+        }
+        return null;
+    }
+
+    private static Location capitalAround(MinecraftClient client, double range) {
+        for (Location city : VerdenWorldMod.terrain().locations) {
+            if (city.isCapital()
+                    && Math.hypot(client.player.getX() - city.x, client.player.getZ() - city.z) < range) return city;
         }
         return null;
     }

@@ -14,6 +14,7 @@ import net.minecraft.util.math.Vec3d;
 public final class CapitalFlyoverScreen extends Screen {
     private final VerdenArrivalBannerPayload place;
     private ArmorStandEntity camera;
+    private CineDouble double_;
     private Vec3d origin;
     private boolean previousHudHidden;
     private Perspective previousPerspective;
@@ -39,6 +40,7 @@ public final class CapitalFlyoverScreen extends Screen {
         move(0);
         move(0);
         client.setCameraEntity(camera);
+        double_ = CineDouble.spawn(client.world, client.player);
     }
 
     private void move(int age) {
@@ -98,6 +100,7 @@ public final class CapitalFlyoverScreen extends Screen {
             client.setCameraEntity(client.player);
             client.options.hudHidden = previousHudHidden;
             client.options.setPerspective(previousPerspective);
+            if (double_ != null && client.world != null) double_.discardCopy(client.world);
         }
         super.removed();
     }
