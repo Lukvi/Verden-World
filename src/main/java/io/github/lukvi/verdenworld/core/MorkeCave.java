@@ -183,6 +183,12 @@ public final class MorkeCave {
                 for (int y = 0; y < pile; y++)
                     out.set(x, y, z, ((x + y + z) & 1) == 0 ? "minecraft:cobbled_deepslate" : "minecraft:gravel");
                 if (d < 2.6) for (int y = Math.max(8, pile); y <= DEPTH + 6; y++) out.set(x, y, z, AIR);
+                // Borda de rocha quebrada, acima da água do pântano, para o rasgo não inundar a caverna.
+                if (d >= 2.6 && d < 4.0) {
+                    int top = DEPTH + 2 + (int) ((Trees.mix(x, z, 23) >>> 9) & 1);
+                    for (int y = 8; y <= top; y++)
+                        out.set(x, y, z, ((x + y * 3 + z) % 5) == 0 ? "minecraft:cobbled_deepslate" : "minecraft:blackstone");
+                }
                 if (((x * 7 + z * 3) % 11) == 0) out.set(x, -1, z, "minecraft:black_concrete_powder");
             }
     }
