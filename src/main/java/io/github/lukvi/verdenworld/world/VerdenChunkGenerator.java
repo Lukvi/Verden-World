@@ -80,7 +80,7 @@ public class VerdenChunkGenerator extends ChunkGenerator {
                 }
             } else {
                 // Um nome errado ou um mod ausente viraria ar sem ninguém perceber.
-                if (!Registries.BLOCK.containsId(Identifier.of(k)) && Identifier.of(k).getNamespace().equals("minecraft"))
+                if (!Registries.BLOCK.containsId(Identifier.of(k)))
                     VerdenWorldMod.LOG.warn("Bloco ausente no worldgen (ficará vazio): {}", k);
                 block = Registries.BLOCK.get(Identifier.of(k)).getDefaultState();
             }
@@ -124,6 +124,8 @@ public class VerdenChunkGenerator extends ChunkGenerator {
         // apenas a vegetação natural gerada por Verden. A cobertura do solo vem depois,
         // mas continua respeitando árvores porque só ocupa células vazias.
         Set<Long> naturalTreeCells = new HashSet<>();
+        io.github.lukvi.verdenworld.core.VerlaafFlora.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) ->
+                placeOutsideCities(t, chunk, pos, preArchitectureCells, x, y, z, id));
         Trees.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
             pos.set(x, y, z);
             if (chunk.getBlockState(pos).isAir()) {
@@ -215,12 +217,9 @@ public class VerdenChunkGenerator extends ChunkGenerator {
                     || id.endsWith("valley") || id.endsWith("bluet") || id.endsWith("poppy"))) return;
             chunk.setBlockState(pos.set(x, y, z), state(id), false);
         });
-<<<<<<< HEAD
-=======
         // O oásis de Yettus escava o lago nas dunas e assenta ruínas e caravana.
         YettusDesert.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(),
                 (x, y, z, id) -> placeCastleBlock(chunk, pos, x, y, z, id));
->>>>>>> main
         // Castelos dos reinos: ocupam a área por inteiro, com salas, masmorras e baús.
         CastleStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(),
                 (x, y, z, id) -> placeCastleBlock(chunk, pos, x, y, z, id));
@@ -564,6 +563,10 @@ public class VerdenChunkGenerator extends ChunkGenerator {
     @Override
     public Pool<SpawnSettings.SpawnEntry> getEntitySpawnList(RegistryEntry<Biome> biome, StructureAccessor accessor,
                                                             SpawnGroup group, BlockPos pos) {
+        // Nada vive em Karamarraw.
+        if (io.github.lukvi.verdenworld.core.KaramarrawPolicy.onIsland(
+                VerdenWorldMod.terrain().byId.get("karamarraw"), pos.getX(), pos.getZ()))
+            return Pool.empty();
         if (group == SpawnGroup.MONSTER
                 && SafeTownPolicy.inTown(VerdenWorldMod.terrain().locations, pos.getX(), pos.getZ()))
             return Pool.empty();
