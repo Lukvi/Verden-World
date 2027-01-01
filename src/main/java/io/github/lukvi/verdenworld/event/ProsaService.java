@@ -12,6 +12,7 @@ import io.github.lukvi.verdenworld.network.ProsaPayload;
 import io.github.lukvi.verdenworld.player.PlayerProgressState;
 import io.github.lukvi.verdenworld.player.ProsaState;
 import io.github.lukvi.verdenworld.player.RelationshipState;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -66,7 +67,55 @@ public final class ProsaService {
                 context.server().execute(() -> open(context.player(), payload.entityId())));
         ServerPlayNetworking.registerGlobalReceiver(ProsaChoicePayload.ID, (payload, context) ->
                 context.server().execute(() -> choose(context.player(), payload)));
-        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> SESSIONS.remove(handler.player.getUuid()));
+        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
+            SESSIONS.remove(handler.player.getUuid());
+            CALLED.remove(handler.player.getUuid());
+        });
+        ServerTickEvents.END_SERVER_TICK.register(server -> {
+            if (server.getTicks() % CALL_EVERY != 0) return;
+            server.getPlayerManager().getPlayerList().forEach(ProsaService::call);
+        });
+    }
+
+    /** De quanto em quanto tempo se procura alguém que queira chamar o jogador. */
+    private static final int CALL_EVERY = 40;
+    /** Descanso entre dois chamados ao mesmo jogador, e antes de o mesmo morador repetir. */
+    private static final int PLAYER_REST = 20 * 45;
+    private static final int RESIDENT_REST = 20 * 60 * 8;
+    /** Por jogador: o tique do último chamado de cada morador; a chave nula guarda o último de todos. */
+    private static final Map<UUID, Map<UUID, Integer>> CALLED = new HashMap<>();
+
+    /** Quem espera algo de você, ou tem laço com você, puxa assunto quando você passa. */
+    private static void call(ServerPlayerEntity player) {
+        if (!player.isAlive() || player.isSpectator() || player.isSneaking()
+                || player.currentScreenHandler != player.playerScreenHandler) return;
+        int now = player.getServer().getTicks();
+        Map<UUID, Integer> calls = CALLED.computeIfAbsent(player.getUuid(), id -> new HashMap<>());
+        Integer last = calls.get(null);
+        if (last != null && now - last >= 0 && now - last < PLAYER_REST) return;
+        for (VerdenResidentEntity near : player.getServerWorld().getEntitiesByClass(VerdenResidentEntity.class,
+                player.getBoundingBox().expand(6.0, 3.0, 6.0), r -> r.isAlive() && !r.isBaby() && !r.isSleeping()
+                        && !r.isIntroductionCrowd() && r.getSpeech().isEmpty() && RelationshipService.canChat(r))) {
+            Integer before = calls.get(near.getUuid());
+            if (before != null && now - before >= 0 && now - before < RESIDENT_REST || !near.canSee(player)) continue;
+            Prosa.Context c = context(player, near);
+            if (book.scenes().values().stream().anyMatch(s -> s.conditions().stream().anyMatch(x -> x.startsWith("mesmo="))
+                    && !s.kind().equals("socorro") && available(s, c)))
+                c.marks().put("espera", new Prosa.Mark(c.npc(), c.day()));
+            List<Prosa.Scene> fits = new ArrayList<>(book.scenes().values());
+            fits.removeIf(s -> !s.kind().equals("chamado") || !Prosa.matches(s.conditions(), c));
+            if (fits.isEmpty()) continue;
+            // Uma entrega pendente fala mais alto que o resto.
+            if (c.marks().containsKey("espera"))
+                fits.removeIf(s -> !s.conditions().contains("requer=espera"));
+            String line = fits.get(near.getRandom().nextInt(fits.size())).nodes().get("inicio").lines().get(0)
+                    .replace("{jogador}", player.getGameProfile().getName());
+            near.say(line, 70);
+            near.getLookControl().lookAt(player, 30.0F, 30.0F);
+            calls.put(near.getUuid(), now);
+            calls.put(null, now);
+            return;
+        }
     }
 
     private static VerdenResidentEntity resident(ServerPlayerEntity player, int entityId) {

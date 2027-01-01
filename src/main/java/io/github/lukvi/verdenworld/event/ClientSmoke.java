@@ -106,17 +106,18 @@ public final class ClientSmoke {
             intro.changeGameMode(GameMode.SPECTATOR);
             tell(server, "hud");
         });
-        int[] spot = io.github.lukvi.verdenworld.world.FrozenShore.spot(terrain);
-        double cx = spot[0] + 0.5, cz = spot[1] + 0.5;
-        int level = 91;
-        shot(server, "1_margem_dia", cx + 30, level + 38, cz + 75, 158, 26);
-        shot(server, "2_cabana", cx - 2, level + 5, cz + 6, 152, 4);
-        step(20, () -> command(server, "time set 18000"));
-        shot(server, "3_aurora_gelo", cx + 4, level + 5, cz + 66, 180, -12);
-        shot(server, "4_aurora_cais", cx, level + 4, cz + 30, 174, -18);
-        shot(server, "5_cristais", cx + 40, level + 6, cz + 56, 150, -6);
-        shot(server, "6_noite_alto", cx + 20, level + 45, cz + 90, 168, 16);
-        shot(server, "7_so_ceu", cx, level + 20, cz + 40, 180, -28);
+        var campos = terrain.byId.get("campos_malditos");
+        double cx = campos.x + 0.5, cz = campos.z + 0.5;
+        int level = terrain.sample(campos.x, campos.z).surface + 1;
+        shot(server, "1_posto_alto", cx + 22, level + 26, cz + 30, 143, 36);
+        shot(server, "2_trilha", cx + 24, level + 4, cz + 6, 100, 6);
+        step(20, () -> command(server, "gamemode creative @a"));
+        shot(server, "3_cobrador", cx + 7, level, cz, 90, 0);
+        step(400, () -> { });
+        step(20, () -> command(server, "execute at @e[type=verden_world:lycanthrope,limit=1] run tp @a ~-5 ~1 ~4 facing ~ ~1.5 ~"));
+        step(8, () -> tell(server, "shot:4_fera"));
+        step(900, () -> command(server, "execute at @e[type=verden_world:franklin,limit=1] run tp @a ~-3 ~ ~-3 facing ~ ~1.2 ~"));
+        step(8, () -> tell(server, "shot:5_franklin"));
         step(100, () -> tell(server, "stop"));
     }
 
