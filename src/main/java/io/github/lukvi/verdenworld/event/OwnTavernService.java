@@ -13,6 +13,8 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
+import net.minecraft.block.BlockState;
+import net.minecraft.block.DoorBlock;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.ItemUsageContext;
@@ -189,6 +191,7 @@ public final class OwnTavernService {
         }
         boolean open = OwnTavernPolicy.open(DailyRoutine.minuteOfDay(world.getTimeOfDay()));
         room.guests.removeIf(guest -> !step(world, player, home, guest, open));
+        door(world, home, room);
         if (!open || (room.next -= 10) > 0) return;
         room.next = OwnTavernPolicy.gap(player.getRandom().nextInt(1 << 20));
         if (room.guests.size() >= OwnTavernPolicy.seats(tavern.served)
@@ -199,6 +202,19 @@ public final class OwnTavernService {
         if (guest == null) return;
         tavern.today++;
         state.markDirty();
+    }
+
+    /** Freguês não sabe abrir porta: ela abre quando alguém de pé a caminho chega perto, e fecha depois. */
+    private static void door(ServerWorld world, PropertyState.Property home, Room room) {
+        for (int dy = 0; dy <= 1; dy++) {
+            BlockPos pos = new BlockPos(home.doorX(), home.doorY() + dy, home.doorZ());
+            BlockState block = world.getBlockState(pos);
+            if (!(block.getBlock() instanceof DoorBlock door)) continue;
+            boolean wanted = room.guests.stream().anyMatch(g -> (!g.seated || g.leaving > 0)
+                    && g.body.squaredDistanceTo(pos.toCenterPos()) < 9);
+            if (block.get(DoorBlock.OPEN) != wanted) door.setOpen(null, world, block, pos, wanted);
+            return;
+        }
     }
 
     /** Um lugar de pé perto do balcão, dentro da casa e ainda vago. */
