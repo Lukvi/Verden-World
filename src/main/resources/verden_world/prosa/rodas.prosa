@@ -1,0 +1,193 @@
+// Conversas a três: dois moradores discordam. Quem você apoia, e quem você contraria, lembram.
+## d.poco | roda | O poço ou a ponte?
+: Se sobrar um Mønter na vila, é para cavar outro poço.
+& Poço? A ponte está caindo! Vai beber água do lado de lá como?
+> O poço primeiro. -> um +2 lado=A
+> A ponte primeiro. -> dois +2 lado=B
+> Os dois, aos poucos. -> meio +1 lado=AB xp=10
+> Não me meto nisso. -> fim adiar
+# um
+: Ouviu? Gente sensata ainda existe.
+& Sensata e de pernas secas, por enquanto.
+# dois
+& Finalmente! Amanhã levo as tábuas.
+: Leve. E leve também o seu balde para a fila.
+# meio
+: Aos poucos... aceito, se começar pela corda do poço.
+& E por duas tábuas da ponte. Duas!
+## d.gato | roda | De quem é o gato?
+: Esse gato é meu. Come na minha casa há três invernos.
+& Come aí e dorme na minha. Gato mora onde dorme.
+> É de quem alimenta. -> um +2 lado=A
+> É de quem ele escolhe dormir. -> dois +2 lado=B
+> O gato é dele mesmo. -> meio +1 lado=AB xp=10
+> Não me meto nisso. -> fim adiar
+# um
+: Está dito. Vou dobrar a ração para garantir.
+& Dobre. Ele vai dormir ainda mais pesado no meu colo.
+# dois
+& Rá! O gato é um sábio e você também.
+: Traidor. O gato, digo. Você só um pouco.
+# meio
+: Isso explica a cara com que me olha.
+& Explica tudo. Somos hóspedes dele.
+## d.pao_sal | roda | Pão com mais sal?
+: Pão bom leva sal. Sem sal é esponja de forno.
+& Sal demais. Meu avô dizia que pão se tempera com fome.
+> Com sal. -> um +2 lado=A
+> Sem sal. -> dois +2 lado=B
+> Um de cada fornada. -> meio +1 lado=AB xp=10
+> Não me meto nisso. -> fim adiar
+# um
+: Palavra de quem tem língua.
+& Língua salgada. Beba água depois.
+# dois
+& Gosto de quem respeita o trigo.
+: Respeite o trigo o quanto quiser, ele continua sem graça.
+# meio
+: E quem lava as duas formas?
+& Você, que teve a ideia de falar em sal.
+## d.chuva_c | roda | Vai chover?
+: Amanhã chove. Meu joelho não erra desde a outra estação.
+& O céu ficou limpo no poente. Seu joelho está velho.
+> Confio no joelho. -> um +2 lado=A
+> Confio no céu. -> dois +2 lado=B
+> Recolham metade da roupa. -> meio +1 lado=AB xp=10
+> Não me meto nisso. -> fim adiar
+# um
+: Viu? Há respeito pela experiência.
+& Então leve você a roupa dela para dentro.
+# dois
+& Olhos abertos valem mais que junta que range.
+: Quando estiver pingando, não venha pedir meu toldo.
+# meio
+: Metade! É a coisa mais covarde e mais sábia do dia.
+& Fico com a metade que seca.
+## d.heranca | roda | A cadeira do avô
+: A cadeira de balanço do avô fica comigo. Eu cuidei dele.
+& Cuidou. E eu mandei dinheiro de longe cada lua para ele ter o que comer.
+> Quem cuidou merece. -> um +2 lado=A
+> Quem sustentou merece. -> dois +2 lado=B
+> Uma estação em cada casa. -> meio +1 lado=AB xp=10
+> Não me meto nisso. -> fim adiar
+# um
+: Não é pela cadeira. É por alguém ter visto as noites.
+& ...Eu não vi as noites. Isso é verdade.
+# dois
+& Mandar dinheiro é fácil. Mas não é nada. Admito.
+: Não foi fácil. Passei fome para mandar.
+# meio
+: E quem carrega?
+& Nós dois. Pelo menos isso fazemos juntos.
+## d.estranho | roda | O forasteiro na estrada
+: Um estranho pediu abrigo. Digo para dar o celeiro e trancar a casa.
+& Celeiro? Gente dorme em cama. Quem nega fogo, um dia pede.
+> Prudência: celeiro. -> um +2 lado=A
+> Acolher dentro de casa. -> dois +2 lado=B
+> Celeiro hoje, mesa amanhã. -> meio +1 lado=AB xp=10
+> Não me meto nisso. -> fim adiar
+# um
+: Levo um cobertor grosso. Não sou pedra.
+& Cobertor e sopa. Senão levo eu a sopa.
+# dois
+& Então vem dormir na minha sala também, se der errado.
+: Vou. E levo o pau de macarrão.
+# meio
+: Que ele coma conosco e mostre quem é. Aceito.
+& Aceito. Mas a sopa é hoje.
+## d.casorio | roda | Festa grande ou pequena?
+: Casamento na rua, com tambor, até o galo desistir.
+& Casamento se faz com seis pessoas e silêncio.
+> Festa na rua! -> um +2 lado=A
+> Só os chegados. -> dois +2 lado=B
+> Cerimônia pequena, festa grande. -> meio +1 lado=AB xp=10
+> Não me meto nisso. -> fim adiar
+# um
+: Já vou afinar o tambor.
+& Avise o dia, para eu estar longe.
+# dois
+& Seis? E quem vai chorar alto?
+: Eu choro baixo, como gente decente.
+# meio
+: Dois trabalhos em vez de um. Gostei.
+& Eu fico na primeira e fujo da segunda.
+## d.cao | roda | O cachorro que late
+: Seu cachorro late a noite inteira. A noite inteira!
+& Ele late para o que ronda. Já agradeceu alguma vez?
+> Ninguém dorme assim. -> um +2 lado=A
+> O cão está guardando. -> dois +2 lado=B
+> Que ele durma do lado de dentro. -> meio +1 lado=AB xp=10
+> Não me meto nisso. -> fim adiar
+# um
+: Obrigado. Achei que estava sonhando com latido.
+& Sonhando, ele não dormiu. Justo. Levo ele para dentro.
+# dois
+& Guardando o quê? A lua?
+: A lua, a sua porta e o seu sono ingrato.
+# meio
+: Se latir de dentro, o problema é seu.
+& Fechado. Ele ronca, vocês vão ver.
+## d.mar_terra | roda | Pescar ou plantar?
+: Quem pesca nunca passa fome. O mar não pede semente.
+& O mar também não avisa quando leva o barco. Terra fica.
+> O mar alimenta. -> um +2 lado=A
+> A terra segura. -> dois +2 lado=B
+> Troquem peixe por legume. -> meio +1 lado=AB xp=10
+> Não me meto nisso. -> fim adiar
+# um
+: Venha ao amanhecer, que ganha um remo.
+& E quando enjoar, a minha horta está aqui.
+# dois
+& Você planta raiz até na conversa.
+: Planto. E dá fruto, que é mais que rede vazia.
+# meio
+: A gente já faz isso. Só gosta de brigar antes.
+& É o tempero.
+## d.aprendiz | roda | O aprendiz desastrado
+: Quebrou três potes. Mando embora hoje.
+& Quebrou três tentando. Eu quebrei vinte no começo.
+> Três é demais. -> um +2 lado=A
+> Dê mais uma lua. -> dois +2 lado=B
+> Que comece pelo que não quebra. -> meio +1 lado=AB xp=10
+> Não me meto nisso. -> fim adiar
+# um
+: Pois é. ...Embora ele chegue cedo.
+& Chega cedo e varre o que quebra. Pense.
+# dois
+& Uma lua. O quarto pote sai do meu ombro?
+: Sai do meu, se quiser.
+# meio
+: Sacos de farinha. Quero ver quebrar farinha.
+& Ele dá um jeito, mas é um bom começo.
+## d.deuses_r | roda | Acender vela para quem?
+: Nesta casa a vela é para Sne. Sono tranquilo primeiro.
+& Para Natur! Sem colheita ninguém tem onde dormir.
+> Para Sne. -> um +2 lado=A
+> Para Natur. -> dois +2 lado=B
+> Duas velas. -> meio +1 lado=AB xp=10
+> Não me meto nisso. -> fim adiar
+# um
+: Que as asas dela cubram a sua porta.
+& E que ela não congele a minha horta.
+# dois
+& Depois não reclame de pesadelo.
+: Pesadelo de barriga cheia eu aguento.
+# meio
+: Gasto dobrado, paz dobrada.
+& Eu trago a segunda. É o mínimo.
+## d.musica_r | roda | A cantoria da praça
+: Esse menestrel canta desafinado há três dias.
+& Canta para comer. E as crianças param para ouvir.
+> Que ele descanse um dia. -> um +2 lado=A
+> Deixem o homem cantar. -> dois +2 lado=B
+> Que ensaie com alguém. -> meio +1 lado=AB xp=10
+> Não me meto nisso. -> fim adiar
+# um
+: Pago o almoço para ele descansar. Sério.
+& Isso eu aceito: pago a bebida.
+# dois
+& Então sente você na primeira fila.
+: Já sentei. Levo cera para você.
+# meio
+: Conheço uma velha que canta. Levo amanhã.
+& Olha só: brigando a gente resolve coisa.

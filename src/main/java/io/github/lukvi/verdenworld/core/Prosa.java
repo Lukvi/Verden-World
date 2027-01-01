@@ -18,7 +18,7 @@ import java.util.Map;
 public final class Prosa {
     public static final List<String> FILES = List.of("assuntos_vida", "assuntos_mundo", "assuntos_lugares",
             "historias", "romance", "missoes",
-            "saudacoes", "ecos", "enigmas", "final");
+            "saudacoes", "ecos", "enigmas", "final", "rodas");
     public static final List<String> TEMPERS =
             List.of("CORAJOSO", "CAUTELOSO", "GENTIL", "RANZINZA", "CURIOSO", "BRINCALHAO");
     public static final int DAILY_GAIN = 6;
@@ -26,7 +26,7 @@ public final class Prosa {
     public record Item(String id, int amount) { }
 
     public record Choice(String label, String target, int gain, List<String> marks, Item take, Item give,
-                         int monters, int xp, boolean postpone) { }
+                         int monters, int xp, boolean postpone, String side) { }
 
     public record Node(List<String> lines, List<Choice> choices) { }
 
@@ -97,11 +97,14 @@ public final class Prosa {
                     throw new IllegalStateException(where + " nó repetido");
             } else if (line.startsWith(":")) {
                 node.lines().add(line.substring(1).strip());
+            } else if (line.startsWith("&")) {
+                // Fala do segundo morador numa conversa a três.
+                node.lines().add("&" + line.substring(1).strip());
             } else if (line.startsWith(">")) {
                 if (topic != null) {
                     String[] parts = split(line.substring(1), "::", 3, where);
                     topic.followUps().add(new Choice(parts[0], "", Integer.parseInt(parts[2].replace("+", "")),
-                            List.of(), null, null, 0, 0, false));
+                            List.of(), null, null, 0, 0, false, ""));
                     topic.replies().add(parts[1]);
                 } else {
                     node.choices().add(choice(line.substring(1), where));
@@ -136,6 +139,7 @@ public final class Prosa {
         List<String> marks = new ArrayList<>();
         Item take = null, give = null;
         boolean postpone = false;
+        String side = "";
         for (String word : words(parts[1])) {
             if (word.startsWith("+")) gain = Integer.parseInt(word.substring(1));
             else if (word.startsWith("!")) marks.add(word.substring(1));
@@ -144,10 +148,11 @@ public final class Prosa {
             else if (word.startsWith("monters=")) monters = Integer.parseInt(word.substring(8));
             else if (word.startsWith("xp=")) xp = Integer.parseInt(word.substring(3));
             else if (word.equals("adiar")) postpone = true;
+            else if (word.startsWith("lado=")) side = word.substring(5);
             else if (target.isEmpty()) target = word;
             else throw new IllegalStateException(where + " efeito desconhecido: " + word);
         }
-        return new Choice(parts[0], target.equals("fim") ? "" : target, gain, marks, take, give, monters, xp, postpone);
+        return new Choice(parts[0], target.equals("fim") ? "" : target, gain, marks, take, give, monters, xp, postpone, side);
     }
 
     private static Item item(String text) {
