@@ -40,6 +40,8 @@ java -cp "$OUT" io.github.lukvi.verdenworld.core.AbilityActivationPolicyChecks
 java -cp "$OUT" io.github.lukvi.verdenworld.core.AtlasNavigationPolicyChecks
 java -cp "$OUT" io.github.lukvi.verdenworld.core.FlerinChecks src/main/resources/verden_world/maps
 java -cp "$OUT" io.github.lukvi.verdenworld.world.VillageChecks src/main/resources/verden_world/maps
+javac -nowarn -d "$OUT" -sourcepath src/main/java:src/test/java src/test/java/io/github/lukvi/verdenworld/world/StampChecks.java
+java -cp "$OUT" io.github.lukvi.verdenworld.world.StampChecks src/main/resources/verden_world/maps
 java -cp "$OUT" io.github.lukvi.verdenworld.world.StrongholdChecks src/main/resources/verden_world/maps
 java -cp "$OUT" io.github.lukvi.verdenworld.world.DungeonChecks src/main/resources/verden_world/maps
 java -cp "$OUT" io.github.lukvi.verdenworld.core.GuardianPolicyChecks
