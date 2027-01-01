@@ -111,6 +111,9 @@ public final class ClientSmoke {
         });
         step(20, () -> shopStart(server));
         step(100, () -> diagnose(server));
+        step(5, () -> probe(server));
+        step(100, () -> census(server));
+        step(600, () -> census(server));
         for (int i = 0; i < 14; i++) step(30, () -> shopAccept(server));
         step(20, () -> { report(server, "aceito"); tell(server, "first"); });
         step(20, () -> { holdParcel(server); });
@@ -160,6 +163,31 @@ public final class ClientSmoke {
                     + " livre=" + ShopLifeService.standable(world, c) + " chao=" + world.getBlockState(c.down())
                     + " pes=" + world.getBlockState(c) + " cabeca=" + world.getBlockState(c.up()));
         }
+    }
+
+    private static Entity probed;
+
+    private static void probe(MinecraftServer server) {
+        var world = server.getOverworld();
+        var resident = VerdenWorldMod.RESIDENT.create(world);
+        resident.assignProfile(io.github.lukvi.verdenworld.core.ResidentProfile.MARKET_VENDOR);
+        resident.addCommandTag("verden_sonda");
+        var at = player(server).getPos();
+        resident.refreshPositionAndAngles(at.x + 2, at.y, at.z, 0, 0);
+        log("sonda spawn=" + world.spawnEntity(resident) + " removido=" + resident.getRemovalReason());
+        probed = resident;
+    }
+
+    private static void census(MinecraftServer server) {
+        var world = server.getOverworld();
+        java.util.Map<String, Integer> count = new java.util.TreeMap<>();
+        for (Entity e : world.iterateEntities())
+            count.merge(Registries.ENTITY_TYPE.getId(e.getType()).getPath(), 1, Integer::sum);
+        log("censo " + count + " sonda_removida=" + (probed == null ? null : probed.getRemovalReason())
+                + " sonda_pos=" + (probed == null ? null : probed.getPos())
+                + " tick_entidades=" + world.shouldTickEntity(player(server).getBlockPos())
+                + " jogadores=" + world.getPlayers().size() + " jogador=" + player(server).getPos()
+                + " tickando=" + world.getTickManager().shouldTick());
     }
 
     private static void shopStart(MinecraftServer server) {
