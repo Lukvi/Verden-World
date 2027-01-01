@@ -346,6 +346,8 @@ public final class StreetEventService {
         double distance = player.distanceTo(thief);
         if (now > event.until || distance > 56.0) {
             tally(world, player, event, "thief", "lost");
+            ChronicleService.note(world, player, known(event, true) + " escapou com uma bolsa bem debaixo do nariz de "
+                    + player.getName().getString() + ".");
             banner(player, "O LADRÃO ESCAPOU", RivalPolicy.first(event.rival.getString("name"))
                     + " não vai esquecer esta vitória", RED, false);
             return false;
@@ -473,6 +475,7 @@ public final class StreetEventService {
         }
         if (player.getHealth() <= 7.0F) {
             tally(world, player, event, "duel", "lost");
+            ChronicleService.note(world, player, known(event, false) + " levou a melhor na praça.");
             rival.say("Levante-se. Lutou bem.", 80);
             banner(player, "DERROTA", "Cure-se e volte outro dia", RED, false);
             return false;
@@ -650,6 +653,8 @@ public final class StreetEventService {
         world.spawnParticles(ParticleTypes.HEART, guest.getX(), guest.getY() + 2.0, guest.getZ(),
                 6, 0.4, 0.3, 0.4, 0.0);
         RivalState.get(world).save(player.getUuid(), reformed ? "thanks_thief" : "thanks_child", null);
+        ChronicleService.note(world, player, guest.getCustomName().getString().substring(2)
+                + " veio agradecer, de presente na mão.");
         banner(player, "UM PRESENTE", guest.getCustomName().getString().substring(2)
                 + (reformed ? " trouxe pão quente" : " trouxe biscoitos e uma flor"), GREEN, true);
         return false;
@@ -705,6 +710,7 @@ public final class StreetEventService {
                 && tally(world, player, event, "duel", "won") >= RivalPolicy.FRIEND_AT) {
             RivalState state = RivalState.get(world);
             state.save(player.getUuid(), "friend", event.rival);
+            state.befriend(player.getUuid(), event.rival.getString("name"));
             state.save(player.getUuid(), "duel", null);
             monters += 20;
             ending = RivalPolicy.first(event.rival.getString("name")) + " agora é seu amigo";
@@ -714,6 +720,12 @@ public final class StreetEventService {
             owe(world, player, false, found.getGivenName(), found.getProfileId());
         player.giveItemStack(new ItemStack(VerdenWorldMod.MONTER, monters));
         HEADLINES.put(event.town, EventPolicy.headline(event.kind, player.getName().getString()));
+        String who = player.getName().getString();
+        ChronicleService.note(world, player, ending != null ? ending + "." : switch (event.kind) {
+            case THIEF -> who + " apanhou " + known(event, true) + " em plena rua.";
+            case DUEL -> who + " venceu " + known(event, false) + " num duelo de praça.";
+            default -> who + " devolveu uma criança perdida à família.";
+        });
         String done = switch (event.kind) {
             case THIEF -> "LADRÃO APANHADO";
             case DUEL -> "VITÓRIA";
