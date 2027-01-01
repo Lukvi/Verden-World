@@ -254,6 +254,7 @@ public final class VerdenWorldClient implements ClientModInitializer {
         VoyageClient.register();
         VoyageSceneScreen.register();
         AmbienceSettings.register();
+        CineDirector.register();
         VerdenWindEffects.register();
         VerdenLanternSky.register();
         VerdenWaterEffects.register();
