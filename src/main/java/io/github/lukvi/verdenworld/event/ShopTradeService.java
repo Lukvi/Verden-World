@@ -55,6 +55,7 @@ public final class ShopTradeService {
 
     static void open(ServerPlayerEntity player, VerdenResidentEntity keeper, String message) {
         String role = tag(keeper, ROLE, "");
+        StampService.visit(player, keeper);
         String view = role.equals("dados") ? "dados" : role.equals("pedido") ? "trabalho" : "balcao";
         // Há algo para resolver aqui: o balcão já abre no assunto.
         if (view.equals("balcao") && message.isEmpty() && tabs(player, keeper).contains("trabalho")

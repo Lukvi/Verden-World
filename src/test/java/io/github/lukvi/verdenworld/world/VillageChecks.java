@@ -71,6 +71,16 @@ public final class VillageChecks {
         Map<String, String> split = new HashMap<>(render(t, rodi.x - 60, rodi.z - 60, rodi.x, rodi.z + 60));
         split.putAll(render(t, rodi.x + 1, rodi.z - 60, rodi.x + 60, rodi.z + 60));
         check(whole.equals(split), "vilas devem ser iguais entre janelas/chunks");
+        // Em toda cidade e vila, ninguém atende de dentro de um móvel ou de uma parede.
+        for (String town : CityStructures.specs().stream().map(CityStructures.Spec::id).filter(t.byId::containsKey).toList())
+            for (var shop : ShopSpots.of(t, town)) {
+                var p = shop.attendant();
+                CityStructures.render(t, p.x(), p.z(), p.x(), p.z(), (x, y, z, block) -> {
+                    if (x == p.x() && z == p.z() && (y == p.y() || y == p.y() + 1))
+                        check(block.equals("minecraft:air") || block.contains("_door"),
+                                town + " " + shop.sign() + ": atendente tapado por " + block + " em " + p);
+                });
+            }
         System.out.println("VillageChecks: ok, " + VillageLayouts.ALL.size() + " povoados");
     }
 

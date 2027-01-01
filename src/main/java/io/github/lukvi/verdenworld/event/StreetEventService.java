@@ -24,6 +24,7 @@ import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.entity.EquipmentSlot;
+import net.minecraft.entity.ai.brain.MemoryModuleType;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -76,6 +77,10 @@ public final class StreetEventService {
         long blocked;
         /** Quando a tela de confronto acaba e a luta começa. */
         long ready;
+        /** Etapa do torneio. */
+        int round;
+        /** A tela de confronto espera a faixa da etapa anterior sair. */
+        long showAt;
     }
 
     private static final Map<UUID, Event> EVENTS = new HashMap<>();
@@ -83,6 +88,8 @@ public final class StreetEventService {
     private static final Map<String, String> HEADLINES = new HashMap<>();
     /** Quem já fez o seu papel e fica mais um pouco, para a última fala ser ouvida. */
     private static final Map<UUID, Long> LEAVING = new HashMap<>();
+    /** Onde um campeão está sendo festejado, e até quando. */
+    private static final Map<BlockPos, Long> PARTIES = new HashMap<>();
 
     private StreetEventService() { }
 
@@ -98,6 +105,7 @@ public final class StreetEventService {
             NEXT.clear();
             HEADLINES.clear();
             LEAVING.clear();
+            PARTIES.clear();
         });
         AttackEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
             if (player instanceof ServerPlayerEntity server) {
@@ -124,7 +132,7 @@ public final class StreetEventService {
                 CommandManager.literal("verden_acontecimento").requires(source -> source.hasPermissionLevel(2))
                         .then(CommandManager.argument("qual", StringArgumentType.word())
                                 .suggests((context, builder) -> builder.suggest("ladrao").suggest("duelo")
-                                        .suggest("crianca").suggest("visita").buildFuture())
+                                        .suggest("crianca").suggest("visita").suggest("torneio").buildFuture())
                                 .executes(context -> {
                                     ServerPlayerEntity player = context.getSource().getPlayerOrThrow();
                                     String which = StringArgumentType.getString(context, "qual");
@@ -133,6 +141,7 @@ public final class StreetEventService {
                                         case "duelo" -> EventPolicy.Kind.DUEL;
                                         case "crianca" -> EventPolicy.Kind.CHILD;
                                         case "visita" -> EventPolicy.Kind.VISIT;
+                                        case "torneio" -> EventPolicy.Kind.TOURNEY;
                                         default -> null;
                                     };
                                     Event running = EVENTS.remove(player.getUuid());
@@ -140,7 +149,7 @@ public final class StreetEventService {
                                     if (kind == null || !start(player.getServerWorld(), player, kind)) {
                                         context.getSource().sendError(Text.literal(
                                                 "Fique numa rua de cidade com moradores por perto "
-                                                        + "(ladrao, duelo, crianca ou visita; a visita só "
+                                                        + "(ladrao, duelo, torneio, crianca ou visita; a visita só "
                                                         + "vem depois de você ajudar alguém)."));
                                         return 0;
                                     }
@@ -179,6 +188,10 @@ public final class StreetEventService {
             }
             return true;
         });
+        PARTIES.entrySet().removeIf(entry -> {
+            if (now % 10 == 0) burst(world, entry.getKey());
+            return now >= entry.getValue();
+        });
         EVENTS.entrySet().removeIf(entry -> {
             ServerPlayerEntity player = world.getServer().getPlayerManager().getPlayer(entry.getKey());
             if (player != null && player.getServerWorld() == world && !player.isDead()
@@ -200,6 +213,10 @@ public final class StreetEventService {
                     world.getRandom().nextInt(1000));
             // Quem deve um agradecimento passa na frente.
             if (kind != null && !world.isRaining() && thanksDue(world, player) != null) kind = EventPolicy.Kind.VISIT;
+            long day = world.getTimeOfDay() / 24000L;
+            if (kind != null && EventPolicy.tourneyDay(day) && EventPolicy.tourneyHours(world.getTimeOfDay())
+                    && RivalState.get(world).sheet(player.getUuid(), "tourney").getLong("day") != day + 1)
+                kind = EventPolicy.Kind.TOURNEY;
             if (kind != null) start(world, player, kind);
         }
     }
@@ -257,7 +274,7 @@ public final class StreetEventService {
         if (kind == EventPolicy.Kind.VISIT) return visit(world, player, event, town);
 
         VerdenResidentEntity asker = null;
-        if (kind != EventPolicy.Kind.DUEL) {
+        if (kind != EventPolicy.Kind.DUEL && kind != EventPolicy.Kind.TOURNEY) {
             List<VerdenResidentEntity> near = free(world, player, 20.0);
             if (near.isEmpty()) return false;
             asker = near.get(world.getRandom().nextInt(near.size()));
@@ -265,16 +282,17 @@ public final class StreetEventService {
         }
         BlockPos feet = switch (kind) {
             case THIEF -> spot(world, asker.getBlockPos(), 3, 7);
-            case DUEL -> spot(world, player.getBlockPos(), 8, 14);
+            case DUEL, TOURNEY -> spot(world, player.getBlockPos(), 8, 14);
             case CHILD -> spot(world, asker.getBlockPos(), 24, 46);
             case VISIT -> null;
         };
         if (feet == null) return false;
-        if (kind != EventPolicy.Kind.CHILD)
+        if (kind == EventPolicy.Kind.TOURNEY) event.rival = contender(world, player, event, town);
+        else if (kind != EventPolicy.Kind.CHILD)
             event.rival = sheet(world, player, kind == EventPolicy.Kind.THIEF, town);
         VerdenResidentEntity actor = spawn(world, town, feet, switch (kind) {
             case THIEF -> "§c" + known(event, true);
-            case DUEL -> "§6" + known(event, false);
+            case DUEL, TOURNEY -> "§6" + known(event, false);
             case CHILD, VISIT -> null;
         });
         if (actor == null) return false;
@@ -285,16 +303,9 @@ public final class StreetEventService {
             actor.addCommandTag(FOE);
             actor.setInvulnerable(true);
             event.until = event.born + 1200;
-        } else if (kind == EventPolicy.Kind.DUEL) {
-            actor.equipStack(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
-            actor.addCommandTag(FOE);
-            float full = RivalPolicy.health(event.rival.getInt("won"));
-            var health = actor.getAttributeInstance(EntityAttributes.GENERIC_MAX_HEALTH);
-            if (health != null) health.setBaseValue(full);
-            actor.setHealth(full);
-            // Ninguém fere o desafiante antes de o duelo começar.
-            actor.setInvulnerable(true);
-            event.until = event.born + OFFER;
+        } else if (kind == EventPolicy.Kind.DUEL || kind == EventPolicy.Kind.TOURNEY) {
+            arm(actor, event.rival);
+            event.until = event.born + (kind == EventPolicy.Kind.DUEL ? OFFER : 1200);
         } else {
             actor.setBaby(true);
             actor.setInvulnerable(true);
@@ -316,6 +327,12 @@ public final class StreetEventService {
                         + " está de volta. Prêmio maior!" : "Alcance o ladrão e acerte-o", RED, false);
                 callFriend(world, player, event, town, feet);
             }
+            case TOURNEY -> {
+                NbtCompound today = new NbtCompound();
+                today.putLong("day", world.getTimeOfDay() / 24000L + 1);
+                RivalState.get(world).save(player.getUuid(), "tourney", today);
+                banner(player, kind.title, "Três lutas. Só um fica de pé.", GOLD, false);
+            }
             case DUEL -> banner(player, kind.title,
                     event.rival.getInt("won") + event.rival.getInt("lost") > 0
                             ? RivalPolicy.first(event.rival.getString("name")) + " quer a revanche"
@@ -335,7 +352,7 @@ public final class StreetEventService {
         if (player.squaredDistanceTo(actor) > 100.0 * 100.0) return false;
         return switch (event.kind) {
             case THIEF -> thief(world, player, event, actor, now);
-            case DUEL -> duel(world, player, event, actor, now);
+            case DUEL, TOURNEY -> duel(world, player, event, actor, now);
             case CHILD -> child(world, player, event, actor, now);
             case VISIT -> greet(world, player, event, actor, now);
         };
@@ -437,17 +454,28 @@ public final class StreetEventService {
             if (rival.squaredDistanceTo(player) > 9.0)
                 ShopLifeService.walk(rival, player.getBlockX(), player.getBlockY(), player.getBlockZ(), 0.7);
             else rival.getNavigation().stop();
+            boolean tourney = event.kind == EventPolicy.Kind.TOURNEY;
             if (now % 100 == 0)
-                rival.say(RivalPolicy.challenge(event.rival.getInt("won"), event.rival.getInt("lost")), 80);
-            card(player, event, rival, "Clique no desafiante para aceitar", (event.until - now) / (float) OFFER, GOLD);
+                rival.say(tourney ? "Torneio na praça! Falta um na chave. É você?"
+                        : RivalPolicy.challenge(event.rival.getInt("won"), event.rival.getInt("lost")), 80);
+            card(player, event, rival, tourney ? "Clique no lutador para entrar na chave"
+                    : "Clique no desafiante para aceitar", (event.until - now) / (tourney ? 1200.0F : OFFER), GOLD);
             beacon(world, player, rival, now);
             return true;
         }
+        // Aldeão que apanha entra em pânico e foge; um duelista não.
+        rival.getBrain().forget(MemoryModuleType.HURT_BY);
+        rival.getBrain().forget(MemoryModuleType.HURT_BY_ENTITY);
         if (CutsceneDirector.busy(player.getUuid())) return true;
+        if (now < event.showAt) {
+            rival.getNavigation().stop();
+            gather(world, event);
+            return true;
+        }
         int beaten = event.rival.getInt("won");
         if (event.ready == 0) {
             event.ready = now + 60;
-            versus(player, event.rival);
+            versus(player, event);
         }
         if (now < event.ready) {
             rival.getNavigation().stop();
@@ -469,13 +497,21 @@ public final class StreetEventService {
             return false;
         }
         if (rival.getHealth() <= RivalPolicy.yieldAt(beaten)) {
-            rival.say(RivalPolicy.yielding(beaten + 1), 100);
+            if (event.kind == EventPolicy.Kind.TOURNEY && event.round < EventPolicy.ROUNDS.length - 1) {
+                rival.say("Passou. Vai lá!", 60);
+                banner(player, "VENCEU: " + EventPolicy.ROUNDS[event.round].toUpperCase(java.util.Locale.ROOT),
+                        "O juiz trata das suas feridas", GOLD, true);
+                return nextRound(world, player, event);
+            }
+            rival.say(event.kind == EventPolicy.Kind.TOURNEY ? "Campeão... é seu." : RivalPolicy.yielding(beaten + 1),
+                    100);
             win(world, player, event);
             return false;
         }
         if (player.getHealth() <= 7.0F) {
             tally(world, player, event, "duel", "lost");
-            ChronicleService.note(world, player, known(event, false) + " levou a melhor na praça.");
+            ChronicleService.note(world, player, known(event, false) + (event.kind == EventPolicy.Kind.TOURNEY
+                    ? " tirou " + player.getName().getString() + " do torneio." : " levou a melhor na praça."));
             rival.say("Levante-se. Lutou bem.", 80);
             banner(player, "DERROTA", "Cure-se e volte outro dia", RED, false);
             return false;
@@ -527,6 +563,7 @@ public final class StreetEventService {
             win(world, player, event);
             EVENTS.remove(player.getUuid());
             close(world, player, event);
+            NEXT.put(player.getUuid(), world.getTime() + EventPolicy.REST);
         } else if (event.kind == EventPolicy.Kind.VISIT) {
             return;
         } else if (event.kind == EventPolicy.Kind.CHILD) {
@@ -546,12 +583,71 @@ public final class StreetEventService {
                 event.crowd.add(fan.getUuid());
             }
             actor.say("Abram a roda!", 60);
-            CutsceneDirector.play(player, List.of(new CutsceneDirector.Act("DUELO NA PRAÇA",
+            CutsceneDirector.play(player, List.of(new CutsceneDirector.Act(event.kind.title,
                     List.of(player.getName().getString() + "  contra  " + known(event, false),
-                            "Ninguém morre. Alguém se rende."),
+                            event.kind == EventPolicy.Kind.TOURNEY ? "Três lutas. O juiz cura entre uma e outra."
+                                    : "Ninguém morre. Alguém se rende."),
                     new CutscenePath.Shot(true, 0, 0, 0, -40, 130, 6.5F, 9.0F, 1.4F, 4.0F, 1.2F, 100),
                     () -> { })), () -> { });
         }
+    }
+
+    private static void arm(VerdenResidentEntity actor, NbtCompound sheet) {
+        actor.equipStack(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
+        actor.addCommandTag(FOE);
+        float full = RivalPolicy.health(sheet.getInt("won"));
+        var health = actor.getAttributeInstance(EntityAttributes.GENERIC_MAX_HEALTH);
+        if (health != null) health.setBaseValue(full);
+        actor.setHealth(full);
+        // Ninguém fere o desafiante antes de a luta começar.
+        actor.setInvulnerable(true);
+    }
+
+    /**
+     * Quem se enfrenta nesta etapa do torneio. Na final, se o jogador já tem um rival, é ele. A ficha é
+     * uma cópia: o torneio não mexe no placar da rivalidade.
+     */
+    private static NbtCompound contender(ServerWorld world, ServerPlayerEntity player, Event event, Location town) {
+        NbtCompound old = RivalState.get(world).sheet(player.getUuid(), "duel");
+        boolean rival = old.contains("name") && old.getInt("won") + old.getInt("lost") > 0;
+        NbtCompound sheet = new NbtCompound();
+        if (rival && event.round == EventPolicy.ROUNDS.length - 1) sheet = old;
+        else {
+            String name = RivalPolicy.name(world.getRandom().nextInt(10000));
+            // O rival está guardado para a final: ninguém mais usa o nome dele.
+            while (rival && RivalPolicy.first(name).equals(RivalPolicy.first(old.getString("name"))))
+                name = RivalPolicy.name(world.getRandom().nextInt(10000));
+            sheet.putString("name", name);
+            sheet.putString("home", town.id);
+            sheet.putInt("face", world.getRandom().nextInt(1000));
+        }
+        sheet.putInt("won", EventPolicy.strength(event.round));
+        return sheet;
+    }
+
+    /** Sai o vencido, entra o próximo; o juiz cura o jogador entre as lutas. */
+    private static boolean nextRound(ServerWorld world, ServerPlayerEntity player, Event event) {
+        Location town = town(player.getBlockPos());
+        BlockPos feet = spot(world, event.ring, 4, 7);
+        if (town == null) return false;
+        // Sem lugar na roda, o próximo entra por onde o jogador começou.
+        if (feet == null) feet = event.ring;
+        event.round++;
+        leave(world, event.actor);
+        event.rival = contender(world, player, event, town);
+        VerdenResidentEntity next = spawn(world, town, feet, "§6" + known(event, false));
+        if (next == null) return false;
+        face(next, event.rival);
+        arm(next, event.rival);
+        event.actor = next.getUuid();
+        if (!world.spawnEntity(next)) return false;
+        player.setHealth(player.getMaxHealth());
+        world.playSound(null, player.getBlockPos(), SoundEvents.ENTITY_PLAYER_LEVELUP,
+                SoundCategory.PLAYERS, 0.7F, 1.0F);
+        event.fighting = false;
+        event.ready = 0;
+        event.showAt = world.getTime() + 80;
+        return true;
     }
 
     /** A ficha guardada, ou uma nova. */
@@ -579,6 +675,8 @@ public final class StreetEventService {
     private static int tally(ServerWorld world, ServerPlayerEntity player, Event event, String role, String key) {
         int value = event.rival.getInt(key) + 1;
         event.rival.putInt(key, value);
+        // No torneio a ficha é emprestada: o placar da rivalidade não muda.
+        if (event.kind == EventPolicy.Kind.TOURNEY) return value;
         RivalState.get(world).save(player.getUuid(), role, event.rival);
         return value;
     }
@@ -610,8 +708,9 @@ public final class StreetEventService {
     private static boolean visit(ServerWorld world, ServerPlayerEntity player, Event event, Location town) {
         // Pelo comando, o prazo não importa.
         RivalState state = RivalState.get(world);
-        String role = state.sheet(player.getUuid(), "thanks_thief").contains("name") ? "thanks_thief"
-                : "thanks_child";
+        String role = thanksDue(world, player);
+        if (role == null)
+            role = state.sheet(player.getUuid(), "thanks_thief").contains("name") ? "thanks_thief" : "thanks_child";
         NbtCompound debt = state.sheet(player.getUuid(), role);
         BlockPos feet = debt.contains("name") ? spot(world, player.getBlockPos(), 9, 16) : null;
         if (feet == null) return false;
@@ -675,13 +774,18 @@ public final class StreetEventService {
         if (world.spawnEntity(ally)) ally.say("Deixa comigo, " + player.getName().getString() + "!", 70);
     }
 
-    private static void versus(ServerPlayerEntity player, NbtCompound rival) {
+    private static void versus(ServerPlayerEntity player, Event event) {
+        NbtCompound rival = event.rival;
         NbtCompound data = new NbtCompound();
         data.putString("versus", player.getName().getString());
         data.putString("rival", RivalPolicy.known(rival.getString("name"), false, rival.getInt("lost"),
                 rival.getInt("face")));
         data.putString("rank", RivalPolicy.rank(false, rival.getInt("won"), rival.getInt("lost")));
         data.putInt("won", rival.getInt("won"));
+        if (event.kind == EventPolicy.Kind.TOURNEY) {
+            data.putInt("stage", event.round + 1);
+            data.putString("rank", EventPolicy.ROUNDS[event.round]);
+        }
         data.putInt("lost", rival.getInt("lost"));
         ServerPlayNetworking.send(player, new VerdenEventPayload(data));
     }
@@ -724,6 +828,7 @@ public final class StreetEventService {
         ChronicleService.note(world, player, ending != null ? ending + "." : switch (event.kind) {
             case THIEF -> who + " apanhou " + known(event, true) + " em plena rua.";
             case DUEL -> who + " venceu " + known(event, false) + " num duelo de praça.";
+            case TOURNEY -> who + " venceu o torneio da praça, derrubando " + known(event, false) + " na final.";
             default -> who + " devolveu uma criança perdida à família.";
         });
         String done = switch (event.kind) {
@@ -731,6 +836,7 @@ public final class StreetEventService {
             case DUEL -> "VITÓRIA";
             case CHILD -> "FAMÍLIA REUNIDA";
             case VISIT -> "OBRIGADO";
+            case TOURNEY -> "CAMPEÃO DO TORNEIO";
         };
         String sub = "+" + monters + " Mønters   ·   +" + event.kind.reputation + " de fama";
         for (String title : FamePolicy.unlocked(FameService.deeds(player)))
@@ -745,6 +851,31 @@ public final class StreetEventService {
             if (world.getEntity(id) instanceof VerdenResidentEntity fan)
                 world.spawnParticles(ParticleTypes.HAPPY_VILLAGER, fan.getX(), fan.getY() + 2.1, fan.getZ(),
                         4, 0.3, 0.2, 0.3, 0.0);
+        if (event.kind == EventPolicy.Kind.TOURNEY) celebrate(world, player, event);
+    }
+
+    /** A praça inteira grita o nome do campeão, com estouros de luz no alto. */
+    private static void celebrate(ServerWorld world, ServerPlayerEntity player, Event event) {
+        String[] chants = EventPolicy.chants(player.getName().getString());
+        int voice = 0;
+        for (UUID id : event.crowd)
+            if (world.getEntity(id) instanceof VerdenResidentEntity fan) {
+                fan.say(chants[voice++ % chants.length], 120);
+                fan.swingHand(Hand.MAIN_HAND);
+            }
+        PARTIES.put(player.getBlockPos(), world.getTime() + 100);
+        world.playSound(null, player.getBlockPos(), SoundEvents.ENTITY_VILLAGER_CELEBRATE,
+                SoundCategory.NEUTRAL, 2.0F, 1.0F);
+    }
+
+    /** Só luz e som, sem foguete de verdade: nada que possa ferir quem assiste. */
+    private static void burst(ServerWorld world, BlockPos centre) {
+        double x = centre.getX() + (world.getRandom().nextDouble() - 0.5) * 12.0;
+        double y = centre.getY() + 6.0 + world.getRandom().nextDouble() * 4.0;
+        double z = centre.getZ() + (world.getRandom().nextDouble() - 0.5) * 12.0;
+        world.spawnParticles(ParticleTypes.FIREWORK, x, y, z, 40, 0.1, 0.1, 0.1, 0.18);
+        world.playSound(null, x, y, z, SoundEvents.ENTITY_FIREWORK_ROCKET_BLAST, SoundCategory.AMBIENT,
+                1.5F, 0.8F + world.getRandom().nextFloat() * 0.4F);
     }
 
     private static void close(ServerWorld world, ServerPlayerEntity player, Event event) {

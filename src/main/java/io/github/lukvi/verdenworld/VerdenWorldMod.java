@@ -878,6 +878,7 @@ public static final ItemGroup VERDEN_GROUP = FabricItemGroup.builder()
         CampBlocks.register();
         io.github.lukvi.verdenworld.event.ParcelService.register();
         io.github.lukvi.verdenworld.event.HuntService.register();
+        io.github.lukvi.verdenworld.event.StampService.register();
         io.github.lukvi.verdenworld.block.LitPaving.register();
         PayloadTypeRegistry.playC2S().register(io.github.lukvi.verdenworld.network.VerdenJournalRequestPayload.ID,
                 io.github.lukvi.verdenworld.network.VerdenJournalRequestPayload.CODEC);
@@ -889,6 +890,9 @@ public static final ItemGroup VERDEN_GROUP = FabricItemGroup.builder()
         io.github.lukvi.verdenworld.event.PartyService.register();
         io.github.lukvi.verdenworld.event.RelationshipService.register();
         io.github.lukvi.verdenworld.event.PlayerSocialService.register();
+        io.github.lukvi.verdenworld.world.IntersectionBlocks.register();
+        io.github.lukvi.verdenworld.world.WhisperFieldsBlocks.register();
+        io.github.lukvi.verdenworld.event.WhisperFieldsService.register();
         io.github.lukvi.verdenworld.event.IntersectionLifeService.register();
         io.github.lukvi.verdenworld.event.BlockadeService.register();
         io.github.lukvi.verdenworld.event.QuestProgressService.register();
@@ -906,6 +910,9 @@ public static final ItemGroup VERDEN_GROUP = FabricItemGroup.builder()
         io.github.lukvi.verdenworld.event.VerooghLife.register();
         io.github.lukvi.verdenworld.event.JordLife.register();
         io.github.lukvi.verdenworld.event.MaarizLife.register();
+        io.github.lukvi.verdenworld.event.MaarizPirates.register();
+        io.github.lukvi.verdenworld.event.MaarizSurprises.register();
+        io.github.lukvi.verdenworld.event.MaarizBoss.register();
         CharacterSheetService.register();
         CharacterProgressService.register();
         CharacterHealthService.register();
