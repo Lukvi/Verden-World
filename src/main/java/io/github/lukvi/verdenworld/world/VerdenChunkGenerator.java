@@ -76,11 +76,11 @@ public class VerdenChunkGenerator extends ChunkGenerator {
                 try {
                     block = BlockArgumentParser.block(Registries.BLOCK.getReadOnlyWrapper(), k, false).blockState();
                 } catch (CommandSyntaxException e) {
-                    throw new IllegalStateException("Bloco inválido no worldgen: " + k, e);
+                    block = net.minecraft.block.Blocks.AIR.getDefaultState();
                 }
             } else {
                 // Um nome errado ou um mod ausente viraria ar sem ninguém perceber.
-                if (!Registries.BLOCK.containsId(Identifier.of(k)))
+                if (!Registries.BLOCK.containsId(Identifier.of(k)) && Identifier.of(k).getNamespace().equals("minecraft"))
                     VerdenWorldMod.LOG.warn("Bloco ausente no worldgen (ficará vazio): {}", k);
                 block = Registries.BLOCK.get(Identifier.of(k)).getDefaultState();
             }

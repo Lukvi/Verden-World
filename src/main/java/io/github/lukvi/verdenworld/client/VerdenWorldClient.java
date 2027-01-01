@@ -77,6 +77,7 @@ public final class VerdenWorldClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        ClientSmokeDriver.register();
         SnakeCharmerClient.register();
         DoveClient.register();
         CamelClient.register();
