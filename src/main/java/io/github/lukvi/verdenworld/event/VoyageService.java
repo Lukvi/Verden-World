@@ -65,7 +65,12 @@ public final class VoyageService {
         String destination;
         double distance;
         int boarding;
-        boolean departed, approaching;
+        boolean departed, approaching, camping, halfway;
+        final List<VerdenResidentEntity> company = new ArrayList<>();
+        VerdenResidentEntity fellow;
+        net.minecraft.util.math.BlockPos fire;
+        String lastPlace = "";
+        int age;
         Entity vehicle, horse, driver;
     }
 
@@ -201,7 +206,17 @@ public final class VoyageService {
             return;
         }
         progress(voyage);
-        ServerPlayNetworking.send(player, new VerdenJournalPayload(screen(player, voyage.vehicle, true)));
+        NbtCompound data = screen(player, voyage.vehicle, true);
+        data.putBoolean("camping", voyage.camping);
+        NbtList people = new NbtList();
+        for (VerdenResidentEntity person : people(voyage)) {
+            NbtCompound e = new NbtCompound();
+            e.putString("id", "viagem_falar:" + person.getUuid());
+            e.putString("name", person.getDisplayName().getString());
+            people.add(e);
+        }
+        data.put("lines", people);
+        ServerPlayNetworking.send(player, new VerdenJournalPayload(data));
     }
 
     /** Atualiza a barra do rodapé do passageiro. */
@@ -236,8 +251,17 @@ public final class VoyageService {
             }
             return;
         }
+        if (operation.equals("viagem_falar")) {
+            Voyage voyage = ACTIVE.get(player.getUuid());
+            if (voyage == null) return;
+            people(voyage).stream().filter(r -> r.getUuid().toString().equals(argument)).findFirst()
+                    .ifPresent(r -> r.interactMob(player, net.minecraft.util.Hand.MAIN_HAND));
+            return;
+        }
         if (operation.equals("viagem_painel")) {
             switch (argument) {
+                case "acampar" -> stop(player.getUuid());
+                case "seguir" -> resume(player.getUuid());
                 case "avancar" -> advance(player.getUuid(), false);
                 case "chegar" -> advance(player.getUuid(), true);
                 case "descer" -> end(player.getUuid(), "Você desceu no caminho.");
@@ -305,8 +329,12 @@ public final class VoyageService {
     /** Começa uma viagem com qualquer passageiro; o ponto de partida é o início do trajeto. */
     public static boolean start(ServerWorld world, Entity rider, VoyagePath path, boolean boat, String destination) {
         end(rider.getUuid(), null);
+        // A party que está por perto viaja junto na carruagem (três lugares além do seu).
+        List<VerdenResidentEntity> party = boat ? List.of() : world.getEntitiesByClass(VerdenResidentEntity.class,
+                rider.getBoundingBox().expand(32), r -> rider.getUuid().equals(PartyService.leader(r)));
         rider.stopRiding();
         Voyage voyage = new Voyage();
+        party.stream().limit(3).forEach(voyage.company::add);
         voyage.rider = rider;
         voyage.world = world;
         voyage.path = path;
@@ -356,6 +384,11 @@ public final class VoyageService {
             ((ChestBoatEntity) voyage.vehicle).attachLeash(horse, true);
         }
         if (voyage.driver != null) voyage.driver.startRiding(voyage.boat ? voyage.vehicle : voyage.horse, true);
+        for (VerdenResidentEntity friend : voyage.company) {
+            friend.stopRiding();
+            friend.refreshPositionAndAngles(pose.x(), y + 1, pose.z(), pose.yaw(), 0);
+        }
+        if (!voyage.boat && voyage.company.size() < 3) fellow(voyage, pose, y);
         voyage.boarding = 10;
         return true;
     }
@@ -390,6 +423,10 @@ public final class VoyageService {
                 }
                 continue;
             }
+            if (voyage.camping) {
+                camp(voyage);
+                continue;
+            }
             if (voyage.rider.getVehicle() != voyage.vehicle) {
                 end(id, "Você desceu no caminho.");
                 continue;
@@ -401,6 +438,7 @@ public final class VoyageService {
             if (world.getChunkManager().getWorldChunk((int) Math.floor(pose.x()) >> 4,
                     (int) Math.floor(pose.z()) >> 4, false) == null) continue;
             voyage.distance = next;
+            if (!voyage.boat) atmosphere(voyage);
             if (world.getTime() % 20 == 0) progress(voyage);
             move(voyage, voyage.vehicle, pose);
             if (voyage.horse != null) move(voyage, voyage.horse, voyage.path.at(next + HITCH));
@@ -418,8 +456,15 @@ public final class VoyageService {
     /** O veículo herda do barco o hábito de recolher quem encosta: o assento é do passageiro. */
     private static boolean board(Voyage voyage) {
         for (Entity other : new ArrayList<>(voyage.vehicle.getPassengerList()))
-            if (other != voyage.rider && other != voyage.driver) other.stopRiding();
-        return voyage.rider.getVehicle() == voyage.vehicle || voyage.rider.startRiding(voyage.vehicle, true);
+            if (other != voyage.rider && other != voyage.driver && other != voyage.fellow
+                    && !voyage.company.contains(other)) other.stopRiding();
+        boolean aboard = voyage.rider.getVehicle() == voyage.vehicle
+                || voyage.rider.startRiding(voyage.vehicle, true);
+        if (aboard) {
+            voyage.company.forEach(friend -> friend.startRiding(voyage.vehicle, true));
+            if (voyage.fellow != null) voyage.fellow.startRiding(voyage.vehicle, true);
+        }
+        return aboard;
     }
 
     private static void scene(Voyage voyage, boolean arrival) {
@@ -440,6 +485,128 @@ public final class VoyageService {
         entity.setHeadYaw(pose.yaw());
     }
 
+    private static List<VerdenResidentEntity> people(Voyage voyage) {
+        List<VerdenResidentEntity> all = new ArrayList<>(voyage.company);
+        if (voyage.fellow != null) all.add(voyage.fellow);
+        if (voyage.driver != null) all.add(voyage.driver);
+        return all;
+    }
+
+    /** Um companheiro de estrada: às vezes é o músico. */
+    private static void fellow(Voyage voyage, VoyagePath.Pose pose, double y) {
+        var pool = ResidentPopulationCatalog.entries().stream().filter(e -> io.github.lukvi.verdenworld.core
+                .TransportCatalog.forOccupation(e.profile().occupation()) == null).toList();
+        VerdenResidentEntity person = VerdenWorldMod.RESIDENT.create(voyage.world);
+        if (person == null || pool.isEmpty()) return;
+        person.assignProfile(ResidentProfile.byId(
+                pool.get(voyage.world.getRandom().nextInt(pool.size())).profile().id()));
+        person.refreshPositionAndAngles(pose.x(), y + 1, pose.z(), pose.yaw(), 0);
+        if (add(voyage.world, person)) voyage.fellow = person;
+    }
+
+    private static final String[] CHATTER = {"Essa estrada parece não ter fim.", "Olha só aquela paisagem.",
+            "Se eu cochilar, me acorde na chegada.", "Já viajou por estas bandas?",
+            "O cocheiro conhece cada buraco do caminho.", "Deu até fome. Bem que podíamos parar."};
+    /** Uma melodia curta, em alturas de bloco musical. */
+    private static final float[] TUNE = {0.8F, 0.9F, 1.06F, 1.2F, 1.06F, 0.9F, 1.06F, 0.8F};
+
+    /** Cascos, conversa, música e os lugares que passam: o que faz a viagem parecer viva. */
+    private static void atmosphere(Voyage voyage) {
+        int age = ++voyage.age;
+        ServerWorld world = voyage.world;
+        var at = voyage.vehicle.getBlockPos();
+        var random = world.getRandom();
+        if (age % 9 == 0) world.playSound(null, at, net.minecraft.sound.SoundEvents.ENTITY_HORSE_STEP_WOOD,
+                net.minecraft.sound.SoundCategory.NEUTRAL, 0.35F, 0.9F + random.nextFloat() * 0.2F);
+        if (age % 5 == 0) world.spawnParticles(net.minecraft.particle.ParticleTypes.CAMPFIRE_COSY_SMOKE,
+                voyage.vehicle.getX(), voyage.vehicle.getY() + 0.1, voyage.vehicle.getZ(), 0, 0, 0.01, 0, 1);
+        if (age % 1300 == 700 && voyage.fellow != null)
+            say(voyage.rider, Text.literal(voyage.fellow.getDisplayName().getString() + ": "
+                    + CHATTER[random.nextInt(CHATTER.length)]));
+        int beat = age % 2400 - 400;
+        if (voyage.fellow != null && beat >= 0 && beat < TUNE.length * 7 && beat % 7 == 0) {
+            world.playSound(null, at, net.minecraft.sound.SoundEvents.BLOCK_NOTE_BLOCK_FLUTE.value(),
+                    net.minecraft.sound.SoundCategory.RECORDS, 0.6F, TUNE[beat / 7]);
+            world.spawnParticles(net.minecraft.particle.ParticleTypes.NOTE, voyage.fellow.getX(),
+                    voyage.fellow.getY() + 2.2, voyage.fellow.getZ(), 1, 0.2, 0.1, 0.2, 1);
+        }
+        if (age % 200 != 0) return;
+        if (!voyage.halfway && voyage.distance > voyage.path.length() / 2) {
+            voyage.halfway = true;
+            say(voyage.rider, Text.literal("Cocheiro: metade do caminho vencida!"));
+        }
+        for (Location place : VerdenWorldMod.terrain().locations) {
+            if (place.name.equals(voyage.destination) || place.name.equals(voyage.lastPlace)) continue;
+            double dx = place.x - voyage.vehicle.getX(), dz = place.z - voyage.vehicle.getZ();
+            double d = Math.hypot(dx, dz);
+            // Perto o bastante para comentar, longe o bastante para não ser a cidade de partida.
+            if (d < 400 || d > 2500) continue;
+            voyage.lastPlace = place.name;
+            String side = Math.abs(dx) > Math.abs(dz) ? (dx > 0 ? "leste" : "oeste") : (dz > 0 ? "sul" : "norte");
+            say(voyage.rider, Text.literal("Cocheiro: para o " + side + " fica " + place.name + "."));
+            break;
+        }
+    }
+
+    /** Para na beira da estrada: todos descem em volta de uma fogueira e dá para conversar clicando. */
+    public static boolean stop(UUID riderId) {
+        Voyage voyage = ACTIVE.get(riderId);
+        if (voyage == null || voyage.boat || voyage.camping || voyage.boarding > 0) return false;
+        voyage.camping = true;
+        VoyagePath.Pose pose = voyage.path.at(voyage.distance);
+        double yaw = Math.toRadians(pose.yaw());
+        double sx = Math.cos(yaw), sz = Math.sin(yaw);
+        var spot = ground(voyage, pose.x() + sx * 5, pose.z() + sz * 5);
+        if (voyage.world.getBlockState(spot).isReplaceable()
+                && voyage.world.getBlockState(spot.down()).isSolidBlock(voyage.world, spot.down())) {
+            voyage.world.setBlockState(spot, net.minecraft.block.Blocks.CAMPFIRE.getDefaultState());
+            voyage.fire = spot;
+        }
+        voyage.rider.stopRiding();
+        voyage.rider.requestTeleport(spot.getX() + 0.5 - sx * 2, spot.getY(), spot.getZ() + 0.5 - sz * 2);
+        int place = 0;
+        for (VerdenResidentEntity person : people(voyage)) {
+            if (person == voyage.driver) continue;
+            person.stopRiding();
+            double angle = Math.PI * 2 * place++ / 4;
+            var seat = ground(voyage, spot.getX() + 0.5 + Math.cos(angle) * 2, spot.getZ() + 0.5 + Math.sin(angle) * 2);
+            person.refreshPositionAndAngles(seat.getX() + 0.5, seat.getY(), seat.getZ() + 0.5, 0, 0);
+            person.setAiDisabled(true);
+        }
+        if (voyage.rider instanceof net.minecraft.entity.LivingEntity living) living.heal(8.0F);
+        say(voyage.rider, Text.literal("Acampamento montado. Converse com quem quiser; tecla Y para seguir viagem."));
+        return true;
+    }
+
+    private static net.minecraft.util.math.BlockPos ground(Voyage voyage, double x, double z) {
+        int bx = (int) Math.floor(x), bz = (int) Math.floor(z);
+        return new net.minecraft.util.math.BlockPos(bx,
+                voyage.world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, bx, bz), bz);
+    }
+
+    public static boolean resume(UUID riderId) {
+        Voyage voyage = ACTIVE.get(riderId);
+        if (voyage == null || !voyage.camping) return false;
+        breakCamp(voyage);
+        voyage.boarding = 5;
+        return true;
+    }
+
+    private static void breakCamp(Voyage voyage) {
+        if (!voyage.camping) return;
+        voyage.camping = false;
+        if (voyage.fire != null && voyage.world.getBlockState(voyage.fire)
+                .isOf(net.minecraft.block.Blocks.CAMPFIRE))
+            voyage.world.removeBlock(voyage.fire, false);
+        voyage.fire = null;
+        people(voyage).forEach(person -> person.setAiDisabled(false));
+    }
+
+    private static void camp(Voyage voyage) {
+        if (voyage.rider.squaredDistanceTo(voyage.vehicle) > 48 * 48)
+            end(voyage.rider.getUuid(), "Você se afastou do acampamento e a carruagem partiu.");
+    }
+
     /** Salta um trecho, ou direto para pouco antes do destino. */
     public static boolean advance(UUID riderId, boolean toArrival) {
         Voyage voyage = ACTIVE.get(riderId);
@@ -447,6 +614,7 @@ public final class VoyageService {
         double end = Math.max(0, voyage.path.length() - ARRIVAL_STRETCH);
         double next = toArrival ? end : Math.min(end, voyage.distance + SECTION);
         if (next <= voyage.distance) return false;
+        breakCamp(voyage);
         voyage.boarding = 10;
         voyage.rider.stopRiding();
         discard(voyage);
@@ -463,8 +631,15 @@ public final class VoyageService {
     public static boolean end(UUID riderId, String message) {
         Voyage voyage = ACTIVE.remove(riderId);
         if (voyage == null) return false;
+        breakCamp(voyage);
         if (voyage.rider.getVehicle() == voyage.vehicle) voyage.rider.stopRiding();
         discard(voyage);
+        // Os companheiros descem junto, ao lado de quem os lidera.
+        for (VerdenResidentEntity friend : voyage.company) {
+            friend.stopRiding();
+            friend.refreshPositionAndAngles(voyage.rider.getX() + 1, voyage.rider.getY(), voyage.rider.getZ() + 1,
+                    friend.getYaw(), 0);
+        }
         hud(voyage.rider, new VerdenVoyageHudPayload("", -1, 0, false));
         if (message != null) say(voyage.rider, Text.literal(message));
         return true;
@@ -478,7 +653,7 @@ public final class VoyageService {
                 if (!stack.isEmpty()) voyage.rider.dropStack(stack);
             }
         }
-        for (Entity entity : new Entity[]{voyage.driver, voyage.horse, voyage.vehicle}) {
+        for (Entity entity : new Entity[]{voyage.fellow, voyage.driver, voyage.horse, voyage.vehicle}) {
             if (entity == null) continue;
             OWNED.remove(entity.getUuid());
             entity.removeAllPassengers();
@@ -487,6 +662,7 @@ public final class VoyageService {
         }
         voyage.driver = null;
         voyage.horse = null;
+        voyage.fellow = null;
     }
 
     private static void say(Entity rider, Text text) {

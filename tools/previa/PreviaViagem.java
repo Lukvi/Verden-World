@@ -20,7 +20,9 @@ public final class PreviaViagem {
         VoyageUi.counter(counter, 10, 10, "Viagens de Flerin", 10, "Para onde vamos?", lines, false, 0, 60, 105);
         counter.save(args[0] + "/condutor.png");
         var trip = new PreviaMagia.Canvas(w, h, new Color(0x3B4A5C));
-        VoyageUi.trip(trip, 10, 10, "Interseção dos Rios", 0.35, "Faltam 1 h 32 min", false, 0, 0);
+        VoyageUi.trip(trip, 10, 10, "Interseção dos Rios", 0.35, "Faltam 1 h 32 min", false, List.of(
+                new VoyageUi.Line("p1", "Dan", "", 0, false), new VoyageUi.Line("p2", "Músico", "", 0, false),
+                new VoyageUi.Line("p3", "Cocheiro", "", 0, false)), false, 0, 0);
         trip.save(args[0] + "/painel.png");
         var hud = new PreviaMagia.Canvas(VoyageUi.HUD_W + 16, VoyageUi.HUD_H + 16, new Color(0x3B4A5C));
         VoyageUi.hud(hud, 8, 8, "Interseção dos Rios", 0.35, "1 h 32 min", false, "Y", "Shift");
