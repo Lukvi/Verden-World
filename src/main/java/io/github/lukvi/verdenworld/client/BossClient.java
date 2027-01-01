@@ -40,9 +40,9 @@ public final class BossClient {
             ModelPart top = root.getChild("t" + i);
             float wave = MathHelper.sin(time * speed + i * 0.63F);
             top.yaw = wave * 0.18F;
-            ModelPart middle = top.getChild("a");
+            ModelPart middle = top.getChild("t" + i + "a");
             middle.roll = MathHelper.sin(time * speed - 1 + i * 0.63F) * 0.28F;
-            middle.getChild("b").roll = MathHelper.sin(time * speed - 2 + i * 0.63F) * 0.45F;
+            middle.getChild("t" + i + "b").roll = MathHelper.sin(time * speed - 2 + i * 0.63F) * 0.45F;
         }
     }
 

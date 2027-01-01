@@ -42,8 +42,8 @@ def tentaculo(i, ang, raio, comp, y):
     x, z = math.sin(ang) * raio, math.cos(ang) * raio
     c = metal(PRATA if i % 2 else ESCURO)
     return [P(f't{i}', (-1.3, 0, -1.3), (2.6, comp, 2.6), 'metal', PRATA, (x, y, z), (math.cos(ang) * .35, 0, -math.sin(ang) * .35), paint=c),
-            P('a', (-1.0, 0, -1.0), (2.0, comp, 2.0), 'metal', PRATA, (0, comp - .6, 0), (-math.cos(ang) * .25, 0, math.sin(ang) * .25), f't{i}', paint=c),
-            P('b', (-.6, 0, -.6), (1.2, comp * .9, 1.2), 'metal', PRATA, (0, comp - .6, 0), (math.cos(ang) * .5, 0, -math.sin(ang) * .5), 'a', paint=c)]
+            P(f't{i}a', (-1.0, 0, -1.0), (2.0, comp, 2.0), 'metal', PRATA, (0, comp - .6, 0), (-math.cos(ang) * .25, 0, math.sin(ang) * .25), f't{i}', paint=c),
+            P(f't{i}b', (-.6, 0, -.6), (1.2, comp * .9, 1.2), 'metal', PRATA, (0, comp - .6, 0), (math.cos(ang) * .5, 0, -math.sin(ang) * .5), f't{i}a', paint=c)]
 
 def oon(fundido=False):
     cabelo = metal(mul(ESCURO, 1.15) if not fundido else (44, 40, 46))
@@ -62,10 +62,10 @@ def oon(fundido=False):
         partes.append(P(f'soul{i}', (-.9, -.9, -.9), (1.8, 1.8, 1.8), 'metal', LUZ, (x, y, -2.8), parent='body', paint=metal(LUZ)))
     for s, x in (('right', -6), ('left', 6)):
         partes += [P(f'{s}_arm', (-1.5, -1.5, -1.5), (3, 12, 3), 'metal', PRATA, (x, -6, 0), (0, 0, (1 if x < 0 else -1) * (1.35 if not fundido else .5)), paint=povo),
-                   P('hand', (-1.8, 0, -1.2), (3.6, 4, 2.4), 'metal', PRATA, (0, 10.4, 0), parent=f'{s}_arm', paint=metal(PRATA))]
+                   P(f'{s}_hand', (-1.8, 0, -1.2), (3.6, 4, 2.4), 'metal', PRATA, (0, 10.4, 0), parent=f'{s}_arm', paint=metal(PRATA))]
     for i, (x, z, r) in enumerate([(-4.4, -2, .5), (4.4, -2, -.5), (-5, 1.6, .9), (5, 1.6, -.9), (-3, 4, .3), (3, 4, -.3)]):
         partes += [P(f'lock{i}', (-.8, 0, -.8), (1.6, 10, 1.6), 'metal', ESCURO, (x, -14, z), (0, 0, r), paint=cabelo),
-                   P('end', (-.6, 0, -.6), (1.2, 8, 1.2), 'metal', ESCURO, (0, 9.4, 0), (0, 0, -r * 1.6), f'lock{i}', paint=cabelo)]
+                   P(f'end{i}', (-.6, 0, -.6), (1.2, 8, 1.2), 'metal', ESCURO, (0, 9.4, 0), (0, 0, -r * 1.6), f'lock{i}', paint=cabelo)]
     for i in range(10):
         partes += tentaculo(i, i * math.tau / 10, 3.4 if i % 2 else 2.2, 10.0, 4.5)
     if fundido:
@@ -98,7 +98,7 @@ def maroon():
         lado = -1 if i < 4 else 1
         z = (i % 4) * 1.6 - 2.4
         partes += [P(f'leg{i}', (-.9, -12, -.9), (1.8, 12, 1.8), 'metal', PRATA, (lado * 2.4, 5, 2.4), (z * .09, 0, lado * (1.0 + (i % 4) * .13)), paint=metal(PRATA)),
-                   P('low', (-.7, 0, -.7), (1.4, 22, 1.4), 'metal', PRATA, (0, -11.6, 0), (0, 0, -lado * (1.4 + (i % 4) * .13)), f'leg{i}', paint=metal(PRATA))]
+                   P(f'low{i}', (-.7, 0, -.7), (1.4, 22, 1.4), 'metal', PRATA, (0, -11.6, 0), (0, 0, -lado * (1.4 + (i % 4) * .13)), f'leg{i}', paint=metal(PRATA))]
     return partes
 
 def escala(partes, k):
