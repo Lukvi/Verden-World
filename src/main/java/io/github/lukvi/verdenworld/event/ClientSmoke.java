@@ -109,50 +109,13 @@ public final class ClientSmoke {
             player(server).teleport(world, 0.5, 220, 0.5, 0.0F, 8.0F);
             tell(server, "close");
         });
-        step(20, () -> shopStart(server));
-        step(100, () -> diagnose(server));
-        step(5, () -> probe(server));
-        step(100, () -> census(server));
-        step(600, () -> census(server));
-        for (int i = 0; i < 14; i++) step(30, () -> shopAccept(server));
-        step(20, () -> { report(server, "aceito"); tell(server, "first"); });
-        step(20, () -> { holdParcel(server); });
-        step(30, () -> tell(server, "shot:pacote"));
-        step(20, () -> tell(server, "map:3"));
-        step(60, () -> tell(server, "shot:mapa_missoes"));
-        step(20, () -> tell(server, "close"));
-        step(20, () -> goDestination(server));
-        step(100, () -> { tell(server, "shot:destino"); shopDeliver(server); });
-        step(30, () -> { report(server, "entregue"); tell(server, "shot:entregue"); });
-        step(20, () -> tell(server, "close"));
-        step(20, () -> tavern(server));
-        step(100, () -> tavernKeeper(server));
-        step(20, () -> readBook(server));
-        step(60, () -> tell(server, "shot:caderneta"));
-        step(20, () -> tell(server, "close"));
-        step(20, () -> huntStart(server));
-        for (int i = 0; i < 12; i++) step(40, () -> huntStep(server));
-        step(20, () -> tell(server, "map:3"));
-        step(60, () -> tell(server, "shot:mapa_cacada"));
-        step(20, () -> tell(server, "close"));
-        step(20, () -> camp(server));
-        step(60, () -> tell(server, "shot:acampamento"));
-        step(20, () -> wear(server, 0));
-        step(40, () -> tell(server, "shot:armadura_viajante"));
-        step(10, () -> wear(server, 1));
-        step(40, () -> tell(server, "shot:armadura_guarda"));
-        step(10, () -> wear(server, 2));
-        step(40, () -> tell(server, "shot:armadura_placas"));
-        step(10, () -> wear(server, 3));
-        step(40, () -> tell(server, "shot:asas_frente"));
-        step(10, () -> tell(server, "third"));
-        step(40, () -> tell(server, "shot:asas_costas"));
-        step(40, () -> mailSetup(server));
-        step(60, () -> mailReport(server, "andando"));
-        step(20, () -> tell(server, "shot:mensageiro"));
-        step(300, () -> mailReport(server, "entregue"));
-        step(20, () -> readLetter(server));
-        step(60, () -> tell(server, "shot:carta"));
+        for (String town : io.github.lukvi.verdenworld.core.StampPolicy.TOWNS) {
+            step(20, () -> arrive(server, town));
+            step(200, () -> look(server, town));
+            step(40, () -> tell(server, "shot:ronda_" + town));
+            step(260, () -> mailCheck(server, town));
+        }
+        step(20, () -> tourEnd(server));
         step(100, () -> tell(server, "stop"));
     }
 
@@ -278,6 +241,81 @@ public final class ClientSmoke {
                 log("carta=" + letter.get(net.minecraft.component.DataComponentTypes.WRITTEN_BOOK_CONTENT));
                 return;
             }
+    }
+
+    private static io.github.lukvi.verdenworld.world.ShopSpots.Spot pub;
+
+    private static void arrive(MinecraftServer server, String town) {
+        var spots = io.github.lukvi.verdenworld.world.ShopSpots.of(VerdenWorldMod.terrain(), town);
+        pub = spots.stream().filter(s -> s.use().name().equals("TAVERN") || s.use().name().equals("INN"))
+                .findFirst().orElse(null);
+        if (pub == null) { log("FALHA " + town + " sem taverna na planta"); return; }
+        var at = pub.queue().isEmpty() ? pub.attendant() : pub.queue().get(pub.queue().size() - 1);
+        player(server).teleport(server.getOverworld(), at.x() + 0.5, at.y(), at.z() + 0.5, pub.yaw() + 180, 10);
+        log("CHEGOU " + town + " " + at + " tps_ms=" + server.getAverageTickTime());
+    }
+
+    private static void look(MinecraftServer server, String town) {
+        if (pub == null) return;
+        var player = player(server);
+        var world = server.getOverworld();
+        var near = world.getEntitiesByType(VerdenWorldMod.RESIDENT, player.getBoundingBox().expand(64), r -> true);
+        int spotsNear = 0, hired = 0;
+        StringBuilder missing = new StringBuilder();
+        int minute = io.github.lukvi.verdenworld.core.DailyRoutine.minuteOfDay(world.getTimeOfDay());
+        for (var shop : io.github.lukvi.verdenworld.world.ShopSpots.of(VerdenWorldMod.terrain(), town)) {
+            BlockPos c = new BlockPos(shop.attendant().x(), shop.attendant().y(), shop.attendant().z());
+            if (!c.isWithinDistance(player.getPos(), 40)
+                    || !io.github.lukvi.verdenworld.core.ShopPolicy.open(shop.use().name(), minute)) continue;
+            spotsNear++;
+            if (near.stream().anyMatch(r -> r.getCommandTags().contains("verden_loja:" + c.asLong()))) hired++;
+            else missing.append(" [").append(shop.use()).append(' ').append(c.toShortString())
+                    .append(" livre=").append(ShopLifeService.standable(world, c))
+                    .append(" chao=").append(world.getBlockState(c.down()).getBlock())
+                    .append(" pes=").append(world.getBlockState(c).getBlock()).append(']');
+        }
+        var hostiles = world.getEntitiesByClass(net.minecraft.entity.mob.HostileEntity.class,
+                player.getBoundingBox().expand(64), e -> true);
+        var stuck = near.stream().filter(r -> r.isInsideWall()).map(r -> r.getBlockPos().toShortString()).limit(4).toList();
+        log("RONDA " + town + " moradores=" + near.size() + " balcoes=" + hired + "/" + spotsNear
+                + " monstros=" + hostiles.stream().map(e -> e.getType().getUntranslatedName()).toList()
+                + " na_parede=" + stuck + " jogador=" + player.getBlockPos().toShortString()
+                + " ceu=" + world.isSkyVisible(player.getBlockPos().up()) + " sem=" + missing);
+        String counter = "verden_loja:" + BlockPos.asLong(pub.attendant().x(), pub.attendant().y(), pub.attendant().z());
+        var keeper = near.stream().filter(r -> r.getCommandTags().contains(counter)).findFirst().orElse(null);
+        if (keeper == null) log("FALHA " + town + " taverneiro ausente");
+        else {
+            ShopTradeService.open(player, keeper, "");
+            tell(server, "close");
+        }
+        var book = io.github.lukvi.verdenworld.player.StampState.get(world).of(player.getUuid());
+        log("SELOS " + town + " " + book.size() + " monters=" + player.getInventory().count(VerdenWorldMod.MONTER)
+                + " cha=" + player.getInventory().count(VerdenWorldMod.TRAVELERS_TEA));
+        var mail = io.github.lukvi.verdenworld.player.MailState.get(world);
+        var box = mail.of(player.getUuid());
+        box.waiting.clear();
+        box.lastDay = -1;
+        box.waiting.add(new io.github.lukvi.verdenworld.player.MailState.Letter(0, "Ronda " + town, "oi", "monter", 1));
+        mail.markDirty();
+    }
+
+    private static void mailCheck(MinecraftServer server, String town) {
+        var player = player(server);
+        var world = server.getOverworld();
+        int letters = player.getInventory().count(MailService.LETTER);
+        var couriers = world.getEntitiesByType(VerdenWorldMod.RESIDENT, player.getBoundingBox().expand(64),
+                r -> r.getCommandTags().contains(MailService.COURIER));
+        log("CORREIO " + town + " entregue=" + (letters > 0) + " mensageiro=" + couriers.stream()
+                .map(c -> c.getBlockPos().toShortString() + " a " + Math.round(c.distanceTo(player))).toList());
+        for (int slot = 0; slot < player.getInventory().size(); slot++)
+            if (player.getInventory().getStack(slot).isOf(MailService.LETTER))
+                player.getInventory().setStack(slot, ItemStack.EMPTY);
+    }
+
+    private static void tourEnd(MinecraftServer server) {
+        var player = player(server);
+        log("FIM selos=" + io.github.lukvi.verdenworld.player.StampState.get(server.getOverworld())
+                .of(player.getUuid()).keySet());
     }
 
     private static void shopStart(MinecraftServer server) {

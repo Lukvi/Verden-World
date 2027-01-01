@@ -3,7 +3,7 @@ on: [push]
 jobs:
   cliente:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     env:
       VERDEN_SMOKE: "1"
     steps:
@@ -21,9 +21,9 @@ jobs:
           printf 'level-type=verden_world\\:verden\nmax-tick-time=-1\nonline-mode=false\ndifficulty=normal\nspawn-protection=0\nview-distance=6\n' > run/server.properties
           printf 'onboardAccessibility:false\nskipMultiplayerWarning:true\npauseOnLostFocus:false\ntutorialStep:none\nrenderDistance:6\nsoundCategory_master:0.0\n' > run-client/options.txt
           gradle compileJava --no-daemon
-          (timeout 2000 gradle runServer --no-daemon > build/server.log 2>&1 &)
+          (timeout 2600 gradle runServer --no-daemon > build/server.log 2>&1 &)
           for i in $(seq 120); do grep -q 'Done (' build/server.log && break; sleep 5; done
-          LIBGL_ALWAYS_SOFTWARE=1 timeout 1200 xvfb-run -a -s "-screen 0 1280x720x24" gradle runClient --no-daemon > build/client.log 2>&1 || true
+          LIBGL_ALWAYS_SOFTWARE=1 timeout 1900 xvfb-run -a -s "-screen 0 1280x720x24" gradle runClient --no-daemon > build/client.log 2>&1 || true
           grep -m1 'Loading Minecraft' build/client.log; echo "== CLIENTE"; grep -nE 'SMOKE|\[CHAT\]|/ERROR\]|/FATAL\]|Exception|Caused by|^\s+at io\.github|Unable to load|Missing textures|Failed to load|missing model|Disconnect|OpenGL' build/client.log | grep -v 'data fixer' | head -600 | cut -c1-400
           echo "== FIM CLIENTE"; tail -40 build/client.log | cut -c1-400
           echo "== SERVIDOR"; grep -nE 'SMOKE|/ERROR\]|Exception|Caused by|^\s+at io\.github|Testador' build/server.log | grep -vE 'No data fixer|Bloco ausente' | head -300 | cut -c1-400
