@@ -4,17 +4,20 @@ Uma linha por tarefa em andamento. Apague a sua quando terminar.
 
 | Agente / conversa | Área (pastas, classes ou tema) | Desde |
 |---|---|---|
-| Claude (efeitos de ambiente) | Noite das Lanternas: `LanternContent`, `core/LanternFestival`, partículas e `client/VerdenLantern*`; um item novo | 31/12 |
-| Claude (efeitos de ambiente) | animação das peças de decoração: `tools/gerar_decoracao.py` e as texturas e modelos que ele gera; camada de renderização no cliente | 31/12 |
 | Claude (vida em Maariz) | toda a ilha de Maariz: formato e divisões do mapa do dono (rasters só na caixa da ilha, locations.txt), povoados das regiões, fábrica de armas em Tortuga, casas e vida local; NÃO mexe em barcos, veículos, estradas nem outras terras | 29/12 |
 | Claude (vida em Jord) | vida noturna de Jord: ruas quietas de dia, bancas, postes e patrulha à noite: classes, modelos e texturas novos; ganchos pequenos no registro; NÃO mexe em construções nem trajes | 29/12 |
 | Claude (vida em Veroogh) | pavões, estandartes, fogueira dos soldados e vapor do frio em Veroogh: classes, modelos e texturas novos; ganchos pequenos no registro; NÃO mexe em construções | 28/12 |
 | Claude (vida em Flerin) | vida em Flerin: areia, encantador, pássaros, lanternas ao entardecer, caravanas e detalhes em movimento: classes novas e ganchos pequenos no registro; NÃO mexe em construções, grupo ou diálogos | 28/12 |
+| Claude (personagem) | Torneio da Praça (três lutas, chave na tela, título): `event/Street*`, `core/Event*`, `core/FamePolicy`, `player/FameState`, `client/EventHud`, `event/ChronicleService` | 01/01 |
 | Claude (identidade visual) | menu inicial, logo, carregamento, interface de vida/fome/inventário e nomes do Minecraft (`assets/minecraft/`, exceto texturas de itens e HUD de magia) | 26/12 |
 | Claude (transportes) | estradas e transportes: estradas melhores, veículos e montarias (terra, água, ar), com modelos e texturas novos; ganchos pequenos no registro | 28/12 |
 | Claude (roupas e clima) | roupas vestíveis, frio e calor e lojas de roupas: pacote clothing/, trajes dos moradores; ganchos pequenos no registro | 28/12 |
 | Claude (cidades e vilas) | itens "Lugares e construções" e Karamarraw (lugar) de PROBLEMAS_REPORTADOS: casas apertadas, lojas pequenas, portões, iluminação, poças, Montainezz e Academia (construção/terreno), e enfermos/enfermeiros do Salão da Alvorada em classe nova `event/InfirmaryService` com os habitantes do mod; NÃO mexe em entity/, moradores, comércio nem no que é de Maariz | 29/12 |
+<<<<<<< HEAD
 | Claude (Interseção) | só o lugar da Interseção dos Rios: `world/Intersection*`, `event/IntersectionLifeService`, bloco novo `folhas_rubras`; ganchos pequenos no gerador e no registro; NÃO mexe em nature/, rios do terreno nem bioma | 31/12 |
+=======
+| Claude (Deserto Yettus) | só o marco do deserto (`deserto_yettus`): `world/YettusDesert` novo (oásis, ruínas, caravana) e ganchos pequenos; NÃO mexe em Flerin, minas, nature/ nem no terreno | 01/01 |
+>>>>>>> main
 | Claude (natureza) | florestas, rios e pântanos (Verlaaf; Nadder com a caverna de Mörk: morke/, core/MorkeCave, MorkeistEntity): pacote nature/, core/VerlaafFlora, bioma próprio; NÃO mexe em construções | 29/12 |
 | Claude (prosa) | itens próprios das missões da Prosa: `ProsaContent`, `tools/arte/prosa_itens.py`, modelos, texturas e receitas novos; `resources/verden_world/prosa/`; ganchos em `VerdenWorldMod` e idiomas | 31/12 |
 

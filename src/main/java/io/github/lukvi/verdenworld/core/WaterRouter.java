@@ -50,6 +50,27 @@ public final class WaterRouter {
         return search(water, from, to, 0);
     }
 
+    /**
+     * Ponto a até {@code length} blocos, em linha reta, todo por água. Escolhe a direção que vai mais
+     * longe e, entre iguais, a mais próxima da preferida. Devolve {x, z}.
+     */
+    public static double[] openWater(Water water, double x, double z, double preferX, double preferZ, int length) {
+        double[] best = {x, z};
+        double bestScore = -1;
+        for (int k = 0; k < 16; k++) {
+            double dx = Math.cos(k * Math.PI / 8), dz = Math.sin(k * Math.PI / 8);
+            int reach = 0;
+            while (reach + 3 <= length && water.at((int) Math.floor(x + dx * (reach + 3)),
+                    (int) Math.floor(z + dz * (reach + 3)))) reach += 3;
+            double score = reach + dx * preferX + dz * preferZ;
+            if (reach > 0 && score > bestScore) {
+                bestScore = score;
+                best = new double[]{x + dx * reach, z + dz * reach};
+            }
+        }
+        return best;
+    }
+
     /** Passeio de ida e volta até o ponto mais distante alcançável em cerca de {@code reach} blocos. */
     public static List<VoyagePath.Point> tour(Water water, VoyagePath.Point from, int reach) {
         List<VoyagePath.Point> out = search(water, from, null, reach / (double) CELL);

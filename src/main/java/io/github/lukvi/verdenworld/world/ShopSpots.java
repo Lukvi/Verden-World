@@ -64,8 +64,10 @@ public final class ShopSpots {
             int width = (alongX ? b.x1() - b.x0() : b.z1() - b.z0()) + 1;
             int depth = (alongX ? b.z1() - b.z0() : b.x1() - b.x0()) + 1;
             // A alfaiataria de Flerin é pequena demais para balcão, mas tem alfaiate.
-            boolean small = town.equals("flerin") && "Sedas e|Linhos".equals(b.sign());
-            if (!small && !House.hasCounter(b.use(), width, depth)) continue;
+            boolean counter = House.hasCounter(b.use(), width, depth);
+            // As alfaiatarias grandes têm balcão como as outras; só a pequena fica encostada no fundo.
+            boolean small = !counter && town.equals("flerin") && "Sedas e|Linhos".equals(b.sign());
+            if (!small && !counter) continue;
             int back = small ? 2 : 3;
             List<Point> queue = new ArrayList<>();
             for (int v = depth - back - 2; v >= -2; v--) queue.add(point(at.x, at.z, b, width / 2, v));

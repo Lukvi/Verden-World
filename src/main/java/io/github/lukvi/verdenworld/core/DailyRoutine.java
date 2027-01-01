@@ -60,10 +60,12 @@ public final class DailyRoutine {
         this.segments = List.copyOf(sorted);
     }
 
-    /** Converte o relógio de 24.000 ticks do Minecraft em minutos locais normalizados. */
+    /**
+     * Minutos desde 00:00 no relógio que o jogador vê: no Minecraft o tick 0 são 06:00
+     * (o mesmo de {@link VerdenCalendar#atDayTicks}).
+     */
     public static int minuteOfDay(long worldTimeOfDay) {
-        long ticks = Math.floorMod(worldTimeOfDay, (long) MINECRAFT_DAY_TICKS);
-        return (int) (ticks * MINUTES_PER_DAY / MINECRAFT_DAY_TICKS);
+        return VerdenCalendar.minuteOfDayAtDayTicks(worldTimeOfDay);
     }
 
     public static DailyRoutine empty() {

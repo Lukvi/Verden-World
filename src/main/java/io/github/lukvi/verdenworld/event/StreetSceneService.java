@@ -73,9 +73,22 @@ public final class StreetSceneService {
             return ActionResult.PASS;
         });
         UseEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
-            if (world instanceof ServerWorld server && hand == Hand.MAIN_HAND) interrupt(server, entity.getUuid());
+            if (!(world instanceof ServerWorld server) || hand != Hand.MAIN_HAND) return ActionResult.PASS;
+            // O pregoeiro não para a cena: abre a Crônica de quem perguntou.
+            if (player instanceof ServerPlayerEntity asking && crying(entity.getUuid())) {
+                ChronicleService.open(asking);
+                return ActionResult.SUCCESS;
+            }
+            interrupt(server, entity.getUuid());
             return ActionResult.PASS;
         });
+    }
+
+    private static boolean crying(UUID who) {
+        for (Scene scene : SCENES)
+            if (scene.kind == StreetScene.Kind.CRIER && !scene.cast.isEmpty() && scene.cast.get(0).equals(who))
+                return true;
+        return false;
     }
 
     private static void interrupt(ServerWorld world, UUID who) {
@@ -174,7 +187,8 @@ public final class StreetSceneService {
             PlayerProgressState.get(world).worldEvents()
                     .activeOn(world.getTimeOfDay() / 24000L, town.region.toLowerCase(Locale.ROOT))
                     .forEach(event -> news.add(event.title()));
-            scene.lines = StreetScene.news(town.name, names, news, roll);
+            scene.lines = new ArrayList<>(StreetScene.news(town.name, names, news, roll));
+            scene.lines.add("Quer saber o que se conta de você? É só me perguntar.");
         }
         for (UUID id : scene.cast)
             if (world.getEntity(id) instanceof VerdenResidentEntity actor) actor.addCommandTag(BUSY);

@@ -215,6 +215,12 @@ public class VerdenChunkGenerator extends ChunkGenerator {
                     || id.endsWith("valley") || id.endsWith("bluet") || id.endsWith("poppy"))) return;
             chunk.setBlockState(pos.set(x, y, z), state(id), false);
         });
+<<<<<<< HEAD
+=======
+        // O oásis de Yettus escava o lago nas dunas e assenta ruínas e caravana.
+        YettusDesert.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(),
+                (x, y, z, id) -> placeCastleBlock(chunk, pos, x, y, z, id));
+>>>>>>> main
         // Castelos dos reinos: ocupam a área por inteiro, com salas, masmorras e baús.
         CastleStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(),
                 (x, y, z, id) -> placeCastleBlock(chunk, pos, x, y, z, id));

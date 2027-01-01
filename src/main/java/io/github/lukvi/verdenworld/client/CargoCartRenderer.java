@@ -43,6 +43,9 @@ public final class CargoCartRenderer extends EntityRenderer<VerdenCargoCartEntit
             matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(
                     MathHelper.sin(wobble) * wobble * strength / 10.0F * entity.getDamageWobbleSide()));
         }
+        // Sacolejo proporcional ao giro das rodas: parada, a carroça fica quieta.
+        matrices.translate(0.0F, Math.abs(net.minecraft.util.math.MathHelper.sin(
+                entity.getWheelAngle(tickDelta) * 2.5F)) * 0.045F, 0.0F);
         matrices.scale(-1.0F, -1.0F, 1.0F);
         matrices.translate(0.0F, -1.5F, 0.0F);
         float wheels = entity.getWheelAngle(tickDelta);

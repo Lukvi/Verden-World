@@ -37,6 +37,7 @@ public final class RegionalLandmarkStructures {
                     || maxZ < loc.z - 150 || minZ > loc.z + 150) continue;
             // Estes ganharam construção própria (StrongholdStructures e VillageLayouts).
             if (id.equals("motry") || id.equals("maariz")) continue;
+            if (id.equals("deserto_yettus")) continue; // YettusDesert
             switch (theme(id)) {
                 case HAMLET -> hamlet(t, loc, minX, minZ, maxX, maxZ, out);
                 case MILITARY -> military(t, loc, minX, minZ, maxX, maxZ, out);
