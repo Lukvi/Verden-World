@@ -95,8 +95,23 @@ public final class ClientSmoke {
         step(2, () -> tell(server, "shot:" + name));
     }
 
+    /** A rua aberta mais próxima do ponto. */
+    private static void outdoors(MinecraftServer server, int cx, int cz) {
+        ServerWorld world = server.getOverworld();
+        for (int r = 4; r <= 60; r += 4)
+            for (int a = 0; a < 16; a++) {
+                int x = cx + (int) (Math.cos(a * Math.PI / 8) * r), z = cz + (int) (Math.sin(a * Math.PI / 8) * r);
+                var feet = ResidentPopulationService.findSafeStandPosition(world, x, z);
+                if (feet == null || !world.isSkyVisible(feet.up())) continue;
+                player(server).teleport(world, x + 0.5, feet.getY(), z + 0.5, 0.0F, 10.0F);
+                return;
+            }
+        VerdenWorldMod.LOG.error("SMOKE FALHA sem rua aberta");
+    }
+
     private static void event(MinecraftServer server, String which) {
-        command(server, "execute as @a at @a run verden_acontecimento " + which);
+        server.getCommandManager().executeWithPrefix(server.getCommandSource(),
+                "execute as @a at @a run verden_acontecimento " + which);
         VerdenWorldMod.LOG.info("SMOKE comando {} -> {}", which, StreetEventService.smokeState(player(server)));
     }
 
@@ -124,8 +139,8 @@ public final class ClientSmoke {
     private static void script(MinecraftServer server) {
         ServerWorld world = server.getOverworld();
         var town = VerdenWorldMod.terrain().locations.stream()
-                .filter(l -> !l.pending && l.isSettlement() && l.isCapital()
-                        && !l.id.contains("jord") && !l.id.contains("maariz")).findFirst().orElseThrow();
+                .filter(l -> !l.pending && l.isSettlement() && !l.isCapital()
+                        && !l.id.contains("karamarraw")).findFirst().orElseThrow();
         step(60, () -> {
             var intro = player(server);
             IntroductionCameraDirector.clear(intro);
@@ -147,14 +162,28 @@ public final class ClientSmoke {
             tell(server, "close");
         });
         step(500, () -> {
-            var feet = ResidentPopulationService.findSafeStandPosition(world, town.x + 6, town.z + 6);
-            if (feet != null) player(server).teleport(world, feet.getX() + 0.5, feet.getY(), feet.getZ() + 0.5, 0.0F, 10.0F);
+            outdoors(server, town.x, town.z);
         });
         step(400, () -> {
             var p = player(server);
             var near = world.getEntitiesByType(VerdenWorldMod.RESIDENT, p.getBoundingBox().expand(32, 8, 32), r -> true);
             VerdenWorldMod.LOG.info("SMOKE moradores={} pos={} ceu={}", near.size(), p.getBlockPos(),
                     world.isSkyVisible(p.getBlockPos().up()));
+            // Garante gente na rua para o teste.
+            for (int i = 0; i < 10; i++) {
+                var feet = ResidentPopulationService.findSafeStandPosition(world,
+                        p.getBlockX() - 8 + (i % 5) * 4, p.getBlockZ() + 4 + (i / 5) * 4);
+                if (feet == null || !world.isSkyVisible(feet.up())) continue;
+                var extra = VerdenWorldMod.RESIDENT.create(world);
+                extra.assignProfile(io.github.lukvi.verdenworld.entity.ResidentProfile.ambientLocal(town.id, i));
+                extra.assignIdentity(town.id);
+                extra.refreshPositionAndAngles(feet.getX() + 0.5, feet.getY(), feet.getZ() + 0.5, 0.0F, 0.0F);
+                world.spawnEntity(extra);
+            }
+            var all = world.getEntitiesByType(VerdenWorldMod.RESIDENT, p.getBoundingBox().expand(20, 8, 20), r -> true);
+            VerdenWorldMod.LOG.info("SMOKE na rua={} livres={}", all.size(), all.stream()
+                    .filter(r -> world.isSkyVisible(r.getBlockPos().up()) && ShopLifeService.free(r, world.getTime()))
+                    .count());
             command(server, "effect clear @a");
             tell(server, "third");
         });
