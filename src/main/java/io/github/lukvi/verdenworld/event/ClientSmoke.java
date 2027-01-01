@@ -147,6 +147,12 @@ public final class ClientSmoke {
         step(40, () -> tell(server, "shot:asas_frente"));
         step(10, () -> tell(server, "third"));
         step(40, () -> tell(server, "shot:asas_costas"));
+        step(40, () -> mailSetup(server));
+        step(60, () -> mailReport(server, "andando"));
+        step(20, () -> tell(server, "shot:mensageiro"));
+        step(300, () -> mailReport(server, "entregue"));
+        step(20, () -> readLetter(server));
+        step(60, () -> tell(server, "shot:carta"));
         step(100, () -> tell(server, "stop"));
     }
 
@@ -227,6 +233,51 @@ public final class ClientSmoke {
         player.setStackInHand(Hand.MAIN_HAND, new ItemStack(StampService.BOOK));
         StampService.BOOK.use(server.getOverworld(), player, Hand.MAIN_HAND);
         log("livro=" + player.getMainHandStack().get(net.minecraft.component.DataComponentTypes.WRITTEN_BOOK_CONTENT));
+    }
+
+    private static void mailSetup(MinecraftServer server) {
+        var player = player(server);
+        var world = server.getOverworld();
+        tell(server, "first");
+        command(server, "time add 24000");
+        for (int x = -20; x <= 20; x++) for (int z = -20; z <= 20; z++)
+            world.setBlockState(new BlockPos(x, 219, z), Blocks.SMOOTH_STONE.getDefaultState(), 2);
+        player.changeGameMode(GameMode.SURVIVAL);
+        player.equipStack(EquipmentSlot.CHEST, ItemStack.EMPTY);
+        player.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY);
+        player.teleport(world, 0.5, 220, 0.5, 0, 10);
+        log("cartas=" + io.github.lukvi.verdenworld.player.MailState.get(world).of(player.getUuid()).waiting);
+    }
+
+    private static void mailReport(MinecraftServer server, String when) {
+        var player = player(server);
+        var world = server.getOverworld();
+        var couriers = world.getEntitiesByType(VerdenWorldMod.RESIDENT, player.getBoundingBox().expand(40),
+                r -> r.getCommandTags().contains(MailService.COURIER));
+        log("correio " + when + " mensageiros=" + couriers.stream().map(c -> c.getBlockPos().toShortString()
+                + " a " + Math.round(c.distanceTo(player))).toList()
+                + " cartas_no_inventario=" + player.getInventory().count(MailService.LETTER));
+        if (!couriers.isEmpty()) {
+            var c = couriers.get(0);
+            float yaw = (float) Math.toDegrees(Math.atan2(-(c.getX() - player.getX()), c.getZ() - player.getZ()));
+            player.teleport(world, player.getX(), player.getY(), player.getZ(), yaw, 5);
+        }
+        if (when.equals("entregue") && player.getInventory().count(MailService.LETTER) == 0) log("FALHA sem carta");
+    }
+
+    private static void readLetter(MinecraftServer server) {
+        var player = player(server);
+        var inventory = player.getInventory();
+        for (int slot = 0; slot < inventory.size(); slot++)
+            if (inventory.getStack(slot).isOf(MailService.LETTER)) {
+                ItemStack letter = inventory.getStack(slot).copy();
+                inventory.setStack(slot, ItemStack.EMPTY);
+                player.setStackInHand(Hand.MAIN_HAND, letter);
+                player.playerScreenHandler.sendContentUpdates();
+                MailService.LETTER.use(server.getOverworld(), player, Hand.MAIN_HAND);
+                log("carta=" + letter.get(net.minecraft.component.DataComponentTypes.WRITTEN_BOOK_CONTENT));
+                return;
+            }
     }
 
     private static void shopStart(MinecraftServer server) {
