@@ -14,7 +14,6 @@ Uma linha por tarefa em andamento. Apague a sua quando terminar.
 | Claude (roupas e clima) | roupas vestíveis, frio e calor e lojas de roupas: pacote clothing/, trajes dos moradores; ganchos pequenos no registro | 28/12 |
 | Claude (cidades e vilas) | itens "Lugares e construções" e Karamarraw (lugar) de PROBLEMAS_REPORTADOS: casas apertadas, lojas pequenas, portões, iluminação, poças, Montainezz e Academia (construção/terreno), e enfermos/enfermeiros do Salão da Alvorada em classe nova `event/InfirmaryService` com os habitantes do mod; NÃO mexe em entity/, moradores, comércio nem no que é de Maariz | 29/12 |
 | Claude (natureza) | florestas, rios e pântanos (Verlaaf; Nadder com a caverna de Mörk: morke/, core/MorkeCave, MorkeistEntity): pacote nature/, core/VerlaafFlora, bioma próprio; NÃO mexe em construções | 29/12 |
-| Claude (prosa) | moradores que chamam o jogador: `event/ProsaService`, `core/Prosa`, `ProsaChecks`, `resources/verden_world/prosa/` (novo `chamados.prosa`) | 01/01 |
 
 Exemplos de área: combate e monstros · itens e armas · moradores e diálogos · mapa e construções · magia e habilidades · interface.
 
