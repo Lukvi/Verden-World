@@ -170,7 +170,7 @@ public final class ClientSmoke {
     private static void probe(MinecraftServer server) {
         var world = server.getOverworld();
         var resident = VerdenWorldMod.RESIDENT.create(world);
-        resident.assignProfile(io.github.lukvi.verdenworld.core.ResidentProfile.MARKET_VENDOR);
+        resident.assignProfile(io.github.lukvi.verdenworld.entity.ResidentProfile.MARKET_VENDOR);
         resident.addCommandTag("verden_sonda");
         var at = player(server).getPos();
         resident.refreshPositionAndAngles(at.x + 2, at.y, at.z, 0, 0);
