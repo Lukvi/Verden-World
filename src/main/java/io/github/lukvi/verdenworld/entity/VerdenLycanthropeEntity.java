@@ -53,6 +53,16 @@ public final class VerdenLycanthropeEntity extends WolfEntity implements Monster
         return true;
     }
 
+    /** A fera dos Campos Malditos tem pele quase impenetrável: só a magia a fere de verdade. */
+    @Override
+    public boolean damage(net.minecraft.entity.damage.DamageSource source, float amount) {
+        if (getCommandTags().contains(io.github.lukvi.verdenworld.event.TollService.CURSED)
+                && !source.isIn(net.minecraft.registry.tag.DamageTypeTags.WITCH_RESISTANT_TO)
+                && !source.isIn(net.minecraft.registry.tag.DamageTypeTags.BYPASSES_INVULNERABILITY))
+            amount *= 0.25F;
+        return super.damage(source, amount);
+    }
+
     @Override
     public void tick() {
         super.tick();

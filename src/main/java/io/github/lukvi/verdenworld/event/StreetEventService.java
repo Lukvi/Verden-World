@@ -480,8 +480,14 @@ public final class StreetEventService {
         }
         parent.getNavigation().stop();
         if (event.engaged) {
-            if (child.squaredDistanceTo(player) > 6.0)
+            if (child.squaredDistanceTo(player) > 6.0) {
                 ShopLifeService.walk(child, player.getBlockX(), player.getBlockY(), player.getBlockZ(), 0.55);
+                // Presa num canto ou muito para trás: ela dá um jeito de alcançar quem a leva.
+                if (stuck(event, child, now, 40) || child.squaredDistanceTo(player) > 400.0) {
+                    child.refreshPositionAndAngles(player.getX(), player.getY(), player.getZ(), child.getYaw(), 0.0F);
+                    event.last = null;
+                }
+            }
             if (child.squaredDistanceTo(parent) < 16.0) {
                 parent.say("Meu filho! Obrigado, obrigado!", 80);
                 child.say("Eu só fui ver o cachorro!", 60);
