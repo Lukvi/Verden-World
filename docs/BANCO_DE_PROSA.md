@@ -9,6 +9,8 @@ A conversa de sempre (clique direito) continua igual. Amizade, laços e marcos s
 - **Memória**: cumprimentos mudam com amizade, laço, hora, chuva e feitos; outros moradores comentam os arcos.
 - **Conversas a três** (`roda`): com dois adultos próximos, eles discordam e você escolhe um lado (`lado=A|B|AB`,
   `&` é a fala do segundo). Os cumprimentos lembram quem foi apoiado ou contrariado.
+- **Chamados** (`chamado`): entrega pendente, namoro, lado tomado ou amizade fazem o morador falar primeiro.
+  Agachado, ninguém chama. No máximo um a cada 45 s; o mesmo morador só repete após 8 min.
 - **Boatos**: arco concluído entra no `GossipService`.
 - **Enigmas** com prêmio único e o arco final **A mesa comprida**, liberado pelos cinco arcos.
 - `ProsaChecks` joga os arcos até o fim e falha se algum ficar sem saída.

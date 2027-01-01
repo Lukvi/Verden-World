@@ -1,0 +1,46 @@
+// Chamados: o morador fala primeiro, sobre a cabeça, quando o jogador passa.
+## c.0 | chamado | Chamado
+@ requer=espera
+: Ei! Você ficou de me trazer uma coisa.
+## c.1 | chamado | Chamado
+@ requer=espera
+: {jogador}! Ainda estou esperando, viu?
+## c.2 | chamado | Chamado
+@ requer=espera
+: Psiu. Sobre aquele combinado...
+## c.3 | chamado | Chamado
+@ requer=espera noite
+: Até a esta hora eu espero. Tem notícia?
+## c.4 | chamado | Chamado
+@ laco=DATING
+: Passando sem nem me olhar?
+## c.5 | chamado | Chamado
+@ laco=DATING dia
+: {jogador}! Guardei um pedaço do almoço.
+## c.6 | chamado | Chamado
+@ laco=ENGAGED
+: Meu bem, escolhi as flores. De novo.
+## c.7 | chamado | Chamado
+@ laco=MARRIED
+: Não demore na rua, meu amor.
+## c.8 | chamado | Chamado
+@ laco=MARRIED chuva
+: Meu amor, vai pegar um resfriado!
+## c.9 | chamado | Chamado
+@ requer=apoiou
+: Aí vem quem sabe das coisas!
+## c.10 | chamado | Chamado
+@ requer=contrariou
+: Ainda pensando no nosso assunto, viu?
+## c.11 | chamado | Chamado
+@ amizade=30
+: {jogador}! Passe aqui quando puder.
+## c.12 | chamado | Chamado
+@ amizade=30 noite
+: {jogador}, vá com cuidado no escuro.
+## c.13 | chamado | Chamado
+@ amizade=30 chuva
+: Corra para o beiral, {jogador}!
+## c.14 | chamado | Chamado
+@ requer=f.fim amizade=10
+: Olha quem puxou a cadeira na mesa comprida!

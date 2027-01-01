@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Banco de prosa: assuntos, histórias, romance e missões em arquivos de texto.
@@ -18,7 +19,7 @@ import java.util.Map;
 public final class Prosa {
     public static final List<String> FILES = List.of("assuntos_vida", "assuntos_mundo", "assuntos_lugares",
             "historias", "romance", "missoes",
-            "saudacoes", "ecos", "enigmas", "final", "rodas");
+            "saudacoes", "ecos", "enigmas", "final", "rodas", "chamados");
     public static final List<String> TEMPERS =
             List.of("CORAJOSO", "CAUTELOSO", "GENTIL", "RANZINZA", "CURIOSO", "BRINCALHAO");
     public static final int DAILY_GAIN = 6;
@@ -237,7 +238,7 @@ public final class Prosa {
         long total = 0;
         for (Topic topic : book.topics().values()) total += (long) topic.answers().size() * topic.followUps().size();
         for (Scene scene : book.scenes().values())
-            if (!scene.kind().equals("saudacao")) total += paths(scene, "inicio", 0);
+            if (!Set.of("saudacao", "chamado").contains(scene.kind())) total += paths(scene, "inicio", 0);
         return total;
     }
 
