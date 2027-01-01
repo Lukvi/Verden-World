@@ -37,7 +37,7 @@ public final class MaarizSurprises {
     public static final EntityType<FighterEntity> BLACK = fighter("fighter_black");
     private static final String OWN = "verden_surprise";
     /** Onde há um X: povoado e deslocamento. */
-    private static final Object[][] SPOTS = {{"norona", 12, 6}, {"ilhabela", -30, 8}, {"golfo_davy", -16, -16}};
+    private static final Object[][] SPOTS = {{"norona", 12, 6}, {"ilhabela", -30, 8}, {"golfo_davy", -16, -40}};
 
     private MaarizSurprises() { }
 

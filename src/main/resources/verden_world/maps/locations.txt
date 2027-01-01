@@ -64,5 +64,5 @@ bahabas|Bahabas|vila|Maariz|219316|-27894|150|90|CANON|0
 sodom|Sodom|ilha-porto (piratas)|Maariz|223854|-4543|150|90|CANON|0
 norona|Norona|reservas|Maariz|184635|-56912|50|40|CANON|0
 ilhabela|Ilhabela|ilha-vila|Maariz|163929|-39585|60|40|CANON|0
-golfo_davy|Golfo de Davy|ancoradouro|Maariz|188912|-38368|30|30|CANON|0
+golfo_davy|Golfo de Davy|ancoradouro|Maariz|192912|-37893|1|1|CANON|0
 estaleiro_sancarib|Estaleiro de Sancarib|estaleiro|Maariz|193330|-10813|30|30|CANON|0

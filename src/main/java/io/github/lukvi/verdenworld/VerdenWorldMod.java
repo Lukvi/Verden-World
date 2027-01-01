@@ -909,6 +909,7 @@ public static final ItemGroup VERDEN_GROUP = FabricItemGroup.builder()
         io.github.lukvi.verdenworld.event.MaarizLife.register();
         io.github.lukvi.verdenworld.event.MaarizPirates.register();
         io.github.lukvi.verdenworld.event.MaarizSurprises.register();
+        io.github.lukvi.verdenworld.event.MaarizBoss.register();
         CharacterSheetService.register();
         CharacterProgressService.register();
         CharacterHealthService.register();

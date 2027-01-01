@@ -1,6 +1,11 @@
 package io.github.lukvi.verdenworld.entity;
 
 import net.minecraft.entity.EntityType;
+import net.minecraft.util.Hand;
+import net.minecraft.util.ActionResult;
+import net.minecraft.text.Text;
+import net.minecraft.item.SpawnEggItem;
+import net.minecraft.entity.player.PlayerEntity;
 import io.github.lukvi.verdenworld.event.MaarizPirates;
 import io.github.lukvi.verdenworld.event.MaarizLife;
 import net.minecraft.sound.SoundEvents;
@@ -19,6 +24,23 @@ import net.minecraft.world.World;
 public final class FlerinDecorEntity extends PathAwareEntity {
     public FlerinDecorEntity(EntityType<? extends FlerinDecorEntity> type, World world) {
         super(type, world);
+    }
+
+    /** Oon, a face pública do governo de Maariz, responde a quem lhe dirige a palavra. */
+    @Override
+    protected ActionResult interactMob(PlayerEntity player, Hand hand) {
+        if (getType() != MaarizLife.GOVERNOR || hand != Hand.MAIN_HAND
+                || player.getStackInHand(hand).getItem() instanceof SpawnEggItem) {
+            return super.interactMob(player, hand);
+        }
+        if (!getWorld().isClient) {
+            String[] lines = {"Oon: \"Maariz ouve. Maariz obedece.\"",
+                    "Oon: \"Sou feita de todos vocês.\"",
+                    "Oon move os lábios um instante depois da voz. Alguém fala por ela.",
+                    "Há cartas sobre a mesa do salão. A estátua não lê. Quem lê?"};
+            player.sendMessage(Text.literal(lines[random.nextInt(lines.length)]), false);
+        }
+        return ActionResult.success(getWorld().isClient);
     }
 
     /** Vapor da panela, fumaça da fogueira e respiração no frio. */
