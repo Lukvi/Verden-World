@@ -352,6 +352,11 @@ public final class ResidentDialogueService {
 
     private static void finish(ServerPlayerEntity player, VerdenResidentEntity resident, ErrandState.Active errand) {
         int monters = reward(player, errand, location(resident));
+        var place = location(resident);
+        MailService.send(player, QuestPolicy.HUNT.equals(errand.kind()) ? io.github.lukvi.verdenworld.core.MailPolicy.Kind.HUNT
+                        : QuestPolicy.DELIVERY.equals(errand.kind()) ? io.github.lukvi.verdenworld.core.MailPolicy.Kind.DELIVERY
+                        : io.github.lukvi.verdenworld.core.MailPolicy.Kind.FETCH,
+                resident.getName().getString(), place == null ? "Verden" : place.name, "");
         GossipPolicy.Deed deed = QuestPolicy.HUNT.equals(errand.kind()) ? GossipPolicy.Deed.HUNT
                 : QuestPolicy.DELIVERY.equals(errand.kind()) ? GossipPolicy.Deed.DELIVERY : GossipPolicy.Deed.ERRAND;
         GossipService.remember(player, resident, deed);

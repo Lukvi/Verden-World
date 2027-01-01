@@ -90,6 +90,7 @@ public final class VerdenWorldClient implements ClientModInitializer {
         PirateClient.register();
         SurpriseClient.register();
         BossClient.register();
+        MysteryClient.register();
         VerdenTitleScreen.register();
         ParticleFactoryRegistry factories = ParticleFactoryRegistry.getInstance();
         factories.register(VerdenParticles.FIRE_SPARK, sprites -> (type, world, x, y, z, vx, vy, vz) ->
@@ -267,6 +268,7 @@ public final class VerdenWorldClient implements ClientModInitializer {
         LeviathanPresence.register();
         VerdenFootDust.register();
         VerdenNightSky.register();
+        AuroraRenderer.register();
         // O jogo só colore um ovo por tipo de entidade; os demais são coloridos aqui.
         net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry.ITEM.register(
                 (stack, tint) -> 0xFF000000 | ((net.minecraft.item.SpawnEggItem) stack.getItem()).getColor(tint),

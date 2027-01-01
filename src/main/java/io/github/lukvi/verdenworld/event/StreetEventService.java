@@ -319,6 +319,8 @@ public final class StreetEventService {
         });
         if (actor == null) return false;
         if (event.rival != null) face(actor, event.rival);
+        // Uma criança perdida tem nome, não é "um habitante".
+        if (kind == EventPolicy.Kind.CHILD) actor.setCustomName(Text.literal(actor.getGivenName()));
         event.actor = actor.getUuid();
         if (kind == EventPolicy.Kind.THIEF) {
             actor.equipStack(EquipmentSlot.MAINHAND, new ItemStack(Items.BUNDLE));
@@ -396,7 +398,7 @@ public final class StreetEventService {
             return false;
         }
         if (event.ally != null && world.getEntity(event.ally) instanceof VerdenResidentEntity friend) {
-            ShopLifeService.walk(friend, thief.getBlockX(), thief.getBlockY(), thief.getBlockZ(), 1.0);
+            ShopLifeService.walk(friend, thief.getBlockX(), thief.getBlockY(), thief.getBlockZ(), 0.62);
             if (event.blocked == 0 && friend.squaredDistanceTo(thief) < 9.0) {
                 event.blocked = now + 70;
                 friend.say("Daqui você não passa!", 50);
@@ -413,7 +415,7 @@ public final class StreetEventService {
         // Foge para longe, desviando um pouco a cada passo; depois de um tempo, perde o fôlego.
         if (now % 10 == 0) {
             double away = Math.atan2(thief.getZ() - player.getZ(), thief.getX() - player.getX());
-            double pace = now - event.born > 500 ? 0.65 : RivalPolicy.pace(event.rival.getInt("lost"));
+            double pace = now - event.born > 500 ? 0.42 : RivalPolicy.pace(event.rival.getInt("lost"));
             for (int attempt = 0; attempt < 7; attempt++) {
                 double angle = away + (world.getRandom().nextDouble() - 0.5) * (0.6 + attempt * 0.7);
                 int x = (int) Math.floor(thief.getX() + Math.cos(angle) * 9.0);
@@ -441,7 +443,7 @@ public final class StreetEventService {
         parent.getNavigation().stop();
         if (event.engaged) {
             if (child.squaredDistanceTo(player) > 6.0)
-                ShopLifeService.walk(child, player.getBlockX(), player.getBlockY(), player.getBlockZ(), 0.85);
+                ShopLifeService.walk(child, player.getBlockX(), player.getBlockY(), player.getBlockZ(), 0.55);
             if (child.squaredDistanceTo(parent) < 16.0) {
                 parent.say("Meu filho! Obrigado, obrigado!", 80);
                 child.say("Eu só fui ver o cachorro!", 60);
@@ -474,7 +476,7 @@ public final class StreetEventService {
                 return false;
             }
             if (rival.squaredDistanceTo(player) > 9.0)
-                ShopLifeService.walk(rival, player.getBlockX(), player.getBlockY(), player.getBlockZ(), 0.7);
+                ShopLifeService.walk(rival, player.getBlockX(), player.getBlockY(), player.getBlockZ(), 0.45);
             else rival.getNavigation().stop();
             boolean tourney = event.kind == EventPolicy.Kind.TOURNEY;
             if (now % 100 == 0)
@@ -539,7 +541,7 @@ public final class StreetEventService {
             return false;
         }
         if (rival.squaredDistanceTo(player) > 4.0)
-            ShopLifeService.walk(rival, player.getBlockX(), player.getBlockY(), player.getBlockZ(), 0.85);
+            ShopLifeService.walk(rival, player.getBlockX(), player.getBlockY(), player.getBlockZ(), 0.52);
         else if (now >= event.hit) {
             event.hit = now + RivalPolicy.pause(beaten);
             rival.swingHand(Hand.MAIN_HAND);
@@ -570,7 +572,7 @@ public final class StreetEventService {
             int x = event.ring.getX() + (int) Math.round(Math.cos(angle) * 7.0);
             int z = event.ring.getZ() + (int) Math.round(Math.sin(angle) * 7.0);
             if (fan.squaredDistanceTo(x + 0.5, fan.getY(), z + 0.5) > 3.0) {
-                ShopLifeService.walk(fan, x, event.ring.getY(), z, 0.75);
+                ShopLifeService.walk(fan, x, event.ring.getY(), z, 0.5);
             } else {
                 fan.getNavigation().stop();
                 fan.getLookControl().lookAt(event.ring.getX(), event.ring.getY() + 1.5, event.ring.getZ());
@@ -760,7 +762,7 @@ public final class StreetEventService {
         if (now > event.until) return false;
         guest.getLookControl().lookAt(player, 30.0F, 30.0F);
         if (guest.squaredDistanceTo(player) > 9.0) {
-            ShopLifeService.walk(guest, player.getBlockX(), player.getBlockY(), player.getBlockZ(), 0.8);
+            ShopLifeService.walk(guest, player.getBlockX(), player.getBlockY(), player.getBlockZ(), 0.52);
             card(player, event, guest, "Alguém está procurando por você", -1.0F, GREEN);
             beacon(world, player, guest, now);
             return true;
