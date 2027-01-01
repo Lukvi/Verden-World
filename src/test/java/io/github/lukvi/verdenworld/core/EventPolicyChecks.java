@@ -11,6 +11,12 @@ public final class EventPolicyChecks {
             for (EventPolicy.Kind kind : EventPolicy.Kind.values())
                 check(EventPolicy.reward(kind, roll) >= 5, "todo feito é pago");
         }
+        int days = 0;
+        for (long day = 0; day < 70; day++) if (EventPolicy.tourneyDay(day)) days++;
+        check(days == 10, "um torneio por semana");
+        check(EventPolicy.strength(0) < EventPolicy.strength(1) && EventPolicy.strength(1) < EventPolicy.strength(2),
+                "cada etapa é mais dura");
+        check(EventPolicy.strength(EventPolicy.ROUNDS.length - 1) == RivalPolicy.FRIEND_AT, "a final é a sério");
         check(EventPolicy.ballad("Kai", 0, 0, 0).isEmpty(), "sem feito não há canção");
         check(EventPolicy.ballad("Kai", 1, 1, 1).size() == 6, "cada feito tem seus versos");
         check(EventPolicy.whisper("Kai", 0, 0, 0, 3).isEmpty(), "desconhecido não é comentado");

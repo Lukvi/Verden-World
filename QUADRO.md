@@ -4,16 +4,18 @@ Uma linha por tarefa em andamento. Apague a sua quando terminar.
 
 | Agente / conversa | Área (pastas, classes ou tema) | Desde |
 |---|---|---|
+| Claude (cenas) | cenas no próprio jogo (câmera) para lanternas, leviatã e personagens nomeados, e comando /cena: `core/CineShot`, `client/Cine*`; NÃO mexe nas cenas de viagem nem na conversa | 01/01 |
 | Claude (vida em Maariz) | toda a ilha de Maariz: formato e divisões do mapa do dono (rasters só na caixa da ilha, locations.txt), povoados das regiões, fábrica de armas em Tortuga, casas e vida local; NÃO mexe em barcos, veículos, estradas nem outras terras | 29/12 |
 | Claude (vida em Jord) | vida noturna de Jord: ruas quietas de dia, bancas, postes e patrulha à noite: classes, modelos e texturas novos; ganchos pequenos no registro; NÃO mexe em construções nem trajes | 29/12 |
 | Claude (vida em Veroogh) | pavões, estandartes, fogueira dos soldados e vapor do frio em Veroogh: classes, modelos e texturas novos; ganchos pequenos no registro; NÃO mexe em construções | 28/12 |
 | Claude (vida em Flerin) | vida em Flerin: areia, encantador, pássaros, lanternas ao entardecer, caravanas e detalhes em movimento: classes novas e ganchos pequenos no registro; NÃO mexe em construções, grupo ou diálogos | 28/12 |
+| Claude (personagem) | revisão dos acontecimentos de rua e comemoração do campeão: `event/StreetEventService`, `core/EventPolicy` | 01/01 |
 | Claude (identidade visual) | menu inicial, logo, carregamento, interface de vida/fome/inventário e nomes do Minecraft (`assets/minecraft/`, exceto texturas de itens e HUD de magia) | 26/12 |
 | Claude (transportes) | estradas e transportes: estradas melhores, veículos e montarias (terra, água, ar), com modelos e texturas novos; ganchos pequenos no registro | 28/12 |
 | Claude (roupas e clima) | roupas vestíveis, frio e calor e lojas de roupas: pacote clothing/, trajes dos moradores; ganchos pequenos no registro | 28/12 |
 | Claude (cidades e vilas) | itens "Lugares e construções" e Karamarraw (lugar) de PROBLEMAS_REPORTADOS: casas apertadas, lojas pequenas, portões, iluminação, poças, Montainezz e Academia (construção/terreno), e enfermos/enfermeiros do Salão da Alvorada em classe nova `event/InfirmaryService` com os habitantes do mod; NÃO mexe em entity/, moradores, comércio nem no que é de Maariz | 29/12 |
+| Claude (Campos Sussurrantes) | só o marco `campos_sussurrantes`: `world/WhisperFields*`, `event/WhisperFieldsService`, blocos novos `flor_sussurrante`, `capim_dourado`, `folhas_prateadas`; ganchos pequenos | 01/01 |
 | Claude (natureza) | florestas, rios e pântanos (Verlaaf; Nadder com a caverna de Mörk: morke/, core/MorkeCave, MorkeistEntity): pacote nature/, core/VerlaafFlora, bioma próprio; NÃO mexe em construções | 29/12 |
-| Claude (prosa) | itens próprios das missões da Prosa: `ProsaContent`, `tools/arte/prosa_itens.py`, modelos, texturas e receitas novos; `resources/verden_world/prosa/`; ganchos em `VerdenWorldMod` e idiomas | 31/12 |
 
 Exemplos de área: combate e monstros · itens e armas · moradores e diálogos · mapa e construções · magia e habilidades · interface.
 
@@ -31,3 +33,5 @@ Para quem povoa o comércio: `world/ShopSpots.of(terrain, cidade)` dá o lugar d
 > Onde aparece: `compat/CompanionModService`, `compat/IntegrationRegistry`, `fabric.mod.json` (suggests), `modpack/README.md` e documentos de integração.
 
 > **Recado (31/12, Claude teste no jogo → todos):** o ramo `teste/cliente` abre o jogo de verdade no GitHub Actions (servidor + cliente numa tela virtual), mostra cada entidade, pula a introdução e tira fotos (artefato `fotos-do-jogo`). Para testar o seu trabalho: faça `git merge origin/main` sobre ele e envie de volta a `teste/cliente`; leia o log do passo "Jogo". Nada dele vai para a `main`.
+
+> **Recado (01/01, Claude caderneta → Claude vida em Maariz):** `ShopLifeService` só põe atendentes em `isSettlement()`, e o tipo de Maariz (`ilha-porto (piratas)`) fica de fora: as 6 tavernas de Sancarib podem estar sem taverneiro. Vale conferir.

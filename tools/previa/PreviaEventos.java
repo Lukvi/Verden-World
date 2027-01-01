@@ -15,6 +15,10 @@ public final class PreviaEventos {
         var duel = new PreviaMagia.Canvas(427, 240, new Color(0x6E8AA8));
         EventUi.versus(duel, 427, 68, "Lukvi", "Brann, o Punho Torto", "Quer a revanche", 2, 1, 0.5F);
         duel.save(args[0] + "/confronto.png");
+        var cup = new PreviaMagia.Canvas(427, 240, new Color(0x6E8AA8));
+        EventUi.versus(cup, 427, 68, "Lukvi", "Ysa", "Final", -1, 0, 0.5F);
+        EventUi.ladder(cup, 427, 124, new String[]{"Quartas", "Semifinal", "Final"}, 2);
+        cup.save(args[0] + "/torneio.png");
         var book = new PreviaMagia.Canvas(427, 240, new Color(0x3A4A3A));
         ChronicleUi.book(book, 13, 10, new ChronicleUi.Data("Lukvi", "Pega-Ladrão", List.of(
                 new ChronicleUi.Feat("Ladrões apanhados", 4), new ChronicleUi.Feat("Duelos vencidos", 3),
