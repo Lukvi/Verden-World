@@ -87,11 +87,45 @@ public final class ClientSmoke {
         SPAWNED.clear();
     }
 
+    private static void log(MinecraftServer server, String tag) {
+        VerdenWorldMod.LOG.info("SMOKE {} | {}", tag, StreetEventService.smokeState(player(server)));
+    }
+
+    private static void shot(MinecraftServer server, String name) {
+        step(2, () -> tell(server, "shot:" + name));
+    }
+
+    private static void event(MinecraftServer server, String which) {
+        command(server, "execute as @a at @a run verden_acontecimento " + which);
+        VerdenWorldMod.LOG.info("SMOKE comando {} -> {}", which, StreetEventService.smokeState(player(server)));
+    }
+
+    private static void beside(MinecraftServer server, double reach) {
+        var actor = StreetEventService.smokeActor(player(server));
+        if (actor == null) return;
+        var p = player(server);
+        p.teleport(p.getServerWorld(), actor.getX() + reach, actor.getY(), actor.getZ(), 90.0F, 10.0F);
+    }
+
+    /** Olha para o alvo e golpeia se alcançar. */
+    private static void strike(MinecraftServer server) {
+        var p = player(server);
+        var actor = StreetEventService.smokeActor(p);
+        if (actor == null) return;
+        double dx = actor.getX() - p.getX(), dz = actor.getZ() - p.getZ();
+        float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
+        p.teleport(p.getServerWorld(), p.getX(), p.getY(), p.getZ(), yaw, 10.0F);
+        if (p.distanceTo(actor) < 3.6F) {
+            p.attack(actor);
+            p.swingHand(Hand.MAIN_HAND, true);
+        }
+    }
+
     private static void script(MinecraftServer server) {
         ServerWorld world = server.getOverworld();
-        step(100, () -> {
-            tell(server, "shot:chegada");
-        });
+        var town = VerdenWorldMod.terrain().locations.stream()
+                .filter(l -> !l.pending && l.isSettlement() && l.isCapital()
+                        && !l.id.contains("jord") && !l.id.contains("maariz")).findFirst().orElseThrow();
         step(60, () -> {
             var intro = player(server);
             IntroductionCameraDirector.clear(intro);
@@ -99,103 +133,99 @@ public final class ClientSmoke {
             IntroductionSceneBuilder.finish(intro);
             io.github.lukvi.verdenworld.player.IntroductionProgressState.get(world).set(intro.getUuid(), 99, -1);
             intro.setInvulnerable(false);
-            command(server, "time set noon");
+            command(server, "op Testador");
+            command(server, "time set 2000");
             command(server, "weather clear 100000");
             command(server, "gamerule doDaylightCycle false");
             command(server, "gamerule doMobSpawning false");
-            player(server).changeGameMode(GameMode.CREATIVE);
-            for (int x = -30; x <= 30; x++) for (int z = -30; z <= 40; z++)
-                world.setBlockState(new BlockPos(x, 219, z), Blocks.SMOOTH_STONE.getDefaultState(), 2);
-            player(server).teleport(world, 0.5, 220, 0.5, 0.0F, 8.0F);
+            player(server).changeGameMode(GameMode.SURVIVAL);
+            command(server, "effect give @a slow_falling 60 0");
+            command(server, "effect give @a resistance 60 4");
+            int y = VerdenWorldMod.terrain().sample(town.x, town.z).surface + 30;
+            player(server).teleport(world, town.x + 0.5, y, town.z + 0.5, 0.0F, 20.0F);
+            VerdenWorldMod.LOG.info("SMOKE cidade {} {} {}", town.id, town.x, town.z);
             tell(server, "close");
         });
-        List<EntityType<?>> types = new ArrayList<>();
-        for (EntityType<?> type : Registries.ENTITY_TYPE)
-            if (Registries.ENTITY_TYPE.getId(type).getNamespace().equals("verden_world")) types.add(type);
-        for (int from = 0; from < types.size(); from += 4) {
-            List<EntityType<?>> group = types.subList(from, Math.min(types.size(), from + 4));
-            String name = "bichos" + (from / 4);
-            step(40, () -> {
-                clear();
-                StringBuilder names = new StringBuilder();
-                for (int i = 0; i < group.size(); i++) {
-                    spawn(world, group.get(i), 4.5 - i * 3.0, 220, 7.5, false);
-                    names.append(' ').append(Registries.ENTITY_TYPE.getId(group.get(i)).getPath());
-                }
-                VerdenWorldMod.LOG.info("SMOKE {}:{}", name, names);
-                tell(server, "close");
-            });
-            step(10, () -> tell(server, "shot:" + name));
-        }
-        step(20, () -> clear());
-        for (var item : Registries.ITEM) {
-            if (!Registries.ITEM.getId(item).getNamespace().equals("verden_world")) continue;
-            step(1, () -> player(server).setStackInHand(Hand.MAIN_HAND, new ItemStack(item)));
-        }
-        step(20, () -> {
-            player(server).setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY);
-            player(server).equipStack(EquipmentSlot.CHEST, new ItemStack(MedievalContent.ASAS_DE_FERRO));
+        step(500, () -> {
+            var feet = ResidentPopulationService.findSafeStandPosition(world, town.x + 6, town.z + 6);
+            if (feet != null) player(server).teleport(world, feet.getX() + 0.5, feet.getY(), feet.getZ() + 0.5, 0.0F, 10.0F);
+        });
+        step(400, () -> {
+            var p = player(server);
+            var near = world.getEntitiesByType(VerdenWorldMod.RESIDENT, p.getBoundingBox().expand(32, 8, 32), r -> true);
+            VerdenWorldMod.LOG.info("SMOKE moradores={} pos={} ceu={}", near.size(), p.getBlockPos(),
+                    world.isSkyVisible(p.getBlockPos().up()));
+            command(server, "effect clear @a");
             tell(server, "third");
         });
-        step(30, () -> tell(server, "shot:asas_costas"));
-        step(10, () -> {
-            player(server).changeGameMode(GameMode.SURVIVAL);
-            player(server).teleport(world, 0.5, 290, 0.5, 0.0F, 5.0F);
+        shot(server, "cidade");
+
+        // Ladrão: vê se foge, depois apanha.
+        step(10, () -> event(server, "ladrao"));
+        step(20, () -> log(server, "ladrao"));
+        shot(server, "ladrao");
+        for (int i = 0; i < 10; i++) step(20, () -> log(server, "ladrao foge"));
+        step(2, () -> beside(server, 1.8));
+        step(4, () -> strike(server));
+        step(10, () -> log(server, "ladrao apanhado"));
+        shot(server, "ladrao_pego");
+
+        // Duelo de verdade, com golpes dos dois lados.
+        step(160, () -> {
+            player(server).setStackInHand(Hand.MAIN_HAND, new ItemStack(net.minecraft.item.Items.IRON_SWORD));
+            event(server, "duelo");
         });
-        step(15, () -> tell(server, "fly"));
-        for (int i = 0; i < 16; i++) step(5, () -> VerdenWorldMod.LOG.info("SMOKE pos voando={} {}",
-                player(server).isFallFlying(), player(server).getPos()));
-        step(5, () -> tell(server, "shot:asas_voo"));
-        step(30, () -> {
-            VerdenWorldMod.LOG.info("SMOKE voando={} y={} z={}", player(server).isFallFlying(),
-                    player(server).getY(), player(server).getZ());
-            tell(server, "shot:asas_voo2");
-        });
-        step(20, () -> {
-            tell(server, "land");
-            player(server).changeGameMode(GameMode.CREATIVE);
-            player(server).teleport(world, 0.5, 220, 0.5, 0.0F, 0.0F);
-        });
-        step(60, () -> {
-            clear();
-            spawn(world, LegendService.DAN, 0.5, 220, 9.5, true);
-            for (int i = 0; i < 3; i++) spawn(world, EntityType.HUSK, -4 + i * 4, 220, 20, true);
-            tell(server, "close");
-        });
-        for (int i = 0; i < 6; i++) {
-            String name = "dan" + i;
-            step(25, () -> tell(server, "shot:" + name));
-        }
-        step(20, () -> {
-            clear();
-            player(server).teleport(world, 0.5, 220, 0.5, 0.0F, 0.0F);
-            tell(server, "grimoire");
-        });
-        step(40, () -> tell(server, "shot:grimorio"));
-        step(20, () -> tell(server, "close"));
-        step(20, () -> tell(server, "journal"));
-        step(40, () -> tell(server, "shot:diario"));
-        step(20, () -> tell(server, "close"));
-        var town = VerdenWorldMod.terrain().byId.get("karamarraw");
-        if (town != null) {
-            step(20, () -> {
-                player(server).changeGameMode(GameMode.SURVIVAL);
-                command(server, "effect give @a resistance infinite 4");
-                command(server, "effect give @a slow_falling 30 0");
-                int y = VerdenWorldMod.terrain().sample(town.x, town.z).surface + 6;
-                player(server).teleport(world, town.x + 0.5, y, town.z + 0.5, 0.0F, 0.0F);
-                VerdenWorldMod.LOG.info("SMOKE ilha {} {} {} {}", town.name, town.x, y, town.z);
+        step(60, () -> log(server, "duelo oferta"));
+        shot(server, "duelo_oferta");
+        step(40, () -> StreetEventService.smokeTouch(player(server)));
+        shot(server, "duelo_cutscene");
+        step(115, () -> log(server, "duelo pos-cutscene"));
+        shot(server, "duelo_confronto");
+        step(60, () -> log(server, "duelo lutem"));
+        for (int i = 0; i < 60; i++) {
+            step(15, () -> {
+                strike(server);
+                log(server, "duelo");
             });
-            for (int i = 0; i < 8; i++) {
-                String name = "karamarraw" + i;
-                step(100, () -> {
-                    var near = world.getOtherEntities(player(server), player(server).getBoundingBox().expand(48));
-                    VerdenWorldMod.LOG.info("SMOKE ilha pos={} chao={} perto={}", player(server).getBlockPos(),
-                            player(server).isOnGround(), near.stream().map(e -> Registries.ENTITY_TYPE.getId(e.getType()).getPath()).toList());
-                    tell(server, "shot:" + name);
-                });
-            }
+            if (i == 2 || i == 8) shot(server, "duelo_luta" + i);
         }
-        step(100, () -> tell(server, "stop"));
+        shot(server, "duelo_fim");
+
+        // Torneio: três lutas.
+        step(100, () -> {
+            player(server).setHealth(20.0F);
+            event(server, "torneio");
+        });
+        step(60, () -> StreetEventService.smokeTouch(player(server)));
+        step(180, () -> log(server, "torneio inicio"));
+        shot(server, "torneio_confronto");
+        for (int i = 0; i < 120; i++) {
+            step(15, () -> {
+                strike(server);
+                log(server, "torneio");
+            });
+            if (i % 12 == 11 && i < 80) shot(server, "torneio" + i);
+        }
+        shot(server, "torneio_fim");
+
+        // Criança e visita.
+        step(100, () -> {
+            player(server).setHealth(20.0F);
+            event(server, "crianca");
+        });
+        step(30, () -> log(server, "crianca"));
+        step(2, () -> beside(server, 1.5));
+        step(20, () -> StreetEventService.smokeTouch(player(server)));
+        shot(server, "crianca");
+        for (int i = 0; i < 12; i++) step(40, () -> log(server, "crianca segue"));
+        step(100, () -> log(server, "crianca fim"));
+        step(100, () -> event(server, "visita"));
+        for (int i = 0; i < 8; i++) step(25, () -> log(server, "visita"));
+        shot(server, "visita");
+
+        step(60, () -> command(server, "execute as @a at @a run verden_cronica"));
+        step(30, () -> tell(server, "shot:cronica"));
+        step(20, () -> tell(server, "close"));
+        step(60, () -> tell(server, "stop"));
     }
 }

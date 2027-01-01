@@ -157,6 +157,28 @@ public final class StreetEventService {
                                 }))));
     }
 
+    /** Só no ramo de teste. */
+    static VerdenResidentEntity smokeActor(ServerPlayerEntity player) {
+        Event event = EVENTS.get(player.getUuid());
+        return event != null && player.getServerWorld().getEntity(event.actor) instanceof VerdenResidentEntity r
+                ? r : null;
+    }
+
+    static String smokeState(ServerPlayerEntity player) {
+        Event event = EVENTS.get(player.getUuid());
+        VerdenResidentEntity actor = smokeActor(player);
+        if (event == null) return "sem acontecimento, hp=" + player.getHealth();
+        if (actor == null) return event.kind + " SEM ATOR";
+        return String.format("%s engaged=%s fighting=%s round=%d dist=%.1f ator=%s vida=%.0f crowd=%d hp=%.1f nome=%s",
+                event.kind, event.engaged, event.fighting, event.round, player.distanceTo(actor), actor.getBlockPos(),
+                actor.getHealth(), event.crowd.size(), player.getHealth(), actor.getName().getString());
+    }
+
+    static void smokeTouch(ServerPlayerEntity player) {
+        Event event = EVENTS.get(player.getUuid());
+        if (event != null) touch(player.getServerWorld(), player, event);
+    }
+
     private static boolean owns(UUID actor) {
         if (LEAVING.containsKey(actor)) return true;
         for (Event event : EVENTS.values())
