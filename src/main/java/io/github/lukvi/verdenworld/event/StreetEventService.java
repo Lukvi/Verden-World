@@ -81,6 +81,9 @@ public final class StreetEventService {
         int round;
         /** A tela de confronto espera a faixa da etapa anterior sair. */
         long showAt;
+        /** Onde o ator estava da última vez que andou, e desde quando está ali. */
+        BlockPos last;
+        long still;
     }
 
     private static final Map<UUID, Event> EVENTS = new HashMap<>();
@@ -360,6 +363,17 @@ public final class StreetEventService {
         };
     }
 
+    /** Quem persegue ou foge às vezes empaca numa parede ou desnível: parado há tempo demais? */
+    private static boolean stuck(Event event, VerdenResidentEntity actor, long now, int ticks) {
+        BlockPos here = actor.getBlockPos();
+        if (event.last == null || event.last.getSquaredDistance(here) > 2.0) {
+            event.last = here;
+            event.still = now;
+            return false;
+        }
+        return now - event.still > ticks;
+    }
+
     private static boolean thief(ServerWorld world, ServerPlayerEntity player, Event event,
                                  VerdenResidentEntity thief, long now) {
         double distance = player.distanceTo(thief);
@@ -394,10 +408,14 @@ public final class StreetEventService {
         if (now % 10 == 0) {
             double away = Math.atan2(thief.getZ() - player.getZ(), thief.getX() - player.getX());
             double pace = now - event.born > 500 ? 0.42 : RivalPolicy.pace(event.rival.getInt("lost"));
+            // Empacado, tenta passos curtos em qualquer direção.
+            boolean trapped = stuck(event, thief, now, 20);
+            double reach = trapped ? 4.0 : 9.0;
             for (int attempt = 0; attempt < 7; attempt++) {
-                double angle = away + (world.getRandom().nextDouble() - 0.5) * (0.6 + attempt * 0.7);
-                int x = (int) Math.floor(thief.getX() + Math.cos(angle) * 9.0);
-                int z = (int) Math.floor(thief.getZ() + Math.sin(angle) * 9.0);
+                double angle = trapped ? world.getRandom().nextDouble() * Math.PI * 2.0
+                        : away + (world.getRandom().nextDouble() - 0.5) * (0.6 + attempt * 0.7);
+                int x = (int) Math.floor(thief.getX() + Math.cos(angle) * reach);
+                int z = (int) Math.floor(thief.getZ() + Math.sin(angle) * reach);
                 BlockPos step = ResidentPopulationService.findSafeStandPosition(world, x, z);
                 if (step == null || !world.isSkyVisible(step.up())) continue;
                 ShopLifeService.walk(thief, x, step.getY(), z, pace);
@@ -518,9 +536,22 @@ public final class StreetEventService {
             banner(player, "DERROTA", "Cure-se e volte outro dia", RED, false);
             return false;
         }
-        if (rival.squaredDistanceTo(player) > 4.0)
+        // O alcance é um pouco maior que o de um aldeão: o empurrão dos golpes não pode salvar o jogador.
+        if (rival.squaredDistanceTo(player) > 8.4) {
             ShopLifeService.walk(rival, player.getBlockX(), player.getBlockY(), player.getBlockZ(), 0.52);
-        else if (now >= event.hit) {
+            if (stuck(event, rival, now, 40)) {
+                // Um salto por cima do que estiver no caminho.
+                BlockPos near = spot(world, player.getBlockPos(), 2, 4);
+                if (near != null) {
+                    rival.refreshPositionAndAngles(near.getX() + 0.5, near.getY(), near.getZ() + 0.5,
+                            rival.getYaw(), 0.0F);
+                    world.spawnParticles(ParticleTypes.CLOUD, rival.getX(), rival.getY() + 0.5, rival.getZ(),
+                            8, 0.3, 0.2, 0.3, 0.02);
+                }
+                event.last = null;
+            }
+        } else if (now >= event.hit) {
+            event.last = null;
             event.hit = now + RivalPolicy.pause(beaten);
             rival.swingHand(Hand.MAIN_HAND);
             player.damage(world.getDamageSources().mobAttack(rival), RivalPolicy.damage(beaten));
