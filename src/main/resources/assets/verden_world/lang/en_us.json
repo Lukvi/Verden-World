@@ -813,6 +813,18 @@
   "message.verden_world.sussurro.5": "…follow the turning path.",
   "message.verden_world.sussurro.6": "…do you remember who left?",
   "message.verden_world.sussurro.7": "…it is not time yet.",
+  "entity.verden_world.cobrador": "Hooded toll man",
+  "entity.verden_world.franklin": "Franklin Kurt",
+  "message.verden_world.pedagio.cobranca": "Hooded man: Halt. Crossing the Cursed Fields has a price.",
+  "message.verden_world.pedagio.opcoes": "Use him to pay %s Monters. Attacking, walking past or waiting means no.",
+  "message.verden_world.pedagio.sem_dinheiro": "Hooded man: Not enough. It is %s Monters.",
+  "message.verden_world.pedagio.pago": "Hooded man: Wise. Follow the trail and stay on it.",
+  "message.verden_world.pedagio.recusado": "Hooded man: You will not pay? And how will you leave? ...Wait. Did you hear that growl?",
+  "message.verden_world.pedagio.fugiu": "The hooded man hears something in the grass and runs.",
+  "message.verden_world.pedagio.fera": "A black-eyed beast leaps from the grass and drags the hooded man away!",
+  "message.verden_world.pedagio.fera_dica": "Blades and arrows barely hurt it. Use magic or hold out.",
+  "message.verden_world.pedagio.franklin": "Franklin Kurt: Wait! That is no monster, it is a sick person.",
+  "message.verden_world.pedagio.antidoto": "Franklin Kurt: If it wounded you, drink this before the full moon.",
   "block.verden_world.folhas_lilas": "Lilac leaves",
   "block.verden_world.monolito_runico": "Rune monolith",
   "block.verden_world.altar_druida": "Druid altar",
@@ -850,5 +862,6 @@
   "item.verden_world.coroa_morke": "Crown of thorns",
   "item.verden_world.encomenda": "Parcel",
   "item.verden_world.caderneta": "Traveler's Notebook",
-  "item.verden_world.carta": "Letter"
+  "item.verden_world.carta": "Letter",
+  "item.verden_world.tabuleta_taverna": "Tavern Sign"
 }

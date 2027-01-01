@@ -90,3 +90,4 @@ A divisão abaixo segue o quadro; onde um item tocar a área de outro, combine p
 - [x] Alfaiatarias de Flerin sem vendedor (01/01): em 7 lojas "Sedas e Linhos" o atendente era posto dentro do estoque.
 - [x] Novidade (01/01, falta testar no jogo de vocês): Caderneta do Viajante, um carimbo por cidade ao abrir o balcão da taverna ou estalagem, com prêmios e a direção da próxima.
 - [x] Novidade (01/01, falta testar no jogo de vocês): correio. No dia seguinte a um trabalho, um mensageiro leva a carta de agradecimento com um agrado.
+- [x] Caderneta, lojas e tavernas (01/01, falta o dono testar): lojas dos bairros de fora de Jord, Nagdaar e Veroogh sem atendente; balcões de Suttbahr, Juttok e Oerr tapados por tábuas; tavernas de Nagdaar e Veroogh não carimbavam. Em capital, na primeira chegada, os atendentes levam alguns segundos para aparecer.
