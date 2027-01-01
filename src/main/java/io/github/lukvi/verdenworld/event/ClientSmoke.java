@@ -243,7 +243,7 @@ public final class ClientSmoke {
             }
     }
 
-    private static io.github.lukvi.verdenworld.world.ShopSpots.Spot pub;
+    private static io.github.lukvi.verdenworld.world.ShopSpots.Shop pub;
 
     private static void arrive(MinecraftServer server, String town) {
         var spots = io.github.lukvi.verdenworld.world.ShopSpots.of(VerdenWorldMod.terrain(), town);
