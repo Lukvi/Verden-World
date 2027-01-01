@@ -10,7 +10,9 @@ import java.util.List;
 public final class EventPolicy {
     public enum Kind {
         THIEF("PEGA LADRÃO!", "thieves", 4), DUEL("DUELO NA PRAÇA", "duels", 5),
-        CHILD("CRIANÇA PERDIDA", "children", 4);
+        CHILD("CRIANÇA PERDIDA", "children", 4),
+        /** Alguém que você ajudou vem agradecer; nunca é sorteada por pick. */
+        VISIT("UMA VISITA", "visits", 0);
 
         public final String title;
         /** Nome do feito guardado na fama. */
@@ -80,12 +82,22 @@ public final class EventPolicy {
         return verses;
     }
 
+    /** Quanto tempo, no mundo, até quem foi ajudado aparecer: meio dia. */
+    public static final long THANKS_AFTER = 12000;
+
+    /** O que diz quem vem agradecer. */
+    public static String thanks(boolean reformed, String player) {
+        return reformed ? player + "! Arranjei serviço na padaria. O primeiro pão é seu."
+                : player + "! Fiz biscoito com a mamãe. Guardei os melhores!";
+    }
+
     /** A manchete do pregoeiro. */
     public static String headline(Kind kind, String name) {
         return switch (kind) {
             case THIEF -> name + " apanhou um ladrão em plena rua";
             case DUEL -> name + " venceu um duelo na praça";
             case CHILD -> name + " devolveu uma criança perdida à família";
+            case VISIT -> "";
         };
     }
 }

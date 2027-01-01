@@ -200,6 +200,7 @@ public final class BoardService {
             ParcelService.give(player, "encargo:" + id, ParcelService.name(quest.target()), place.name);
         player.sendMessage(Text.literal("Contrato aceito. " + (QuestPolicy.DELIVERY.equals(quest.kind())
                 ? "A encomenda está com você: entregue num balcão, a um morador ou no quadro do destino."
+                : QuestPolicy.HUNT.equals(quest.kind()) ? "As presas rondam o campo marcado; volte a este quadro depois."
                 : "Volte a este quadro quando terminar.") + " Marcado no mapa (M)."), false);
     }
 

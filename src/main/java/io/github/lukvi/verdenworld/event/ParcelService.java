@@ -121,7 +121,9 @@ public final class ParcelService {
         JobPolicy.Job job = worker.job;
         if (job != null) {
             if (job.delivery()) {
-                goals.add(door(player, job.destination(), "Entrega: " + job.destinationName()));
+                long left = ShopTradeService.expressLeft(player, worker);
+                goals.add(door(player, job.destination(), "Entrega: " + job.destinationName() + (left > 0
+                        ? " (gorjeta " + left / 1200 + ":" + String.format("%02d", left / 20 % 60) + ")" : "")));
             } else {
                 Item item = Registries.ITEM.get(Identifier.of(job.item()));
                 int held = Math.min(job.count(), player.getInventory().count(item));
@@ -136,8 +138,13 @@ public final class ParcelService {
                 goals.add(recipient(at));
                 continue;
             }
-            String what = QuestPolicy.HUNT.equals(errand.kind())
-                    ? "Caçada " + errand.progress() + "/" + errand.amount() : "Pedido";
+            if (QuestPolicy.HUNT.equals(errand.kind()) && errand.progress() < errand.amount()) {
+                BlockPos ground = HuntService.ground(at, errand.giver());
+                goals.add(new Goal("Caçada " + errand.progress() + "/" + errand.amount() + ": "
+                        + QuestPolicy.preyName(errand.target()), ground.getX(), ground.getZ()));
+                continue;
+            }
+            String what = QuestPolicy.HUNT.equals(errand.kind()) ? "Caçada cumprida" : "Pedido";
             // Quem pediu, se estiver por perto; senão o povoado dele.
             var giver = player.getServerWorld().getEntity(errand.giver());
             goals.add(giver != null ? new Goal(what + ": voltar a quem pediu", giver.getBlockX(), giver.getBlockZ())

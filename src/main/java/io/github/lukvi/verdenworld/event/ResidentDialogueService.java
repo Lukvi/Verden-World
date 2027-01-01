@@ -106,6 +106,7 @@ public final class ResidentDialogueService {
                 send(player, resident, about);
             }
             case "presentear" -> gift(player, resident);
+            case "prosa" -> ProsaService.openFromDialogue(player, resident);
             case "conversar" -> topics(player, resident, "Sobre o que quer falar?");
             case "historia", "piada", "elogio", "vida", "conselho", "flerte" -> topics(player, resident,
                     RelationshipService.talk(player, resident,
@@ -256,7 +257,8 @@ public final class ResidentDialogueService {
         // Quem deu o encargo não pode desaparecer antes de recebê-lo.
         resident.setPersistent();
         if (!QuestPolicy.DELIVERY.equals(quest.kind())) {
-            say(player, resident, "Obrigado. Volte aqui quando terminar. Marquei no seu mapa (M).");
+            say(player, resident, QuestPolicy.HUNT.equals(quest.kind())
+                    ? "Obrigado. Marquei no seu mapa (M) onde eles rondam." : "Obrigado. Volte aqui quando terminar. Marquei no seu mapa (M).");
             return;
         }
         ParcelService.give(player, "encargo:" + resident.getUuid(), ParcelService.name(quest.target()),
@@ -394,7 +396,10 @@ public final class ResidentDialogueService {
                     .from(player.getUuid(), resident.getUuid());
             if (errand != null && !QuestPolicy.DELIVERY.equals(errand.kind())) options.add("entregar");
             if (pendingDelivery(player, resident) != null) options.add(0, "entregar_carta");
-            if (RelationshipService.canChat(resident)) options.add("conversar");
+            if (RelationshipService.canChat(resident)) {
+                options.add("conversar");
+                if (!resident.isBaby()) options.add("prosa");
+            }
             if (RelationshipService.romanceable(resident) && PartyService.affinity(player, resident.getUuid())
                     >= io.github.lukvi.verdenworld.core.BondPolicy.FRIEND_AFFINITY) options.add("vinculo");
             options.add("lugar");

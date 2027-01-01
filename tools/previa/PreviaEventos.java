@@ -1,6 +1,8 @@
+import io.github.lukvi.verdenworld.core.ChronicleUi;
 import io.github.lukvi.verdenworld.core.EventUi;
 
 import java.awt.Color;
+import java.util.List;
 
 /** Imagem do painel de acontecimento e das faixas. Uso: bash tools/previa/eventos.sh PASTA */
 public final class PreviaEventos {
@@ -13,5 +15,16 @@ public final class PreviaEventos {
         var duel = new PreviaMagia.Canvas(427, 240, new Color(0x6E8AA8));
         EventUi.versus(duel, 427, 68, "Lukvi", "Brann, o Punho Torto", "Quer a revanche", 2, 1, 0.5F);
         duel.save(args[0] + "/confronto.png");
+        var book = new PreviaMagia.Canvas(427, 240, new Color(0x3A4A3A));
+        ChronicleUi.book(book, 13, 10, new ChronicleUi.Data("Lukvi", "Pega-Ladrão", List.of(
+                new ChronicleUi.Feat("Ladrões apanhados", 4), new ChronicleUi.Feat("Duelos vencidos", 3),
+                new ChronicleUi.Feat("Crianças achadas", 1), new ChronicleUi.Feat("Encargos feitos", 6),
+                new ChronicleUi.Feat("Caçadas", 0), new ChronicleUi.Feat("Entregas", 2)), List.of(
+                new ChronicleUi.Person("Ysa", "Rival", 1, 2), new ChronicleUi.Person("Marek Vell", "Ladrão", 2, 1),
+                new ChronicleUi.Person("Brann", "Amigo", 0, 0)), List.of(
+                "Dia 9: Brann agora é seu amigo.", "Dia 8: Lukvi apanhou Marek Vell em plena rua.",
+                "Dia 7: Ysa levou a melhor na praça.", "Dia 5: Lia veio agradecer, de presente na mão.",
+                "Dia 4: Lukvi devolveu uma criança perdida à família.")));
+        book.save(args[0] + "/cronica.png");
     }
 }

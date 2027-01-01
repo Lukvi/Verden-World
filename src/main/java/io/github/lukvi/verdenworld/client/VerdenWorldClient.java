@@ -284,6 +284,8 @@ public final class VerdenWorldClient implements ClientModInitializer {
         AppearanceFeature.register();
         CompassHud.register();
         EventHud.register();
+        ClientPlayNetworking.registerGlobalReceiver(io.github.lukvi.verdenworld.network.VerdenChroniclePayload.ID,
+                (payload, context) -> context.client().setScreen(new ChronicleScreen(payload.data())));
         io.github.lukvi.verdenworld.client.gps.GpsHud.register();
         PartyClient.register();
         ClientPlayNetworking.registerGlobalReceiver(io.github.lukvi.verdenworld.network.VerdenJournalPayload.ID,
@@ -348,6 +350,7 @@ public final class VerdenWorldClient implements ClientModInitializer {
                             && open.entityId() == payload.entityId()) open.update(payload);
                     else context.client().setScreen(new ResidentDialogueScreen(payload));
                 });
+        ProsaClient.register();
         ClientPlayNetworking.registerGlobalReceiver(VerdenCharacterSheetPayload.ID, (payload, context) ->
                 context.client().setScreen(new CharacterSheetScreen(payload.data())));
         ClientPlayNetworking.registerGlobalReceiver(VerdenCharacterProgressPayload.ID, (payload, context) -> {

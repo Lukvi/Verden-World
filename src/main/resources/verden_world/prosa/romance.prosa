@@ -1,0 +1,173 @@
+// Romance apenas com adultos romanceáveis (o serviço exclui crianças e a corte).
+## r.olhar | romance | Esse olhar...
+@ romance laco=NONE amizade=10
+: Você me olha como quem quer perguntar alguma coisa.
+> Queria saber se posso voltar. -> voltar +2 !flerte.inicio
+> Estou olhando o seu trabalho. -> trabalho
+> Você tem um sorriso bonito. -> sorriso +1
+# voltar
+: Pode. E não precisa inventar motivo, embora eu vá gostar de ouvir os que você inventar.
+> Amanhã, então. -> fim +2 !flerte.inicio
+# trabalho
+: Ah. Claro. O trabalho. ...Ele fica lisonjeado.
+> E quem o faz também. -> sorriso +2
+> Até mais. -> fim adiar
+# sorriso
+: Cuidado. Elogio assim a gente leva para casa e fica revirando.
+> Pode levar. -> fim +3 !flerte.inicio
+> Falei sem pensar. -> fim +1
+## r.passeio | romance | Um passeio sem pressa
+@ romance laco=NONE amizade=18 requer=flerte.inicio
+: Terminei o que tinha para hoje. Conheço um canto de onde se vê o fim do dia. Vem?
+> Vamos. -> canto +2
+> Hoje não posso. -> nao
+# nao
+: Sem problema. O sol se põe todo dia, eu é que nem sempre convido.
+> Convide de novo. -> fim +1 adiar
+# canto
+: Aqui. Quase ninguém sobe. Quando o dia foi ruim, venho e fico até a primeira estrela.
+: Nunca trouxe ninguém.
+> Por que eu? -> porque +1
+> Pegar a mão. -> mao +2
+> Ficar em silêncio do lado. -> silencio +2
+# porque
+: Porque você pergunta e espera a resposta. Parece pouco. Não é.
+> Espero quanto for preciso. -> fim +3 !passeio xp=15
+# mao
+: ...Sua mão está fria. A minha também. Vamos resolver isso devagar.
+> Devagar está ótimo. -> fim +3 !passeio xp=15
+# silencio
+: Obrigado por não encher o silêncio. Pouca gente sabe.
+> Volto quando quiser. -> fim +3 !passeio xp=15
+## r.flor | romance | Uma flor para você
+@ romance laco=NONE amizade=24 requer=passeio
+: Desde o passeio eu me pego olhando a porta. É ridículo.
+> Trouxe uma flor. -> flor +3 tirar=verden_world:papoula_rubra*1
+> Não é ridículo. Eu também. -> tambem +2
+> Acho que é, sim. -> frio
+# flor
+: Para mim? ... Vou prensar entre as páginas. Não, na água. Não, as duas, em dias diferentes.
+> Trago outra quando murchar. -> fim +3 !flor xp=15
+# tambem
+: Também? Então somos duas pessoas ridículas. Isso já é companhia.
+> A melhor que há. -> fim +3 !flor xp=15
+# frio
+: Ah. Então esqueça o que eu disse.
+> Desculpe, falei mal. -> tambem
+> Já esqueci. -> fim adiar
+## r.pedido | romance | O que somos?
+@ romance laco=NONE amizade=30 requer=flor
+: Os vizinhos já perguntam. Eu digo "não sei". Queria parar de dizer isso.
+> Quero estar com você. -> quero +3
+> O que você quer que sejamos? -> voce +2
+> Vamos deixar como está. -> como
+# quero
+: Então me pergunte direito. Em "♥ Nós dois", quando conversarmos. Quero ouvir a pergunta inteira.
+> Vou perguntar. -> fim +2 !declarado xp=20
+# voce
+: O lugar ao seu lado no banco, o primeiro pão da fornada e saber quando você volta.
+> É seu. -> quero +2
+> Preciso pensar. -> fim adiar
+# como
+: Como está dói um pouco. Mas prefiro a verdade a uma promessa frouxa.
+> Só preciso de tempo. -> fim +1 adiar
+## r.n.cedo | romance | Bom dia, meu bem
+@ laco=DATING dia
+: Acordei pensando numa coisa que você disse e ri sozinho no meio da rua.
+: Quer dizer... ri. Ninguém precisa saber se foi sozinho.
+> Qual coisa? -> coisa
+> Senti sua falta. -> falta +2
+# coisa
+: Não conto. Se contar, você repete e perde a graça.
+> Então repito outra. -> fim +2
+> Me dê um abraço, então. -> falta +1
+# falta
+: Vem cá. Só um instante, que o dia chama. Outro instante. Agora pode ir.
+> Volto cedo. -> fim +3
+## r.n.ciume | romance | Você anda sumido
+@ laco=DATING,ENGAGED amizade=30
+: Passei a tarde olhando a estrada. Não é cobrança. É um pouco cobrança.
+> Fiz falta, então? -> falta
+> Desculpe, vou avisar mais. -> aviso +3
+> Não te devo satisfação. -> seco
+# falta
+: Fez. Não use isso contra mim.
+> Uso a favor: fico hoje. -> fim +3
+# aviso
+: Um recado já basta. "Estou vivo, volto logo." Quatro palavras salvam uma noite.
+> Prometido. -> fim +2
+# seco
+: Não deve. Eu é que queria que quisesse contar.
+> Quero. Falei sem pensar. -> aviso +1
+> É isso. -> fim
+## r.n.briga | romance | Nossa primeira briga
+@ laco=DATING amizade=35
+: Precisamos falar. Você sai para o perigo e me conta rindo, depois. Eu não rio.
+> Eu entendo. Vou me cuidar. -> cuido +2
+> É quem eu sou. -> quem
+# cuido
+: Não quero que deixe de ser você. Quero que volte.
+> Vou voltar. Sempre. -> fim +3 xp=15
+# quem
+: Eu sei. E gosto de quem você é. Então me deixe ter medo sem achar que é bobagem.
+> Não é bobagem. -> fim +3 xp=15
+> Que exagero. -> exagero
+# exagero
+: Então vá. Quando quiser conversar de verdade, estarei aqui.
+> Desculpe. Fui injusto. -> cuido
+> Vou indo. -> fim adiar
+## r.n.anel | romance | Planos para depois
+@ laco=DATING amizade=42
+: Se você pudesse escolher a janela da sua casa, para onde ela daria?
+> Para onde você estiver. -> voce +3
+> Para o mar. -> mar +1
+# voce
+: Isso é golpe baixo. Funcionou. ...Alianças se fazem com ouro, sabia? Só comentando.
+> Anotado. -> fim +2
+# mar
+: Mar, então. Vou querer a cadeira do lado da janela.
+> As duas cadeiras. -> fim +3
+## r.no.festa | romance | Os preparativos
+@ laco=ENGAGED
+: Fiz uma lista para a festa. Pão, música, a vizinha que chora. O que falta?
+> Flores por toda parte. -> flores
+> Só nós dois já basta. -> nos
+# flores
+: Muitas. Quero tropeçar em pétala.
+> Eu providencio. -> fim +3
+# nos
+: Basta. Mas se a gente não convidar a vizinha, ela entra pela janela.
+> Convide todo mundo. -> fim +3
+## r.c.noite | romance | Antes de dormir
+@ laco=MARRIED noite
+: A casa fica diferente quando você está. Range menos. Ou eu escuto menos.
+> Conte como foi o dia. -> dia +2
+> Apague a luz, vamos descansar. -> luz +2
+# dia
+: Teve um aperto no meio da manhã e um riso à tarde. O melhor está sendo agora.
+> Para mim também. -> fim +3
+# luz
+: Deixe só a da janela. Para quem ainda estiver na estrada ter o que ver.
+> Como você quiser. -> fim +3
+## r.c.ano | romance | Lembra do começo?
+@ laco=MARRIED amizade=50
+: Lembra da primeira coisa que você me disse? Eu lembro. Fingi que não me interessava.
+> E se interessava? -> sim
+> Eu estava nervoso. -> nervoso
+# sim
+: Voltei para casa e repeti a frase três vezes.
+> Repito quantas quiser. -> fim +3 xp=15
+# nervoso
+: Eu vi. Foi o que me ganhou: alguém que enfrenta estrada e treme para dar bom dia.
+> Ainda tremo um pouco. -> fim +3 xp=15
+## r.c.saudade | romance | Fique hoje
+@ laco=MARRIED dia chuva
+: Está chovendo, o serviço pode esperar e eu fiz caldo. Fica?
+> Fico. -> fico +3
+> Tenho uma estrada a fazer. -> vai
+# fico
+: Então tire essas botas molhadas. Hoje o mundo se vira sem nós.
+> Que se vire. -> fim +2 dar=verden_world:caldo_de_raiz_doce*1
+# vai
+: Leve o caldo mesmo assim. E volte seco, se os deuses deixarem.
+> Volto para você. -> fim +2 dar=verden_world:caldo_de_raiz_doce*1

@@ -1,0 +1,111 @@
+// Enigmas de estrada: uma chance, um prêmio.
+## q.sombra | enigma | Um enigma para você
+@ temp=GENTIL,CURIOSO,BRINCALHAO
+: Nasce comigo de manhã, encolhe ao meio-dia e me passa a perna à tarde. O que é?
+> A sombra -> certo +2 monters=8 xp=15
+> O sono -> errado
+> A fome -> errado
+> Deixe-me pensar. -> fim adiar
+# certo
+: Ora, ora. Há miolo debaixo desse chapéu. Aqui está o combinado.
+# errado
+: Não é. E não conto: enigma contado é enigma morto.
+## q.poco | enigma | Um enigma para você
+@ temp=CAUTELOSO,RANZINZA
+: Quanto mais se tira, maior fica. Diga.
+> A dívida -> errado
+> O buraco -> certo +2 monters=8 xp=15
+> O cansaço -> errado
+> Deixe-me pensar. -> fim adiar
+# certo
+: Ora, ora. Há miolo debaixo desse chapéu. Aqui está o combinado.
+# errado
+: Não é. E não conto: enigma contado é enigma morto.
+## q.nome | enigma | Um enigma para você
+@ temp=CURIOSO
+: É seu, mas os outros usam muito mais do que você.
+> O dinheiro -> errado
+> O nome -> certo +2 monters=8 xp=15
+> O tempo -> errado
+> Deixe-me pensar. -> fim adiar
+# certo
+: Ora, ora. Há miolo debaixo desse chapéu. Aqui está o combinado.
+# errado
+: Não é. E não conto: enigma contado é enigma morto.
+## q.vela | enigma | Um enigma para você
+@ temp=GENTIL,CAUTELOSO
+: Começa alta e acaba baixa, chorando sem tristeza nenhuma.
+> A vela -> certo +2 monters=8 xp=15
+> A chuva -> errado
+> O viúvo -> errado
+> Deixe-me pensar. -> fim adiar
+# certo
+: Ora, ora. Há miolo debaixo desse chapéu. Aqui está o combinado.
+# errado
+: Não é. E não conto: enigma contado é enigma morto.
+## q.eco | enigma | Um enigma para você
+@ temp=CORAJOSO,BRINCALHAO
+: Fala sem boca, responde sem ouvir e mora na montanha.
+> O vento -> errado
+> O eco -> certo +2 monters=8 xp=15
+> O monge -> errado
+> Deixe-me pensar. -> fim adiar
+# certo
+: Ora, ora. Há miolo debaixo desse chapéu. Aqui está o combinado.
+# errado
+: Não é. E não conto: enigma contado é enigma morto.
+## q.pegada | enigma | Um enigma para você
+@ temp=CORAJOSO,CURIOSO
+: Quanto mais você anda, mais deixa para trás.
+> Saudades -> errado
+> Pegadas -> certo +2 monters=8 xp=15
+> Moedas -> errado
+> Deixe-me pensar. -> fim adiar
+# certo
+: Ora, ora. Há miolo debaixo desse chapéu. Aqui está o combinado.
+# errado
+: Não é. E não conto: enigma contado é enigma morto.
+## q.silencio | enigma | Um enigma para você
+@ temp=RANZINZA
+: Se disser o meu nome, me quebra. Ande, que quero ver.
+> O vidro -> errado
+> A promessa -> errado
+> O silêncio -> certo +2 monters=8 xp=15
+> Deixe-me pensar. -> fim adiar
+# certo
+: Ora, ora. Há miolo debaixo desse chapéu. Aqui está o combinado.
+# errado
+: Não é. E não conto: enigma contado é enigma morto.
+## q.fogo | enigma | Um enigma para você
+@ temp=CORAJOSO,GENTIL,RANZINZA
+: Come tudo e nunca se farta; se beber, morre.
+> O fogo -> certo +2 monters=8 xp=15
+> A areia -> errado
+> O lobo -> errado
+> Deixe-me pensar. -> fim adiar
+# certo
+: Ora, ora. Há miolo debaixo desse chapéu. Aqui está o combinado.
+# errado
+: Não é. E não conto: enigma contado é enigma morto.
+## q.semente | enigma | Um enigma para você
+@ temp=GENTIL,BRINCALHAO
+: Enterram-me vivo e todos ficam contentes quando levanto.
+> O segredo -> errado
+> A semente -> certo +2 monters=8 xp=15
+> O poço -> errado
+> Deixe-me pensar. -> fim adiar
+# certo
+: Ora, ora. Há miolo debaixo desse chapéu. Aqui está o combinado.
+# errado
+: Não é. E não conto: enigma contado é enigma morto.
+## q.mapa | enigma | Um enigma para você
+@ temp=CURIOSO,CAUTELOSO
+: Tem rios sem água, cidades sem gente e florestas sem uma folha.
+> O mapa -> certo +2 monters=8 xp=15
+> O sonho -> errado
+> O deserto -> errado
+> Deixe-me pensar. -> fim adiar
+# certo
+: Ora, ora. Há miolo debaixo desse chapéu. Aqui está o combinado.
+# errado
+: Não é. E não conto: enigma contado é enigma morto.

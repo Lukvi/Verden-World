@@ -28,7 +28,7 @@ import java.util.concurrent.CompletableFuture;
  * estabelecimento, teleporte-se ou marque para rastrear. Usa o mesmo terreno do mundo.
  */
 public final class GpsScreen extends Screen {
-    private static final int PANEL = 164, BAR = 62, ROW = 21, EDGE = 8;
+    private static final int PANEL = 192, BAR = 62, ROW = 21, EDGE = 8;
     private static final double MIN_ZOOM = 0.25, MAX_ZOOM = 1024, POI_ZOOM = 5;
     /** Vista lembrada entre uma abertura e outra. */
     private static double viewX, viewZ, zoom = 2;
@@ -41,7 +41,7 @@ public final class GpsScreen extends Screen {
         }
     }
 
-    private static final String[] TABS = {"Lugares", "Pessoas", "Marcas"};
+    private static final String[] TABS = {"Lugares", "Gente", "Marcas", "Missões"};
     private static int tab;
 
     private final Screen parent;
@@ -175,7 +175,8 @@ public final class GpsScreen extends Screen {
         GpsState.Target now = GpsState.target();
         if (now != null && (selected == null || now.x() == selected.x() && now.z() == selected.z())) GpsState.stop();
         else if (selected != null)
-            GpsState.track(new GpsState.Target(selected.name(), selected.x(), selected.z(), false, selected.entity()));
+            GpsState.track(new GpsState.Target(selected.name(), selected.x(), selected.z(),
+                    selected.note().startsWith("Objetivo"), selected.entity()));
     }
 
     private static String plain(String text) {
@@ -195,6 +196,9 @@ public final class GpsScreen extends Screen {
             for (GpsConfig.Mark saved : GpsConfig.marksHere())
                 if (query.isEmpty() || plain(saved.name).contains(query)) found.add(entry(saved));
         }
+        if (tab == 3) for (var goal : io.github.lukvi.verdenworld.client.CompassHud.missions())
+            if (query.isEmpty() || plain(goal.name()).contains(query))
+                found.add(new Entry(goal.name(), goal.x(), goal.z(), null, "Objetivo"));
         if (tab == 0) for (Location place : terrain.locations) {
             if (!query.isEmpty() && !plain(place.name + " " + place.region).contains(query)) continue;
             if (query.isEmpty() && !place.isSettlement()) continue;
@@ -393,7 +397,7 @@ public final class GpsScreen extends Screen {
             String art = entry.kind() != null ? GpsUi.iconName(entry.kind())
                     : entry.mark() != null ? entry.mark().death ? "death" : "flag"
                     : entry.entity() >= 0 ? "person"
-                    : entry.name().startsWith("Missão") ? "mission" : "town";
+                    : entry.note().startsWith("Objetivo") ? "mission" : "town";
             GpsUi.icon(context, art, left + 20, y + 10, 16);
             context.drawTextWithShadow(textRenderer, textRenderer.trimToWidth(entry.name(), PANEL - 42),
                     left + 31, y + 2, GpsUi.TEXT);
@@ -401,7 +405,7 @@ public final class GpsScreen extends Screen {
                     left + 31, y + 11, GpsUi.MUTED);
         }
         if (results.isEmpty())
-            context.drawTextWithShadow(textRenderer, "Nada encontrado.", left + 14, listTop(), GpsUi.MUTED);
+            context.drawTextWithShadow(textRenderer, tab == 3 ? "Nenhuma missão em andamento." : "Nada encontrado.", left + 14, listTop(), GpsUi.MUTED);
         if (tip != null) context.drawTooltip(textRenderer, Text.literal(tip), mouseX, mouseY);
     }
 
@@ -491,7 +495,11 @@ public final class GpsScreen extends Screen {
             }
         } else if (mouseY >= listTop()) {
             int i = scroll + (int) (mouseY - listTop()) / ROW;
-            if (i < results.size()) select(results.get(i), true);
+            if (i < results.size()) {
+                select(results.get(i), true);
+                // Na lista de missões, escolher já é rastrear.
+                if (tab == 3) GpsState.track(new GpsState.Target(selected.name(), selected.x(), selected.z(), true, -1));
+            }
         }
         return true;
     }
