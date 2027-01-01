@@ -109,9 +109,10 @@ public final class ClientSmoke {
             player(server).teleport(world, 0.5, 220, 0.5, 0.0F, 8.0F);
             tell(server, "close");
         });
-        for (String town : io.github.lukvi.verdenworld.core.StampPolicy.TOWNS) {
+        for (String town : java.util.List.of("jord", "nagdaar", "veroogh", "villaes", "suttbahr", "juttok", "oerr", "hjam", "ost_sirener")) {
             step(20, () -> arrive(server, town));
             step(200, () -> look(server, town));
+            step(600, () -> look(server, town));
             step(40, () -> tell(server, "shot:ronda_" + town));
             step(260, () -> mailCheck(server, town));
         }
@@ -272,7 +273,10 @@ public final class ClientSmoke {
             else missing.append(" [").append(shop.use()).append(' ').append(c.toShortString())
                     .append(" livre=").append(ShopLifeService.standable(world, c))
                     .append(" chao=").append(world.getBlockState(c.down()).getBlock())
-                    .append(" pes=").append(world.getBlockState(c).getBlock()).append(']');
+                    .append(" pes=").append(world.getBlockState(c).getBlock())
+                    .append(" tick=").append(world.shouldTickEntity(c))
+                    .append(" aqui=").append(world.getOtherEntities(null, new net.minecraft.util.math.Box(c).expand(3))
+                            .stream().map(e -> e.getType().getUntranslatedName() + e.getCommandTags()).toList()).append(']');
         }
         var hostiles = world.getEntitiesByClass(net.minecraft.entity.mob.HostileEntity.class,
                 player.getBoundingBox().expand(64), e -> true);
@@ -285,6 +289,7 @@ public final class ClientSmoke {
         var keeper = near.stream().filter(r -> r.getCommandTags().contains(counter)).findFirst().orElse(null);
         if (keeper == null) log("FALHA " + town + " taverneiro ausente");
         else {
+            log("TAGS " + town + " " + keeper.getCommandTags() + " " + keeper.getProfileId());
             ShopTradeService.open(player, keeper, "");
             tell(server, "close");
         }
