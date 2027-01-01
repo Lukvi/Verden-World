@@ -246,7 +246,13 @@ public final class ClientSmoke {
         step(2, () -> beside(server, 1.5));
         step(20, () -> StreetEventService.smokeTouch(player(server)));
         shot(server, "crianca");
-        for (int i = 0; i < 12; i++) step(40, () -> log(server, "crianca segue"));
+        step(20, () -> log(server, "crianca segue"));
+        step(10, () -> {
+            var parent = StreetEventService.smokeAsker(player(server));
+            if (parent != null) player(server).teleport(world, parent.getX() + 1.5, parent.getY(), parent.getZ(), 90.0F, 10.0F);
+            VerdenWorldMod.LOG.info("SMOKE levou ao pai={}", parent != null);
+        });
+        for (int i = 0; i < 6; i++) step(40, () -> log(server, "crianca segue"));
         step(100, () -> log(server, "crianca fim"));
         step(100, () -> event(server, "visita"));
         for (int i = 0; i < 8; i++) step(25, () -> log(server, "visita"));

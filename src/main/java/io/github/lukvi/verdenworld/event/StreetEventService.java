@@ -174,6 +174,12 @@ public final class StreetEventService {
                 actor.getHealth(), event.crowd.size(), player.getHealth(), actor.getName().getString());
     }
 
+    static VerdenResidentEntity smokeAsker(ServerPlayerEntity player) {
+        Event event = EVENTS.get(player.getUuid());
+        return event != null && event.asker != null
+                && player.getServerWorld().getEntity(event.asker) instanceof VerdenResidentEntity r ? r : null;
+    }
+
     static void smokeTouch(ServerPlayerEntity player) {
         Event event = EVENTS.get(player.getUuid());
         if (event != null) touch(player.getServerWorld(), player, event);
