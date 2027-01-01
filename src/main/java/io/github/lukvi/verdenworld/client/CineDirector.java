@@ -7,7 +7,7 @@ import io.github.lukvi.verdenworld.core.CineShot;
 import io.github.lukvi.verdenworld.core.LanternFestival;
 import io.github.lukvi.verdenworld.core.Location;
 import io.github.lukvi.verdenworld.entity.VerdenLeviathanEntity;
-import io.github.lukvi.verdenworld.entity.VerdenNotableEntity;
+import io.github.lukvi.verdenworld.entity.VerdenMentorEntity;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -20,11 +20,12 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.mob.HostileEntity;
+import net.minecraft.registry.Registries;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.Vec3d;
 
 /**
- * Decide quando rodar uma cena: primeiro encontro com um personagem ou com o leviatã, e a Noite das
+ * Decide quando rodar uma cena: primeiro encontro com um mestre (Dan, Yonjii) ou com o leviatã, e a Noite das
  * lanternas. /cena repete qualquer uma; /cena desligadas impede que comecem sozinhas.
  */
 public final class CineDirector {
@@ -80,9 +81,10 @@ public final class CineDirector {
         }
         if (client.world.getTime() % 20 != 0 || SEEN.contains("desligadas") || !safe(client)) return;
 
-        VerdenNotableEntity person = nearest(client, VerdenNotableEntity.class, 7);
-        if (person != null && !SEEN.contains(person.character().id)) {
-            remember(person.character().id);
+        VerdenMentorEntity person = nearest(client, VerdenMentorEntity.class, 7);
+        String who = person == null ? "" : "personagem:" + Registries.ENTITY_TYPE.getId(person.getType()).getPath();
+        if (person != null && !SEEN.contains(who)) {
+            remember(who);
             play(client, "personagem");
             return;
         }
@@ -106,14 +108,14 @@ public final class CineDirector {
         double behind = client.player.getYaw() - 90; // ângulo que põe a câmera às costas
         switch (name) {
             case "personagem" -> {
-                VerdenNotableEntity person = nearest(client, VerdenNotableEntity.class, 24);
+                VerdenMentorEntity person = nearest(client, VerdenMentorEntity.class, 24);
                 if (person == null) return false;
                 double front = person.bodyYaw + 90;
                 client.setScreen(new CineScreen(List.of(
                         new CineShot(70, 5.5, 4, -35, -10, 0.5, 0.9, 1.3, 1.5),   // de baixo, subindo
                         new CineShot(60, 2.4, 1.8, 20, 8, 1.7, 1.7, 1.6, 1.6),    // aproxima do rosto
                         new CineShot(70, 4.5, 6, 30, 80, 2.2, 2.8, 1.2, 1.1)),    // abre em arco
-                        () -> person.isAlive() ? person.getPos() : null, front, person.character().title));
+                        () -> person.isAlive() ? person.getPos() : null, front, person.getDisplayName().getString()));
             }
             case "leviata" -> {
                 VerdenLeviathanEntity beast = nearest(client, VerdenLeviathanEntity.class, 64);
