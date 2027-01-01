@@ -109,6 +109,23 @@ public final class ClientSmoke {
         VerdenWorldMod.LOG.error("SMOKE FALHA sem rua aberta");
     }
 
+    /** Volta à rua e garante gente por perto. */
+    private static void people(MinecraftServer server, int cx, int cz, String home) {
+        outdoors(server, cx, cz);
+        ServerWorld world = server.getOverworld();
+        var p = player(server);
+        for (int i = 0; i < 10; i++) {
+            var feet = ResidentPopulationService.findSafeStandPosition(world,
+                    p.getBlockX() - 8 + (i % 5) * 4, p.getBlockZ() + 4 + (i / 5) * 4);
+            if (feet == null || !world.isSkyVisible(feet.up())) continue;
+            var extra = VerdenWorldMod.RESIDENT.create(world);
+            extra.assignProfile(io.github.lukvi.verdenworld.entity.ResidentProfile.ambientLocal(home, 100 + i));
+            extra.assignIdentity(home);
+            extra.refreshPositionAndAngles(feet.getX() + 0.5, feet.getY(), feet.getZ() + 0.5, 0.0F, 0.0F);
+            world.spawnEntity(extra);
+        }
+    }
+
     private static void event(MinecraftServer server, String which) {
         server.getCommandManager().executeWithPrefix(server.getCommandSource(),
                 "execute as @a at @a run verden_acontecimento " + which);
@@ -238,6 +255,7 @@ public final class ClientSmoke {
         shot(server, "torneio_fim");
 
         // Criança e visita.
+        step(60, () -> people(server, town.x + 24, town.z - 24, town.id));
         step(100, () -> {
             player(server).setHealth(20.0F);
             event(server, "crianca");
