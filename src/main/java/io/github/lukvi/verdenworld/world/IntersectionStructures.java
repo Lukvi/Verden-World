@@ -21,7 +21,6 @@ public final class IntersectionStructures {
         riverSign(t, -1, minX, minZ, maxX, maxZ, out);
         riverSign(t, 1, minX, minZ, maxX, maxZ, out);
         for (int[] dock : DOCKS) fishingDock(t, dock[0], dock[1], minX, minZ, maxX, maxZ, out);
-        redTree(t, minX, minZ, maxX, maxZ, out);
     }
 
     /** Barracas dos vendedores de especiarias, uma em cada margem. */
@@ -105,6 +104,15 @@ public final class IntersectionStructures {
                 put(o, x, rail, z, "minecraft:stone_brick_wall[east=low,west=low,up=false]", ax, az, bx, bz);
             }
         }
+        // Um lampião sob cada arco, para refletir na água à noite.
+        for (int i = 0; i < arches; i++) {
+            int x = (int) Math.round(from + (i + 0.5) * width), under = deckHalf(t, x, span) / 2 - 2;
+            if (under < 77) continue;
+            for (int z : new int[]{-4, 4}) {
+                put(o, x, under, z, "minecraft:chain[axis=y]", ax, az, bx, bz);
+                put(o, x, under - 1, z, "minecraft:lantern[hanging=true]", ax, az, bx, bz);
+            }
+        }
         for (int i = 0; i <= arches; i++) pier(t, (int) Math.round(from + i * width), span, ax, az, bx, bz, o);
         for (int end : new int[]{span[0], span[1]}) gate(t, end, ax, az, bx, bz, o);
     }
@@ -184,8 +192,12 @@ public final class IntersectionStructures {
         if (c.sea || c.hasWater()) return;
         int b = c.surface + 1;
         put(o, x, b, z, "minecraft:stripped_oak_log", ax, az, bx, bz);
+        put(o, x, b, z + 1, "minecraft:stripped_oak_log", ax, az, bx, bz);
+        for (int y = 0; y <= 2; y++) put(o, x, b + y, z + 1, "minecraft:spruce_fence", ax, az, bx, bz);
+        for (int w = -1; w <= 2; w++) put(o, x, b + 3, z + w, "minecraft:spruce_slab[type=bottom]", ax, az, bx, bz);
+        put(o, x, b + 2, z, "minecraft:lantern[hanging=true]", ax, az, bx, bz);
         put(o, x, b + 1, z, "minecraft:oak_sign[rotation=" + (side < 0 ? 4 : 12) + "]" + CityStructures.SIGN
-                + "Norte: Mak|Sul: Synor|Leste: Kejne|Oeste: Real", ax, az, bx, bz);
+                + "Norte: Mak|Sul: Marin|Leste: Kejne|Oeste: Real", ax, az, bx, bz);
     }
 
     /** Cais curto saindo da margem, com cestos e lampião. */
@@ -206,31 +218,6 @@ public final class IntersectionStructures {
         put(o, land, y, z - 1, "minecraft:barrel[facing=up]", ax, az, bx, bz);
         put(o, land, y, z + 1, "minecraft:composter", ax, az, bx, bz);
         put(o, shore - side * 8, 77, z + 1, "minecraft:lantern", ax, az, bx, bz);
-    }
-
-    /** A árvore de tronco acinzentado e folhagem avermelhada onde a dupla descansa no Prelúdio. */
-    private static void redTree(VerdenTerrain t, int ax, int az, int bx, int bz, Trees.Sink o) {
-        // Primeiro ponto da margem oeste com chão firme para a árvore inteira.
-        int[] spot = null;
-        for (int[] p : new int[][]{{-54, 18}, {-60, 14}, {-66, 18}, {-70, 12}, {56, 24}}) {
-            if (!t.sample(p[0], p[1]).hasWater() && !t.sample(p[0] - 3, p[1] + 3).hasWater()
-                    && !t.sample(p[0] + 3, p[1] - 3).hasWater()) {
-                spot = p;
-                break;
-            }
-        }
-        if (spot == null) return;
-        int x = spot[0], z = spot[1];
-        int b = t.sample(x, z).surface + 1;
-        for (int y = 0; y <= 6; y++) put(o, x, b + y, z, "minecraft:acacia_wood", ax, az, bx, bz);
-        for (int[] root : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}})
-            put(o, x + root[0], b, z + root[1], "minecraft:acacia_wood", ax, az, bx, bz);
-        for (int dx = -4; dx <= 4; dx++) for (int dy = -2; dy <= 3; dy++) for (int dz = -4; dz <= 4; dz++) {
-            double d = (dx * dx + dz * dz) / 18.0 + (dy * dy) / 7.0;
-            if (d > 1 || (d > 0.75 && Math.floorMod(dx * 31 + dy * 17 + dz * 13, 3) == 0)) continue;
-            if (dx == 0 && dz == 0 && dy <= 0) continue;
-            put(o, x + dx, b + 7 + dy, z + dz, "minecraft:nether_wart_block", ax, az, bx, bz);
-        }
     }
 
     private static void put(Trees.Sink o, int x, int y, int z, String id, int ax, int az, int bx, int bz) {

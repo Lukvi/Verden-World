@@ -4,8 +4,6 @@ Uma linha por tarefa em andamento. Apague a sua quando terminar.
 
 | Agente / conversa | Área (pastas, classes ou tema) | Desde |
 |---|---|---|
-| Claude (efeitos de ambiente) | Noite das Lanternas: `LanternContent`, `core/LanternFestival`, partículas e `client/VerdenLantern*`; um item novo | 31/12 |
-| Claude (efeitos de ambiente) | animação das peças de decoração: `tools/gerar_decoracao.py` e as texturas e modelos que ele gera; camada de renderização no cliente | 31/12 |
 | Claude (vida em Maariz) | toda a ilha de Maariz: formato e divisões do mapa do dono (rasters só na caixa da ilha, locations.txt), povoados das regiões, fábrica de armas em Tortuga, casas e vida local; NÃO mexe em barcos, veículos, estradas nem outras terras | 29/12 |
 | Claude (vida em Jord) | vida noturna de Jord: ruas quietas de dia, bancas, postes e patrulha à noite: classes, modelos e texturas novos; ganchos pequenos no registro; NÃO mexe em construções nem trajes | 29/12 |
 | Claude (vida em Veroogh) | pavões, estandartes, fogueira dos soldados e vapor do frio em Veroogh: classes, modelos e texturas novos; ganchos pequenos no registro; NÃO mexe em construções | 28/12 |
@@ -14,9 +12,9 @@ Uma linha por tarefa em andamento. Apague a sua quando terminar.
 | Claude (transportes) | estradas e transportes: estradas melhores, veículos e montarias (terra, água, ar), com modelos e texturas novos; ganchos pequenos no registro | 28/12 |
 | Claude (roupas e clima) | roupas vestíveis, frio e calor e lojas de roupas: pacote clothing/, trajes dos moradores; ganchos pequenos no registro | 28/12 |
 | Claude (cidades e vilas) | itens "Lugares e construções" e Karamarraw (lugar) de PROBLEMAS_REPORTADOS: casas apertadas, lojas pequenas, portões, iluminação, poças, Montainezz e Academia (construção/terreno), e enfermos/enfermeiros do Salão da Alvorada em classe nova `event/InfirmaryService` com os habitantes do mod; NÃO mexe em entity/, moradores, comércio nem no que é de Maariz | 29/12 |
-| Claude (Interseção) | só o lugar da Interseção dos Rios: `world/IntersectionStructures` (ponte, placa, margens, carroças, luzes e plantas do entorno); NÃO mexe em nature/, rios do terreno nem bioma | 31/12 |
 | Claude (natureza) | florestas, rios e pântanos (Verlaaf; Nadder com a caverna de Mörk: morke/, core/MorkeCave, MorkeistEntity): pacote nature/, core/VerlaafFlora, bioma próprio; NÃO mexe em construções | 29/12 |
 | Claude (prosa) | itens próprios das missões da Prosa: `ProsaContent`, `tools/arte/prosa_itens.py`, modelos, texturas e receitas novos; `resources/verden_world/prosa/`; ganchos em `VerdenWorldMod` e idiomas | 31/12 |
+| Claude (relógio do comércio) | relógio das lojas, tavernas, bancas e rotinas (`core/DailyRoutine`, `core/MarketVendorCatalog` e testes) e balcões de loja tapados por móveis (`world/ShopSpots` e interiores de loja) | 01/01 |
 
 Exemplos de área: combate e monstros · itens e armas · moradores e diálogos · mapa e construções · magia e habilidades · interface.
 

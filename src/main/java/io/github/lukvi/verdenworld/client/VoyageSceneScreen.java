@@ -48,11 +48,21 @@ public final class VoyageSceneScreen extends Screen {
         client.setCameraEntity(camera);
     }
 
+    private Vec3d anchor;
+
     private void move(int age) {
-        Vec3d focus = client.player.getPos();
-        VoyageCameraPath.Pose pose = VoyageCameraPath.pose(age, scene.heading());
-        double x = focus.x + pose.x(), y = focus.y + pose.y(), z = focus.z + pose.z();
+        // O foco é o navio da cena ou o próprio passageiro; o navio pode demorar um instante a chegar.
+        var subject = scene.focus() < 0 ? client.player : client.world.getEntityById(scene.focus());
+        if (subject == null) subject = client.player;
+        Vec3d focus = subject.getPos();
+        if (anchor == null && subject != client.player || anchor == null && scene.focus() < 0) {
+            double[] offset = VoyageCameraPath.anchor(scene.heading(), scene.arrival());
+            anchor = focus.add(offset[0], offset[1], offset[2]);
+        }
+        Vec3d eye = anchor != null ? anchor : focus.add(0, 8, 12);
+        double x = eye.x, y = eye.y, z = eye.z;
         for (int i = 0; i < 24 && !client.world.getBlockState(BlockPos.ofFloored(x, y, z)).isAir(); i++) y++;
+        float[] look = VoyageCameraPath.look(focus.x - x, focus.y + 1.5 - y, focus.z - z);
         camera.prevX = camera.lastRenderX = camera.getX();
         camera.prevY = camera.lastRenderY = camera.getY();
         camera.prevZ = camera.lastRenderZ = camera.getZ();
@@ -60,12 +70,12 @@ public final class VoyageSceneScreen extends Screen {
         camera.prevHeadYaw = camera.headYaw;
         camera.prevPitch = camera.getPitch();
         camera.setPosition(x, y - camera.getStandingEyeHeight(), z);
-        camera.setYaw(pose.yaw());
-        camera.headYaw = pose.yaw();
-        camera.setPitch(pose.pitch());
+        camera.setYaw(look[0]);
+        camera.headYaw = look[0];
+        camera.setPitch(look[1]);
         // Sem isto a rotação daria uma volta inteira ao cruzar 180 graus.
         camera.prevYaw = camera.prevHeadYaw =
-                pose.yaw() - net.minecraft.util.math.MathHelper.wrapDegrees(pose.yaw() - camera.prevYaw);
+                look[0] - net.minecraft.util.math.MathHelper.wrapDegrees(look[0] - camera.prevYaw);
     }
 
     @Override public void tick() {

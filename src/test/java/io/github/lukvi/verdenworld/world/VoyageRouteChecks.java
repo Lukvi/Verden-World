@@ -19,6 +19,9 @@ public final class VoyageRouteChecks {
             check(lx * -end.x() + lz * -end.z() > 0, "a câmera olha para o veículo");
         }
         ShipChecks.run();
+        // Água só a leste: o navio não pode ser mandado para a terra, mesmo preferindo o oeste.
+        double[] out = WaterRouter.openWater((x, z) -> x >= 0 && Math.abs(z) < 4, 0, 0, -1, 0, 42);
+        check(out[0] > 30 && Math.abs(out[1]) < 4, "navio segue pela água");
         VerdenTerrain terrain = VerdenTerrain.loadFromDir(java.nio.file.Path.of("src/main/resources/verden_world/maps"));
         check(RoadNetworkStructures.roadPath(terrain, "flerin", "intersecao_rios") != null, "estrada de Flerin");
         check(RoadNetworkStructures.roadPath(terrain, "flerin", "veroogh") != null, "estrada com conexão");

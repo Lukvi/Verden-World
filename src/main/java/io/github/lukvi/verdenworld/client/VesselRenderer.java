@@ -41,6 +41,13 @@ public final class VesselRenderer<T extends SailingVesselEntity> extends EntityR
                        VertexConsumerProvider vertices, int light) {
         matrices.push();
         matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180.0F - yaw));
+        // Sobe, desce e aderna com as ondas; cada embarcação num compasso.
+        float wave = (entity.age + tickDelta) * 0.07F + entity.getId();
+        matrices.translate(0.0F, net.minecraft.util.math.MathHelper.sin(wave) * 0.09F, 0.0F);
+        matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(
+                net.minecraft.util.math.MathHelper.sin(wave * 0.8F) * 3.0F));
+        matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(
+                net.minecraft.util.math.MathHelper.cos(wave * 0.6F) * 1.8F));
         matrices.scale(-1.0F, -1.0F, 1.0F);
         // O casco flutua cerca de 0,65 bloco abaixo da água; sobe o modelo para o convés ficar seco.
         matrices.translate(0.0F, -1.95F, 0.0F);

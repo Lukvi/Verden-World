@@ -9,6 +9,22 @@ public final class VoyageCameraPath {
 
     private VoyageCameraPath() { }
 
+    /**
+     * Câmera parada vendo o veículo passar: na partida fica atrás (ele se afasta), na chegada fica à
+     * frente (ele se aproxima). Devolve o deslocamento a partir de onde o veículo estava no começo.
+     */
+    public static double[] anchor(float heading, boolean arrival) {
+        double fx = -Math.sin(Math.toRadians(heading)), fz = Math.cos(Math.toRadians(heading));
+        double along = arrival ? 55 : -14, side = 10;
+        return new double[]{fx * along - fz * side, 7, fz * along + fx * side};
+    }
+
+    /** Direção para olhar de um ponto a outro: guinada e inclinação. */
+    public static float[] look(double dx, double dy, double dz) {
+        return new float[]{(float) Math.toDegrees(Math.atan2(-dx, dz)),
+                (float) Math.toDegrees(Math.atan2(-dy, Math.hypot(dx, dz)))};
+    }
+
     public static Pose pose(float age, float heading) {
         double t = Math.max(0, Math.min(1, age / DURATION_TICKS));
         double eased = t * t * (3 - 2 * t);

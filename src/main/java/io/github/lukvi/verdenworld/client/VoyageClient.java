@@ -33,6 +33,7 @@ final class VoyageClient {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             // Sem notícias do servidor por alguns segundos, a barra some.
             if (state != null && !client.isPaused() && ++stale > 80) state = null;
+            sway(client);
             while (panelKey.wasPressed())
                 if (client.player != null && state != null && client.currentScreen == null)
                     ClientPlayNetworking.send(new VerdenJournalRequestPayload(
@@ -51,6 +52,22 @@ final class VoyageClient {
                     client.world != null && client.world.getRegistryKey().getValue().getPath().equals("alto_mar")
                             ? "" : client.options.sneakKey.getBoundKeyLocalizedText().getString());
         });
+    }
+
+    private static int swayTicks;
+
+    /** Balanço suave da visão durante a viagem; segue a opção de balançar a visão do jogo. */
+    private static void sway(MinecraftClient client) {
+        if (state == null || client.player == null || client.currentScreen != null || client.isPaused()
+                || !client.options.getBobView().getValue()) return;
+        boolean boat = state.boat();
+        double speed = boat ? 0.07 : 0.55, strength = boat ? 1.1 : 0.22;
+        swayTicks++;
+        // Soma a diferença entre dois instantes: o mouse continua livre e nada acumula.
+        client.player.setPitch(client.player.getPitch() + (float) (strength
+                * (Math.sin(swayTicks * speed) - Math.sin((swayTicks - 1) * speed))));
+        client.player.setYaw(client.player.getYaw() + (float) (strength * 0.5
+                * (Math.sin(swayTicks * speed * 0.6) - Math.sin((swayTicks - 1) * speed * 0.6))));
     }
 
     static VerdenVoyageHudPayload state() {
