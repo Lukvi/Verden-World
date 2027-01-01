@@ -106,12 +106,24 @@ public final class ClientSmoke {
             intro.changeGameMode(GameMode.SPECTATOR);
             tell(server, "hud");
         });
-        for (var place : terrain.locations) view(server, place.id, place.x, place.z);
-        for (var river : terrain.riverInfos()) {
-            int i = river.xs.length / 2;
-            view(server, "rio_" + river.id, (int) ((river.xs[i - 1] + river.xs[i]) / 2), (int) ((river.zs[i - 1] + river.zs[i]) / 2));
-        }
+        shot(server, "1_alto", 0, 125, -95, 0, 40);
+        shot(server, "2_diagonal", -85, 105, -65, -52, 24);
+        shot(server, "3_arvore_rubra", -36, 82, 34, 127, 8);
+        shot(server, "4_ponte", -6, 78, 42, 178, 4);
+        shot(server, "5_margem", 40, 80, 30, 120, 10);
+        step(20, () -> command(server, "time set 13200"));
+        shot(server, "6_entardecer", -70, 92, 58, -128, 16);
+        step(20, () -> command(server, "time set 15500"));
+        shot(server, "7_noite", -36, 82, 34, 127, 8);
         step(100, () -> tell(server, "stop"));
+    }
+
+    private static void shot(MinecraftServer server, String name, double x, double y, double z, float yaw, float pitch) {
+        step(300, () -> {
+            tell(server, "close");
+            player(server).teleport(server.getOverworld(), x, y, z, yaw, pitch);
+        });
+        step(10, () -> tell(server, "shot:" + name));
     }
 
     private static void view(MinecraftServer server, String id, int x, int z) {
