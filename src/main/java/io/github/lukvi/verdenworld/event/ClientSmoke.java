@@ -109,14 +109,14 @@ public final class ClientSmoke {
             player(server).teleport(world, 0.5, 220, 0.5, 0.0F, 8.0F);
             tell(server, "close");
         });
-        for (String town : java.util.List.of("jord", "nagdaar", "veroogh", "villaes", "suttbahr", "juttok", "oerr", "hjam", "ost_sirener")) {
-            step(20, () -> arrive(server, town));
-            step(200, () -> look(server, town));
-            step(600, () -> look(server, town));
-            step(40, () -> tell(server, "shot:ronda_" + town));
-            step(260, () -> mailCheck(server, town));
-        }
-        step(20, () -> tourEnd(server));
+        step(20, () -> tavernBuy(server));
+        step(100, () -> tavernOpen(server));
+        step(100, () -> tavernLook(server));
+        step(20, () -> tell(server, "shot:taverna1"));
+        step(900, () -> tavernLook(server));
+        step(20, () -> tell(server, "shot:taverna2"));
+        step(100, () -> tavernServe(server));
+        step(300, () -> tavernLook(server));
         step(100, () -> tell(server, "stop"));
     }
 
@@ -321,6 +321,66 @@ public final class ClientSmoke {
         var player = player(server);
         log("FIM selos=" + io.github.lukvi.verdenworld.player.StampState.get(server.getOverworld())
                 .of(player.getUuid()).keySet());
+    }
+
+    private static io.github.lukvi.verdenworld.world.RealEstate.Offer house;
+
+    private static void tavernBuy(MinecraftServer server) {
+        var player = player(server);
+        var flerin = VerdenWorldMod.terrain().byId.get("flerin");
+        house = io.github.lukvi.verdenworld.world.RealEstate.offers(VerdenWorldMod.terrain(), flerin).stream()
+                .filter(o -> o.kind() != io.github.lukvi.verdenworld.core.PropertyPolicy.Kind.LOT).findFirst().orElse(null);
+        if (house == null) { log("FALHA sem casa a venda"); return; }
+        player.teleport(server.getOverworld(), house.doorX() + 0.5, house.base() + 1, house.doorZ() + 0.5, 0, 10);
+        log("casa " + house);
+        PropertyService.buy(player, house.id());
+    }
+
+    private static void tavernOpen(MinecraftServer server) {
+        var player = player(server);
+        var world = server.getOverworld();
+        var home = io.github.lukvi.verdenworld.player.PropertyState.get(world).byId(house.id());
+        if (home == null) { log("FALHA casa nao comprada"); return; }
+        int cx = (home.minX() + home.maxX()) / 2, cz = (home.minZ() + home.maxZ()) / 2;
+        BlockPos best = null;
+        for (int x = home.minX(); x <= home.maxX(); x++)
+            for (int z = home.minZ(); z <= home.maxZ(); z++)
+                for (int y = house.base(); y <= house.base() + 2; y++) {
+                    BlockPos p = new BlockPos(x, y, z);
+                    if (ShopLifeService.standable(world, p) && (best == null || p.getSquaredDistance(cx, house.base() + 1, cz)
+                            < best.getSquaredDistance(cx, house.base() + 1, cz))) best = p;
+                }
+        log("balcao em " + best + " porta=" + home.doorX() + "," + home.doorY() + "," + home.doorZ());
+        if (best == null) return;
+        player.teleport(world, best.getX() + 0.5, best.getY(), best.getZ() + 0.5, 0, 10);
+        OwnTavernService.place(player, best);
+    }
+
+    private static java.util.List<io.github.lukvi.verdenworld.entity.VerdenResidentEntity> guests(MinecraftServer server) {
+        var player = player(server);
+        return new java.util.ArrayList<>(server.getOverworld().getEntitiesByType(VerdenWorldMod.RESIDENT,
+                player.getBoundingBox().expand(40), r -> r.getCommandTags().contains(OwnTavernService.GUEST)));
+    }
+
+    private static void tavernLook(MinecraftServer server) {
+        log("FREGUESES " + guests(server).stream().map(g -> g.getName().getString() + " @" + g.getBlockPos().toShortString()
+                + " ia=" + !g.isAiDisabled() + " parede=" + g.isInsideWall()).toList()
+                + " jogador=" + player(server).getBlockPos().toShortString()
+                + " monters=" + player(server).getInventory().count(VerdenWorldMod.MONTER));
+    }
+
+    private static void tavernServe(MinecraftServer server) {
+        var player = player(server);
+        for (var guest : guests(server)) {
+            String name = guest.getName().getString();
+            for (var dish : io.github.lukvi.verdenworld.core.OwnTavernPolicy.MENU)
+                if (name.endsWith(dish.name())) {
+                    player.setStackInHand(Hand.MAIN_HAND, new ItemStack(net.minecraft.registry.Registries.ITEM
+                            .get(net.minecraft.util.Identifier.of(dish.item()))));
+                    OwnTavernService.serve(player, guest);
+                    log("SERVIU " + dish.item() + " monters=" + player.getInventory().count(VerdenWorldMod.MONTER));
+                }
+        }
     }
 
     private static void shopStart(MinecraftServer server) {
