@@ -1,6 +1,7 @@
 package io.github.lukvi.verdenworld.event;
 
 import io.github.lukvi.verdenworld.VerdenWorldMod;
+import io.github.lukvi.verdenworld.core.EventPolicy;
 import io.github.lukvi.verdenworld.core.Location;
 import io.github.lukvi.verdenworld.core.PopulationPolicy;
 import io.github.lukvi.verdenworld.core.StreetScene;
@@ -188,6 +189,9 @@ public final class StreetSceneService {
                     .activeOn(world.getTimeOfDay() / 24000L, town.region.toLowerCase(Locale.ROOT))
                     .forEach(event -> news.add(event.title()));
             scene.lines = new ArrayList<>(StreetScene.news(town.name, names, news, roll));
+            if (EventPolicy.tourneyDay(world.getTimeOfDay() / 24000L)
+                    && EventPolicy.tourneyHours(world.getTimeOfDay()))
+                scene.lines.add(0, "Hoje é dia de torneio! Três lutas, e o vencedor leva a bolsa!");
             scene.lines.add("Quer saber o que se conta de você? É só me perguntar.");
         }
         for (UUID id : scene.cast)

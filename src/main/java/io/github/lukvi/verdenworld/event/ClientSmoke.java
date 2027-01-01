@@ -106,17 +106,18 @@ public final class ClientSmoke {
             intro.changeGameMode(GameMode.SPECTATOR);
             tell(server, "hud");
         });
-        var oasis = terrain.byId.get("deserto_yettus");
-        int level = io.github.lukvi.verdenworld.world.YettusDesert.level(terrain, oasis.x, oasis.z);
-        double cx = oasis.x + 0.5, cz = oasis.z + 0.5;
-        shot(server, "1_oasis_alto", cx, level + 48, cz + 60, 180, 36);
-        shot(server, "2_oasis_margem", cx + 24, level + 5, cz + 12, 118, 8);
-        shot(server, "3_templo", cx + 14, level + 10, cz - 2, 158, 2);
-        shot(server, "4_caravana", cx - 2, level + 9, cz + 48, 180, 10);
+        var campos = terrain.byId.get("campos_sussurrantes");
+        double cx = campos.x + 0.5, cz = campos.z + 0.5;
+        int level = terrain.sample(campos.x, campos.z).surface + 1;
+        shot(server, "1_espiral_alto", cx, level + 85, cz + 95, 180, 42);
+        shot(server, "2_arvore", cx + 12, level + 5, cz + 34, 162, -8);
+        shot(server, "3_moinho", cx - 48, level + 8, cz - 18, 150, -2);
+        shot(server, "4_flores", cx + 40, level + 4, cz + 40, 135, 6);
         step(20, () -> command(server, "time set 12800"));
-        shot(server, "5_entardecer", cx + 34, level + 16, cz + 30, 131, 16);
-        step(20, () -> command(server, "time set 15500"));
-        shot(server, "6_noite", cx - 2, level + 9, cz + 48, 180, 10);
+        shot(server, "5_entardecer", cx - 50, level + 22, cz + 50, 225, 18);
+        step(20, () -> command(server, "time set 16000"));
+        shot(server, "6_noite_alto", cx, level + 70, cz + 80, 180, 42);
+        shot(server, "7_noite_arvore", cx + 8, level + 4, cz + 26, 162, -14);
         step(100, () -> tell(server, "stop"));
     }
 

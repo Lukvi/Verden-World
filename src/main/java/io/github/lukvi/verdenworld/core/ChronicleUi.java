@@ -39,7 +39,7 @@ public final class ChronicleUi {
             int from = left + p.width(feat.label()) + 4, to = left + column - p.width(count) - 4;
             for (int dot = from; dot < to; dot += 4) p.fill(dot, row + 6, dot + 1, row + 7, LINE);
             p.text(count, left + column - p.width(count), row, feat.count() > 0 ? GOLD : DIM);
-            row += 11;
+            row += 10;
         }
 
         heading(p, left, row + 5, column, "Gente que não esquece");

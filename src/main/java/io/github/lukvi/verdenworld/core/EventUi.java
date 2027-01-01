@@ -76,6 +76,7 @@ public final class EventUi {
      */
     public static void versus(SpellUi.Painter p, int screenW, int y, String player, String rival, String rank,
                               int won, int lost, float t) {
+        // Placar negativo: sem placar (o torneio mostra a chave ali).
         if (t >= 1.0F) return;
         float in = Math.min(1.0F, t * 6.0F), out = Math.max(0.0F, (t - 0.85F) / 0.15F);
         float away = (1 - in) * (1 - in) + out * out;
@@ -95,9 +96,22 @@ public final class EventUi {
         diamond(p, cx, y + h / 2, 20, GOLD);
         diamond(p, cx, y + h / 2, 17, 0xFF140F1F);
         p.text("VS", cx - p.width("VS") / 2, y + h / 2 - 4, GOLD);
+        if (won < 0) return;
         String score = won + "  ×  " + lost;
         SpellUi.chamfer(p, cx - 28, y + h + 6, 56, 16, 4, 0xE0140F1F);
         p.text(score, cx - p.width(score) / 2, y + h + 10, TEXT);
+    }
+
+    /** A chave do torneio, no lugar do placar: as etapas vencidas, a de agora e as que faltam. */
+    public static void ladder(SpellUi.Painter p, int screenW, int y, String[] rounds, int current) {
+        int cell = 72, gap = 14, x = screenW / 2 - (rounds.length * cell + (rounds.length - 1) * gap) / 2;
+        for (int i = 0; i < rounds.length; i++) {
+            int left = x + i * (cell + gap), accent = i < current ? 0xFF7FD09A : i == current ? GOLD : 0xFF5A5068;
+            SpellUi.chamfer(p, left - 1, y - 1, cell + 2, 18, 5, accent);
+            SpellUi.chamfer(p, left, y, cell, 16, 4, 0xF0140F1F);
+            p.text(rounds[i], left + cell / 2 - p.width(rounds[i]) / 2, y + 4, i == current ? TEXT : accent);
+            if (i > 0) p.fill(left - gap + 1, y + 7, left - 1, y + 9, i <= current ? 0xFF7FD09A : 0xFF5A5068);
+        }
     }
 
     private static void diamond(SpellUi.Painter p, int cx, int cy, int r, int color) {

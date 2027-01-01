@@ -12,7 +12,9 @@ public final class EventPolicy {
         THIEF("PEGA LADRÃO!", "thieves", 4), DUEL("DUELO NA PRAÇA", "duels", 5),
         CHILD("CRIANÇA PERDIDA", "children", 4),
         /** Alguém que você ajudou vem agradecer; nunca é sorteada por pick. */
-        VISIT("UMA VISITA", "visits", 0);
+        VISIT("UMA VISITA", "visits", 0),
+        /** Três lutas seguidas, só em dia de torneio. */
+        TOURNEY("TORNEIO DA PRAÇA", "tourneys", 10);
 
         public final String title;
         /** Nome do feito guardado na fama. */
@@ -42,7 +44,7 @@ public final class EventPolicy {
     }
 
     public static int reward(Kind kind, int roll) {
-        int base = kind == Kind.DUEL ? 12 : kind == Kind.THIEF ? 8 : 5;
+        int base = kind == Kind.TOURNEY ? 40 : kind == Kind.DUEL ? 12 : kind == Kind.THIEF ? 8 : 5;
         return base + Math.floorMod(roll, 5);
     }
 
@@ -91,6 +93,24 @@ public final class EventPolicy {
                 : player + "! Fiz biscoito com a mamãe. Guardei os melhores!";
     }
 
+    /** As etapas do torneio e a força de quem se enfrenta em cada uma (a mesma escala dos rivais). */
+    public static final String[] ROUNDS = {"Quartas", "Semifinal", "Final"};
+    private static final int[] STRENGTH = {0, 1, 3};
+
+    public static int strength(int round) {
+        return STRENGTH[Math.max(0, Math.min(round, STRENGTH.length - 1))];
+    }
+
+    /** Um dia em cada sete há torneio; o primeiro é o terceiro do mundo. */
+    public static boolean tourneyDay(long day) {
+        return Math.floorMod(day, 7L) == 2;
+    }
+
+    /** A inscrição é de manhã até o meio da tarde. */
+    public static boolean tourneyHours(long time) {
+        return Math.floorMod(time, 24000L) < 9000;
+    }
+
     /** A manchete do pregoeiro. */
     public static String headline(Kind kind, String name) {
         return switch (kind) {
@@ -98,6 +118,7 @@ public final class EventPolicy {
             case DUEL -> name + " venceu um duelo na praça";
             case CHILD -> name + " devolveu uma criança perdida à família";
             case VISIT -> "";
+            case TOURNEY -> name + " é quem manda no torneio da praça";
         };
     }
 }
