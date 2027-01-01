@@ -1,0 +1,6 @@
+{
+ "parent": "minecraft:item/generated",
+ "textures": {
+  "layer0": "verden_world:block/flor_sussurrante"
+ }
+}
