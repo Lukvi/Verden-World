@@ -58,8 +58,7 @@ public final class MarketVendorCatalog {
 
     /** Converte o relógio de 24.000 ticks do Minecraft para minutos do dia. */
     public static int minuteOfDay(long worldTimeOfDay) {
-        long dayTime = Math.floorMod(worldTimeOfDay, 24000L);
-        return (int) (dayTime * MINUTES_PER_DAY / 24000L);
+        return DailyRoutine.minuteOfDay(worldTimeOfDay);
     }
 
     public static boolean isOpenAt(int minuteOfDay) {
