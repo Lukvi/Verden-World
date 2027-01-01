@@ -289,7 +289,11 @@ public class VerdenChunkGenerator extends ChunkGenerator {
                 });
         // Marcos regionais preenchem florestas, pântanos, ilhas, cavernas, montanhas e povoados menores.
         RegionalLandmarkStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(),
-                (x, y, z, id) -> placeArchitectureBlock(t, chunk, pos, preArchitectureCells, naturalTreeCells, x, y, z, id, false));
+                (x, y, z, id) -> {
+                    // Onde a vila já foi desenhada, o marco antigo não entra por cima dos balcões.
+                    if (!CityStructures.covers(t, x, z))
+                        placeArchitectureBlock(t, chunk, pos, preArchitectureCells, naturalTreeCells, x, y, z, id, false);
+                });
         // Lugares dos livros fora das localidades: aqui o último bloco escrito vale.
         BookLandmarksStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(),
                 (x, y, z, id) -> placeCastleBlock(chunk, pos, x, y, z, id));

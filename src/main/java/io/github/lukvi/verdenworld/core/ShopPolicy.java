@@ -5,6 +5,9 @@ import java.util.List;
 /** Vida no comércio: horários, movimento, atendentes e crianças. */
 public final class ShopPolicy {
     public static final int SERVE_TICKS = 100;
+    /** Quanto o comércio passa do raio dos moradores: os bairros de fora das capitais também têm lojas. */
+    public static final int SPREAD = 200;
+
     public static final int PATIENCE_TICKS = 1800;
     public static final int RETURN_TICKS = 2400;
 
