@@ -4,8 +4,6 @@ Uma linha por tarefa em andamento. Apague a sua quando terminar.
 
 | Agente / conversa | Área (pastas, classes ou tema) | Desde |
 |---|---|---|
-| Claude (efeitos de ambiente) | Noite das Lanternas: `LanternContent`, `core/LanternFestival`, partículas e `client/VerdenLantern*`; um item novo | 31/12 |
-| Claude (efeitos de ambiente) | animação das peças de decoração: `tools/gerar_decoracao.py` e as texturas e modelos que ele gera; camada de renderização no cliente | 31/12 |
 | Claude (vida em Maariz) | toda a ilha de Maariz: formato e divisões do mapa do dono (rasters só na caixa da ilha, locations.txt), povoados das regiões, fábrica de armas em Tortuga, casas e vida local; NÃO mexe em barcos, veículos, estradas nem outras terras | 29/12 |
 | Claude (vida em Jord) | vida noturna de Jord: ruas quietas de dia, bancas, postes e patrulha à noite: classes, modelos e texturas novos; ganchos pequenos no registro; NÃO mexe em construções nem trajes | 29/12 |
 | Claude (vida em Veroogh) | pavões, estandartes, fogueira dos soldados e vapor do frio em Veroogh: classes, modelos e texturas novos; ganchos pequenos no registro; NÃO mexe em construções | 28/12 |
