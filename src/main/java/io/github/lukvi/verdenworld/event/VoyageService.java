@@ -488,7 +488,7 @@ public final class VoyageService {
     private static List<VerdenResidentEntity> people(Voyage voyage) {
         List<VerdenResidentEntity> all = new ArrayList<>(voyage.company);
         if (voyage.fellow != null) all.add(voyage.fellow);
-        if (voyage.driver != null) all.add(voyage.driver);
+        if (voyage.driver instanceof VerdenResidentEntity driver) all.add(driver);
         return all;
     }
 
