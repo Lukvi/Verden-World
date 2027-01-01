@@ -452,6 +452,11 @@ public final class ShopTradeService {
             remove(player, item, job.count());
         }
         give(player, VerdenWorldMod.MONTER, job.reward() + tip);
+        var town = VerdenWorldMod.terrain().byId.get(tag(keeper, TOWN, ""));
+        MailService.send(player, job.delivery() ? io.github.lukvi.verdenworld.core.MailPolicy.Kind.SHOP_DELIVERY
+                        : io.github.lukvi.verdenworld.core.MailPolicy.Kind.SHOP_GOODS,
+                worker.originName, town == null ? "Verden" : town.name,
+                job.delivery() ? job.destinationName() : "");
         // A fama vai para quem pediu o trabalho.
         worker.done.merge(worker.origin, 1, Integer::sum);
         worker.lastDay.put(worker.origin, day(player));

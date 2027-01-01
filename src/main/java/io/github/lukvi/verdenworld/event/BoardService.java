@@ -230,6 +230,10 @@ public final class BoardService {
         }
         int monters = ResidentDialogueService.reward(player, errand, place);
         player.sendMessage(Text.literal("Contrato cumprido: " + monters + " Mønters."), false);
+        MailService.send(player, QuestPolicy.HUNT.equals(errand.kind()) ? io.github.lukvi.verdenworld.core.MailPolicy.Kind.HUNT
+                        : QuestPolicy.DELIVERY.equals(errand.kind()) ? io.github.lukvi.verdenworld.core.MailPolicy.Kind.DELIVERY
+                        : io.github.lukvi.verdenworld.core.MailPolicy.Kind.FETCH,
+                "Um morador grato", place.name, "");
     }
 
     // ------------------------------------------------------------------ cartaz e posto
