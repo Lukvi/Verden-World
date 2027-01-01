@@ -109,6 +109,24 @@ public final class VoyageUi {
         p.text(hint, x + (SCREEN_W - p.width(hint)) / 2, y + SCREEN_H - 15, DIM);
     }
 
+    public static List<PartyUi.Button> eventButtons(int x, int y, List<Line> choices) {
+        List<PartyUi.Button> buttons = new ArrayList<>();
+        for (int i = 0; i < choices.size(); i++)
+            buttons.add(new PartyUi.Button(choices.get(i).id(), choices.get(i).name(),
+                    x + 58, y + 78 + i * 28, 200, 22));
+        return buttons;
+    }
+
+    /** Um imprevisto na estrada: o que houve e o que fazer. */
+    public static void event(SpellUi.Painter p, int x, int y, String title, String message, List<Line> choices,
+                             double mouseX, double mouseY) {
+        frame(p, x, y, title, message);
+        for (PartyUi.Button button : eventButtons(x, y, choices))
+            PartyUi.button(p, button, button.contains(mouseX, mouseY), button.id().endsWith("lutar"));
+        String hint = "Esc fecha · tecla Y reabre";
+        p.text(hint, x + (SCREEN_W - p.width(hint)) / 2, y + SCREEN_H - 15, DIM);
+    }
+
     /** Barra do rodapé, com as teclas que valem durante a viagem. */
     public static void hud(SpellUi.Painter p, int x, int y, String destination, double progress, String remaining,
                            boolean boat, String panelKey, String leaveKey) {

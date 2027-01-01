@@ -19,6 +19,10 @@ public final class VoyageRouteChecks {
             check(lx * -end.x() + lz * -end.z() > 0, "a câmera olha para o veículo");
         }
         ShipChecks.run();
+        for (int roll = 0; roll < 10; roll++) {
+            check(!VoyageEncounterPolicy.pick(roll, true, false).kind().equals("emboscada"), "sem luta no pacífico");
+            check(!VoyageEncounterPolicy.pick(roll, false, true).kind().equals("carona"), "sem carona sem lugar");
+        }
         // Água só a leste: o navio não pode ser mandado para a terra, mesmo preferindo o oeste.
         double[] out = WaterRouter.openWater((x, z) -> x >= 0 && Math.abs(z) < 4, 0, 0, -1, 0, 42);
         check(out[0] > 30 && Math.abs(out[1]) < 4, "navio segue pela água");
