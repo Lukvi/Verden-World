@@ -125,6 +125,11 @@ public final class ClientSmoke {
         step(100, () -> { tell(server, "shot:destino"); shopDeliver(server); });
         step(30, () -> { report(server, "entregue"); tell(server, "shot:entregue"); });
         step(20, () -> tell(server, "close"));
+        step(20, () -> tavern(server));
+        step(100, () -> tavernKeeper(server));
+        step(20, () -> readBook(server));
+        step(60, () -> tell(server, "shot:caderneta"));
+        step(20, () -> tell(server, "close"));
         step(20, () -> huntStart(server));
         for (int i = 0; i < 12; i++) step(40, () -> huntStep(server));
         step(20, () -> tell(server, "map:3"));
@@ -200,6 +205,28 @@ public final class ClientSmoke {
                 + " distancia=" + Math.sqrt(tavern.getSquaredDistance(player(server).getPos()))
                 + " gerador=" + world.getChunkManager().getChunkGenerator().getClass().getSimpleName()
                 + " tempo=" + world.getTime());
+    }
+
+    private static void tavern(MinecraftServer server) {
+        player(server).teleport(server.getOverworld(), 68422.5, 80, 10417.5, 180, 0);
+    }
+
+    private static void tavernKeeper(MinecraftServer server) {
+        var keeper = keepers(server, 20).stream().filter(r -> r.getCommandTags().contains("verden_oficio:TAVERN"))
+                .findFirst().orElse(null);
+        if (keeper == null) { log("FALHA sem taverneiro"); return; }
+        ShopTradeService.open(player(server), keeper, "");
+        var player = player(server);
+        log("carimbos=" + io.github.lukvi.verdenworld.player.StampState.get(server.getOverworld()).of(player.getUuid())
+                + " cadernetas=" + player.getInventory().count(StampService.BOOK));
+    }
+
+    private static void readBook(MinecraftServer server) {
+        var player = player(server);
+        tell(server, "close");
+        player.setStackInHand(Hand.MAIN_HAND, new ItemStack(StampService.BOOK));
+        StampService.BOOK.use(server.getOverworld(), player, Hand.MAIN_HAND);
+        log("livro=" + player.getMainHandStack().get(net.minecraft.component.DataComponentTypes.WRITTEN_BOOK_CONTENT));
     }
 
     private static void shopStart(MinecraftServer server) {
