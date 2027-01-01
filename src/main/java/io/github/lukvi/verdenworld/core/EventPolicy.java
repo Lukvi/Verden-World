@@ -111,6 +111,12 @@ public final class EventPolicy {
         return Math.floorMod(time, 24000L) < 9000;
     }
 
+    /** O que a praça grita para quem vence o torneio. */
+    public static String[] chants(String name) {
+        return new String[]{name + "! " + name + "!", "Campeão! Campeão!", "Eu apostei certo!",
+                "Vai ter música sobre isso!"};
+    }
+
     /** A manchete do pregoeiro. */
     public static String headline(Kind kind, String name) {
         return switch (kind) {

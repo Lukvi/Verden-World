@@ -24,6 +24,7 @@ import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.entity.EquipmentSlot;
+import net.minecraft.entity.ai.brain.MemoryModuleType;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -78,6 +79,8 @@ public final class StreetEventService {
         long ready;
         /** Etapa do torneio. */
         int round;
+        /** A tela de confronto espera a faixa da etapa anterior sair. */
+        long showAt;
     }
 
     private static final Map<UUID, Event> EVENTS = new HashMap<>();
@@ -85,6 +88,8 @@ public final class StreetEventService {
     private static final Map<String, String> HEADLINES = new HashMap<>();
     /** Quem já fez o seu papel e fica mais um pouco, para a última fala ser ouvida. */
     private static final Map<UUID, Long> LEAVING = new HashMap<>();
+    /** Onde um campeão está sendo festejado, e até quando. */
+    private static final Map<BlockPos, Long> PARTIES = new HashMap<>();
 
     private StreetEventService() { }
 
@@ -100,6 +105,7 @@ public final class StreetEventService {
             NEXT.clear();
             HEADLINES.clear();
             LEAVING.clear();
+            PARTIES.clear();
         });
         AttackEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
             if (player instanceof ServerPlayerEntity server) {
@@ -181,6 +187,10 @@ public final class StreetEventService {
                 gone.discard();
             }
             return true;
+        });
+        PARTIES.entrySet().removeIf(entry -> {
+            if (now % 10 == 0) burst(world, entry.getKey());
+            return now >= entry.getValue();
         });
         EVENTS.entrySet().removeIf(entry -> {
             ServerPlayerEntity player = world.getServer().getPlayerManager().getPlayer(entry.getKey());
@@ -453,7 +463,15 @@ public final class StreetEventService {
             beacon(world, player, rival, now);
             return true;
         }
+        // Aldeão que apanha entra em pânico e foge; um duelista não.
+        rival.getBrain().forget(MemoryModuleType.HURT_BY);
+        rival.getBrain().forget(MemoryModuleType.HURT_BY_ENTITY);
         if (CutsceneDirector.busy(player.getUuid())) return true;
+        if (now < event.showAt) {
+            rival.getNavigation().stop();
+            gather(world, event);
+            return true;
+        }
         int beaten = event.rival.getInt("won");
         if (event.ready == 0) {
             event.ready = now + 60;
@@ -545,6 +563,7 @@ public final class StreetEventService {
             win(world, player, event);
             EVENTS.remove(player.getUuid());
             close(world, player, event);
+            NEXT.put(player.getUuid(), world.getTime() + EventPolicy.REST);
         } else if (event.kind == EventPolicy.Kind.VISIT) {
             return;
         } else if (event.kind == EventPolicy.Kind.CHILD) {
@@ -627,6 +646,7 @@ public final class StreetEventService {
                 SoundCategory.PLAYERS, 0.7F, 1.0F);
         event.fighting = false;
         event.ready = 0;
+        event.showAt = world.getTime() + 80;
         return true;
     }
 
@@ -688,8 +708,9 @@ public final class StreetEventService {
     private static boolean visit(ServerWorld world, ServerPlayerEntity player, Event event, Location town) {
         // Pelo comando, o prazo não importa.
         RivalState state = RivalState.get(world);
-        String role = state.sheet(player.getUuid(), "thanks_thief").contains("name") ? "thanks_thief"
-                : "thanks_child";
+        String role = thanksDue(world, player);
+        if (role == null)
+            role = state.sheet(player.getUuid(), "thanks_thief").contains("name") ? "thanks_thief" : "thanks_child";
         NbtCompound debt = state.sheet(player.getUuid(), role);
         BlockPos feet = debt.contains("name") ? spot(world, player.getBlockPos(), 9, 16) : null;
         if (feet == null) return false;
@@ -830,6 +851,31 @@ public final class StreetEventService {
             if (world.getEntity(id) instanceof VerdenResidentEntity fan)
                 world.spawnParticles(ParticleTypes.HAPPY_VILLAGER, fan.getX(), fan.getY() + 2.1, fan.getZ(),
                         4, 0.3, 0.2, 0.3, 0.0);
+        if (event.kind == EventPolicy.Kind.TOURNEY) celebrate(world, player, event);
+    }
+
+    /** A praça inteira grita o nome do campeão, com estouros de luz no alto. */
+    private static void celebrate(ServerWorld world, ServerPlayerEntity player, Event event) {
+        String[] chants = EventPolicy.chants(player.getName().getString());
+        int voice = 0;
+        for (UUID id : event.crowd)
+            if (world.getEntity(id) instanceof VerdenResidentEntity fan) {
+                fan.say(chants[voice++ % chants.length], 120);
+                fan.swingHand(Hand.MAIN_HAND);
+            }
+        PARTIES.put(player.getBlockPos(), world.getTime() + 100);
+        world.playSound(null, player.getBlockPos(), SoundEvents.ENTITY_VILLAGER_CELEBRATE,
+                SoundCategory.NEUTRAL, 2.0F, 1.0F);
+    }
+
+    /** Só luz e som, sem foguete de verdade: nada que possa ferir quem assiste. */
+    private static void burst(ServerWorld world, BlockPos centre) {
+        double x = centre.getX() + (world.getRandom().nextDouble() - 0.5) * 12.0;
+        double y = centre.getY() + 6.0 + world.getRandom().nextDouble() * 4.0;
+        double z = centre.getZ() + (world.getRandom().nextDouble() - 0.5) * 12.0;
+        world.spawnParticles(ParticleTypes.FIREWORK, x, y, z, 40, 0.1, 0.1, 0.1, 0.18);
+        world.playSound(null, x, y, z, SoundEvents.ENTITY_FIREWORK_ROCKET_BLAST, SoundCategory.AMBIENT,
+                1.5F, 0.8F + world.getRandom().nextFloat() * 0.4F);
     }
 
     private static void close(ServerWorld world, ServerPlayerEntity player, Event event) {
