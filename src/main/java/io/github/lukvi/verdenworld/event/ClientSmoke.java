@@ -110,6 +110,7 @@ public final class ClientSmoke {
             tell(server, "close");
         });
         step(20, () -> shopStart(server));
+        step(100, () -> diagnose(server));
         for (int i = 0; i < 14; i++) step(30, () -> shopAccept(server));
         step(20, () -> { report(server, "aceito"); tell(server, "first"); });
         step(20, () -> { holdParcel(server); });
@@ -144,6 +145,22 @@ public final class ClientSmoke {
     private static final java.util.Set<java.util.UUID> TRIED = new java.util.HashSet<>();
 
     private static void log(String text) { VerdenWorldMod.LOG.info("SMOKE {}", text); }
+
+    private static void diagnose(MinecraftServer server) {
+        var player = player(server);
+        var world = server.getOverworld();
+        log("jogador " + player.getPos() + " modo=" + player.interactionManager.getGameMode() + " hora=" + world.getTimeOfDay());
+        var residents = world.getEntitiesByType(VerdenWorldMod.RESIDENT, player.getBoundingBox().expand(120), r -> true);
+        log("moradores perto " + residents.size() + " etiquetas "
+                + residents.stream().limit(4).map(r -> r.getCommandTags().toString()).toList());
+        for (var shop : io.github.lukvi.verdenworld.world.ShopSpots.of(VerdenWorldMod.terrain(), "flerin")) {
+            BlockPos c = new BlockPos(shop.attendant().x(), shop.attendant().y(), shop.attendant().z());
+            if (!c.isWithinDistance(player.getPos(), 48)) continue;
+            log("balcao " + shop.use() + " " + c.toShortString() + " carregado=" + world.isChunkLoaded(c)
+                    + " livre=" + ShopLifeService.standable(world, c) + " chao=" + world.getBlockState(c.down())
+                    + " pes=" + world.getBlockState(c) + " cabeca=" + world.getBlockState(c.up()));
+        }
+    }
 
     private static void shopStart(MinecraftServer server) {
         var terrain = VerdenWorldMod.terrain();
