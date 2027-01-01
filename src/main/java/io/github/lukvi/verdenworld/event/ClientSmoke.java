@@ -188,6 +188,18 @@ public final class ClientSmoke {
                 + " tick_entidades=" + world.shouldTickEntity(player(server).getBlockPos())
                 + " jogadores=" + world.getPlayers().size() + " jogador=" + player(server).getPos()
                 + " tickando=" + world.getTickManager().shouldTick());
+        for (Entity e : world.iterateEntities())
+            if (e instanceof io.github.lukvi.verdenworld.entity.VerdenResidentEntity r)
+                log("gente " + r.getBlockPos().toShortString() + " " + r.getProfileId() + " " + r.getCommandTags());
+        BlockPos tavern = new BlockPos(68422, 80, 10414);
+        var resident = VerdenWorldMod.RESIDENT.create(world);
+        resident.refreshPositionAndAngles(tavern.getX() + 0.5, tavern.getY(), tavern.getZ() + 0.5, 0, 0);
+        log("taverna livre=" + ShopLifeService.standable(world, tavern) + " aberta="
+                + io.github.lukvi.verdenworld.core.ShopPolicy.open("TAVERN",
+                        io.github.lukvi.verdenworld.core.DailyRoutine.minuteOfDay(world.getTimeOfDay()))
+                + " distancia=" + Math.sqrt(tavern.getSquaredDistance(player(server).getPos()))
+                + " gerador=" + world.getChunkManager().getChunkGenerator().getClass().getSimpleName()
+                + " tempo=" + world.getTime());
     }
 
     private static void shopStart(MinecraftServer server) {
