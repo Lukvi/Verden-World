@@ -199,6 +199,22 @@ public class VerdenChunkGenerator extends ChunkGenerator {
             }
             placeArchitectureBlock(t, chunk, pos, preArchitectureCells, naturalTreeCells, x, y, z, id, false);
         });
+        // Margens, salgueiros e a árvore vermelha do lago: só ocupam ar, capim ou água.
+        IntersectionGarden.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
+            BlockState existing = chunk.getBlockState(pos.set(x, y, z));
+            boolean submerged = id.startsWith("minecraft:seagrass") || id.startsWith("minecraft:sea_pickle");
+            if (submerged ? !existing.isOf(Blocks.WATER)
+                    : !existing.isAir() && !existing.isOf(Blocks.SHORT_GRASS) && !existing.isOf(Blocks.TALL_GRASS)) return;
+            // Plantas rasteiras precisam de terra embaixo (nada em cima das ruas); lírios, de água.
+            BlockState below = chunk.getBlockState(pos.set(x, y - 1, z));
+            boolean soil = below.isIn(net.minecraft.registry.tag.BlockTags.DIRT) || below.isOf(Blocks.SAND);
+            if (id.equals("minecraft:lily_pad") && !below.isOf(Blocks.WATER)) return;
+            if (id.equals("minecraft:sugar_cane") && !soil && !below.isOf(Blocks.SUGAR_CANE)) return;
+            if (!soil && (id.endsWith("flowering_azalea") || id.endsWith("grass") || id.endsWith("fern")
+                    || id.endsWith("cornflower") || id.endsWith("daisy") || id.endsWith("allium")
+                    || id.endsWith("valley") || id.endsWith("bluet") || id.endsWith("poppy"))) return;
+            chunk.setBlockState(pos.set(x, y, z), state(id), false);
+        });
         // Castelos dos reinos: ocupam a área por inteiro, com salas, masmorras e baús.
         CastleStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(),
                 (x, y, z, id) -> placeCastleBlock(chunk, pos, x, y, z, id));
