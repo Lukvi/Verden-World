@@ -97,7 +97,7 @@ public final class MaarizLife {
     private static void tick(ServerWorld world) {
         if (world.getTime() % 100 != 10 || world.getRegistryKey() != World.OVERWORLD
                 || !(world.getChunkManager().getChunkGenerator() instanceof VerdenChunkGenerator)) return;
-        Location city = VerdenWorldMod.terrain().byId.get("maariz");
+        Location city = VerdenWorldMod.terrain().byId.get("ilhabela");
         if (city == null) return;
         boolean near = world.getPlayers().stream()
                 .anyMatch(p -> Math.abs(p.getX() - city.x) < 48 && Math.abs(p.getZ() - city.z) < 48);

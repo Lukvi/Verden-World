@@ -17,7 +17,7 @@ import java.util.UUID;
 
 /** Tela do condutor (escolher destino) e painel durante a viagem. */
 public final class VoyageScreen extends Screen {
-    private final boolean trip;
+    private final boolean trip, camping;
     private final UUID keeper;
     private final String title, message;
     private final int money;
@@ -28,6 +28,7 @@ public final class VoyageScreen extends Screen {
     public VoyageScreen(NbtCompound data) {
         super(Text.literal("Viagem"));
         trip = data.getBoolean("trip");
+        camping = data.getBoolean("camping");
         keeper = data.getUuid("keeper");
         title = data.getString("title");
         message = data.getString("message");
@@ -48,7 +49,8 @@ public final class VoyageScreen extends Screen {
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (button == 0) {
-            var buttons = trip ? VoyageUi.tripButtons(left(), top())
+            var buttons = trip ? VoyageUi.tripButtons(left(), top(), lines,
+                    VoyageClient.state() != null && VoyageClient.state().boat(), camping)
                     : VoyageUi.counterButtons(left(), top(), lines, water, scroll);
             for (var spot : buttons) {
                 if (!spot.contains(mouseX, mouseY)) continue;
@@ -90,7 +92,7 @@ public final class VoyageScreen extends Screen {
             return;
         }
         VoyageUi.trip(painter, left(), top(), state.destination(), state.progress(),
-                "Faltam " + VoyageUi.duration(state.seconds()), state.boat(), mouseX, mouseY);
+                "Faltam " + VoyageUi.duration(state.seconds()), state.boat(), lines, camping, mouseX, mouseY);
     }
 
     @Override

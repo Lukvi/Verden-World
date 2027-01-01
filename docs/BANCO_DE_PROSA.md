@@ -7,6 +7,8 @@ A conversa de sempre (clique direito) continua igual. Amizade, laços e marcos s
 - **Menu normal**: opção "✦ Prosa e aventuras" (ou a tecla `,`).
 - **Diário**: "✦ Meu diário" lista o que está em aberto, com quem, onde e quantos itens faltam.
 - **Memória**: cumprimentos mudam com amizade, laço, hora, chuva e feitos; outros moradores comentam os arcos.
+- **Conversas a três** (`roda`): com dois adultos próximos, eles discordam e você escolhe um lado (`lado=A|B|AB`,
+  `&` é a fala do segundo). Os cumprimentos lembram quem foi apoiado ou contrariado.
 - **Boatos**: arco concluído entra no `GossipService`.
 - **Enigmas** com prêmio único e o arco final **A mesa comprida**, liberado pelos cinco arcos.
 - `ProsaChecks` joga os arcos até o fim e falha se algum ficar sem saída.

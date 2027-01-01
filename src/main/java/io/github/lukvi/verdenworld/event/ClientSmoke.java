@@ -106,18 +106,17 @@ public final class ClientSmoke {
             intro.changeGameMode(GameMode.SPECTATOR);
             tell(server, "hud");
         });
-        var campos = terrain.byId.get("campos_sussurrantes");
-        double cx = campos.x + 0.5, cz = campos.z + 0.5;
-        int level = terrain.sample(campos.x, campos.z).surface + 1;
-        shot(server, "1_espiral_alto", cx, level + 85, cz + 95, 180, 42);
-        shot(server, "2_arvore", cx + 12, level + 5, cz + 34, 162, -8);
-        shot(server, "3_moinho", cx - 48, level + 8, cz - 18, 150, -2);
-        shot(server, "4_flores", cx + 40, level + 4, cz + 40, 135, 6);
-        step(20, () -> command(server, "time set 12800"));
-        shot(server, "5_entardecer", cx - 50, level + 22, cz + 50, 225, 18);
-        step(20, () -> command(server, "time set 16000"));
-        shot(server, "6_noite_alto", cx, level + 70, cz + 80, 180, 42);
-        shot(server, "7_noite_arvore", cx + 8, level + 4, cz + 26, 162, -14);
+        int[] spot = io.github.lukvi.verdenworld.world.FrozenShore.spot(terrain);
+        double cx = spot[0] + 0.5, cz = spot[1] + 0.5;
+        int level = 91;
+        shot(server, "1_margem_dia", cx + 30, level + 38, cz + 75, 158, 26);
+        shot(server, "2_cabana", cx - 2, level + 5, cz + 6, 152, 4);
+        step(20, () -> command(server, "time set 18000"));
+        shot(server, "3_aurora_gelo", cx + 4, level + 5, cz + 66, 180, -12);
+        shot(server, "4_aurora_cais", cx, level + 4, cz + 30, 174, -18);
+        shot(server, "5_cristais", cx + 40, level + 6, cz + 56, 150, -6);
+        shot(server, "6_noite_alto", cx + 20, level + 45, cz + 90, 168, 16);
+        shot(server, "7_so_ceu", cx, level + 20, cz + 40, 180, -28);
         step(100, () -> tell(server, "stop"));
     }
 

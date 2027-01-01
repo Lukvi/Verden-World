@@ -14,7 +14,11 @@ public final class ProsaChecks {
         Set<String> marks = new HashSet<>();
         for (Prosa.Scene scene : book.scenes().values())
             for (Prosa.Node node : scene.nodes().values())
-                for (Prosa.Choice choice : node.choices()) marks.addAll(choice.marks());
+                for (Prosa.Choice choice : node.choices()) {
+                    marks.addAll(choice.marks());
+                    // Tomar um lado marca os dois moradores.
+                    if (!choice.side().isEmpty()) marks.addAll(java.util.List.of("apoiou", "contrariou"));
+                }
         Prosa.Context any = new Prosa.Context("GENTIL", "flerin", false, false, 60, "NONE", true, false,
                 "a", 9, Map.of());
         long lines = 0;
@@ -49,6 +53,10 @@ public final class ProsaChecks {
                 check(node.choices().isEmpty() || node.choices().stream().anyMatch(c -> c.take() == null),
                         "falta saída sem item em " + scene.id());
                 lines += node.lines().size() + node.choices().size();
+                boolean trio = scene.kind().equals("roda");
+                check(trio || node.lines().stream().noneMatch(l -> l.startsWith("&")), "segunda voz fora de roda: " + scene.id());
+                check(trio || node.choices().stream().allMatch(c -> c.side().isEmpty()), "lado fora de roda: " + scene.id());
+                check(node.choices().stream().allMatch(c -> Set.of("", "A", "B", "AB").contains(c.side())), "lado inválido: " + scene.id());
                 for (Prosa.Choice c : node.choices()) {
                     check(c.label().length() <= LABEL, "escolha longa: " + c.label());
                     reached.add(c.target().isEmpty() ? "inicio" : c.target());

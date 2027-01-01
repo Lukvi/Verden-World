@@ -81,25 +81,32 @@ public final class VoyageUi {
         p.text(hint, x + (SCREEN_W - p.width(hint)) / 2, y + SCREEN_H - 17, DIM);
     }
 
-    public static List<PartyUi.Button> tripButtons(int x, int y) {
+    /** @param people passageiros para conversar: id do botão e nome. */
+    public static List<PartyUi.Button> tripButtons(int x, int y, List<Line> people, boolean boat, boolean camping) {
         List<PartyUi.Button> buttons = new ArrayList<>();
-        buttons.add(new PartyUi.Button("viagem_painel:avancar", "Avançar trecho", x + 20, y + 120, 134, 22));
-        buttons.add(new PartyUi.Button("viagem_painel:chegar", "Ir até a chegada", x + 162, y + 120, 134, 22));
-        buttons.add(new PartyUi.Button("viagem_painel:descer", "Descer aqui", x + 91, y + 152, 134, 20));
+        buttons.add(new PartyUi.Button("viagem_painel:avancar", "Avançar trecho", x + 20, y + 96, 134, 20));
+        buttons.add(new PartyUi.Button("viagem_painel:chegar", "Ir até a chegada", x + 162, y + 96, 134, 20));
+        buttons.add(new PartyUi.Button("viagem_painel:descer", "Descer aqui", x + (boat ? 91 : 20), y + 120, 134, 20));
+        if (!boat) buttons.add(new PartyUi.Button(camping ? "viagem_painel:seguir" : "viagem_painel:acampar",
+                camping ? "Seguir viagem" : "Parar e acampar", x + 162, y + 120, 134, 20));
+        for (int i = 0; i < Math.min(4, people.size()); i++)
+            buttons.add(new PartyUi.Button(people.get(i).id(), people.get(i).name(),
+                    x + 20 + (i % 2) * 142, y + 158 + (i / 2) * 18, 134, 16));
         return buttons;
     }
 
     public static void trip(SpellUi.Painter p, int x, int y, String destination, double progress, String remaining,
-                            boolean boat, double mouseX, double mouseY) {
+                            boolean boat, List<Line> people, boolean camping, double mouseX, double mouseY) {
         frame(p, x, y, "Rumo a " + destination, remaining);
-        bar(p, x + 24, y + 80, SCREEN_W - 48, progress, boat);
-        p.text("Partida", x + 24, y + 94, DIM);
+        bar(p, x + 24, y + 54, SCREEN_W - 48, progress, boat);
+        p.text("Partida", x + 24, y + 68, DIM);
         String end = SpellUi.trim(p, destination, 120);
-        p.text(end, x + SCREEN_W - 24 - p.width(end), y + 94, GOLD);
-        for (PartyUi.Button button : tripButtons(x, y))
+        p.text(end, x + SCREEN_W - 24 - p.width(end), y + 68, GOLD);
+        if (!people.isEmpty()) p.text("Conversar com:", x + 20, y + 146, DIM);
+        for (PartyUi.Button button : tripButtons(x, y, people, boat, camping))
             PartyUi.button(p, button, button.contains(mouseX, mouseY), button.id().endsWith("descer"));
         String hint = "Esc volta à viagem";
-        p.text(hint, x + (SCREEN_W - p.width(hint)) / 2, y + SCREEN_H - 17, DIM);
+        p.text(hint, x + (SCREEN_W - p.width(hint)) / 2, y + SCREEN_H - 15, DIM);
     }
 
     /** Barra do rodapé, com as teclas que valem durante a viagem. */

@@ -72,3 +72,15 @@
 ## s.24 | saudacao | Cumprimento
 @ laco=MARRIED chuva
 : Meu amor, você está pingando. Venha cá.
+## s.apoio | saudacao | Cumprimento
+@ requer=apoiou
+: Meu aliado! Ainda lembro que você ficou do meu lado.
+## s.apoio2 | saudacao | Cumprimento
+@ requer=apoiou
+: Chegue. Quem me dá razão tem banco garantido.
+## s.contra | saudacao | Cumprimento
+@ requer=contrariou
+: Ah, é você, que acha que eu estava errado. Sente, que ainda tenho argumentos.
+## s.contra2 | saudacao | Cumprimento
+@ requer=contrariou
+: Não guardo rancor. Guardo, sim. Um pouquinho. Fale.

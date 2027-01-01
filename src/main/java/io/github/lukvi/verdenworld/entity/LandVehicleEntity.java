@@ -24,7 +24,11 @@ public abstract class LandVehicleEntity extends ChestBoatEntity {
             DataTracker.registerData(LandVehicleEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
 
     private double fallSpeed;
-    private boolean onVoyage;
+    private static final TrackedData<Boolean> VOYAGE =
+            DataTracker.registerData(LandVehicleEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
+    /** Quatro lugares dentro da cabine durante uma viagem: x para os lados, z para a frente. */
+    private static final double[][] SEATS = {{0.32, 0.25}, {-0.32, 0.25}, {0.32, -0.45}, {-0.32, -0.45}};
+
     private float wheelAngle;
     private float previousWheelAngle;
 
@@ -36,6 +40,7 @@ public abstract class LandVehicleEntity extends ChestBoatEntity {
     protected void initDataTracker(DataTracker.Builder builder) {
         super.initDataTracker(builder);
         builder.add(LOADED, false);
+        builder.add(VOYAGE, false);
     }
 
     @Override
@@ -52,7 +57,7 @@ public abstract class LandVehicleEntity extends ChestBoatEntity {
         }
         setPosition(start.x, start.y, start.z);
         setYaw(startYaw);
-        if (!onVoyage) driveOnLand();
+        if (!dataTracker.get(VOYAGE)) driveOnLand();
         if (age % 20 == 0) dataTracker.set(LOADED, !isEmpty());
     }
 
@@ -97,7 +102,20 @@ public abstract class LandVehicleEntity extends ChestBoatEntity {
 
     /** Em viagem guiada, quem posiciona o veículo é o VoyageService. */
     public void setOnVoyage() {
-        onVoyage = true;
+        dataTracker.set(VOYAGE, true);
+    }
+
+    @Override
+    protected int getMaxPassengers() {
+        return dataTracker.get(VOYAGE) ? SEATS.length : super.getMaxPassengers();
+    }
+
+    @Override
+    protected Vec3d getPassengerAttachmentPos(Entity passenger, net.minecraft.entity.EntityDimensions dimensions,
+                                              float scaleFactor) {
+        if (!dataTracker.get(VOYAGE)) return super.getPassengerAttachmentPos(passenger, dimensions, scaleFactor);
+        double[] seat = SEATS[Math.max(0, getPassengerList().indexOf(passenger)) % SEATS.length];
+        return new Vec3d(seat[0], 0.45, seat[1]).rotateY(-getYaw() * MathHelper.RADIANS_PER_DEGREE);
     }
 
     /** Passageiros vão de carona: quem conduz é o cavalo, não as teclas do barco. */

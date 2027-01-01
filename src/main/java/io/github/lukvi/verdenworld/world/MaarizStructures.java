@@ -10,7 +10,8 @@ import io.github.lukvi.verdenworld.core.VerdenTerrain;
  */
 public final class MaarizStructures {
     public static final int PALACE_DX = 0, PALACE_DZ = -240, FACTORY_DX = 0, FACTORY_DZ = -60;
-    private static final String[] REGIONS = {"tortuga", "barba_douro", "manari", "bahabas", "sodom", "norona",
+    public static final int MANSIONS_DZ = 270;
+    private static final String[] REGIONS = {"tortuga", "sancarib", "manari", "bahabas", "sodom", "norona",
             "ilhabela", "golfo_davy", "estaleiro_sancarib"};
 
     private MaarizStructures() { }
@@ -25,6 +26,9 @@ public final class MaarizStructures {
             Canvas factory = new Canvas(t, tortuga.x + FACTORY_DX, tortuga.z + FACTORY_DZ, minX, minZ, maxX, maxZ, out);
             if (!factory.outside(48)) factory(factory);
         }
+        // As mansões ficam logo ao sul da muralha da capital.
+        Canvas mansions = new Canvas(t, city.x, city.z + MANSIONS_DZ, minX, minZ, maxX, maxZ, out);
+        if (!mansions.outside(95)) barbaDouro(mansions);
         for (String id : REGIONS) {
             Location town = t.byId.get(id);
             if (town == null) continue;
@@ -32,7 +36,7 @@ public final class MaarizStructures {
             if (c.outside(100)) continue;
             switch (id) {
                 case "tortuga" -> tortuga(c);
-                case "barba_douro" -> barbaDouro(c);
+                case "sancarib" -> sancarib(c);
                 case "manari" -> manari(c);
                 case "bahabas" -> bahabas(c);
                 case "sodom" -> sodom(c);
@@ -244,6 +248,28 @@ public final class MaarizStructures {
                 c.set(x + 4 + off, g + 8, z, "minecraft:lantern[hanging=false]");
                 c.set(x + 2, g + 3, z + 4, "minecraft:spruce_wall_sign[facing=south]" + CityStructures.SIGN
                         + "Taverna|" + new String[]{"Rum sem Fim", "Dente de Ouro", "Faca Cega"}[seed % 3 == 0 ? (seed / 3) % 3 : 0]);
+            }
+        }
+    }
+
+    /** Povoado do estaleiro: oficinas, pilhas de tábuas e casebres de artesãos. */
+    private static void sancarib(Canvas c) {
+        for (int gx = -5; gx <= 5; gx++) for (int gz = -5; gz <= 5; gz++) {
+            int x = gx * 13, z = gz * 13, seed = mix(c, x, z);
+            if (x * x + z * z < 22 * 22 || x * x + z * z > 76 * 76) continue;
+            int g = land(c, x, z);
+            if (g == Integer.MIN_VALUE) continue;
+            if (seed % 3 == 0) {
+                // Oficina aberta, com bancada, serra e madeira empilhada.
+                for (int dx : new int[]{-4, 4}) for (int dz : new int[]{-3, 3}) {
+                    c.fill(x + dx, g, z + dz, x + dx, g + 4, z + dz, "minecraft:stripped_spruce_log[axis=y]");
+                }
+                c.fill(x - 5, g + 5, z - 4, x + 5, g + 5, z + 4, "minecraft:spruce_slab[type=bottom]");
+                c.set(x - 2, g + 1, z, "minecraft:crafting_table");
+                c.set(x - 1, g + 1, z, "minecraft:stonecutter[facing=south]");
+                c.fill(x + 1, g + 1, z - 1, x + 3, g + 2, z + 1, "minecraft:spruce_log[axis=x]");
+            } else {
+                house(c, x, z, 3, 3, 3, "minecraft:spruce_planks", "minecraft:spruce_log[axis=y]", "minecraft:oak_planks");
             }
         }
     }
