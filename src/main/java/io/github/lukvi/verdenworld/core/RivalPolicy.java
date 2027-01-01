@@ -58,16 +58,19 @@ public final class RivalPolicy {
     }
 
     public static float damage(int beaten) {
-        return 3.0F + 0.5F * Math.min(beaten, FRIEND_AT);
+        return 3.0F + 0.25F * Math.min(beaten, FRIEND_AT);
     }
 
     public static int pause(int beaten) {
-        return 25 - 2 * Math.min(beaten, FRIEND_AT);
+        return 26 - Math.min(beaten, FRIEND_AT);
     }
 
-    /** O passo do ladrão: quanto mais escapou, mais confiante e rápido. */
+    /**
+     * O passo do ladrão: quanto mais escapou, mais confiante e rápido. Os moradores têm velocidade base
+     * alta: 0,5 aqui já é perto da corrida do jogador.
+     */
     public static double pace(int escapes) {
-        return 0.92 + 0.04 * Math.min(escapes, 3);
+        return 0.50 + 0.01 * Math.min(escapes, 3);
     }
 
     /** O prêmio pela cabeça de um ladrão que já escapou. */
