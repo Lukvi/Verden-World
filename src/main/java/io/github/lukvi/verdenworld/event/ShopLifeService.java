@@ -117,7 +117,7 @@ public final class ShopLifeService {
             if (player.isSpectator()) continue;
             for (Location town : terrain.locations) {
                 if (town.pending || !town.isSettlement()) continue;
-                double reach = PopulationPolicy.extent(town.isCapital(), town.kind) + REACH;
+                double reach = PopulationPolicy.extent(town.isCapital(), town.kind) + ShopPolicy.SPREAD + REACH;
                 if (Math.abs(player.getX() - town.x) > reach || Math.abs(player.getZ() - town.z) > reach) continue;
                 for (ShopSpots.Shop shop : ShopSpots.of(terrain, town.id)) {
                     BlockPos counter = new BlockPos(shop.attendant().x(), shop.attendant().y(), shop.attendant().z());
