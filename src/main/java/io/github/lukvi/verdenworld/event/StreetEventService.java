@@ -183,6 +183,20 @@ public final class StreetEventService {
                 && player.getServerWorld().getEntity(event.asker) instanceof VerdenResidentEntity r ? r : null;
     }
 
+    static String smokeDiag(ServerPlayerEntity player) {
+        ServerWorld world = player.getServerWorld();
+        var near = free(world, player, 20.0);
+        int spots = 0;
+        if (!near.isEmpty())
+            for (int i = 0; i < 10; i++) if (spot(world, near.get(0).getBlockPos(), 24, 46) != null) spots++;
+        var all = world.getEntitiesByType(VerdenWorldMod.RESIDENT, player.getBoundingBox().expand(20, 8, 20), r -> true);
+        return "cidade=" + (town(player.getBlockPos()) != null) + " moradores=" + all.size() + " livres=" + near.size()
+                + " pontos=" + spots + " ocupados=" + all.stream()
+                .filter(r -> r.getCommandTags().contains(StreetSceneService.BUSY)).count()
+                + " ceu=" + all.stream().filter(r -> world.isSkyVisible(r.getBlockPos().up())).count()
+                + " pos=" + player.getBlockPos().toShortString();
+    }
+
     static void smokeTouch(ServerPlayerEntity player) {
         Event event = EVENTS.get(player.getUuid());
         if (event != null) touch(player.getServerWorld(), player, event);

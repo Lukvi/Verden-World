@@ -258,6 +258,7 @@ public final class ClientSmoke {
         step(60, () -> people(server, town.x + 24, town.z - 24, town.id));
         step(100, () -> {
             player(server).setHealth(20.0F);
+            VerdenWorldMod.LOG.info("SMOKE diag {}", StreetEventService.smokeDiag(player(server)));
             event(server, "crianca");
         });
         step(30, () -> log(server, "crianca"));
