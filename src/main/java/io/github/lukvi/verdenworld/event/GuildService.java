@@ -194,7 +194,7 @@ public final class GuildService {
     }
 
     private static boolean open(GuildState.Member member, Guild guild) {
-        return member.guild.isEmpty() && !master(member, guild)
+        return GuildPolicy.free(member.guild, !member.tasks.isEmpty(), guild) && !master(member, guild)
                 && member.reputation.getOrDefault(guild.name(), 0) > GuildPolicy.CLOSED_AT;
     }
 

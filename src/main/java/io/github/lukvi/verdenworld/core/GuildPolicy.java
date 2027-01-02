@@ -155,6 +155,11 @@ public final class GuildPolicy {
         return "";
     }
 
+    /** Dá para pegar capítulo desta guilda: sem guilda, ou já nela e entre um capítulo e outro. */
+    public static boolean free(String current, boolean busy, Guild guild) {
+        return current.isEmpty() || current.equals(guild.name()) && !busy;
+    }
+
     public static String rankName(int chaptersDone) {
         return chaptersDone >= CHAPTERS ? "Mestre" : chaptersDone >= DILEMMA ? "Veterano" : "Iniciado";
     }

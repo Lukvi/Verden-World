@@ -1,4 +1,10 @@
 {
+  "entity.verden_world.hunter_bonfire": "Hunter bonfire",
+  "item.verden_world.hunter_bonfire_spawn_egg": "Hunter bonfire spawn egg",
+  "entity.verden_world.soapstone_message": "Scratched message",
+  "item.verden_world.soapstone_message_spawn_egg": "Scratched message spawn egg",
+  "entity.verden_world.oon_echo": "Oon echo",
+  "item.verden_world.oon_echo_spawn_egg": "Oon echo spawn egg",
   "entity.verden_world.powder_keg": "Powder keg",
   "item.verden_world.powder_keg_spawn_egg": "Powder keg spawn egg",
   "entity.verden_world.balloon": "Balão",
