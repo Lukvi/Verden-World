@@ -189,7 +189,7 @@ public final class ClientSmoke {
     private static void tavernKeeper(MinecraftServer server) {
         var keeper = keepers(server, 20).stream().filter(r -> r.getCommandTags().contains("verden_oficio:TAVERN"))
                 .findFirst().orElse(null);
-        if (keeper == null) { log("FALHA sem taverneiro " + server.getOverworld().getEntitiesByType(VerdenWorldMod.RESIDENT, player.getBoundingBox().expand(30), r -> true).stream().map(r -> r.getCommandTags().toString()).toList()); return; }
+        if (keeper == null) { log("FALHA sem taverneiro"); return; }
         ShopTradeService.open(player(server), keeper, "");
         var player = player(server);
         log("carimbos=" + io.github.lukvi.verdenworld.player.StampState.get(server.getOverworld()).of(player.getUuid())
@@ -344,7 +344,7 @@ public final class ClientSmoke {
                 r -> r.getCommandTags().contains(ShopTradeService.TAVERN)
                         && r.getCommandTags().stream().anyMatch(t -> t.startsWith(ShopTradeService.SHOP)))
                 .stream().findFirst().orElse(null);
-        if (keeper == null) { log("FALHA sem taverneiro"); return; }
+        if (keeper == null) { log("FALHA sem taverneiro " + server.getOverworld().getEntitiesByType(VerdenWorldMod.RESIDENT, player.getBoundingBox().expand(30), r -> true).stream().map(r -> r.getCommandTags().toString()).toList()); return; }
         player.teleport(server.getOverworld(), keeper.getX() + 1.5, keeper.getY(), keeper.getZ() + 1.5, 135, 10);
         ShopTradeService.open(player, keeper, "");
         ShopTradeService.handle(player, "loja:ver:" + keeper.getUuid() + ":propria");
