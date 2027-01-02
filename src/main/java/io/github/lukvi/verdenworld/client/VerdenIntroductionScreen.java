@@ -22,6 +22,7 @@ import java.util.List;
  */
 public final class VerdenIntroductionScreen extends Screen {
     private static final int PANEL_HEIGHT = 112;
+    private static final int SKIP_W = 112;
     private static final int ACTION_TIMEOUT_TICKS = 100;
     private final int stage;
     private final int choice;
@@ -227,7 +228,7 @@ public final class VerdenIntroductionScreen extends Screen {
                     stage == 1 ? tr("introduction.verden.action.open_eyes") : tr("introduction.verden.action.continue");
             drawButton(g, panelRight - 150, height - 38, 132, 19, label, mouseX, mouseY);
         }
-        if (stage < 99) drawButton(g, 20, 12, 78, 17, tr("introduction.verden.action.skip"), mouseX, mouseY);
+        if (stage < 99) drawButton(g, 20, 12, SKIP_W, 17, tr("introduction.verden.action.skip"), mouseX, mouseY);
         // Opções de acessibilidade permanecem disponíveis durante toda a introdução.
         drawButton(g, 20, 32, 68, 16, soundEnabled ? tr("introduction.verden.accessibility.sound_on") : tr("introduction.verden.accessibility.sound_off"), mouseX, mouseY);
         drawButton(g, 94, 32, 96, 16, soundCaptions ? tr("introduction.verden.accessibility.captions_on") : tr("introduction.verden.accessibility.captions_off"), mouseX, mouseY);
@@ -329,7 +330,7 @@ public final class VerdenIntroductionScreen extends Screen {
             reducedFlashes = !reducedFlashes;
             return true;
         }
-        if (mouseX >= 20 && mouseX <= 98 && mouseY >= 12 && mouseY <= 29) {
+        if (mouseX >= 20 && mouseX <= 20 + SKIP_W && mouseY >= 12 && mouseY <= 29) {
             requestAction(-1, -1);
             return true;
         }

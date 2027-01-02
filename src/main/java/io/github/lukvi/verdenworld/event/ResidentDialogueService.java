@@ -46,6 +46,7 @@ public final class ResidentDialogueService {
     }
 
     public static void open(ServerPlayerEntity player, VerdenResidentEntity resident) {
+        JourneyService.talked(player);
         PlayerProgressState.VillagerBond bond = PlayerProgressState.get(player.getServerWorld())
                 .villagerBond(player.getUuid(), resident.getUuid());
         boolean familiar = bond != null && bond.affinity() >= 3;

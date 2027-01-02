@@ -83,7 +83,7 @@ public final class FastTravelService {
     }
 
     /** Chão a céu aberto perto do centro, para não chegar no telhado, dentro de casa ou na água. */
-    private static BlockPos arrival(ServerWorld world, VerdenTerrain terrain, Location location) {
+    static BlockPos arrival(ServerWorld world, VerdenTerrain terrain, Location location) {
         for (int radius = 0; radius <= 48; radius += 4) {
             for (int dx = -radius; dx <= radius; dx += 4) {
                 for (int dz = -radius; dz <= radius; dz += 4) {

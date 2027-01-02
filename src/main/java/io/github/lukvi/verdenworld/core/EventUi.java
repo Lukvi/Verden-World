@@ -37,7 +37,7 @@ public final class EventUi {
     }
 
     /** Uma seta girada, desenhada ponto a ponto. */
-    private static void arrow(SpellUi.Painter p, int cx, int cy, double angle, int color) {
+    static void arrow(SpellUi.Painter p, int cx, int cy, double angle, int color) {
         double sin = Math.sin(angle), cos = Math.cos(angle);
         for (int dy = -8; dy <= 8; dy++)
             for (int dx = -8; dx <= 8; dx++) {
