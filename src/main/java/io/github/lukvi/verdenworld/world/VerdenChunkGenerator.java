@@ -253,6 +253,9 @@ public class VerdenChunkGenerator extends ChunkGenerator {
                 (x, y, z, id) -> placeCastleBlock(chunk, pos, x, y, z, id));
         Homesteads.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(),
                 (x, y, z, id) -> placeCastleBlock(chunk, pos, x, y, z, id));
+        // Árvore Anciã, na campina ao sul da Interseção.
+        AncientTree.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(),
+                (x, y, z, id) -> placeCastleBlock(chunk, pos, x, y, z, id));
         // Castelos dos reinos: ocupam a área por inteiro, com salas, masmorras e baús.
         CastleStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(),
                 (x, y, z, id) -> placeCastleBlock(chunk, pos, x, y, z, id));
