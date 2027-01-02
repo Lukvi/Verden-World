@@ -27,7 +27,8 @@ public final class ShopCatalog {
 
     private static final Map<String, List<Good>> GOODS = Map.ofEntries(
             Map.entry("GREENGROCER", List.of(v("apple", 4, 4), v("carrot", 6, 4), v("potato", 6, 4),
-                    v("melon_slice", 8, 4), v("sweet_berries", 8, 4), v("pumpkin", 2, 4), v("wheat_seeds", 12, 3))),
+                    v("melon_slice", 8, 4), v("sweet_berries", 8, 4), v("pumpkin", 2, 4), v("wheat_seeds", 12, 3),
+                    m("nabo", 4, 5), m("morango", 4, 6), m("cebola", 4, 5), m("pimenta", 4, 6), m("inhame", 4, 5))),
             Map.entry("BUTCHER", List.of(v("beef", 4, 6), v("porkchop", 4, 6), v("mutton", 4, 5), v("chicken", 4, 4),
                     v("cooked_beef", 3, 8), m("smoked_sausage", 2, 6))),
             Map.entry("FISH", List.of(v("cod", 4, 4), v("salmon", 4, 5), v("cooked_cod", 3, 6), m("smoked_trout", 2, 7),

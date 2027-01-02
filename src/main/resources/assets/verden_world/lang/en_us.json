@@ -881,5 +881,17 @@
   "item.verden_world.caderneta": "Traveler's Notebook",
   "item.verden_world.caderno_pescador": "Angler's Notebook",
   "item.verden_world.carta": "Letter",
-  "item.verden_world.tabuleta_taverna": "Tavern Sign"
+  "item.verden_world.tabuleta_taverna": "Tavern Sign",
+  "item.verden_world.nabo": "Turnip",
+  "item.verden_world.morango": "Strawberry",
+  "item.verden_world.cebola": "Onion",
+  "item.verden_world.pimenta": "Chili",
+  "item.verden_world.inhame": "Yam",
+  "item.verden_world.sopa_da_horta": "Garden Soup",
+  "item.verden_world.torta_de_morango": "Strawberry Pie",
+  "block.verden_world.nabo_plantado": "Turnip",
+  "block.verden_world.morango_plantado": "Strawberry",
+  "block.verden_world.cebola_plantado": "Onion",
+  "block.verden_world.pimenta_plantado": "Chili",
+  "block.verden_world.inhame_plantado": "Yam"
 }

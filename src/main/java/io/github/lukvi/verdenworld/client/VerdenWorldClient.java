@@ -152,6 +152,8 @@ public final class VerdenWorldClient implements ClientModInitializer {
                 new VerdenMagicParticle(world, x, y, z, vx, vy, vz, sprites, 0xB89CFF, 0.12F, 18));
         // A folhagem possui pixels transparentes; cutout evita um bloco opaco ao redor das folhas.
         BlockRenderLayerMap.INSTANCE.putBlock(VerdenWorldMod.VERDEN_PLANTER, RenderLayer.getCutout());
+        for (var crop : io.github.lukvi.verdenworld.farm.Gardens.BLOCKS.values())
+            BlockRenderLayerMap.INSTANCE.putBlock(crop, RenderLayer.getCutout());
         BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getCutout(), io.github.lukvi.verdenworld.CampBlocks.CAMPFIRE,
                 io.github.lukvi.verdenworld.CampBlocks.TRAIL_MARKER, io.github.lukvi.verdenworld.CampBlocks.ROPE);
         CargoCartRenderer.registerLayer();

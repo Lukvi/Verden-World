@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "food",
+  "ingredients": [
+    {
+      "item": "verden_world:nabo"
+    },
+    {
+      "item": "verden_world:cebola"
+    },
+    {
+      "item": "verden_world:inhame"
+    },
+    {
+      "item": "minecraft:bowl"
+    }
+  ],
+  "result": {
+    "id": "verden_world:sopa_da_horta",
+    "count": 1
+  }
+}

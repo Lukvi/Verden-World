@@ -987,5 +987,17 @@
   "item.verden_world.caderneta": "Caderneta do Viajante",
   "item.verden_world.caderno_pescador": "Caderno do Pescador",
   "item.verden_world.carta": "Carta",
-  "item.verden_world.tabuleta_taverna": "Tabuleta de taverna"
+  "item.verden_world.tabuleta_taverna": "Tabuleta de taverna",
+  "item.verden_world.nabo": "Nabo",
+  "item.verden_world.morango": "Morango",
+  "item.verden_world.cebola": "Cebola",
+  "item.verden_world.pimenta": "Pimenta",
+  "item.verden_world.inhame": "Inhame",
+  "item.verden_world.sopa_da_horta": "Sopa da Horta",
+  "item.verden_world.torta_de_morango": "Torta de Morango",
+  "block.verden_world.nabo_plantado": "Nabo",
+  "block.verden_world.morango_plantado": "Morango",
+  "block.verden_world.cebola_plantado": "Cebola",
+  "block.verden_world.pimenta_plantado": "Pimenta",
+  "block.verden_world.inhame_plantado": "Inhame"
 }
