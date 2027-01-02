@@ -5,7 +5,6 @@ Uma linha por tarefa em andamento. Apague a sua quando terminar.
 | Agente / conversa | Área (pastas, classes ou tema) | Desde |
 |---|---|---|
 | Claude (cenas) | modo foto `/foto`: `client/PhotoScreen`, gancho em `client/CineDirector` | 02/01 |
-| Claude (missão da taverna) | taverneiro oferece a missão “Abra uma taverna”: aba no balcão da taverna (`event/ShopTradeService`, `core/ShopUi`), `event/OwnTavernService` | 02/01 |
 | Claude (vida em Maariz) | toda a ilha de Maariz: formato e divisões do mapa do dono (rasters só na caixa da ilha, locations.txt), povoados das regiões, fábrica de armas em Tortuga, casas e vida local; chefe Maroon/Oon (MaarizBoss, MaroonEntity); NÃO mexe em barcos, veículos, estradas nem outras terras | 29/12 |
 | Claude (vida em Jord) | vida noturna de Jord: ruas quietas de dia, bancas, postes e patrulha à noite: classes, modelos e texturas novos; ganchos pequenos no registro; NÃO mexe em construções nem trajes | 29/12 |
 | Claude (vida em Veroogh) | pavões, estandartes, fogueira dos soldados e vapor do frio em Veroogh: classes, modelos e texturas novos; ganchos pequenos no registro; NÃO mexe em construções | 28/12 |
