@@ -452,9 +452,12 @@ public final class OwnTavernService {
 
     /** Quem come bem conta o que ouviu na estrada. */
     private static void gossip(ServerPlayerEntity player, BlockPos at) {
+        // Só os vizinhos: boato de estrada não atravessa o mundo inteiro.
         List<Location> far = VerdenWorldMod.terrain().locations.stream()
                 .filter(l -> !l.pending && l.isSettlement()
-                        && Math.hypot(l.x - at.getX(), l.z - at.getZ()) > 600).toList();
+                        && Math.hypot(l.x - at.getX(), l.z - at.getZ()) > 600)
+                .sorted(java.util.Comparator.comparingDouble(l -> Math.hypot(l.x - at.getX(), l.z - at.getZ())))
+                .limit(5).toList();
         if (far.isEmpty()) return;
         Location place = far.get(player.getRandom().nextInt(far.size()));
         say(player, "Freguês: " + RumorPolicy.rumor(place.name, place.x - at.getX(), place.z - at.getZ(),
