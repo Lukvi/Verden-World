@@ -273,6 +273,7 @@ public final class VerdenWorldClient implements ClientModInitializer {
         AuroraRenderer.register();
         TollClient.register();
         MoonStagClient.register();
+        WhaleClient.register();
         // O jogo só colore um ovo por tipo de entidade; os demais são coloridos aqui.
         net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry.ITEM.register(
                 (stack, tint) -> 0xFF000000 | ((net.minecraft.item.SpawnEggItem) stack.getItem()).getColor(tint),

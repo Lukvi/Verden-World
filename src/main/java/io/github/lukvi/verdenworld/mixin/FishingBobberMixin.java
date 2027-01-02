@@ -30,8 +30,9 @@ public abstract class FishingBobberMixin {
         World world = bobber.getWorld();
         PlayerEntity player = getPlayerOwner();
         if (!(world instanceof ServerWorld serverWorld)
-                || !(player instanceof ServerPlayerEntity serverPlayer)
-                || player.isCreative() || player.isSpectator()) return;
+                || !(player instanceof ServerPlayerEntity serverPlayer)) return;
+        io.github.lukvi.verdenworld.event.FishingService.reeled(serverWorld, serverPlayer, bobber);
+        if (player.isCreative() || player.isSpectator()) return;
 
         PlayerSkillEvents.award(serverWorld, serverPlayer, PlayerProgress.Skill.FISHING, 4);
     }
