@@ -23,6 +23,11 @@ public final class GuildChecks {
             check(top[0] >= 0 && top[1] > 20 && top[0] + top[2] <= screen[0], "respostas na tela");
             check(GuildUi.hit(top[0] + 2, top[1] + 2, 3, screen[0], screen[1]) == 0, "clique na resposta");
         }
+        var hunters = GuildPolicy.Guild.CACADORES;
+        check(GuildPolicy.free("", false, hunters), "sem guilda pode entrar");
+        check(GuildPolicy.free(hunters.name(), false, hunters), "entre capítulos pode seguir");
+        check(!GuildPolicy.free(hunters.name(), true, hunters), "não troca de capítulo no meio");
+        check(!GuildPolicy.free(GuildPolicy.Guild.VIGIAS.name(), false, hunters), "uma guilda por vez");
         System.out.println("GuildChecks: ok");
     }
 
