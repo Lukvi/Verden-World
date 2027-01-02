@@ -106,19 +106,16 @@ public final class ClientSmoke {
             intro.changeGameMode(GameMode.SPECTATOR);
             tell(server, "hud");
         });
-        var farm = terrain.byId.get("campos_verderinos");
-        double fx = farm.x + io.github.lukvi.verdenworld.world.Homesteads.FARM_DX + 0.5;
-        double fz = farm.z + io.github.lukvi.verdenworld.world.Homesteads.FARM_DZ + 0.5;
-        int fy = terrain.sample((int) fx, (int) fz).surface + 1;
-        shot(server, "1_fazenda_alto", fx + 45, fy + 40, fz + 55, 142, 36);
-        for (String id : new String[]{"caverna_gelada", "caverna_orme", "caverna_fulys", "caverna_frajorn"}) {
-            var cave = terrain.byId.get(id);
-            int y = terrain.sample(cave.x, cave.z).surface + 1;
-            shot(server, id, cave.x + 0.5, y + 2, cave.z + 13.5, 180, 4);
-        }
-        var peak = terrain.byId.get("andens_spids");
-        int py = terrain.sample(peak.x, peak.z).surface + 1;
-        shot(server, "6_acampamento", peak.x + 18.5, py + 10, peak.z + 22.5, 142, 20);
+        var field = terrain.byId.get("campos_sussurrantes");
+        int sx = field.x + 60, sz = field.z + 40;
+        int sy = terrain.sample(sx, sz).surface();
+        step(20, () -> command(server, "time set midnight"));
+        shot(server, "cervo_surge", sx, sy + 3, sz, 0, 10);
+        step(40, () -> command(server, "summon verden_world:cervo_de_luar " + sx + " " + (sy + 2) + " " + (sz + 6) + " {NoAI:1b,Rotation:[90f,0f]}"));
+        shot(server, "cervo_perto", sx, sy + 3, sz, 0, 8);
+        shot(server, "cervo_rosto", sx - 5, sy + 3, sz + 6, -90, 5);
+        step(20, () -> command(server, "give Testador verden_world:galho_de_luar"));
+        shot(server, "cervo_galho", sx, sy + 3, sz, 0, 20);
         step(100, () -> tell(server, "stop"));
     }
 
