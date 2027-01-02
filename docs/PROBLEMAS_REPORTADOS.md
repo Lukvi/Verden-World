@@ -93,3 +93,5 @@ A divisão abaixo segue o quadro; onde um item tocar a área de outro, combine p
 - [x] Caderneta, lojas e tavernas (01/01, falta o dono testar): lojas dos bairros de fora de Jord, Nagdaar e Veroogh sem atendente; balcões de Suttbahr, Juttok e Oerr tapados por tábuas; tavernas de Nagdaar e Veroogh não carimbavam. Em capital, na primeira chegada, os atendentes levam alguns segundos para aparecer.
 - [x] Novidade (01/01, falta o dono testar): **sua taverna**. Numa casa ou lote seu, ponha a Tabuleta de taverna (qualquer placa + tigela) no chão: das 11h às 23h fregueses pedem pratos, pagam em Mønters, às vezes contam boatos, e a casa ganha fama.
 - [x] Missão “Abra uma taverna” (02/01, falta o dono testar a tela): em qualquer taverna, aba Taverna do balcão; o taverneiro empresta a tabuleta, o mapa aponta cada passo e servir 3 fregueses rende 20 Mønters e pão.
+- [x] Vida na taverna (02/01): depois de 5 fregueses um gato se muda para a casa; com 10, um músico toca à noite (19h–22h, +1 de gorjeta); os fregueses escrevem no livro da casa (use a tabuleta no ar).
+- [x] Cartas do mensageiro, Caderneta do Viajante e livro da taverna não abriam ao usar; corrigido (02/01).
