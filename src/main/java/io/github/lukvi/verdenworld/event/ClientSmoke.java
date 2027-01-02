@@ -250,34 +250,41 @@ public final class ClientSmoke {
         guild(server, "abate");
     }
 
+    /** Faz a próxima tarefa aberta do capítulo, do jeito que o jogador faria. */
+    private static void play(MinecraftServer server) {
+        var p = player(server);
+        var m = member(server);
+        for (int i = 0; i < m.tasks.size(); i++) {
+            var task = m.tasks.get(i);
+            if (m.progress.get(i) >= task.amount()) continue;
+            switch (task.kind()) {
+                case VISIT -> p.teleport(p.getServerWorld(), task.x() + 0.5, task.y(), task.z() + 1.5, 180.0F, 10.0F);
+                case BRING -> p.giveItemStack(new ItemStack(
+                        Registries.ITEM.get(net.minecraft.util.Identifier.of(task.target())), task.amount()));
+                case HUNT -> {
+                    ground(server);
+                    slay(server);
+                }
+            }
+            if (task.kind() != io.github.lukvi.verdenworld.core.CareerPolicy.Kind.BRING) return;
+        }
+    }
+
+    private static void chapter(MinecraftServer server, String guild, int path, String name) {
+        step(40, () -> ask(server, "aceitar:" + guild + ":" + path));
+        shot(server, name + "-andando");
+        for (int i = 0; i < 9; i++) step(100, () -> play(server));
+        step(40, () -> guild(server, "antes-de-falar"));
+        step(40, () -> ask(server, "falar"));
+        shot(server, name + "-fim");
+    }
+
     private static void script(MinecraftServer server) {
         step(20, () -> command(server, "gamemode creative @a"));
-        step(40, () -> {
-            var rows = new net.minecraft.nbt.NbtList();
-            GuildService.rows(player(server), VerdenWorldMod.terrain().byId.get("geerd"), rows, "x:y:z:");
-            VerdenWorldMod.LOG.info("SMOKE quadro {}", rows);
-        });
-        step(60, () -> ask(server, "ouvir:CACADORES"));
-        shot(server, "guilda-oferta");
-        step(40, () -> ask(server, "aceitar:CACADORES:0"));
-        step(300, () -> ground(server));
-        shot(server, "campo");
-        for (int i = 0; i < 5; i++) step(120, () -> slay(server));
-        step(40, () -> ask(server, "falar"));
-        shot(server, "guilda-fim");
-        step(40, () -> {
-            member(server).chapters.put("CACADORES", 3);
-            ask(server, "aceitar:CACADORES:0");
-        });
-        step(200, () -> guild(server, "chefe-espera"));
-        shot(server, "chefe");
-        step(40, () -> slay(server));
-        step(100, () -> slay(server));
-        step(40, () -> ask(server, "falar"));
-        shot(server, "mestre");
-        step(40, () -> ask(server, "ouvir:MERCADORES"));
-        step(40, () -> ask(server, "aceitar:MERCADORES:0"));
-        step(40, () -> ask(server, "sair"));
+        chapter(server, "CACADORES", 0, "c1");
+        chapter(server, "CACADORES", 0, "c2");
+        chapter(server, "CACADORES", 1, "c3");
+        chapter(server, "CACADORES", 0, "c4");
         step(60, () -> tell(server, "stop"));
     }
 }
