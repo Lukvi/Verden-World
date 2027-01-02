@@ -306,6 +306,11 @@ public final class VerdenWorldClient implements ClientModInitializer {
                     case "cena" -> new CutsceneScreen(payload.data());
                     case "viagem" -> new VoyageScreen(payload.data());
                     case "comercio" -> new ShopScreen(payload.data()).keeping(context.client().currentScreen);
+                    case "livro" -> new net.minecraft.client.gui.screen.ingame.BookScreen(
+                            new net.minecraft.client.gui.screen.ingame.BookScreen.Contents(
+                                    payload.data().getList("pages", net.minecraft.nbt.NbtElement.STRING_TYPE).stream()
+                                            .map(page -> (net.minecraft.text.Text) net.minecraft.text.Text.literal(page.asString()))
+                                            .toList()));
                     default -> new BoardScreen(payload.data());
                 }));
         KeyBinding journalKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(

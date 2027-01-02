@@ -49,7 +49,7 @@ public final class MailService {
         @Override
         public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
             ItemStack stack = user.getStackInHand(hand);
-            if (user instanceof ServerPlayerEntity player) player.useBook(stack, hand);
+            if (user instanceof ServerPlayerEntity player) BookPages.open(player, stack);
             return TypedActionResult.success(stack, world.isClient());
         }
     };
