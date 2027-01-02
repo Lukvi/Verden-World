@@ -111,11 +111,12 @@ public final class ClientSmoke {
         });
         step(600, () -> tavernBuy(server));
         step(100, () -> tavernOpen(server));
-        step(40, () -> recipeStart(server));
-        for (int i = 0; i < 4; i++) {
-            step(900, () -> tavernLook(server));
-            step(20, () -> tavernServe(server));
-        }
+        step(40, () -> regularStart(server));
+        step(700, () -> tavernLook(server));
+        step(20, () -> tavernServe(server));
+        step(100, () -> regularLook(server, "contado"));
+        step(20, () -> regularNextDay(server));
+        step(900, () -> regularLook(server, "carta"));
         step(60, () -> lifeHold(server));
         step(60, () -> lifeBook(server));
         step(40, () -> tell(server, "shot:livro"));
@@ -396,6 +397,28 @@ public final class ClientSmoke {
             log("RECEITA " + recipe.town() + " " + recipe.dish().item() + " existe=" + (item != net.minecraft.item.Items.AIR));
         }
         server.getOverworld().setTimeOfDay(8000);
+    }
+
+    private static void regularStart(MinecraftServer server) {
+        var player = player(server);
+        var t = io.github.lukvi.verdenworld.player.OwnTavernState.get(server.getOverworld()).of(player.getUuid());
+        t.served = 40;
+        for (var who : io.github.lukvi.verdenworld.core.RegularPolicy.ALL) t.chapters.put(who.id(), 4);
+        t.chapters.put("cartografa", 3);
+        server.getOverworld().setTimeOfDay(24000 * 3 + 5000);
+    }
+
+    private static void regularNextDay(MinecraftServer server) {
+        server.getOverworld().setTimeOfDay(24000 * 5 + 4000);
+    }
+
+    private static void regularLook(MinecraftServer server, String when) {
+        var player = player(server);
+        var t = io.github.lukvi.verdenworld.player.OwnTavernState.get(server.getOverworld()).of(player.getUuid());
+        log("FIXO " + when + " capitulos=" + t.chapters + " caixa=" + io.github.lukvi.verdenworld.player.MailState
+                .get(server.getOverworld()).of(player.getUuid()).waiting.stream().map(l -> l.from() + "/" + l.due()).toList()
+                + " luneta=" + player.getInventory().count(net.minecraft.item.Items.SPYGLASS)
+                + " carta=" + player.getInventory().count(MailService.LETTER));
     }
 
     private static void lifeHold(MinecraftServer server) {
