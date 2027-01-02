@@ -1,0 +1,145 @@
+// Lembranças: o morador retoma, dias depois, algo que o jogador respondeu a ele.
+## l.familia1 | lembranca | Pensei na sua família
+@ requer=disse.familia.1 dias=disse.familia.1:1
+: Você disse que está longe da sua. Fiz sopa a mais. Não pergunte por quê.
+> Obrigado. Eu precisava. -> a +3 xp=10
+> Estou me acostumando. -> b +1
+# a
+: Então sente. Enquanto estiver por aqui, essa mesa também é sua.
+# b
+: Acostumar não é o mesmo que não doer. Passe quando doer.
+## l.doenca3 | lembranca | Sobre aquelas ervas
+@ requer=disse.doenca.3 dias=disse.doenca.3:1
+: Você disse que traria ervas se eu precisasse. Não preciso. Só queria dizer que dormi melhor sabendo.
+> Continua valendo. -> a +3 xp=10
+> Cuide-se mesmo assim. -> b +1
+# a
+: Eu sei. É por isso que dormi.
+# b
+: Já troquei o chá frio pelo quente. Satisfeito?
+## l.sonho3 | lembranca | Nossos sonhos parecidos
+@ requer=disse.sonho.3 dias=disse.sonho.3:1
+: Você disse que seu sonho parece com o meu. Fiquei pensando em quem chega primeiro.
+> Chegamos juntos. -> a +3 xp=10
+> Quem chegar guarda lugar. -> b +1
+# a
+: Então não vale correr na frente.
+# b
+: Combinado. Guardo o do lado da janela.
+## l.medo2 | lembranca | Você prometeu
+@ requer=disse.medo.2 dias=disse.medo.2:1
+: Aquele dia você disse que me protegia. Ri na hora. Depois parei de rir.
+> Era a sério. -> a +3 xp=10
+> Falei por falar. -> b +1
+# a
+: Eu percebi. Também protejo você, do meu jeito pequeno.
+# b
+: Ah. ...Ainda assim, foi bom ouvir por um dia.
+## l.festa1 | lembranca | Aquela dança
+@ requer=disse.festa.1 dias=disse.festa.1:1
+: Você perguntou se eu dançaria com você. Andei treinando. O banco sofreu.
+> Quero ver. -> a +3 xp=10
+> Eu também danço mal. -> b +1
+# a
+: Na próxima festa. E se rir, piso de propósito.
+# b
+: Então seremos um perigo público. Ótimo.
+## l.festa3 | lembranca | A bebida prometida
+@ requer=disse.festa.3 dias=disse.festa.3:1
+: Você ficou de levar a bebida. Eu já chamei três pessoas. Sem pressão.
+> Palavra é palavra. -> a +3 xp=10
+> Três pessoas? -> b +1
+# a
+: Sabia. Levo os copos, dois deles sem rachadura.
+# b
+: Quatro. Uma soube pela outra.
+## l.segredo1 | lembranca | Você guardou
+@ requer=disse.segredo.1 dias=disse.segredo.1:1
+: Ninguém veio me perguntar do que eu contei. Você guardou mesmo.
+> Disse que guardaria. -> a +3 xp=10
+> Quase esqueci qual era. -> b +1
+# a
+: Dizer é fácil. Obrigado por fazer.
+# b
+: Melhor ainda. Segredo esquecido é o mais seguro.
+## l.presente1 | lembranca | Você lembrou?
+@ requer=disse.presente.1 dias=disse.presente.1:1
+: Você disse que ia lembrar do que eu falei sobre presentes. Não estou cobrando. Estou olhando para as suas mãos.
+> Hoje trouxe a conversa. -> a +3 xp=10
+> Ainda vou surpreender. -> b +1
+# a
+: Conta. Mas a dívida continua anotada.
+# b
+: Agora vou desconfiar de cada embrulho.
+## l.futuro1 | lembranca | Aquele lugar guardado
+@ requer=disse.futuro.1 dias=disse.futuro.1:1
+: Você quis estar nos meus próximos anos. Pus mais um gancho atrás da porta.
+> Vou usar. -> a +3 xp=10
+> Não prometo data. -> b +1
+# a
+: Use. Casaco molhado lá não é incômodo.
+# b
+: Gancho não tem pressa.
+## l.estrelas1 | lembranca | A nossa estrela
+@ requer=disse.estrelas.1 dias=disse.estrelas.1:1
+: Olhei a nossa estrela ontem. Ela continua perto do telhado, teimosa.
+> Também olhei. -> a +3 xp=10
+> Qual era mesmo? -> b +1
+# a
+: Então olhamos juntos sem saber. Gosto disso.
+# b
+: Esquecido! Venha à noite que eu mostro outra vez.
+## l.estrelas2 | lembranca | Quem você perdeu
+@ requer=disse.estrelas.2 dias=disse.estrelas.2:1
+: Naquela noite você disse que também perdeu alguém. Se quiser falar o nome, eu escuto.
+> Um dia eu digo. -> a +3 xp=10
+> Hoje só fico aqui. -> b +1
+# a
+: Sem pressa. O céu não fecha.
+# b
+: Fique. Não precisa de nome para fazer companhia.
+## l.lys1 | lembranca | O que você viu
+@ requer=disse.lys.1 dias=disse.lys.1:1
+: Você disse que já viu Lys. Não contei a ninguém. Só queria saber: dava medo?
+> Dava paz. -> a +3 xp=10
+> Dava dúvida. -> b +1
+# a
+: Paz... Vou pensar nisso quando apagar a vela.
+# b
+: Até diante de deusa se duvida? Isso me consola.
+## l.guerra2 | lembranca | Se vier o pior
+@ requer=disse.guerra.2 dias=disse.guerra.2:1
+: Você disse que defenderia a gente. Contei os seus passos até o portão: dá para chegar a tempo.
+> Vou chegar. -> a +3 xp=10
+> Espero nunca precisar. -> b +1
+# a
+: E eu deixo água pronta para quando chegar.
+# b
+: Eu também. Mas durmo melhor.
+## l.casa2 | lembranca | A casa que você procura
+@ requer=disse.casa.2 dias=disse.casa.2:1
+: Você disse que ainda procura a sua casa. Tem um canto vazio na minha rua. Só comentando.
+> Vou dar uma olhada. -> a +3 xp=10
+> Ainda não sei ficar. -> b +1
+# a
+: Olhe de manhã. O sol entra bonito.
+# b
+: Então passe. Rua também serve de casa por uma tarde.
+## l.pao2 | lembranca | A sua panela
+@ requer=disse.pao.2 dias=disse.pao.2:1
+: Você disse que sabe cozinhar um pouco. "Um pouco" dá para quantas pessoas?
+> Para nós dois. -> a +3 xp=10
+> Para a rua toda. -> b +1
+# a
+: Suficiente. Levo o sal e o julgamento.
+# b
+: Olha a ambição. Vou arranjar as tigelas.
+## l.coragem2 | lembranca | Aquilo que você disse
+@ requer=disse.coragem.2 dias=disse.coragem.2:1
+: Você disse que eu sou mais corajoso que penso. Ontem falei uma verdade difícil por causa disso.
+> E como foi? -> a +3 xp=10
+> Eu sabia. -> b +1
+# a
+: Tremi, engasguei e ninguém morreu. Um sucesso.
+# b
+: Não faça essa cara de quem sabia. Faça, vai.

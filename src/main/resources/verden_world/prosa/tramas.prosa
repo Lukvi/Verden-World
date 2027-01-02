@@ -1,0 +1,157 @@
+// Arcos com dilema e finais diferentes. Histórias e personagens originais, fora da trama dos livros.
+// ══ Jord: O nome na lista ══
+## j.1 | arco | O nome na lista
+@ lugar=jord amizade=3
+: Colaram uma lista de impostos atrasados. Um nome: Nina. Quem não paga até a outra lua perde a casa.
+: Ela lavava roupa comigo. Sumiu. Se um cobrador a achar antes de um amigo...
+> Eu procuro. -> sim +2 !j.lista
+> Por que você não vai? -> porque
+# porque
+: Porque sabem que a conheço. Se eu andar pelas vielas, vão atrás de mim.
+> Então vou eu. -> sim +2 !j.lista
+> É arriscado demais. -> fim adiar
+# sim
+: Pergunte em outra porta de Jord. Baixo. Aqui parede escuta.
+## j.2 | arco | A porta dos fundos
+@ lugar=jord requer=j.lista outro=j.lista sem=j.achou
+: Nina? ...Quem mandou perguntar? ...Está bem. Porta dos fundos.
+: Ela está lá, com três crianças que não são dela. Os pais não voltaram do serviço. Se perder a casa, vão os quatro para a rua.
+> Vou contar a quem me mandou. -> fim !j.achou
+> Ela precisa de alguma coisa? -> pao
+# pao
+: Precisa de tudo. Comece não fazendo barulho.
+> Pode deixar. -> fim +1 !j.achou
+## j.3 | arco | O que fazer com Nina
+@ mesmo=j.lista requer=j.achou sem=j.fim
+: Achou? ...Três crianças. Claro. Ela sempre foi assim.
+: O cobrador passou aqui. Perguntou a você também, não foi? O que vai dizer a ele?
+> Nunca a vi. -> mentiu +3 !j.mentiu !j.fim
+> Eu pago a dívida. (40 Mønters) -> pagou +8 tirar=verden_world:monter*40 !j.pagou !j.fim
+> A verdade. Lei é lei. -> entregou !j.entregou !j.fim
+# mentiu
+: Mentir para a guarda em Jord... Que as paredes tenham cochilado. Volte em dois dias.
+# pagou
+: Quarenta. Você nem conhece a mulher. Vou levar o recibo antes que mudem o valor.
+# entregou
+: ...Lei é lei. Vou repetir isso até soar bem. Volte em dois dias. Se quiser.
+## j.4a | arco | Depois da mentira
+@ mesmo=j.mentiu requer=j.mentiu dias=j.mentiu:2
+: O cobrador desistiu da viela. Nina mudou o fogão de lugar para a fumaça não aparecer. Vivem escondidos, mas juntos.
+: A menor desenhou você. Está horrível. Fique com a lembrança, não com o desenho.
+> Que continuem assim. -> fim +4 dar=verden_world:oat_cookies*4 xp=120 !j.epilogo
+## j.4b | arco | O recibo
+@ mesmo=j.pagou requer=j.pagou dias=j.pagou:2
+: Nina abriu a janela da frente pela primeira vez em meses. Lava roupa para a rua inteira de novo.
+: Ela juntou isto. Disse que não é pagamento, que pagamento não existe para aquilo.
+> Aceito com carinho. -> fim +5 dar=verden_world:honeyed_carrots*6 xp=150 !j.epilogo
+## j.4c | arco | A casa fechada
+@ mesmo=j.entregou requer=j.entregou dias=j.entregou:2
+: A casa está fechada. As crianças foram para um parente que ninguém conhece. Nina dorme no meu chão.
+: Ela não fala de você. Eu falo: que você fez o que achou certo. Ainda não sei se acredito.
+> Quero ajudar agora. -> ajuda +2
+> Foi o certo. -> fim +0 xp=60 !j.epilogo
+# ajuda
+: Traga pão. Arrependimento não enche barriga.
+> Vou trazer. -> fim xp=40 !j.epilogo !j.remorso
+## j.5 | arco | Pão para Nina
+@ mesmo=j.remorso requer=j.remorso sem=j.perdao
+: Ela perguntou se "aquela pessoa" vinha mesmo.
+> Oito pães. -> fim +8 tirar=verden_world:pao_rustico*8 !j.perdao xp=100
+> Ainda não juntei. -> fim adiar
+// ══ Geerd: O hóspede sem nome ══
+## g.1 | arco | O hóspede sem nome
+@ lugar=geerd amizade=3
+: Há um homem no quarto do fundo. Não diz o nome, e aqui não se pergunta.
+: Mas passou uma mulher perguntando por um homem que manca e assobia. Ele manca. Ontem assobiou.
+> Quer que eu fale com ele? -> falar +2 !g.hospede
+> O costume é não perguntar. -> costume
+# costume
+: É. Por isso peço a quem não é daqui. Só escute, se ele quiser falar.
+> Está bem. -> falar +2 !g.hospede
+> Prefiro não. -> fim adiar
+# falar
+: Volte à noite, com dois pães. Ninguém confessa de barriga vazia.
+## g.2 | arco | Sopa e silêncio
+@ mesmo=g.hospede noite sem=g.ouviu
+: Ele está junto à lareira. Os pães?
+> Aqui. -> ouvir +2 tirar=verden_world:pao_rustico*2 !g.ouviu
+> Ainda não tenho. -> fim adiar
+# ouvir
+: Comeu calado. Depois falou: "Meu nome é Tibo. Ela é minha filha. Fui embora para a dívida não ficar com ela."
+: "Se souber onde estou, vem. Se vier, cobram dela." E olhou para você.
+## g.3 | arco | O segredo de Tibo
+@ mesmo=g.hospede requer=g.ouviu sem=g.fim
+: A filha volta amanhã. Ele diz que faz o que você achar melhor. Que peso, hein?
+> Conte a ela onde ele está. -> contou +3 !g.contou !g.fim
+> Aqui não se entrega ninguém. -> calou +3 !g.calou !g.fim
+> Que ele escreva uma carta. -> carta +5 !g.carta !g.fim
+# contou
+: Então seja. Filha tem direito ao pai, mesmo pai teimoso. Volte em dois dias.
+# calou
+: Você aprendeu Geerd depressa. Talvez depressa demais. Volte em dois dias.
+# carta
+: Carta diz que está vivo sem dizer onde. Vou buscar pergaminho. Volte em dois dias.
+## g.4a | arco | Pai e filha
+@ mesmo=g.contou requer=g.contou dias=g.contou:2
+: Ela deu um tapa nele e depois não soltou mais. Foram embora juntos. A dívida foi junto, mas agora são dois.
+> Que deem conta. -> fim +5 xp=150 dar=verden_world:caldo_de_raiz_doce*2 !g.epilogo
+## g.4b | arco | O quarto do fundo
+@ mesmo=g.calou requer=g.calou dias=g.calou:2
+: Ela foi embora achando que ele morreu. Ele ouviu pela porta. Agora assobia baixo, quando assobia.
+: Está seguro. Ela também. Nunca vi segurança tão triste.
+> Foi a escolha dele. -> fim +2 xp=100 !g.epilogo
+## g.4c | arco | Resposta de Tibo
+@ mesmo=g.carta requer=g.carta dias=g.carta:2
+: Ela respondeu: "Vivo já basta. Junto o dinheiro daqui, você junta daí." Ele pediu serviço no estábulo.
+> Isso é um começo. -> fim +6 monters=25 xp=150 !g.epilogo
+// ══ Villaes: O barco do meu pai ══
+## b.1 | arco | O barco do meu pai
+@ lugar=villaes amizade=3
+: Minha filha, Berta, quer navegar. O barco do avô está podre na areia. Jurei que nunca mais iria para a água.
+: Se eu não consertar, ela vai em barco alheio. Se consertar, vai no meu.
+> Vamos consertar. -> sim +2 !b.barco
+> Já perguntou o que ela quer? -> perg
+# perg
+: Ela diz desde os seis anos. Eu é que finjo não ouvir.
+> Então vamos ao casco. -> sim +2 !b.barco
+> Pense mais um pouco. -> fim adiar
+# sim
+: Três feixes de lenha seca para começar. Casco primeiro, coragem depois.
+## b.2 | arco | O casco
+@ mesmo=b.barco sem=b.casco
+: A madeira chegou?
+> Três feixes. -> ok +2 tirar=verden_world:feixe_de_lenha*3 !b.casco
+> Ainda não. -> fim adiar
+# ok
+: Meu pai batia o prego cantando. Não vou cantar. Agora a vela: dois novelos rubros para o remendo.
+## b.3 | arco | A vela remendada
+@ mesmo=b.barco requer=b.casco sem=b.vela
+: Vela rasgada não leva ninguém a lugar nenhum, o que seria ótimo. Trouxe o fio?
+> Dois novelos. -> ok +2 tirar=verden_world:novelo_rubro*2 !b.vela
+> Ainda não. -> fim adiar
+# ok
+: Vou costurar devagar. Muito devagar. Volte em dois dias.
+## b.4 | arco | Na beira da água
+@ mesmo=b.barco dias=b.vela:2 sem=b.fim
+: Está na água. Boia! Berta olha para mim, eu olho para você. Diga alguma coisa, que eu não consigo.
+> Deixe ela navegar. -> mar +5 !b.mar !b.fim
+> Fiquem mais um inverno. -> terra +3 !b.terra !b.fim
+> Vão juntos, os dois. -> juntos +8 !b.juntos !b.fim
+# mar
+: "Vai." Pronto, falei. Volte em dois dias, para me dizer que fiz bem.
+# terra
+: Ela chorou de raiva e disse que espera. Um inverno. Nem um dia a mais.
+# juntos
+: Eu?! Na água? ...Alguém tem de tirar a água do fundo. Está bem.
+## b.5a | arco | A primeira volta
+@ mesmo=b.mar requer=b.mar dias=b.mar:2
+: Voltou! Queimada de sol, com peixe e uma história mentirosa. Nunca fui tão feliz de ouvir mentira.
+> Fez bem. -> fim +6 dar=verden_world:fieira_de_peixes*2 xp=150 !b.epilogo
+## b.5b | arco | O inverno prometido
+@ mesmo=b.terra requer=b.terra dias=b.terra:2
+: Ela conta os dias riscando o casco. Eu finjo que não vejo. Já são riscos demais.
+> Promessa se cumpre. -> fim +4 xp=120 !b.epilogo
+## b.5c | arco | Dois no mar
+@ mesmo=b.juntos requer=b.juntos dias=b.juntos:2
+: Vomitei três vezes e vi o sol nascer do meio da água. Meu pai tinha razão sobre o segundo.
+> E sobre o primeiro? -> fim +8 dar=verden_world:fieira_de_peixes*2 monters=30 xp=180 !b.epilogo

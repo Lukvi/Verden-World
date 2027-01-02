@@ -84,6 +84,8 @@ public final class ShipVoyageService {
         String destination;
         int slot, age, length, task = -1, touches, done;
         boolean soup, rest, helm;
+        int storm, saved;
+        boolean stormed;
         VoyagePath.Pose destinationBerth;
         final List<Entity> origin_port = new ArrayList<>(), target_port = new ArrayList<>();
         final List<Entity> islandA = new ArrayList<>(), islandB = new ArrayList<>();
@@ -399,7 +401,9 @@ public final class ShipVoyageService {
             overboard(sea, c);
             if (c.age % 4 == 0) scenery(sea, c);
             backdrop(sea, c);
-            if (c.task < 0 && c.done < TASKS && c.age % TASK_EVERY == TASK_EVERY / 2) begin(c, sea);
+            if (!c.stormed && c.age >= c.length / 2) startStorm(c.rider.getUuid());
+            if (c.storm > 0) storm(sea, c);
+            if (c.storm == 0 && c.task < 0 && c.done < TASKS && c.age % TASK_EVERY == TASK_EVERY / 2) begin(c, sea);
             if (c.task >= 0) {
                 BlockPos spot = c.at(WORK[c.task].spot());
                 if (c.age % 10 == 0) sea.spawnParticles(ParticleTypes.HAPPY_VILLAGER,
@@ -409,6 +413,62 @@ public final class ShipVoyageService {
             if (c.age % 20 == 0) hud(c);
             if (c.age >= c.length) arrive(c.rider.getUuid());
         }
+    }
+
+    private static final int STORM_TICKS = 600;
+
+    /** Temporal no meio da travessia: raios, chuva e duas avarias seguidas para consertar. */
+    public static boolean startStorm(UUID rider) {
+        Crossing c = ACTIVE.get(rider);
+        if (c == null || c.stormed) return false;
+        c.stormed = true;
+        c.storm = STORM_TICKS;
+        c.saved = 0;
+        c.task = -1;
+        // O temporal não pode terminar a viagem no meio.
+        c.length = Math.max(c.length, c.age + STORM_TICKS + 400);
+        say(c.rider, "Capitão: TEMPESTADE! Todos ao convés! Salvem a vela e a bomba!");
+        return true;
+    }
+
+    private static void storm(ServerWorld sea, Crossing c) {
+        c.storm--;
+        var random = sea.getRandom();
+        double cx = c.slot * SPACING + 0.5;
+        if (c.task < 0 && c.saved < 2 && c.storm > 100) {
+            c.task = c.saved % 2;
+            c.touches = 0;
+            sound(sea, c.at(WORK[c.task].spot()), SoundEvents.BLOCK_BELL_USE, 1.6F, 0.7F);
+        }
+        if (c.storm % 3 == 0) {
+            sea.spawnParticles(ParticleTypes.RAIN, cx, DECK + 7, 0, 160, 8, 3, 18, 0);
+            sea.spawnParticles(ParticleTypes.SPLASH, cx + (random.nextBoolean() ? 5 : -5), DECK + 1,
+                    random.nextInt(30) - 15, 30, 0.6, 0.4, 1.5, 0.3);
+        }
+        if (c.storm % 90 == 45) {
+            var bolt = EntityType.LIGHTNING_BOLT.create(sea);
+            if (bolt != null) {
+                // Só enfeite: não queima nem fere.
+                bolt.setCosmetic(true);
+                bolt.refreshPositionAndAngles(cx + (random.nextBoolean() ? 1 : -1) * (22 + random.nextInt(20)),
+                        DECK - 1, random.nextInt(60) - 30, 0, 0);
+                sea.spawnEntity(bolt);
+            }
+        }
+        if (c.storm % 50 == 0) sound(sea, c.at(new Pos(0, 3, 0)), SoundEvents.ENTITY_PLAYER_SPLASH_HIGH_SPEED, 1.2F, 0.5F);
+        if (c.storm > 0) return;
+        c.task = -1;
+        if (c.saved >= 2) {
+            give(c.rider, new ItemStack(Items.NAUTILUS_SHELL));
+            say(c.rider, "O céu abre. O capitão lhe entrega uma concha: \"Você salvou meu navio.\"");
+        } else {
+            c.length += 600;
+            say(c.rider, "O temporal passa, mas o navio ficou avariado. A viagem vai atrasar.");
+        }
+    }
+
+    private static void give(Entity rider, ItemStack stack) {
+        if (rider instanceof ServerPlayerEntity player) player.getInventory().offerOrDrop(stack);
     }
 
     private static void begin(Crossing c, ServerWorld sea) {
@@ -477,6 +537,7 @@ public final class ShipVoyageService {
                 sound(sea, pos, SoundEvents.ENTITY_PLAYER_LEVELUP, 0.6F, 1.4F);
                 c.task = -1;
                 c.done++;
+                if (c.storm > 0) c.saved++;
                 c.age += c.length / 12;
                 hud(c);
             }

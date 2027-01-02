@@ -816,7 +816,8 @@ public static final ItemGroup VERDEN_GROUP = FabricItemGroup.builder()
         Registry.register(Registries.ENTITY_TYPE, id("sailing_boat"), SAILING_BOAT_ENTITY);
         Registry.register(Registries.ENTITY_TYPE, id("merchant_ship"), MERCHANT_SHIP_ENTITY);
         Registry.register(Registries.ENTITY_TYPE, id("magic_projectile"), MAGIC_PROJECTILE);
-        FabricDefaultAttributeRegistry.register(RESIDENT, MobEntity.createMobAttributes());
+        FabricDefaultAttributeRegistry.register(RESIDENT, MobEntity.createMobAttributes()
+                .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, VerdenResidentEntity.BASE_SPEED));
         FabricDefaultAttributeRegistry.register(LYS_CINEMATIC, MobEntity.createMobAttributes()
                 .add(EntityAttributes.GENERIC_MAX_HEALTH, 1000.0)
                 .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.0));

@@ -89,7 +89,7 @@ public final class ShopScreen extends Screen {
         context.fill(0, 0, width, height, 0x77000000);
         ShopUi.screen(new GuiPainter(context), left(), top(), counter, scroll, mouseX, mouseY);
         if (counter.view().equals("trabalho") || counter.view().equals("dados")
-                || counter.view().equals("quarto")) return;
+                || counter.view().equals("quarto") || counter.view().equals("propria")) return;
         for (int row = 0; row < ShopUi.ROWS && scroll + row < icons.size(); row++)
             context.drawItem(icons.get(scroll + row), left() + ShopUi.ICON_X, top() + ShopUi.ICON_Y + row * ShopUi.ROW_H);
     }

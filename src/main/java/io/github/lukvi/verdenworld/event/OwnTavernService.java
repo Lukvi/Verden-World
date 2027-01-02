@@ -4,15 +4,30 @@ import io.github.lukvi.verdenworld.VerdenWorldMod;
 import io.github.lukvi.verdenworld.core.DailyRoutine;
 import io.github.lukvi.verdenworld.core.Location;
 import io.github.lukvi.verdenworld.core.OwnTavernPolicy;
+<<<<<<< HEAD
+=======
+import io.github.lukvi.verdenworld.core.PropertyPolicy;
+>>>>>>> main
 import io.github.lukvi.verdenworld.core.RumorPolicy;
 import io.github.lukvi.verdenworld.entity.ResidentProfile;
 import io.github.lukvi.verdenworld.entity.VerdenResidentEntity;
 import io.github.lukvi.verdenworld.player.OwnTavernState;
+<<<<<<< HEAD
 import io.github.lukvi.verdenworld.player.PropertyState;
+=======
+import io.github.lukvi.verdenworld.event.ParcelService.Goal;
+import io.github.lukvi.verdenworld.player.PropertyState;
+import io.github.lukvi.verdenworld.world.RealEstate;
+>>>>>>> main
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
+<<<<<<< HEAD
+=======
+import net.minecraft.block.BlockState;
+import net.minecraft.block.DoorBlock;
+>>>>>>> main
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.ItemUsageContext;
@@ -156,6 +171,10 @@ public final class OwnTavernService {
         for (ServerPlayerEntity player : world.getPlayers()) {
             OwnTavernState state = OwnTavernState.get(world);
             OwnTavernState.Tavern tavern = state.of(player.getUuid());
+<<<<<<< HEAD
+=======
+            follow(player, state, tavern);
+>>>>>>> main
             if (!tavern.open) continue;
             PropertyState.Property home = PropertyState.get(world).byId(tavern.property);
             if (home == null || !home.owner().equals(player.getUuid()) || player.isSpectator()
@@ -189,6 +208,10 @@ public final class OwnTavernService {
         }
         boolean open = OwnTavernPolicy.open(DailyRoutine.minuteOfDay(world.getTimeOfDay()));
         room.guests.removeIf(guest -> !step(world, player, home, guest, open));
+<<<<<<< HEAD
+=======
+        door(world, home, room);
+>>>>>>> main
         if (!open || (room.next -= 10) > 0) return;
         room.next = OwnTavernPolicy.gap(player.getRandom().nextInt(1 << 20));
         if (room.guests.size() >= OwnTavernPolicy.seats(tavern.served)
@@ -201,6 +224,22 @@ public final class OwnTavernService {
         state.markDirty();
     }
 
+<<<<<<< HEAD
+=======
+    /** Freguês não sabe abrir porta: ela abre quando alguém de pé a caminho chega perto, e fecha depois. */
+    private static void door(ServerWorld world, PropertyState.Property home, Room room) {
+        for (int dy = 0; dy <= 1; dy++) {
+            BlockPos pos = new BlockPos(home.doorX(), home.doorY() + dy, home.doorZ());
+            BlockState block = world.getBlockState(pos);
+            if (!(block.getBlock() instanceof DoorBlock door)) continue;
+            boolean wanted = room.guests.stream().anyMatch(g -> (!g.seated || g.leaving > 0)
+                    && g.body.squaredDistanceTo(pos.toCenterPos()) < 9);
+            if (block.get(DoorBlock.OPEN) != wanted) door.setOpen(null, world, block, pos, wanted);
+            return;
+        }
+    }
+
+>>>>>>> main
     /** Um lugar de pé perto do balcão, dentro da casa e ainda vago. */
     private static BlockPos seat(ServerWorld world, PropertyState.Property home, BlockPos counter, Room room) {
         for (int radius = 1; radius <= 4; radius++)
@@ -330,9 +369,112 @@ public final class OwnTavernService {
         if (OwnTavernPolicy.rank(tavern.served) > before)
             say(player, "Sua casa agora é conhecida como: " + OwnTavernPolicy.title(tavern.served) + ".",
                     Formatting.GOLD);
+<<<<<<< HEAD
         leave(guest);
     }
 
+=======
+        follow(player, state, tavern);
+        leave(guest);
+    }
+
+    private static List<PropertyState.Property> homes(ServerPlayerEntity player) {
+        return PropertyState.get(player.getServerWorld()).ownedBy(player.getUuid());
+    }
+
+    private static OwnTavernPolicy.Step step(ServerPlayerEntity player, OwnTavernState.Tavern tavern) {
+        return OwnTavernPolicy.step(tavern.quest, !homes(player).isEmpty(), tavern.open);
+    }
+
+    /** Avisa a cada passo novo e paga a missão quando ela termina. */
+    private static void follow(ServerPlayerEntity player, OwnTavernState state, OwnTavernState.Tavern tavern) {
+        if (tavern.quest != OwnTavernPolicy.ACCEPTED) return;
+        if (tavern.served >= OwnTavernPolicy.GOAL) {
+            tavern.quest = OwnTavernPolicy.FINISHED;
+            state.markDirty();
+            ItemStack coins = new ItemStack(VerdenWorldMod.MONTER, OwnTavernPolicy.REWARD);
+            ItemStack bread = new ItemStack(Items.BREAD, 8);
+            if (!player.getInventory().insertStack(coins)) player.dropItem(coins, false);
+            if (!player.getInventory().insertStack(bread)) player.dropItem(bread, false);
+            player.playSoundToPlayer(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.PLAYERS, 0.8F, 1.0F);
+            say(player, "Missão cumprida: Abra uma taverna. +" + OwnTavernPolicy.REWARD
+                    + " Mønters e uma fornada de pão para a casa.", Formatting.GOLD);
+            return;
+        }
+        OwnTavernPolicy.Step now = step(player, tavern);
+        if (tavern.told == now.ordinal()) return;
+        tavern.told = now.ordinal();
+        state.markDirty();
+        say(player, "Missão · Abra uma taverna: " + OwnTavernPolicy.instruction(now, tavern.served), Formatting.AQUA);
+    }
+
+    /** Se ainda vale convidar o jogador a abrir a dele. */
+    static boolean inviting(ServerPlayerEntity player) {
+        OwnTavernState.Tavern tavern = OwnTavernState.get(player.getServerWorld()).of(player.getUuid());
+        return tavern.quest == OwnTavernPolicy.NOT_ASKED && !tavern.open;
+    }
+
+    /** A aba “Taverna” do balcão de qualquer taverna. */
+    static void describe(ServerPlayerEntity player, List<String> text, List<String[]> actions) {
+        OwnTavernState.Tavern tavern = OwnTavernState.get(player.getServerWorld()).of(player.getUuid());
+        OwnTavernPolicy.Step now = step(player, tavern);
+        text.add(OwnTavernPolicy.instruction(now, tavern.served));
+        if (now == OwnTavernPolicy.Step.OFFER) {
+            actions.add(new String[] {"abrir@propria:0", "Quero abrir"});
+            return;
+        }
+        if (tavern.served > 0) text.add(OwnTavernPolicy.title(tavern.served) + ": " + tavern.served
+                + " fregueses servidos, " + tavern.earned + " Mønters ganhos.");
+        if (!tavern.open && !player.getInventory().contains(new ItemStack(SIGN)))
+            actions.add(new String[] {"tabuleta@propria:0", "Pedir tabuleta"});
+    }
+
+    /** Aceita a missão na taverna desta cidade; devolve a fala do taverneiro. */
+    static String accept(ServerPlayerEntity player, String town) {
+        OwnTavernState state = OwnTavernState.get(player.getServerWorld());
+        OwnTavernState.Tavern tavern = state.of(player.getUuid());
+        if (tavern.quest != OwnTavernPolicy.NOT_ASKED) return "Já lhe contei o caminho.";
+        tavern.quest = OwnTavernPolicy.ACCEPTED;
+        tavern.town = town;
+        tavern.told = 0;
+        state.markDirty();
+        lend(player);
+        follow(player, state, tavern);
+        return "Tome a tabuleta. O caminho está marcado no seu mapa.";
+    }
+
+    static String lend(ServerPlayerEntity player) {
+        if (player.getInventory().contains(new ItemStack(SIGN))) return "Você já está com uma tabuleta.";
+        ItemStack sign = new ItemStack(SIGN);
+        if (!player.getInventory().insertStack(sign)) player.dropItem(sign, false);
+        return "Aqui está outra.";
+    }
+
+    /** Para onde a missão manda o jogador agora, para o mapa; null quando não há missão em andamento. */
+    static Goal goal(ServerPlayerEntity player) {
+        OwnTavernState.Tavern tavern = OwnTavernState.get(player.getServerWorld()).of(player.getUuid());
+        if (tavern.quest != OwnTavernPolicy.ACCEPTED) return null;
+        List<PropertyState.Property> homes = homes(player);
+        OwnTavernPolicy.Step now = step(player, tavern);
+        if (now == OwnTavernPolicy.Step.HOME) {
+            Location town = VerdenWorldMod.terrain().byId.get(tavern.town);
+            if (town == null) return null;
+            PropertyState state = PropertyState.get(player.getServerWorld());
+            return RealEstate.offers(VerdenWorldMod.terrain(), town).stream()
+                    .filter(o -> o.kind() != PropertyPolicy.Kind.LOT && state.byId(o.id()) == null)
+                    .min(java.util.Comparator.comparingInt((RealEstate.Offer o) -> o.kind().basePrice)
+                            .thenComparingDouble(o -> Math.hypot(o.doorX() - town.x, o.doorZ() - town.z)))
+                    .map(o -> new Goal("Abra uma taverna: casa à venda", o.doorX(), o.doorZ())).orElse(null);
+        }
+        PropertyState.Property home = homes.stream().filter(p -> p.id().equals(tavern.property)).findFirst()
+                .orElse(homes.isEmpty() ? null : homes.get(0));
+        if (home == null) return null;
+        return new Goal(now == OwnTavernPolicy.Step.SIGN ? "Abra uma taverna: ponha a tabuleta"
+                : "Abra uma taverna: sirva " + Math.min(tavern.served, OwnTavernPolicy.GOAL) + "/"
+                        + OwnTavernPolicy.GOAL, home.doorX(), home.doorZ());
+    }
+
+>>>>>>> main
     /** Quem come bem conta o que ouviu na estrada. */
     private static void gossip(ServerPlayerEntity player, BlockPos at) {
         List<Location> far = VerdenWorldMod.terrain().locations.stream()

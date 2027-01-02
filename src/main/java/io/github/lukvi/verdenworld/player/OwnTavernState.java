@@ -17,6 +17,12 @@ public final class OwnTavernState extends PersistentState {
         public BlockPos counter = BlockPos.ORIGIN;
         public boolean open;
         public int served, earned, today;
+<<<<<<< HEAD
+=======
+        /** A missão do taverneiro, onde ela foi aceita e o último passo já avisado. */
+        public int quest, told;
+        public String town = "";
+>>>>>>> main
         public long day = -1;
     }
 
@@ -45,6 +51,12 @@ public final class OwnTavernState extends PersistentState {
                 tavern.earned = e.getInt("earned");
                 tavern.today = e.getInt("today");
                 tavern.day = e.getLong("day");
+<<<<<<< HEAD
+=======
+                tavern.quest = e.getInt("quest");
+                tavern.told = e.getInt("told");
+                tavern.town = e.getString("town");
+>>>>>>> main
             } catch (IllegalArgumentException ignored) {
                 // Entrada estragada: a taverna precisa ser aberta de novo.
             }
@@ -63,6 +75,12 @@ public final class OwnTavernState extends PersistentState {
             e.putInt("earned", tavern.earned);
             e.putInt("today", tavern.today);
             e.putLong("day", tavern.day);
+<<<<<<< HEAD
+=======
+            e.putInt("quest", tavern.quest);
+            e.putInt("told", tavern.told);
+            e.putString("town", tavern.town);
+>>>>>>> main
             nbt.put(id.toString(), e);
         });
         return nbt;

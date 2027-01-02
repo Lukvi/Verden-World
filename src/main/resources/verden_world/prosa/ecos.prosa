@@ -35,3 +35,16 @@
 > A emenda é o melhor pedaço. -> a +2
 # a
 : Vou parar de esconder os meus remendos, então. São muitos. Vai ser um carnaval.
+## e.rua | eco | A noite dos archotes
+@ requer=v.fim outro=v.bilhete
+: Eu vi os archotes da janela. Não desci. Faz dias que penso nisso.
+> Na próxima, desça. -> a +2
+> O medo é compreensível. -> a +1
+# a
+: Vou deixar um archote junto à porta. Por via das dúvidas, e por vergonha.
+## e.nina | eco | A mulher das roupas
+@ requer=j.fim outro=j.lista
+: Jord inteira comenta de uma lavadeira e de um forasteiro que se meteu. Cada um conta um final.
+> O que você teria feito? -> a +2
+# a
+: Não sei. Pergunta ruim de fazer antes do jantar.
