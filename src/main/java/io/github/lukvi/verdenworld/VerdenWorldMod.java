@@ -446,6 +446,11 @@ public static final EntityType<VerdenPassengerCarriageEntity> PASSENGER_CARRIAGE
             .dimensions(2.8F, 1.8F).maxTrackingRange(12).trackingTickInterval(3)
             .build("verden_world:passenger_carriage");
 
+public static final EntityType<io.github.lukvi.verdenworld.entity.VerdenBalloonEntity> BALLOON_ENTITY = EntityType.Builder
+            .create(io.github.lukvi.verdenworld.entity.VerdenBalloonEntity::new, SpawnGroup.MISC)
+            .dimensions(1.8F, 1.0F).maxTrackingRange(16).trackingTickInterval(3)
+            .build("verden_world:balloon");
+
 public static final EntityType<VerdenSailingBoatEntity> SAILING_BOAT_ENTITY = EntityType.Builder
             .create(VerdenSailingBoatEntity::new, SpawnGroup.MISC)
             .dimensions(1.8F, 1.0F).maxTrackingRange(16).trackingTickInterval(3)
@@ -814,6 +819,7 @@ public static final ItemGroup VERDEN_GROUP = FabricItemGroup.builder()
         Registry.register(Registries.ENTITY_TYPE, id("lys_cinematic"), LYS_CINEMATIC);
         Registry.register(Registries.ENTITY_TYPE, id("passenger_carriage"), PASSENGER_CARRIAGE_ENTITY);
         Registry.register(Registries.ENTITY_TYPE, id("sailing_boat"), SAILING_BOAT_ENTITY);
+        Registry.register(Registries.ENTITY_TYPE, id("balloon"), BALLOON_ENTITY);
         Registry.register(Registries.ENTITY_TYPE, id("merchant_ship"), MERCHANT_SHIP_ENTITY);
         Registry.register(Registries.ENTITY_TYPE, id("magic_projectile"), MAGIC_PROJECTILE);
         FabricDefaultAttributeRegistry.register(RESIDENT, MobEntity.createMobAttributes()

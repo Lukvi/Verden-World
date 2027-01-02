@@ -19,6 +19,10 @@ public final class VoyageRouteChecks {
             check(lx * -end.x() + lz * -end.z() > 0, "a câmera olha para o veículo");
         }
         ShipChecks.run();
+        check(BalloonFlight.height(0, 1000, 70, 90) == 70 && BalloonFlight.height(1000, 1000, 70, 90) == 90,
+                "balão sai e pousa no chão");
+        check(BalloonFlight.height(500, 1000, 70, 90) == BalloonFlight.CRUISE, "cruza no alto");
+        check(BalloonFlight.height(20, 40, 70, 70) > 70, "voo curto também sobe");
         VerdenTerrain map = VerdenTerrain.loadFromDir(java.nio.file.Path.of("src/main/resources/verden_world/maps"));
         Location home = map.byId.get("flerin");
         check(StationSpots.carriage(map, home).isPresent(), "Flerin tem estação");
