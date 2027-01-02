@@ -279,12 +279,41 @@ public final class ClientSmoke {
         shot(server, name + "-fim");
     }
 
+    private static void heaven(MinecraftServer server, String tag) {
+        var p = player(server);
+        var sky = io.github.lukvi.verdenworld.player.SkyState.get(p.getServerWorld()).of(p.getUuid());
+        VerdenWorldMod.LOG.info("SMOKE {} | acesas={} niveis={} dano={} armadura={} passo={} alcance={} vida={}/{} sorte={} efeitos={}",
+                tag, sky.lit, io.github.lukvi.verdenworld.player.PlayerProgressState.get(p.getServerWorld())
+                        .get(p.getUuid()).totalLevels(),
+                p.getAttributeValue(net.minecraft.entity.attribute.EntityAttributes.GENERIC_ATTACK_DAMAGE),
+                p.getArmor(),
+                p.getAttributeValue(net.minecraft.entity.attribute.EntityAttributes.GENERIC_MOVEMENT_SPEED),
+                p.getAttributeValue(net.minecraft.entity.attribute.EntityAttributes.PLAYER_BLOCK_INTERACTION_RANGE),
+                p.getHealth(), p.getMaxHealth(), p.getLuck(), p.getStatusEffects().size());
+    }
+
     private static void script(MinecraftServer server) {
-        step(20, () -> command(server, "gamemode creative @a"));
-        chapter(server, "CACADORES", 0, "c1");
-        chapter(server, "CACADORES", 0, "c2");
-        chapter(server, "CACADORES", 1, "c3");
-        chapter(server, "CACADORES", 0, "c4");
+        step(40, () -> heaven(server, "antes"));
+        step(20, () -> {
+            var p = player(server);
+            for (var skill : io.github.lukvi.verdenworld.core.PlayerProgress.Skill.values())
+                PlayerSkillEvents.award(p.getServerWorld(), p, skill, 1100);
+        });
+        step(60, () -> heaven(server, "com niveis"));
+        shot(server, "aviso");
+        step(40, () -> SkyService.open(player(server)));
+        shot(server, "ceu");
+        for (var sign : io.github.lukvi.verdenworld.core.SkyPolicy.Sign.values())
+            for (var star : sign.stars) {
+                step(10, () -> SkyService.light(player(server), star.id()));
+            }
+        step(60, () -> heaven(server, "acesas"));
+        shot(server, "ceu-aceso");
+        step(20, () -> command(server, "time set midnight"));
+        step(20, () -> command(server, "damage @a 18 minecraft:generic"));
+        step(30, () -> heaven(server, "ferido"));
+        step(20, () -> command(server, "kill @a"));
+        step(200, () -> heaven(server, "depois de morrer"));
         step(60, () -> tell(server, "stop"));
     }
 }
