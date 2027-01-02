@@ -111,11 +111,9 @@ public final class ClientSmoke {
         });
         step(600, () -> tavernBuy(server));
         step(100, () -> tavernOpen(server));
-        step(200, () -> fishStart(server));
-        for (int i = 0; i < 6; i++) { step(20, () -> fishBite(server)); step(40, () -> fishLook(server)); }
-        step(60, () -> fishBook(server));
-        step(40, () -> tell(server, "shot:caderno"));
-        step(40, () -> tell(server, "close"));
+        step(200, () -> gardenStart(server));
+        step(100, () -> gardenHarvest(server));
+        step(100, () -> gardenLook(server));
         step(100, () -> tell(server, "stop"));
     }
 
@@ -392,6 +390,58 @@ public final class ClientSmoke {
             log("RECEITA " + recipe.town() + " " + recipe.dish().item() + " existe=" + (item != net.minecraft.item.Items.AIR));
         }
         server.getOverworld().setTimeOfDay(8000);
+    }
+
+    private static net.minecraft.util.math.BlockPos garden;
+
+    private static void gardenStart(MinecraftServer server) {
+        var world = server.getOverworld();
+        var player = player(server);
+        garden = player.getBlockPos().up(12);
+        for (int dx = -2; dx <= 6; dx++)
+            for (int dz = -2; dz <= 2; dz++) {
+                world.setBlockState(garden.add(dx, -1, dz), net.minecraft.block.Blocks.FARMLAND.getDefaultState());
+                for (int dy = 0; dy < 3; dy++) world.setBlockState(garden.add(dx, dy, dz), net.minecraft.block.Blocks.AIR.getDefaultState());
+            }
+        player.teleport(world, garden.getX() + 0.5, garden.getY(), garden.getZ() + 2.5, 180, 30);
+        int x = 0;
+        for (var id : io.github.lukvi.verdenworld.core.CropPolicy.ALL) {
+            var stack = new net.minecraft.item.ItemStack(io.github.lukvi.verdenworld.farm.Gardens.ITEMS.get(id.id()), 4);
+            var at = garden.add(x++, -1, 0);
+            var hit = new net.minecraft.util.hit.BlockHitResult(net.minecraft.util.math.Vec3d.ofCenter(at).add(0, 0.5, 0),
+                    net.minecraft.util.math.Direction.UP, at, false);
+            var result = stack.useOnBlock(new net.minecraft.item.ItemUsageContext(world, player,
+                    net.minecraft.util.Hand.MAIN_HAND, stack, hit));
+            log("HORTA plantou " + id.id() + "=" + result + " bloco=" + world.getBlockState(at.up()));
+        }
+    }
+
+    private static void gardenHarvest(MinecraftServer server) {
+        var world = server.getOverworld();
+        var player = player(server);
+        for (int x = 0; x < 5; x++) log("HORTA ficou " + world.getBlockState(garden.add(x, 0, 0)));
+        var block = io.github.lukvi.verdenworld.farm.Gardens.BLOCKS.get("nabo");
+        for (int i = 0; i < 80; i++) {
+            world.setBlockState(garden, block.withAge(7));
+            player.interactionManager.tryBreakBlock(garden);
+        }
+        for (int i = 0; i < 80; i++) {
+            world.setBlockState(garden.add(0, -1, 1), net.minecraft.block.Blocks.GRASS_BLOCK.getDefaultState());
+            world.setBlockState(garden.add(0, 0, 1), net.minecraft.block.Blocks.SHORT_GRASS.getDefaultState());
+            player.interactionManager.tryBreakBlock(garden.add(0, 0, 1));
+        }
+    }
+
+    private static void gardenLook(MinecraftServer server) {
+        var count = new java.util.TreeMap<String, Integer>();
+        for (var e : server.getOverworld().getEntitiesByClass(net.minecraft.entity.ItemEntity.class,
+                new net.minecraft.util.math.Box(garden).expand(12), x -> true))
+            count.merge(e.getStack().getName().getString(), e.getStack().getCount(), Integer::sum);
+        var inv = player(server).getInventory();
+        for (int i = 0; i < inv.size(); i++)
+            if (!inv.getStack(i).isEmpty())
+                count.merge("inv:" + inv.getStack(i).getName().getString(), inv.getStack(i).getCount(), Integer::sum);
+        log("HORTA colhido " + count + " gamemode=" + player(server).interactionManager.getGameMode());
     }
 
     private static net.minecraft.util.math.BlockPos fishWater;
