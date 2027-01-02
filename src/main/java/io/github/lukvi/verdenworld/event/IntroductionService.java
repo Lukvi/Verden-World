@@ -1,5 +1,7 @@
 package io.github.lukvi.verdenworld.event;
 
+import io.github.lukvi.verdenworld.VerdenWorldMod;
+import io.github.lukvi.verdenworld.core.JourneyPolicy;
 import io.github.lukvi.verdenworld.network.VerdenIntroductionActionPayload;
 import io.github.lukvi.verdenworld.network.VerdenIntroductionPayload;
 import io.github.lukvi.verdenworld.network.VerdenIdentitySubmitPayload;
@@ -141,17 +143,35 @@ public final class IntroductionService {
         if (name.isBlank() || name.length() > 32) return;
         IntroductionProgressState state = IntroductionProgressState.get(player.getServerWorld());
         if (state.get(player.getUuid()).stage() != 7) return;
-        IntroductionCameraDirector.clear(player);
-        IntroductionCitySceneBuilder.clear(player);
-        IntroductionSceneBuilder.finish(player);
         state.setCharacterName(player.getUuid(), name);
         player.setCustomName(Text.literal(name));
         player.setCustomNameVisible(true);
+        // Depois do nome, a escolha de onde nascer.
+        state.set(player.getUuid(), BIRTH_STAGE, -1);
+        ServerPlayNetworking.send(player, new VerdenIntroductionPayload(BIRTH_STAGE, -1));
+    }
+
+    /** Etapa em que o jogador escolhe a cidade onde a história começa. */
+    public static final int BIRTH_STAGE = 8;
+
+    private static void choosePlace(ServerPlayerEntity player, int choice) {
+        IntroductionProgressState state = IntroductionProgressState.get(player.getServerWorld());
+        if (choice < 0 || choice >= JourneyPolicy.BIRTHPLACES.size()
+                || !VerdenWorldMod.terrain().byId.containsKey(JourneyPolicy.BIRTHPLACES.get(choice).id())) {
+            sendAuthoritativeProgress(player, state.get(player.getUuid()));
+            return;
+        }
+        IntroductionCameraDirector.clear(player);
+        IntroductionCitySceneBuilder.clear(player);
+        IntroductionSceneBuilder.finish(player);
         state.set(player.getUuid(), 99, -1);
         player.setInvulnerable(player.isCreative() || player.isSpectator());
-        ServerPlayNetworking.send(player, new VerdenIntroductionPayload(99, -1));
-        player.sendMessage(Text.literal("Identidade salva. Bem-vindo a Verden, " + name + "!"), false);
+        ServerPlayNetworking.send(player, new VerdenIntroductionPayload(99, BORN));
+        JourneyService.begin(player, JourneyPolicy.BIRTHPLACES.get(choice));
     }
+
+    /** Enviado no lugar da escolha: nasceu agora, sem o passeio de câmera de chegada. */
+    public static final int BORN = -2;
 
     private static void advance(ServerPlayerEntity player, VerdenIntroductionActionPayload action) {
         if (!(player.getServerWorld().getChunkManager().getChunkGenerator() instanceof VerdenChunkGenerator)) return;
@@ -159,6 +179,10 @@ public final class IntroductionService {
         IntroductionProgressState.Progress current = state.get(player.getUuid());
         if (current.stage() >= 99) {
             sendAuthoritativeProgress(player, current);
+            return;
+        }
+        if (action.stage() == BIRTH_STAGE && current.stage() == BIRTH_STAGE) {
+            choosePlace(player, action.choice());
             return;
         }
         if (action.stage() != -1 && action.stage() != current.stage()) {
@@ -169,9 +193,13 @@ public final class IntroductionService {
         int next = current.stage();
         int choice = -1;
         if (action.stage() == -1) {
-            IntroductionCitySceneBuilder.clear(player);
-            IntroductionSceneBuilder.finish(player);
-            next = 99; // Pular é uma escolha explícita do jogador.
+            // Pular encurta a história, mas o nome e o lugar de nascimento continuam sendo seus.
+            if (current.stage() >= 7) {
+                sendAuthoritativeProgress(player, current);
+                return;
+            }
+            IntroductionCameraDirector.clear(player);
+            next = 7;
         } else if (action.stage() == 2 || action.stage() == 4) {
             if (action.choice() < 0 || action.choice() > 3) {
                 sendAuthoritativeProgress(player, current);

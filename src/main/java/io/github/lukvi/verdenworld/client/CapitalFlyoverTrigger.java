@@ -9,6 +9,13 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 public final class CapitalFlyoverTrigger {
     private static VerdenArrivalBannerPayload pending;
     private static int wait;
+    private static long quietUntil;
+
+    /** A abertura e os primeiros instantes de quem acabou de nascer não são interrompidos por sobrevoo. */
+    static void hush() {
+        pending = null;
+        quietUntil = System.currentTimeMillis() + 60_000L;
+    }
 
     private CapitalFlyoverTrigger() { }
 
@@ -17,7 +24,8 @@ public final class CapitalFlyoverTrigger {
             // Flerin já tem o panorama da introdução.
             boolean landmark = payload.kind().equals("capital") || payload.name().equals("Montainezz")
                     || payload.name().equals("Porto de Jord") || payload.name().equals("Interseção dos Rios");
-            if (payload.experience() > 0 && landmark && !payload.name().equals("Flerin")) {
+            if (payload.experience() > 0 && landmark && !payload.name().equals("Flerin")
+                    && System.currentTimeMillis() >= quietUntil) {
                 pending = payload;
                 wait = 200;
             }
@@ -31,6 +39,9 @@ public final class CapitalFlyoverTrigger {
                 pending = null;
             } else if (--wait <= 0) pending = null;
         });
-        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> pending = null);
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
+            pending = null;
+            quietUntil = 0L;
+        });
     }
 }

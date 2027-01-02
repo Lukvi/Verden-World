@@ -1,6 +1,8 @@
 package io.github.lukvi.verdenworld.client;
 
+import io.github.lukvi.verdenworld.TransportContent;
 import io.github.lukvi.verdenworld.entity.CaravanCamelEntity;
+import io.github.lukvi.verdenworld.entity.VerdenRidingCamelEntity;
 import io.github.lukvi.verdenworld.event.FlerinCaravan;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
@@ -9,8 +11,11 @@ import net.minecraft.client.render.entity.EntityRendererFactory;
 import net.minecraft.client.render.entity.MobEntityRenderer;
 import net.minecraft.client.render.entity.model.EntityModelLayer;
 import net.minecraft.client.render.entity.model.SinglePartEntityModel;
+import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
+
+import java.util.function.Predicate;
 
 public final class CamelClient {
     private static final EntityModelLayer LAYER =
@@ -21,14 +26,23 @@ public final class CamelClient {
 
     public static void register() {
         EntityModelLayerRegistry.registerModelLayer(LAYER, CamelGeometry::camel);
-        EntityRendererRegistry.register(FlerinCaravan.CAMEL, Renderer::new);
+        EntityRendererRegistry.register(FlerinCaravan.CAMEL, context ->
+                new Renderer<CaravanCamelEntity>(context, CaravanCamelEntity::isResting, true));
+        // A montaria do jogador é o mesmo camelo sem os fardos, para caber o cavaleiro.
+        EntityRendererRegistry.register(TransportContent.RIDING_CAMEL, context ->
+                new Renderer<VerdenRidingCamelEntity>(context, VerdenRidingCamelEntity::isSitting, false));
     }
 
-    private static final class Model extends SinglePartEntityModel<CaravanCamelEntity> {
+    private static final class Model<T extends MobEntity> extends SinglePartEntityModel<T> {
         private final ModelPart root;
 
-        private Model(ModelPart root) {
+        private final Predicate<T> sitting;
+
+        private Model(ModelPart root, Predicate<T> sitting, boolean cargo) {
             this.root = root;
+            this.sitting = sitting;
+            for (String load : new String[]{"bale_r", "bale_l", "jar_r", "jar_l", "roll"})
+                root.getChild(load).visible = cargo;
         }
 
         @Override
@@ -37,9 +51,9 @@ public final class CamelClient {
         }
 
         @Override
-        public void setAngles(CaravanCamelEntity camel, float limbAngle, float limbDistance,
+        public void setAngles(T camel, float limbAngle, float limbDistance,
                               float time, float headYaw, float headPitch) {
-            boolean resting = camel.isResting();
+            boolean resting = sitting.test(camel);
             float stride = MathHelper.cos(limbAngle * 0.5F) * 0.9F * limbDistance;
             // Passo de camelo: as duas patas do mesmo lado avançam juntas. Deitado, elas se dobram.
             root.getChild("leg_fr").pitch = resting ? -1.55F : stride;
@@ -61,13 +75,13 @@ public final class CamelClient {
         }
     }
 
-    private static final class Renderer extends MobEntityRenderer<CaravanCamelEntity, Model> {
-        private Renderer(EntityRendererFactory.Context context) {
-            super(context, new Model(context.getPart(LAYER)), 0.8F);
+    private static final class Renderer<T extends MobEntity> extends MobEntityRenderer<T, Model<T>> {
+        private Renderer(EntityRendererFactory.Context context, Predicate<T> sitting, boolean cargo) {
+            super(context, new Model<T>(context.getPart(LAYER), sitting, cargo), 0.8F);
         }
 
         @Override
-        public Identifier getTexture(CaravanCamelEntity camel) {
+        public Identifier getTexture(T camel) {
             return TEXTURE;
         }
     }

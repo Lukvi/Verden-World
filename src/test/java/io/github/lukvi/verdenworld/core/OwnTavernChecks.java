@@ -30,6 +30,14 @@ public final class OwnTavernChecks {
                 && OwnTavernPolicy.step(2, false, false) == OwnTavernPolicy.Step.DONE, "passos da missão");
         for (var step : OwnTavernPolicy.Step.values())
             check(!OwnTavernPolicy.instruction(step, 1).isBlank(), "passo sem texto: " + step);
+        for (int tone : OwnTavernPolicy.TUNE) check(tone >= -1 && tone <= 24, "nota fora do alcance: " + tone);
+        check(!OwnTavernPolicy.bardTime(20 * 60, 0) && OwnTavernPolicy.bardTime(20 * 60, 10)
+                && !OwnTavernPolicy.bardTime(23 * 60, 100), "hora do músico");
+        for (var served : OwnTavernPolicy.MENU)
+            for (int seed = 0; seed < 8; seed++) {
+                String note = OwnTavernPolicy.note(served, 0, seed);
+                check(note.startsWith("Dia 1: ") && note.length() < 110 && !note.contains("%"), "recado: " + note);
+            }
         System.out.println("OwnTavernChecks: ok");
     }
 

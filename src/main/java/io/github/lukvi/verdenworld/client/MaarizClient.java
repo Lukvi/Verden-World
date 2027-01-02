@@ -42,15 +42,6 @@ public final class MaarizClient {
             root.getChild("left_arm").roll = running ? -0.5F : 0;
             root.getChild("head").yaw = yaw * MathHelper.RADIANS_PER_DEGREE;
         });
-        JordClient.add(MaarizLife.GOVERNOR, "oon_statue", BossGeometry::oon, false,
-                (root, entity, time, a, d, yaw) -> {
-            // Metal vivo: respira devagar, os tentáculos e o cabelo nunca param.
-            BossClient.tentacles(root, time, 0.05F);
-            root.getChild("right_arm").roll = 1.35F + MathHelper.sin(time * 0.03F) * 0.06F;
-            root.getChild("left_arm").roll = -1.35F - MathHelper.sin(time * 0.03F) * 0.06F;
-            root.getChild("head").yaw = MathHelper.sin(time * 0.012F) * 0.3F;
-            for (int i = 0; i < 6; i++) root.getChild("lock" + i).pitch = MathHelper.sin(time * 0.04F + i) * 0.2F;
-        });
         JordClient.add(MaarizLife.CRAB, "maariz_crab", MaarizGeometry::crab, false,
                 (root, entity, time, angle, distance, yaw) -> {
             // O modelo fica virado de lado em relação ao movimento: caranguejo anda de banda.
