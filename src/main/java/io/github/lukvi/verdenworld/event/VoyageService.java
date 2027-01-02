@@ -269,7 +269,7 @@ public final class VoyageService {
         double speed = voyage.air ? BALLOON_SPEED : voyage.boat ? BOAT_SPEED : CARRIAGE_SPEED;
         hud(voyage.rider, new VerdenVoyageHudPayload(voyage.destination,
                 (float) (voyage.distance / Math.max(1, voyage.path.length())),
-                (int) Math.round((voyage.path.length() - voyage.distance) / speed / 20), voyage.boat));
+                (int) Math.round((voyage.path.length() - voyage.distance) / speed / 20), voyage.boat, voyage.air));
     }
 
     private static void hud(Entity rider, VerdenVoyageHudPayload payload) {
@@ -348,6 +348,10 @@ public final class VoyageService {
             return;
         }
         if (price > 0) FastTravelService.pay(player, price);
+        if (player.addCommandTag("verden_luneta")) {
+            player.getInventory().offerOrDrop(new ItemStack(net.minecraft.item.Items.SPYGLASS));
+            say(player, Text.literal("Balonista: Primeira vez lá em cima? Leve a luneta, é sua."));
+        }
     }
 
     private static int skyPrice(VoyagePath path, boolean creative) {
@@ -963,7 +967,7 @@ public final class VoyageService {
             friend.refreshPositionAndAngles(voyage.rider.getX() + 1, floor, voyage.rider.getZ() + 1,
                     friend.getYaw(), 0);
         }
-        hud(voyage.rider, new VerdenVoyageHudPayload("", -1, 0, false));
+        hud(voyage.rider, new VerdenVoyageHudPayload("", -1, 0, false, false));
         if (message != null) say(voyage.rider, Text.literal(message));
         return true;
     }

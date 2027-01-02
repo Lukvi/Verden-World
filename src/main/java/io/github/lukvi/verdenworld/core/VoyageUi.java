@@ -134,20 +134,22 @@ public final class VoyageUi {
 
     /** Barra do rodapé, com as teclas que valem durante a viagem. */
     public static void hud(SpellUi.Painter p, int x, int y, String destination, double progress, String remaining,
-                           boolean boat, String panelKey, String leaveKey) {
+                           boolean boat, boolean air, String panelKey, String leaveKey) {
         SpellUi.panel(p, x, y, HUD_W, HUD_H);
-        vehicle(p, x + 7, y + 4, boat);
+        if (air) balloon(p, x + 9, y + 3);
+        else vehicle(p, x + 7, y + 4, boat);
         p.text(SpellUi.trim(p, "Rumo a " + destination, HUD_W - 40 - p.width(remaining)), x + 28, y + 7, GOLD);
         p.text(remaining, x + HUD_W - 8 - p.width(remaining), y + 7, TEXT);
         bar(p, x + 10, y + 20, HUD_W - 20, progress, boat);
         int left = key(p, x + 10, y + 28, panelKey);
         p.text("Avançar / painel", left + 4, y + 30, TEXT);
+        String leaveLabel = air ? "Saltar" : "Descer";
         if (leaveKey.isEmpty()) {
             p.text("Explore o navio", x + HUD_W - 10 - p.width("Explore o navio"), y + 30, DIM);
             return;
         }
-        int leave = x + HUD_W - 10 - p.width("Descer");
-        p.text("Descer", leave, y + 30, DIM);
+        int leave = x + HUD_W - 10 - p.width(leaveLabel);
+        p.text(leaveLabel, leave, y + 30, DIM);
         key(p, leave - 4 - keyWidth(p, leaveKey), y + 28, leaveKey);
     }
 

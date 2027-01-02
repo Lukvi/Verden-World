@@ -51,7 +51,8 @@ public final class VoyageScreen extends Screen {
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (button == 0) {
             var buttons = event ? VoyageUi.eventButtons(left(), top(), lines) : trip ? VoyageUi.tripButtons(left(), top(), lines,
-                    VoyageClient.state() != null && VoyageClient.state().boat(), camping)
+                    VoyageClient.state() != null
+                    && (VoyageClient.state().boat() || VoyageClient.state().air()), camping)
                     : VoyageUi.counterButtons(left(), top(), lines, water, scroll);
             for (var spot : buttons) {
                 if (!spot.contains(mouseX, mouseY)) continue;
@@ -97,7 +98,7 @@ public final class VoyageScreen extends Screen {
             return;
         }
         VoyageUi.trip(painter, left(), top(), state.destination(), state.progress(),
-                "Faltam " + VoyageUi.duration(state.seconds()), state.boat(), lines, camping, mouseX, mouseY);
+                "Faltam " + VoyageUi.duration(state.seconds()), state.boat() || state.air(), lines, camping, mouseX, mouseY);
     }
 
     @Override
