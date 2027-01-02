@@ -138,7 +138,7 @@ public final class BountyService {
             }
             hunter.getLookControl().lookAt(player, 30.0F, 30.0F);
             if (hunter.squaredDistanceTo(player) > 4.0)
-                ShopLifeService.walk(hunter, player.getBlockX(), player.getBlockY(), player.getBlockZ(), 0.57);
+                ShopLifeService.walk(hunter, player.getBlockX(), player.getBlockY(), player.getBlockZ(), 0.80);
             if (closest == null || hunter.squaredDistanceTo(player) < closest.squaredDistanceTo(player))
                 closest = hunter;
         }
