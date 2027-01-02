@@ -36,6 +36,10 @@ final class ClientSmokeDriver {
     private static void run(MinecraftClient client, String order) {
         try {
             if (order.startsWith("shot:")) {
+                if (client.player != null) io.github.lukvi.verdenworld.VerdenWorldMod.LOGGER.info("SMOKE mao cliente slot="
+                        + client.player.getInventory().selectedSlot + " item=" + client.player.getMainHandStack()
+                        + " livro=" + client.player.getMainHandStack().contains(net.minecraft.component.DataComponentTypes.WRITTEN_BOOK_CONTENT)
+                        + " tela=" + (client.currentScreen == null ? "-" : client.currentScreen.getClass().getSimpleName()));
                 VerdenWorldMod.LOG.info("SMOKE foto {} tela={}", order.substring(5),
                         client.currentScreen == null ? "-" : client.currentScreen.getClass().getSimpleName());
                 client.inGameHud.getChatHud().clear(false);

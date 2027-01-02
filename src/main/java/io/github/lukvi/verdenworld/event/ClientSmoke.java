@@ -116,6 +116,7 @@ public final class ClientSmoke {
         step(20, () -> tell(server, "shot:noite"));
         step(40, () -> tavernServe(server));
         step(300, () -> lifeLook(server));
+        step(60, () -> lifeHold(server));
         step(40, () -> lifeBook(server));
         step(60, () -> tell(server, "shot:livro"));
         step(40, () -> tell(server, "close"));
@@ -376,10 +377,18 @@ public final class ClientSmoke {
         tavernLook(server);
     }
 
+    private static void lifeHold(MinecraftServer server) {
+        var player = player(server);
+        log("VIDA slot servidor=" + player.getInventory().selectedSlot);
+        player.getInventory().selectedSlot = 0;
+        player.networkHandler.sendPacket(new net.minecraft.network.packet.s2c.play.UpdateSelectedSlotS2CPacket(0));
+        player.setStackInHand(Hand.MAIN_HAND, new ItemStack(OwnTavernService.SIGN));
+    }
+
     private static void lifeBook(MinecraftServer server) {
         var player = player(server);
-        player.getInventory().selectedSlot = 0;
-        player.setStackInHand(Hand.MAIN_HAND, new ItemStack(OwnTavernService.SIGN));
+        log("VIDA mao=" + player.getMainHandStack() + " aberta=" + io.github.lukvi.verdenworld.player.OwnTavernState
+                .get(server.getOverworld()).of(player.getUuid()).open);
         OwnTavernService.SIGN.use(server.getOverworld(), player, Hand.MAIN_HAND);
     }
 
