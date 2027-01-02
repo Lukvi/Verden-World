@@ -457,16 +457,51 @@ public final class MaarizStructures {
     private static void golfo(Canvas c) {
         int g = land(c, 0, 0);
         int deck = VerdenTerrain.SEA + 1;
-        for (int z = -6; z <= 60; z++) {
+        for (int z = -6; z <= 66; z++) {
             c.fill(-2, deck, z, 2, deck, z, "minecraft:spruce_planks");
             if (z % 8 == 0) for (int x : new int[]{-3, 3}) {
                 c.fill(x, deck - 6, z, x, deck + 1, z, "minecraft:spruce_log[axis=y]");
                 c.set(x, deck + 2, z, "minecraft:lantern[hanging=false]");
             }
         }
-        c.fill(-14, deck, 46, 14, deck, 50, "minecraft:spruce_planks");
-        for (int x = -12; x <= 12; x += 6) c.set(x, deck + 1, 50, "minecraft:spruce_fence");
+        arena(c, deck);
         if (g != Integer.MIN_VALUE) house(c, -10, -10, 4, 3, 3, "minecraft:spruce_planks", "minecraft:spruce_log[axis=y]", "minecraft:spruce_planks");
+    }
+
+    /** Ruína de um trono sobre o mar: piso quebrado, colunas partidas, braseiros e beiradas sem parapeito. */
+    private static void arena(Canvas c, int deck) {
+        int cz = 78;
+        for (int x = -15; x <= 15; x++) for (int z = -15; z <= 15; z++) {
+            double d = Math.sqrt(x * x + z * z);
+            if (d > 14.5 || !c.sees(x, cz + z)) continue;
+            int seed = mix(c, x, cz + z);
+            String floor = d > 11 && d < 12.4 ? "minecraft:polished_blackstone" : seed % 7 == 0 ? "minecraft:cracked_stone_bricks"
+                    : seed % 11 == 0 ? "minecraft:mossy_stone_bricks" : "minecraft:stone_bricks";
+            c.fill(x, deck + 1, cz + z, x, deck + 12, cz + z, "minecraft:air");
+            c.set(x, deck, cz + z, floor);
+            if (seed % 5 == 0 || d > 13) c.fill(x, deck - 6, cz + z, x, deck - 1, cz + z, "minecraft:mossy_stone_bricks");
+        }
+        // Colunas partidas em volta, cada uma com uma altura.
+        int[] heights = {7, 3, 9, 5, 2, 8, 4, 6, 9, 3};
+        for (int i = 0; i < 10; i++) {
+            double a = (i + 0.5) * Math.PI / 5;
+            int x = (int) Math.round(Math.sin(a) * 13), z = cz + (int) Math.round(Math.cos(a) * 13);
+            if (z < cz - 10) continue;
+            c.set(x, deck + 1, z, "minecraft:chiseled_stone_bricks");
+            c.fill(x, deck + 2, z, x, deck + heights[i], z, "minecraft:quartz_pillar[axis=y]");
+            c.set(x, deck + heights[i] + 1, z, heights[i] > 6 ? "minecraft:soul_lantern[hanging=false]" : "minecraft:quartz_slab[type=bottom]");
+        }
+        // O que restou da parede do trono, ao fundo.
+        for (int x = -7; x <= 7; x++) {
+            int h = Math.max(1, 8 - Math.abs(x) - mix(c, x, 91) % 3);
+            c.fill(x, deck + 1, cz + 13, x, deck + h, cz + 13, Math.abs(x) % 3 == 0 ? "minecraft:stone_bricks" : "minecraft:cracked_stone_bricks");
+        }
+        c.fill(-1, deck + 1, cz + 11, 1, deck + 1, cz + 12, "minecraft:polished_blackstone");
+        c.fill(-1, deck + 2, cz + 12, 1, deck + 4, cz + 12, "minecraft:iron_block");
+        // Braseiros: fogo é a fraqueza dele.
+        for (int x : new int[]{-7, 7}) for (int z : new int[]{cz - 7, cz + 7}) {
+            c.set(x, deck + 1, z, "minecraft:campfire[facing=north,lit=true]");
+        }
     }
 
     /** Estaleiro na praia: cascos em construção, pilhas de madeira e guindastes. */

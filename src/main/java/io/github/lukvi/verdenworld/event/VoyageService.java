@@ -3,6 +3,7 @@ package io.github.lukvi.verdenworld.event;
 import io.github.lukvi.verdenworld.VerdenWorldMod;
 import io.github.lukvi.verdenworld.core.BalloonFlight;
 import io.github.lukvi.verdenworld.core.Location;
+import io.github.lukvi.verdenworld.core.TravelPassportPolicy;
 import io.github.lukvi.verdenworld.core.VoyageEncounterPolicy;
 import io.github.lukvi.verdenworld.core.VoyageFarePolicy;
 import io.github.lukvi.verdenworld.core.VoyagePath;
@@ -147,7 +148,9 @@ public final class VoyageService {
                     BALLOON_SPEED, creative ? 0 : VoyageFarePolicy.SKY_FEE, false));
             NbtCompound data = screen(player, keeper, false);
             data.putString("title", "Balão de " + from.name);
-            data.putString("message", message.isEmpty() ? "Para onde voamos?" : message);
+            data.putString("message", message.isEmpty() ? "Para onde voamos? Carimbos: "
+                    + TravelPassport.stamps(player) : message);
+            stars(player, lines);
             data.put("lines", lines);
             ServerPlayNetworking.send(player, new VerdenJournalPayload(data));
             return;
@@ -157,7 +160,8 @@ public final class VoyageService {
             if (to == from || !to.isSettlement()) continue;
             List<VoyagePath.Point> road = RoadNetworkStructures.roadPath(VerdenWorldMod.terrain(), from.id, to.id);
             if (road != null) lines.add(line("viagem_carro:" + to.id, to.name, new VoyagePath(road).length(),
-                    CARRIAGE_SPEED, VoyageFarePolicy.price(new VoyagePath(road).length(), creative), false));
+                    CARRIAGE_SPEED, TravelPassportPolicy.price(VoyageFarePolicy.price(new VoyagePath(road).length(), creative),
+                            TravelPassport.stamps(player)), false));
         }
         VoyagePath.Point harbor = WaterRouter.harbor(water(), keeper.getBlockX(), keeper.getBlockZ());
         if (harbor != null) {
@@ -165,7 +169,8 @@ public final class VoyageService {
                 if (to == from || !to.isSettlement()) continue;
                 List<VoyagePath.Point> sea = seaRoute(harbor, to);
                 if (sea != null) lines.add(line("viagem_barco:" + to.id, to.name, new VoyagePath(sea).length(),
-                        BOAT_SPEED, VoyageFarePolicy.price(new VoyagePath(sea).length(), creative), true));
+                        BOAT_SPEED, TravelPassportPolicy.price(VoyageFarePolicy.price(new VoyagePath(sea).length(), creative),
+                                TravelPassport.stamps(player)), true));
             }
             List<VoyagePath.Point> tour = WaterRouter.tour(water(), harbor, 600);
             if (tour != null) lines.add(line("viagem_barco:passeio", "Passeio de ida e volta",
@@ -173,11 +178,23 @@ public final class VoyageService {
         }
         NbtCompound data = screen(player, keeper, false);
         data.putString("title", "Viagens de " + from.name);
-        data.putString("message", message.isEmpty() ? "Para onde vamos?" : message);
+        data.putString("message", message.isEmpty() ? "Para onde vamos? " + TravelPassportPolicy.title(
+                TravelPassport.stamps(player)) + " · carimbos: " + TravelPassport.stamps(player) : message);
         data.putBoolean("water", keeper instanceof SailingVesselEntity
                 || keeper.getVehicle() instanceof SailingVesselEntity);
-        data.put("lines", lines);
+        stars(player, lines);
+            data.put("lines", lines);
         ServerPlayNetworking.send(player, new VerdenJournalPayload(data));
+    }
+
+    /** Marca com uma estrela as cidades que o passageiro já carimbou. */
+    private static void stars(ServerPlayerEntity player, NbtList lines) {
+        for (int i = 0; i < lines.size(); i++) {
+            NbtCompound e = lines.getCompound(i);
+            String id = e.getString("id");
+            if (TravelPassport.has(player, id.substring(id.indexOf(':') + 1)))
+                e.putString("name", "★ " + e.getString("name"));
+        }
     }
 
     private static NbtCompound line(String id, String name, double length, double speed, int price, boolean water) {
@@ -373,7 +390,8 @@ public final class VoyageService {
         }
         VoyagePath path = new VoyagePath(points);
         int price = to == null ? (player.isCreative() ? 0 : VoyageFarePolicy.TOUR)
-                : VoyageFarePolicy.price(path.length(), player.isCreative());
+                : TravelPassportPolicy.price(VoyageFarePolicy.price(path.length(), player.isCreative()),
+                        TravelPassport.stamps(player));
         if (FastTravelService.money(player) < price) {
             offer(player, keeper, "Faltam moedas: essa viagem custa " + price + " Mønters.");
             return;
@@ -573,6 +591,7 @@ public final class VoyageService {
                 scene(voyage, true);
             }
             if (next >= voyage.path.length()) {
+                TravelPassport.arrived(voyage.rider, voyage.destination);
                 end(id, "Você chegou: " + voyage.destination + ".");
             }
         }

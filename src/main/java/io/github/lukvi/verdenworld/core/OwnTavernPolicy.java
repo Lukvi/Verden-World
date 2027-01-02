@@ -1,6 +1,8 @@
 package io.github.lukvi.verdenworld.core;
 
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Stream;
 
 /** A taverna do jogador: cardápio, horário, paga e fama da casa. São regras de jogo, sem fatos novos. */
 public final class OwnTavernPolicy {
@@ -18,6 +20,49 @@ public final class OwnTavernPolicy {
             new Dish("verden_world:berry_porridge", "um mingau de frutas", 5),
             new Dish("verden_world:apple_preserves", "uma compota de maçã", 4),
             new Dish("verden_world:berry_juice", "um suco de frutas", 4));
+
+    /** Um prato que a taverna de um lugar ensina a quem carimba a caderneta lá. É invenção do jogo. */
+    public record Recipe(String town, Dish dish) { }
+
+    public static final List<Recipe> RECIPES = List.of(
+            recipe("porto_jord", "minecraft:cooked_cod", "um peixe assado", 6),
+            recipe("ost_sirener", "minecraft:cooked_salmon", "um salmão assado", 6),
+            recipe("hyjnottir", "minecraft:cooked_mutton", "um carneiro assado", 6),
+            recipe("jord", "minecraft:cooked_porkchop", "um lombo de porco", 6),
+            recipe("okse", "minecraft:cooked_rabbit", "um coelho assado", 7),
+            recipe("nagdaar", "minecraft:rabbit_stew", "um guisado de coelho", 9),
+            recipe("geerd", "minecraft:beetroot_soup", "uma sopa de beterraba", 7),
+            recipe("hejury", "minecraft:cookie", "um biscoito", 4),
+            recipe("verfaeg", "minecraft:sweet_berries", "um punhado de frutas silvestres", 4),
+            recipe("veroogh", "minecraft:honey_bottle", "um pote de mel", 8),
+            recipe("hjam", "minecraft:cake", "um bolo inteiro", 9),
+            recipe("montainezz", "minecraft:golden_carrot", "uma cenoura dourada", 9));
+
+    private static Recipe recipe(String town, String item, String name, int price) {
+        return new Recipe(town, new Dish(item, name, price));
+    }
+
+    /** A receita que este lugar ensina, ou null. */
+    public static Recipe recipeOf(String town) {
+        return RECIPES.stream().filter(r -> r.town().equals(town)).findFirst().orElse(null);
+    }
+
+    /** As receitas da estrada que quem tem estes carimbos já sabe. */
+    public static List<Dish> learned(Set<String> stamped) {
+        return RECIPES.stream().filter(r -> stamped.contains(r.town())).map(Recipe::dish).toList();
+    }
+
+    /** O cardápio todo: o da casa e o que veio da estrada. */
+    public static List<Dish> menu(Set<String> stamped) {
+        return Stream.concat(MENU.stream(), learned(stamped).stream()).toList();
+    }
+
+    /** O pedido de um freguês: havendo receitas novas, um em cada três quer experimentar uma. */
+    public static Dish order(int seed, Set<String> stamped) {
+        List<Dish> road = learned(stamped);
+        if (!road.isEmpty() && Math.floorMod(seed, 3) == 0) return road.get(Math.floorMod(seed / 3, road.size()));
+        return dish(seed);
+    }
 
     /** Abre das 11h às 23h do relógio do painel. */
     public static final int OPENS = 11 * 60, CLOSES = 23 * 60;
