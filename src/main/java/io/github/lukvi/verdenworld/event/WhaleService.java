@@ -27,13 +27,17 @@ public final class WhaleService {
         if (world.getRegistryKey() != World.OVERWORLD || world.getTime() % 100L != 37L
                 || !(world.getChunkManager().getChunkGenerator() instanceof VerdenChunkGenerator)) return;
         long now = world.getTime();
+        System.out.println("SMOKE servico t=" + now + " next=" + next + " jogadores=" + world.getPlayers().size()
+                + " baleias=" + world.getEntitiesByType(WhaleContent.WHALE, whale -> true).size());
         // Relógio de outro mundo aberto antes na mesma sessão: recomeça.
         if (next > now + 6000) next = 0;
         if (now < next || world.getPlayers().isEmpty()
                 || !world.getEntitiesByType(WhaleContent.WHALE, whale -> true).isEmpty()) return;
         for (ServerPlayerEntity player : world.getPlayers()) {
             if (world.getRandom().nextInt(4) != 0) continue;
-            if (appear(world, player)) {
+            boolean ok = appear(world, player);
+            System.out.println("SMOKE tentativa ok=" + ok + " em " + player.getBlockPos().toShortString());
+            if (ok) {
                 next = now + 3600;
                 return;
             }
