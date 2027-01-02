@@ -66,6 +66,9 @@ public final class StampService {
         player.playSoundToPlayer(SoundEvents.BLOCK_WOOD_PLACE, SoundCategory.PLAYERS, 1.0F, 0.6F);
         say(player, "Carimbo na caderneta: " + name(town) + " (" + book.size() + "/" + StampPolicy.TOWNS.size() + ").",
                 Formatting.GOLD);
+        var recipe = io.github.lukvi.verdenworld.core.OwnTavernPolicy.recipeOf(town);
+        if (recipe != null) say(player, "O taverneiro ensina uma receita da casa: " + recipe.dish().name()
+                + ". Os fregueses da sua taverna agora podem pedir.", Formatting.AQUA);
         if (book.size() == 1) {
             give(player, new ItemStack(BOOK));
             say(player, "Você ganhou a Caderneta do Viajante. Use-a para ver os carimbos e a próxima taverna.",
