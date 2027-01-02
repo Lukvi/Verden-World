@@ -84,3 +84,6 @@
 ## s.contra2 | saudacao | Cumprimento
 @ requer=contrariou
 : Não guardo rancor. Guardo, sim. Um pouquinho. Fale.
+## s.sino | saudacao | Cumprimento
+@ requer=v.fim noite
+: Quem vem lá? ...Ah, você. Desde aquela noite a rua dorme melhor.

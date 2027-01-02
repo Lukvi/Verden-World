@@ -13,6 +13,8 @@ A conversa de sempre (clique direito) continua igual. Amizade, laços e marcos s
   Agachado, ninguém chama. No máximo um a cada 45 s; o mesmo morador só repete após 8 min.
 - **Lembranças** (`lembranca`): algumas respostas viram a marca `disse.<assunto>.<1-4>`; um dia depois o mesmo morador
   retoma o assunto. Só se grava o que alguma lembrança usa.
+- **Tramas** (`tramas.prosa`, `ostrel.prosa`): Jord, Geerd, Villaes e o vilão Ostrel, com dilema e epílogos
+  diferentes. Personagens originais, fora da trama dos livros. `ProsaChecks` joga três caminhos.
 - **Boatos**: arco concluído entra no `GossipService`.
 - **Enigmas** com prêmio único e o arco final **A mesa comprida**, liberado pelos cinco arcos.
 - `ProsaChecks` joga os arcos até o fim e falha se algum ficar sem saída.
