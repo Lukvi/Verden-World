@@ -31,7 +31,7 @@ public final class PreviaViagem {
                 new VoyageUi.Line("x:fugir", "Chicotear e fugir", "", 0, false)), 0, 0);
         event.save(args[0] + "/evento.png");
         var hud = new PreviaMagia.Canvas(VoyageUi.HUD_W + 16, VoyageUi.HUD_H + 16, new Color(0x3B4A5C));
-        VoyageUi.hud(hud, 8, 8, "Interseção dos Rios", 0.35, "1 h 32 min", false, "Y", "Shift");
+        VoyageUi.hud(hud, 8, 8, "Interseção dos Rios", 0.35, "1 h 32 min", false, false, "Y", "Shift");
         hud.save(args[0] + "/barra.png");
     }
 }

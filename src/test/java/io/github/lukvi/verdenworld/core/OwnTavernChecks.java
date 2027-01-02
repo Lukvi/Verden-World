@@ -38,6 +38,25 @@ public final class OwnTavernChecks {
                 String note = OwnTavernPolicy.note(served, 0, seed);
                 check(note.startsWith("Dia 1: ") && note.length() < 110 && !note.contains("%"), "recado: " + note);
             }
+        var towns = new java.util.HashSet<String>();
+        var items = new java.util.HashSet<String>();
+        for (var house : OwnTavernPolicy.MENU) items.add(house.item());
+        for (var recipe : OwnTavernPolicy.RECIPES) {
+            check(StampPolicy.TOWNS.contains(recipe.town()) && towns.add(recipe.town()),
+                    "receita sem carimbo ou repetida: " + recipe.town());
+            check(items.add(recipe.dish().item()) && recipe.dish().price() > 0 && recipe.dish().name().contains(" "),
+                    "prato repetido ou mal descrito: " + recipe.dish());
+        }
+        var none = java.util.Set.<String>of();
+        check(OwnTavernPolicy.menu(none).equals(OwnTavernPolicy.MENU)
+                && OwnTavernPolicy.menu(towns).size() == OwnTavernPolicy.MENU.size() + OwnTavernPolicy.RECIPES.size(),
+                "cardápio cresce com os carimbos");
+        int road = 0;
+        for (int seed = 0; seed < 300; seed++) {
+            check(OwnTavernPolicy.MENU.contains(OwnTavernPolicy.order(seed, none)), "pedido sem receita aprendida");
+            if (!OwnTavernPolicy.MENU.contains(OwnTavernPolicy.order(seed, towns))) road++;
+        }
+        check(road == 100, "um em cada três pede receita da estrada: " + road);
         System.out.println("OwnTavernChecks: ok");
     }
 

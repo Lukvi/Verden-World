@@ -47,7 +47,7 @@ final class VoyageClient {
             VoyageUi.hud(new GuiPainter(context),
                     (context.getScaledWindowWidth() - VoyageUi.HUD_W) / 2,
                     context.getScaledWindowHeight() - 76 - VoyageUi.HUD_H,
-                    state.destination(), state.progress(), VoyageUi.duration(state.seconds()), state.boat(),
+                    state.destination(), state.progress(), VoyageUi.duration(state.seconds()), state.boat(), state.air(),
                     panelKey.getBoundKeyLocalizedText().getString(),
                     client.world != null && client.world.getRegistryKey().getValue().getPath().equals("alto_mar")
                             ? "" : client.options.sneakKey.getBoundKeyLocalizedText().getString());
@@ -60,7 +60,8 @@ final class VoyageClient {
     private static void sway(MinecraftClient client) {
         if (state == null || client.player == null || client.currentScreen != null || client.isPaused()
                 || !client.options.getBobView().getValue()) return;
-        boolean boat = state.boat();
+        // O balão flutua como um barco, só que mais de leve.
+        boolean boat = state.boat() || state.air();
         double speed = boat ? 0.07 : 0.55, strength = boat ? 1.1 : 0.22;
         swayTicks++;
         // Soma a diferença entre dois instantes: o mouse continua livre e nada acumula.

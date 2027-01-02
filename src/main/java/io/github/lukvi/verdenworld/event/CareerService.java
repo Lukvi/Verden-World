@@ -200,7 +200,8 @@ public final class CareerService {
         long day = today(player);
         int done = worker.shifts.getOrDefault(career.name(), 0), rank = CareerPolicy.rank(done);
         worker.streak = worker.lastPaid >= day - 1 ? worker.streak + 1 : 0;
-        int pay = GuildService.wage(player, CareerPolicy.pay(career, rank, worker.streak, worker.quick));
+        int pay = SkyService.wage(player,
+                GuildService.wage(player, CareerPolicy.pay(career, rank, worker.streak, worker.quick)));
         ShopTradeService.give(player, VerdenWorldMod.MONTER, pay);
         worker.shifts.put(career.name(), done + 1);
         worker.lastPaid = day;

@@ -902,6 +902,7 @@ public static final ItemGroup VERDEN_GROUP = FabricItemGroup.builder()
         io.github.lukvi.verdenworld.world.IntersectionBlocks.register();
         io.github.lukvi.verdenworld.world.WhisperFieldsBlocks.register();
         io.github.lukvi.verdenworld.event.TollService.register();
+        MoonStagContent.register();
         io.github.lukvi.verdenworld.event.WhisperFieldsService.register();
         io.github.lukvi.verdenworld.event.IntersectionLifeService.register();
         io.github.lukvi.verdenworld.event.BlockadeService.register();
@@ -983,6 +984,7 @@ public static final ItemGroup VERDEN_GROUP = FabricItemGroup.builder()
         PayloadTypeRegistry.playS2C().register(io.github.lukvi.verdenworld.network.VerdenStoryPayload.ID,
                 io.github.lukvi.verdenworld.network.VerdenStoryPayload.CODEC);
         io.github.lukvi.verdenworld.event.GuildService.register();
+        io.github.lukvi.verdenworld.event.SkyService.register();
         PayloadTypeRegistry.playS2C().register(io.github.lukvi.verdenworld.network.VerdenChroniclePayload.ID,
                 io.github.lukvi.verdenworld.network.VerdenChroniclePayload.CODEC);
         io.github.lukvi.verdenworld.event.ChronicleService.register();
