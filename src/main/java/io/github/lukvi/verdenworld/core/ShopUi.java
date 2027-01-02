@@ -35,6 +35,7 @@ public final class ShopUi {
                 case "roupas" -> "Simples";
                 case "atelie" -> "Sob medida";
                 case "quarto" -> "Quarto";
+                case "propria" -> "Taverna";
                 default -> "Trabalho";
             },
                     x + 10 + i * 62, y + 37, 58, 15));
