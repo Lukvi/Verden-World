@@ -95,7 +95,10 @@ public final class MailService {
         box.waiting.add(new MailState.Letter(day(player.getServerWorld()) + 1, from,
                 MailPolicy.body(kind, from, place, detail, player.getGameProfile().getName(), seed),
                 gift.item(), gift.count()));
-        while (box.waiting.size() > MailPolicy.QUEUE) box.waiting.remove(0);
+        // Só as cartas de agradecimento cedem lugar: as de post() ("modid:item") não se repetem.
+        for (int i = 0; box.waiting.size() > MailPolicy.QUEUE && i < box.waiting.size(); )
+            if (box.waiting.get(i).gift().contains(":")) i++;
+            else box.waiting.remove(i);
         state.markDirty();
     }
 
@@ -182,7 +185,6 @@ public final class MailService {
         MailState state = MailState.get(player.getServerWorld());
         MailState.Box box = state.of(player.getUuid());
         box.waiting.add(new MailState.Letter(day(player.getServerWorld()) + 1, from, body, gift, count));
-        while (box.waiting.size() > MailPolicy.QUEUE) box.waiting.remove(0);
         state.markDirty();
     }
 
