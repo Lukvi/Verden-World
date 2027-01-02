@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "food",
+  "ingredients": [
+    {
+      "item": "verden_world:morango"
+    },
+    {
+      "item": "verden_world:morango"
+    },
+    {
+      "item": "verden_world:morango"
+    },
+    {
+      "item": "minecraft:wheat"
+    },
+    {
+      "item": "minecraft:sugar"
+    }
+  ],
+  "result": {
+    "id": "verden_world:torta_de_morango",
+    "count": 1
+  }
+}

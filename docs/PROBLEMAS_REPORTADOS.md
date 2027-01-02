@@ -97,3 +97,4 @@ A divisão abaixo segue o quadro; onde um item tocar a área de outro, combine p
 - [x] Cartas do mensageiro, Caderneta do Viajante e livro da taverna não abriam ao usar; corrigido (02/01).
 - [x] Receitas da estrada (02/01): cada taverna carimbada na Caderneta (12 delas) ensina um prato novo, que os fregueses da sua taverna passam a pedir. O livro da casa mostra o que falta.
 - Fregueses fixos (02/01): na sua taverna, o primeiro freguês do dia pode ser a Cartógrafa, o Pescador, a Jardineira ou o Soldado de folga (personagens do jogo, não dos livros). Cada um conta a história em 4 visitas e depois manda uma carta com presente, que chega quando você está a céu aberto.
+- Pesca (02/01): cada peixe fisgado vira uma espécie da água (rio, lago, mar, gelo, pântano, deserto, Verlaaf), com tamanho e recorde no Caderno do Pescador; há lendários e prêmios. Os peixes são invenção do jogo, não dos livros.

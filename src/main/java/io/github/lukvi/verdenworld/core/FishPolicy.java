@@ -49,6 +49,7 @@ public final class FishPolicy {
             fish("peixe_sapo", "Peixe-sapo", Water.PANTANO, When.CHUVA, 14, 12, 30),
             fish("boca_de_lama", "Boca-de-lama", Water.PANTANO, When.NOITE, 1, 130, 220),
             fish("barrigudinho", "Barrigudinho", Water.DESERTO, When.SEMPRE, 40, 3, 7),
+            fish("cascudo", "Cascudo-do-canal", Water.DESERTO, When.DIA, 25, 12, 35),
             fish("peixe_de_areia", "Peixe-de-areia", Water.DESERTO, When.NOITE, 8, 20, 40),
             fish("violeta", "Violetinha", Water.VERLAAF, When.SEMPRE, 30, 6, 15),
             fish("lume", "Peixe-lume", Water.VERLAAF, When.NOITE, 6, 10, 28));

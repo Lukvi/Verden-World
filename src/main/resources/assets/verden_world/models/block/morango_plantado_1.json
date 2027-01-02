@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/crop",
+  "textures": {
+    "crop": "verden_world:block/morango_plantado_1"
+  }
+}

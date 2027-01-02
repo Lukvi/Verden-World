@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "verden_world:nabo_plantado",
+    "verden_world:morango_plantado",
+    "verden_world:cebola_plantado",
+    "verden_world:pimenta_plantado",
+    "verden_world:inhame_plantado"
+  ]
+}
