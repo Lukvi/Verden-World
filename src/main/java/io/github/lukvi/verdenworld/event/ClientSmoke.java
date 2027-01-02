@@ -378,7 +378,7 @@ public final class ClientSmoke {
 
     private static void lifeBook(MinecraftServer server) {
         var player = player(server);
-        player.getInventory().selectedSlot = 7;
+        player.getInventory().selectedSlot = 0;
         player.setStackInHand(Hand.MAIN_HAND, new ItemStack(OwnTavernService.SIGN));
         OwnTavernService.SIGN.use(server.getOverworld(), player, Hand.MAIN_HAND);
     }
