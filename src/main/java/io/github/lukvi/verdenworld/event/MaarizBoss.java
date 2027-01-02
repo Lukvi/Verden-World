@@ -5,6 +5,7 @@ import io.github.lukvi.verdenworld.core.Location;
 import io.github.lukvi.verdenworld.core.VerdenTerrain;
 import io.github.lukvi.verdenworld.entity.ClueEntity;
 import io.github.lukvi.verdenworld.entity.MaroonEntity;
+import io.github.lukvi.verdenworld.entity.PowderKegEntity;
 import io.github.lukvi.verdenworld.world.MaarizStructures;
 import io.github.lukvi.verdenworld.world.VerdenChunkGenerator;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -43,6 +44,13 @@ public final class MaarizBoss {
     public static final EntityType<ClueEntity> SHAVINGS = clue("clue_shavings");
     public static final EntityType<ClueEntity> LOGBOOK = clue("clue_logbook");
 
+    public static final EntityType<PowderKegEntity> KEG = Registry.register(Registries.ENTITY_TYPE,
+            Identifier.of("verden_world", "powder_keg"),
+            EntityType.Builder.<PowderKegEntity>create(PowderKegEntity::new, SpawnGroup.MISC)
+                    .dimensions(0.8F, 1.0F).build("powder_keg"));
+    /** Centro da arena, ao sul do ancoradouro. */
+    public static final int ARENA_DZ = 78;
+
     private MaarizBoss() { }
 
     private static EntityType<ClueEntity> clue(String id) {
@@ -59,7 +67,7 @@ public final class MaarizBoss {
 
     public static void register() {
         FabricDefaultAttributeRegistry.register(MAROON, MobEntity.createMobAttributes()
-                .add(EntityAttributes.GENERIC_MAX_HEALTH, 250.0)
+                .add(EntityAttributes.GENERIC_MAX_HEALTH, 400.0)
                 .add(EntityAttributes.GENERIC_ARMOR, 8.0)
                 .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 8.0)
                 .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.27)
@@ -67,6 +75,8 @@ public final class MaarizBoss {
         for (var type : List.of(LETTER, SHAVINGS, LOGBOOK)) {
             FabricDefaultAttributeRegistry.register(type, MobEntity.createMobAttributes());
         }
+        FabricDefaultAttributeRegistry.register(KEG, MobEntity.createMobAttributes());
+        egg(KEG, "powder_keg_spawn_egg", 0x8C5E34, 0xAA241E);
         egg(MAROON, "maroon_spawn_egg", 0x263246, 0xB0AEA8);
         egg(LETTER, "clue_letter_spawn_egg", 0xE8DCB4, 0x7C1E28);
         egg(SHAVINGS, "clue_shavings_spawn_egg", 0x747066, 0xB2AEA6);
@@ -94,12 +104,17 @@ public final class MaarizBoss {
         place(world, LETTER, capital.x + MaarizStructures.PALACE_DX + 6, capital.z + MaarizStructures.PALACE_DZ - 2);
         place(world, SHAVINGS, tortuga.x + MaarizStructures.FACTORY_DX + 6, tortuga.z + MaarizStructures.FACTORY_DZ - 6);
         place(world, LOGBOOK, golfo.x + 1, golfo.z + 24);
-        // Maroon espera no cruzamento do trapiche.
+        // Maroon espera no meio da ruína, cercada de mar.
         int x = golfo.x;
-        int z = golfo.z + 48;
+        int z = golfo.z + ARENA_DZ;
         boolean hunter = world.getPlayers().stream().anyMatch(p -> Math.abs(p.getX() - x) < 48
                 && Math.abs(p.getZ() - z) < 48 && !p.getCommandTags().contains(DEFEATED_TAG));
         if (!hunter || !world.shouldTickEntity(new BlockPos(x, 64, z))) return;
+        boolean fighting = !world.getEntitiesByType(MAROON, e -> e.stage() != MaroonEntity.CAPTAIN).isEmpty();
+        // Os barris só voltam entre uma luta e outra: durante o combate, cada um conta.
+        if (!fighting) {
+            for (int[] k : new int[][]{{-11, -3}, {11, -3}, {-7, 9}, {7, 9}}) keg(world, x + k[0], z + k[1]);
+        }
         if (world.getEntitiesByType(MAROON, new Box(x - 64, world.getBottomY(), z - 64, x + 64, world.getTopY(), z + 64),
                 e -> e.getCommandTags().contains(OWN)).isEmpty()) {
             MaroonEntity maroon = MAROON.create(world);
@@ -109,6 +124,16 @@ public final class MaarizBoss {
             maroon.addCommandTag(OWN);
             world.spawnEntity(maroon);
         }
+    }
+
+    private static void keg(ServerWorld world, int x, int z) {
+        if (!world.getEntitiesByType(KEG, new Box(x - 1, VerdenTerrain.SEA - 4, z - 1, x + 2, VerdenTerrain.SEA + 6, z + 2),
+                e -> true).isEmpty()) return;
+        PowderKegEntity keg = KEG.create(world);
+        if (keg == null) return;
+        keg.refreshPositionAndAngles(x + 0.5, VerdenTerrain.SEA + 2, z + 0.5, 0, 0);
+        keg.setAiDisabled(true);
+        world.spawnEntity(keg);
     }
 
     private static void place(ServerWorld world, EntityType<ClueEntity> type, int x, int z) {
