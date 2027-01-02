@@ -44,3 +44,9 @@
 ## c.14 | chamado | Chamado
 @ requer=f.fim amizade=10
 : Olha quem puxou a cadeira na mesa comprida!
+## c.lembra | chamado | Chamado
+@ requer=lembra
+: {jogador}, fiquei pensando no que você disse.
+## c.lembra2 | chamado | Chamado
+@ requer=lembra
+: Ei. Tem um minuto? É sobre aquela conversa.

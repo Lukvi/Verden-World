@@ -102,6 +102,8 @@ public final class ProsaService {
             if (book.scenes().values().stream().anyMatch(s -> s.conditions().stream().anyMatch(x -> x.startsWith("mesmo="))
                     && !s.kind().equals("socorro") && available(s, c)))
                 c.marks().put("espera", new Prosa.Mark(c.npc(), c.day()));
+            if (book.scenes().values().stream().anyMatch(s -> s.kind().equals("lembranca") && available(s, c)))
+                c.marks().put("lembra", new Prosa.Mark(c.npc(), c.day()));
             List<Prosa.Scene> fits = new ArrayList<>(book.scenes().values());
             fits.removeIf(s -> !s.kind().equals("chamado") || !Prosa.matches(s.conditions(), c));
             if (fits.isEmpty()) continue;
@@ -217,7 +219,7 @@ public final class ProsaService {
     }
 
     private static String key(Prosa.Scene scene, String mark, String npc) {
-        return scene.kind().equals("romance") ? mark + "@" + npc : mark;
+        return scene.kind().equals("romance") || scene.kind().equals("lembranca") ? mark + "@" + npc : mark;
     }
 
     private static boolean available(Prosa.Scene scene, Prosa.Context c) {
@@ -241,7 +243,7 @@ public final class ProsaService {
         // Primeiro o que este morador está esperando de você.
         scenes.stream().filter(s -> s.conditions().stream().anyMatch(x -> x.startsWith("mesmo="))).limit(2)
                 .forEach(s -> add(ids, labels, "entregar:" + s.id(), "! " + s.title()));
-        for (String kind : new String[] {"final", "arco", "eco", "encargo", "romance", "roda", "historia", "enigma"}) {
+        for (String kind : new String[] {"lembranca", "final", "arco", "eco", "encargo", "romance", "roda", "historia", "enigma"}) {
             if (kind.equals("roda") && partnerFor(player, resident) == null) continue;
             scenes.stream().filter(s -> s.kind().equals(kind)
                             && s.conditions().stream().noneMatch(x -> x.startsWith("mesmo="))).findFirst()
@@ -271,7 +273,7 @@ public final class ProsaService {
     private static String color(String kind) {
         return switch (kind) {
             case "romance" -> "flerte";
-            case "roda" -> "conversar";
+            case "roda", "lembranca" -> "conversar";
             case "arco", "encargo", "final" -> "ajuda";
             default -> "historia";
         };
@@ -377,6 +379,12 @@ public final class ProsaService {
         state.of(player.getUuid()).put("falou." + topic.id() + "@" + npc, new Prosa.Mark(npc, day));
         state.markDirty();
         gain(player, resident, choice.gain(), true);
+        // Só se guarda o que alguém vai retomar depois.
+        String said = "disse." + topic.id() + "." + (index + 1);
+        if (book.scenes().values().stream().anyMatch(s -> s.conditions().contains("requer=" + said))) {
+            state.of(player.getUuid()).put(said + "@" + npc, new Prosa.Mark(npc, day));
+            resident.setPersistent();
+        }
         menu(player, resident, session, topic.replies().get(index));
     }
 
