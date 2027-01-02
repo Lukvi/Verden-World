@@ -111,20 +111,14 @@ public final class ClientSmoke {
         });
         step(600, () -> tavernBuy(server));
         step(100, () -> tavernOpen(server));
-        step(40, () -> lifeStart(server));
-        step(600, () -> lifeLook(server));
-        step(20, () -> tell(server, "shot:noite"));
-        step(40, () -> tavernServe(server));
-        step(300, () -> lifeLook(server));
+        step(40, () -> recipeStart(server));
+        for (int i = 0; i < 4; i++) {
+            step(900, () -> tavernLook(server));
+            step(20, () -> tavernServe(server));
+        }
         step(60, () -> lifeHold(server));
         step(60, () -> lifeBook(server));
         step(40, () -> tell(server, "shot:livro"));
-        step(40, () -> tell(server, "close"));
-        step(40, () -> otherBook(server, "carta"));
-        step(40, () -> tell(server, "shot:carta"));
-        step(40, () -> tell(server, "close"));
-        step(40, () -> otherBook(server, "caderneta"));
-        step(40, () -> tell(server, "shot:caderneta"));
         step(40, () -> tell(server, "close"));
         step(100, () -> tell(server, "stop"));
     }
@@ -392,6 +386,18 @@ public final class ClientSmoke {
         stack.getItem().use(server.getOverworld(), player, Hand.MAIN_HAND);
     }
 
+    private static void recipeStart(MinecraftServer server) {
+        var player = player(server);
+        var book = io.github.lukvi.verdenworld.player.StampState.get(server.getOverworld()).of(player.getUuid());
+        for (String town : io.github.lukvi.verdenworld.core.StampPolicy.TOWNS)
+            book.put(town, new io.github.lukvi.verdenworld.player.StampState.Stamp("teste", 1));
+        for (var recipe : io.github.lukvi.verdenworld.core.OwnTavernPolicy.RECIPES) {
+            var item = net.minecraft.registry.Registries.ITEM.get(net.minecraft.util.Identifier.of(recipe.dish().item()));
+            log("RECEITA " + recipe.town() + " " + recipe.dish().item() + " existe=" + (item != net.minecraft.item.Items.AIR));
+        }
+        server.getOverworld().setTimeOfDay(8000);
+    }
+
     private static void lifeHold(MinecraftServer server) {
         var player = player(server);
         log("VIDA slot servidor=" + player.getInventory().selectedSlot);
@@ -455,7 +461,8 @@ public final class ClientSmoke {
         var player = player(server);
         for (var guest : guests(server)) {
             String name = guest.getName().getString();
-            for (var dish : io.github.lukvi.verdenworld.core.OwnTavernPolicy.MENU)
+            for (var dish : io.github.lukvi.verdenworld.core.OwnTavernPolicy.menu(
+                    io.github.lukvi.verdenworld.core.StampPolicy.TOWNS.stream().collect(java.util.stream.Collectors.toSet())))
                 if (name.endsWith(dish.name())) {
                     player.getInventory().selectedSlot = 8;
                     player.setStackInHand(Hand.MAIN_HAND, new ItemStack(net.minecraft.registry.Registries.ITEM
