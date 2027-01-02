@@ -81,7 +81,8 @@ public final class ShopTradeService {
         List<String> tabs = new ArrayList<>(List.of("balcao"));
         if (rooms(keeper) != null) tabs.add("quarto");
         if (delivery) tabs.add("trabalho");
-        return tabs.size() > 1 ? tabs : List.of();
+        tabs.add("propria");
+        return tabs;
     }
 
     /** Entrega de quadro ou de morador destinada a esta cidade: qualquer balcão dela recebe. */
@@ -155,6 +156,7 @@ public final class ShopTradeService {
                 if (message.isEmpty()) message = "Sob medida: pague agora, retire em 5 minutos.";
             }
             case "quarto" -> InnService.describe(player, BlockPos.fromLong(shop(keeper)), text, actions);
+            case "propria" -> OwnTavernService.describe(player, text, actions);
             default -> { }
         }
         if (message.isEmpty() && view.equals("balcao") && keeper.getCommandTags().contains("verden_market_vendor")
@@ -162,6 +164,9 @@ public final class ShopTradeService {
             message = "Agache e clique para o mercado regional.";
         if (message.isEmpty() && view.equals("balcao") && JobPolicy.discountPercent(done) > 0)
             message = "Freguês da casa: " + JobPolicy.discountPercent(done) + "% de desconto.";
+        else if (message.isEmpty() && view.equals("balcao") && keeper.getCommandTags().contains(TAVERN)
+                && counterKeeper(keeper) && OwnTavernService.inviting(player))
+            message = "Quer uma taverna sua? Veja a aba Taverna.";
         else if (message.isEmpty() && view.equals("balcao") && keeper.getCommandTags().contains(TAVERN))
             message = "Dados e pedidos? Procure nas mesas.";
         if (message.isEmpty() && tag(keeper, TRADE, "").equals("TAILOR") && !view.equals("trabalho"))
@@ -362,6 +367,13 @@ public final class ShopTradeService {
                 }
                 case "retirar" -> {
                     if (view.equals("atelie")) open(player, keeper, view, collect(player), null);
+                }
+                case "abrir" -> {
+                    if (view.equals("propria"))
+                        open(player, keeper, view, OwnTavernService.accept(player, tag(keeper, TOWN, "")), null);
+                }
+                case "tabuleta" -> {
+                    if (view.equals("propria")) open(player, keeper, view, OwnTavernService.lend(player), null);
                 }
                 case "ver" -> {
                     if (tabs(player, keeper).contains(parts[2])) open(player, keeper, parts[2], "", null);
