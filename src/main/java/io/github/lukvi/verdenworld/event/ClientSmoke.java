@@ -281,19 +281,6 @@ public final class ClientSmoke {
 
     private static void heaven(MinecraftServer server, String tag) {
         var p = player(server);
-        var sky = io.github.lukvi.verdenworld.player.SkyState.get(p.getServerWorld()).of(p.getUuid());
-        VerdenWorldMod.LOG.info("SMOKE {} | acesas={} niveis={} dano={} armadura={} passo={} alcance={} vida={}/{} sorte={} efeitos={}",
-                tag, sky.lit, io.github.lukvi.verdenworld.player.PlayerProgressState.get(p.getServerWorld())
-                        .get(p.getUuid()).totalLevels(),
-                p.getAttributeValue(net.minecraft.entity.attribute.EntityAttributes.GENERIC_ATTACK_DAMAGE),
-                p.getArmor(),
-                p.getAttributeValue(net.minecraft.entity.attribute.EntityAttributes.GENERIC_MOVEMENT_SPEED),
-                p.getAttributeValue(net.minecraft.entity.attribute.EntityAttributes.PLAYER_BLOCK_INTERACTION_RANGE),
-                p.getHealth(), p.getMaxHealth(), p.getLuck(), p.getStatusEffects().size());
-    }
-
-    private static void heaven(MinecraftServer server, String tag) {
-        var p = player(server);
         VerdenWorldMod.LOG.info("SMOKE {} | dano={} armadura={} alcance={} vida={}/{} absorcao={} efeitos={}", tag,
                 p.getAttributeValue(net.minecraft.entity.attribute.EntityAttributes.GENERIC_ATTACK_DAMAGE),
                 p.getArmor(),
