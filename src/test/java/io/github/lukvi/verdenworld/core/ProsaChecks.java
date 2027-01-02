@@ -24,6 +24,10 @@ public final class ProsaChecks {
         long lines = 0;
         // "espera" é posta pelo serviço quando há uma entrega pendente com aquele morador.
         marks.add("espera");
+        marks.add("lembra");
+        // Cada resposta de um assunto pode virar lembrança.
+        book.topics().keySet().forEach(id -> java.util.stream.IntStream.rangeClosed(1, 4)
+                .forEach(i -> marks.add("disse." + id + "." + i)));
         for (Prosa.Scene scene : book.scenes().values())
             if (scene.kind().equals("chamado"))
                 check(scene.nodes().get("inicio").lines().get(0).length() <= 60, "chamado longo: " + scene.id());
@@ -72,7 +76,7 @@ public final class ProsaChecks {
                 check(scene.conditions().contains("romance") || scene.conditions().stream()
                         .anyMatch(c -> c.startsWith("laco=") && !c.contains("NONE")), "romance sem trava: " + scene.id());
         }
-        play(book);
+        for (int path = 0; path < 3; path++) play(book, path);
         long paths = Prosa.paths(book);
         check(paths >= 2000, "banco pequeno: " + paths);
         System.out.println("ProsaChecks: " + book.topics().size() + " assuntos, " + book.scenes().size()
@@ -80,10 +84,10 @@ public final class ProsaChecks {
     }
 
     /** Joga os arcos do começo ao fim, para provar que nenhum passo fica sem saída. */
-    private static void play(Prosa.Book book) {
+    private static void play(Prosa.Book book, int path) {
         Map<String, Prosa.Mark> marks = new HashMap<>();
         long day = 0;
-        for (int turn = 0; turn < 60; turn++, day++) {
+        for (int turn = 0; turn < 80; turn++, day++) {
             for (Prosa.Scene scene : book.scenes().values()) {
                 if (!Set.of("arco", "encargo", "eco", "final").contains(scene.kind())
                         || marks.containsKey("feito." + scene.id())) continue;
@@ -99,7 +103,8 @@ public final class ProsaChecks {
                 if (!Prosa.matches(scene.conditions(), c)) continue;
                 Prosa.Node node = scene.nodes().get("inicio");
                 while (node != null && !node.choices().isEmpty()) {
-                    Prosa.Choice choice = node.choices().get(0);
+                    var forward = node.choices().stream().filter(x -> !x.postpone()).toList();
+                    Prosa.Choice choice = forward.get(Math.min(path, forward.size() - 1));
                     for (String mark : choice.marks())
                         if (mark.startsWith("-")) marks.remove(mark.substring(1));
                         else marks.put(mark, new Prosa.Mark(npc, day));
@@ -109,8 +114,9 @@ public final class ProsaChecks {
                 Prosa.journal(book, marks, day);
             }
         }
-        for (String end : new String[] {"a1.fim", "a2.fim", "a3.fim", "a4.fim", "a5.fim", "f.fim"})
-            check(marks.containsKey(end), "arco sem como terminar: " + end);
+        for (String end : new String[] {"a1.fim", "a2.fim", "a3.fim", "a4.fim", "a5.fim", "f.fim",
+                "j.epilogo", "g.epilogo", "b.epilogo", "v.epilogo"})
+            check(marks.containsKey(end), "arco sem como terminar no caminho " + path + ": " + end);
         check(Prosa.journal(book, marks, day).isEmpty(), "diário com sobra: " + Prosa.journal(book, marks, day));
     }
 

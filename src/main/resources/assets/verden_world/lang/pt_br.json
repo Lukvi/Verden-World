@@ -1,4 +1,5 @@
 {
+  "entity.verden_world.riding_camel": "Camelo de montaria",
   "entity.verden_world.norona_ghost": "Norona shade",
   "item.verden_world.norona_ghost_spawn_egg": "Norona shade spawn egg",
   "entity.verden_world.kraken_arm": "Gulf tentacle",
@@ -521,7 +522,7 @@
   "introduction.verden.action.choose_name": "Escolher meu nome",
   "introduction.verden.action.continue": "Continuar",
   "introduction.verden.action.open_eyes": "Abrir os olhos",
-  "introduction.verden.action.skip": "Pular cena",
+  "introduction.verden.action.skip": "Pular abertura (S) »",
   "introduction.verden.accessibility.sound_on": "Som ligado",
   "introduction.verden.accessibility.sound_off": "Som silenciado",
   "introduction.verden.accessibility.fast_text": "Texto rápido",
@@ -968,5 +969,6 @@
   "item.verden_world.coroa_morke": "Coroa de espinhos",
   "item.verden_world.encomenda": "Encomenda",
   "item.verden_world.caderneta": "Caderneta do Viajante",
-  "item.verden_world.carta": "Carta"
+  "item.verden_world.carta": "Carta",
+  "item.verden_world.tabuleta_taverna": "Tabuleta de taverna"
 }

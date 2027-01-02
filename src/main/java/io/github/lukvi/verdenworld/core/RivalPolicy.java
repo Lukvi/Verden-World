@@ -66,11 +66,11 @@ public final class RivalPolicy {
     }
 
     /**
-     * O passo do ladrão: quanto mais escapou, mais confiante e rápido. Os moradores têm velocidade base
-     * alta: 0,5 aqui já é perto da corrida do jogador.
+     * O passo do ladrão: quanto mais escapou, mais confiante e rápido. Com a velocidade base dos moradores
+     * em 0,5, 0,7 aqui já é perto da corrida do jogador.
      */
     public static double pace(int escapes) {
-        return 0.50 + 0.01 * Math.min(escapes, 3);
+        return 0.70 + 0.014 * Math.min(escapes, 3);
     }
 
     /** O prêmio pela cabeça de um ladrão que já escapou. */

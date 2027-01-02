@@ -109,6 +109,8 @@ public final class RoadEncounterService {
             // Espectadores não devem materializar entidades; tempestades fortes
             // também suspendem novos encontros até o tempo melhorar.
             if (!RoadEncounterPolicy.shouldRoll(player.isSpectator(), world.isThundering())) continue;
+            // Quem está numa viagem contratada tem os imprevistos dela.
+            if (VoyageService.traveling(player.getUuid())) continue;
             int chanceDenominator = RoadEncounterPolicy.chanceDenominator(
                     hasActiveTravelEvent(world, terrain, player));
             if (world.random.nextInt(chanceDenominator) != 0) continue;

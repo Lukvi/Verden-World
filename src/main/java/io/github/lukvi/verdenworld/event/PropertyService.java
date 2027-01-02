@@ -149,7 +149,8 @@ public final class PropertyService {
                 offer.doorX(), offer.base(), offer.doorZ()));
         if (lot) mark(world, offer, name);
         tell(player, (lot ? "O lote é seu. " : "A casa é sua. ") + "Ela fica em " + offer.doorX() + ", "
-                + offer.doorZ() + "; o posto da diligência leva até lá.");
+                + offer.doorZ() + "; o posto da diligência leva até lá."
+                + (lot ? "" : " Com uma tabuleta de taverna no chão, ela vira a sua taverna."));
     }
 
     /** Só terra e mato: nada do que alguém tenha construído. */

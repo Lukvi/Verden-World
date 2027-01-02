@@ -104,6 +104,11 @@ public final class CineScreen extends Screen {
         // Um piscar escuro em cada corte.
         float dark = 1F - Math.min(1F, (age + delta) / 8F);
         if (dark > 0.03F) context.fill(0, bar, width, height - bar, (int) (dark * 255) << 24);
+        // O último plano escurece antes de devolver o controle.
+        if (shot == shots.size() - 1) {
+            float end = (age + delta - (shots.get(shot).ticks() - 16)) / 16F;
+            if (end > 0F) context.fill(0, bar, width, height - bar, (int) (Math.min(1F, end) * 255) << 24);
+        }
         if (!caption.isEmpty() && total > 30) {
             context.drawTextWithShadow(textRenderer, caption, 14, height - bar - 18, 0xFFF3E2B0);
         }

@@ -19,7 +19,7 @@ import java.util.Set;
 public final class Prosa {
     public static final List<String> FILES = List.of("assuntos_vida", "assuntos_mundo", "assuntos_lugares",
             "historias", "romance", "missoes",
-            "saudacoes", "ecos", "enigmas", "final", "rodas", "chamados");
+            "saudacoes", "ecos", "enigmas", "final", "rodas", "chamados", "lembrancas", "tramas", "ostrel");
     public static final List<String> TEMPERS =
             List.of("CORAJOSO", "CAUTELOSO", "GENTIL", "RANZINZA", "CURIOSO", "BRINCALHAO");
     public static final int DAILY_GAIN = 6;

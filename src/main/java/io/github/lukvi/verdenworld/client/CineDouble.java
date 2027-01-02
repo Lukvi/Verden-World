@@ -28,6 +28,8 @@ public final class CineDouble extends OtherClientPlayerEntity {
         bodyYaw = prevBodyYaw = original.bodyYaw;
         headYaw = prevHeadYaw = original.headYaw;
         getDataTracker().set(PLAYER_MODEL_PARTS, original.getDataTracker().get(PLAYER_MODEL_PARTS));
+        setSneaking(original.isSneaking());
+        setPose(original.getPose()); // quem estava agachado continua agachado na cena
         for (EquipmentSlot slot : EquipmentSlot.values()) {
             equipStack(slot, original.getEquippedStack(slot).copy());
         }

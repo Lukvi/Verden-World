@@ -372,7 +372,7 @@ public final class GpsScreen extends Screen {
         String tip = null;
         for (int i = 0; i < kinds.length; i++) {
             // Filtros: cinco medalhões por fileira; apagado quer dizer escondido.
-            int x = filterLeft() + i % 5 * 30, y = 36 + i / 5 * 22;
+            int x = filterLeft() + i % 6 * 25, y = 36 + i / 6 * 22;
             boolean on = !HIDDEN.contains(kinds[i]);
             GpsUi.icon(context, GpsUi.iconName(kinds[i]), x + 9, y + 9, 16);
             if (!on) context.fill(x, y, x + 18, y + 18, 0xC0141B1F);
@@ -480,9 +480,9 @@ public final class GpsScreen extends Screen {
         if (mouseX < left) return false;
         MapData.Kind[] kinds = MapData.Kind.values();
         if (mouseY >= 36 && mouseY < 36 + 2 * 22) {
-            int column = (int) (mouseX - filterLeft()) / 30;
-            int i = (int) (mouseY - 36) / 22 * 5 + column;
-            if (mouseX >= filterLeft() && column < 5 && i < kinds.length) {
+            int column = (int) (mouseX - filterLeft()) / 25;
+            int i = (int) (mouseY - 36) / 22 * 6 + column;
+            if (mouseX >= filterLeft() && column < 6 && i < kinds.length) {
                 if (!HIDDEN.remove(kinds[i])) HIDDEN.add(kinds[i]);
                 collect();
             }

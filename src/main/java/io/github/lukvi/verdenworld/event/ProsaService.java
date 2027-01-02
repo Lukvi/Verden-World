@@ -17,6 +17,8 @@ import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.item.Item;
+import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.item.ItemStack;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.sound.SoundCategory;
@@ -102,6 +104,8 @@ public final class ProsaService {
             if (book.scenes().values().stream().anyMatch(s -> s.conditions().stream().anyMatch(x -> x.startsWith("mesmo="))
                     && !s.kind().equals("socorro") && available(s, c)))
                 c.marks().put("espera", new Prosa.Mark(c.npc(), c.day()));
+            if (book.scenes().values().stream().anyMatch(s -> s.kind().equals("lembranca") && available(s, c)))
+                c.marks().put("lembra", new Prosa.Mark(c.npc(), c.day()));
             List<Prosa.Scene> fits = new ArrayList<>(book.scenes().values());
             fits.removeIf(s -> !s.kind().equals("chamado") || !Prosa.matches(s.conditions(), c));
             if (fits.isEmpty()) continue;
@@ -162,9 +166,10 @@ public final class ProsaService {
             StringBuilder text = new StringBuilder("✦ ").append(task.title());
             Prosa.Mark who = marks.get("nome~" + task.npc());
             if (who != null) text.append(" · com ").append(who.npc());
-            var location = VerdenWorldMod.terrain().locations.stream()
-                    .filter(l -> l.id.equals(task.place())).findFirst().orElse(null);
-            if (location != null) text.append(" · em ").append(location.name);
+            var wanted = List.of(task.place().split(","));
+            String where = String.join(" ou ", VerdenWorldMod.terrain().locations.stream()
+                    .filter(l -> wanted.contains(l.id)).map(l -> l.name).toList());
+            if (!where.isEmpty()) text.append(" · em ").append(where);
             for (Prosa.Item need : task.items()) {
                 Item item = item(need.id());
                 text.append(" · ").append(item.getName().getString()).append(' ')
@@ -217,7 +222,7 @@ public final class ProsaService {
     }
 
     private static String key(Prosa.Scene scene, String mark, String npc) {
-        return scene.kind().equals("romance") ? mark + "@" + npc : mark;
+        return scene.kind().equals("romance") || scene.kind().equals("lembranca") ? mark + "@" + npc : mark;
     }
 
     private static boolean available(Prosa.Scene scene, Prosa.Context c) {
@@ -241,7 +246,7 @@ public final class ProsaService {
         // Primeiro o que este morador está esperando de você.
         scenes.stream().filter(s -> s.conditions().stream().anyMatch(x -> x.startsWith("mesmo="))).limit(2)
                 .forEach(s -> add(ids, labels, "entregar:" + s.id(), "! " + s.title()));
-        for (String kind : new String[] {"final", "arco", "eco", "encargo", "romance", "roda", "historia", "enigma"}) {
+        for (String kind : new String[] {"lembranca", "final", "arco", "eco", "encargo", "romance", "roda", "historia", "enigma"}) {
             if (kind.equals("roda") && partnerFor(player, resident) == null) continue;
             scenes.stream().filter(s -> s.kind().equals(kind)
                             && s.conditions().stream().noneMatch(x -> x.startsWith("mesmo="))).findFirst()
@@ -271,7 +276,7 @@ public final class ProsaService {
     private static String color(String kind) {
         return switch (kind) {
             case "romance" -> "flerte";
-            case "roda" -> "conversar";
+            case "roda", "lembranca" -> "conversar";
             case "arco", "encargo", "final" -> "ajuda";
             default -> "historia";
         };
@@ -335,6 +340,7 @@ public final class ProsaService {
                 other.say("Ah, ouça isto também.", 80);
             }
             session.scene = scene;
+            if (name.startsWith("v.")) dread(player, resident, scene);
             node(player, resident, session, "inicio");
         }
     }
@@ -368,6 +374,17 @@ public final class ProsaService {
         if (side.equals("AB")) gain(player, b, 1, false);
     }
 
+    /** O arco de Ostrel pesa o ar: um sino ao longe, fumaça e, à noite, a vista escurece um instante. */
+    private static void dread(ServerPlayerEntity player, VerdenResidentEntity resident, Prosa.Scene scene) {
+        var world = player.getServerWorld();
+        world.playSound(null, resident.getBlockPos(), SoundEvents.BLOCK_BELL_RESONATE, SoundCategory.AMBIENT,
+                0.7F, 0.6F);
+        world.spawnParticles(ParticleTypes.SMOKE, resident.getX(), resident.getY() + 0.2, resident.getZ(),
+                30, 1.2, 0.1, 1.2, 0.01);
+        if (scene.conditions().contains("noite"))
+            player.addStatusEffect(new StatusEffectInstance(StatusEffects.DARKNESS, 80, 0, false, false, false));
+    }
+
     private static void answer(ServerPlayerEntity player, VerdenResidentEntity resident, Session session,
                                int index, Prosa.Choice choice) {
         Prosa.Topic topic = session.topic;
@@ -377,6 +394,12 @@ public final class ProsaService {
         state.of(player.getUuid()).put("falou." + topic.id() + "@" + npc, new Prosa.Mark(npc, day));
         state.markDirty();
         gain(player, resident, choice.gain(), true);
+        // Só se guarda o que alguém vai retomar depois.
+        String said = "disse." + topic.id() + "." + (index + 1);
+        if (book.scenes().values().stream().anyMatch(s -> s.conditions().contains("requer=" + said))) {
+            state.of(player.getUuid()).put(said + "@" + npc, new Prosa.Mark(npc, day));
+            resident.setPersistent();
+        }
         menu(player, resident, session, topic.replies().get(index));
     }
 

@@ -30,5 +30,11 @@ public final class PreviaEventos {
                 "Dia 7: Ysa levou a melhor na praça.", "Dia 5: Lia veio agradecer, de presente na mão.",
                 "Dia 4: Lukvi devolveu uma criança perdida à família.")));
         book.save(args[0] + "/cronica.png");
+        var birth = new PreviaMagia.Canvas(427, 240, new Color(0x6E8AA8));
+        io.github.lukvi.verdenworld.core.JourneyUi.birthplaces(birth, 427, 240, 1);
+        birth.save(args[0] + "/nascimento.png");
+        var goal = new PreviaMagia.Canvas(427, 240, new Color(0x6E8AA8));
+        io.github.lukvi.verdenworld.core.JourneyUi.tracker(goal, 427 - 156, 60, 1, 0.7, 34, 0.0F);
+        goal.save(args[0] + "/objetivo.png");
     }
 }
