@@ -108,7 +108,7 @@ public final class ClientSmoke {
         });
         var field = terrain.byId.get("campos_sussurrantes");
         int sx = field.x + 60, sz = field.z + 40;
-        int sy = terrain.sample(sx, sz).surface();
+        int sy = terrain.sample(sx, sz).surface;
         step(20, () -> command(server, "time set midnight"));
         shot(server, "cervo_surge", sx, sy + 3, sz, 0, 10);
         step(40, () -> command(server, "summon verden_world:cervo_de_luar " + sx + " " + (sy + 2) + " " + (sz + 6) + " {NoAI:1b,Rotation:[90f,0f]}"));
