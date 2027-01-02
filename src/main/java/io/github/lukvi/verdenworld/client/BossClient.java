@@ -1,6 +1,9 @@
 package io.github.lukvi.verdenworld.client;
 
 import io.github.lukvi.verdenworld.entity.MaroonEntity;
+import net.minecraft.client.util.math.MatrixStack;
+import io.github.lukvi.verdenworld.event.MaarizLife;
+import io.github.lukvi.verdenworld.entity.FlerinDecorEntity;
 import io.github.lukvi.verdenworld.event.MaarizBoss;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
@@ -15,6 +18,7 @@ import net.minecraft.util.math.MathHelper;
 public final class BossClient {
     private static final EntityModelLayer HUMAN = layer("maroon");
     private static final EntityModelLayer FUSED = layer("maroon_fused");
+    private static final EntityModelLayer OON = layer("oon_statue");
 
     private BossClient() { }
 
@@ -26,6 +30,8 @@ public final class BossClient {
         EntityModelLayerRegistry.registerModelLayer(HUMAN, BossGeometry::maroon);
         EntityModelLayerRegistry.registerModelLayer(FUSED, BossGeometry::fused);
         EntityRendererRegistry.register(MaarizBoss.MAROON, Renderer::new);
+        EntityModelLayerRegistry.registerModelLayer(OON, BossGeometry::oon);
+        EntityRendererRegistry.register(MaarizLife.GOVERNOR, OonRenderer::new);
         JordClient.add(MaarizBoss.LETTER, "clue_letter", ClueGeometry::letter, true, (root, entity, time, a, d, yaw) -> { });
         JordClient.add(MaarizBoss.SHAVINGS, "clue_shavings", ClueGeometry::shavings, true, (root, entity, time, a, d, yaw) -> {
             // A limalha se mexe sozinha.
@@ -34,16 +40,21 @@ public final class BossClient {
         JordClient.add(MaarizBoss.LOGBOOK, "clue_logbook", ClueGeometry::logbook, true, (root, entity, time, a, d, yaw) -> { });
     }
 
-    /** Ondula os tentáculos de Oon e da forma fundida. */
-    static void tentacles(ModelPart root, float time, float speed) {
-        for (int i = 0; i < 10; i++) {
-            ModelPart top = root.getChild("t" + i);
-            float wave = MathHelper.sin(time * speed + i * 0.63F);
-            top.yaw = wave * 0.18F;
-            ModelPart middle = top.getChild("t" + i + "a");
-            middle.roll = MathHelper.sin(time * speed - 1 + i * 0.63F) * 0.28F;
-            middle.getChild("t" + i + "b").roll = MathHelper.sin(time * speed - 2 + i * 0.63F) * 0.45F;
+    /** Percorre uma cadeia de gomos, soma a ondulação à pose desenhada e a ponta vai atrás da base. */
+    private static void wave(ModelPart root, String name, int count, float phase, float roll, float pitch) {
+        ModelPart part = root.getChild(name + "_0");
+        for (int k = 0; k < count; k++) {
+            part.resetTransform();
+            part.roll += MathHelper.sin(phase - k * 0.75F) * roll * (0.4F + k * 0.35F);
+            part.pitch += MathHelper.cos(phase * 0.8F - k * 0.6F) * pitch * (0.4F + k * 0.3F);
+            if (k < count - 1) part = part.getChild(name + "_" + (k + 1));
         }
+    }
+
+    /** Tentáculos e juba de Oon (e da forma fundida): o metal nunca para. */
+    static void flow(ModelPart root, float time, float speed) {
+        for (int i = 0; i < 14; i++) wave(root, "t" + i, 7, time * speed + i * 0.9F, 0.07F, 0.05F);
+        for (int i = 0; i < 16; i++) wave(root, "h" + i, 6, time * speed * 0.8F + i * 0.7F, 0.035F, 0.04F);
     }
 
     private static final class Model extends SinglePartEntityModel<MaroonEntity> {
@@ -70,31 +81,30 @@ public final class BossClient {
             float strike = MathHelper.sin(boss.handSwingProgress * MathHelper.PI);
             float turn = headYaw * MathHelper.RADIANS_PER_DEGREE;
             if (merged) {
-                tentacles(fused, time, 0.16F);
-                // Flutua sobre os tentáculos, cabelo de metal ao vento.
-                fused.pivotY = MathHelper.sin(time * 0.09F) * 1.2F;
+                flow(fused, time, 0.14F);
+                fused.pivotY = MathHelper.sin(time * 0.09F) * 2.4F;
                 fused.getChild("head").yaw = turn;
-                fused.getChild("right_arm").pitch = -0.5F - strike * 1.7F;
+                fused.getChild("right_arm").pitch = -0.35F - strike * 1.9F;
                 fused.getChild("right_arm").roll = 0.5F;
                 fused.getChild("left_arm").pitch = -0.3F + MathHelper.sin(time * 0.1F) * 0.2F;
-                fused.getChild("left_arm").roll = -0.6F;
-                for (int i = 0; i < 6; i++) {
-                    fused.getChild("lock" + i).pitch = MathHelper.sin(time * 0.14F + i) * 0.35F;
-                }
+                fused.getChild("left_arm").roll = -0.65F;
                 return;
             }
             boolean spider = boss.stage() != MaroonEntity.CAPTAIN;
             float stride = MathHelper.cos(limbAngle * 0.6662F) * limbDistance;
             for (int i = 0; i < 8; i++) {
-                ModelPart leg = human.getChild("leg" + i);
+                ModelPart leg = human.getChild("leg" + i + "_0");
                 leg.visible = spider;
-                float step = MathHelper.sin(limbAngle * 1.2F + i * 1.9F) * limbDistance;
-                float side = i < 4 ? -1 : 1;
-                leg.roll = side * (1.0F + (i % 4) * 0.13F) + side * Math.max(0, step) * 0.35F;
-                leg.pitch = ((i % 4) * 1.6F - 2.4F) * 0.09F + step * 0.4F + MathHelper.sin(time * 0.08F + i) * 0.05F;
+                wave(human, "leg" + i, 6, time * 0.09F + i * 1.9F, 0.012F, 0.012F);
+                // Passo de aranha: cada pata se ergue num momento diferente.
+                float step = MathHelper.sin(limbAngle * 1.1F + i * 2.4F) * limbDistance;
+                leg.pitch += Math.max(0, step) * 0.35F;
+                leg.yaw += step * 0.18F;
             }
-            // Como aranha, as patas de metal o suspendem do chão.
-            human.pivotY = spider ? -6 + MathHelper.sin(time * 0.12F) * 0.8F : 0;
+            for (int i = 0; i < 14; i++) wave(human, "h" + i, 4, time * 0.07F + i, 0.03F, 0.03F);
+            for (int i = 0; i < 2; i++) wave(human, "franja" + i, 3, time * 0.08F + i * 2, 0.04F, 0.03F);
+            // Suspenso pelas patas de metal.
+            human.pivotY = spider ? -16 + MathHelper.sin(time * 0.12F) * 1.6F : 0;
             human.getChild("head").yaw = turn;
             human.getChild("head").pitch = headPitch * MathHelper.RADIANS_PER_DEGREE;
             human.getChild("right_leg").pitch = spider ? 0.15F : stride * 1.2F;
@@ -104,9 +114,54 @@ public final class BossClient {
         }
     }
 
+    private static final class OonModel extends SinglePartEntityModel<FlerinDecorEntity> {
+        private final ModelPart root;
+
+        private OonModel(ModelPart root) {
+            this.root = root;
+        }
+
+        @Override
+        public ModelPart getPart() {
+            return root;
+        }
+
+        @Override
+        public void setAngles(FlerinDecorEntity entity, float limbAngle, float limbDistance,
+                              float time, float headYaw, float headPitch) {
+            // Braços abertos, respiração lenta; só o metal das pontas se mexe.
+            flow(root, time, 0.045F);
+            root.getChild("right_arm").roll = 1.38F + MathHelper.sin(time * 0.03F) * 0.07F;
+            root.getChild("left_arm").roll = -1.38F - MathHelper.sin(time * 0.03F) * 0.07F;
+            root.getChild("head").yaw = MathHelper.sin(time * 0.012F) * 0.3F;
+        }
+    }
+
+    private static final class OonRenderer extends MobEntityRenderer<FlerinDecorEntity, OonModel> {
+        private OonRenderer(EntityRendererFactory.Context context) {
+            super(context, new OonModel(context.getPart(OON)), 0.9F);
+        }
+
+        @Override
+        protected void scale(FlerinDecorEntity entity, MatrixStack matrices, float amount) {
+            matrices.scale(0.5F, 0.5F, 0.5F);
+        }
+
+        @Override
+        public Identifier getTexture(FlerinDecorEntity entity) {
+            return Identifier.of("verden_world", "textures/entity/oon_statue.png");
+        }
+    }
+
     private static final class Renderer extends MobEntityRenderer<MaroonEntity, Model> {
         private Renderer(EntityRendererFactory.Context context) {
             super(context, new Model(context.getPart(HUMAN), context.getPart(FUSED)), 0.8F);
+        }
+
+        /** Os modelos são desenhados no dobro do tamanho, para terem mais detalhe. */
+        @Override
+        protected void scale(MaroonEntity boss, MatrixStack matrices, float amount) {
+            matrices.scale(0.5F, 0.5F, 0.5F);
         }
 
         @Override
