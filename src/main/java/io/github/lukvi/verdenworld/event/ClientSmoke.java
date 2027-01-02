@@ -420,6 +420,7 @@ public final class ClientSmoke {
         var world = server.getOverworld();
         var player = player(server);
         for (int x = 0; x < 5; x++) log("HORTA ficou " + world.getBlockState(garden.add(x, 0, 0)));
+        player.changeGameMode(net.minecraft.world.GameMode.SURVIVAL);
         var block = io.github.lukvi.verdenworld.farm.Gardens.BLOCKS.get("nabo");
         for (int i = 0; i < 80; i++) {
             world.setBlockState(garden, block.withAge(7));
