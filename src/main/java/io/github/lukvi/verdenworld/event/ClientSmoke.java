@@ -111,16 +111,10 @@ public final class ClientSmoke {
         });
         step(600, () -> tavernBuy(server));
         step(100, () -> tavernOpen(server));
-        step(40, () -> regularStart(server));
-        step(700, () -> tavernLook(server));
-        step(20, () -> tavernServe(server));
-        step(100, () -> regularLook(server, "contado"));
-        step(900, () -> regularNextDay(server));
-        step(600, () -> regularLook(server, "carta1"));
-        step(20, () -> regularLook(server, "carta"));
-        step(60, () -> lifeHold(server));
-        step(60, () -> lifeBook(server));
-        step(40, () -> tell(server, "shot:livro"));
+        step(200, () -> fishStart(server));
+        for (int i = 0; i < 6; i++) { step(20, () -> fishBite(server)); step(40, () -> fishLook(server)); }
+        step(60, () -> fishBook(server));
+        step(40, () -> tell(server, "shot:caderno"));
         step(40, () -> tell(server, "close"));
         step(100, () -> tell(server, "stop"));
     }
@@ -398,6 +392,69 @@ public final class ClientSmoke {
             log("RECEITA " + recipe.town() + " " + recipe.dish().item() + " existe=" + (item != net.minecraft.item.Items.AIR));
         }
         server.getOverworld().setTimeOfDay(8000);
+    }
+
+    private static net.minecraft.util.math.BlockPos fishWater;
+
+    private static void fishStart(MinecraftServer server) {
+        var world = server.getOverworld();
+        var player = player(server);
+        var terrain = io.github.lukvi.verdenworld.VerdenWorldMod.terrain();
+        int px = player.getBlockX(), pz = player.getBlockZ();
+        for (int r = 4; r < 6000 && fishWater == null; r += 4)
+            for (int i = 0; i < 64 && fishWater == null; i++) {
+                int x = px + (int) (Math.cos(i * Math.PI / 32) * r), z = pz + (int) (Math.sin(i * Math.PI / 32) * r);
+                var c = terrain.sample(x, z);
+                if (c.hasWater() && c.water - c.surface >= 2) fishWater = new net.minecraft.util.math.BlockPos(x, c.water, z);
+            }
+        world.getChunk(fishWater.getX() >> 4, fishWater.getZ() >> 4);
+        player.teleport(world, fishWater.getX() + 0.5, fishWater.getY() + 2, fishWater.getZ() + 0.5, 0, 90);
+        player.getAbilities().flying = true;
+        player.getAbilities().allowFlying = true;
+        player.sendAbilitiesUpdate();
+        player.getInventory().selectedSlot = 0;
+        player.getInventory().setStack(0, new net.minecraft.item.ItemStack(net.minecraft.item.Items.FISHING_ROD));
+        player.networkHandler.sendPacket(new net.minecraft.network.packet.s2c.play.UpdateSelectedSlotS2CPacket(0));
+        var c = terrain.sample(fishWater.getX(), fishWater.getZ());
+        log("PESCA agua=" + fishWater + " classe=" + c.biomeClass + " bioma=" + c.mcBiome + " rio=" + c.river + " lago=" + c.lake + " mar=" + c.sea);
+    }
+
+    private static void fishBite(MinecraftServer server) {
+        var world = server.getOverworld();
+        var player = player(server);
+        var rod = player.getMainHandStack();
+        var bobber = new net.minecraft.entity.projectile.FishingBobberEntity(player, world, 0, 0);
+        bobber.refreshPositionAndAngles(fishWater.getX() + 0.5, fishWater.getY() + 0.5, fishWater.getZ() + 0.5, 0, 0);
+        world.spawnEntity(bobber);
+        try {
+            var field = net.minecraft.entity.projectile.FishingBobberEntity.class.getDeclaredField("hookCountdown");
+            field.setAccessible(true);
+            field.setInt(bobber, 20);
+        } catch (ReflectiveOperationException e) {
+            log("PESCA sem campo " + e);
+        }
+        log("PESCA recolheu=" + bobber.use(rod) + " mao=" + rod.getItem());
+    }
+
+    private static void fishLook(MinecraftServer server) {
+        var player = player(server);
+        var book = io.github.lukvi.verdenworld.player.FishState.get(server.getOverworld()).of(player.getUuid());
+        log("PESCA caderno=" + book + " itens=" + player.getInventory().count(FishingService.BOOK));
+    }
+
+    private static void fishBook(MinecraftServer server) {
+        var player = player(server);
+        for (int i = 0; i < 36; i++)
+            if (player.getInventory().getStack(i).isOf(FishingService.BOOK)) {
+                var book = player.getInventory().getStack(i);
+                player.getInventory().setStack(i, player.getInventory().getStack(0));
+                player.getInventory().setStack(0, book);
+                player.playerScreenHandler.sendContentUpdates();
+                book.getItem().use(server.getOverworld(), player, net.minecraft.util.Hand.MAIN_HAND);
+                log("PESCA abriu o caderno");
+                return;
+            }
+        log("PESCA sem caderno");
     }
 
     private static void regularStart(MinecraftServer server) {
