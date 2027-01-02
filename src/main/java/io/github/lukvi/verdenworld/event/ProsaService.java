@@ -17,6 +17,8 @@ import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.item.Item;
+import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.item.ItemStack;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.sound.SoundCategory;
@@ -164,9 +166,10 @@ public final class ProsaService {
             StringBuilder text = new StringBuilder("✦ ").append(task.title());
             Prosa.Mark who = marks.get("nome~" + task.npc());
             if (who != null) text.append(" · com ").append(who.npc());
-            var location = VerdenWorldMod.terrain().locations.stream()
-                    .filter(l -> l.id.equals(task.place())).findFirst().orElse(null);
-            if (location != null) text.append(" · em ").append(location.name);
+            var wanted = List.of(task.place().split(","));
+            String where = String.join(" ou ", VerdenWorldMod.terrain().locations.stream()
+                    .filter(l -> wanted.contains(l.id)).map(l -> l.name).toList());
+            if (!where.isEmpty()) text.append(" · em ").append(where);
             for (Prosa.Item need : task.items()) {
                 Item item = item(need.id());
                 text.append(" · ").append(item.getName().getString()).append(' ')
@@ -337,6 +340,7 @@ public final class ProsaService {
                 other.say("Ah, ouça isto também.", 80);
             }
             session.scene = scene;
+            if (name.startsWith("v.")) dread(player, resident, scene);
             node(player, resident, session, "inicio");
         }
     }
@@ -368,6 +372,17 @@ public final class ProsaService {
         state.markDirty();
         if (side.equals("B")) gain(player, b, amount, false);
         if (side.equals("AB")) gain(player, b, 1, false);
+    }
+
+    /** O arco de Ostrel pesa o ar: um sino ao longe, fumaça e, à noite, a vista escurece um instante. */
+    private static void dread(ServerPlayerEntity player, VerdenResidentEntity resident, Prosa.Scene scene) {
+        var world = player.getServerWorld();
+        world.playSound(null, resident.getBlockPos(), SoundEvents.BLOCK_BELL_RESONATE, SoundCategory.AMBIENT,
+                0.7F, 0.6F);
+        world.spawnParticles(ParticleTypes.SMOKE, resident.getX(), resident.getY() + 0.2, resident.getZ(),
+                30, 1.2, 0.1, 1.2, 0.01);
+        if (scene.conditions().contains("noite"))
+            player.addStatusEffect(new StatusEffectInstance(StatusEffects.DARKNESS, 80, 0, false, false, false));
     }
 
     private static void answer(ServerPlayerEntity player, VerdenResidentEntity resident, Session session,

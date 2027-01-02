@@ -50,3 +50,9 @@
 ## c.lembra2 | chamado | Chamado
 @ requer=lembra
 : Ei. Tem um minuto? É sobre aquela conversa.
+## c.fita | chamado | Chamado
+@ requer=v.bilhete sem=v.fim noite amizade=8
+: {jogador}... você ouviu um sininho?
+## c.ameaca | chamado | Chamado
+@ requer=v.ameaca
+: Psiu. Vi uma fita preta hoje.

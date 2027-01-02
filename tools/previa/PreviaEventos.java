@@ -30,5 +30,18 @@ public final class PreviaEventos {
                 "Dia 7: Ysa levou a melhor na praça.", "Dia 5: Lia veio agradecer, de presente na mão.",
                 "Dia 4: Lukvi devolveu uma criança perdida à família.")));
         book.save(args[0] + "/cronica.png");
+        var birth = new PreviaMagia.Canvas(427, 240, new Color(0x6E8AA8));
+        io.github.lukvi.verdenworld.core.JourneyUi.birthplaces(birth, 427, 240, 1);
+        birth.save(args[0] + "/nascimento.png");
+        var goal = new PreviaMagia.Canvas(427, 240, new Color(0x6E8AA8));
+        io.github.lukvi.verdenworld.core.JourneyUi.tracker(goal, 427 - 156, 60, 1, 0.7, 34, 0.0F);
+        goal.save(args[0] + "/objetivo.png");
+        var shift = new PreviaMagia.Canvas(427, 240, new Color(0x6E8AA8));
+        io.github.lukvi.verdenworld.core.ShiftUi.card(shift, 427 - 156, 60, "Oficial Guarda", List.of(
+                new io.github.lukvi.verdenworld.core.ShiftUi.Line("Ir: Padaria da Praça", "", true, false),
+                new io.github.lukvi.verdenworld.core.ShiftUi.Line("Ir: Forja Velha", "", false, true),
+                new io.github.lukvi.verdenworld.core.ShiftUi.Line("Abater monstros", "1/4", false, false)),
+                "", -0.9, 52, 63, 0xFFB9B4E8);
+        shift.save(args[0] + "/expediente.png");
     }
 }

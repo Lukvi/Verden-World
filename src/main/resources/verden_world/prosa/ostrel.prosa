@@ -1,0 +1,104 @@
+// ══ Arco tenso: O Homem das Promessas. Ostrel é um vilão original; ameaça, não há violência gráfica. ══
+## v.1 | arco | Um bilhete sem assinatura
+@ amizade=8 temp=CAUTELOSO,GENTIL,CORAJOSO,CURIOSO
+: Acharam isto debaixo da minha porta. Uma fita preta e três palavras: "Chegou o dia."
+: ...Não é nada. Esqueça. Não, não esqueça. Não vá embora ainda.
+> Estou aqui. -> aqui +2 !v.bilhete
+> Quem mandou? -> quem
+# quem
+: Não diga alto. Quem compra dívida não gosta de ouvir o próprio nome.
+> Então conte baixo. -> aqui +2 !v.bilhete
+> Procure a guarda. -> fim adiar
+# aqui
+: Volte à noite. De dia as janelas têm dono.
+## v.2 | arco | O que se assina no escuro
+@ mesmo=v.bilhete noite sem=v.segredo
+: Feche a porta. Num inverno, alguém da minha casa ardia em febre. Apareceu um homem gentil, com o remédio na mão.
+: Não pediu Mønter. Pediu que eu assinasse: "um favor, quando eu pedir". Chama-se Ostrel.
+> Que favor ele quer? -> favor +2
+> Você fez o que precisava. -> precisava +3
+# favor
+: Nunca se sabe antes. Uma vizinha dele teve de jurar em falso. Outro entregou a chave do celeiro do irmão.
+> Vamos descobrir os outros. -> fim +1 !v.segredo
+# precisava
+: Fiz. E faria de novo. É isso que me apavora: ele sabe.
+: Há outros com a fita. Alguém em outra cidade pode saber como se sai disso.
+> Vou procurar. -> fim !v.segredo
+## v.3 | arco | Outra fita preta
+@ requer=v.segredo outro=v.segredo lugar=jord,geerd,flerin sem=v.fita
+: Onde ouviu falar de fita? ...Feche a mão. Não mostre.
+: Eu paguei o meu favor. Depois veio outro. Não há último: ele guarda tudo num livro de capa de couro.
+> E se o livro sumir? -> livro +2
+> Onde ele está? -> onde
+# onde
+: Onde há alguém desesperado. É assim que ele escolhe a cidade.
+> E o livro? -> livro +1
+# livro
+: Sem o papel, é a palavra dele contra a nossa. Leve esta fita a quem tem medo. Diga que não está só.
+> Vou levar. -> fim !v.fita
+## v.4 | arco | Ele sabe o seu nome
+@ requer=v.fita outro=v.bilhete noite sem=v.recado
+: {jogador}? Um homem parou aqui. Muito educado. Pediu que eu decorasse um recado, e eu decorei tremendo.
+: "Quem carrega fitas alheias acaba devendo. Mande lembranças a quem lhe abre a porta à noite."
+> Ele ameaçou quem? -> quem +1
+> Que venha falar comigo. -> venha +2
+# quem
+: Ele não disse nome. Disse "a porta". Você sabe de quem é a porta?
+> Sei. Vou avisar. -> fim +1 !v.recado
+# venha
+: Não diga isso na rua. ...Tarde. Ele sorriu antes de ir, como se esperasse.
+> Vou avisar quem importa. -> fim !v.recado
+## v.5 | arco | A porta à noite
+@ mesmo=v.bilhete requer=v.recado sem=v.plano
+: Ele quer o favor amanhã: que eu diga à guarda que vi um vizinho roubar. Um vizinho que nunca roubou nada.
+: Não vou. Mas sozinho eu não aguento o "não".
+> Acendemos a rua inteira. -> luz +3 tirar=verden_world:archote_vigia*5 !v.plano
+> Vou buscar os archotes. -> fim adiar
+# luz
+: Cinco archotes na porta. Quem cobra no escuro detesta plateia. Volte amanhã à noite.
+## v.6 | arco | O Homem das Promessas
+@ mesmo=v.bilhete requer=v.plano dias=v.plano:1 noite sem=v.fim
+: Ele veio. Chapéu limpo, voz mansa, um sininho na mão. Olhou os archotes, depois olhou você.
+: Ostrel: "Que bonito. Vieram ver alguém pagar o que deve. Ou você quer pagar no lugar?"
+> Ninguém aqui deve nada. -> encara +1
+> Quanto vale o seu livro? -> preco
+> Você salvou ou vendeu? -> pergunta
+# encara
+: Ostrel: "Ninguém? Pergunte à febre que eu curei." Ele abre o livro. Há mais nomes que casas nesta rua.
+> Arrancar o livro e queimar. -> queima +6 !v.queimou !v.fim
+> Gritar pela guarda. -> guarda +6 !v.preso !v.fim
+# preco
+: Ostrel: "Sessenta Mønters, e queimo eu mesmo. Sou um comerciante, não um monstro."
+> Pagar os sessenta. -> acordo +6 tirar=verden_world:monter*60 !v.acordo !v.fim
+> Queimar sem pagar. -> queima +6 !v.queimou !v.fim
+> Chamar a guarda. -> guarda +6 !v.preso !v.fim
+# pergunta
+: O sino para. Ostrel: "Quando a minha filha ardeu, ninguém me ofereceu nem a assinatura." A mão treme no livro.
+> Então não faça aos outros. -> solta +10 !v.soltou !v.fim
+> Isso não apaga nada. -> encara
+# queima
+: O couro pega devagar, depois de uma vez. Ostrel olha as cinzas: "Eu tenho boa memória." E some na rua escura.
+# guarda
+: A rua grita junto. Portas abrem. Levam o homem, o sino e o livro. Ele não resiste; só decora os rostos.
+# acordo
+: Ele conta moeda por moeda, sorrindo, e põe o livro no fogo. "Foi um prazer. Verden é cheia de febres."
+# solta
+: Ele fecha o livro e o deixa no chão. "Queimem. Antes que eu mude de ideia." Vai embora sem o sino.
+## v.7a | arco | Cinzas
+@ mesmo=v.queimou requer=v.queimou dias=v.queimou:3
+: Dormi a noite toda. Mas hoje havia uma fita preta no batente. Sem bilhete. Só a fita.
+: Acendi um archote ao lado. Que ele veja.
+> Se voltar, estarei aqui. -> fim +5 monters=80 xp=300 !v.epilogo !v.ameaca
+## v.7b | arco | Testemunhas
+@ mesmo=v.preso requer=v.preso dias=v.preso:3
+: Dezessete pessoas foram depor. Dezessete! Gente que nem se cumprimentava. O livro virou prova.
+> A rua venceu junta. -> fim +6 monters=80 xp=300 !v.epilogo
+## v.7c | arco | O preço
+@ mesmo=v.acordo requer=v.acordo dias=v.acordo:3
+: Vou lhe pagar os sessenta, um pouco por lua. Não discuta: dívida com amigo eu assino sorrindo.
+: Ouvi que ele abriu um livro novo noutra cidade.
+> Um problema de cada vez. -> fim +6 monters=20 xp=250 !v.epilogo !v.ameaca
+## v.7d | arco | O sino calado
+@ mesmo=v.soltou requer=v.soltou dias=v.soltou:3
+: Ele mandou o sininho. E um bilhete: "Não anoto mais nada." Não sei se acredito. Quero acreditar.
+> Às vezes basta começar. -> fim +8 monters=60 xp=350 !v.epilogo

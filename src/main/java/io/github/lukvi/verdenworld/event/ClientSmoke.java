@@ -106,15 +106,19 @@ public final class ClientSmoke {
             intro.changeGameMode(GameMode.SPECTATOR);
             tell(server, "hud");
         });
-        int[] spot = io.github.lukvi.verdenworld.world.LakeShore.dock(terrain);
-        double cx = spot[0] + 0.5, cz = spot[1] + 0.5;
-        int level = 74;
-        shot(server, "1_margem_alto", cx + 34, level + 34, cz + 44, 142, 34);
-        shot(server, "2_trapiche", cx + 14, level + 5, cz + 30, 152, 10);
-        shot(server, "3_da_ponta", cx, level + 4, cz + 17, 180, 6);
-        shot(server, "4_margem", cx - 40, level + 4, cz + 2, 260, 8);
-        step(20, () -> command(server, "time set 13000"));
-        shot(server, "5_entardecer", cx - 16, level + 7, cz + 34, 205, 10);
+        var farm = terrain.byId.get("campos_verderinos");
+        double fx = farm.x + io.github.lukvi.verdenworld.world.Homesteads.FARM_DX + 0.5;
+        double fz = farm.z + io.github.lukvi.verdenworld.world.Homesteads.FARM_DZ + 0.5;
+        int fy = terrain.sample((int) fx, (int) fz).surface + 1;
+        shot(server, "1_fazenda_alto", fx + 45, fy + 40, fz + 55, 142, 36);
+        for (String id : new String[]{"caverna_gelada", "caverna_orme", "caverna_fulys", "caverna_frajorn"}) {
+            var cave = terrain.byId.get(id);
+            int y = terrain.sample(cave.x, cave.z).surface + 1;
+            shot(server, id, cave.x + 0.5, y + 2, cave.z + 13.5, 180, 4);
+        }
+        var peak = terrain.byId.get("andens_spids");
+        int py = terrain.sample(peak.x, peak.z).surface + 1;
+        shot(server, "6_acampamento", peak.x + 18.5, py + 10, peak.z + 22.5, 142, 20);
         step(100, () -> tell(server, "stop"));
     }
 
