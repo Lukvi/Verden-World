@@ -112,11 +112,34 @@ public final class ClientSmoke {
         step(20, () -> command(server, "time set midnight"));
         shot(server, "cervo_surge", sx, sy + 3, sz, 0, 10);
         step(40, () -> command(server, "summon verden_world:cervo_de_luar " + sx + " " + (sy + 2) + " " + (sz + 6) + " {NoAI:1b,Rotation:[90f,0f]}"));
-        shot(server, "cervo_perto", sx, sy + 3, sz, 0, 8);
-        shot(server, "cervo_rosto", sx - 5, sy + 3, sz + 6, -90, 5);
-        step(20, () -> command(server, "give Testador verden_world:galho_de_luar"));
-        shot(server, "cervo_galho", sx, sy + 3, sz, 0, 20);
+        step(20, () -> { command(server, "kill @e[type=verden_world:cervo_de_luar]"); command(server, "time set midnight"); player(server).changeGameMode(GameMode.CREATIVE); });
+        step(200, () -> cervo(server, "surgiu"));
+        for (int i = 1; i <= 6; i++) {
+            final int n = i;
+            step(100, () -> {
+                var found = server.getOverworld().getEntitiesByType(io.github.lukvi.verdenworld.MoonStagContent.MOON_STAG, e -> true);
+                if (!found.isEmpty()) {
+                    var s = found.get(0);
+                    player(server).teleport(server.getOverworld(), s.getX() - 5, s.getY() + 1, s.getZ(), -90, 5);
+                }
+                cervo(server, "salto " + n);
+            });
+            shot2(server, "cervo_salto" + n);
+        }
+        step(100, () -> cervo(server, "fim"));
         step(100, () -> tell(server, "stop"));
+    }
+
+    private static void cervo(MinecraftServer server, String tag) {
+        var found = server.getOverworld().getEntitiesByType(io.github.lukvi.verdenworld.MoonStagContent.MOON_STAG, e -> true);
+        System.out.println("SMOKE cervo " + tag + ": n=" + found.size()
+                + (found.isEmpty() ? "" : " pos=" + found.get(0).getBlockPos().toShortString())
+                + " jogador=" + player(server).getBlockPos().toShortString()
+                + " galho=" + player(server).getInventory().count(io.github.lukvi.verdenworld.MoonStagContent.MOON_ANTLER));
+    }
+
+    private static void shot2(MinecraftServer server, String name) {
+        step(5, () -> tell(server, "shot:" + name));
     }
 
     private static void shot(MinecraftServer server, String name, double x, double y, double z, float yaw, float pitch) {
