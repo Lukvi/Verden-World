@@ -347,6 +347,7 @@ public final class VerdenWorldClient implements ClientModInitializer {
                 client.setScreen(new GrimoireScreen());
         });
         ClientPlayNetworking.registerGlobalReceiver(VerdenIntroductionPayload.ID, (payload, context) -> {
+            CapitalFlyoverTrigger.hush();
             if (payload.stage() >= 99 && payload.choice() == io.github.lukvi.verdenworld.event.IntroductionService.BORN)
                 context.client().setScreen(null);
             else if (payload.stage() >= 99) context.client().setScreen(new VerdenArrivalScreen());
