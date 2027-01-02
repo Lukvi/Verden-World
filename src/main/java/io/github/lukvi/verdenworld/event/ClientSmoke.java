@@ -163,31 +163,76 @@ public final class ClientSmoke {
                 p.getSpawnPointPosition() == null ? "-" : p.getSpawnPointPosition().toShortString());
     }
 
+    private static io.github.lukvi.verdenworld.player.CareerState.Worker worker(MinecraftServer server) {
+        var p = player(server);
+        return io.github.lukvi.verdenworld.player.CareerState.get(p.getServerWorld()).of(p.getUuid());
+    }
+
+    private static void career(MinecraftServer server, String tag) {
+        var w = worker(server);
+        VerdenWorldMod.LOG.info("SMOKE {} | oficio={} tarefas={} progresso={} pago={} feitos={} monters={} pos={}", tag,
+                w.career, w.tasks.size(), w.progress, w.lastPaid, w.shifts, FastTravelService.money(player(server)),
+                player(server).getBlockPos().toShortString());
+    }
+
+    private static void act(MinecraftServer server, String action) {
+        var p = player(server);
+        var town = VerdenWorldMod.terrain().byId.get("geerd");
+        CareerService.handle(p, town, p.getBlockPos(), action);
+        career(server, action);
+    }
+
+    /** Cumpre a próxima tarefa aberta, do jeito que o jogador faria. */
+    private static void work(MinecraftServer server) {
+        var p = player(server);
+        var w = worker(server);
+        for (int i = 0; i < w.tasks.size(); i++) {
+            var task = w.tasks.get(i);
+            if (w.progress.get(i) >= task.amount()) continue;
+            VerdenWorldMod.LOG.info("SMOKE tarefa {}", task);
+            switch (task.kind()) {
+                case VISIT -> p.teleport(p.getServerWorld(), task.x() + 0.5, task.y(), task.z() + 1.5, 180.0F, 10.0F);
+                case BRING -> {
+                    p.giveItemStack(new ItemStack(Registries.ITEM.get(net.minecraft.util.Identifier.of(task.target())),
+                            task.amount()));
+                    act(server, "entregar");
+                }
+                case HUNT -> {
+                    for (int n = 0; n < task.amount(); n++) {
+                        EntityType<?> type = task.target().equals("esqueletos") ? EntityType.SKELETON
+                                : task.target().equals("aranhas") ? EntityType.SPIDER : EntityType.ZOMBIE;
+                        var mob = spawn(p.getServerWorld(), type, p.getX() + 2, p.getY(), p.getZ(), false);
+                        mob.damage(p.getDamageSources().playerAttack(p), 500.0F);
+                    }
+                }
+            }
+            return;
+        }
+    }
+
     private static void script(MinecraftServer server) {
-        // A abertura é conduzida pelo cliente (pular, nome, nascimento).
-        step(200, () -> journey(server, "nasceu"));
-        shot(server, "nasceu");
-        step(40, () -> JourneyService.talked(player(server)));
-        step(60, () -> journey(server, "conversou"));
-        shot(server, "objetivo_trabalho");
-        step(60, () -> {
-            var p = player(server);
-            io.github.lukvi.verdenworld.player.ShopJobState.get(p.getServerWorld()).of(p.getUuid()).done.put(1L, 1);
-        });
-        step(60, () -> journey(server, "trabalhou"));
-        step(60, () -> {
-            var p = player(server);
-            InnState.get(server).room(p.getUuidAsString() + "|1").paidUntil = 1_000_000L;
-        });
-        step(60, () -> journey(server, "quarto"));
-        step(20, () -> player(server).giveItemStack(new ItemStack(net.minecraft.item.Items.IRON_SWORD)));
-        step(60, () -> journey(server, "armado"));
+        step(200, () -> career(server, "nasceu"));
+        step(40, () -> act(server, "assinar:COZINHEIRO"));
+        step(40, () -> act(server, "comecar"));
+        shot(server, "expediente");
+        for (int i = 0; i < 4; i++) {
+            step(40, () -> work(server));
+            step(40, () -> career(server, "apos"));
+        }
+        step(40, () -> act(server, "receber"));
+        shot(server, "pagamento");
+        step(40, () -> act(server, "sair"));
+        step(20, () -> act(server, "assinar:CACADOR"));
+        step(20, () -> act(server, "comecar"));
+        step(40, () -> work(server));
+        step(40, () -> career(server, "caca"));
         step(20, () -> {
             var p = player(server);
-            io.github.lukvi.verdenworld.player.ShopJobState.get(p.getServerWorld()).of(p.getUuid()).done.put(1L, 3);
+            var town = VerdenWorldMod.terrain().byId.get("geerd");
+            var rows = new net.minecraft.nbt.NbtList();
+            CareerService.rows(p, town, rows, "x:");
+            VerdenWorldMod.LOG.info("SMOKE quadro {}", rows);
         });
-        step(60, () -> journey(server, "fim"));
-        shot(server, "fim");
         step(60, () -> tell(server, "stop"));
     }
 }
