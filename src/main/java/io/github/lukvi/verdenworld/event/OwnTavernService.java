@@ -169,9 +169,7 @@ public final class OwnTavernService {
         ItemStack sign = player.getStackInHand(hand);
         sign.set(DataComponentTypes.WRITTEN_BOOK_CONTENT, new WrittenBookContentComponent(
                 RawFilteredPair.of("Livro da casa"), player.getGameProfile().getName(), 0, pages, true));
-        // O cliente precisa ter as páginas antes de receber o pedido de abrir.
-        player.currentScreenHandler.sendContentUpdates();
-        player.useBook(sign, hand);
+        BookPages.open(player, sign);
     }
 
     private static RawFilteredPair<Text> page(String text) {
