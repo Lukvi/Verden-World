@@ -20,6 +20,9 @@ public final class OwnTavernState extends PersistentState {
         /** A missão do taverneiro, onde ela foi aceita e o último passo já avisado. */
         public int quest, told;
         public String town = "";
+        public boolean cat;
+        public long bardDay = -1;
+        public final java.util.List<String> book = new java.util.ArrayList<>();
         public long day = -1;
     }
 
@@ -51,6 +54,10 @@ public final class OwnTavernState extends PersistentState {
                 tavern.quest = e.getInt("quest");
                 tavern.told = e.getInt("told");
                 tavern.town = e.getString("town");
+                tavern.cat = e.getBoolean("cat");
+                tavern.bardDay = e.contains("bard_day") ? e.getLong("bard_day") : -1;
+                var book = e.getList("book", net.minecraft.nbt.NbtElement.STRING_TYPE);
+                for (int i = 0; i < book.size(); i++) tavern.book.add(book.getString(i));
             } catch (IllegalArgumentException ignored) {
                 // Entrada estragada: a taverna precisa ser aberta de novo.
             }
@@ -72,6 +79,11 @@ public final class OwnTavernState extends PersistentState {
             e.putInt("quest", tavern.quest);
             e.putInt("told", tavern.told);
             e.putString("town", tavern.town);
+            e.putBoolean("cat", tavern.cat);
+            e.putLong("bard_day", tavern.bardDay);
+            var book = new net.minecraft.nbt.NbtList();
+            tavern.book.forEach(line -> book.add(net.minecraft.nbt.NbtString.of(line)));
+            e.put("book", book);
             nbt.put(id.toString(), e);
         });
         return nbt;
