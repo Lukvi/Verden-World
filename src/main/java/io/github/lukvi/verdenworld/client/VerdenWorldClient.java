@@ -156,9 +156,11 @@ public final class VerdenWorldClient implements ClientModInitializer {
                 io.github.lukvi.verdenworld.CampBlocks.TRAIL_MARKER, io.github.lukvi.verdenworld.CampBlocks.ROPE);
         CargoCartRenderer.registerLayer();
         PassengerCarriageRenderer.registerLayer();
+        BalloonRenderer.registerLayer();
         VesselRenderer.registerLayers();
         EntityRendererRegistry.register(VerdenWorldMod.CARGO_CART_ENTITY, CargoCartRenderer::new);
         EntityRendererRegistry.register(VerdenWorldMod.PASSENGER_CARRIAGE_ENTITY, PassengerCarriageRenderer::new);
+        EntityRendererRegistry.register(VerdenWorldMod.BALLOON_ENTITY, BalloonRenderer::new);
         EntityRendererRegistry.register(VerdenWorldMod.SAILING_BOAT_ENTITY, context -> new VesselRenderer<>(context, VesselRenderer.SAILING_BOAT, 1.0F));
         EntityRendererRegistry.register(VerdenWorldMod.MERCHANT_SHIP_ENTITY, context -> new VesselRenderer<>(context, VesselRenderer.MERCHANT_SHIP, 2.2F));
         EntityRendererRegistry.register(VerdenWorldMod.MAGIC_PROJECTILE, net.minecraft.client.render.entity.FlyingItemEntityRenderer::new);
@@ -269,6 +271,7 @@ public final class VerdenWorldClient implements ClientModInitializer {
         VerdenNightSky.register();
         AuroraRenderer.register();
         TollClient.register();
+        MoonStagClient.register();
         // O jogo só colore um ovo por tipo de entidade; os demais são coloridos aqui.
         net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry.ITEM.register(
                 (stack, tint) -> 0xFF000000 | ((net.minecraft.item.SpawnEggItem) stack.getItem()).getColor(tint),
@@ -306,6 +309,11 @@ public final class VerdenWorldClient implements ClientModInitializer {
                     case "cena" -> new CutsceneScreen(payload.data());
                     case "viagem" -> new VoyageScreen(payload.data());
                     case "comercio" -> new ShopScreen(payload.data()).keeping(context.client().currentScreen);
+                    case "livro" -> new net.minecraft.client.gui.screen.ingame.BookScreen(
+                            new net.minecraft.client.gui.screen.ingame.BookScreen.Contents(
+                                    payload.data().getList("pages", net.minecraft.nbt.NbtElement.STRING_TYPE).stream()
+                                            .map(page -> (net.minecraft.text.Text) net.minecraft.text.Text.literal(page.asString()))
+                                            .toList()));
                     default -> new BoardScreen(payload.data());
                 }));
         KeyBinding journalKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(

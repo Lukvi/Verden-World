@@ -7,6 +7,9 @@ public final class VoyageFarePolicy {
 
     private VoyageFarePolicy() { }
 
+    /** Voar custa o mesmo caminho mais uma taxa. */
+    public static final int SKY_FEE = 6;
+
     /** Bandeirada de 2, mais 1 a cada 10 mil blocos de caminho, com teto. */
     public static int price(double length, boolean creative) {
         if (creative) return 0;

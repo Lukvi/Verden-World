@@ -23,6 +23,10 @@ public final class VoyageUi {
         return minutes < 60 ? minutes + " min" : minutes / 60 + " h " + minutes % 60 + " min";
     }
 
+    private static boolean sky(List<Line> lines) {
+        return !lines.isEmpty() && lines.get(0).id().startsWith("viagem_balao");
+    }
+
     public static List<Line> tab(List<Line> lines, boolean water) {
         return lines.stream().filter(line -> line.water() == water).toList();
     }
@@ -33,8 +37,8 @@ public final class VoyageUi {
 
     public static List<PartyUi.Button> counterButtons(int x, int y, List<Line> lines, boolean water, int scroll) {
         List<PartyUi.Button> buttons = new ArrayList<>();
-        buttons.add(new PartyUi.Button("aba:estrada", "Estrada", x + 10, y + 38, 70, 15));
-        buttons.add(new PartyUi.Button("aba:agua", "Água", x + 84, y + 38, 70, 15));
+        buttons.add(new PartyUi.Button("aba:estrada", sky(lines) ? "Céu" : "Estrada", x + 10, y + 38, 70, 15));
+        if (!sky(lines)) buttons.add(new PartyUi.Button("aba:agua", "Água", x + 84, y + 38, 70, 15));
         List<Line> shown = tab(lines, water);
         for (int row = 0; row < ROWS && scroll + row < shown.size(); row++)
             buttons.add(new PartyUi.Button(shown.get(scroll + row).id(), "", x + 10, y + LIST_Y + row * ROW_H,
@@ -61,7 +65,8 @@ public final class VoyageUi {
             SpellUi.chamfer(p, button.x(), button.y(), button.w(), button.h(), 3, hover ? GOLD : 0xFF4A3F63);
             SpellUi.chamfer(p, button.x() + 1, button.y() + 1, button.w() - 2, button.h() - 2, 2,
                     hover ? 0xFF3B2F57 : 0xFF221A33);
-            vehicle(p, button.x() + 5, button.y() + 4, line.water());
+            if (sky(lines)) balloon(p, button.x() + 7, button.y() + 3);
+            else vehicle(p, button.x() + 5, button.y() + 4, line.water());
             p.text(SpellUi.trim(p, line.name(), 150), button.x() + 26, button.y() + 7, hover ? GOLD : TEXT);
             p.text(line.time(), button.x() + 232 - p.width(line.time()), button.y() + 7, DIM);
             String price = line.price() == 0 ? "grátis" : String.valueOf(line.price());
@@ -178,6 +183,14 @@ public final class VoyageUi {
         SpellUi.chamfer(p, x, y, 8, 8, 2, 0xFF9C7426);
         SpellUi.chamfer(p, x + 1, y + 1, 6, 6, 1, 0xFFFFD24A);
         p.fill(x + 3, y + 2, x + 5, y + 6, 0xFF9C7426);
+    }
+
+    private static void balloon(SpellUi.Painter p, int x, int y) {
+        SpellUi.chamfer(p, x, y, 12, 10, 4, 0xFFC0483C);
+        p.fill(x + 4, y, x + 8, y + 10, SAIL);
+        p.fill(x + 3, y + 10, x + 4, y + 12, WOOD);
+        p.fill(x + 8, y + 10, x + 9, y + 12, WOOD);
+        p.fill(x + 3, y + 12, x + 9, y + 15, WOOD);
     }
 
     /** Figurinha de 16x12: carroça ou barco à vela. */
