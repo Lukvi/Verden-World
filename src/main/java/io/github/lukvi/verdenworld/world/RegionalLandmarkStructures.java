@@ -40,6 +40,7 @@ public final class RegionalLandmarkStructures {
             if (id.equals("deserto_yettus")) continue; // YettusDesert
             if (id.equals("campos_sussurrantes")) continue; // WhisperFields
             if (id.equals("campos_malditos")) continue; // CursedFields
+            if (id.equals("lago_ged")) continue; // LakeShore
             switch (theme(id)) {
                 case HAMLET -> hamlet(t, loc, minX, minZ, maxX, maxZ, out);
                 case MILITARY -> military(t, loc, minX, minZ, maxX, maxZ, out);

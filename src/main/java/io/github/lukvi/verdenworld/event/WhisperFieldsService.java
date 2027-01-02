@@ -31,6 +31,7 @@ public final class WhisperFieldsService {
         Location at = VerdenWorldMod.terrain().byId.get("campos_sussurrantes");
         if (at == null) return;
         var random = world.getRandom();
+        lakeFireflies(world);
         for (var player : world.getPlayers()) {
             double dx = player.getX() - at.x, dz = player.getZ() - at.z, far = Math.sqrt(dx * dx + dz * dz);
             if (far > 120) continue;
@@ -53,6 +54,20 @@ public final class WhisperFieldsService {
                 player.sendMessage(Text.translatable("message.verden_world.sussurro." + random.nextInt(WHISPERS))
                         .formatted(Formatting.ITALIC, Formatting.AQUA), true);
             }
+        }
+    }
+    /** Vaga-lumes sobre o trapiche e a margem do Lago Ged. */
+    private static void lakeFireflies(ServerWorld world) {
+        if (!world.isNight()) return;
+        int[] dock = io.github.lukvi.verdenworld.world.LakeShore.dock(VerdenWorldMod.terrain());
+        if (dock == null) return;
+        var random = world.getRandom();
+        for (var player : world.getPlayers()) {
+            if (Math.hypot(player.getX() - dock[0], player.getZ() - dock[1]) > 80) continue;
+            for (int i = 0; i < 4; i++)
+                world.spawnParticles(player, VerdenParticles.FIREFLY, false, dock[0] + random.nextGaussian() * 16,
+                        world.getSeaLevel() + 12 + random.nextDouble() * 3, dock[1] + random.nextGaussian() * 16,
+                        1, 0.3, 0.3, 0.3, 0.01);
         }
     }
 }
