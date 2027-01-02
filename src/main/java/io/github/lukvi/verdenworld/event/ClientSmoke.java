@@ -410,12 +410,15 @@ public final class ClientSmoke {
 
     private static void regularNextDay(MinecraftServer server) {
         server.getOverworld().setTimeOfDay(24000 * 5 + 4000);
+        var spawn = server.getOverworld().getSpawnPos();
+        var player = player(server);
+        player.teleport(server.getOverworld(), spawn.getX() + 0.5, spawn.getY(), spawn.getZ() + 0.5, 0, 0);
     }
 
     private static void regularLook(MinecraftServer server, String when) {
         var player = player(server);
         var t = io.github.lukvi.verdenworld.player.OwnTavernState.get(server.getOverworld()).of(player.getUuid());
-        log("FIXO " + when + " capitulos=" + t.chapters + " caixa=" + io.github.lukvi.verdenworld.player.MailState
+        log("FIXO " + when + " ceu=" + server.getOverworld().isSkyVisible(player.getBlockPos().up()) + " chao=" + player.isOnGround() + " capitulos=" + t.chapters + " caixa=" + io.github.lukvi.verdenworld.player.MailState
                 .get(server.getOverworld()).of(player.getUuid()).waiting.stream().map(l -> l.from() + "/" + l.due()).toList()
                 + " luneta=" + player.getInventory().count(net.minecraft.item.Items.SPYGLASS)
                 + " carta=" + player.getInventory().count(MailService.LETTER));
