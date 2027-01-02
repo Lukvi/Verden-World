@@ -15,7 +15,7 @@ public final class ShiftUi {
      * @param distance em blocos até o próximo lugar; negativo quando não há um
      * @param seconds  do chamado urgente; negativo quando não há
      */
-    public static void card(SpellUi.Painter p, int x, int y, String title, List<Line> lines, String foot,
+    public static int card(SpellUi.Painter p, int x, int y, String title, List<Line> lines, String foot,
                             double angle, int distance, int seconds, int accent) {
         int w = JourneyUi.PANEL_W;
         int h = 19 + lines.size() * 12 + (foot.isEmpty() ? 0 : 12) + (distance >= 0 ? 19 : 2);
@@ -44,5 +44,6 @@ public final class ShiftUi {
                 p.text(left, x + w - 7 - p.width(left), row + 4, 0xFFE0605A);
             }
         }
+        return y + h;
     }
 }

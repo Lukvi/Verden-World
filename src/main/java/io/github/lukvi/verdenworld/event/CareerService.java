@@ -187,7 +187,7 @@ public final class CareerService {
                 worker.town = "";
                 worker.streak = 0;
                 worker.endShift();
-                ServerPlayNetworking.send(player, new VerdenShiftPayload(new NbtCompound()));
+                ServerPlayNetworking.send(player, new VerdenShiftPayload(clear()));
             }
             default -> { return; }
         }
@@ -200,12 +200,12 @@ public final class CareerService {
         long day = today(player);
         int done = worker.shifts.getOrDefault(career.name(), 0), rank = CareerPolicy.rank(done);
         worker.streak = worker.lastPaid >= day - 1 ? worker.streak + 1 : 0;
-        int pay = CareerPolicy.pay(career, rank, worker.streak, worker.quick);
+        int pay = GuildService.wage(player, CareerPolicy.pay(career, rank, worker.streak, worker.quick));
         ShopTradeService.give(player, VerdenWorldMod.MONTER, pay);
         worker.shifts.put(career.name(), done + 1);
         worker.lastPaid = day;
         worker.endShift();
-        ServerPlayNetworking.send(player, new VerdenShiftPayload(new NbtCompound()));
+        ServerPlayNetworking.send(player, new VerdenShiftPayload(clear()));
         int after = CareerPolicy.rank(done + 1);
         if (after > rank) {
             promote(player, career, after);
@@ -237,7 +237,7 @@ public final class CareerService {
     }
 
     /** Os balcões da cidade são os endereços do expediente. */
-    private static List<CareerPolicy.Point> points(Location place) {
+    static List<CareerPolicy.Point> points(Location place) {
         List<CareerPolicy.Point> points = new ArrayList<>();
         for (ShopSpots.Shop shop : ShopSpots.of(VerdenWorldMod.terrain(), place.id)) {
             if (shop.sign().isEmpty()) continue;
@@ -273,7 +273,7 @@ public final class CareerService {
         if (worker.day != today(player)) {
             worker.endShift();
             state.markDirty();
-            ServerPlayNetworking.send(player, new VerdenShiftPayload(new NbtCompound()));
+            ServerPlayNetworking.send(player, new VerdenShiftPayload(clear()));
             player.sendMessage(Text.literal("O expediente acabou sem você terminar a lista."), true);
             return;
         }
@@ -303,7 +303,17 @@ public final class CareerService {
                     hurry = false;
                 } else seconds = (int) (left / 20);
             }
-            if (!done && (next == null || hurry) && task.kind() == CareerPolicy.Kind.VISIT) next = task;
+            if (!done && task.kind() == CareerPolicy.Kind.HUNT) {
+                Location town = VerdenWorldMod.terrain().byId.get(worker.town);
+                if (town != null) {
+                    BlockPos ground = HuntGround.of(town);
+                    HuntGround.feed(player, ground, task.target(), task.amount() - progress);
+                    if (next == null) next = new CareerPolicy.Task(task.kind(), task.target(), task.amount(),
+                            ground.getX(), ground.getY(), ground.getZ(), false);
+                }
+            }
+            if (!done && task.kind() == CareerPolicy.Kind.VISIT
+                    && (hurry || next == null || next.kind() != CareerPolicy.Kind.VISIT)) next = task;
             NbtCompound line = new NbtCompound();
             line.putString("text", describe(task));
             // O que está na mochila conta na tela, mas só vale depois de entregue no quadro.
@@ -321,7 +331,7 @@ public final class CareerService {
             if (task.kind() == CareerPolicy.Kind.BRING && worker.progress.get(i) < task.amount()
                     && worker.progress.get(i) + held(player, task) >= task.amount()) deliver = true;
         }
-        NbtCompound data = new NbtCompound();
+        NbtCompound data = clear();
         data.putString("title", CareerPolicy.rankName(CareerPolicy.rank(
                 worker.shifts.getOrDefault(career.name(), 0))) + " " + career.title);
         data.put("lines", lines);
@@ -341,8 +351,14 @@ public final class CareerService {
         return switch (task.kind()) {
             case VISIT -> "Ir: " + task.target();
             case BRING -> item(task).getName().getString();
-            case HUNT -> "Abater " + task.target();
+            case HUNT -> "Abater " + task.target() + " (campo de caça)";
         };
+    }
+
+    private static NbtCompound clear() {
+        NbtCompound data = new NbtCompound();
+        data.putString("slot", "oficio");
+        return data;
     }
 
     private static void banner(ServerPlayerEntity player, String title, String sub, int color) {
