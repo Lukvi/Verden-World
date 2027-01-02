@@ -117,8 +117,14 @@ public final class ClientSmoke {
         step(40, () -> tavernServe(server));
         step(300, () -> lifeLook(server));
         step(60, () -> lifeHold(server));
-        step(40, () -> lifeBook(server));
-        step(60, () -> tell(server, "shot:livro"));
+        step(60, () -> lifeBook(server));
+        step(40, () -> tell(server, "shot:livro"));
+        step(40, () -> tell(server, "close"));
+        step(40, () -> otherBook(server, "carta"));
+        step(40, () -> tell(server, "shot:carta"));
+        step(40, () -> tell(server, "close"));
+        step(40, () -> otherBook(server, "caderneta"));
+        step(40, () -> tell(server, "shot:caderneta"));
         step(40, () -> tell(server, "close"));
         step(100, () -> tell(server, "stop"));
     }
@@ -375,6 +381,15 @@ public final class ClientSmoke {
         log("VIDA gato=" + cats.stream().map(c -> c.getBlockPos().toShortString() + " sentado=" + c.isSitting()).toList()
                 + " flag=" + t.cat + " musico=" + t.bardDay + " livro=" + t.book + " servidos=" + t.served);
         tavernLook(server);
+    }
+
+    private static void otherBook(MinecraftServer server, String kind) {
+        var player = player(server);
+        ItemStack stack = kind.equals("carta") ? MailService.stack(new io.github.lukvi.verdenworld.player.MailState.Letter(
+                0, "Teste", "Para você,\n\nUma carta de teste.", "pao_rustico", 1))
+                : new ItemStack(net.minecraft.registry.Registries.ITEM.get(VerdenWorldMod.id("caderneta")));
+        player.setStackInHand(Hand.MAIN_HAND, stack);
+        stack.getItem().use(server.getOverworld(), player, Hand.MAIN_HAND);
     }
 
     private static void lifeHold(MinecraftServer server) {
