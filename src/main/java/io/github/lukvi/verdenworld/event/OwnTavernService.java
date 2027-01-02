@@ -11,6 +11,7 @@ import io.github.lukvi.verdenworld.entity.VerdenResidentEntity;
 import io.github.lukvi.verdenworld.player.OwnTavernState;
 import io.github.lukvi.verdenworld.event.ParcelService.Goal;
 import io.github.lukvi.verdenworld.player.PropertyState;
+import io.github.lukvi.verdenworld.player.StampState;
 import io.github.lukvi.verdenworld.world.RealEstate;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -158,11 +159,25 @@ public final class OwnTavernService {
         pages.add(page(OwnTavernPolicy.title(tavern.served) + "\n\n" + (tavern.open ? "Aberta, das 11h às 23h."
                 : "Fechada.") + "\n\nFregueses servidos: " + tavern.served + "\nMønters ganhos: " + tavern.earned
                 + "\n\nAgache e use a tabuleta no chão da casa para fechar."));
-        StringBuilder menu = new StringBuilder("Cardápio\n");
-        for (OwnTavernPolicy.Dish dish : OwnTavernPolicy.MENU)
-            menu.append('\n').append(dish.name().substring(dish.name().indexOf(' ') + 1)).append(": ")
-                    .append(dish.price());
-        pages.add(page(menu.toString()));
+        List<OwnTavernPolicy.Dish> dishes = OwnTavernPolicy.menu(stamped(player));
+        for (int from = 0; from < dishes.size(); from += 10) {
+            StringBuilder menu = new StringBuilder("Cardápio\n");
+            for (OwnTavernPolicy.Dish dish : dishes.subList(from, Math.min(from + 10, dishes.size())))
+                menu.append('\n').append(dish.name().substring(dish.name().indexOf(' ') + 1)).append(": ")
+                        .append(dish.price());
+            pages.add(page(menu.toString()));
+        }
+        List<String> missing = OwnTavernPolicy.RECIPES.stream().filter(r -> !stamped(player).contains(r.town()))
+                .map(r -> {
+                    Location at = VerdenWorldMod.terrain().byId.get(r.town());
+                    return at == null ? r.town() : at.name;
+                }).toList();
+        pages.add(page("Receitas da estrada\n\nAprendidas: " + (OwnTavernPolicy.RECIPES.size() - missing.size())
+                + " de " + OwnTavernPolicy.RECIPES.size() + "\n\n" + (missing.isEmpty() ? "Você sabe todas."
+                : "Carimbe a caderneta numa taverna para aprender a dela.")));
+        for (int from = 0; from < missing.size(); from += 10)
+            pages.add(page("Falta visitar\n\n"
+                    + String.join("\n", missing.subList(from, Math.min(from + 10, missing.size())))));
         // Os recados mais novos primeiro.
         for (int i = tavern.book.size() - 1; i >= 0; i -= 2)
             pages.add(page(tavern.book.get(i) + (i > 0 ? "\n\n" + tavern.book.get(i - 1) : "")));
@@ -170,6 +185,10 @@ public final class OwnTavernService {
         sign.set(DataComponentTypes.WRITTEN_BOOK_CONTENT, new WrittenBookContentComponent(
                 RawFilteredPair.of("Livro da casa"), player.getGameProfile().getName(), 0, pages, true));
         BookPages.open(player, sign);
+    }
+
+    private static java.util.Set<String> stamped(ServerPlayerEntity player) {
+        return StampState.get(player.getServerWorld()).of(player.getUuid()).keySet();
     }
 
     private static RawFilteredPair<Text> page(String text) {
@@ -340,7 +359,7 @@ public final class OwnTavernService {
         Guest guest = new Guest();
         guest.body = body;
         guest.seat = seat;
-        guest.dish = OwnTavernPolicy.dish(player.getRandom().nextInt(1 << 20));
+        guest.dish = OwnTavernPolicy.order(player.getRandom().nextInt(1 << 20), stamped(player));
         // O freguês precisa estar na sala antes do spawn: o evento de carga confere.
         room.guests.add(guest);
         if (!world.spawnEntity(body)) {
@@ -422,8 +441,10 @@ public final class OwnTavernService {
             return;
         }
         // A tigela e a garrafa ficam com a casa.
-        ItemStack container = guest.dish.item().endsWith("_stew") || guest.dish.item().endsWith("_porridge")
-                ? new ItemStack(Items.BOWL) : ItemStack.EMPTY;
+        String served = guest.dish.item();
+        ItemStack container = served.endsWith("_stew") || served.endsWith("_porridge") || served.endsWith("_soup")
+                ? new ItemStack(Items.BOWL) : served.endsWith("honey_bottle") ? new ItemStack(Items.GLASS_BOTTLE)
+                : ItemStack.EMPTY;
         hand.decrement(1);
         if (!container.isEmpty() && !player.getInventory().insertStack(container)) player.dropItem(container, false);
         OwnTavernState state = OwnTavernState.get(player.getServerWorld());
