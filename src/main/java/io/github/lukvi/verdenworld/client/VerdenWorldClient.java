@@ -157,9 +157,11 @@ public final class VerdenWorldClient implements ClientModInitializer {
                 io.github.lukvi.verdenworld.CampBlocks.TRAIL_MARKER, io.github.lukvi.verdenworld.CampBlocks.ROPE);
         CargoCartRenderer.registerLayer();
         PassengerCarriageRenderer.registerLayer();
+        BalloonRenderer.registerLayer();
         VesselRenderer.registerLayers();
         EntityRendererRegistry.register(VerdenWorldMod.CARGO_CART_ENTITY, CargoCartRenderer::new);
         EntityRendererRegistry.register(VerdenWorldMod.PASSENGER_CARRIAGE_ENTITY, PassengerCarriageRenderer::new);
+        EntityRendererRegistry.register(VerdenWorldMod.BALLOON_ENTITY, BalloonRenderer::new);
         EntityRendererRegistry.register(VerdenWorldMod.SAILING_BOAT_ENTITY, context -> new VesselRenderer<>(context, VesselRenderer.SAILING_BOAT, 1.0F));
         EntityRendererRegistry.register(VerdenWorldMod.MERCHANT_SHIP_ENTITY, context -> new VesselRenderer<>(context, VesselRenderer.MERCHANT_SHIP, 2.2F));
         EntityRendererRegistry.register(VerdenWorldMod.MAGIC_PROJECTILE, net.minecraft.client.render.entity.FlyingItemEntityRenderer::new);
@@ -293,6 +295,8 @@ public final class VerdenWorldClient implements ClientModInitializer {
         EventHud.register();
         JourneyHud.register();
         ShiftHud.register();
+        ClientPlayNetworking.registerGlobalReceiver(io.github.lukvi.verdenworld.network.VerdenStoryPayload.ID,
+                (payload, context) -> context.client().setScreen(new StoryScreen(payload.data())));
         ClientPlayNetworking.registerGlobalReceiver(io.github.lukvi.verdenworld.network.VerdenChroniclePayload.ID,
                 (payload, context) -> context.client().setScreen(new ChronicleScreen(payload.data())));
         io.github.lukvi.verdenworld.client.gps.GpsHud.register();
@@ -307,6 +311,11 @@ public final class VerdenWorldClient implements ClientModInitializer {
                     case "cena" -> new CutsceneScreen(payload.data());
                     case "viagem" -> new VoyageScreen(payload.data());
                     case "comercio" -> new ShopScreen(payload.data()).keeping(context.client().currentScreen);
+                    case "livro" -> new net.minecraft.client.gui.screen.ingame.BookScreen(
+                            new net.minecraft.client.gui.screen.ingame.BookScreen.Contents(
+                                    payload.data().getList("pages", net.minecraft.nbt.NbtElement.STRING_TYPE).stream()
+                                            .map(page -> (net.minecraft.text.Text) net.minecraft.text.Text.literal(page.asString()))
+                                            .toList()));
                     default -> new BoardScreen(payload.data());
                 }));
         KeyBinding journalKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(

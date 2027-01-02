@@ -67,6 +67,12 @@ public final class BoardService {
         String action = parts[3], target = parts.length > 4 ? parts[4] : "";
         switch (action) {
             case "aceitar" -> accept(player, pos, target);
+            case "guilda" -> {
+                // A conversa toma a tela: o quadro não reabre por cima dela.
+                GuildService.handle(player, place(pos), pos, target, parts[0] + ":" + parts[1] + ":" + parts[2] + ":");
+                // Sair não abre conversa nenhuma: aí o quadro se atualiza.
+                if (!target.equals("sair")) return;
+            }
             case "oficio" -> CareerService.handle(player, place(pos), pos, target);
             case "contratar" -> CompanionService.hire(player, target);
             case "chamar" -> CompanionService.call(player);
@@ -118,6 +124,7 @@ public final class BoardService {
         if (place != null) {
             // Quem já tem ofício vê o expediente no alto; as vagas ficam depois dos contratos.
             if (CareerService.hired(player)) CareerService.rows(player, place, rows, prefix);
+            if (GuildService.active(player)) GuildService.rows(player, place, rows, prefix);
             // Primeiro o que já dá para resolver aqui.
             for (ErrandState.Active errand : state.active(player.getUuid())) {
                 if (QuestPolicy.DELIVERY.equals(errand.kind()) && errand.settlement().equals(place.id))
@@ -142,6 +149,7 @@ public final class BoardService {
             if (!news.isEmpty())
                 rows.add(row("Aviso: " + news.get(0).event().title(), "", news.get(0).event().title(), "", "", 0xFFFFDFA2));
         }
+        if (place != null && !GuildService.active(player)) GuildService.rows(player, place, rows, prefix);
         if (place != null && !CareerService.hired(player)) CareerService.rows(player, place, rows, prefix);
         companions(player, rows, prefix);
         if (place != null)

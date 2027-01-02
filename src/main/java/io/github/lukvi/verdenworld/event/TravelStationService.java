@@ -38,6 +38,7 @@ import java.util.UUID;
 /** Pontos de partida: carruagem e barco esperando, com o condutor, na saída de cada cidade. */
 public final class TravelStationService {
     public static final String TAG = "verden_station";
+    public static final String SKY = "verden_station_sky";
     private static final double APPEAR = 160, VANISH = 224, ANNOUNCE = 400;
 
     private static final Map<String, List<Entity>> ACTIVE = new HashMap<>();
@@ -207,7 +208,29 @@ public final class TravelStationService {
             add(world, station, horse);
             ((ChestBoatEntity) vehicle).attachLeash(horse, true);
         }
+        if (!boat) balloon(world, station, spot.x() - 7, spot.z() + 12);
         return station;
+    }
+
+    /** Ao lado da estação, o balão preso ao chão e o balonista. */
+    private static void balloon(ServerWorld world, List<Entity> station, double x, double z) {
+        double y = surface(world, (int) Math.floor(x), (int) Math.floor(z));
+        var balloon = VerdenWorldMod.BALLOON_ENTITY.create(world);
+        VerdenResidentEntity pilot = VerdenWorldMod.RESIDENT.create(world);
+        var entry = ResidentPopulationCatalog.entries().stream()
+                .filter(e -> e.profile().occupation().equals("Cocheiro")).findFirst().orElse(null);
+        if (balloon == null || pilot == null || entry == null) return;
+        balloon.setOnVoyage();
+        balloon.refreshPositionAndAngles(x, y, z, 0, 0);
+        balloon.addCommandTag(SKY);
+        add(world, station, balloon);
+        pilot.assignProfile(ResidentProfile.byId(entry.profile().id()));
+        pilot.refreshPositionAndAngles(x + 2.5, y, z, 90, 0);
+        pilot.setAiDisabled(true);
+        pilot.setCustomName(Text.literal("Balonista · clique para voar"));
+        pilot.setCustomNameVisible(true);
+        pilot.addCommandTag(SKY);
+        add(world, station, pilot);
     }
 
     private static void add(ServerWorld world, List<Entity> station, Entity entity) {

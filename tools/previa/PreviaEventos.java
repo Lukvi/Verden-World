@@ -43,5 +43,11 @@ public final class PreviaEventos {
                 new io.github.lukvi.verdenworld.core.ShiftUi.Line("Abater monstros", "1/4", false, false)),
                 "", -0.9, 52, 63, 0xFFB9B4E8);
         shift.save(args[0] + "/expediente.png");
+        var talk = new PreviaMagia.Canvas(427, 240, new Color(0x5A7050));
+        var guild = io.github.lukvi.verdenworld.core.GuildPolicy.Guild.CACADORES;
+        String speech = io.github.lukvi.verdenworld.core.GuildPolicy.chapter(guild, 2).intro();
+        io.github.lukvi.verdenworld.core.GuildUi.story(talk, 427, 240, guild.master, guild.role, "3. O preço da pele",
+                speech, speech.length(), List.of("Vender à Liga", "Avisar os Vigias", "Agora não"), 1, guild.color);
+        talk.save(args[0] + "/guilda.png");
     }
 }

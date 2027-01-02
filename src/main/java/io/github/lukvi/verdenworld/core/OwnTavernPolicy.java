@@ -24,6 +24,46 @@ public final class OwnTavernPolicy {
     /** Ticks que o freguês espera antes de desistir, e até quando a pressa rende gorjeta. */
     public static final int PATIENCE = 20 * 150, QUICK = 20 * 45;
 
+    /** Fregueses servidos até o gato se mudar para a casa. */
+    public static final int CAT_AFTER = 5;
+    /** O músico aparece entre 19h e 22h, quando a casa já é conhecida. */
+    public static final int BARD_FROM = 19 * 60, BARD_UNTIL = 22 * 60, BARD_RANK = 1;
+    /** Quanto tempo ele toca. */
+    public static final int SET_TICKS = 20 * 90;
+    /** Recados que cabem no livro; os mais velhos dão lugar. */
+    public static final int BOOK_LINES = 12;
+
+    /**
+     * A melodia da casa, composta para o mod: semitons de 0 a 24 do bloco musical, com -1 de pausa.
+     * Toca em laço, uma nota a cada quatro ticks.
+     */
+    public static final int[] TUNE = {
+            6, -1, 10, 13, 15, -1, 13, 10, 11, -1, 15, 18, 15, -1, -1, -1,
+            13, -1, 10, 6, 8, -1, 11, 10, 8, -1, 5, 8, 6, -1, -1, -1,
+            18, -1, 17, 15, 13, -1, 15, 10, 11, 13, 15, 11, 13, -1, -1, -1,
+            15, -1, 13, 10, 11, -1, 10, 8, 5, 8, 10, 5, 6, -1, -1, -1};
+
+    private static final String[] NOTES = {
+            "Comi %s e saí outro. Volto com os amigos.",
+            "A estrada foi comprida. %s e um canto seco eram tudo o que eu queria.",
+            "Pedi %s sem esperar muito. Enganei-me, e com gosto.",
+            "Anotem: aqui se serve %s como deve ser.",
+            "Minha mãe fazia %s melhor. Mas só ela.",
+            "Obrigado pela mesa. %s caiu bem depois da chuva.",
+            "Se eu morasse por perto, almoçava %s todo dia.",
+            "Paguei %s com o coração leve."};
+
+    /** O recado de um freguês no livro da casa. */
+    public static String note(Dish dish, long day, int seed) {
+        String text = String.format(NOTES[Math.floorMod(seed, NOTES.length)], dish.name());
+        return "Dia " + (day + 1) + ": " + Character.toUpperCase(text.charAt(0)) + text.substring(1);
+    }
+
+    /** Se o músico pode chegar agora. */
+    public static boolean bardTime(int minuteOfDay, int served) {
+        return rank(served) >= BARD_RANK && minuteOfDay >= BARD_FROM && minuteOfDay < BARD_UNTIL;
+    }
+
     private static final int[] RANKS = {0, 10, 30, 75};
     private static final String[] TITLES = {"Casa nova", "Taverna conhecida", "Taverna querida", "Parada obrigatória"};
 

@@ -37,7 +37,7 @@ public final class StampService {
                 stack.set(DataComponentTypes.WRITTEN_BOOK_CONTENT, content(player));
                 // O cliente abre o livro pelo que está na mão: manda o conteúdo antes.
                 player.playerScreenHandler.sendContentUpdates();
-                player.useBook(stack, hand);
+                BookPages.open(player, stack);
             }
             return TypedActionResult.success(stack, world.isClient());
         }

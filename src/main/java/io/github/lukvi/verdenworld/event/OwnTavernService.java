@@ -18,10 +18,17 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.DoorBlock;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.WrittenBookContentComponent;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.SpawnReason;
+import net.minecraft.entity.passive.CatEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.ItemUsageContext;
 import net.minecraft.item.Items;
+import net.minecraft.particle.ParticleTypes;
+import net.minecraft.text.RawFilteredPair;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -58,8 +65,8 @@ public final class OwnTavernService {
         VerdenResidentEntity body;
         OwnTavernPolicy.Dish dish;
         BlockPos seat;
-        int age, waited, leaving;
-        boolean seated;
+        int age, waited, leaving, note;
+        boolean seated, bard;
     }
 
     private static final class Room {
@@ -84,7 +91,7 @@ public final class OwnTavernService {
 
         @Override
         public TypedActionResult<ItemStack> use(World world, net.minecraft.entity.player.PlayerEntity user, Hand hand) {
-            if (user instanceof ServerPlayerEntity player) report(player);
+            if (user instanceof ServerPlayerEntity player) report(player, hand);
             return TypedActionResult.success(user.getStackInHand(hand), world.isClient());
         }
     };
@@ -140,24 +147,39 @@ public final class OwnTavernService {
                 Formatting.GOLD);
     }
 
-    private static void report(ServerPlayerEntity player) {
+    /** O livro da casa: as contas, o cardápio e o que os fregueses escreveram. */
+    private static void report(ServerPlayerEntity player, Hand hand) {
         OwnTavernState.Tavern tavern = OwnTavernState.get(player.getServerWorld()).of(player.getUuid());
-        if (!tavern.open) {
+        if (!tavern.open && tavern.served == 0) {
             say(player, "Use a tabuleta no chão de uma casa sua para abrir a taverna.", Formatting.GRAY);
             return;
         }
-        say(player, OwnTavernPolicy.title(tavern.served) + " · " + tavern.served + " fregueses servidos · "
-                + tavern.earned + " Mønters ganhos.", Formatting.GOLD);
-        StringBuilder menu = new StringBuilder("Cardápio: ");
+        List<RawFilteredPair<Text>> pages = new ArrayList<>();
+        pages.add(page(OwnTavernPolicy.title(tavern.served) + "\n\n" + (tavern.open ? "Aberta, das 11h às 23h."
+                : "Fechada.") + "\n\nFregueses servidos: " + tavern.served + "\nMønters ganhos: " + tavern.earned
+                + "\n\nAgache e use a tabuleta no chão da casa para fechar."));
+        StringBuilder menu = new StringBuilder("Cardápio\n");
         for (OwnTavernPolicy.Dish dish : OwnTavernPolicy.MENU)
-            menu.append(dish.name().substring(dish.name().indexOf(' ') + 1)).append(" (").append(dish.price())
-                    .append("), ");
-        say(player, menu.substring(0, menu.length() - 2) + ".", Formatting.GRAY);
-        say(player, "Agache e use a tabuleta no chão da casa para fechar.", Formatting.GRAY);
+            menu.append('\n').append(dish.name().substring(dish.name().indexOf(' ') + 1)).append(": ")
+                    .append(dish.price());
+        pages.add(page(menu.toString()));
+        // Os recados mais novos primeiro.
+        for (int i = tavern.book.size() - 1; i >= 0; i -= 2)
+            pages.add(page(tavern.book.get(i) + (i > 0 ? "\n\n" + tavern.book.get(i - 1) : "")));
+        ItemStack sign = player.getStackInHand(hand);
+        sign.set(DataComponentTypes.WRITTEN_BOOK_CONTENT, new WrittenBookContentComponent(
+                RawFilteredPair.of("Livro da casa"), player.getGameProfile().getName(), 0, pages, true));
+        BookPages.open(player, sign);
+    }
+
+    private static RawFilteredPair<Text> page(String text) {
+        return RawFilteredPair.of(Text.literal(text));
     }
 
     private static void tick(ServerWorld world) {
-        if (world.getRegistryKey() != World.OVERWORLD || world.getTime() % 10 != 3) return;
+        if (world.getRegistryKey() != World.OVERWORLD) return;
+        if (world.getTime() % 4 == 0) ROOMS.values().forEach(room -> play(world, room));
+        if (world.getTime() % 10 != 3) return;
         for (ServerPlayerEntity player : world.getPlayers()) {
             OwnTavernState state = OwnTavernState.get(world);
             OwnTavernState.Tavern tavern = state.of(player.getUuid());
@@ -196,9 +218,11 @@ public final class OwnTavernService {
         boolean open = OwnTavernPolicy.open(DailyRoutine.minuteOfDay(world.getTimeOfDay()));
         room.guests.removeIf(guest -> !step(world, player, home, guest, open));
         door(world, home, room);
+        cat(world, player, home, state, tavern);
+        if (open) bard(world, player, home, state, tavern, room);
         if (!open || (room.next -= 10) > 0) return;
         room.next = OwnTavernPolicy.gap(player.getRandom().nextInt(1 << 20));
-        if (room.guests.size() >= OwnTavernPolicy.seats(tavern.served)
+        if (room.guests.stream().filter(g -> !g.bard).count() >= OwnTavernPolicy.seats(tavern.served)
                 || tavern.today >= OwnTavernPolicy.perDay(tavern.served)) return;
         BlockPos seat = seat(world, home, tavern.counter, room);
         if (seat == null) return;
@@ -218,6 +242,61 @@ public final class OwnTavernService {
                     && g.body.squaredDistanceTo(pos.toCenterPos()) < 9);
             if (block.get(DoorBlock.OPEN) != wanted) door.setOpen(null, world, block, pos, wanted);
             return;
+        }
+    }
+
+    /** Depois de alguns fregueses, um gato resolve que a casa também é dele. Uma vez só. */
+    private static void cat(ServerWorld world, ServerPlayerEntity player, PropertyState.Property home,
+                            OwnTavernState state, OwnTavernState.Tavern tavern) {
+        if (tavern.cat || tavern.served < OwnTavernPolicy.CAT_AFTER) return;
+        BlockPos spot = seat(world, home, tavern.counter, ROOMS.get(player.getUuid()));
+        if (spot == null) return;
+        CatEntity cat = EntityType.CAT.create(world);
+        if (cat == null) return;
+        cat.refreshPositionAndAngles(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, 0, 0);
+        cat.initialize(world, world.getLocalDifficulty(spot), SpawnReason.EVENT, null);
+        cat.setOwner(player);
+        cat.setSitting(true);
+        cat.setInSittingPose(true);
+        cat.setPersistent();
+        cat.setCustomName(Text.literal("Gato da taverna"));
+        if (!world.spawnEntity(cat)) return;
+        tavern.cat = true;
+        state.markDirty();
+        say(player, "Um gato entrou, cheirou o balcão e se instalou. A casa agora é dele também.", Formatting.GOLD);
+    }
+
+    /** À noite, com a casa já conhecida, um músico vem tocar; uma vez por dia. */
+    private static void bard(ServerWorld world, ServerPlayerEntity player, PropertyState.Property home,
+                             OwnTavernState state, OwnTavernState.Tavern tavern, Room room) {
+        long day = world.getTimeOfDay() / 24000L;
+        if (tavern.bardDay == day
+                || !OwnTavernPolicy.bardTime(DailyRoutine.minuteOfDay(world.getTimeOfDay()), tavern.served)) return;
+        BlockPos seat = seat(world, home, tavern.counter, room);
+        if (seat == null) return;
+        Guest guest = arrive(world, player, home, seat, room);
+        if (guest == null) return;
+        guest.bard = true;
+        guest.body.setCustomName(Text.literal("Músico").formatted(Formatting.AQUA));
+        tavern.bardDay = day;
+        state.markDirty();
+        say(player, "Um músico pede licença para tocar na sua casa esta noite.", Formatting.AQUA);
+    }
+
+    private static boolean playing(Room room) {
+        return room.guests.stream().anyMatch(g -> g.bard && g.seated && g.leaving == 0);
+    }
+
+    private static void play(ServerWorld world, Room room) {
+        for (Guest guest : room.guests) {
+            if (!guest.bard || !guest.seated || guest.leaving > 0) continue;
+            int tone = OwnTavernPolicy.TUNE[guest.note++ % OwnTavernPolicy.TUNE.length];
+            if (tone < 0) continue;
+            float pitch = (float) Math.pow(2, (tone - 12) / 12.0);
+            world.playSound(null, guest.body.getBlockPos(), SoundEvents.BLOCK_NOTE_BLOCK_GUITAR.value(),
+                    SoundCategory.RECORDS, 0.9F, pitch);
+            if (guest.note % 4 == 0) world.spawnParticles(ParticleTypes.NOTE, guest.body.getX(),
+                    guest.body.getY() + 2.3, guest.body.getZ(), 0, tone / 24.0, 0, 0, 1);
         }
     }
 
@@ -294,7 +373,8 @@ public final class OwnTavernService {
                         body.getYaw(), 0);
                 body.setAiDisabled(true);
                 guest.seated = true;
-                body.setCustomName(Text.literal("Freguês: quero " + guest.dish.name()).formatted(Formatting.YELLOW));
+                body.setCustomName(guest.bard ? Text.literal("Músico").formatted(Formatting.AQUA)
+                        : Text.literal("Freguês: quero " + guest.dish.name()).formatted(Formatting.YELLOW));
             } else {
                 body.getNavigation().startMovingTo(guest.seat.getX() + 0.5, guest.seat.getY(),
                         guest.seat.getZ() + 0.5, 0.6);
@@ -302,6 +382,13 @@ public final class OwnTavernService {
             return true;
         }
         guest.waited += 10;
+        if (guest.bard) {
+            if (guest.waited >= OwnTavernPolicy.SET_TICKS || !open) {
+                say(player, "Músico: Por hoje é só. Boa noite!", Formatting.AQUA);
+                leave(guest);
+            }
+            return true;
+        }
         if (guest.waited >= OwnTavernPolicy.PATIENCE || !open) {
             say(player, open ? "Freguês: Fica para outro dia." : "Freguês: Já vai fechar? Volto amanhã.",
                     Formatting.GRAY);
@@ -313,7 +400,7 @@ public final class OwnTavernService {
     private static void leave(Guest guest) {
         guest.leaving = LEAVE;
         guest.body.setAiDisabled(false);
-        guest.body.setCustomName(Text.literal("Freguês"));
+        guest.body.setCustomName(Text.literal(guest.bard ? "Músico" : "Freguês"));
     }
 
     static void serve(ServerPlayerEntity player, net.minecraft.entity.Entity target) {
@@ -321,6 +408,10 @@ public final class OwnTavernService {
         Guest guest = guest(target);
         if (guest == null || room == null || !room.guests.contains(guest)) {
             say(player, "Freguês: Estou esperando o dono da casa.", Formatting.GRAY);
+            return;
+        }
+        if (guest.bard) {
+            say(player, "Músico: Deixe-me tocar. A gorjeta da noite melhora com música.", Formatting.AQUA);
             return;
         }
         if (!guest.seated || guest.leaving > 0) return;
@@ -338,7 +429,12 @@ public final class OwnTavernService {
         OwnTavernState state = OwnTavernState.get(player.getServerWorld());
         OwnTavernState.Tavern tavern = state.of(player.getUuid());
         int before = OwnTavernPolicy.rank(tavern.served);
-        int pay = OwnTavernPolicy.pay(guest.dish, guest.waited, tavern.served);
+        int pay = OwnTavernPolicy.pay(guest.dish, guest.waited, tavern.served) + (playing(room) ? 1 : 0);
+        if (player.getRandom().nextInt(3) == 0) {
+            tavern.book.add(OwnTavernPolicy.note(guest.dish, player.getServerWorld().getTimeOfDay() / 24000L,
+                    player.getRandom().nextInt(1 << 20)));
+            while (tavern.book.size() > OwnTavernPolicy.BOOK_LINES) tavern.book.remove(0);
+        }
         tavern.served++;
         tavern.earned += pay;
         state.markDirty();
