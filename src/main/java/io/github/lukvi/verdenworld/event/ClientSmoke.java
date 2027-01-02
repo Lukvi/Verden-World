@@ -115,8 +115,9 @@ public final class ClientSmoke {
         step(700, () -> tavernLook(server));
         step(20, () -> tavernServe(server));
         step(100, () -> regularLook(server, "contado"));
-        step(20, () -> regularNextDay(server));
-        step(900, () -> regularLook(server, "carta"));
+        step(900, () -> regularNextDay(server));
+        step(600, () -> regularLook(server, "carta1"));
+        step(20, () -> regularLook(server, "carta"));
         step(60, () -> lifeHold(server));
         step(60, () -> lifeBook(server));
         step(40, () -> tell(server, "shot:livro"));
@@ -412,7 +413,9 @@ public final class ClientSmoke {
         server.getOverworld().setTimeOfDay(24000 * 5 + 4000);
         var spawn = server.getOverworld().getSpawnPos();
         var player = player(server);
-        player.teleport(server.getOverworld(), spawn.getX() + 0.5, spawn.getY(), spawn.getZ() + 0.5, 0, 0);
+        server.getOverworld().getChunk(spawn.getX() >> 4, spawn.getZ() >> 4);
+        int top = server.getOverworld().getTopY(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING, spawn.getX(), spawn.getZ());
+        player.teleport(server.getOverworld(), spawn.getX() + 0.5, top, spawn.getZ() + 0.5, 0, 0);
     }
 
     private static void regularLook(MinecraftServer server, String when) {
