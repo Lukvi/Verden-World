@@ -297,6 +297,11 @@ public final class VerdenWorldClient implements ClientModInitializer {
         ShiftHud.register();
         ClientPlayNetworking.registerGlobalReceiver(io.github.lukvi.verdenworld.network.VerdenStoryPayload.ID,
                 (payload, context) -> context.client().setScreen(new StoryScreen(payload.data())));
+        ClientPlayNetworking.registerGlobalReceiver(io.github.lukvi.verdenworld.network.VerdenSkyPayload.ID,
+                (payload, context) -> {
+                    if (context.client().currentScreen instanceof SkyScreen sky) sky.update(payload.data());
+                    else context.client().setScreen(new SkyScreen(payload.data()));
+                });
         ClientPlayNetworking.registerGlobalReceiver(io.github.lukvi.verdenworld.network.VerdenChroniclePayload.ID,
                 (payload, context) -> context.client().setScreen(new ChronicleScreen(payload.data())));
         io.github.lukvi.verdenworld.client.gps.GpsHud.register();
