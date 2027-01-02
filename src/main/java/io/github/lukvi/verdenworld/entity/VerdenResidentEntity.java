@@ -47,6 +47,8 @@ import java.util.UUID;
  * mas recebe renderização de jogador, skin individual e perfil próprio.
  */
 public final class VerdenResidentEntity extends VillagerEntity {
+    /** Passo de gente: o mesmo dos aldeões do Minecraft. */
+    public static final double BASE_SPEED = 0.5;
     private static final TrackedData<String> PROFILE_ID = DataTracker.registerData(
             VerdenResidentEntity.class, TrackedDataHandlerRegistry.STRING);
     private static final TrackedData<Boolean> INTRODUCTION_CROWD = DataTracker.registerData(
@@ -701,6 +703,9 @@ public final class VerdenResidentEntity extends VillagerEntity {
     @Override
     public void readCustomDataFromNbt(NbtCompound nbt) {
         super.readCustomDataFromNbt(nbt);
+        // Moradores já salvos guardaram a velocidade antiga (0,7): passam a andar como os novos.
+        var speed = getAttributeInstance(net.minecraft.entity.attribute.EntityAttributes.GENERIC_MOVEMENT_SPEED);
+        if (speed != null) speed.setBaseValue(BASE_SPEED);
         ambientAnchor = nbt.contains("verden_ambient_anchor")
                 ? BlockPos.fromLong(nbt.getLong("verden_ambient_anchor")) : null;
         if (nbt.contains("verden_resident_profile")) {

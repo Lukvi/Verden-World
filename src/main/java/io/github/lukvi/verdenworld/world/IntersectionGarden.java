@@ -134,7 +134,7 @@ public final class IntersectionGarden {
     }
 
     /** Salgueiro: tronco curto, copa larga e cortinas de folhas quase até o chão. */
-    private static void willow(Trees.Sink o, int x, int y, int z) {
+    static void willow(Trees.Sink o, int x, int y, int z) {
         for (int i = 0; i <= 5; i++) o.set(x, y + i, z, "minecraft:oak_wood");
         for (int[] d : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
             o.set(x + d[0], y, z + d[1], "minecraft:oak_wood");
@@ -154,7 +154,7 @@ public final class IntersectionGarden {
     }
 
     /** Bétula esguia, de copa clara, para quebrar o verde. */
-    private static void birch(Trees.Sink o, int x, int y, int z) {
+    static void birch(Trees.Sink o, int x, int y, int z) {
         int height = 7 + hash(x, z, 14) % 4;
         for (int i = 0; i < height; i++) o.set(x, y + i, z, "minecraft:birch_log");
         for (int dy = -3; dy <= 2; dy++) {

@@ -106,18 +106,15 @@ public final class ClientSmoke {
             intro.changeGameMode(GameMode.SPECTATOR);
             tell(server, "hud");
         });
-        var campos = terrain.byId.get("campos_malditos");
-        double cx = campos.x + 0.5, cz = campos.z + 0.5;
-        int level = terrain.sample(campos.x, campos.z).surface + 1;
-        shot(server, "1_posto_alto", cx + 22, level + 26, cz + 30, 143, 36);
-        shot(server, "2_trilha", cx + 24, level + 4, cz + 6, 100, 6);
-        step(20, () -> command(server, "gamemode creative @a"));
-        shot(server, "3_cobrador", cx + 7, level, cz, 90, 0);
-        step(400, () -> { });
-        step(20, () -> command(server, "execute at @e[type=verden_world:lycanthrope,limit=1] run tp @a ~-5 ~1 ~4 facing ~ ~1.5 ~"));
-        step(8, () -> tell(server, "shot:4_fera"));
-        step(900, () -> command(server, "execute at @e[type=verden_world:franklin,limit=1] run tp @a ~-3 ~ ~-3 facing ~ ~1.2 ~"));
-        step(8, () -> tell(server, "shot:5_franklin"));
+        int[] spot = io.github.lukvi.verdenworld.world.LakeShore.dock(terrain);
+        double cx = spot[0] + 0.5, cz = spot[1] + 0.5;
+        int level = 74;
+        shot(server, "1_margem_alto", cx + 34, level + 34, cz + 44, 142, 34);
+        shot(server, "2_trapiche", cx + 14, level + 5, cz + 30, 152, 10);
+        shot(server, "3_da_ponta", cx, level + 4, cz + 17, 180, 6);
+        shot(server, "4_margem", cx - 40, level + 4, cz + 2, 260, 8);
+        step(20, () -> command(server, "time set 13000"));
+        shot(server, "5_entardecer", cx - 16, level + 7, cz + 34, 205, 10);
         step(100, () -> tell(server, "stop"));
     }
 

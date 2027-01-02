@@ -377,7 +377,7 @@ public final class CrimeService {
         for (VerdenResidentEntity guard : guards) {
             guard.getLookControl().lookAt(player, 30.0F, 30.0F);
             if (guard.squaredDistanceTo(player) > 4.0)
-                ShopLifeService.walk(guard, player.getBlockX(), player.getBlockY(), player.getBlockZ(), 0.85);
+                ShopLifeService.walk(guard, player.getBlockX(), player.getBlockY(), player.getBlockZ(), 0.77);
             if (closest == null || guard.squaredDistanceTo(player) < closest.squaredDistanceTo(player))
                 closest = guard;
         }

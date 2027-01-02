@@ -75,6 +75,11 @@ public final class VillageChecks {
         for (String town : CityStructures.specs().stream().map(CityStructures.Spec::id).filter(t.byId::containsKey).toList())
             for (var shop : ShopSpots.of(t, town)) {
                 var p = shop.attendant();
+                Location home = t.byId.get(town);
+                int hiring = io.github.lukvi.verdenworld.core.PopulationPolicy.extent(home.isCapital(), home.kind)
+                        + io.github.lukvi.verdenworld.core.ShopPolicy.SPREAD;
+                check(Math.abs(p.x() - home.x) <= hiring && Math.abs(p.z() - home.z) <= hiring,
+                        town + " " + shop.sign() + ": balcão fora do raio de contratação em " + p);
                 CityStructures.render(t, p.x(), p.z(), p.x(), p.z(), (x, y, z, block) -> {
                     if (x == p.x() && z == p.z() && (y == p.y() || y == p.y() + 1))
                         check(block.equals("minecraft:air") || block.contains("_door"),

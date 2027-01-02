@@ -81,6 +81,9 @@ public final class StreetEventService {
         int round;
         /** A tela de confronto espera a faixa da etapa anterior sair. */
         long showAt;
+        /** Onde o ator estava da última vez que andou, e desde quando está ali. */
+        BlockPos last;
+        long still;
     }
 
     private static final Map<UUID, Event> EVENTS = new HashMap<>();
@@ -297,6 +300,8 @@ public final class StreetEventService {
         });
         if (actor == null) return false;
         if (event.rival != null) face(actor, event.rival);
+        // Uma criança perdida tem nome, não é "um habitante".
+        if (kind == EventPolicy.Kind.CHILD) actor.setCustomName(Text.literal(actor.getGivenName()));
         event.actor = actor.getUuid();
         if (kind == EventPolicy.Kind.THIEF) {
             actor.equipStack(EquipmentSlot.MAINHAND, new ItemStack(Items.BUNDLE));
@@ -358,6 +363,17 @@ public final class StreetEventService {
         };
     }
 
+    /** Quem persegue ou foge às vezes empaca numa parede ou desnível: parado há tempo demais? */
+    private static boolean stuck(Event event, VerdenResidentEntity actor, long now, int ticks) {
+        BlockPos here = actor.getBlockPos();
+        if (event.last == null || event.last.getSquaredDistance(here) > 2.0) {
+            event.last = here;
+            event.still = now;
+            return false;
+        }
+        return now - event.still > ticks;
+    }
+
     private static boolean thief(ServerWorld world, ServerPlayerEntity player, Event event,
                                  VerdenResidentEntity thief, long now) {
         double distance = player.distanceTo(thief);
@@ -374,7 +390,7 @@ public final class StreetEventService {
             return false;
         }
         if (event.ally != null && world.getEntity(event.ally) instanceof VerdenResidentEntity friend) {
-            ShopLifeService.walk(friend, thief.getBlockX(), thief.getBlockY(), thief.getBlockZ(), 1.0);
+            ShopLifeService.walk(friend, thief.getBlockX(), thief.getBlockY(), thief.getBlockZ(), 0.87);
             if (event.blocked == 0 && friend.squaredDistanceTo(thief) < 9.0) {
                 event.blocked = now + 70;
                 friend.say("Daqui você não passa!", 50);
@@ -391,11 +407,15 @@ public final class StreetEventService {
         // Foge para longe, desviando um pouco a cada passo; depois de um tempo, perde o fôlego.
         if (now % 10 == 0) {
             double away = Math.atan2(thief.getZ() - player.getZ(), thief.getX() - player.getX());
-            double pace = now - event.born > 500 ? 0.65 : RivalPolicy.pace(event.rival.getInt("lost"));
+            double pace = now - event.born > 500 ? 0.59 : RivalPolicy.pace(event.rival.getInt("lost"));
+            // Empacado, tenta passos curtos em qualquer direção.
+            boolean trapped = stuck(event, thief, now, 20);
+            double reach = trapped ? 4.0 : 9.0;
             for (int attempt = 0; attempt < 7; attempt++) {
-                double angle = away + (world.getRandom().nextDouble() - 0.5) * (0.6 + attempt * 0.7);
-                int x = (int) Math.floor(thief.getX() + Math.cos(angle) * 9.0);
-                int z = (int) Math.floor(thief.getZ() + Math.sin(angle) * 9.0);
+                double angle = trapped ? world.getRandom().nextDouble() * Math.PI * 2.0
+                        : away + (world.getRandom().nextDouble() - 0.5) * (0.6 + attempt * 0.7);
+                int x = (int) Math.floor(thief.getX() + Math.cos(angle) * reach);
+                int z = (int) Math.floor(thief.getZ() + Math.sin(angle) * reach);
                 BlockPos step = ResidentPopulationService.findSafeStandPosition(world, x, z);
                 if (step == null || !world.isSkyVisible(step.up())) continue;
                 ShopLifeService.walk(thief, x, step.getY(), z, pace);
@@ -418,8 +438,14 @@ public final class StreetEventService {
         }
         parent.getNavigation().stop();
         if (event.engaged) {
-            if (child.squaredDistanceTo(player) > 6.0)
-                ShopLifeService.walk(child, player.getBlockX(), player.getBlockY(), player.getBlockZ(), 0.85);
+            if (child.squaredDistanceTo(player) > 6.0) {
+                ShopLifeService.walk(child, player.getBlockX(), player.getBlockY(), player.getBlockZ(), 0.77);
+                // Presa num canto ou muito para trás: ela dá um jeito de alcançar quem a leva.
+                if (stuck(event, child, now, 40) || child.squaredDistanceTo(player) > 400.0) {
+                    child.refreshPositionAndAngles(player.getX(), player.getY(), player.getZ(), child.getYaw(), 0.0F);
+                    event.last = null;
+                }
+            }
             if (child.squaredDistanceTo(parent) < 16.0) {
                 parent.say("Meu filho! Obrigado, obrigado!", 80);
                 child.say("Eu só fui ver o cachorro!", 60);
@@ -452,7 +478,7 @@ public final class StreetEventService {
                 return false;
             }
             if (rival.squaredDistanceTo(player) > 9.0)
-                ShopLifeService.walk(rival, player.getBlockX(), player.getBlockY(), player.getBlockZ(), 0.7);
+                ShopLifeService.walk(rival, player.getBlockX(), player.getBlockY(), player.getBlockZ(), 0.63);
             else rival.getNavigation().stop();
             boolean tourney = event.kind == EventPolicy.Kind.TOURNEY;
             if (now % 100 == 0)
@@ -516,9 +542,22 @@ public final class StreetEventService {
             banner(player, "DERROTA", "Cure-se e volte outro dia", RED, false);
             return false;
         }
-        if (rival.squaredDistanceTo(player) > 4.0)
-            ShopLifeService.walk(rival, player.getBlockX(), player.getBlockY(), player.getBlockZ(), 0.85);
-        else if (now >= event.hit) {
+        // O alcance é um pouco maior que o de um aldeão: o empurrão dos golpes não pode salvar o jogador.
+        if (rival.squaredDistanceTo(player) > 8.4) {
+            ShopLifeService.walk(rival, player.getBlockX(), player.getBlockY(), player.getBlockZ(), 0.73);
+            if (stuck(event, rival, now, 40)) {
+                // Um salto por cima do que estiver no caminho.
+                BlockPos near = spot(world, player.getBlockPos(), 2, 4);
+                if (near != null) {
+                    rival.refreshPositionAndAngles(near.getX() + 0.5, near.getY(), near.getZ() + 0.5,
+                            rival.getYaw(), 0.0F);
+                    world.spawnParticles(ParticleTypes.CLOUD, rival.getX(), rival.getY() + 0.5, rival.getZ(),
+                            8, 0.3, 0.2, 0.3, 0.02);
+                }
+                event.last = null;
+            }
+        } else if (now >= event.hit) {
+            event.last = null;
             event.hit = now + RivalPolicy.pause(beaten);
             rival.swingHand(Hand.MAIN_HAND);
             player.damage(world.getDamageSources().mobAttack(rival), RivalPolicy.damage(beaten));
@@ -548,7 +587,7 @@ public final class StreetEventService {
             int x = event.ring.getX() + (int) Math.round(Math.cos(angle) * 7.0);
             int z = event.ring.getZ() + (int) Math.round(Math.sin(angle) * 7.0);
             if (fan.squaredDistanceTo(x + 0.5, fan.getY(), z + 0.5) > 3.0) {
-                ShopLifeService.walk(fan, x, event.ring.getY(), z, 0.75);
+                ShopLifeService.walk(fan, x, event.ring.getY(), z, 0.70);
             } else {
                 fan.getNavigation().stop();
                 fan.getLookControl().lookAt(event.ring.getX(), event.ring.getY() + 1.5, event.ring.getZ());
@@ -738,7 +777,7 @@ public final class StreetEventService {
         if (now > event.until) return false;
         guest.getLookControl().lookAt(player, 30.0F, 30.0F);
         if (guest.squaredDistanceTo(player) > 9.0) {
-            ShopLifeService.walk(guest, player.getBlockX(), player.getBlockY(), player.getBlockZ(), 0.8);
+            ShopLifeService.walk(guest, player.getBlockX(), player.getBlockY(), player.getBlockZ(), 0.73);
             card(player, event, guest, "Alguém está procurando por você", -1.0F, GREEN);
             beacon(world, player, guest, now);
             return true;

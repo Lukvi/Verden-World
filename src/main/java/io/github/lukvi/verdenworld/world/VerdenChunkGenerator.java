@@ -201,6 +201,25 @@ public class VerdenChunkGenerator extends ChunkGenerator {
             }
             placeArchitectureBlock(t, chunk, pos, preArchitectureCells, naturalTreeCells, x, y, z, id, false);
         });
+        // A beira do Lago Ged: plantas e árvores só em ar, capim ou água.
+        LakeShore.plants(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
+            BlockState existing = chunk.getBlockState(pos.set(x, y, z));
+            boolean submerged = id.contains("seagrass");
+            if (submerged ? !existing.isOf(Blocks.WATER)
+                    : !existing.isAir() && !existing.isOf(Blocks.SHORT_GRASS) && !existing.isOf(Blocks.TALL_GRASS)) return;
+            BlockState below = chunk.getBlockState(pos.set(x, y - 1, z));
+            if (id.equals("minecraft:lily_pad") && !below.isOf(Blocks.WATER)) return;
+            boolean upper = id.endsWith("[half=upper]");
+            boolean rooted = id.endsWith("grass") || id.endsWith("fern") || id.endsWith("cornflower")
+                    || id.endsWith("daisy") || id.endsWith("allium") || id.endsWith("bluet")
+                    || id.endsWith("poppy") || id.endsWith("[half=lower]");
+            if (rooted && !submerged && !below.isIn(net.minecraft.registry.tag.BlockTags.DIRT)) return;
+            // A metade de cima só existe se a de baixo entrou.
+            if (upper && !id.startsWith(net.minecraft.registry.Registries.BLOCK.getId(below.getBlock()).toString())) return;
+            chunk.setBlockState(pos.set(x, y, z), state(id), false);
+        });
+        LakeShore.dockside(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(),
+                (x, y, z, id) -> placeCastleBlock(chunk, pos, x, y, z, id));
         // Margens, salgueiros e a árvore vermelha do lago: só ocupam ar, capim ou água.
         IntersectionGarden.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(), (x, y, z, id) -> {
             BlockState existing = chunk.getBlockState(pos.set(x, y, z));
@@ -292,7 +311,11 @@ public class VerdenChunkGenerator extends ChunkGenerator {
                 });
         // Marcos regionais preenchem florestas, pântanos, ilhas, cavernas, montanhas e povoados menores.
         RegionalLandmarkStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(),
-                (x, y, z, id) -> placeArchitectureBlock(t, chunk, pos, preArchitectureCells, naturalTreeCells, x, y, z, id, false));
+                (x, y, z, id) -> {
+                    // Onde a vila já foi desenhada, o marco antigo não entra por cima dos balcões.
+                    if (!CityStructures.covers(t, x, z))
+                        placeArchitectureBlock(t, chunk, pos, preArchitectureCells, naturalTreeCells, x, y, z, id, false);
+                });
         // Lugares dos livros fora das localidades: aqui o último bloco escrito vale.
         BookLandmarksStructures.render(t, cp.getStartX(), cp.getStartZ(), cp.getEndX(), cp.getEndZ(),
                 (x, y, z, id) -> placeCastleBlock(chunk, pos, x, y, z, id));

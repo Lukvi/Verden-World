@@ -24,6 +24,10 @@ public final class ProsaChecks {
         long lines = 0;
         // "espera" é posta pelo serviço quando há uma entrega pendente com aquele morador.
         marks.add("espera");
+        marks.add("lembra");
+        // Cada resposta de um assunto pode virar lembrança.
+        book.topics().keySet().forEach(id -> java.util.stream.IntStream.rangeClosed(1, 4)
+                .forEach(i -> marks.add("disse." + id + "." + i)));
         for (Prosa.Scene scene : book.scenes().values())
             if (scene.kind().equals("chamado"))
                 check(scene.nodes().get("inicio").lines().get(0).length() <= 60, "chamado longo: " + scene.id());

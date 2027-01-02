@@ -19,6 +19,7 @@ public final class CineScreen extends Screen {
     private final double heading;
     private final String caption;
     private ArmorStandEntity camera;
+    private CineDouble double_;
     private Vec3d lastFocus;
     private boolean previousHudHidden;
     private Perspective previousPerspective;
@@ -46,6 +47,7 @@ public final class CineScreen extends Screen {
         move();
         move();
         client.setCameraEntity(camera);
+        double_ = CineDouble.spawn(client.world, client.player);
     }
 
     private void move() {
@@ -117,6 +119,7 @@ public final class CineScreen extends Screen {
             client.setCameraEntity(client.player);
             client.options.hudHidden = previousHudHidden;
             client.options.setPerspective(previousPerspective);
+            if (double_ != null && client.world != null) double_.discardCopy(client.world);
         }
         super.removed();
     }

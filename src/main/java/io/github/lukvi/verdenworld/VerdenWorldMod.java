@@ -816,7 +816,8 @@ public static final ItemGroup VERDEN_GROUP = FabricItemGroup.builder()
         Registry.register(Registries.ENTITY_TYPE, id("sailing_boat"), SAILING_BOAT_ENTITY);
         Registry.register(Registries.ENTITY_TYPE, id("merchant_ship"), MERCHANT_SHIP_ENTITY);
         Registry.register(Registries.ENTITY_TYPE, id("magic_projectile"), MAGIC_PROJECTILE);
-        FabricDefaultAttributeRegistry.register(RESIDENT, MobEntity.createMobAttributes());
+        FabricDefaultAttributeRegistry.register(RESIDENT, MobEntity.createMobAttributes()
+                .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, VerdenResidentEntity.BASE_SPEED));
         FabricDefaultAttributeRegistry.register(LYS_CINEMATIC, MobEntity.createMobAttributes()
                 .add(EntityAttributes.GENERIC_MAX_HEALTH, 1000.0)
                 .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.0));
@@ -880,6 +881,7 @@ public static final ItemGroup VERDEN_GROUP = FabricItemGroup.builder()
         io.github.lukvi.verdenworld.event.HuntService.register();
         io.github.lukvi.verdenworld.event.StampService.register();
         io.github.lukvi.verdenworld.event.MailService.register();
+        io.github.lukvi.verdenworld.event.OwnTavernService.register();
         io.github.lukvi.verdenworld.block.LitPaving.register();
         PayloadTypeRegistry.playC2S().register(io.github.lukvi.verdenworld.network.VerdenJournalRequestPayload.ID,
                 io.github.lukvi.verdenworld.network.VerdenJournalRequestPayload.CODEC);
@@ -915,6 +917,7 @@ public static final ItemGroup VERDEN_GROUP = FabricItemGroup.builder()
         io.github.lukvi.verdenworld.event.MaarizPirates.register();
         io.github.lukvi.verdenworld.event.MaarizSurprises.register();
         io.github.lukvi.verdenworld.event.MaarizBoss.register();
+        io.github.lukvi.verdenworld.event.MaarizMysteries.register();
         CharacterSheetService.register();
         CharacterProgressService.register();
         CharacterHealthService.register();

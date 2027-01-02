@@ -17,7 +17,7 @@ import java.util.UUID;
 
 /** Tela do condutor (escolher destino) e painel durante a viagem. */
 public final class VoyageScreen extends Screen {
-    private final boolean trip, camping;
+    private final boolean trip, camping, event;
     private final UUID keeper;
     private final String title, message;
     private final int money;
@@ -29,6 +29,7 @@ public final class VoyageScreen extends Screen {
         super(Text.literal("Viagem"));
         trip = data.getBoolean("trip");
         camping = data.getBoolean("camping");
+        event = data.getBoolean("event");
         keeper = data.getUuid("keeper");
         title = data.getString("title");
         message = data.getString("message");
@@ -49,7 +50,7 @@ public final class VoyageScreen extends Screen {
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (button == 0) {
-            var buttons = trip ? VoyageUi.tripButtons(left(), top(), lines,
+            var buttons = event ? VoyageUi.eventButtons(left(), top(), lines) : trip ? VoyageUi.tripButtons(left(), top(), lines,
                     VoyageClient.state() != null && VoyageClient.state().boat(), camping)
                     : VoyageUi.counterButtons(left(), top(), lines, water, scroll);
             for (var spot : buttons) {
@@ -82,6 +83,10 @@ public final class VoyageScreen extends Screen {
     public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) {
         context.fill(0, 0, width, height, 0x77000000);
         GuiPainter painter = new GuiPainter(context);
+        if (event) {
+            VoyageUi.event(painter, left(), top(), title, message, lines, mouseX, mouseY);
+            return;
+        }
         if (!trip) {
             VoyageUi.counter(painter, left(), top(), title, money, message, lines, water, scroll, mouseX, mouseY);
             return;

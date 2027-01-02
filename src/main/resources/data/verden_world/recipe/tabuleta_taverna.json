@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {"tag": "minecraft:signs"},
+    {"item": "minecraft:bowl"}
+  ],
+  "result": {"id": "verden_world:tabuleta_taverna", "count": 1}
+}
