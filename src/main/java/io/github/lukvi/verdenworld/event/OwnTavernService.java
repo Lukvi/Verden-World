@@ -5,6 +5,7 @@ import io.github.lukvi.verdenworld.core.DailyRoutine;
 import io.github.lukvi.verdenworld.core.Location;
 import io.github.lukvi.verdenworld.core.OwnTavernPolicy;
 import io.github.lukvi.verdenworld.core.PropertyPolicy;
+import io.github.lukvi.verdenworld.core.RegularPolicy;
 import io.github.lukvi.verdenworld.core.RumorPolicy;
 import io.github.lukvi.verdenworld.entity.ResidentProfile;
 import io.github.lukvi.verdenworld.entity.VerdenResidentEntity;
@@ -68,6 +69,7 @@ public final class OwnTavernService {
         BlockPos seat;
         int age, waited, leaving, note;
         boolean seated, bard;
+        RegularPolicy.Regular regular;
     }
 
     private static final class Room {
@@ -178,6 +180,12 @@ public final class OwnTavernService {
         for (int from = 0; from < missing.size(); from += 10)
             pages.add(page("Falta visitar\n\n"
                     + String.join("\n", missing.subList(from, Math.min(from + 10, missing.size())))));
+        for (RegularPolicy.Regular who : RegularPolicy.ALL) {
+            int told = tavern.chapters.getOrDefault(who.id(), 0);
+            if (told == 0) continue;
+            pages.add(page(who.title() + "\n" + "●".repeat(told) + "○".repeat(RegularPolicy.CHAPTERS - told)
+                    + "\n\n“" + who.story().get(told - 1) + "”"));
+        }
         // Os recados mais novos primeiro.
         for (int i = tavern.book.size() - 1; i >= 0; i -= 2)
             pages.add(page(tavern.book.get(i) + (i > 0 ? "\n\n" + tavern.book.get(i - 1) : "")));
@@ -248,6 +256,16 @@ public final class OwnTavernService {
         Guest guest = arrive(world, player, home, seat, room);
         if (guest == null) return;
         tavern.today++;
+        // O primeiro do dia pode ser um rosto conhecido.
+        long today = world.getTimeOfDay() / 24000L;
+        RegularPolicy.Regular who = RegularPolicy.next(tavern.served, tavern.chapters);
+        if (who != null && tavern.regularDay != today) {
+            tavern.regularDay = today;
+            guest.regular = who;
+            guest.dish = OwnTavernPolicy.MENU.stream().filter(d -> d.item().equals(who.dish()))
+                    .findFirst().orElse(guest.dish);
+            guest.body.setCustomName(Text.literal(who.title()).formatted(Formatting.LIGHT_PURPLE));
+        }
         state.markDirty();
     }
 
@@ -393,7 +411,8 @@ public final class OwnTavernService {
                 body.setAiDisabled(true);
                 guest.seated = true;
                 body.setCustomName(guest.bard ? Text.literal("Músico").formatted(Formatting.AQUA)
-                        : Text.literal("Freguês: quero " + guest.dish.name()).formatted(Formatting.YELLOW));
+                        : Text.literal(speaker(guest) + ": quero " + guest.dish.name()).formatted(
+                                guest.regular != null ? Formatting.LIGHT_PURPLE : Formatting.YELLOW));
             } else {
                 body.getNavigation().startMovingTo(guest.seat.getX() + 0.5, guest.seat.getY(),
                         guest.seat.getZ() + 0.5, 0.6);
@@ -419,7 +438,7 @@ public final class OwnTavernService {
     private static void leave(Guest guest) {
         guest.leaving = LEAVE;
         guest.body.setAiDisabled(false);
-        guest.body.setCustomName(Text.literal(guest.bard ? "Músico" : "Freguês"));
+        guest.body.setCustomName(Text.literal(guest.bard ? "Músico" : speaker(guest)));
     }
 
     static void serve(ServerPlayerEntity player, net.minecraft.entity.Entity target) {
@@ -437,7 +456,7 @@ public final class OwnTavernService {
         Item wanted = Registries.ITEM.get(Identifier.of(guest.dish.item()));
         ItemStack hand = player.getMainHandStack();
         if (!hand.isOf(wanted)) {
-            say(player, "Freguês: Pedi " + guest.dish.name() + ".", Formatting.YELLOW);
+            say(player, speaker(guest) + ": Pedi " + guest.dish.name() + ".", Formatting.YELLOW);
             return;
         }
         // A tigela e a garrafa ficam com a casa.
@@ -450,7 +469,8 @@ public final class OwnTavernService {
         OwnTavernState state = OwnTavernState.get(player.getServerWorld());
         OwnTavernState.Tavern tavern = state.of(player.getUuid());
         int before = OwnTavernPolicy.rank(tavern.served);
-        int pay = OwnTavernPolicy.pay(guest.dish, guest.waited, tavern.served) + (playing(room) ? 1 : 0);
+        int pay = OwnTavernPolicy.pay(guest.dish, guest.waited, tavern.served) + (playing(room) ? 1 : 0)
+                + (guest.regular != null ? RegularPolicy.EXTRA : 0);
         if (player.getRandom().nextInt(3) == 0) {
             tavern.book.add(OwnTavernPolicy.note(guest.dish, player.getServerWorld().getTimeOfDay() / 24000L,
                     player.getRandom().nextInt(1 << 20)));
@@ -462,7 +482,8 @@ public final class OwnTavernService {
         ItemStack coins = new ItemStack(VerdenWorldMod.MONTER, pay);
         if (!player.getInventory().insertStack(coins)) player.dropItem(coins, false);
         player.playSoundToPlayer(SoundEvents.ENTITY_VILLAGER_YES, SoundCategory.NEUTRAL, 0.8F, 1.0F);
-        say(player, "Freguês: Obrigado! (+" + pay + " Mønters)", Formatting.GREEN);
+        say(player, speaker(guest) + ": Obrigado! (+" + pay + " Mønters)", Formatting.GREEN);
+        if (guest.regular != null) story(player, state, tavern, guest.regular);
         if (player.getRandom().nextInt(3) == 0) gossip(player, target.getBlockPos());
         if (OwnTavernPolicy.rank(tavern.served) > before)
             say(player, "Sua casa agora é conhecida como: " + OwnTavernPolicy.title(tavern.served) + ".",
@@ -565,6 +586,22 @@ public final class OwnTavernService {
         return new Goal(now == OwnTavernPolicy.Step.SIGN ? "Abra uma taverna: ponha a tabuleta"
                 : "Abra uma taverna: sirva " + Math.min(tavern.served, OwnTavernPolicy.GOAL) + "/"
                         + OwnTavernPolicy.GOAL, home.doorX(), home.doorZ());
+    }
+
+    private static String speaker(Guest guest) {
+        return guest.regular == null ? "Freguês" : guest.regular.title();
+    }
+
+    /** O próximo pedaço da história; no último, a carta fica a caminho. */
+    private static void story(ServerPlayerEntity player, OwnTavernState state, OwnTavernState.Tavern tavern,
+                              RegularPolicy.Regular who) {
+        int told = tavern.chapters.getOrDefault(who.id(), 0);
+        if (told >= RegularPolicy.CHAPTERS) return;
+        say(player, who.title() + ": " + who.story().get(told), Formatting.LIGHT_PURPLE);
+        tavern.chapters.put(who.id(), told + 1);
+        state.markDirty();
+        if (told + 1 == RegularPolicy.CHAPTERS)
+            MailService.post(player, who.title(), who.letter(), who.gift(), who.count());
     }
 
     /** Quem come bem conta o que ouviu na estrada. */
