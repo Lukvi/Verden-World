@@ -106,24 +106,15 @@ public final class ClientSmoke {
             intro.changeGameMode(GameMode.SPECTATOR);
             tell(server, "hud");
         });
-        step(20, () -> { command(server, "time set 11500"); player(server).changeGameMode(GameMode.SPECTATOR);
-            player(server).teleport(server.getOverworld(), -129168, 72, 10639, 0, 12); });
-        step(700, () -> baleia(server, "natural"));
-        for (int i = 1; i <= 8; i++) {
-            final int n = i;
-            step(i == 1 ? 20 : 97, () -> {
-                var found = server.getOverworld().getEntitiesByType(io.github.lukvi.verdenworld.WhaleContent.WHALE, e -> !e.calf());
-                if (found.isEmpty()) io.github.lukvi.verdenworld.event.WhaleService.appear(server.getOverworld(), player(server));
-                else {
-                    var w = found.get(0);
-                    double r = Math.toRadians(w.getYaw());
-                    player(server).teleport(server.getOverworld(), w.getX() + Math.cos(r) * 22, 68,
-                            w.getZ() + Math.sin(r) * 22, w.getYaw() + 90, 8);
-                }
-                baleia(server, "foto " + n);
-            });
-            step(3, () -> tell(server, "shot:baleia" + n));
-        }
+        int ax = io.github.lukvi.verdenworld.world.AncientTree.X, az = io.github.lukvi.verdenworld.world.AncientTree.Z;
+        int ay = terrain.surfaceY(ax, az) + 1;
+        step(20, () -> { command(server, "time set 6000"); player(server).changeGameMode(GameMode.SPECTATOR); });
+        shot(server, "arvore_longe", ax + 55, ay + 30, az + 70, 142, 2);
+        shot(server, "arvore_porta", ax, ay + 2, az + 24, 180, -18);
+        shot(server, "arvore_dentro", ax, ay + 2, az + 3, 90, -30);
+        shot(server, "arvore_mirante", ax + 10, ay + 49, az + 6, 320, 5);
+        step(20, () -> command(server, "time set 18000"));
+        shot(server, "arvore_noite", ax + 35, ay + 20, az + 45, 142, -8);
         step(100, () -> tell(server, "stop"));
     }
 
