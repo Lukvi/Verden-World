@@ -106,27 +106,24 @@ public final class ClientSmoke {
             intro.changeGameMode(GameMode.SPECTATOR);
             tell(server, "hud");
         });
-        var field = terrain.byId.get("campos_sussurrantes");
-        int sx = field.x + 60, sz = field.z + 40;
-        int sy = terrain.sample(sx, sz).surface;
-        step(20, () -> command(server, "time set midnight"));
-        shot(server, "cervo_surge", sx, sy + 3, sz, 0, 10);
-        step(40, () -> command(server, "summon verden_world:cervo_de_luar " + sx + " " + (sy + 2) + " " + (sz + 6) + " {NoAI:1b,Rotation:[90f,0f]}"));
-        step(20, () -> { command(server, "kill @e[type=verden_world:cervo_de_luar]"); command(server, "time set midnight"); player(server).changeGameMode(GameMode.CREATIVE); });
-        step(200, () -> cervo(server, "surgiu"));
-        for (int i = 1; i <= 6; i++) {
+        step(20, () -> { command(server, "time set 11500"); player(server).changeGameMode(GameMode.SPECTATOR);
+            player(server).teleport(server.getOverworld(), -129168, 72, 10639, 0, 12); });
+        step(700, () -> baleia(server, "natural"));
+        for (int i = 1; i <= 8; i++) {
             final int n = i;
-            step(100, () -> {
-                var found = server.getOverworld().getEntitiesByType(io.github.lukvi.verdenworld.MoonStagContent.MOON_STAG, e -> true);
-                if (!found.isEmpty()) {
-                    var s = found.get(0);
-                    player(server).teleport(server.getOverworld(), s.getX() - 5, s.getY() + 1, s.getZ(), -90, 5);
+            step(i == 1 ? 20 : 97, () -> {
+                var found = server.getOverworld().getEntitiesByType(io.github.lukvi.verdenworld.WhaleContent.WHALE, e -> !e.calf());
+                if (found.isEmpty()) io.github.lukvi.verdenworld.event.WhaleService.appear(server.getOverworld(), player(server));
+                else {
+                    var w = found.get(0);
+                    double r = Math.toRadians(w.getYaw());
+                    player(server).teleport(server.getOverworld(), w.getX() + Math.cos(r) * 22, 68,
+                            w.getZ() + Math.sin(r) * 22, w.getYaw() + 90, 8);
                 }
-                cervo(server, "salto " + n);
+                baleia(server, "foto " + n);
             });
-            shot2(server, "cervo_salto" + n);
+            step(3, () -> tell(server, "shot:baleia" + n));
         }
-        step(100, () -> cervo(server, "fim"));
         step(100, () -> tell(server, "stop"));
     }
 
@@ -140,6 +137,13 @@ public final class ClientSmoke {
 
     private static void shot2(MinecraftServer server, String name) {
         step(5, () -> tell(server, "shot:" + name));
+    }
+
+    private static void baleia(MinecraftServer server, String tag) {
+        var found = server.getOverworld().getEntitiesByType(io.github.lukvi.verdenworld.WhaleContent.WHALE, e -> true);
+        System.out.println("SMOKE baleia " + tag + ": n=" + found.size()
+                + (found.isEmpty() ? "" : " pos=" + found.get(0).getBlockPos().toShortString())
+                + " jogador=" + player(server).getBlockPos().toShortString());
     }
 
     private static void shot(MinecraftServer server, String name, double x, double y, double z, float yaw, float pitch) {
