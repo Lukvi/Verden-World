@@ -210,29 +210,74 @@ public final class ClientSmoke {
         }
     }
 
-    private static void script(MinecraftServer server) {
-        step(200, () -> career(server, "nasceu"));
-        step(40, () -> act(server, "assinar:COZINHEIRO"));
-        step(40, () -> act(server, "comecar"));
-        shot(server, "expediente");
-        for (int i = 0; i < 4; i++) {
-            step(40, () -> work(server));
-            step(40, () -> career(server, "apos"));
+    private static io.github.lukvi.verdenworld.player.GuildState.Member member(MinecraftServer server) {
+        var p = player(server);
+        return io.github.lukvi.verdenworld.player.GuildState.get(p.getServerWorld()).of(p.getUuid());
+    }
+
+    private static void guild(MinecraftServer server, String tag) {
+        var m = member(server);
+        var p = player(server);
+        int prey = p.getServerWorld().getEntitiesByClass(net.minecraft.entity.mob.HostileEntity.class,
+                p.getBoundingBox().expand(60.0), mob -> mob.isAlive() && !mob.getCommandTags().isEmpty()).size();
+        VerdenWorldMod.LOG.info("SMOKE {} | guilda={} caps={} rep={} tarefas={} prog={} chefe={} presas={} monters={} vida={} pos={}",
+                tag, m.guild, m.chapters, m.reputation, m.tasks.size(), m.progress, m.boss, prey,
+                FastTravelService.money(p), p.getHealth(), p.getBlockPos().toShortString());
+    }
+
+    private static void ask(MinecraftServer server, String request) {
+        var p = player(server);
+        var town = VerdenWorldMod.terrain().byId.get("geerd");
+        GuildService.handle(p, town, p.getBlockPos(), request, "x:y:z:");
+        guild(server, request);
+    }
+
+    private static void ground(MinecraftServer server) {
+        var p = player(server);
+        var at = HuntGround.of(VerdenWorldMod.terrain().byId.get("geerd"));
+        p.teleport(p.getServerWorld(), at.getX() + 0.5, at.getY() + 2, at.getZ() + 0.5, 0.0F, 15.0F);
+        VerdenWorldMod.LOG.info("SMOKE campo {}", at.toShortString());
+    }
+
+    private static void slay(MinecraftServer server) {
+        var p = player(server);
+        var mobs = p.getServerWorld().getEntitiesByClass(net.minecraft.entity.mob.HostileEntity.class,
+                p.getBoundingBox().expand(60.0), mob -> mob.isAlive() && !mob.getCommandTags().isEmpty());
+        for (var mob : mobs) {
+            VerdenWorldMod.LOG.info("SMOKE abate {} tags={} vida={}", mob.getType(), mob.getCommandTags(), mob.getHealth());
+            mob.damage(p.getDamageSources().playerAttack(p), 500.0F);
         }
-        step(40, () -> act(server, "receber"));
-        shot(server, "pagamento");
-        step(40, () -> act(server, "sair"));
-        step(20, () -> act(server, "assinar:CACADOR"));
-        step(20, () -> act(server, "comecar"));
-        step(40, () -> work(server));
-        step(40, () -> career(server, "caca"));
-        step(20, () -> {
-            var p = player(server);
-            var town = VerdenWorldMod.terrain().byId.get("geerd");
+        guild(server, "abate");
+    }
+
+    private static void script(MinecraftServer server) {
+        step(20, () -> command(server, "gamemode creative @a"));
+        step(40, () -> {
             var rows = new net.minecraft.nbt.NbtList();
-            CareerService.rows(p, town, rows, "x:");
+            GuildService.rows(player(server), VerdenWorldMod.terrain().byId.get("geerd"), rows, "x:y:z:");
             VerdenWorldMod.LOG.info("SMOKE quadro {}", rows);
         });
+        step(60, () -> ask(server, "ouvir:CACADORES"));
+        shot(server, "guilda-oferta");
+        step(40, () -> ask(server, "aceitar:CACADORES:0"));
+        step(300, () -> ground(server));
+        shot(server, "campo");
+        for (int i = 0; i < 5; i++) step(120, () -> slay(server));
+        step(40, () -> ask(server, "falar"));
+        shot(server, "guilda-fim");
+        step(40, () -> {
+            member(server).chapters.put("CACADORES", 3);
+            ask(server, "aceitar:CACADORES:0");
+        });
+        step(200, () -> guild(server, "chefe-espera"));
+        shot(server, "chefe");
+        step(40, () -> slay(server));
+        step(100, () -> slay(server));
+        step(40, () -> ask(server, "falar"));
+        shot(server, "mestre");
+        step(40, () -> ask(server, "ouvir:MERCADORES"));
+        step(40, () -> ask(server, "aceitar:MERCADORES:0"));
+        step(40, () -> ask(server, "sair"));
         step(60, () -> tell(server, "stop"));
     }
 }
