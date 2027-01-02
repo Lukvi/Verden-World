@@ -19,6 +19,9 @@ public final class VoyageRouteChecks {
             check(lx * -end.x() + lz * -end.z() > 0, "a câmera olha para o veículo");
         }
         ShipChecks.run();
+        check(TravelPassportPolicy.price(8, 0) == 8 && TravelPassportPolicy.price(8, 7) == 6
+                && TravelPassportPolicy.price(2, 30) == 1 && TravelPassportPolicy.price(0, 9) == 0, "desconto");
+        check(TravelPassportPolicy.reward(3) == 5 && TravelPassportPolicy.reward(4) == 0, "prêmio por marco");
         check(BalloonFlight.height(0, 1000, 70, 90) == 70 && BalloonFlight.height(1000, 1000, 70, 90) == 90,
                 "balão sai e pousa no chão");
         check(BalloonFlight.height(500, 1000, 70, 90) == BalloonFlight.CRUISE, "cruza no alto");

@@ -627,6 +627,7 @@ public final class ShipVoyageService {
         c.party.clear();
         close(c.home.getServer(), c);
         send(c.rider, new VerdenVoyageHudPayload("", -1, 0, true));
+        if (arrived) TravelPassport.arrived(c.rider, c.destination);
         say(c.rider, arrived ? "Terra firme! Você chegou: " + c.destination + "."
                 : "O navio volta ao porto de partida.");
         VoyagePath.Pose berth = c.destinationBerth;
