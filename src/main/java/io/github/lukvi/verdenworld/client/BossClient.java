@@ -3,6 +3,8 @@ package io.github.lukvi.verdenworld.client;
 import io.github.lukvi.verdenworld.entity.MaroonEntity;
 import net.minecraft.client.util.math.MatrixStack;
 import io.github.lukvi.verdenworld.event.MaarizLife;
+import io.github.lukvi.verdenworld.event.MaarizSouls;
+import net.minecraft.entity.mob.MobEntity;
 import io.github.lukvi.verdenworld.entity.FlerinDecorEntity;
 import io.github.lukvi.verdenworld.event.MaarizBoss;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
@@ -32,7 +34,15 @@ public final class BossClient {
         EntityRendererRegistry.register(MaarizBoss.MAROON, Renderer::new);
         EntityModelLayerRegistry.registerModelLayer(OON, BossGeometry::oon);
         JordClient.add(MaarizBoss.KEG, "powder_keg", KegGeometry::keg, false, (root, entity, time, a, d, yaw) -> { });
-        EntityRendererRegistry.register(MaarizLife.GOVERNOR, OonRenderer::new);
+        EntityRendererRegistry.register(MaarizLife.GOVERNOR, context -> new OonRenderer<>(context, 0.5F, 0.045F));
+        // Os ecos são Oon em miniatura, com o metal agitado.
+        EntityRendererRegistry.register(MaarizSouls.ECHO, context -> new OonRenderer<>(context, 0.27F, 0.2F));
+        JordClient.add(MaarizSouls.REST, "north_bonfire", VerooghGeometry::bonfire, true, (root, entity, time, a, d, yaw) -> {
+            root.getChild("flame_a").yScale = 0.85F + MathHelper.sin(time * 0.7F) * 0.2F;
+            root.getChild("flame_b").yScale = 0.85F + MathHelper.sin(time * 1.1F + 2) * 0.3F;
+        });
+        JordClient.add(MaarizSouls.MESSAGE, "clue_letter", ClueGeometry::letter, true, (root, entity, time, a, d, yaw) ->
+                root.pivotY = MathHelper.sin(time * 0.1F) * 1.2F);
         JordClient.add(MaarizBoss.LETTER, "clue_letter", ClueGeometry::letter, true, (root, entity, time, a, d, yaw) -> { });
         JordClient.add(MaarizBoss.SHAVINGS, "clue_shavings", ClueGeometry::shavings, true, (root, entity, time, a, d, yaw) -> {
             // A limalha se mexe sozinha.
@@ -173,11 +183,13 @@ public final class BossClient {
         }
     }
 
-    private static final class OonModel extends SinglePartEntityModel<FlerinDecorEntity> {
+    private static final class OonModel<T extends MobEntity> extends SinglePartEntityModel<T> {
         private final ModelPart root;
+        private final float speed;
 
-        private OonModel(ModelPart root) {
+        private OonModel(ModelPart root, float speed) {
             this.root = root;
+            this.speed = speed;
         }
 
         @Override
@@ -186,28 +198,31 @@ public final class BossClient {
         }
 
         @Override
-        public void setAngles(FlerinDecorEntity entity, float limbAngle, float limbDistance,
-                              float time, float headYaw, float headPitch) {
-            // Braços abertos, respiração lenta; só o metal das pontas se mexe.
-            flow(root, time, 0.045F);
-            root.getChild("right_arm").roll = 1.38F + MathHelper.sin(time * 0.03F) * 0.07F;
+        public void setAngles(T entity, float limbAngle, float limbDistance, float time, float headYaw, float headPitch) {
+            flow(root, time, speed);
+            float strike = MathHelper.sin(entity.handSwingProgress * MathHelper.PI);
+            root.getChild("right_arm").roll = 1.38F + MathHelper.sin(time * 0.03F) * 0.07F - strike * 1.2F;
             root.getChild("left_arm").roll = -1.38F - MathHelper.sin(time * 0.03F) * 0.07F;
+            root.getChild("right_arm").pitch = -strike * 1.4F;
             root.getChild("head").yaw = MathHelper.sin(time * 0.012F) * 0.3F;
         }
     }
 
-    private static final class OonRenderer extends MobEntityRenderer<FlerinDecorEntity, OonModel> {
-        private OonRenderer(EntityRendererFactory.Context context) {
-            super(context, new OonModel(context.getPart(OON)), 0.9F);
+    private static final class OonRenderer<T extends MobEntity> extends MobEntityRenderer<T, OonModel<T>> {
+        private final float size;
+
+        private OonRenderer(EntityRendererFactory.Context context, float size, float speed) {
+            super(context, new OonModel<T>(context.getPart(OON), speed), size * 1.6F);
+            this.size = size;
         }
 
         @Override
-        protected void scale(FlerinDecorEntity entity, MatrixStack matrices, float amount) {
-            matrices.scale(0.5F, 0.5F, 0.5F);
+        protected void scale(T entity, MatrixStack matrices, float amount) {
+            matrices.scale(size, size, size);
         }
 
         @Override
-        public Identifier getTexture(FlerinDecorEntity entity) {
+        public Identifier getTexture(T entity) {
             return Identifier.of("verden_world", "textures/entity/oon_statue.png");
         }
     }
