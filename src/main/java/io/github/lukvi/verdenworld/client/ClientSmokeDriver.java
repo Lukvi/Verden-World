@@ -11,6 +11,7 @@ import net.minecraft.client.util.ScreenshotRecorder;
 /** Só no ramo de teste. */
 final class ClientSmokeDriver {
     private static int fly = -1;
+    private static int idle;
 
     static void register() {
         if (System.getenv("VERDEN_SMOKE") == null) return;
@@ -20,6 +21,20 @@ final class ClientSmokeDriver {
             String order = text.substring(6);
             MinecraftClient client = MinecraftClient.getInstance();
             client.execute(() -> run(client, order));
+        });
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            if (client.player == null || client.currentScreen == null || ++idle % 60 != 0) return;
+            var screen = client.currentScreen;
+            String name = screen.getClass().getSimpleName();
+            VerdenWorldMod.LOG.info("SMOKE abertura tela={}", name);
+            if (screen instanceof VerdenIntroductionScreen)
+                screen.keyPressed(org.lwjgl.glfw.GLFW.GLFW_KEY_S, 0, 0);
+            else if (screen instanceof CharacterIdentityScreen)
+                ClientPlayNetworking.send(new io.github.lukvi.verdenworld.network.VerdenIdentitySubmitPayload("Testador da Silva"));
+            else if (screen instanceof BirthplaceScreen) {
+                ScreenshotRecorder.saveScreenshot(client.runDirectory, "nascimento.png", client.getFramebuffer(), m -> { });
+                screen.keyPressed(org.lwjgl.glfw.GLFW.GLFW_KEY_5, 0, 0);
+            }
         });
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (fly < 0 || client.player == null) return;

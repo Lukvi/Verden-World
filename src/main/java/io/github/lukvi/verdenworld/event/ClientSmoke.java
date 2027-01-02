@@ -153,133 +153,41 @@ public final class ClientSmoke {
         }
     }
 
+    private static void journey(MinecraftServer server, String tag) {
+        var p = player(server);
+        var journey = io.github.lukvi.verdenworld.player.JourneyState.get(p.getServerWorld()).of(p.getUuid());
+        var intro = io.github.lukvi.verdenworld.player.IntroductionProgressState.get(p.getServerWorld());
+        VerdenWorldMod.LOG.info("SMOKE {} | etapa={} nome={} objetivo={} monters={} pos={} renasce={}", tag,
+                intro.get(p.getUuid()).stage(), intro.characterName(p.getUuid()), journey,
+                FastTravelService.money(p), p.getBlockPos().toShortString(),
+                p.getSpawnPointPosition() == null ? "-" : p.getSpawnPointPosition().toShortString());
+    }
+
     private static void script(MinecraftServer server) {
-        ServerWorld world = server.getOverworld();
-        var town = VerdenWorldMod.terrain().locations.stream()
-                .filter(l -> !l.pending && l.isSettlement() && !l.isCapital()
-                        && !l.id.contains("karamarraw")).findFirst().orElseThrow();
+        // A abertura é conduzida pelo cliente (pular, nome, nascimento).
+        step(200, () -> journey(server, "nasceu"));
+        shot(server, "nasceu");
+        step(40, () -> JourneyService.talked(player(server)));
+        step(60, () -> journey(server, "conversou"));
+        shot(server, "objetivo_trabalho");
         step(60, () -> {
-            var intro = player(server);
-            IntroductionCameraDirector.clear(intro);
-            IntroductionCitySceneBuilder.clear(intro);
-            IntroductionSceneBuilder.finish(intro);
-            io.github.lukvi.verdenworld.player.IntroductionProgressState.get(world).set(intro.getUuid(), 99, -1);
-            intro.setInvulnerable(false);
-            command(server, "op Testador");
-            command(server, "time set 2000");
-            command(server, "weather clear 100000");
-            command(server, "gamerule doDaylightCycle false");
-            command(server, "gamerule doMobSpawning false");
-            player(server).changeGameMode(GameMode.SURVIVAL);
-            command(server, "effect give @a slow_falling 60 0");
-            command(server, "effect give @a resistance 60 4");
-            int y = VerdenWorldMod.terrain().sample(town.x, town.z).surface + 30;
-            player(server).teleport(world, town.x + 0.5, y, town.z + 0.5, 0.0F, 20.0F);
-            VerdenWorldMod.LOG.info("SMOKE cidade {} {} {}", town.id, town.x, town.z);
-            tell(server, "close");
-        });
-        step(500, () -> {
-            outdoors(server, town.x, town.z);
-        });
-        step(400, () -> {
             var p = player(server);
-            var near = world.getEntitiesByType(VerdenWorldMod.RESIDENT, p.getBoundingBox().expand(32, 8, 32), r -> true);
-            VerdenWorldMod.LOG.info("SMOKE moradores={} pos={} ceu={}", near.size(), p.getBlockPos(),
-                    world.isSkyVisible(p.getBlockPos().up()));
-            // Garante gente na rua para o teste.
-            for (int i = 0; i < 10; i++) {
-                var feet = ResidentPopulationService.findSafeStandPosition(world,
-                        p.getBlockX() - 8 + (i % 5) * 4, p.getBlockZ() + 4 + (i / 5) * 4);
-                if (feet == null || !world.isSkyVisible(feet.up())) continue;
-                var extra = VerdenWorldMod.RESIDENT.create(world);
-                extra.assignProfile(io.github.lukvi.verdenworld.entity.ResidentProfile.ambientLocal(town.id, i));
-                extra.assignIdentity(town.id);
-                extra.refreshPositionAndAngles(feet.getX() + 0.5, feet.getY(), feet.getZ() + 0.5, 0.0F, 0.0F);
-                world.spawnEntity(extra);
-            }
-            var all = world.getEntitiesByType(VerdenWorldMod.RESIDENT, p.getBoundingBox().expand(20, 8, 20), r -> true);
-            VerdenWorldMod.LOG.info("SMOKE na rua={} livres={}", all.size(), all.stream()
-                    .filter(r -> world.isSkyVisible(r.getBlockPos().up()) && ShopLifeService.free(r, world.getTime()))
-                    .count());
-            command(server, "effect clear @a");
-            tell(server, "third");
+            io.github.lukvi.verdenworld.player.ShopJobState.get(p.getServerWorld()).of(p.getUuid()).done.put(1L, 1);
         });
-        shot(server, "cidade");
-
-        // Ladrão: vê se foge, depois apanha.
-        step(10, () -> event(server, "ladrao"));
-        step(20, () -> log(server, "ladrao"));
-        shot(server, "ladrao");
-        for (int i = 0; i < 10; i++) step(20, () -> log(server, "ladrao foge"));
-        step(2, () -> beside(server, 1.8));
-        step(4, () -> strike(server));
-        step(10, () -> log(server, "ladrao apanhado"));
-        shot(server, "ladrao_pego");
-
-        // Duelo de verdade, com golpes dos dois lados.
-        step(160, () -> {
-            player(server).setStackInHand(Hand.MAIN_HAND, new ItemStack(net.minecraft.item.Items.IRON_SWORD));
-            event(server, "duelo");
+        step(60, () -> journey(server, "trabalhou"));
+        step(60, () -> {
+            var p = player(server);
+            InnState.get(server).room(p.getUuidAsString() + "|1").paidUntil = 1_000_000L;
         });
-        step(60, () -> log(server, "duelo oferta"));
-        shot(server, "duelo_oferta");
-        step(40, () -> StreetEventService.smokeTouch(player(server)));
-        shot(server, "duelo_cutscene");
-        step(115, () -> log(server, "duelo pos-cutscene"));
-        shot(server, "duelo_confronto");
-        step(60, () -> log(server, "duelo lutem"));
-        for (int i = 0; i < 60; i++) {
-            step(15, () -> {
-                strike(server);
-                log(server, "duelo");
-            });
-            if (i == 2 || i == 8) shot(server, "duelo_luta" + i);
-        }
-        shot(server, "duelo_fim");
-
-        // Torneio: três lutas.
-        step(100, () -> {
-            player(server).setHealth(20.0F);
-            event(server, "torneio");
+        step(60, () -> journey(server, "quarto"));
+        step(20, () -> player(server).giveItemStack(new ItemStack(net.minecraft.item.Items.IRON_SWORD)));
+        step(60, () -> journey(server, "armado"));
+        step(20, () -> {
+            var p = player(server);
+            io.github.lukvi.verdenworld.player.ShopJobState.get(p.getServerWorld()).of(p.getUuid()).done.put(1L, 3);
         });
-        step(60, () -> StreetEventService.smokeTouch(player(server)));
-        step(180, () -> log(server, "torneio inicio"));
-        shot(server, "torneio_confronto");
-        for (int i = 0; i < 120; i++) {
-            step(15, () -> {
-                strike(server);
-                log(server, "torneio");
-            });
-            if (i % 12 == 11 && i < 80) shot(server, "torneio" + i);
-        }
-        shot(server, "torneio_fim");
-
-        // Criança e visita.
-        step(60, () -> people(server, town.x + 24, town.z - 24, town.id));
-        step(100, () -> {
-            player(server).setHealth(20.0F);
-            VerdenWorldMod.LOG.info("SMOKE diag {}", StreetEventService.smokeDiag(player(server)));
-            event(server, "crianca");
-        });
-        step(30, () -> log(server, "crianca"));
-        step(2, () -> beside(server, 1.5));
-        step(20, () -> StreetEventService.smokeTouch(player(server)));
-        shot(server, "crianca");
-        step(20, () -> log(server, "crianca segue"));
-        step(10, () -> {
-            var parent = StreetEventService.smokeAsker(player(server));
-            if (parent != null) player(server).teleport(world, parent.getX() + 1.5, parent.getY(), parent.getZ(), 90.0F, 10.0F);
-            VerdenWorldMod.LOG.info("SMOKE levou ao pai={}", parent != null);
-        });
-        for (int i = 0; i < 6; i++) step(40, () -> log(server, "crianca segue"));
-        step(100, () -> log(server, "crianca fim"));
-        step(100, () -> event(server, "visita"));
-        for (int i = 0; i < 8; i++) step(25, () -> log(server, "visita"));
-        shot(server, "visita");
-
-        step(60, () -> command(server, "execute as @a at @a run verden_cronica"));
-        step(30, () -> tell(server, "shot:cronica"));
-        step(20, () -> tell(server, "close"));
+        step(60, () -> journey(server, "fim"));
+        shot(server, "fim");
         step(60, () -> tell(server, "stop"));
     }
 }
