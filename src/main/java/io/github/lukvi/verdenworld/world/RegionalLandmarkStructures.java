@@ -41,6 +41,7 @@ public final class RegionalLandmarkStructures {
             if (id.equals("campos_sussurrantes")) continue; // WhisperFields
             if (id.equals("campos_malditos")) continue; // CursedFields
             if (id.equals("lago_ged")) continue; // LakeShore
+            if (id.startsWith("caverna_") || id.equals("andens_spids") || id.equals("campos_verderinos")) continue; // Grottos, Homesteads
             switch (theme(id)) {
                 case HAMLET -> hamlet(t, loc, minX, minZ, maxX, maxZ, out);
                 case MILITARY -> military(t, loc, minX, minZ, maxX, maxZ, out);
