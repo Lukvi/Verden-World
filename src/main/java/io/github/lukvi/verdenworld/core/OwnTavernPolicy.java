@@ -29,6 +29,33 @@ public final class OwnTavernPolicy {
 
     private OwnTavernPolicy() { }
 
+    /** A missão opcional “Abra uma taverna”, que o taverneiro oferece. */
+    public enum Step { OFFER, HOME, SIGN, SERVE, DONE }
+
+    /** Estados guardados da missão. */
+    public static final int NOT_ASKED = 0, ACCEPTED = 1, FINISHED = 2;
+    /** Quantos fregueses cumprem a missão, e o que ela paga. */
+    public static final int GOAL = 3, REWARD = 20;
+
+    public static Step step(int quest, boolean hasHome, boolean open) {
+        if (quest == FINISHED) return Step.DONE;
+        if (quest == NOT_ASKED) return Step.OFFER;
+        if (!hasHome) return Step.HOME;
+        return open ? Step.SERVE : Step.SIGN;
+    }
+
+    /** O que fazer agora, para o balcão, o aviso e o mapa. */
+    public static String instruction(Step step, int served) {
+        return switch (step) {
+            case OFFER -> "Quer tocar a sua própria taverna? Eu explico o caminho e empresto uma tabuleta.";
+            case HOME -> "Arranje um teto: compre uma casa ou um lote num cartaz de casas e lotes, ou pelo diário (tecla J).";
+            case SIGN -> "Na sua casa, use a Tabuleta de taverna no chão, onde quer o balcão.";
+            case SERVE -> "Sirva " + GOAL + " fregueses (" + Math.min(served, GOAL) + "/" + GOAL
+                    + "): com o prato na mão, clique em quem pediu. Eles vêm das 11h às 23h.";
+            case DONE -> "A sua taverna já anda sozinha. Quanto mais gente servida, mais a casa fica conhecida.";
+        };
+    }
+
     public static boolean open(int minuteOfDay) {
         return minuteOfDay >= OPENS && minuteOfDay < CLOSES;
     }

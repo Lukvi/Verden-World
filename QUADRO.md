@@ -5,12 +5,11 @@ Uma linha por tarefa em andamento. Apague a sua quando terminar.
 | Agente / conversa | Área (pastas, classes ou tema) | Desde |
 |---|---|---|
 | Claude (cenas) | modo foto `/foto`: `client/PhotoScreen`, gancho em `client/CineDirector` | 02/01 |
-| Claude (missão da taverna) | taverneiro oferece a missão “Abra uma taverna”: aba no balcão da taverna (`event/ShopTradeService`, `core/ShopUi`), `event/OwnTavernService` | 02/01 |
 | Claude (vida em Maariz) | toda a ilha de Maariz: formato e divisões do mapa do dono (rasters só na caixa da ilha, locations.txt), povoados das regiões, fábrica de armas em Tortuga, casas e vida local; chefe Maroon/Oon (MaarizBoss, MaroonEntity); NÃO mexe em barcos, veículos, estradas nem outras terras | 29/12 |
 | Claude (vida em Jord) | vida noturna de Jord: ruas quietas de dia, bancas, postes e patrulha à noite: classes, modelos e texturas novos; ganchos pequenos no registro; NÃO mexe em construções nem trajes | 29/12 |
 | Claude (vida em Veroogh) | pavões, estandartes, fogueira dos soldados e vapor do frio em Veroogh: classes, modelos e texturas novos; ganchos pequenos no registro; NÃO mexe em construções | 28/12 |
 | Claude (vida em Flerin) | vida em Flerin: areia, encantador, pássaros, lanternas ao entardecer, caravanas e detalhes em movimento: classes novas e ganchos pequenos no registro; NÃO mexe em construções, grupo ou diálogos | 28/12 |
-| Claude (personagem) | começo de jogo: `event/IntroductionService`, `player/IntroductionProgressState`, telas da abertura/nome/nascimento, primeiros objetivos (classes novas `*Journey*`) e ganchos pequenos no registro | 01/01 |
+| Claude (personagem) | ofícios: classes novas `*Career*`, `*Shift*`, objetivos `*Journey*`, vagas no quadro (`event/BoardService`) e ganchos pequenos no registro; NÃO mexe no balcão (`ShopTradeService`/`ShopUi`) | 02/01 |
 | Claude (identidade visual) | menu inicial, logo, carregamento, interface de vida/fome/inventário e nomes do Minecraft (`assets/minecraft/`, exceto texturas de itens e HUD de magia) | 26/12 |
 | Claude (transportes) | estradas e transportes: estradas melhores, veículos e montarias (terra, água, ar), com modelos e texturas novos; ganchos pequenos no registro | 28/12 |
 | Claude (roupas e clima) | roupas vestíveis, frio e calor e lojas de roupas: pacote clothing/, trajes dos moradores; ganchos pequenos no registro | 28/12 |

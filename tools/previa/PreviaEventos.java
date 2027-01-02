@@ -36,5 +36,12 @@ public final class PreviaEventos {
         var goal = new PreviaMagia.Canvas(427, 240, new Color(0x6E8AA8));
         io.github.lukvi.verdenworld.core.JourneyUi.tracker(goal, 427 - 156, 60, 1, 0.7, 34, 0.0F);
         goal.save(args[0] + "/objetivo.png");
+        var shift = new PreviaMagia.Canvas(427, 240, new Color(0x6E8AA8));
+        io.github.lukvi.verdenworld.core.ShiftUi.card(shift, 427 - 156, 60, "Oficial Guarda", List.of(
+                new io.github.lukvi.verdenworld.core.ShiftUi.Line("Ir: Padaria da Praça", "", true, false),
+                new io.github.lukvi.verdenworld.core.ShiftUi.Line("Ir: Forja Velha", "", false, true),
+                new io.github.lukvi.verdenworld.core.ShiftUi.Line("Abater monstros", "1/4", false, false)),
+                "", -0.9, 52, 63, 0xFFB9B4E8);
+        shift.save(args[0] + "/expediente.png");
     }
 }

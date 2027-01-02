@@ -22,7 +22,7 @@ public final class JourneyPolicy {
     }
 
     /** Aonde a seta leva em cada passo. */
-    public enum Place { NOBODY, COUNTER, LODGING, SMITH }
+    public enum Place { NOBODY, COUNTER, LODGING, SMITH, BOARD }
 
     public record Step(String title, String hint, Place place, int reward) { }
 
@@ -33,10 +33,12 @@ public final class JourneyPolicy {
             new Step("Um teto para a noite",
                     "Alugue um quarto numa estalagem ou taverna (" + InnPolicy.PRICE + " Monters).", Place.LODGING, 6),
             new Step("Não ande desarmado", "Consiga uma arma ou uma peça de armadura.", Place.SMITH, 8),
-            new Step("Faça um nome", "Conclua 3 trabalhos no comércio.", Place.COUNTER, 25));
+            new Step("Faça um nome", "Conclua 3 trabalhos no comércio.", Place.COUNTER, 25),
+            new Step("Tenha um ofício", "Assine uma vaga num quadro de avisos (há um em cada taverna).",
+                    Place.BOARD, 20));
 
     /** O que o jogador já fez, visto de uma vez. */
-    public record Facts(boolean talked, int jobs, boolean lodged, boolean armed) { }
+    public record Facts(boolean talked, int jobs, boolean lodged, boolean armed, boolean hired) { }
 
     public static boolean done(int step, Facts facts) {
         return switch (step) {
@@ -45,6 +47,7 @@ public final class JourneyPolicy {
             case 2 -> facts.lodged();
             case 3 -> facts.armed();
             case 4 -> facts.jobs() >= 3;
+            case 5 -> facts.hired();
             default -> false;
         };
     }

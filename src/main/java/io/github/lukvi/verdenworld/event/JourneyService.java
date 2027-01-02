@@ -120,7 +120,8 @@ public final class JourneyService {
                     || item instanceof CrossbowItem || item instanceof TridentItem
                     || item instanceof ArmorItem armor && armor.getProtection() > 1;
         }
-        return new JourneyPolicy.Facts(journey.talked(), jobs, lodged, armed);
+        return new JourneyPolicy.Facts(journey.talked(), jobs, lodged, armed,
+                CareerService.hired(player));
     }
 
     /** O balcão mais perto, do tipo pedido, na cidade onde o jogador está. */
@@ -143,6 +144,8 @@ public final class JourneyService {
             boolean fits = switch (wanted) {
                 case LODGING -> shop.use() == CityStructures.Use.INN || shop.use() == CityStructures.Use.TAVERN;
                 case SMITH -> shop.use() == CityStructures.Use.FORGE;
+                // Toda taverna tem um quadro pregado lá dentro.
+                case BOARD -> shop.use() == CityStructures.Use.TAVERN;
                 case COUNTER -> !shop.sign().isEmpty();
                 case NOBODY -> false;
             };

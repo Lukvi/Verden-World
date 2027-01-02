@@ -16,6 +16,8 @@ import net.minecraft.util.math.MathHelper;
 final class JourneyHud {
     private static NbtCompound card;
     private static long since;
+    /** Onde o painel terminou no último quadro, para o do expediente ficar embaixo. */
+    static int bottom;
 
     private JourneyHud() { }
 
@@ -34,6 +36,7 @@ final class JourneyHud {
 
     private static void render(DrawContext context, float tickDelta) {
         MinecraftClient client = MinecraftClient.getInstance();
+        bottom = 0;
         if (card == null || client.player == null || client.options.hudHidden
                 || client.getDebugHud().shouldShowDebugHud()) return;
         int step = card.getInt("step");
@@ -47,7 +50,7 @@ final class JourneyHud {
             distance = (int) Math.hypot(dx, dz);
         }
         float flash = Math.max(0.0F, 1.0F - (Util.getMeasuringTimeMs() - since) / 1500.0F);
-        JourneyUi.tracker(new GuiPainter(context), context.getScaledWindowWidth() - JourneyUi.PANEL_W - 6,
+        bottom = JourneyUi.tracker(new GuiPainter(context), context.getScaledWindowWidth() - JourneyUi.PANEL_W - 6,
                 context.getScaledWindowHeight() / 4, step, angle, distance, flash);
     }
 }

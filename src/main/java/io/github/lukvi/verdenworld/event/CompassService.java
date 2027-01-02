@@ -50,7 +50,8 @@ public final class CompassService {
                     .collect(java.util.stream.Collectors.joining(","));
             ServerPlayNetworking.send(player, new VerdenCompassPayload(
                     String.join(",", PlayerProgressState.get(world).discoveredLocationIds(player.getUuid())),
-                    targets, ParcelService.goals(player).stream()
+                    targets, java.util.stream.Stream.concat(ParcelService.goals(player).stream(),
+                                    java.util.stream.Stream.ofNullable(OwnTavernService.goal(player)))
                             .map(goal -> goal.x() + "\t" + goal.z() + "\t" + goal.name().replace('\n', ' '))
                             .collect(java.util.stream.Collectors.joining("\n"))));
         }
