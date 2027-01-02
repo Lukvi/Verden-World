@@ -291,6 +291,7 @@ public final class VerdenWorldClient implements ClientModInitializer {
         CompassHud.register();
         EventHud.register();
         JourneyHud.register();
+        ShiftHud.register();
         ClientPlayNetworking.registerGlobalReceiver(io.github.lukvi.verdenworld.network.VerdenChroniclePayload.ID,
                 (payload, context) -> context.client().setScreen(new ChronicleScreen(payload.data())));
         io.github.lukvi.verdenworld.client.gps.GpsHud.register();

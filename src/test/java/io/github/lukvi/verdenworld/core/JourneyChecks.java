@@ -3,8 +3,8 @@ package io.github.lukvi.verdenworld.core;
 /** Os primeiros objetivos e a grade de nascimento. */
 public final class JourneyChecks {
     public static void main(String[] args) {
-        var nothing = new JourneyPolicy.Facts(false, 0, false, false);
-        var all = new JourneyPolicy.Facts(true, 3, true, true);
+        var nothing = new JourneyPolicy.Facts(false, 0, false, false, false);
+        var all = new JourneyPolicy.Facts(true, 3, true, true, true);
         for (int i = 0; i < JourneyPolicy.STEPS.size(); i++) {
             check(!JourneyPolicy.done(i, nothing), "quem chega sem nada não cumpriu o passo " + i);
             check(JourneyPolicy.done(i, all), "o passo " + i + " pode ser cumprido");

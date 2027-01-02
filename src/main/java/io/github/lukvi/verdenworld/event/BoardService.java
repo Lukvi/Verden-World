@@ -67,6 +67,7 @@ public final class BoardService {
         String action = parts[3], target = parts.length > 4 ? parts[4] : "";
         switch (action) {
             case "aceitar" -> accept(player, pos, target);
+            case "oficio" -> CareerService.handle(player, place(pos), pos, target);
             case "contratar" -> CompanionService.hire(player, target);
             case "chamar" -> CompanionService.call(player);
             case "receber" -> turnIn(player, pos, target);
@@ -115,6 +116,8 @@ public final class BoardService {
         int active = state.active(player.getUuid()).size();
         data.putString("subtitle", "Contratos em andamento: " + active + " de " + QuestPolicy.MAX_ACTIVE);
         if (place != null) {
+            // Quem já tem ofício vê o expediente no alto; as vagas ficam depois dos contratos.
+            if (CareerService.hired(player)) CareerService.rows(player, place, rows, prefix);
             // Primeiro o que já dá para resolver aqui.
             for (ErrandState.Active errand : state.active(player.getUuid())) {
                 if (QuestPolicy.DELIVERY.equals(errand.kind()) && errand.settlement().equals(place.id))
@@ -139,6 +142,7 @@ public final class BoardService {
             if (!news.isEmpty())
                 rows.add(row("Aviso: " + news.get(0).event().title(), "", news.get(0).event().title(), "", "", 0xFFFFDFA2));
         }
+        if (place != null && !CareerService.hired(player)) CareerService.rows(player, place, rows, prefix);
         companions(player, rows, prefix);
         if (place != null)
             for (var wanted : io.github.lukvi.verdenworld.player.CrimeState.get(player.getServerWorld())

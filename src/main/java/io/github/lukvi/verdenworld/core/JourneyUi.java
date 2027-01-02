@@ -55,7 +55,7 @@ public final class JourneyUi {
      * @param distance em blocos; negativo quando não há um lugar a indicar
      * @param flash    1 a 0: brilho de quem acabou de cumprir o passo anterior
      */
-    public static void tracker(SpellUi.Painter p, int x, int y, int step, double angle, int distance,
+    public static int tracker(SpellUi.Painter p, int x, int y, int step, double angle, int distance,
                                float flash) {
         JourneyPolicy.Step data = JourneyPolicy.STEPS.get(step);
         List<String> hint = SpellUi.wrap(p, data.hint(), PANEL_W - 14, 4);
@@ -73,5 +73,6 @@ public final class JourneyUi {
             EventUi.arrow(p, x + 15, foot + 8, angle, GOLD);
             p.text(distance + " m", x + 28, foot + 4, DIM);
         }
+        return y + h;
     }
 }
