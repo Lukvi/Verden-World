@@ -17,11 +17,14 @@ import java.util.Set;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.block.BlockState;
+import net.minecraft.block.CampfireBlock;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.registry.Registries;
 import net.minecraft.text.Text;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 
 /**
@@ -33,6 +36,7 @@ public final class CineDirector {
     private static Path file;
     private static String requested;
     private static int wait;
+    private static int resting;
 
     private CineDirector() { }
 
@@ -46,7 +50,7 @@ public final class CineDirector {
         ClientTickEvents.END_CLIENT_TICK.register(CineDirector::tick);
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, access) -> {
             var command = literal("cena");
-            for (String name : List.of("panorama", "amanhecer", "personagem", "leviata", "lanternas")) {
+            for (String name : List.of("panorama", "amanhecer", "personagem", "leviata", "lanternas", "acampamento")) {
                 command.then(literal(name).executes(context -> {
                     requested = name;
                     wait = 5; // espera o chat fechar
@@ -78,6 +82,19 @@ public final class CineDirector {
                 client.player.sendMessage(Text.literal("Não há nada por perto para essa cena."), true);
             }
             return;
+        }
+        // Descanso: agachado e parado junto a uma fogueira acesa, à noite, por três segundos.
+        long now = client.world.getTimeOfDay() % 24000L;
+        boolean calm = client.player.isSneaking() && now >= 13000L && now < 23000L && !SEEN.contains("desligadas")
+                && client.player.getVelocity().horizontalLengthSquared() < 1.0E-4 && safe(client);
+        resting = calm ? resting + 1 : 0;
+        if (resting == 60) {
+            String key = "acampamento:" + client.world.getTimeOfDay() / 24000L; // uma vez por noite
+            if (!SEEN.contains(key) && campfire(client) != null) {
+                remember(key);
+                play(client, "acampamento");
+                return;
+            }
         }
         if (client.world.getTime() % 20 != 0 || SEEN.contains("desligadas") || !safe(client)) return;
 
@@ -144,6 +161,15 @@ public final class CineDirector {
                         new CineShot(90, 7, 7, 150, 190, 2, 2.5, 7, 12)),
                         () -> here, behind, city == null ? "Noite das lanternas" : "Noite das lanternas em " + city.name));
             }
+            case "acampamento" -> {
+                Vec3d fire = campfire(client);
+                if (fire == null) return false;
+                client.setScreen(new CineScreen(List.of(
+                        new CineShot(130, 4.5, 3.8, -20, 45, 1.1, 1.4, 0.5, 0.7),  // junto ao fogo
+                        new CineShot(110, 3.2, 3.6, 110, 160, 0.6, 1.0, 0.8, 0.9), // rente ao chão
+                        new CineShot(170, 5, 11, 200, 260, 2, 7, 1, 14)),          // sobe até as estrelas
+                        () -> fire, behind, "Descanso à beira do fogo"));
+            }
             case "amanhecer" -> {
                 Vec3d here = client.player.getPos();
                 Location place = capitalAround(client, 300);
@@ -186,6 +212,17 @@ public final class CineDirector {
         for (Location city : VerdenWorldMod.terrain().locations) {
             if (city.isCapital() && Math.hypot(client.player.getX() - city.x, client.player.getZ() - city.z) < 200
                     && LanternFestival.active(city.id, client.world.getTimeOfDay())) return city;
+        }
+        return null;
+    }
+
+    private static Vec3d campfire(MinecraftClient client) {
+        BlockPos centre = client.player.getBlockPos();
+        for (BlockPos pos : BlockPos.iterate(centre.add(-3, -1, -3), centre.add(3, 1, 3))) {
+            BlockState state = client.world.getBlockState(pos);
+            if (state.getBlock() instanceof CampfireBlock && state.get(CampfireBlock.LIT)) {
+                return Vec3d.ofBottomCenter(pos);
+            }
         }
         return null;
     }
