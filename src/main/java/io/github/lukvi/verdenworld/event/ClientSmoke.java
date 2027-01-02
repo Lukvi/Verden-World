@@ -109,19 +109,16 @@ public final class ClientSmoke {
             player(server).teleport(world, 0.5, 220, 0.5, 0.0F, 8.0F);
             tell(server, "close");
         });
-        step(900, () -> questGo(server));
-        step(100, () -> questAccept(server));
-        step(40, () -> tell(server, "shot:missao_balcao"));
-        step(20, () -> tell(server, "close"));
-        step(40, () -> tavernBuy(server));
-        step(100, () -> quest(server, "comprada"));
-        step(20, () -> tavernOpen(server));
-        step(100, () -> quest(server, "aberta"));
-        for (int i = 0; i < 4; i++) {
-            step(900, () -> tavernLook(server));
-            step(20, () -> tavernServe(server));
-        }
-        step(100, () -> quest(server, "fim"));
+        step(600, () -> tavernBuy(server));
+        step(100, () -> tavernOpen(server));
+        step(40, () -> lifeStart(server));
+        step(600, () -> lifeLook(server));
+        step(20, () -> tell(server, "shot:noite"));
+        step(40, () -> tavernServe(server));
+        step(300, () -> lifeLook(server));
+        step(40, () -> lifeBook(server));
+        step(60, () -> tell(server, "shot:livro"));
+        step(40, () -> tell(server, "close"));
         step(100, () -> tell(server, "stop"));
     }
 
@@ -359,6 +356,31 @@ public final class ClientSmoke {
                 + OwnTavernService.goal(player) + " tabuleta="
                 + player.getInventory().contains(new ItemStack(OwnTavernService.SIGN))
                 + " monters=" + player.getInventory().count(VerdenWorldMod.MONTER));
+    }
+
+    private static void lifeStart(MinecraftServer server) {
+        var player = player(server);
+        var state = io.github.lukvi.verdenworld.player.OwnTavernState.get(server.getOverworld());
+        state.of(player.getUuid()).served = 12;
+        server.getOverworld().setTimeOfDay(13500);
+        log("VIDA inicio");
+    }
+
+    private static void lifeLook(MinecraftServer server) {
+        var player = player(server);
+        var t = io.github.lukvi.verdenworld.player.OwnTavernState.get(server.getOverworld()).of(player.getUuid());
+        var cats = server.getOverworld().getEntitiesByType(net.minecraft.entity.EntityType.CAT,
+                player.getBoundingBox().expand(30), c -> c.getCustomName() != null);
+        log("VIDA gato=" + cats.stream().map(c -> c.getBlockPos().toShortString() + " sentado=" + c.isSitting()).toList()
+                + " flag=" + t.cat + " musico=" + t.bardDay + " livro=" + t.book + " servidos=" + t.served);
+        tavernLook(server);
+    }
+
+    private static void lifeBook(MinecraftServer server) {
+        var player = player(server);
+        player.getInventory().selectedSlot = 7;
+        player.setStackInHand(Hand.MAIN_HAND, new ItemStack(OwnTavernService.SIGN));
+        OwnTavernService.SIGN.use(server.getOverworld(), player, Hand.MAIN_HAND);
     }
 
     private static void tavernBuy(MinecraftServer server) {
