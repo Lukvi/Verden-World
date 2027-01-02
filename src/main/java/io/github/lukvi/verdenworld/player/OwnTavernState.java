@@ -21,6 +21,9 @@ public final class OwnTavernState extends PersistentState {
         public int quest, told;
         public String town = "";
         public boolean cat;
+        /** Capítulos já contados por cada freguês fixo, e o último dia em que um deles veio. */
+        public final Map<String, Integer> chapters = new HashMap<>();
+        public long regularDay = -1;
         public long bardDay = -1;
         public final java.util.List<String> book = new java.util.ArrayList<>();
         public long day = -1;
@@ -55,6 +58,9 @@ public final class OwnTavernState extends PersistentState {
                 tavern.told = e.getInt("told");
                 tavern.town = e.getString("town");
                 tavern.cat = e.getBoolean("cat");
+                NbtCompound chapters = e.getCompound("chapters");
+                for (String who : chapters.getKeys()) tavern.chapters.put(who, chapters.getInt(who));
+                tavern.regularDay = e.contains("regular_day") ? e.getLong("regular_day") : -1;
                 tavern.bardDay = e.contains("bard_day") ? e.getLong("bard_day") : -1;
                 var book = e.getList("book", net.minecraft.nbt.NbtElement.STRING_TYPE);
                 for (int i = 0; i < book.size(); i++) tavern.book.add(book.getString(i));
@@ -80,6 +86,10 @@ public final class OwnTavernState extends PersistentState {
             e.putInt("told", tavern.told);
             e.putString("town", tavern.town);
             e.putBoolean("cat", tavern.cat);
+            NbtCompound chapters = new NbtCompound();
+            tavern.chapters.forEach(chapters::putInt);
+            e.put("chapters", chapters);
+            e.putLong("regular_day", tavern.regularDay);
             e.putLong("bard_day", tavern.bardDay);
             var book = new net.minecraft.nbt.NbtList();
             tavern.book.forEach(line -> book.add(net.minecraft.nbt.NbtString.of(line)));

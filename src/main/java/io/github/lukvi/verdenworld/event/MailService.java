@@ -177,6 +177,15 @@ public final class MailService {
         return true;
     }
 
+    /** Uma carta escrita por outro serviço, com o presente dela (item com "modid:nome"); chega no dia seguinte. */
+    static void post(ServerPlayerEntity player, String from, String body, String gift, int count) {
+        MailState state = MailState.get(player.getServerWorld());
+        MailState.Box box = state.of(player.getUuid());
+        box.waiting.add(new MailState.Letter(day(player.getServerWorld()) + 1, from, body, gift, count));
+        while (box.waiting.size() > MailPolicy.QUEUE) box.waiting.remove(0);
+        state.markDirty();
+    }
+
     private static void hand(ServerPlayerEntity player, Visit visit) {
         MailState.Letter letter = visit.letter;
         MailState state = MailState.get(player.getServerWorld());
@@ -185,7 +194,8 @@ public final class MailService {
         box.lastDay = day(player.getServerWorld());
         state.markDirty();
         give(player, stack(letter));
-        Item gift = Registries.ITEM.get(VerdenWorldMod.id(letter.gift()));
+        Item gift = Registries.ITEM.get(letter.gift().contains(":")
+                ? net.minecraft.util.Identifier.of(letter.gift()) : VerdenWorldMod.id(letter.gift()));
         give(player, new ItemStack(gift, letter.count()));
         player.sendMessage(Text.literal("Mensageiro: Carta para você, de " + letter.from() + ". Veio com um agrado.")
                 .formatted(Formatting.GOLD), false);
