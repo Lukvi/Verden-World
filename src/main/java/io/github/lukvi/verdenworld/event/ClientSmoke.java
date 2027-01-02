@@ -292,28 +292,39 @@ public final class ClientSmoke {
                 p.getHealth(), p.getMaxHealth(), p.getLuck(), p.getStatusEffects().size());
     }
 
+    private static void heaven(MinecraftServer server, String tag) {
+        var p = player(server);
+        VerdenWorldMod.LOG.info("SMOKE {} | dano={} armadura={} alcance={} vida={}/{} absorcao={} efeitos={}", tag,
+                p.getAttributeValue(net.minecraft.entity.attribute.EntityAttributes.GENERIC_ATTACK_DAMAGE),
+                p.getArmor(),
+                p.getAttributeValue(net.minecraft.entity.attribute.EntityAttributes.PLAYER_BLOCK_INTERACTION_RANGE),
+                p.getHealth(), p.getMaxHealth(), p.getAbsorptionAmount(), p.getActiveStatusEffects().keySet().stream()
+                        .map(effect -> effect.getIdAsString()).toList());
+    }
+
+    private static void hurt(MinecraftServer server) {
+        var p = player(server);
+        boolean hit = p.damage(p.getDamageSources().generic(), 18.0F);
+        VerdenWorldMod.LOG.info("SMOKE golpe={} modo={} invulneravel={} criativo={} vida={}", hit,
+                p.interactionManager.getGameMode(), p.isInvulnerable(), p.isCreative(), p.getHealth());
+    }
+
     private static void script(MinecraftServer server) {
-        step(40, () -> heaven(server, "antes"));
         step(20, () -> {
             var p = player(server);
             for (var skill : io.github.lukvi.verdenworld.core.PlayerProgress.Skill.values())
                 PlayerSkillEvents.award(p.getServerWorld(), p, skill, 1100);
         });
-        step(60, () -> heaven(server, "com niveis"));
-        shot(server, "aviso");
-        step(40, () -> SkyService.open(player(server)));
-        shot(server, "ceu");
+        step(20, () -> hurt(server));
+        step(40, () -> command(server, "gamemode survival @a"));
         for (var sign : io.github.lukvi.verdenworld.core.SkyPolicy.Sign.values())
-            for (var star : sign.stars) {
-                step(10, () -> SkyService.light(player(server), star.id()));
-            }
-        step(60, () -> heaven(server, "acesas"));
-        shot(server, "ceu-aceso");
-        step(20, () -> command(server, "time set midnight"));
-        step(20, () -> command(server, "damage @a 18 minecraft:generic"));
+            for (var star : sign.stars) step(5, () -> SkyService.light(player(server), star.id()));
+        step(100, () -> hurt(server));
         step(30, () -> heaven(server, "ferido"));
-        step(20, () -> command(server, "kill @a"));
-        step(200, () -> heaven(server, "depois de morrer"));
+        step(200, () -> command(server, "kill @a"));
+        step(40, () -> server.getPlayerManager().respawnPlayer(player(server), false,
+                Entity.RemovalReason.KILLED));
+        step(60, () -> heaven(server, "renascido"));
         step(60, () -> tell(server, "stop"));
     }
 }
