@@ -156,9 +156,11 @@ public final class VerdenWorldClient implements ClientModInitializer {
                 io.github.lukvi.verdenworld.CampBlocks.TRAIL_MARKER, io.github.lukvi.verdenworld.CampBlocks.ROPE);
         CargoCartRenderer.registerLayer();
         PassengerCarriageRenderer.registerLayer();
+        BalloonRenderer.registerLayer();
         VesselRenderer.registerLayers();
         EntityRendererRegistry.register(VerdenWorldMod.CARGO_CART_ENTITY, CargoCartRenderer::new);
         EntityRendererRegistry.register(VerdenWorldMod.PASSENGER_CARRIAGE_ENTITY, PassengerCarriageRenderer::new);
+        EntityRendererRegistry.register(VerdenWorldMod.BALLOON_ENTITY, BalloonRenderer::new);
         EntityRendererRegistry.register(VerdenWorldMod.SAILING_BOAT_ENTITY, context -> new VesselRenderer<>(context, VesselRenderer.SAILING_BOAT, 1.0F));
         EntityRendererRegistry.register(VerdenWorldMod.MERCHANT_SHIP_ENTITY, context -> new VesselRenderer<>(context, VesselRenderer.MERCHANT_SHIP, 2.2F));
         EntityRendererRegistry.register(VerdenWorldMod.MAGIC_PROJECTILE, net.minecraft.client.render.entity.FlyingItemEntityRenderer::new);
