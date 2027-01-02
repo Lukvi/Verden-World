@@ -19,6 +19,14 @@ public final class VoyageRouteChecks {
             check(lx * -end.x() + lz * -end.z() > 0, "a câmera olha para o veículo");
         }
         ShipChecks.run();
+        VerdenTerrain map = VerdenTerrain.loadFromDir(java.nio.file.Path.of("src/main/resources/verden_world/maps"));
+        Location home = map.byId.get("flerin");
+        check(StationSpots.carriage(map, home).isPresent(), "Flerin tem estação");
+        var quay = StationSpots.quay(map, home).orElseThrow();
+        check(map.sample((int) quay.berth().x(), (int) quay.berth().z()).hasWater()
+                && !map.sample((int) quay.shore().x(), (int) quay.shore().z()).hasWater(), "píer liga terra e água");
+        check(MapData.pois(map, "flerin").stream().filter(p -> p.kind() == MapData.Kind.STATION).count() == 2,
+                "postos no mapa");
         for (int roll = 0; roll < 10; roll++) {
             check(!VoyageEncounterPolicy.pick(roll, true, false).kind().equals("emboscada"), "sem luta no pacífico");
             check(!VoyageEncounterPolicy.pick(roll, false, true).kind().equals("carona"), "sem carona sem lugar");

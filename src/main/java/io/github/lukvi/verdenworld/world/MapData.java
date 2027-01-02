@@ -20,7 +20,7 @@ public final class MapData {
     public enum Kind {
         TAVERN("Tavernas e bares"), INN("Estalagens"), FOOD("Comida"), SHOP("Lojas"), TAILOR("Alfaiatarias"),
         ARMS("Armas e ferreiros"), HEALTH("Boticas e enfermarias"), BOOKS("Livros e saber"),
-        TEMPLE("Templos"), LANDMARK("Lugares marcantes");
+        TEMPLE("Templos"), LANDMARK("Lugares marcantes"), STATION("Carruagens e barcos");
 
         public final String label;
 
@@ -64,6 +64,12 @@ public final class MapData {
         if (at != null && town.equals("montainezz")) {
             list.add(new Poi(town, "Academia de Discípulos do Norte", Kind.LANDMARK, at.x, at.z - 176));
             list.add(new Poi(town, "Salão da Alvorada (enfermaria)", Kind.HEALTH, at.x + 56, at.z - 143));
+        }
+        if (at != null) {
+            StationSpots.carriage(terrain, at).ifPresent(spot -> list.add(new Poi(town,
+                    "Estação de carruagens", Kind.STATION, (int) spot.x(), (int) spot.z())));
+            StationSpots.quay(terrain, at).ifPresent(quay -> list.add(new Poi(town,
+                    "Cais dos barcos", Kind.STATION, (int) quay.shore().x(), (int) quay.shore().z())));
         }
         List<Poi> result = List.copyOf(list);
         CACHE.put(new Key(terrain, town), result);
@@ -151,6 +157,7 @@ public final class MapData {
             case BOOKS -> 0xFF5572B8;
             case TEMPLE -> 0xFFE3C45A;
             case LANDMARK -> 0xFFFFF0C0;
+            case STATION -> 0xFFF2B33D;
         };
     }
 

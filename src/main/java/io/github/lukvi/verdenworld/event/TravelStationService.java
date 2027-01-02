@@ -3,18 +3,20 @@ package io.github.lukvi.verdenworld.event;
 import io.github.lukvi.verdenworld.VerdenWorldMod;
 import io.github.lukvi.verdenworld.core.Location;
 import io.github.lukvi.verdenworld.core.VoyagePath;
-import io.github.lukvi.verdenworld.core.WaterRouter;
 import io.github.lukvi.verdenworld.entity.LandVehicleEntity;
 import io.github.lukvi.verdenworld.entity.ResidentPopulationCatalog;
 import io.github.lukvi.verdenworld.entity.ResidentProfile;
 import io.github.lukvi.verdenworld.entity.SailingVesselEntity;
 import io.github.lukvi.verdenworld.entity.VerdenResidentEntity;
-import io.github.lukvi.verdenworld.world.RoadNetworkStructures;
 import io.github.lukvi.verdenworld.world.VerdenChunkGenerator;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.entity.Entity;
+import io.github.lukvi.verdenworld.world.StationSpots;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.BlockState;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.passive.HorseEntity;
 import net.minecraft.entity.vehicle.ChestBoatEntity;
@@ -39,7 +41,6 @@ public final class TravelStationService {
     private static final double APPEAR = 160, VANISH = 224, ANNOUNCE = 400;
 
     private static final Map<String, List<Entity>> ACTIVE = new HashMap<>();
-    private static final Map<String, Optional<VoyagePath.Point>> SPOTS = new HashMap<>();
     private static final Set<UUID> OWNED = new HashSet<>();
     private static final Set<String> TOLD = new HashSet<>();
 
@@ -59,7 +60,6 @@ public final class TravelStationService {
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
             ACTIVE.values().forEach(TravelStationService::remove);
             ACTIVE.clear();
-            SPOTS.clear();
             TOLD.clear();
         });
     }
@@ -81,26 +81,83 @@ public final class TravelStationService {
                     ACTIVE.remove(key);
                 } else if (station == null && nearest < APPEAR && world.getChunkManager().getWorldChunk(
                         (int) Math.floor(spot.x()) >> 4, (int) Math.floor(spot.z()) >> 4, false) != null) {
+                    if (boat) StationSpots.quay(VerdenWorldMod.terrain(), town).ifPresent(q -> pier(world, q));
+                    else depot(world, spot);
                     ACTIVE.put(key, spawn(world, spot, boat));
                 }
             }
         }
     }
 
-    /** Onde fica o posto: no começo da estrada ou no porto. Vazio quando a cidade não tem. */
+    /** Onde o veículo do posto espera. Vazio quando a cidade não tem estrada ou água. */
     public static Optional<VoyagePath.Point> spot(String key, Location town, boolean boat) {
-        return SPOTS.computeIfAbsent(key, ignored -> {
-            if (boat) {
-                WaterRouter.Water water = (x, z) -> VerdenWorldMod.terrain().sample(x, z).hasWater();
-                return Optional.ofNullable(WaterRouter.harbor(water, town.x, town.z));
-            }
-            for (Location to : VerdenWorldMod.terrain().locations) {
-                if (to == town || !to.isSettlement()) continue;
-                var road = RoadNetworkStructures.roadPath(VerdenWorldMod.terrain(), town.id, to.id);
-                if (road != null) return Optional.of(road.get(0));
-            }
-            return Optional.empty();
-        });
+        return boat ? StationSpots.quay(VerdenWorldMod.terrain(), town).map(StationSpots.Quay::berth)
+                : StationSpots.carriage(VerdenWorldMod.terrain(), town);
+    }
+
+    private static boolean ground(ServerWorld world, BlockPos pos) {
+        BlockState state = world.getBlockState(pos);
+        return state.isOf(Blocks.GRASS_BLOCK) || state.isOf(Blocks.DIRT) || state.isOf(Blocks.DIRT_PATH)
+                || state.isOf(Blocks.COARSE_DIRT) || state.isOf(Blocks.SAND) || state.isOf(Blocks.GRAVEL)
+                || state.isOf(Blocks.STONE) || state.isOf(Blocks.SNOW_BLOCK);
+    }
+
+    private static void put(ServerWorld world, BlockPos pos, BlockState state) {
+        if (world.getBlockState(pos).isReplaceable()) world.setBlockState(pos, state);
+    }
+
+    private static int surface(ServerWorld world, int x, int z) {
+        world.getChunk(x >> 4, z >> 4);
+        return world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z);
+    }
+
+    /** Mastro com bandeira e lanterna, que se vê de longe. */
+    private static void mast(ServerWorld world, int x, int y, int z, int height, BlockState flag) {
+        for (int i = 0; i < height; i++) put(world, new BlockPos(x, y + i, z), Blocks.SPRUCE_FENCE.getDefaultState());
+        put(world, new BlockPos(x, y + height, z), Blocks.LANTERN.getDefaultState());
+        for (int i = 1; i <= 2; i++) for (int h = 1; h <= 2; h++)
+            put(world, new BlockPos(x + i, y + height - h, z), flag);
+    }
+
+    /**
+     * Estação: um abrigo ao lado de onde a carruagem espera. Só troca terra e pedra do chão e ocupa
+     * ar; não derruba nada do que já existe.
+     */
+    private static void depot(ServerWorld world, VoyagePath.Point spot) {
+        int cx = (int) Math.floor(spot.x()) - 7, cz = (int) Math.floor(spot.z());
+        int y = surface(world, cx, cz);
+        for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) {
+            BlockPos floor = new BlockPos(cx + dx, y - 1, cz + dz);
+            if (ground(world, floor)) world.setBlockState(floor, Math.abs(dx) == 3 || Math.abs(dz) == 3
+                    ? Blocks.STONE_BRICKS.getDefaultState() : Blocks.SPRUCE_PLANKS.getDefaultState());
+        }
+        for (int dx : new int[]{-2, 2}) for (int dz : new int[]{-2, 2})
+            for (int h = 0; h < 3; h++)
+                put(world, new BlockPos(cx + dx, y + h, cz + dz), Blocks.SPRUCE_FENCE.getDefaultState());
+        for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++)
+            put(world, new BlockPos(cx + dx, y + 3, cz + dz), Blocks.DARK_OAK_SLAB.getDefaultState());
+        put(world, new BlockPos(cx - 2, y, cz), Blocks.BARREL.getDefaultState());
+        put(world, new BlockPos(cx - 2, y, cz + 1), Blocks.HAY_BLOCK.getDefaultState());
+        mast(world, cx, y + 4, cz, 6, Blocks.YELLOW_WOOL.getDefaultState());
+    }
+
+    /** Píer da margem até o barco, um bloco acima da água, parando antes do casco. */
+    private static void pier(ServerWorld world, StationSpots.Quay quay) {
+        double dx = quay.berth().x() - quay.shore().x(), dz = quay.berth().z() - quay.shore().z();
+        double length = Math.hypot(dx, dz);
+        if (length < 3) return;
+        int bx = (int) Math.floor(quay.berth().x()), bz = (int) Math.floor(quay.berth().z());
+        int y = surface(world, bx, bz) - 1;
+        for (double d = 0; d <= length - 2.5; d += 0.5) {
+            int x = (int) Math.floor(quay.shore().x() + dx / length * d);
+            int z = (int) Math.floor(quay.shore().z() + dz / length * d);
+            world.getChunk(x >> 4, z >> 4);
+            for (int side = 0; side <= 1; side++)
+                put(world, new BlockPos(x + (Math.abs(dz) > Math.abs(dx) ? side : 0), y + 1,
+                        z + (Math.abs(dz) > Math.abs(dx) ? 0 : side)), Blocks.SPRUCE_SLAB.getDefaultState());
+        }
+        int sx = (int) Math.floor(quay.shore().x()), sz = (int) Math.floor(quay.shore().z());
+        mast(world, sx, surface(world, sx, sz), sz, 7, Blocks.BLUE_WOOL.getDefaultState());
     }
 
     private static void announce(ServerPlayerEntity player) {
@@ -113,7 +170,8 @@ public final class TravelStationService {
             String direction = Math.abs(dx) > Math.abs(dz) ? (dx > 0 ? "leste" : "oeste")
                     : (dz > 0 ? "sul" : "norte");
             player.sendMessage(Text.literal("Há carruagens para contratar em " + town.name + ", a "
-                    + Math.round(Math.hypot(dx, dz)) + " blocos ao " + direction + "."), false);
+                    + Math.round(Math.hypot(dx, dz)) + " blocos ao " + direction
+                    + ". Procure a bandeira amarela ou o ícone de carruagem no mapa."), false);
         }
     }
 
