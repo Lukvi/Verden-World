@@ -69,6 +69,11 @@ public final class CineDirector {
                 return 1;
             }));
             dispatcher.register(command);
+            dispatcher.register(literal("foto").executes(context -> {
+                requested = "foto";
+                wait = 5; // espera o chat fechar
+                return 1;
+            }));
         });
     }
 
@@ -78,6 +83,10 @@ public final class CineDirector {
             if (--wait > 0) return;
             String name = requested;
             requested = null;
+            if (name.equals("foto")) {
+                client.setScreen(new PhotoScreen());
+                return;
+            }
             if (!play(client, name)) {
                 client.player.sendMessage(Text.literal("Não há nada por perto para essa cena."), true);
             }
