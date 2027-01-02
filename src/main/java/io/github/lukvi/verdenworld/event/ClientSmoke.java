@@ -109,8 +109,8 @@ public final class ClientSmoke {
             player(server).teleport(world, 0.5, 220, 0.5, 0.0F, 8.0F);
             tell(server, "close");
         });
-        step(20, () -> questGo(server));
-        step(600, () -> questAccept(server));
+        step(900, () -> questGo(server));
+        step(100, () -> questAccept(server));
         step(40, () -> tell(server, "shot:missao_balcao"));
         step(20, () -> tell(server, "close"));
         step(40, () -> tavernBuy(server));
@@ -189,7 +189,7 @@ public final class ClientSmoke {
     private static void tavernKeeper(MinecraftServer server) {
         var keeper = keepers(server, 20).stream().filter(r -> r.getCommandTags().contains("verden_oficio:TAVERN"))
                 .findFirst().orElse(null);
-        if (keeper == null) { log("FALHA sem taverneiro"); return; }
+        if (keeper == null) { log("FALHA sem taverneiro " + server.getOverworld().getEntitiesByType(VerdenWorldMod.RESIDENT, player.getBoundingBox().expand(30), r -> true).stream().map(r -> r.getCommandTags().toString()).toList()); return; }
         ShopTradeService.open(player(server), keeper, "");
         var player = player(server);
         log("carimbos=" + io.github.lukvi.verdenworld.player.StampState.get(server.getOverworld()).of(player.getUuid())
@@ -411,6 +411,7 @@ public final class ClientSmoke {
             String name = guest.getName().getString();
             for (var dish : io.github.lukvi.verdenworld.core.OwnTavernPolicy.MENU)
                 if (name.endsWith(dish.name())) {
+                    player.getInventory().selectedSlot = 8;
                     player.setStackInHand(Hand.MAIN_HAND, new ItemStack(net.minecraft.registry.Registries.ITEM
                             .get(net.minecraft.util.Identifier.of(dish.item()))));
                     OwnTavernService.serve(player, guest);
