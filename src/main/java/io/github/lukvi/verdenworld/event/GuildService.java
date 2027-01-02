@@ -254,7 +254,8 @@ public final class GuildService {
             return;
         }
         GuildPolicy.Path path = chapter.paths().get(Math.min(member.path, chapter.paths().size() - 1));
-        ShopTradeService.give(player, VerdenWorldMod.MONTER, path.reward());
+        int reward = SkyService.wage(player, path.reward());
+        ShopTradeService.give(player, VerdenWorldMod.MONTER, reward);
         if (path.favor() != null) member.reputation.merge(path.favor().name(), 1, Integer::sum);
         if (path.grudge() != null) member.reputation.merge(path.grudge().name(), -1, Integer::sum);
         member.chapters.put(guild.name(), done + 1);
@@ -268,7 +269,7 @@ public final class GuildService {
             ChronicleService.note(player.getServerWorld(), player, "Tornou-se Mestre entre os " + guild.title + ".");
             banner(player, "MESTRE", guild.title, 0xFFF0C25C);
         }
-        say(player, guild, "+" + path.reward() + " Monters", path.outro() + (last ? " " + guild.perk : ""),
+        say(player, guild, "+" + reward + " Monters", path.outro() + (last ? " " + guild.perk : ""),
                 last ? List.of(new Choice("Até a próxima", ""))
                         : List.of(new Choice("O que vem agora?", act + "falar"), new Choice("Até logo", "")));
     }

@@ -60,7 +60,7 @@ import java.util.UUID;
 public final class ShipVoyageService {
     public static final RegistryKey<World> SEA = RegistryKey.of(RegistryKeys.WORLD, VerdenWorldMod.id("alto_mar"));
     private static final String TAG = "verden_ship", RETURN = "verden_mar_volta:";
-    private static final int DECK = 63, SPACING = 1024, TASK_EVERY = 700, TASKS = 3, TOUCHES = 3;
+    private static final int DECK = 63, SPACING = 1024, TASK_EVERY = 700, TASKS = 3, TOUCHES = 3, PAID_TASKS = 2;
 
     private static final Map<UUID, Crossing> ACTIVE = new HashMap<>();
     private static final Set<UUID> OWNED = new HashSet<>();
@@ -532,8 +532,10 @@ public final class ShipVoyageService {
         if (c.task >= 0 && pos.equals(c.at(WORK[c.task].spot()))) {
             sound(sea, pos, SoundEvents.ITEM_ARMOR_EQUIP_LEATHER.value(), 1, 0.8F + c.touches * 0.2F);
             if (++c.touches >= TOUCHES) {
-                player.getInventory().offerOrDrop(new ItemStack(VerdenWorldMod.MONTER, 1));
-                say(player, WORK[c.task].done() + " O capitão lhe paga 1 Mønter.");
+                // Só as duas primeiras pagam: assim a travessia não dá lucro.
+                boolean paid = c.done < PAID_TASKS;
+                if (paid) player.getInventory().offerOrDrop(new ItemStack(VerdenWorldMod.MONTER, 1));
+                say(player, WORK[c.task].done() + (paid ? " O capitão lhe paga 1 Mønter." : " O capitão agradece."));
                 sound(sea, pos, SoundEvents.ENTITY_PLAYER_LEVELUP, 0.6F, 1.4F);
                 c.task = -1;
                 c.done++;
@@ -584,7 +586,7 @@ public final class ShipVoyageService {
 
     private static void hud(Crossing c) {
         send(c.rider, new VerdenVoyageHudPayload(c.destination, (float) c.age / c.length,
-                Math.max(0, (c.length - c.age) / 20), true));
+                Math.max(0, (c.length - c.age) / 20), true, false));
     }
 
     private static void send(Entity rider, VerdenVoyageHudPayload payload) {
@@ -626,7 +628,7 @@ public final class ShipVoyageService {
         }
         c.party.clear();
         close(c.home.getServer(), c);
-        send(c.rider, new VerdenVoyageHudPayload("", -1, 0, true));
+        send(c.rider, new VerdenVoyageHudPayload("", -1, 0, true, false));
         if (arrived) TravelPassport.arrived(c.rider, c.destination);
         say(c.rider, arrived ? "Terra firme! Você chegou: " + c.destination + "."
                 : "O navio volta ao porto de partida.");

@@ -840,6 +840,8 @@
   "item.verden_world.galho_de_luar.dica": "Use: one minute of light steps and night eyes.",
   "message.verden_world.cervo.surge": "…a white glow moves through the grass.",
   "message.verden_world.cervo.presente": "The stag fades into light and leaves something with you.",
+  "entity.verden_world.baleia": "Whale",
+  "message.verden_world.baleia.surge": "A deep song rises from the sea…",
   "block.verden_world.folhas_lilas": "Lilac leaves",
   "block.verden_world.monolito_runico": "Rune monolith",
   "block.verden_world.altar_druida": "Druid altar",

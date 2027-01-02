@@ -946,6 +946,8 @@
   "item.verden_world.galho_de_luar.dica": "Use: um minuto de passos leves e olhos na noite.",
   "message.verden_world.cervo.surge": "…um brilho branco se move entre a relva.",
   "message.verden_world.cervo.presente": "O cervo se desfaz em luz e deixa algo com você.",
+  "entity.verden_world.baleia": "Baleia",
+  "message.verden_world.baleia.surge": "Um canto grave vem do mar…",
   "block.verden_world.folhas_lilas": "Folhas lilases",
   "block.verden_world.monolito_runico": "Monólito rúnico",
   "block.verden_world.altar_druida": "Altar druídico",
