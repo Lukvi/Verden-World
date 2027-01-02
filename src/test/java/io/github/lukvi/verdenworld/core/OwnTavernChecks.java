@@ -23,8 +23,6 @@ public final class OwnTavernChecks {
         check(OwnTavernPolicy.perDay(1000) <= 20 && OwnTavernPolicy.seats(1000) <= 4, "teto de fregueses");
         for (int seed = -50; seed < 50; seed++)
             check(OwnTavernPolicy.dish(seed) != null && OwnTavernPolicy.gap(seed) >= 400, "sorteio " + seed);
-<<<<<<< HEAD
-=======
         check(OwnTavernPolicy.step(0, true, true) == OwnTavernPolicy.Step.OFFER
                 && OwnTavernPolicy.step(1, false, false) == OwnTavernPolicy.Step.HOME
                 && OwnTavernPolicy.step(1, true, false) == OwnTavernPolicy.Step.SIGN
@@ -32,7 +30,6 @@ public final class OwnTavernChecks {
                 && OwnTavernPolicy.step(2, false, false) == OwnTavernPolicy.Step.DONE, "passos da missão");
         for (var step : OwnTavernPolicy.Step.values())
             check(!OwnTavernPolicy.instruction(step, 1).isBlank(), "passo sem texto: " + step);
->>>>>>> main
         System.out.println("OwnTavernChecks: ok");
     }
 

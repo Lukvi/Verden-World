@@ -4,30 +4,20 @@ import io.github.lukvi.verdenworld.VerdenWorldMod;
 import io.github.lukvi.verdenworld.core.DailyRoutine;
 import io.github.lukvi.verdenworld.core.Location;
 import io.github.lukvi.verdenworld.core.OwnTavernPolicy;
-<<<<<<< HEAD
-=======
 import io.github.lukvi.verdenworld.core.PropertyPolicy;
->>>>>>> main
 import io.github.lukvi.verdenworld.core.RumorPolicy;
 import io.github.lukvi.verdenworld.entity.ResidentProfile;
 import io.github.lukvi.verdenworld.entity.VerdenResidentEntity;
 import io.github.lukvi.verdenworld.player.OwnTavernState;
-<<<<<<< HEAD
-import io.github.lukvi.verdenworld.player.PropertyState;
-=======
 import io.github.lukvi.verdenworld.event.ParcelService.Goal;
 import io.github.lukvi.verdenworld.player.PropertyState;
 import io.github.lukvi.verdenworld.world.RealEstate;
->>>>>>> main
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
-<<<<<<< HEAD
-=======
 import net.minecraft.block.BlockState;
 import net.minecraft.block.DoorBlock;
->>>>>>> main
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.ItemUsageContext;
@@ -171,10 +161,7 @@ public final class OwnTavernService {
         for (ServerPlayerEntity player : world.getPlayers()) {
             OwnTavernState state = OwnTavernState.get(world);
             OwnTavernState.Tavern tavern = state.of(player.getUuid());
-<<<<<<< HEAD
-=======
             follow(player, state, tavern);
->>>>>>> main
             if (!tavern.open) continue;
             PropertyState.Property home = PropertyState.get(world).byId(tavern.property);
             if (home == null || !home.owner().equals(player.getUuid()) || player.isSpectator()
@@ -208,10 +195,7 @@ public final class OwnTavernService {
         }
         boolean open = OwnTavernPolicy.open(DailyRoutine.minuteOfDay(world.getTimeOfDay()));
         room.guests.removeIf(guest -> !step(world, player, home, guest, open));
-<<<<<<< HEAD
-=======
         door(world, home, room);
->>>>>>> main
         if (!open || (room.next -= 10) > 0) return;
         room.next = OwnTavernPolicy.gap(player.getRandom().nextInt(1 << 20));
         if (room.guests.size() >= OwnTavernPolicy.seats(tavern.served)
@@ -224,8 +208,6 @@ public final class OwnTavernService {
         state.markDirty();
     }
 
-<<<<<<< HEAD
-=======
     /** Freguês não sabe abrir porta: ela abre quando alguém de pé a caminho chega perto, e fecha depois. */
     private static void door(ServerWorld world, PropertyState.Property home, Room room) {
         for (int dy = 0; dy <= 1; dy++) {
@@ -239,7 +221,6 @@ public final class OwnTavernService {
         }
     }
 
->>>>>>> main
     /** Um lugar de pé perto do balcão, dentro da casa e ainda vago. */
     private static BlockPos seat(ServerWorld world, PropertyState.Property home, BlockPos counter, Room room) {
         for (int radius = 1; radius <= 4; radius++)
@@ -369,11 +350,6 @@ public final class OwnTavernService {
         if (OwnTavernPolicy.rank(tavern.served) > before)
             say(player, "Sua casa agora é conhecida como: " + OwnTavernPolicy.title(tavern.served) + ".",
                     Formatting.GOLD);
-<<<<<<< HEAD
-        leave(guest);
-    }
-
-=======
         follow(player, state, tavern);
         leave(guest);
     }
@@ -474,7 +450,6 @@ public final class OwnTavernService {
                         + OwnTavernPolicy.GOAL, home.doorX(), home.doorZ());
     }
 
->>>>>>> main
     /** Quem come bem conta o que ouviu na estrada. */
     private static void gossip(ServerPlayerEntity player, BlockPos at) {
         List<Location> far = VerdenWorldMod.terrain().locations.stream()

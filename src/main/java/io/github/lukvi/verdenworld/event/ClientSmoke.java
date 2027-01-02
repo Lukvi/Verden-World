@@ -109,14 +109,19 @@ public final class ClientSmoke {
             player(server).teleport(world, 0.5, 220, 0.5, 0.0F, 8.0F);
             tell(server, "close");
         });
-        step(20, () -> tavernBuy(server));
-        step(100, () -> tavernOpen(server));
-        step(100, () -> tavernLook(server));
-        step(20, () -> tell(server, "shot:taverna1"));
-        step(900, () -> tavernLook(server));
-        step(20, () -> tell(server, "shot:taverna2"));
-        step(100, () -> tavernServe(server));
-        step(300, () -> tavernLook(server));
+        step(20, () -> questGo(server));
+        step(600, () -> questAccept(server));
+        step(40, () -> tell(server, "shot:missao_balcao"));
+        step(20, () -> tell(server, "close"));
+        step(40, () -> tavernBuy(server));
+        step(100, () -> quest(server, "comprada"));
+        step(20, () -> tavernOpen(server));
+        step(100, () -> quest(server, "aberta"));
+        for (int i = 0; i < 4; i++) {
+            step(900, () -> tavernLook(server));
+            step(20, () -> tavernServe(server));
+        }
+        step(100, () -> quest(server, "fim"));
         step(100, () -> tell(server, "stop"));
     }
 
@@ -324,6 +329,37 @@ public final class ClientSmoke {
     }
 
     private static io.github.lukvi.verdenworld.world.RealEstate.Offer house;
+
+    private static void questGo(MinecraftServer server) {
+        var player = player(server);
+        var shop = io.github.lukvi.verdenworld.world.ShopSpots.of(VerdenWorldMod.terrain(), "flerin").stream()
+                .filter(sp -> sp.use().name().equals("TAVERN")).findFirst().orElse(null);
+        var at = shop.attendant();
+        player.teleport(server.getOverworld(), at.x() + 0.5, at.y(), at.z() + 2.5, 180, 10);
+    }
+
+    private static void questAccept(MinecraftServer server) {
+        var player = player(server);
+        var keeper = server.getOverworld().getEntitiesByType(VerdenWorldMod.RESIDENT, player.getBoundingBox().expand(12),
+                r -> r.getCommandTags().contains(ShopTradeService.TAVERN)
+                        && r.getCommandTags().stream().anyMatch(t -> t.startsWith(ShopTradeService.SHOP)))
+                .stream().findFirst().orElse(null);
+        if (keeper == null) { log("FALHA sem taverneiro"); return; }
+        player.teleport(server.getOverworld(), keeper.getX() + 1.5, keeper.getY(), keeper.getZ() + 1.5, 135, 10);
+        ShopTradeService.open(player, keeper, "");
+        ShopTradeService.handle(player, "loja:ver:" + keeper.getUuid() + ":propria");
+        ShopTradeService.handle(player, "loja:abrir@propria:" + keeper.getUuid() + ":0");
+        quest(server, "aceita");
+    }
+
+    private static void quest(MinecraftServer server, String when) {
+        var player = player(server);
+        var t = io.github.lukvi.verdenworld.player.OwnTavernState.get(server.getOverworld()).of(player.getUuid());
+        log("MISSAO " + when + " estado=" + t.quest + " passo=" + t.told + " servidos=" + t.served + " meta="
+                + OwnTavernService.goal(player) + " tabuleta="
+                + player.getInventory().contains(new ItemStack(OwnTavernService.SIGN))
+                + " monters=" + player.getInventory().count(VerdenWorldMod.MONTER));
+    }
 
     private static void tavernBuy(MinecraftServer server) {
         var player = player(server);

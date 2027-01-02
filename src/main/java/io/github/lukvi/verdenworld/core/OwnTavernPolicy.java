@@ -29,8 +29,6 @@ public final class OwnTavernPolicy {
 
     private OwnTavernPolicy() { }
 
-<<<<<<< HEAD
-=======
     /** A missão opcional “Abra uma taverna”, que o taverneiro oferece. */
     public enum Step { OFFER, HOME, SIGN, SERVE, DONE }
 
@@ -58,7 +56,6 @@ public final class OwnTavernPolicy {
         };
     }
 
->>>>>>> main
     public static boolean open(int minuteOfDay) {
         return minuteOfDay >= OPENS && minuteOfDay < CLOSES;
     }
