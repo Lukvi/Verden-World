@@ -902,6 +902,7 @@ public static final ItemGroup VERDEN_GROUP = FabricItemGroup.builder()
         io.github.lukvi.verdenworld.world.WhisperFieldsBlocks.register();
         io.github.lukvi.verdenworld.event.TollService.register();
         MoonStagContent.register();
+        WhaleContent.register();
         io.github.lukvi.verdenworld.event.WhisperFieldsService.register();
         io.github.lukvi.verdenworld.event.IntersectionLifeService.register();
         io.github.lukvi.verdenworld.event.BlockadeService.register();
