@@ -108,11 +108,14 @@ public final class JordClient {
         });
     }
 
+    private static final java.util.Set<String> LAYERS = new java.util.HashSet<>();
+
     static <T extends MobEntity> void add(EntityType<T> type, String name, Supplier<TexturedModelData> data,
                                                   boolean glows, Animation animation) {
-        EntityModelLayer layer = new EntityModelLayer(Identifier.of("verden_world", name), "main");
+        // Camada própria deste método ("jord"), e uma vez só: registrar a mesma duas vezes derruba o jogo.
+        EntityModelLayer layer = new EntityModelLayer(Identifier.of("verden_world", name), "jord");
         Identifier texture = Identifier.of("verden_world", "textures/entity/" + name + ".png");
-        EntityModelLayerRegistry.registerModelLayer(layer, data::get);
+        if (LAYERS.add(name)) EntityModelLayerRegistry.registerModelLayer(layer, data::get);
         EntityRendererRegistry.register(type, context ->
                 new Renderer<T>(context, new Model<T>(context.getPart(layer), animation), texture, glows));
     }

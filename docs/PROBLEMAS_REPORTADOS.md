@@ -95,3 +95,4 @@ A divisão abaixo segue o quadro; onde um item tocar a área de outro, combine p
 - [x] Missão “Abra uma taverna” (02/01, falta o dono testar a tela): em qualquer taverna, aba Taverna do balcão; o taverneiro empresta a tabuleta, o mapa aponta cada passo e servir 3 fregueses rende 20 Mønters e pão.
 - [x] Vida na taverna (02/01): depois de 5 fregueses um gato se muda para a casa; com 10, um músico toca à noite (19h–22h, +1 de gorjeta); os fregueses escrevem no livro da casa (use a tabuleta no ar).
 - [x] Cartas do mensageiro, Caderneta do Viajante e livro da taverna não abriam ao usar; corrigido (02/01).
+- [x] Receitas da estrada (02/01): cada taverna carimbada na Caderneta (12 delas) ensina um prato novo, que os fregueses da sua taverna passam a pedir. O livro da casa mostra o que falta.

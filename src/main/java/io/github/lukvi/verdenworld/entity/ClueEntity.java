@@ -2,6 +2,8 @@ package io.github.lukvi.verdenworld.entity;
 
 import io.github.lukvi.verdenworld.event.MaarizBoss;
 import net.minecraft.entity.EntityType;
+import net.minecraft.server.world.ServerWorld;
+import io.github.lukvi.verdenworld.event.MaarizSouls;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.mob.PathAwareEntity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -29,7 +31,9 @@ public final class ClueEntity extends PathAwareEntity {
             default -> "Diário de bordo: \"O capitão Maroon, de casaco azul, mira o trapiche do golfo. O metal o segue como cão.\"";
         };
         player.sendMessage(Text.literal(text), false);
+        boolean fresh = !player.getCommandTags().contains(MaarizBoss.CLUE_TAG + clue);
         player.addCommandTag(MaarizBoss.CLUE_TAG + clue);
+        if (fresh && getWorld() instanceof ServerWorld world) MaarizSouls.onClue(world, player, clue);
         int found = MaarizBoss.clues(player);
         player.sendMessage(Text.literal(found < 3 ? "Pistas sobre o verdadeiro governante: " + found + "/3"
                 : "Agora você sabe: quem governa Maariz é Maroon. Procure-o no Golfo de Davy."), true);

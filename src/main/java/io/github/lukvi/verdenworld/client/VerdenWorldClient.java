@@ -272,6 +272,7 @@ public final class VerdenWorldClient implements ClientModInitializer {
         VerdenNightSky.register();
         AuroraRenderer.register();
         TollClient.register();
+        MoonStagClient.register();
         // O jogo só colore um ovo por tipo de entidade; os demais são coloridos aqui.
         net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry.ITEM.register(
                 (stack, tint) -> 0xFF000000 | ((net.minecraft.item.SpawnEggItem) stack.getItem()).getColor(tint),
@@ -295,6 +296,13 @@ public final class VerdenWorldClient implements ClientModInitializer {
         EventHud.register();
         JourneyHud.register();
         ShiftHud.register();
+        ClientPlayNetworking.registerGlobalReceiver(io.github.lukvi.verdenworld.network.VerdenStoryPayload.ID,
+                (payload, context) -> context.client().setScreen(new StoryScreen(payload.data())));
+        ClientPlayNetworking.registerGlobalReceiver(io.github.lukvi.verdenworld.network.VerdenSkyPayload.ID,
+                (payload, context) -> {
+                    if (context.client().currentScreen instanceof SkyScreen sky) sky.update(payload.data());
+                    else context.client().setScreen(new SkyScreen(payload.data()));
+                });
         ClientPlayNetworking.registerGlobalReceiver(io.github.lukvi.verdenworld.network.VerdenChroniclePayload.ID,
                 (payload, context) -> context.client().setScreen(new ChronicleScreen(payload.data())));
         io.github.lukvi.verdenworld.client.gps.GpsHud.register();
