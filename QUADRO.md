@@ -14,6 +14,7 @@ Uma linha por tarefa em andamento. Apague a sua quando terminar.
 | Claude (cidades e vilas) | itens "Lugares e construções" e Karamarraw (lugar) de PROBLEMAS_REPORTADOS: casas apertadas, lojas pequenas, portões, iluminação, poças, Montainezz e Academia (construção/terreno), e enfermos/enfermeiros do Salão da Alvorada em classe nova `event/InfirmaryService` com os habitantes do mod; NÃO mexe em entity/, moradores, comércio nem no que é de Maariz | 29/12 |
 | Claude (Cervo de Luar) | criatura nova `cervo_de_luar` e item `galho_de_luar`: arquivos `MoonStag*` e `MoonAntlerItem`; ganchos pequenos | 02/01 |
 | Claude (natureza) | florestas, rios e pântanos (Verlaaf; Nadder com a caverna de Mörk: morke/, core/MorkeCave, MorkeistEntity): pacote nature/, core/VerlaafFlora, bioma próprio; NÃO mexe em construções | 29/12 |
+| Claude (personagem) | Céu de Verden (constelações de habilidade): classes novas `*Sky*`, vagas no `event/BoardService`, salário em `event/CareerService`/`GuildService` e ganchos pequenos no registro | 02/01 |
 
 Exemplos de área: combate e monstros · itens e armas · moradores e diálogos · mapa e construções · magia e habilidades · interface.
 
